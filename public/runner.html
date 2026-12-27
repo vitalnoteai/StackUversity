@@ -1,0 +1,16 @@
+<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:"><script>
+if (window.parent !== window && self.origin === "null") addEventListener("message",e=>{
+ if(e.source!==parent)return
+ const {assets,engine,program}=e.data
+ const native=engine!=="Python"
+ const src=native&&assets.length?[assets[0],"\n",program]:native?[program]:[assets[0],"\n",assets[1],"\n",assets[2]]
+ const address=URL.createObjectURL(new Blob(src,{type:'text/javascript'}))
+ const worker=new Worker(address)
+ const finish=msg=>{worker.terminate(); URL.revokeObjectURL(address);parent.postMessage(String(msg).slice(0,4096),'*')}
+ worker.onmessage=e=>finish(e.data)
+ worker.onerror=e=>finish('Runtime error. '+e.message)
+ worker.postMessage({bytes:native?assets.slice(1):assets.slice(3),program:native?"":program})
+ const limit=!native && assets.length>6?28000:8000
+ setTimeout(()=>finish('Run stopped after '+(limit/1000)+' seconds. Check for an infinite loop.'),limit)
+},{once:true})
+</script>

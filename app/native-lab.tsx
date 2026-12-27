@@ -1,0 +1,305 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  FlaskConical,
+  Stethoscope,
+  Lightbulb,
+} from "lucide-react";
+import type { Log } from "../course/engine";
+import { type Entry, python } from "../course/stack";
+import {
+  runNative,
+  nativeCases,
+  demoCases,
+  ext,
+  fieldStarter,
+} from "../course/native";
+import { Rich, Sources } from "./teaching";
+import { type Native, workedFiles } from "../course/native";
+import { buildProgram } from "../course/projects";
+import { newProject } from "../course/deployments";
+import Lab, { execute } from "./lab";
+import { Focus } from "./focus";
+function Demonstration({
+  a,
+  copy,
+}: {
+  a: Native;
+  copy?: (id: string, p: any) => void;
+}) {
+  const [line, set] = useState(JSON.stringify(a.sample)),
+    [answer, display] = useState(""),
+    [busy, wait] = useState(false);
+  const stop = useRef(() => {});
+  useEffect(() => () => stop.current(), []);
+  function project() {
+    return {
+      ...newProject(a.title, a.task, a.lang),
+      files: workedFiles(a),
+      input: line,
+    };
+  }
+  function run() {
+    wait(true);
+    display("");
+    stop.current = execute(a.lang, buildProgram(project(), "run"), (v) => {
+      wait(false);
+      display(v.startsWith("OK\n") ? v.slice(3) : v);
+    });
+  }
+  return (
+    <>
+      <pre>{a.demo}</pre>
+      <label>
+        Example input · JSON
+        <input
+          value={line}
+          maxLength={500}
+          onChange={(e) => set(e.target.value)}
+          spellCheck={false}
+        />
+      </label>
+      <div className="st-actions" style={{ marginTop: 16 }}>
+        <button className="secondary" disabled={busy} onClick={run}>
+          {busy ? "Running…" : "Run worked example"}
+        </button>
+        <button
+          className="link"
+          onClick={() => {
+            set(JSON.stringify(a.sample));
+            display("");
+          }}
+        >
+          Reset input
+        </button>
+        {copy && (
+          <button
+            className="link"
+            onClick={() => {
+              const p = project();
+              copy(p.id, p);
+            }}
+          >
+            Copy into Studio
+          </button>
+        )}
+      </div>
+      {answer && <pre role="status">{answer}</pre>}
+      <small>Expected for the original input</small>
+      <pre>{a.out}</pre>
+    </>
+  );
+}
+export function NativeLab({
+  node,
+  log,
+  review,
+  exit,
+  next,
+  save,
+  sandbox = false,
+  copy,
+}: {
+  copy?: (id: string, p: any) => void;
+  node: Entry;
+  log: Log;
+  review?: number;
+  exit: () => void;
+  next: () => void;
+  save: (k: string, v: any) => void;
+  sandbox?: boolean;
+}) {
+  const a = node.native!,
+    again = review !== undefined,
+    pk = again ? "review." + node.id + "-" + review : "pass." + node.id,
+    dk = "draft." + pk;
+  const [passed, pass] = useState(false),
+    [issue, say] = useState(""),
+    [hint, ask] = useState(false),
+    [past] = useState(!!log[pk]);
+  const sql = a.lang === "SQL",
+    suite = nativeCases(a, review),
+    show = (x: any) => (a.lang === "Python" ? python(x) : JSON.stringify(x));
+  const pts = again ? 25 : node.xp;
+  function finish(code?: string) {
+    if (!past && !sandbox) {
+      save(pk, code ? { code } : true);
+      save(dk, {});
+    }
+    pass(true);
+    window.scrollTo(0, 0);
+  }
+  return (
+    <main className="wrap studio st-native">
+      <div className="st-bar">
+        <button className="link" onClick={exit}>
+          <ArrowLeft size={16} />
+          Back
+        </button>
+        <span>
+          {sandbox
+            ? "Open practice"
+            : again
+              ? "Recall " + (review! + 1)
+              : "Applied lab"}{" "}
+          · 5–10 min
+        </span>
+        <Focus />
+      </div>
+      {passed ? (
+        <div className="panel st-create">
+          <div className="tag">
+            <CheckCircle2 />
+            {past || sandbox ? "Practice passed" : "+" + pts + " XP"}
+          </div>
+          <h1>
+            {review === 0 ? "Defect located" : suite.length + " checks passed"}
+          </h1>
+          <p>{node.title}</p>
+          <button
+            className="primary"
+            onClick={again || sandbox || past ? exit : next}
+          >
+            {again || sandbox || past ? "Return" : "Continue"}
+          </button>
+        </div>
+      ) : (
+        <section className="panel">
+          <div className="tag">
+            <FlaskConical />
+            {a.lang} · {a.tools.join(" · ")}
+          </div>
+          <h1>{a.title}</h1>
+          {sandbox && (
+            <p>
+              This ungraded copy is for exploration. The course map awards XP
+              when you reach this level.
+            </p>
+          )}
+          <p>
+            <Rich s={a.why} />
+          </p>
+          <div className="callout clinical">
+            <div className="tag">
+              <Stethoscope />
+              At the bedside
+            </div>
+            <p>
+              <Rich s={a.er} />
+            </p>
+          </div>
+          <details open={!again}>
+            <summary>Worked example</summary>
+            {a.advanced ? (
+              <Demonstration a={a} copy={copy} />
+            ) : (
+              <>
+                <pre>{a.demo}</pre>
+                <small>Output</small>
+                <pre>{a.out}</pre>
+              </>
+            )}
+          </details>
+          {sql && (
+            <>
+              <h3>SQLite tables</h3>
+              <pre>{a.schema}</pre>
+              <p>
+                Each dataset lists rows in column order. Tables omitted from a
+                dataset start empty.
+              </p>
+            </>
+          )}
+          <h2>
+            {review === 0
+              ? "Find the counterexample"
+              : review === 1
+                ? "Repair the implementation"
+                : review === 2
+                  ? "Rebuild from the specification"
+                  : "Your turn"}
+          </h2>
+          <p>{a.task}</p>
+          {review === 0 ? (
+            <>
+              <pre>{a.bad}</pre>
+              <p>
+                Which input makes this code disagree with the required result?
+              </p>
+              <div className="choices">
+                {demoCases(a).map((i) => (
+                  <button
+                    key={i}
+                    onClick={() =>
+                      a.wrong.includes(i)
+                        ? finish()
+                        : say("This input still works. " + a.hint)
+                    }
+                  >
+                    <code>{show(a.tests[i][0])}</code>
+                    <small>Expected {show(a.tests[i][1])}</small>
+                  </button>
+                ))}
+              </div>
+              {issue && <p role="status">{issue}</p>}
+            </>
+          ) : (
+            <>
+              <p>
+                {sql
+                  ? "Enter one SELECT or WITH query. Each test starts from a fresh database."
+                  : a.advanced && review !== 2
+                    ? "The starter contains a defect. Edit solve(x) and run the tests. Some inputs stay hidden."
+                    : "Write solve(x) and return the result. Other test inputs stay hidden."}
+              </p>
+              {suite
+                .slice(review === 2 ? -2 : 0, review === 2 ? undefined : 2)
+                .map(([given, want], i) => (
+                  <div className="st-sample" key={i}>
+                    <small>{sql ? "DATASET" : "INPUT"}</small>
+                    <code>{show(given)}</code>
+                    <small>EXPECTED</small>
+                    <code>{show(want)}</code>
+                  </div>
+                ))}
+              <Lab
+                engine={a.lang}
+                filename={a.key + "." + ext(a)}
+                code={
+                  review === 1
+                    ? a.bad
+                    : review === 2 && a.advanced
+                      ? "async function solve(x) {\n  \n}"
+                      : fieldStarter(a)
+                }
+                draft={past || sandbox ? undefined : log[dk]?.value?.code}
+                write={(code) => {
+                  if (!past && !sandbox) save(dk, { code });
+                }}
+                judge={(v) => runNative(a, v, suite)}
+                onGrade={(msg, code) => {
+                  if (msg.trim() === "PASS") finish(code);
+                }}
+              />
+            </>
+          )}
+          <button className="link" onClick={() => ask(!hint)}>
+            <Lightbulb size={16} />
+            Think it through
+          </button>
+          {hint && (
+            <details>
+              <summary>
+                Which assumption in the example can a new input break?
+              </summary>
+              <p>{a.hint}</p>
+            </details>
+          )}
+          <Sources refs={a.refs} />
+        </section>
+      )}
+    </main>
+  );
+}

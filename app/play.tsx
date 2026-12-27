@@ -1,0 +1,778 @@
+"use client";
+import { Focus } from "./focus";
+import { useState } from "react";
+import {
+  Check,
+  CircleAlert,
+  BookOpen,
+  Clock3,
+  Zap,
+  FileDown,
+  Bot,
+  FlaskConical,
+  Stethoscope,
+  Code2,
+  Upload,
+  X,
+  Lightbulb,
+  Map,
+  Award,
+  RotateCcw,
+} from "lucide-react";
+import curriculum from "../course/content.json";
+import {
+  type Node,
+  type Log,
+  type Lab,
+  problem,
+  check,
+  verifyProof,
+} from "../course/engine";
+import { milestones } from "../course/milestones";
+import { command } from "../course/build-start";
+import { verifier } from "../course/verifier";
+import { Teaching, Journey, Sources } from "./teaching";
+import { findProject } from "../course/journey/system";
+import samplePrograms from "../course/solutions.json";
+import { Snippet } from "./snippet";
+
+export function download(filename: string, content: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([content], {
+      type: filename.endsWith(".html")
+        ? "text/html"
+        : filename.endsWith(".json")
+          ? "application/json"
+          : "text/plain",
+    }),
+  );
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const training = [
+  [
+    "why concept meaning confused explain understand definition idea function works rule what mean reasoning process",
+    0,
+  ],
+  [
+    "number predict output count value order calculation result return equals change steps run print trace loop",
+    1,
+  ],
+  [
+    "code syntax type error format quote bracket method command write blank input token keyword spelling comma punctuation missing string",
+    2,
+  ],
+  [
+    "like analogy clinical nurse triage compare example patient emergency hospital er physiology case",
+    3,
+  ],
+  ["stuck start no idea hint help lost next try nothing sure unsure clue", 4],
+] as const;
+function intent(s: string) {
+  const w = (t: string) => t.toLowerCase().match(/[a-z]+/g) || [];
+  const vec = new Set(w(s));
+  let best = 0.01,
+    id = 4;
+  for (const [text, n] of training) {
+    const keys = w(text);
+    const score =
+      keys.filter((k) => vec.has(k)).length / Math.sqrt(keys.length * vec.size);
+    if (score > best) {
+      best = score;
+      id = n;
+    }
+  }
+  return id;
+}
+export function Guide({
+  l,
+  task,
+  predict,
+}: {
+  l: Lab;
+  task: string;
+  predict: boolean;
+}) {
+  const [open, set] = useState(false),
+    [text, edit] = useState(""),
+    [tip, give] = useState(""),
+    [busy, wait] = useState(false);
+  async function hint() {
+    wait(true);
+    const tips = [
+      "Which part of this rule changes what happens? " +
+        (l.teaching?.foundation || l.why).replaceAll(
+          String.fromCharCode(96),
+          "",
+        ),
+      "Draw a line after each operation and write down what changed. " + l.hint,
+      (predict
+        ? "Read the final expression carefully. Watch the type and printed format. "
+        : "Separate the input, the operation and the expected type of the result. ") +
+        l.hint,
+      "Try mapping one part of this case back to the code. " + l.er,
+      l.hint,
+    ];
+    let answer = tips[intent(text)];
+    try {
+      const model = (window as any).LanguageModel;
+      if (model && (await model.availability()) === "available") {
+        const session = await model.create();
+        try {
+          const id = await session.prompt(
+            "Select one coaching strategy for a learner. Return a single digit only. 0 concept, 1 trace, 2 syntax, 3 analogy, 4 hint. Topic " +
+              l.title +
+              " Task " +
+              task +
+              " Learner " +
+              text,
+          );
+          if (/^[0-4]$/.test(id.trim())) answer = tips[+id];
+        } finally {
+          session.destroy();
+        }
+      }
+    } catch {}
+    give(answer);
+    wait(false);
+  }
+  return (
+    <div className="guide">
+      <button className="link" onClick={() => set(!open)} aria-expanded={open}>
+        <Bot /> Ask the tutor
+      </button>
+      {open && (
+        <div className="block">
+          <strong>
+            {predict
+              ? "Which line do you expect to change the result, and why?"
+              : "What behavior are you trying to produce, and where are you stuck?"}
+          </strong>
+          <textarea
+            value={text}
+            maxLength={500}
+            placeholder="Describe your thinking…"
+            onChange={(e) => {
+              edit(e.target.value);
+              give("");
+            }}
+          />
+          <button
+            className="secondary"
+            disabled={busy || !text.trim()}
+            onClick={hint}
+          >
+            {busy ? "Thinking…" : "Get a hint"}
+          </button>
+          {tip && <p role="status">{tip}</p>}
+          <small>
+            Private, on-device coaching. Uses a local classifier or your
+            browser’s built-in AI when available.
+          </small>
+        </div>
+      )}
+    </div>
+  );
+}
+export function Play({
+  node,
+  sub,
+  exit,
+  log,
+  save,
+  review,
+  next,
+}: {
+  node: Node;
+  sub: string;
+  exit: () => void;
+  log: Log;
+  save: (k: string, v?: any) => void;
+  review?: number;
+  next: () => void;
+}) {
+  const isRev = review !== undefined,
+    normal = node.kind === "level" && !isRev,
+    exam = node.kind === "exam" || node.kind === "final";
+  const pk = isRev ? "review." + node.id + "-" + review : "pass." + node.id;
+  const draft = "draft." + pk;
+  const past = !!log[pk],
+    count = normal ? 2 : node.tests.length;
+  const [won, win] = useState(false),
+    [repeat] = useState(past);
+  const [pos, setPos] = useState<number>(
+    !past && log[draft]?.value?.position < count
+      ? log[draft].value.position
+      : 0,
+  );
+  const [typed, edit] = useState<string>(
+    !past ? log[draft]?.value?.typed || "" : "",
+  );
+  const [pause, pauseExam] = useState(false);
+  const [fail, miss] = useState(false);
+  const [saved, success] = useState(false);
+  const guideKey = "draft.guide." + node.id;
+  const [part, setPart] = useState<number>(() =>
+    !normal
+      ? 2
+      : past
+        ? 0
+        : [0, 1, 2].includes(log[guideKey]?.value)
+          ? log[guideKey].value
+          : pos || typed
+            ? 2
+            : 0,
+  );
+  function go(i: number) {
+    setPart(i);
+    if (!past) save(guideKey, i);
+    window.scrollTo(0, 0);
+  }
+  const pts = isRev ? 25 : node.xp;
+  function finish(data: any = true) {
+    if (!past || node.build) save(pk, data);
+    save(draft, { position: 0, typed: "" });
+    win(true);
+    window.scrollTo(0, 0);
+  }
+  const detail = node.build
+    ? node.kind === "cap"
+      ? "Capstone"
+      : "Project"
+    : exam
+      ? "Exam"
+      : isRev
+        ? "Review"
+        : "Level " + node.ordinal;
+  const l = node.tests[normal ? 0 : pos];
+  const p =
+    l &&
+    problem(
+      l,
+      isRev ? [3, 4, 5][review!] : normal ? pos : node.kind === "exam" ? 2 : 6,
+    );
+  const exercise = l?.application;
+  const files =
+    exercise?.type === "trace"
+      ? findProject(exercise.origin, log)?.files
+      : undefined;
+  const prior =
+    exercise?.type === "trace"
+      ? files?.["main.py"] ||
+        samplePrograms.find((x) => x.id === exercise.origin)?.source
+      : undefined;
+  function change(s: string) {
+    edit(s);
+    miss(false);
+    success(false);
+    if (!past) save(draft, { position: pos, typed: s });
+  }
+  function submit() {
+    if (!check(typed, p.answer)) {
+      miss(true);
+      return;
+    }
+    if (pos + 1 === count) {
+      finish();
+      return;
+    }
+    if (exam && (pos + 1) % 3 === 0) {
+      pauseExam(true);
+      window.scrollTo(0, 0);
+    }
+    setPos(pos + 1);
+    edit("");
+    success(true);
+    miss(false);
+    if (!past) save(draft, { position: pos + 1, typed: "" });
+    document.getElementById("exercise")?.scrollIntoView({ block: "start" });
+  }
+  return (
+    <main className="wrap lesson">
+      <div className="lessonhead">
+        <button onClick={exit} className="link">
+          <Map size={18} /> {isRev ? "Review" : "Course map"}
+        </button>
+        <span className="meta">
+          {sub} · {detail}
+        </span>
+      </div>
+      {won ? (
+        <section className="card celebration">
+          <Award color="var(--yellow)" size={68} />
+          <div className="tag">
+            {repeat ? "Practice complete" : "+" + pts + " XP"}
+          </div>
+          <h1>
+            {node.build
+              ? "Project checks passed"
+              : isRev
+                ? "Review complete"
+                : exam
+                  ? "Exam passed"
+                  : "Level complete"}
+          </h1>
+          <p>
+            {node.build
+              ? repeat
+                ? "Revision saved. Request a new review for the updated work."
+                : node.build.prize +
+                  " earned. Your project is in your portfolio."
+              : node.title +
+                (normal && !repeat
+                  ? " will return for a fresh challenge in two days."
+                  : " · All checks passed.")}
+          </p>
+          <button className="primary" onClick={isRev || repeat ? exit : next}>
+            {isRev
+              ? "Back to review"
+              : repeat
+                ? node.build
+                  ? "Portfolio"
+                  : "Course map"
+                : "Continue"}
+          </button>
+        </section>
+      ) : (
+        <>
+          <h1>{node.title}</h1>
+          <div className="metadata">
+            <span>
+              <Clock3 />
+              {normal || isRev
+                ? "5–10 min"
+                : exam
+                  ? "5–10 min per round · " +
+                    (Math.floor(pos / 3) + 1) +
+                    " of " +
+                    Math.ceil(count / 3)
+                  : "Computer project · multiple sessions"}
+            </span>
+            <span>
+              <Zap />
+              {past ? "Practice" : "+" + pts + " XP"}
+            </span>
+            <Focus key={exam ? Math.floor(pos / 3) : 0} />
+          </div>
+          {pause ? (
+            <section className="card learn">
+              <div className="tag">
+                <Check />
+                Round passed
+              </div>
+              <h2>
+                {pos} of {count} problems complete
+              </h2>
+              <p>
+                {past
+                  ? "Keep practicing or return to campus."
+                  : "Your place is saved. Continue now or come back for the next short round."}
+              </p>
+              <div className="between">
+                <button className="secondary" onClick={exit}>
+                  Course map
+                </button>
+                <button className="primary" onClick={() => pauseExam(false)}>
+                  Next round
+                </button>
+              </div>
+            </section>
+          ) : node.build ? (
+            <Project
+              node={node}
+              finish={finish}
+              draft={{ ...(past ? log[pk]?.value : {}), ...log[draft]?.value }}
+              revision={past}
+              update={(v) => save(draft, v)}
+            />
+          ) : (
+            l && (
+              <>
+                {normal && <Journey part={part} go={go} />}
+                {normal && part < 2 ? (
+                  <Teaching
+                    l={l}
+                    id={node.id}
+                    log={log}
+                    save={save}
+                    go={go}
+                    part={part}
+                    setup={curriculum[node.si].lessons[0]}
+                  />
+                ) : (
+                  <div className={"split workbook " + (normal ? "" : "solo")}>
+                    <section className="card learn" id="exercise">
+                      <div className="between">
+                        <div className="tag">
+                          <FlaskConical />{" "}
+                          {exercise?.type === "review"
+                            ? "Review a patch"
+                            : p.repair
+                              ? "Repair the code"
+                              : p.prediction
+                                ? "Predict the output"
+                                : "Complete the code"}
+                        </div>
+                        <small>
+                          {pos + 1} / {count}
+                        </small>
+                      </div>
+                      {saved && (
+                        <p className="success" role="status">
+                          <Check /> Correct. Try the next case.
+                        </p>
+                      )}
+                      {exam && <h3>{l.title}</h3>}
+                      <p>{p.task}</p>
+                      {exercise?.type === "trace" && (
+                        <details className="steps" key={exercise.origin} open>
+                          <summary>
+                            {files?.["connect.py"]
+                              ? "Your submitted module"
+                              : files?.["main.py"]
+                                ? "Your module with a supplied input"
+                                : "Earlier credit · reference module"}
+                          </summary>
+                          {files?.["connect.py"] ? (
+                            <Snippet text={files["connect.py"]} />
+                          ) : (
+                            <p>
+                              Use the supplied input for solve. The original
+                              submission has no saved connection.
+                            </p>
+                          )}
+                          {prior && <Snippet text={prior} />}
+                        </details>
+                      )}
+                      <Snippet
+                        text={
+                          exercise?.type === "trace" && !files?.["connect.py"]
+                            ? "print(solve(" +
+                              JSON.stringify(exercise.line) +
+                              "))"
+                            : p.code
+                        }
+                      />
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          submit();
+                        }}
+                      >
+                        <label htmlFor="solution">
+                          {exercise?.type === "review"
+                            ? "Failing case (A, B or C)"
+                            : p.repair
+                              ? "Replacement for the text inside ⟦ ⟧"
+                              : p.prediction
+                                ? "Expected output"
+                                : "Replace ____ with the missing code"}
+                        </label>
+                        <input
+                          autoCapitalize="off"
+                          spellCheck={false}
+                          autoCorrect="off"
+                          value={typed}
+                          onChange={(e) => change(e.target.value)}
+                          id="solution"
+                          maxLength={220}
+                          enterKeyHint="done"
+                          placeholder={
+                            exercise?.type === "review"
+                              ? "Case letter"
+                              : p.prediction
+                                ? "Type the result"
+                                : "Type the missing part"
+                          }
+                        />
+                        {fail && (
+                          <div role="alert" className="warn">
+                            <CircleAlert size={20} />
+                            <span>{l.hint}</span>
+                          </div>
+                        )}
+                        <button className="primary" disabled={!typed.trim()}>
+                          Check answer
+                        </button>
+                      </form>
+                      {(!exam || fail) && (
+                        <Guide
+                          key={pos}
+                          l={l}
+                          task={p.task}
+                          predict={p.prediction}
+                        />
+                      )}
+                      {!normal && <Sources refs={l.refs} />}
+                    </section>
+                    {normal && (
+                      <Teaching
+                        l={l}
+                        id={node.id}
+                        log={log}
+                        save={save}
+                        go={go}
+                        part={part}
+                        setup={curriculum[node.si].lessons[0]}
+                      />
+                    )}
+                  </div>
+                )}
+              </>
+            )
+          )}
+        </>
+      )}
+    </main>
+  );
+}
+
+function Project({
+  revision,
+  node,
+  finish,
+  draft,
+  update,
+}: {
+  revision: boolean;
+  node: Node;
+  finish: (v: any) => void;
+  draft: any;
+  update: (x: any) => void;
+}) {
+  const b = node.build!;
+  const [form, set] = useState({
+      url: "",
+      progress: [] as number[],
+      notes: "",
+      checked: false,
+      ...draft,
+    }),
+    [issue, error] = useState(""),
+    [file, accept] = useState<Record<string, string> | null>(null);
+  function change(k: string, v: any) {
+    const f = { ...form, [k]: v };
+    set(f);
+    update(f);
+  }
+  async function checkFile(f?: File) {
+    accept(null);
+    error("");
+    if (!f) return;
+    try {
+      if (f.size > 32000) throw Error();
+      const data = JSON.parse(await f.text());
+      if (!verifyProof(node, data)) throw Error();
+      accept(
+        Object.fromEntries(node.build!.files.map((k) => [k, data.files[k]])),
+      );
+    } catch {
+      error(
+        "This report did not pass. Re-run verify.py for this project and import its stackuversity.json.",
+      );
+    }
+  }
+  return (
+    <div className="split">
+      <section className="card learn">
+        <div className="tag">
+          <Code2 />
+          Build on your computer
+        </div>
+        {revision && (
+          <p className="warn">
+            A revised submission replaces the project record. It keeps your XP
+            and requires a new independent review.
+          </p>
+        )}
+        <h3>{b.tools}</h3>
+        <p>{b.brief}</p>
+        <h3>Build in three steps</h3>
+        <p>
+          Work in 5–10 minute sessions. Choose one small change or one test at a
+          time. Check off each milestone only when its evidence is ready. Your
+          checklist saves between sessions.
+        </p>
+        <div className="milestones">
+          {milestones(node).map((step, i) => (
+            <label key={i}>
+              <input
+                type="checkbox"
+                checked={form.progress.includes(i)}
+                onChange={(e) =>
+                  change(
+                    "progress",
+                    e.target.checked
+                      ? [...form.progress, i]
+                      : form.progress.filter((v: number) => v !== i),
+                  )
+                }
+              />
+              <span>
+                <strong>
+                  {
+                    ["Start locally", "Build and observe", "Test and document"][
+                      i
+                    ]
+                  }
+                </strong>
+                {step}
+              </span>
+            </label>
+          ))}
+        </div>
+        <details className="steps">
+          <summary>Tools and setup</summary>
+          <p>
+            Use a new project folder. Open it in your editor and choose
+            Terminal, New Terminal. Look up setup steps in the subject
+            walkthroughs if a tool is missing.
+          </p>
+          <small>Official guides and references</small>
+          <Sources
+            refs={[
+              ...new Set(
+                curriculum[node.si].lessons.flatMap((t) => [
+                  t.refs[0],
+                  ...((t as Lab).teaching?.workshop?.refs ?? []),
+                ]),
+              ),
+            ]}
+          />
+        </details>
+        <p>
+          Include these files at the project root with at least 20 bytes of
+          content each. Use distinct UTF-8 files and synthetic records only.
+          Give each Markdown document at least 20 words. Include working code
+          cells in notebooks, headers and data in CSVs, and unified patches in
+          diff files.
+        </p>
+        <pre>{b.files.join("\n")}</pre>
+        <h3>Acceptance checks</h3>
+        <p>
+          Read one line from standard input and print only the expected result.
+          The verifier runs {b.cases.length} cases, including these examples.
+          For apps, use a test adapter that calls the real implementation.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Input</th>
+              <th>Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            {b.cases.slice(0, node.si === 21 ? 4 : 3).map(([k, v]) => (
+              <tr key={k}>
+                <td>{k}</td>
+                <td>{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section className="card learn">
+        <div className="tag">Local verification</div>
+        <p>
+          Save the checker beside your files. Open a terminal in that folder.
+          Run it with Python 3.10+ and replace the command after <code>--</code>{" "}
+          with yours.
+        </p>
+        <button
+          className="secondary"
+          onClick={() => download("verify.py", verifier(node))}
+        >
+          <FileDown size={18} />
+          Download verify.py
+        </button>
+        <pre>python verify.py -- {command(node)}</pre>
+        <details className="steps">
+          <summary>Run a first case by hand</summary>
+          <p>
+            In your project folder, run <code>{command(node)}</code> and enter{" "}
+            <code>{b.cases[0][0]}</code> as one line. Press Enter. Look for{" "}
+            <code>{b.cases[0][1]}</code> alone on the output line.
+          </p>
+          <p>
+            The verifier repeats this for every case. A mismatch identifies a
+            case to inspect. Check for extra prompts, spaces, rounding and old
+            state between runs. After all checks pass, import the new report
+            from the same folder.
+          </p>
+        </details>
+        <p>
+          Use python3 or py instead of python if needed. The checker compares
+          outputs and fingerprints required files. It cannot assess originality
+          or research quality.
+        </p>
+        <label className="file">
+          <Upload />
+          {file ? "Report verified" : "Import stackuversity.json"}
+          <input
+            type="file"
+            accept=".json"
+            onChange={(e) => checkFile(e.target.files?.[0])}
+          />
+        </label>
+        {issue && <p className="warn">{issue}</p>}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (
+              file &&
+              form.progress.length === 3 &&
+              form.checked &&
+              form.notes.trim().length >= 30
+            )
+              finish({ url: form.url, notes: form.notes, files: file });
+          }}
+        >
+          <label>
+            GitHub repository (optional)
+            <input
+              type="url"
+              pattern="https://github\.com/.+"
+              maxLength={320}
+              value={form.url}
+              placeholder="https://github.com/…"
+              onChange={(e) => change("url", e.target.value)}
+            />
+          </label>
+          <label>
+            What did you build and how did you test it?
+            <textarea
+              minLength={30}
+              maxLength={1000}
+              required
+              value={form.notes}
+              onChange={(e) => change("notes", e.target.value)}
+              placeholder="Describe the results and one limitation."
+            />
+          </label>
+          <label className="confirm">
+            <input
+              type="checkbox"
+              checked={form.checked}
+              onChange={(e) => change("checked", e.target.checked)}
+            />{" "}
+            I completed the brief, tested the actual implementation and reviewed
+            the evidence.
+          </label>
+          <button
+            disabled={
+              !file ||
+              form.progress.length < 3 ||
+              !form.checked ||
+              form.notes.trim().length < 30
+            }
+            className="primary"
+          >
+            {revision ? "Save revised project" : "Add to portfolio"}
+          </button>
+        </form>
+      </section>
+    </div>
+  );
+}

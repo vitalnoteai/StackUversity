@@ -1,0 +1,67 @@
+import { mkdirSync, copyFileSync } from "node:fs";
+const src = new URL("../node_modules/pyodide/", import.meta.url);
+const dest = new URL("../public/python/", import.meta.url);
+mkdirSync(dest, { recursive: true });
+for (const name of [
+  "pyodide.js",
+  "pyodide.asm.js",
+  "pyodide.asm.wasm",
+  "python_stdlib.zip",
+  "pyodide-lock.json",
+])
+  copyFileSync(new URL(name, src), new URL(name, dest));
+// SQLite runs in an isolated local worker and never opens the Site database.
+const sql = new URL("../node_modules/sql.js/", import.meta.url);
+const sqlite = new URL("../public/sql/", import.meta.url);
+mkdirSync(sqlite, { recursive: true });
+for (const file of [
+  "dist/sql-wasm-browser.js",
+  "dist/sql-wasm-browser.wasm",
+  "LICENSE",
+])
+  copyFileSync(new URL(file, sql), new URL(file.split("/").pop(), sqlite));
+
+// Serve the same pinned runtimes for core coursework and original builds.
+// Only the chosen runtime is fetched, on the first execution.
+const advanced = new URL("../public/engines/", import.meta.url);
+mkdirSync(advanced, { recursive: true });
+for (const [file, to] of [
+  ["wabt/index.js", "wabt.js"],
+  ["wabt/LICENSE", "wabt-license.txt"],
+  ["yjs/LICENSE", "yjs-license.txt"],
+])
+  copyFileSync(
+    new URL("../node_modules/" + file, import.meta.url),
+    new URL(to, advanced),
+  );
+import { build } from "esbuild";
+import { fileURLToPath } from "node:url";
+await build({
+  entryPoints: ["yjs"],
+  platform: "browser",
+  bundle: true,
+  format: "iife",
+  globalName: "Y",
+  outfile: fileURLToPath(new URL("yjs.js", advanced)),
+  legalComments: "inline",
+  minify: true,
+});
+await build({
+  stdin: {
+    contents: `
+ import "@tensorflow/tfjs-core"
+ import "@tensorflow/tfjs-core/dist/register_all_gradients"
+ import "@tensorflow/tfjs-core/dist/public/chained_ops/register_all_chained_ops"
+ import "@tensorflow/tfjs-backend-cpu"
+ export * from "@tensorflow/tfjs-core"
+ export * from "@tensorflow/tfjs-layers"
+ `,
+    resolveDir: process.cwd(),
+  },
+  platform: "browser",
+  bundle: true,
+  globalName: "tf",
+  outfile: fileURLToPath(new URL("tf.js", advanced)),
+  legalComments: "eof",
+  minify: true,
+});

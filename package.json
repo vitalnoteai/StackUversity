@@ -1,0 +1,44 @@
+{
+  "name": "stackuversity",
+  "version": "8.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "prepare:lab": "node scripts/prepare-lab.mjs",
+    "build": "npm run prepare:lab && tsc --noEmit && vite build && node scripts/release.mjs",
+    "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --local --infer-origin-from-routes=false",
+    "test": "node tests/security.mjs && node tests/ui.mjs && node db/test.mjs && node course/check-journey.mjs && node course/check-residency-ui.mjs && node course/ontology/test.mjs && node course/check-studio.mjs && node course/test-residency.mjs && node course/test-stack.mjs",
+    "verify": "npm run build && npm test && wrangler deploy --dry-run && wrangler d1 migrations apply DB --local && node tests/local.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "6.0.0",
+    "@tensorflow/tfjs": "4.22.0",
+    "fflate": "0.7.5",
+    "jose": "^6.2.2",
+    "lucide-react": "1.31.0",
+    "pyodide": "0.28.3",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "sql.js": "1.17.0",
+    "wabt": "1.0.37",
+    "yjs": "13.6.27"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20260515.1",
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "^0.28.1",
+    "jsdom": "^31.3.0",
+    "miniflare": "5.20261217.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
+  }
+}
