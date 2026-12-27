@@ -27,17 +27,46 @@ export async function verify(base, id, tries = 1, local = false) {
         /frame-ancestors 'none'/,
       );
       assert.match(page.headers.get("cache-control") || "", /no-store/);
-      assert((await page.text()).includes('content="' + id + '"'));
+      const html = await page.text();
+      assert(html.includes('content="' + id + '"'));
+      assert.match(html, /name="apple-mobile-web-app-capable" content="yes"/);
+      assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon.png"/);
+      assert.match(html, /rel="manifest" href="\/manifest.webmanifest"/);
+      for (const [type, mime] of [
+        ["js", /javascript/],
+        ["css", /text\/css/],
+      ]) {
+        const path = html.match(new RegExp('"(\\/assets\\/[a-zA-Z0-9_-]+\\.' + type + ')"'))?.[1];
+        assert(path, "Missing entry asset " + type);
+        const asset = await get(path);
+        assert.match(asset.headers.get("content-type") || "", mime);
+        assert.match(asset.headers.get("cache-control") || "", /immutable/);
+        await asset.body?.cancel();
+      }
       const status = await get("/api/session");
       assert.match(status.headers.get("cache-control"), /no-store/);
       const session = await status.json();
       assert.equal(session.user, null);
-      if (!local)
+      if (!local) {
         assert.equal(session.configured, true, "Account settings missing");
+        assert.equal(session.github, true, "GitHub login settings missing");
+        assert.equal(typeof session.registration, "boolean");
+        if (session.registration === false) {
+          // A missing name makes this request incapable of sending an invitation,
+          // including when an owner opens enrollment between the two requests.
+          const probe = await get("/api/auth/register", 403, {
+            method: "POST",
+            headers: { Origin: base, "Content-Type": "application/json" },
+            body: JSON.stringify({ email: "release-check@example.invalid" }),
+          });
+          assert.equal((await probe.json()).error, "Registration is closed.");
+        }
+      }
       if (session.activation || !session.configured)
         assert.equal(session.registration, false);
       await get("/api/progress", 401);
       await get("/api/admin/list", 401);
+      await get("/api/account/sessions", 401);
       await get("/api/progress", 403, {
         method: "POST",
         headers: {
@@ -49,6 +78,10 @@ export async function verify(base, id, tries = 1, local = false) {
       const m = await (await get("/manifest.webmanifest")).json();
       assert.equal(m.display, "standalone");
       assert.equal(m.start_url, "/");
+      assert.equal(m.name, "StackUversity");
+      assert.equal(m.scope, "/");
+      assert(m.icons.some((i) => i.sizes === "192x192"));
+      assert(m.icons.some((i) => i.sizes === "512x512"));
       for (const f of ["/icon.png", ...m.icons.map((i) => i.src)])
         assert.match((await get(f)).headers.get("content-type"), /^image\/png/);
       const worker = await get("/sw.js");

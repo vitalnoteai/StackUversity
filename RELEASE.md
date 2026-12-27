@@ -1,5 +1,15 @@
 # Release verification log
 
+## First private production deployment · December 26, 2026
+
+Cloudflare served release `57a2a55b4a2a5485f9` from commit `88131bb9e2e86b0e52b6f932ca125180b52886e3` on [the production domain](https://stackuversity.vitalnote-ai.com). The three schema migrations, five ownership and registration triggers, progress index and closed registration were checked in production. The daily cleanup schedule is active.
+
+[Run 52053951855](https://github.com/vitalnoteai/StackUversity/actions/runs/52053951855) verified the build, reported zero known dependency vulnerabilities and published the Worker at 100%. Its HTTPS check failed because the runner still saw NXDOMAIN during initial domain setup. A subsequent browser check reached private sign-in, matched the release and full commit, and confirmed delivery of the initial setup message to the reserved mailbox. Only the recipient should set the password. Account activation, real client sync, linked GitHub sign-in and installation on physical iPhone hardware require separate evidence.
+
+Use the [current production runs](https://github.com/vitalnoteai/StackUversity/actions/workflows/production.yml) to check the latest automatic deployment. A green run requires the live hostname to serve the pushed revision.
+
+## Historical checks
+
 ## Cloudflare edition · December 26, 2026
 
 The original private installation remains separate. The GitHub repository was empty before the import. The first three application commits contain the curriculum and licensed assets, the mobile application with its account service, and the main branch workflow. The setup commit excludes secrets and build artifacts.
@@ -18,7 +28,7 @@ GitHub run 52040665897 passed checkout, clean dependency installation, the verif
 | Packaging | TypeScript, production assets, local migrations and HTTP smoke test passed |
 | Dependency audit | Zero known vulnerabilities reported at the time of the run |
 
-Deployment remains pending. Use OPERATIONS.md for the runtime settings. Keep enrollment closed in production. Check domain ownership, existing DNS, the certificate, email setup and recovery, owner account 1, progress resumption on a second device, iPhone installation and refresh on a subsequent main push. Record the actual release ID and device evidence only after verification.
+At this checkpoint deployment was pending. Use OPERATIONS.md for the runtime settings. Keep enrollment closed in production. Check domain ownership, existing DNS, the certificate, email setup and recovery, owner account 1, progress resumption on a second device, iPhone installation and refresh on a subsequent main push. Record the actual release ID and device evidence only after verification.
 
 ## Production URL verification · December 26, 2026
 

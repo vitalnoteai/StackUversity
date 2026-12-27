@@ -1,5 +1,7 @@
 # StackUversity progress · December 26, 2026
 
+The private production site is online. Registration remains closed. The owner setup email was delivered. See [release checks](RELEASE.md) for the live deployment, test boundaries and remaining device checks. Use [operations](OPERATIONS.md) for future releases.
+
 All 24 subjects have curriculum in sequence. 2078 short levels and 60 exams, projects and capstones across 2138 checkpoints. 617 skills receive three delayed challenges each. Original progress IDs and XP retained.
 
 The program includes 25 Python labs, 314 workshops of five levels, 60 applied coding levels, 18 deployment checkpoints, four original builds and 24 independent coding practicals. 5123 positive and negative grading runs in packaged Pyodide. The workshop suite checks authored demonstrations, reference and faulty programs, learner test fixtures and delayed variants. Portfolio criteria require separate human review. Field tasks and professional outcomes were not certified automatically.
