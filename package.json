@@ -10,7 +10,7 @@
     "prepare:lab": "node scripts/prepare-lab.mjs",
     "build": "npm run prepare:lab && tsc --noEmit && vite build && node scripts/release.mjs",
     "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --local --infer-origin-from-routes=false",
-    "test": "node tests/security.mjs && node tests/ui.mjs && node db/test.mjs && node course/check-journey.mjs && node course/check-residency-ui.mjs && node course/ontology/test.mjs && node course/check-studio.mjs && node course/test-residency.mjs && node course/test-stack.mjs",
+    "test": "node tests/security.mjs && node tests/ui.mjs && node tests/updates.mjs && node db/test.mjs && node course/check-journey.mjs && node course/check-residency-ui.mjs && node course/ontology/test.mjs && node course/check-studio.mjs && node course/test-residency.mjs && node course/test-stack.mjs",
     "verify": "npm run build && npm test && wrangler deploy --dry-run && wrangler d1 migrations apply DB --local && node tests/local.mjs",
     "deploy": "node scripts/deploy.mjs",
     "smoke": "node scripts/smoke.mjs"
