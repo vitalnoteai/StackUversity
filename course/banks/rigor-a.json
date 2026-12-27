@@ -1,0 +1,4878 @@
+[
+ {
+  "s": 3,
+  "track": "logic-math",
+  "key": "logic-math-transitive",
+  "title": "Find missing links in a relation",
+  "why": "A relation is a set of ordered pairs. Call it transitive if a link from a to b followed by one from b to c always comes with a direct link from a to c. This matters when a published table claims to list every permitted chain of substitutions. A round trip may demand a self-link. Transitivity alone never guarantees that a reverse link exists.",
+  "er": "A supply desk lists every route on which a tote can travel, including transfers. A route back to the original desk counts if the trip uses at least one leg.",
+  "demo": "pairs = {(2, 3), (3, 4), (4, 6)}\nlinks = {(a, d) for a,b in pairs for c,d in pairs if b == c}\nprint(len(links - pairs))",
+  "steps": [
+   "The two for clauses inspect every ordered choice of links. The if clause matches a destination to a starting point.",
+   "A set keeps each new endpoint pair once. Subtraction removes pairs already listed."
+  ],
+  "task": "x is a list of 0 to 40 pairs [a,b] of integers 0 to 9, with repeats allowed. Return the integer number of distinct missing ordered pairs implied by exactly two original links in sequence. Include self-links. Do not reuse newly inferred links.",
+  "bad": "def solve(x):\n    pairs = {tuple(p) for p in x}\n    links = {(a,d) for a,b in pairs for c,d in pairs if b == c and a != d}\n    return len(links - pairs)",
+  "good": "def solve(x):\n    pairs = {tuple(p) for p in x}\n    links = {(a,d) for a,b in pairs for c,d in pairs if b == c}\n    return len(links - pairs)",
+  "tests": [
+   [
+    [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    2
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     [
+      2,
+      2
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    2
+   ]
+  ],
+  "hint": "Can two different routes imply the same pair? What happens if the second leg goes back to the start?",
+  "trap": "Filtering out equal endpoints loses every missing return to the origin. Keep all matched endpoints and discard only pairs already in the original set.",
+  "tools": [
+   "CPython",
+   "NetworkX"
+  ],
+  "setup": "Create a local environment with python -m venv env. Use env/bin/python -m pip install networkx on Linux or macOS, then run env/bin/python and enter import networkx as nx.",
+  "field": [
+   "1. Build g=nx.DiGraph([(0,1),(1,2),(2,3)]) and inspect set(nx.transitive_closure(g).edges)-set(g.edges).",
+   "2. Compare those extra links with just one two-leg pass. Add g.add_edge(1,0) and inspect the diagonal pairs too.",
+   "3. Save both edge lists. Explain why (0,3) appears only after allowing longer chains, and weigh storing all implied links against repeated graph searches."
+  ],
+  "refs": [
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/resources/mit6_042js15_textbook_pdf/",
+   "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.dag.transitive_closure.html"
+  ]
+ },
+ {
+  "s": 3,
+  "track": "logic-math",
+  "key": "logic-math-parity",
+  "title": "Prove reachability with a parity invariant",
+  "why": "An invariant is something that stays true after every allowed move. Parity means whether a count is odd or even. Flipping two distinct switches changes the number that are on by zero or two in either direction. Equal parity is necessary to reach a target. It is also sufficient here because mismatches can be paired and fixed. Restrictions on which switches may be paired could break that argument.",
+  "er": "An ER storeroom test panel toggles any two shelf lights per button press. Pairing lights that disagree with a reference photo fixes two mismatches each time.",
+  "demo": "left = \"0001\"\nright = \"1011\"\ndifferent = sum(a != b for a,b in zip(left, right))\nprint(different % 2)",
+  "steps": [
+   "zip pairs characters at equal positions. Each unequal comparison adds one to the sum.",
+   "The remainder after division by two tells whether every mismatch can have a partner."
+  ],
+  "task": "x is [start,goal], two equal-length strings of 0 to 60 binary digits. One move flips any two distinct positions in start. Return a Boolean indicating whether zero or more moves can reach goal. Empty strings are allowed.",
+  "bad": "def solve(x):\n    start, goal = x\n    diff = sum(a != b for a,b in zip(start, goal))\n    return start.count(\"1\") == goal.count(\"1\")",
+  "good": "def solve(x):\n    start, goal = x\n    diff = sum(a != b for a,b in zip(start, goal))\n    return diff % 2 == 0",
+  "tests": [
+   [
+    [
+     "10",
+     "01"
+    ],
+    true
+   ],
+   [
+    [
+     "00",
+     "11"
+    ],
+    true
+   ],
+   [
+    [
+     "",
+     ""
+    ],
+    true
+   ],
+   [
+    [
+     "0",
+     "1"
+    ],
+    false
+   ],
+   [
+    [
+     "1101",
+     "0000"
+    ],
+    false
+   ],
+   [
+    [
+     "1111",
+     "0000"
+    ],
+    true
+   ],
+   [
+    [
+     "0010",
+     "1110"
+    ],
+    true
+   ]
+  ],
+  "hint": "If two dark lights turn on, which property of the count actually survives?",
+  "trap": "The faulty test conserves the exact number of lit switches. Two equal switches can flip together, so only the parity of the mismatch count determines reachability here.",
+  "tools": [
+   "CPython",
+   "itertools"
+  ],
+  "setup": "Run python -i switches.py in a terminal after saving the script. Import combinations from itertools and use integers 0 to 15 as four-bit switch patterns, where v ^ (1 << i) toggles bit i.",
+  "field": [
+   "1. List all index pairs with combinations(range(4),2). Starting at zero, use a set and worklist to visit every state obtained by toggling each pair.",
+   "2. Repeat allowing only (0,1) and (2,3). Find a pattern with even parity absent from the second search.",
+   "3. Keep both state lists. Check that they have eight and four members respectively, then explain why enumeration becomes expensive as the panel grows."
+  ],
+  "refs": [
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/resources/mit6_042js15_textbook_pdf/",
+   "https://docs.python.org/3/library/itertools.html"
+  ]
+ },
+ {
+  "s": 3,
+  "track": "logic-math",
+  "key": "logic-math-overlap",
+  "title": "Count overlaps by inclusion and exclusion",
+  "why": "When two groups overlap, summing their sizes counts each shared member twice. Inclusion and exclusion corrects this by subtracting the overlap once when counting a union. To count members of exactly one group, remove both copies. For recurring schedules that start together at tick zero, shared ticks repeat at the least common multiple of the periods. Offsets would change where the first positive overlap occurs.",
+  "er": "Two label printers run self-checks every few minutes from a shared start. A power log needs minutes when exactly one printer runs a check.",
+  "demo": "from math import lcm\na,b = 4,6\nn = 25\nshared = n // lcm(a,b)\nprint(n//a + n//b - shared)",
+  "steps": [
+   "Integer division counts full positive periods through n, including a tick exactly at n.",
+   "The least common multiple is the first positive shared tick. Removing one copy leaves the number of ticks covered by either schedule, including shared ticks."
+  ],
+  "task": "x is [n,a,b] of integers with 0 <= n <= 1000000 and 1 <= a,b <= 1000. Return the integer count of ticks from 1 through n divisible by exactly one of a and b. Equal periods are allowed. Tick zero is excluded.",
+  "bad": "def solve(x):\n    from math import lcm\n    n,a,b = x\n    both = n // lcm(a,b)\n    return n//a + n//b - both",
+  "good": "def solve(x):\n    from math import lcm\n    n,a,b = x\n    both = n // lcm(a,b)\n    return n//a + n//b - 2*both",
+  "tests": [
+   [
+    [
+     5,
+     2,
+     3
+    ],
+    3
+   ],
+   [
+    [
+     6,
+     2,
+     3
+    ],
+    3
+   ],
+   [
+    [
+     0,
+     1,
+     1
+    ],
+    0
+   ],
+   [
+    [
+     12,
+     4,
+     4
+    ],
+    0
+   ],
+   [
+    [
+     15,
+     3,
+     5
+    ],
+    6
+   ],
+   [
+    [
+     4,
+     9,
+     2
+    ],
+    2
+   ],
+   [
+    [
+     16,
+     2,
+     4
+    ],
+    4
+   ]
+  ],
+  "hint": "How many copies of a shared tick appear in the sum? How many should remain in this particular report?",
+  "trap": "Subtracting the overlap once counts a union. Exactly one schedule must fire, so remove every copy of every shared tick from the two counts.",
+  "tools": [
+   "CPython",
+   "unittest"
+  ],
+  "setup": "Save a file named test_ticks.py with import unittest and a class inheriting unittest.TestCase. Put assertions in a method whose name begins with test_ and run python -m unittest -v test_ticks.",
+  "field": [
+   "1. Check a closed formula against sum((t%a==0)!=(t%b==0) for t in range(1,n+1)) for periods 1 through 6 and n from 0 through 24.",
+   "2. Write a second test for a union by changing the predicate to or. Include equal periods and the first shared tick.",
+   "3. Save the passing transcript and the first disagreement when the formulas are swapped. Require all 900 cases per rule to agree and explain the time cost of scanning long schedules."
+  ],
+  "refs": [
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/resources/mit6_042js15_textbook_pdf/",
+   "https://docs.python.org/3/library/unittest.html"
+  ]
+ },
+ {
+  "s": 3,
+  "track": "logic-math",
+  "key": "logic-math-recurrence",
+  "title": "Solve a recurrence by splitting on the last symbol",
+  "why": "A recurrence describes a count using smaller instances of the same problem. Suppose a label may contain zeros and ones but consecutive ones jam a scanner. Every valid label of length at least two ends either in zero or in zero followed by one. Removing that suffix gives two disjoint groups of shorter labels. Initial counts anchor the rule. A different forbidden pattern may need more information about the previous symbols.",
+  "er": "An equipment printer accepts long and short marks but cannot print two long marks together. Classifying legal strips by their final marks avoids counting a strip twice.",
+  "demo": "a,b = 1,2\nfor length in range(2,5):\n    a,b = b,a+b\nprint(b)",
+  "steps": [
+   "The first two counts describe lengths zero and one. A tuple assignment reads both old values before writing either new one.",
+   "Trace the pairs for lengths two through four. At each step the second value counts all legal labels of that length."
+  ],
+  "task": "x is an integer length from 0 to 50. Return the integer number of binary strings of length x containing no adjacent ones. Leading zeros count. There is exactly one empty string.",
+  "bad": "def solve(x):\n    a,b = 1,2\n    for i in range(x):\n        a,b = b,2*b\n    return a",
+  "good": "def solve(x):\n    a,b = 1,2\n    for i in range(x):\n        a,b = b,a+b\n    return a",
+  "tests": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    8
+   ],
+   [
+    7,
+    34
+   ],
+   [
+    10,
+    144
+   ]
+  ],
+  "hint": "Which length has exactly one possible string? How many choices remain if there is just one slot?",
+  "trap": "Doubling assumes every prefix accepts both final symbols. Prefixes ending in one cannot accept another one. Count the two disjoint endings using their different prefix lengths.",
+  "tools": [
+   "CPython",
+   "itertools"
+  ],
+  "setup": "Run python in a terminal and enter from itertools import product. product('01',repeat=n) yields tuples of characters, and ''.join(t) turns a tuple into a string.",
+  "field": [
+   "1. For lengths 0 through 9, count generated strings whose text lacks '11'. Compare the results with your recurrence in a script run with python labels.py.",
+   "2. Change the forbidden run to '111'. Classify valid endings into 0, 01 and 011, then derive and test the new initial counts.",
+   "3. Save a ten-row table with both calculated and enumerated counts. Require zero differences and explain the memory benefit of keeping just a few recent counts."
+  ],
+  "refs": [
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/resources/mit6_042js15_textbook_pdf/",
+   "https://docs.python.org/3/library/itertools.html"
+  ]
+ },
+ {
+  "s": 3,
+  "track": "logic-math",
+  "key": "logic-math-strong",
+  "title": "Certify a construction by strong induction",
+  "why": "Strong induction lets you assume a claim for every smaller size while proving the current size. To show every shipment of at least two crates can be built from two-crate and three-crate bundles, establish both starting sizes. For larger sizes remove two crates and invoke a smaller case. One verified example cannot bridge a gap in the starting sizes. A consecutive block of cases can establish an infinite tail.",
+  "er": "A supply clerk has sealed cartons of two and three rolls. Once two consecutive order sizes are covered, adding cartons of two covers every larger order.",
+  "demo": "known = {0}\nfor n in range(1,11):\n    if n-3 in known or n-4 in known:\n        known.add(n)\nprint(min(k for k in range(1,9) if {k,k+1,k+2} <= known))",
+  "steps": [
+   "Begin with zero, then add a total only when removing one legal bundle gives a known smaller total.",
+   "The subset operator checks three consecutive totals. Find the earliest complete block, then reason why adding three can extend it forever."
+  ],
+  "task": "x is [a,b,limit] with integer bundle sizes 2 <= a < b <= 12 and 0 <= limit <= 100. Unlimited bundles of either size are available. Return the smallest positive k such that each total k through k+a-1 can be formed and the full block ends at or below limit. Return -1 if no such k exists.",
+  "bad": "def solve(x):\n    a,b,limit = x\n    known = {0}\n    for n in range(1,limit+1):\n        if n-a in known or n-b in known:\n            known.add(n)\n        if all(n-i in known for i in range(a-1)) and n >= a:\n            return n-a+1\n    return -1",
+  "good": "def solve(x):\n    a,b,limit = x\n    known = {0}\n    for n in range(1,limit+1):\n        if n-a in known or n-b in known:\n            known.add(n)\n        if all(n-i in known for i in range(a)) and n >= a:\n            return n-a+1\n    return -1",
+  "tests": [
+   [
+    [
+     3,
+     5,
+     2
+    ],
+    -1
+   ],
+   [
+    [
+     2,
+     5,
+     3
+    ],
+    -1
+   ],
+   [
+    [
+     2,
+     3,
+     3
+    ],
+    2
+   ],
+   [
+    [
+     3,
+     4,
+     7
+    ],
+    -1
+   ],
+   [
+    [
+     3,
+     4,
+     8
+    ],
+    6
+   ],
+   [
+    [
+     4,
+     6,
+     25
+    ],
+    -1
+   ],
+   [
+    [
+     3,
+     5,
+     10
+    ],
+    8
+   ]
+  ],
+  "hint": "If a block has only a minus one totals, which remainder might be missing? Does the last total fit inside the limit?",
+  "trap": "The shortened check accepts a partial block and reports an unverified first total. Check all a consecutive sizes, one per remainder modulo a, before extending by a.",
+  "tools": [
+   "CPython",
+   "itertools"
+  ],
+  "setup": "Create proof.py and run python proof.py from its directory. Use from itertools import product and form a set of a*i+b*j over product(range(41),repeat=2) to enumerate totals through 40 independently.",
+  "field": [
+   "1. For carton sizes 4 and 7, list the first four consecutive reachable totals and mark their remainders on division by four.",
+   "2. Replace 7 with 6. Look for a missing remainder and prove whether any larger limit could help.",
+   "3. Keep the enumerated totals through 40 and a short induction proof with the base block 18 through 21. Explain why finite search alone cannot establish an infinite claim."
+  ],
+  "refs": [
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/resources/mit6_042js15_textbook_pdf/",
+   "https://docs.python.org/3/library/itertools.html"
+  ]
+ },
+ {
+  "s": 4,
+  "track": "alg-design",
+  "key": "alg-design-exchange",
+  "title": "Justify an earliest-finish schedule",
+  "why": "A greedy algorithm commits to one local choice at a time. To fit the most reservations on one machine, choose the compatible job that ends earliest. An exchange argument explains why. Replacing the first job of an optimal schedule with this choice leaves at least as much time for all later jobs. Repeat on the remaining schedule. The argument counts jobs equally and cannot guarantee the highest total revenue.",
+  "er": "An ER label printer has competing test windows. Replacing a long first booking with one that finishes sooner leaves every later booking available.",
+  "demo": "jobs = [[2,8],[5,6],[3,4]]\nordered = sorted(jobs,key=lambda j:j[1])\nprint(ordered[0])",
+  "steps": [
+   "lambda j:j[1] tells sorted to compare finish times, the second value in each pair.",
+   "Trace the earliest finish even if that job starts later than a competitor."
+  ],
+  "task": "x lists 0 to 50 bookings [start,end] of integer ticks with 0 <= start < end <= 500. Duplicates are separate requests. Return the largest integer count that fits on one machine. An end may equal the next start. Choose any tied schedule and return only its count.",
+  "bad": "def solve(x):\n    count = end = 0\n    for a,b in sorted(x,key=lambda job:job[0]):\n        if a >= end:\n            end = b\n            count += 1\n    return count",
+  "good": "def solve(x):\n    count = end = 0\n    for a,b in sorted(x,key=lambda job:job[1]):\n        if a >= end:\n            end = b\n            count += 1\n    return count",
+  "tests": [
+   [
+    [
+     [
+      2,
+      4
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     [
+      0,
+      9
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    2
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     [
+      2,
+      6
+     ],
+     [
+      0,
+      8
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      7,
+      9
+     ]
+    ],
+    3
+   ],
+   [
+    [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     [
+      5,
+      9
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    3
+   ]
+  ],
+  "hint": "What resource does the first booking leave for later choices? Try an early starter that occupies nearly the entire schedule.",
+  "trap": "Sorting by start can commit to a long booking and block several shorter ones. Order by finish to preserve every feasible continuation after the exchange.",
+  "tools": [
+   "CPython",
+   "itertools"
+  ],
+  "setup": "In schedule.py import combinations from itertools. Generate subsets with combinations(jobs,k) for each k from zero through len(jobs), and run python schedule.py in the same directory.",
+  "field": [
+   "1. Build a small exhaustive checker using six intervals. Sort each subset by start and compare adjacent end and start times to decide feasibility.",
+   "2. Add prices to three bookings [0,6], [1,2], [3,4] of 10, 2 and 2. Recompute the optimum by total price.",
+   "3. Keep the chosen schedules and the exhaustive totals. Require a count match under equal values and explain why a two-booking schedule loses six units under prices."
+  ],
+  "refs": [
+   "https://www.cs.princeton.edu/courses/archive/spring13/cos423/lectures/04GreedyAlgorithmsI.pdf#page=13",
+   "https://docs.python.org/3/library/itertools.html"
+  ]
+ },
+ {
+  "s": 4,
+  "track": "alg-design",
+  "key": "alg-design-cut",
+  "title": "Grow a minimum spanning tree across a cut",
+  "why": "A spanning tree connects every vertex without cycles. A cut divides the vertices into those already connected and those still outside. In an undirected weighted graph, a cheapest edge across this cut safely extends a growing minimum tree. If an optimal completion lacks it, insert it and remove another crossing edge from the resulting cycle. Ties may yield different trees with the same cost. A disconnected graph has no spanning tree.",
+  "er": "A facilities crew links supply rooms with cable. Each new cable must connect a room on the existing network to one still outside it.",
+  "demo": "inside = {2,3}\nedges = [[2,3,1],[2,5,8],[4,3,4]]\nprint(min(w for a,b,w in edges if (a in inside)!=(b in inside)))",
+  "steps": [
+   "The two membership tests differ only when the edge crosses the cut. Either endpoint may be inside.",
+   "Discard internal edges before comparing the remaining prices."
+  ],
+  "task": "x is [n,edges] with 1 to 20 vertices numbered 0 through n-1 and 0 to 80 undirected edges [a,b,w]. Endpoints are distinct vertex integers. Integer costs range from 0 to 100. Parallel edges are allowed. Return the integer minimum total tree cost, 0 for one vertex and -1 if disconnected. Ties affect no total.",
+  "bad": "def solve(x):\n    n,edges = x\n    seen,cost = {0},0\n    while len(seen) < n:\n        options = [(w,a,b) for a,b,w in edges if a in seen and b not in seen]\n        if not options:\n            return -1\n        w,a,b = min(options)\n        seen.update([a,b])\n        cost += w\n    return cost",
+  "good": "def solve(x):\n    n,edges = x\n    seen,cost = {0},0\n    while len(seen) < n:\n        options = [(w,a,b) for a,b,w in edges if (a in seen) != (b in seen)]\n        if not options:\n            return -1\n        w,a,b = min(options)\n        seen.update([a,b])\n        cost += w\n    return cost",
+  "tests": [
+   [
+    [
+     3,
+     [
+      [
+       0,
+       1,
+       4
+      ],
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       0,
+       2,
+       9
+      ]
+     ]
+    ],
+    7
+   ],
+   [
+    [
+     2,
+     [
+      [
+       1,
+       0,
+       5
+      ]
+     ]
+    ],
+    5
+   ],
+   [
+    [
+     1,
+     []
+    ],
+    0
+   ],
+   [
+    [
+     3,
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    -1
+   ],
+   [
+    [
+     3,
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       2,
+       1,
+       2
+      ],
+      [
+       0,
+       2,
+       9
+      ]
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     2,
+     [
+      [
+       0,
+       1,
+       7
+      ],
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     3,
+     [
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       1,
+       2,
+       1
+      ]
+     ]
+    ],
+    2
+   ]
+  ],
+  "hint": "If someone reverses every pair of endpoints on a cable invoice, should the estimate change?",
+  "trap": "The faulty boundary condition accepts only edges written with the reached endpoint first. Check for exactly one reached endpoint, independent of how an undirected edge is stored.",
+  "tools": [
+   "CPython",
+   "NetworkX"
+  ],
+  "setup": "In an activated local Python environment run python -m pip install networkx and start python. Enter import networkx as nx and use nx.MultiGraph() for parallel edges.",
+  "field": [
+   "1. Create g=nx.MultiGraph() and call g.add_weighted_edges_from([(0,1,5),(1,0,2),(2,1,4),(0,2,4)]). Compare nx.minimum_spanning_tree(g,algorithm='prim') with the 'kruskal' variant.",
+   "2. Use t.size(weight='weight') on each result. Add an isolated vertex with g.add_node(3) and compare nx.is_connected(g) before and after.",
+   "3. Keep edge lists and totals. Verify both connected trees cost 6 and label the disconnected result as a forest. Explain how ties complicate exact edge comparisons."
+  ],
+  "refs": [
+   "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.tree.mst.minimum_spanning_tree.html",
+   "https://networkx.org/documentation/stable/tutorial.html"
+  ]
+ },
+ {
+  "s": 4,
+  "track": "alg-design",
+  "key": "alg-design-relax",
+  "title": "Certify shortest paths by relaxation",
+  "why": "Relaxing a directed edge means lowering the destination estimate when a cheaper route through its source appears. If each pass reads only the previous row of estimates, pass k gives the best costs using at most k edges. This follows by removing the last edge from any candidate route. A separate row prevents accidental extra hops. With a fixed hop limit the rule works even with negative prices.",
+  "er": "A dispatch clerk quotes courier prices with at most one transfer. A quote updated this round cannot immediately justify a further transfer in the same round.",
+  "demo": "old = [0,7,20]\nnew = old.copy()\nfor a,b,w in [[0,1,2],[1,2,4]]:\n    new[b] = min(new[b],old[a]+w)\nprint(new)",
+  "steps": [
+   "copy makes an independent row. Updating new leaves the source prices in old unchanged.",
+   "For each destination compare the old quote with a route extended from the previous row."
+  ],
+  "task": "x is [n,k,edges] with n from 2 to 16, k from 0 to 10, and up to 50 directed edges [a,b,w]. Vertices are integers 0 through n-1 and weights are integers -20 through 20. Loops and repeats are allowed. Return the integer minimum cost from 0 to n-1 using at most k edges, or the string \"none\" if unreachable.",
+  "bad": "def solve(x):\n    n,k,edges = x\n    cost = [0] + [float(\"inf\")]*(n-1)\n    for _ in range(k):\n        new = cost.copy()\n        for a,b,w in edges:\n            new[b] = min(new[b],new[a]+w)\n        cost = new\n    return \"none\" if cost[-1] == float(\"inf\") else cost[-1]",
+  "good": "def solve(x):\n    n,k,edges = x\n    cost = [0] + [float(\"inf\")]*(n-1)\n    for _ in range(k):\n        new = cost.copy()\n        for a,b,w in edges:\n            new[b] = min(new[b],cost[a]+w)\n        cost = new\n    return \"none\" if cost[-1] == float(\"inf\") else cost[-1]",
+  "tests": [
+   [
+    [
+     2,
+     1,
+     [
+      [
+       0,
+       1,
+       8
+      ]
+     ]
+    ],
+    8
+   ],
+   [
+    [
+     3,
+     1,
+     [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ]
+    ],
+    "none"
+   ],
+   [
+    [
+     3,
+     2,
+     [
+      [
+       1,
+       2,
+       -3
+      ],
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ],
+    -1
+   ],
+   [
+    [
+     2,
+     0,
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    "none"
+   ],
+   [
+    [
+     3,
+     1,
+     [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       1,
+       2,
+       2
+      ],
+      [
+       0,
+       2,
+       8
+      ]
+     ]
+    ],
+    8
+   ],
+   [
+    [
+     4,
+     2,
+     [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2,
+       3,
+       -4
+      ]
+     ]
+    ],
+    "none"
+   ],
+   [
+    [
+     2,
+     3,
+     [
+      [
+       0,
+       1,
+       3
+      ]
+     ]
+    ],
+    3
+   ]
+  ],
+  "hint": "Can changing only the edge order change a legal route? Which row contains prices with exactly the right hop allowance?",
+  "trap": "Reading a source already improved this pass can chain several edges in a single round. Freeze the source row until every edge has been processed.",
+  "tools": [
+   "CPython",
+   "NetworkX"
+  ],
+  "setup": "Run python -m pip install networkx in a virtual environment and open python. Enter import networkx as nx and build a directed graph with g=nx.DiGraph().",
+  "field": [
+   "1. Call g.add_weighted_edges_from([(0,2,9),(0,1,4),(1,2,-2)]) on that graph. Compare nx.bellman_ford_path(g,0,2) with your one-pass and two-pass prices.",
+   "2. Reverse only the input order and run both passes again. Draw the final edge that justifies each improvement.",
+   "3. Save both cost tables. Require an unchanged one-hop cost of 9 and two-hop cost of 2. Explain why an unrestricted route library cannot alone validate a hop budget."
+  ],
+  "refs": [
+   "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.weighted.bellman_ford_path.html",
+   "https://networkx.org/documentation/stable/tutorial.html"
+  ]
+ },
+ {
+  "s": 4,
+  "track": "alg-design",
+  "key": "alg-design-flow",
+  "title": "Check a flow against a cut certificate",
+  "why": "Flow assigns a quantity to every directed link without exceeding its capacity. Intermediate stations must send out exactly what they receive. A cut separating source and destination limits total throughput to the sum of capacities crossing outward. A feasible flow matching that bound certifies optimality without searching for other routes. A loose cut leaves optimality undecided, even when the proposed flow happens to be best.",
+  "er": "A conveyor audit tracks cartons through a sorting room. A full outbound belt proves a limit only if the upstream ledger balances and every outward belt in the chosen boundary was counted.",
+  "demo": "inside = {0,1}\nlanes = [[0,1,9],[1,2,4],[2,0,3]]\nprint(sum(c for a,b,c in lanes if a in inside and b not in inside))",
+  "steps": [
+   "Each triple gives a starting station, destination and capacity. Filter for links leaving the chosen group.",
+   "Ignore transfers inside the group and links that enter it from outside."
+  ],
+  "task": "x is [n,inside,edges] with n from 2 to 12, vertices 0 through n-1 and inside a list of distinct vertices including 0 but excluding n-1. Up to 40 directed links [a,b,capacity,flow] join distinct vertices, with integer capacity 0 to 50 and integer flow -5 to 60. Repeats are separate. Return true exactly when all flows are within [0,capacity], every intermediate vertex balances, and net outflow from 0 equals summed outward cut capacity.",
+  "bad": "def solve(x):\n    n,inside,edges = x\n    net,cap = [0]*n,0\n    for a,b,c,f in edges:\n        if not 0 <= f <= c:\n            return False\n        net[a] += f\n        net[b] -= f\n        if (a in inside) != (b in inside):\n            cap += c\n    return not any(net[1:-1]) and net[0] == cap",
+  "good": "def solve(x):\n    n,inside,edges = x\n    net,cap = [0]*n,0\n    for a,b,c,f in edges:\n        if not 0 <= f <= c:\n            return False\n        net[a] += f\n        net[b] -= f\n        if a in inside and b not in inside:\n            cap += c\n    return not any(net[1:-1]) and net[0] == cap",
+  "tests": [
+   [
+    [
+     2,
+     [
+      0
+     ],
+     [
+      [
+       0,
+       1,
+       3,
+       3
+      ]
+     ]
+    ],
+    true
+   ],
+   [
+    [
+     2,
+     [
+      0
+     ],
+     [
+      [
+       0,
+       1,
+       3,
+       3
+      ],
+      [
+       1,
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    true
+   ],
+   [
+    [
+     3,
+     [
+      0
+     ],
+     [
+      [
+       0,
+       1,
+       5,
+       5
+      ],
+      [
+       1,
+       2,
+       7,
+       4
+      ]
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     3,
+     [
+      0,
+      1
+     ],
+     [
+      [
+       0,
+       1,
+       8,
+       4
+      ],
+      [
+       1,
+       2,
+       4,
+       4
+      ],
+      [
+       2,
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    true
+   ],
+   [
+    [
+     2,
+     [
+      0
+     ],
+     [
+      [
+       0,
+       1,
+       2,
+       3
+      ]
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     3,
+     [
+      0
+     ],
+     []
+    ],
+    true
+   ],
+   [
+    [
+     2,
+     [
+      0
+     ],
+     [
+      [
+       0,
+       1,
+       4,
+       3
+      ]
+     ]
+    ],
+    false
+   ]
+  ],
+  "hint": "Does an empty return belt add any capacity to the outward trip? Which links cross the boundary in the required direction?",
+  "trap": "The faulty cut includes incoming as well as outgoing capacity. Count only outward links when forming the upper bound, while keeping both directions in each station balance.",
+  "tools": [
+   "CPython",
+   "NetworkX"
+  ],
+  "setup": "Start python after installing NetworkX with python -m pip install networkx in a local environment. Enter import networkx as nx, then g=nx.DiGraph() and g.add_edge(0,1,capacity=5).",
+  "field": [
+   "1. Add edges 1 to 2 of capacity 3 and 2 to 1 of capacity 7. Run nx.maximum_flow(g,0,2) and nx.minimum_cut(g,0,2).",
+   "2. Raise the forward capacity from 3 to 6 and repeat. Locate the new limiting boundary using the partition returned by minimum_cut.",
+   "3. Save values, partitions and flow dictionaries. Require equal flow and cut totals of 3 then 5 and discuss the difference between finding an optimum and checking a witness."
+  ],
+  "refs": [
+   "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.flow.maximum_flow.html",
+   "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.flow.minimum_cut.html"
+  ]
+ },
+ {
+  "s": 4,
+  "track": "alg-design",
+  "key": "alg-design-cover",
+  "title": "Bound a vertex cover with a matching",
+  "why": "A vertex cover selects endpoints so every undirected edge touches a selected vertex. A matching is a collection of edges sharing no endpoints. Every cover needs at least one vertex per matched edge. Greedily adding disjoint edges until none fit gives a maximal matching. Taking both endpoints covers every edge and costs at most twice the optimum. This guarantee assumes equal vertex costs and does not promise the smallest possible cover.",
+  "er": "A stockroom needs a scanner at one end of each corridor. Corridors without shared endpoints force separate purchases, which gives a lower bound for checking a proposed budget.",
+  "demo": "used = set()\nfor a,b in [[2,3],[3,4],[4,5]]:\n    if a not in used and b not in used:\n        used.update([a,b])\nprint(sorted(used))",
+  "steps": [
+   "The set tracks every endpoint of a chosen edge. Both tests must pass before taking a new edge.",
+   "Trace which edge gets skipped because an endpoint was already taken, then sort the chosen labels."
+  ],
+  "task": "x contains 0 to 50 undirected edges [a,b] between distinct integer vertices 0 to 25. Reversed edges and duplicates may occur. Scan in given order. Take an edge only if neither endpoint has appeared in a previously taken edge. Return the sorted increasing list of all taken endpoints, or [] for no edges.",
+  "bad": "def solve(x):\n    used = set()\n    for a,b in x:\n        if a not in used or b not in used:\n            used.update([a,b])\n    return sorted(used)",
+  "good": "def solve(x):\n    used = set()\n    for a,b in x:\n        if a not in used and b not in used:\n            used.update([a,b])\n    return sorted(used)",
+  "tests": [
+   [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    [
+     0,
+     1,
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   [
+    [],
+    []
+   ],
+   [
+    [
+     [
+      3,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     [
+      0,
+      4
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    [
+     0,
+     4
+    ]
+   ],
+   [
+    [
+     [
+      2,
+      3
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    [
+     0,
+     1,
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     [
+      5,
+      2
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      1,
+      6
+     ]
+    ],
+    [
+     1,
+     2,
+     5,
+     6
+    ]
+   ]
+  ],
+  "hint": "When is an edge already covered? Can two edges sharing a hub give two independent lower bounds?",
+  "trap": "Using or admits edges sharing an endpoint with a previous choice. This destroys the disjointness argument and may select every leaf of a star. Require both endpoints to be free.",
+  "tools": [
+   "CPython",
+   "NetworkX"
+  ],
+  "setup": "In a terminal with an active Python environment run python -m pip install networkx, then python. Enter import networkx as nx and g=nx.star_graph(6).",
+  "field": [
+   "1. Find m=nx.maximal_matching(g) and flatten it with c={v for edge in m for v in edge}. Test all(a in c or b in c for a,b in g.edges).",
+   "2. Compare c with the hub alone, then repeat on nx.path_graph(6). Check coverage separately from the number of chosen vertices.",
+   "3. Retain the two matchings and covers. Verify the star uses twice the optimum and each cover has two vertices per matching edge. Explain the cost of demanding an exact optimum."
+  ],
+  "refs": [
+   "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.matching.maximal_matching.html",
+   "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.approximation.vertex_cover.min_weighted_vertex_cover.html"
+  ]
+ },
+ {
+  "s": 4,
+  "track": "alg-scale",
+  "key": "alg-scale-doubling",
+  "title": "Price an entire sequence of appends",
+  "why": "An array backed by a fixed block eventually fills. Moving its contents to a larger block makes a single append expensive. Doubling space keeps the sum of all earlier copy counts small relative to the final size because the old capacities form a geometric series. Amortized cost divides total work across the whole sequence. It gives no guarantee that an individual append meets a tight latency limit.",
+  "er": "An ER desk doubles the number of label slots whenever a tray fills. Moving the old cards is costly on that day, even if total moves over a year are modest.",
+  "demo": "capacity = 2\ncopies = 0\nfor used in range(7):\n    if used == capacity:\n        copies,capacity = copies+used,capacity*2\nprint(copies)",
+  "steps": [
+   "used counts items in the array before the next append. Equality means the current block has no free space.",
+   "When resizing, count the occupied slots once and double capacity. Do not include the new item in that copy."
+  ],
+  "task": "x is [n,c] with integer append count 0 to 10000 and starting capacity 1 to 100. Begin empty. Immediately before each append to a full array, double capacity and copy every current element once. Return [total copied elements,final capacity] as integers, excluding writes of new elements.",
+  "bad": "def solve(x):\n    n,c = x\n    moves = 0\n    while c <= n:\n        moves += c\n        c *= 2\n    return [moves,c]",
+  "good": "def solve(x):\n    n,c = x\n    moves = 0\n    while c < n:\n        moves += c\n        c *= 2\n    return [moves,c]",
+  "tests": [
+   [
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   [
+    [
+     4,
+     2
+    ],
+    [
+     2,
+     4
+    ]
+   ],
+   [
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     3
+    ]
+   ],
+   [
+    [
+     3,
+     3
+    ],
+    [
+     0,
+     3
+    ]
+   ],
+   [
+    [
+     7,
+     3
+    ],
+    [
+     9,
+     12
+    ]
+   ],
+   [
+    [
+     9,
+     1
+    ],
+    [
+     15,
+     16
+    ]
+   ],
+   [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ]
+  ],
+  "hint": "At the instant a block becomes full, has any insertion actually asked for the next slot?",
+  "trap": "The faulty loop reserves a larger block even when the final item fits exactly. Grow only when demand exceeds available slots.",
+  "tools": [
+   "GCC",
+   "libstdc++"
+  ],
+  "setup": "Use a C++ file with #include <vector>, #include <iostream> and int main() containing the experiment. Build with g++ -std=c++17 growth.cpp -o growth and run ./growth.",
+  "field": [
+   "1. Append integers 0 through 63 to a std::vector<int>. Print size() and capacity() whenever capacity changes, keeping the prior value before each push_back.",
+   "2. Repeat after calling reserve(64) before the loop. Compare observed capacities with the doubling model without assuming the library uses that exact policy.",
+   "3. Save the traces and count capacity changes during the 64 appends. Expect zero with reservation. Explain how preallocation trades spare space for fewer moves."
+  ],
+  "refs": [
+   "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/79a07dc1cb47d76dae2ffedc701e3d2b_MIT6_006S20_lec2.pdf#page=4",
+   "https://eel.is/c%2B%2Bdraft/vector.capacity"
+  ]
+ },
+ {
+  "s": 4,
+  "track": "alg-scale",
+  "key": "alg-scale-bloom",
+  "title": "Interpret a Bloom filter result",
+  "why": "A Bloom filter records likely membership using a compact row of bits. An insertion sets all positions assigned to an item. A query checks those same positions. One missing bit rules the item out if bits were never cleared. All bits present means only a possible match, since several other items may have set them. An exact lookup is still needed before making a decision that cannot tolerate false positives.",
+  "er": "A label desk marks several shared boxes on a checklist per dispatched parcel. A blank required box disproves a dispatch, while a complete pattern could belong to several other parcels together.",
+  "demo": "bits = [0]*6\nfor i in [4,0,2]:\n    bits[i] = 1\nprint(all(bits[i] for i in [2,5]))",
+  "steps": [
+   "Multiplying the list creates six zero slots. Assignment sets each indicated slot to one.",
+   "all requires a nonzero value at every queried position. Inspect both requested slots, including the one at the far end."
+  ],
+  "task": "x is [m,insertions,query] where m is an integer 1 to 64. Each of 0 to 50 insertions and the query is a list of exactly two precomputed integer positions from 0 through m-1. Repeated positions are valid. Starting with all bits clear, set every inserted position. Return \"maybe\" if both query positions are set and \"absent\" otherwise.",
+  "bad": "def solve(x):\n    m,insertions,query = x\n    bits = [False]*m\n    for pair in insertions:\n        for i in pair:\n            bits[i] = True\n    return \"maybe\" if any(bits[i] for i in query) else \"absent\"",
+  "good": "def solve(x):\n    m,insertions,query = x\n    bits = [False]*m\n    for pair in insertions:\n        for i in pair:\n            bits[i] = True\n    return \"maybe\" if all(bits[i] for i in query) else \"absent\"",
+  "tests": [
+   [
+    [
+     5,
+     [
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "maybe"
+   ],
+   [
+    [
+     4,
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "absent"
+   ],
+   [
+    [
+     1,
+     [],
+     [
+      0,
+      0
+     ]
+    ],
+    "absent"
+   ],
+   [
+    [
+     4,
+     [
+      [
+       0,
+       1
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "maybe"
+   ],
+   [
+    [
+     6,
+     [
+      [
+       0,
+       3
+      ]
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "absent"
+   ],
+   [
+    [
+     2,
+     [
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "maybe"
+   ]
+  ],
+  "hint": "What does each unset bit prove? Can two insertions together mimic a third one?",
+  "trap": "Checking any set bit makes a partial match pass. Require the full pattern, while preserving uncertainty because unrelated items may share those positions.",
+  "tools": [
+   "Redis",
+   "redis-cli"
+  ],
+  "setup": "Open redis-cli against a disposable local Redis instance with probabilistic commands enabled. Use COMMAND INFO BF.RESERVE to check availability and use fresh keys if the example names already exist.",
+  "field": [
+   "1. Enter BF.RESERVE lab_bloom 0.05 100 then BF.MADD lab_bloom cart crate tote. Run BF.MEXISTS lab_bloom crate rack tote.",
+   "2. Reserve a second filter with error rate 0.001 and the same capacity. Insert the same items and compare the Size entries from BF.INFO for each key.",
+   "3. Save both query arrays and sizes. Require all inserted items to test positive. Explain the memory cost of targeting fewer false positives and why one absent item cannot validate a rate."
+  ],
+  "refs": [
+   "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/",
+   "https://redis.io/docs/latest/commands/bf.reserve/"
+  ]
+ },
+ {
+  "s": 4,
+  "track": "alg-scale",
+  "key": "alg-scale-reservoir",
+  "title": "Sample one record from an unknown stream",
+  "why": "A reservoir keeps a sample while records pass once. For a sample of one, keep the first record. At position i, replace the current selection with probability one divided by i. An earlier record had probability 1/(i-1), then survives with probability (i-1)/i. Multiplying gives equal chances for all positions. This relies on independent uniform draws, even when two different records share the same text label.",
+  "er": "An ER loading clerk wants one box label for a print-quality check before knowing the final shipment size. Later arrivals get a chance to replace the current choice.",
+  "demo": "chosen = \"P\"\nfor label,draw in [(\"Q\",1),(\"R\",0),(\"S\",2)]:\n    if draw == 0:\n        chosen = label\nprint(chosen)",
+  "steps": [
+   "Each pair records a new label and an already supplied random draw. A zero triggers replacement.",
+   "Trace the selected label after each arrival, keeping the previous label on every other draw."
+  ],
+  "task": "x is [items,draws] with 1 to 60 string labels and one integer draw per item. For position i counted from 1, its draw lies in 0 through i-1, so the first is 0. Replace the stored label whenever the draw is 0. Return the final label string. Use only the supplied draws. Labels may repeat.",
+  "bad": "def solve(x):\n    items,draws = x\n    chosen = items[0]\n    for item,d in zip(items,draws):\n        if d <= 1:\n            chosen = item\n    return chosen",
+  "good": "def solve(x):\n    items,draws = x\n    chosen = items[0]\n    for item,d in zip(items,draws):\n        if d == 0:\n            chosen = item\n    return chosen",
+  "tests": [
+   [
+    [
+     [
+      "a"
+     ],
+     [
+      0
+     ]
+    ],
+    "a"
+   ],
+   [
+    [
+     [
+      "a",
+      "b"
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "a"
+   ],
+   [
+    [
+     [
+      "z",
+      "y",
+      "x"
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "x"
+   ],
+   [
+    [
+     [
+      "q",
+      "p",
+      "r"
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "p"
+   ],
+   [
+    [
+     [
+      "n",
+      "n",
+      "m"
+     ],
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "n"
+   ],
+   [
+    [
+     [
+      "b",
+      "c",
+      "a",
+      "t"
+     ],
+     [
+      0,
+      0,
+      1,
+      3
+     ]
+    ],
+    "c"
+   ]
+  ],
+  "hint": "How many possible draws should cause replacement at the second position? At the tenth?",
+  "trap": "Accepting one as well as zero gives a later record two winning outcomes instead of one. Reserve a single winning draw at each arrival to keep earlier records equally likely.",
+  "tools": [
+   "CPython",
+   "itertools"
+  ],
+  "setup": "In a new file import product from itertools and Counter from collections. The expression product(range(1),range(2),range(3),range(4)) enumerates all draw histories for four arrivals.",
+  "field": [
+   "1. Use python sample_check.py to tally the final selected index for each history with Counter. Label the positions separately even when their text matches.",
+   "2. Expand to five positions and then change the replacement condition to accept draws below two. Observe which earlier position loses every chance.",
+   "3. Keep both histograms. Correct selection gives six histories per position for four arrivals and 24 for five. Explain why factorial enumeration is useful only for short streams."
+  ],
+  "refs": [
+   "https://dsf.berkeley.edu/cs286/papers/reservoirsampling-toms1985.pdf#page=1",
+   "https://docs.python.org/3/library/itertools.html"
+  ]
+ },
+ {
+  "s": 4,
+  "track": "alg-scale",
+  "key": "alg-scale-sketch",
+  "title": "Estimate frequencies with count-min counters",
+  "why": "A count-min sketch estimates frequencies using several rows of shared counters. Each item maps to one column per row. Positive updates add to every mapped counter. Collisions can raise counts in a row, so the smallest of the queried counters gives the tightest upper bound available from those rows. If all rows collide the estimate can still be high. Arbitrary negative updates can invalidate the upper bound.",
+  "er": "Each delivery gets a mark in two separate shared ledgers. A busy ledger may include other routes, so the smaller matching tally gives a tighter upper bound for the route of interest.",
+  "demo": "rows = [[1,9,3],[4,2,7]]\ncolumns = [1,0]\nhits = [row[c] for row,c in zip(rows,columns)]\nprint(min(hits))",
+  "steps": [
+   "zip matches each row with its own column index. Indexing the row retrieves the corresponding counter.",
+   "Select the smallest retrieved count, since unrelated updates can only add to a cell."
+  ],
+  "task": "x is [width,updates,query] with integer width 1 to 32 and 0 to 60 updates [i,j,amount]. For each update add the integer amount 1 to 50 to column i of row zero and column j of row one, initially all zero. Query is [p,q]. All columns are integers 0 through width-1. Return the integer minimum of the two queried cells.",
+  "bad": "def solve(x):\n    width,updates,query = x\n    a,b = [0]*width,[0]*width\n    for i,j,v in updates:\n        a[i] += v\n        b[j] += v\n    p,q = query\n    return max(a[p],b[q])",
+  "good": "def solve(x):\n    width,updates,query = x\n    a,b = [0]*width,[0]*width\n    for i,j,v in updates:\n        a[i] += v\n        b[j] += v\n    p,q = query\n    return min(a[p],b[q])",
+  "tests": [
+   [
+    [
+     2,
+     [
+      [
+       0,
+       1,
+       3
+      ]
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    3
+   ],
+   [
+    [
+     3,
+     [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       0,
+       2,
+       8
+      ]
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     1,
+     [],
+     [
+      0,
+      0
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     2,
+     [
+      [
+       0,
+       0,
+       7
+      ]
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     2,
+     [
+      [
+       0,
+       0,
+       3
+      ],
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    3
+   ],
+   [
+    [
+     2,
+     [
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       0,
+       1,
+       5
+      ]
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    8
+   ]
+  ],
+  "hint": "When a second item shares one column but misses the other, which counter contains less unrelated traffic?",
+  "trap": "Taking the larger counter picks the weaker upper bound. Take the smaller mapped count to limit overestimation under positive updates.",
+  "tools": [
+   "Redis",
+   "redis-cli"
+  ],
+  "setup": "Connect redis-cli to a disposable local Redis instance with the sketch commands enabled. Check COMMAND INFO CMS.INITBYDIM and use fresh key names for each run.",
+  "field": [
+   "1. Create CMS.INITBYDIM tiny_routes 2 2 and CMS.INITBYDIM wide_routes 64 2. On each key run CMS.INCRBY followed by the key and A 2 B 3 C 7 D 1 E 5.",
+   "2. Run CMS.QUERY on each key for A B C D E F. Compare estimates against an exact ledger where F has no updates.",
+   "3. Save both arrays and the largest overestimate for each. Require zero underestimates, then discuss why more columns may reduce collisions without guaranteeing accuracy on every stream."
+  ],
+  "refs": [
+   "https://redis.io/docs/latest/develop/data-types/probabilistic/count-min-sketch/",
+   "https://redis.io/docs/latest/commands/cms.query/"
+  ]
+ },
+ {
+  "s": 4,
+  "track": "alg-scale",
+  "key": "alg-scale-merge-io",
+  "title": "Budget external merge passes",
+  "why": "External sorting handles data larger than memory by sorting small batches into runs, then merging runs from storage. A run is a sorted sequence that can be scanned in order. If each input needs one buffer and output needs another, the number of simultaneous inputs is one less than the buffer count. Every fully materialized pass reads and writes the entire dataset. Real systems may stream the final output and avoid a write.",
+  "er": "A supply desk sorts boxes into ordered queues. One staging lane must remain free for the outgoing queue, so only the remaining lanes can feed a merge together.",
+  "demo": "runs = 13\nfan_in = 3\npasses = 0\nwhile runs > 1:\n    runs,passes = (runs+fan_in-1)//fan_in,passes+1\nprint(passes)",
+  "steps": [
+   "fan_in is the maximum number of input runs per merge. Adding fan_in minus one before integer division rounds the group count up.",
+   "Trace how many runs remain after each full pass. A partial group still forms an output run."
+  ],
+  "task": "x is [pages,buffers] with integer pages 0 to 100000 and buffers 3 to 100. Generate sorted runs of at most buffers pages using one full pass for nonempty data. Each later pass merges up to buffers-1 consecutive runs per group. Read and write every page once per pass, including lone runs. Return [total passes,total page transfers] as integers, or [0,0] when empty.",
+  "bad": "def solve(x):\n    pages,b = x\n    runs = (pages+b-1)//b\n    passes = int(pages > 0)\n    fan = b\n    while runs > 1:\n        runs = (runs+fan-1)//fan\n        passes += 1\n    return [passes,2*pages*passes]",
+  "good": "def solve(x):\n    pages,b = x\n    runs = (pages+b-1)//b\n    passes = int(pages > 0)\n    fan = b-1\n    while runs > 1:\n        runs = (runs+fan-1)//fan\n        passes += 1\n    return [passes,2*pages*passes]",
+  "tests": [
+   [
+    [
+     4,
+     4
+    ],
+    [
+     1,
+     8
+    ]
+   ],
+   [
+    [
+     9,
+     3
+    ],
+    [
+     3,
+     54
+    ]
+   ],
+   [
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     13,
+     4
+    ],
+    [
+     3,
+     78
+    ]
+   ],
+   [
+    [
+     12,
+     4
+    ],
+    [
+     2,
+     48
+    ]
+   ],
+   [
+    [
+     40,
+     4
+    ],
+    [
+     4,
+     320
+    ]
+   ],
+   [
+    [
+     6,
+     3
+    ],
+    [
+     2,
+     24
+    ]
+   ]
+  ],
+  "hint": "Which buffer receives the merged output? What happens when the initial runs exceed the available input buffers by one?",
+  "trap": "Using every buffer for input leaves no space to write results. Reserve one output buffer before calculating how many groups remain after a merge.",
+  "tools": [
+   "PostgreSQL",
+   "psql"
+  ],
+  "setup": "On a local PostgreSQL instance open psql against a practice database. Start with BEGIN then use SET LOCAL work_mem = '64kB' and SET LOCAL max_parallel_workers_per_gather = 0, ending each SQL statement with a semicolon.",
+  "field": [
+   "1. Run EXPLAIN (ANALYZE, BUFFERS) SELECT i FROM generate_series(1,100000) AS t(i) ORDER BY i DESC. Inspect the Sort Method and temp read or written blocks.",
+   "2. Change work_mem to '32MB' inside the transaction and repeat. Use ROLLBACK when finished. Check the Sort node separately from its input.",
+   "3. Keep both plans with the sort method and any disk usage. Confirm 100000 output rows each time and explain how extra memory per sort affects concurrent workloads. Actual transfers may differ from the model."
+  ],
+  "refs": [
+   "https://doxygen.postgresql.org/tuplesort_8c_source.html",
+   "https://www.postgresql.org/docs/current/using-explain.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "digital",
+  "key": "digital-adder",
+  "title": "Trace a full adder and its carry",
+  "why": "A full adder combines three single bits, two operands and a carry from the previous column. The low output records whether an odd number of inputs are one. The carry output records whether the total reached two. Chaining these cells builds a wider unsigned adder. The final carry reports unsigned overflow at that width. Signed overflow uses a different test because a signed top bit has a different meaning.",
+  "er": "A storeroom packs loose rolls in pairs. Each column keeps an unpaired roll and forwards one packed pair to the next shelf.",
+  "demo": "a,b,carry = 1,0,1\ntotal = a+b+carry\nprint([total%2,total//2])",
+  "steps": [
+   "Each input is a single bit. The remainder after division by two stays in this column.",
+   "Integer division counts complete pairs sent to the next column. Keep the outputs in the printed order."
+  ],
+  "task": "x is [a,b,c] of three integer bits, each 0 or 1. Return [sum bit,carry bit] as two integers representing a+b+c with the low bit first.",
+  "bad": "def solve(x):\n    a,b,c = x\n    total = a+b+c\n    return [total%2,a & b]",
+  "good": "def solve(x):\n    a,b,c = x\n    total = a+b+c\n    return [total%2,total//2]",
+  "tests": [
+   [
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   [
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   [
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   [
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  ],
+  "hint": "Which pairs of inputs can independently generate a carry? Does it matter which wire brought in a one?",
+  "trap": "The faulty carry examines only the two operands. An incoming carry plus either operand can also reach two. Count all three inputs before separating the output bits.",
+  "tools": [
+   "Icarus Verilog",
+   "vvp"
+  ],
+  "setup": "Create adder.v in a new directory. Declare module test with a three-bit reg named x, a two-bit wire y and an integer i. End Verilog statements with semicolons and close the module with endmodule.",
+  "field": [
+   "1. Use assign y = x[0]+x[1]+x[2] and an initial for loop over i from 0 to 7. Assign x=i, wait #1 and print x and y in binary with $display. Run iverilog -o adder adder.v then vvp adder.",
+   "2. Replace the carry with a gate using only x[0] and x[1]. Locate the rows where it disagrees with the original high bit.",
+   "3. Save both eight-row truth tables. Verify 2*y[1]+y[0] equals the input total in every original row and explain the extra gate cost of including the third input."
+  ],
+  "refs": [
+   "https://computationstructures.org/lectures/combinational/combinational.html",
+   "https://steveicarus.github.io/iverilog/usage/getting_started.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "digital",
+  "key": "digital-register",
+  "title": "Apply a synchronous register enable",
+  "why": "A register stores bits from one clock edge to the next. An enabled register samples data only on a designated edge when its enable signal is asserted. A synchronous reset also acts at an edge and can be given priority over enable. This separates stored state from changing input wires. A sequence of edge samples describes logical behavior but cannot reveal timing failures near a physical clock transition.",
+  "er": "An ER board copies the incoming supply count only on the hourly bell when updates are enabled. A scheduled reset clears the board at that bell even if an update is pending.",
+  "demo": "q = 5\nfor enable,value in [[1,7],[0,2]]:\n    if enable:\n        q = value\nprint(q)",
+  "steps": [
+   "q starts as the stored value. Each pair represents one rising clock edge.",
+   "Apply an assignment only on an enabled edge. A disabled edge leaves the previous q in place."
+  ],
+  "task": "x is [initial,events]. Each of 0 to 30 events is [reset,enable,data] sampled at one rising edge. initial and data are integers 0 to 15. reset and enable are integer bits. Reset sets q to 0 with highest priority, otherwise enable loads data, otherwise hold q. Return the list of integer q values after each edge, excluding the initial value.",
+  "bad": "def solve(x):\n    q,events = x\n    out = []\n    for reset,enable,data in events:\n        if reset and not enable:\n            q = 0\n        elif enable:\n            q = data\n        out.append(q)\n    return out",
+  "good": "def solve(x):\n    q,events = x\n    out = []\n    for reset,enable,data in events:\n        if reset:\n            q = 0\n        elif enable:\n            q = data\n        out.append(q)\n    return out",
+  "tests": [
+   [
+    [
+     3,
+     [
+      [
+       0,
+       1,
+       4
+      ],
+      [
+       0,
+       0,
+       2
+      ]
+     ]
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   [
+    [
+     8,
+     [
+      [
+       1,
+       1,
+       3
+      ]
+     ]
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    [
+     0,
+     []
+    ],
+    []
+   ],
+   [
+    [
+     5,
+     [
+      [
+       1,
+       0,
+       9
+      ]
+     ]
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    [
+     4,
+     [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       1,
+       1,
+       15
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     2,
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     9,
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     9
+    ]
+   ]
+  ],
+  "hint": "If reset and enable arrive at the same edge, which action is allowed to change the stored value?",
+  "trap": "Conditioning reset on a disabled input lets a simultaneous load override the reset. Evaluate reset before considering whether data should be sampled.",
+  "tools": [
+   "Icarus Verilog",
+   "vvp"
+  ],
+  "setup": "In regtest.v declare a test module with single-bit reg signals clk, rst and en, plus four-bit reg signals q and d. Use always @(posedge clk) with if (rst) q <= 0 followed by else if (en) q <= d, terminating assignments with semicolons.",
+  "field": [
+   "1. In an initial block initialize clk=0 and q=4, set d=9 and drive rst and en high. Raise clk after #5 and display q one tick later. Compile with iverilog -o regtest regtest.v and run vvp regtest.",
+   "2. Drop clk, clear reset and raise clk again with enable high. Change d between edges and inspect q before the next edge.",
+   "3. Save signal values and times. Require q to clear, then load 9 and hold until another edge. Explain why a synchronous reset requires a clock edge."
+  ],
+  "refs": [
+   "https://computationstructures.org/lectures/sequential/sequential.html",
+   "https://steveicarus.github.io/iverilog/usage/getting_started.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "digital",
+  "key": "digital-immediate",
+  "title": "Decode an RV32I ADDI constant",
+  "why": "An instruction word contains fields for the operation, registers and sometimes a small constant called an immediate. In RV32I ADDI the top twelve bits encode a signed constant in two’s complement. Shifting right by twenty removes the other fields. When the top immediate bit is set, subtracting the size of the twelve-bit range recovers the negative value. Other instruction formats may scatter their immediate bits across the word.",
+  "er": "The top digits of a stock label encode a signed adjustment. Reading the entire label as an unsigned quantity mixes the adjustment with unrelated shelf codes.",
+  "demo": "word = 0xD2\nfield = word >> 4\nsigned = field-16 if field >= 8 else field\nprint(signed)",
+  "steps": [
+   "The prefix 0x denotes hexadecimal. Shifting by four isolates the upper four bits of this smaller example.",
+   "A four-bit field has sixteen possible patterns. Inspect the top bit before interpreting the extracted number."
+  ],
+  "task": "x is an eight-character hexadecimal string without 0x, using either case, for one valid RV32I ADDI instruction as a 32-bit word with the most significant digit first. Return the signed integer constant in bits 31 through 20, between -2048 and 2047. Do not simulate the addition.",
+  "bad": "def solve(x):\n    field = int(x,16) >> 20\n    if field >= 2048:\n        field -= 2048\n    return field",
+  "good": "def solve(x):\n    field = int(x,16) >> 20\n    if field >= 2048:\n        field -= 4096\n    return field",
+  "tests": [
+   [
+    "00100093",
+    1
+   ],
+   [
+    "fff00093",
+    -1
+   ],
+   [
+    "00000013",
+    0
+   ],
+   [
+    "7FF00093",
+    2047
+   ],
+   [
+    "80000093",
+    -2048
+   ],
+   [
+    "f8000093",
+    -128
+   ],
+   [
+    "01010113",
+    16
+   ]
+  ],
+  "hint": "Which bit is the sign bit of the isolated field? How many patterns are there in the entire field?",
+  "trap": "Subtracting half the range merely removes the sign bit. Two’s complement wraps over the entire twelve-bit range, so use the full modulus when that bit is set.",
+  "tools": [
+   "GNU as",
+   "GNU objdump"
+  ],
+  "setup": "With GNU RISC-V binutils installed, check riscv64-linux-gnu-as --version in a terminal. Use the matching objdump prefix for the same target and inspect printed words instead of reversing their bytes.",
+  "field": [
+   "1. Save .text followed by addi x5,x6,-1 and addi x5,x6,2047 on separate lines in imm.s. Run riscv64-linux-gnu-as -march=rv32i -mabi=ilp32 -o imm.o imm.s then riscv64-linux-gnu-objdump -d -M no-aliases imm.o.",
+   "2. Rebuild with -2048 and then 2048. Compare the legal word with the assembler diagnostic for an out-of-range constant.",
+   "3. Save the three legal words and rejected operand message. Require all legal constants to round-trip and explain how compact encoding limits immediate range."
+  ],
+  "refs": [
+   "https://docs.riscv.org/reference/isa/unpriv/rv32.html",
+   "https://sourceware.org/binutils/docs/as/RISC_002dV_002dOptions.html",
+   "https://sourceware.org/binutils/docs/binutils/objdump.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "digital",
+  "key": "digital-cache-line",
+  "title": "Separate cache conflicts from hits",
+  "why": "A cache keeps nearby bytes together in fixed-size lines. A direct-mapped cache gives each memory block exactly one possible slot. Divide a byte address by the line size and discard the remainder to get its block number. The remainder of that block number divided by the slot count chooses the slot. Compare the stored block too, because unrelated blocks can compete for one slot. This simplified cache models reads only.",
+  "er": "A supply desk assigns boxes to numbered cubbies using the last digit of the box number. An occupied cubby may hold a different box with the same final digit.",
+  "demo": "slots = [None]*3\nblock = 17//4\nslots[block%3] = block\nother = 29//4\nprint(slots[other%3] == other)",
+  "steps": [
+   "Integer division groups nearby byte addresses into four-byte blocks. The remainder chooses one of three cache slots.",
+   "Track both the slot and the block identity when testing the second lookup."
+  ],
+  "task": "x is [slots,size,reads] with integers slots and size each one of 1,2,4,8,16. reads lists 0 to 80 integer byte addresses from 0 to 65535. Start empty. Each read accesses block address//size in slot block modulo slots. On a miss replace that slot with the requested block. Return the integer number of misses.",
+  "bad": "def solve(x):\n    n,size,reads = x\n    slots = [None]*n\n    misses = 0\n    for address in reads:\n        block = address//size\n        i = block%n\n        if slots[i] is None:\n            misses += 1\n            slots[i] = block\n    return misses",
+  "good": "def solve(x):\n    n,size,reads = x\n    slots = [None]*n\n    misses = 0\n    for address in reads:\n        block = address//size\n        i = block%n\n        if slots[i] != block:\n            misses += 1\n            slots[i] = block\n    return misses",
+  "tests": [
+   [
+    [
+     2,
+     4,
+     [
+      0,
+      1,
+      4,
+      7
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     2,
+     4,
+     [
+      0,
+      8,
+      0
+     ]
+    ],
+    3
+   ],
+   [
+    [
+     1,
+     1,
+     []
+    ],
+    0
+   ],
+   [
+    [
+     1,
+     8,
+     [
+      7,
+      8,
+      7
+     ]
+    ],
+    3
+   ],
+   [
+    [
+     4,
+     2,
+     [
+      1,
+      8,
+      2,
+      9
+     ]
+    ],
+    3
+   ],
+   [
+    [
+     4,
+     4,
+     [
+      3,
+      3,
+      3
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     2,
+     2,
+     [
+      0,
+      4,
+      1,
+      5
+     ]
+    ],
+    4
+   ]
+  ],
+  "hint": "When the slot is occupied, how can you tell whether the requested block is still there?",
+  "trap": "The faulty model treats any occupied slot as a hit. Check the resident block identity and replace it on every mismatch, even after the slot has been filled.",
+  "tools": [
+   "GCC",
+   "Cachegrind"
+  ],
+  "setup": "Use a local Linux terminal with gcc and Valgrind. Declare a static volatile unsigned char array of 8192 elements in probe.c and use a loop in main to read two elements repeatedly. Volatile keeps those reads observable to the compiler.",
+  "field": [
+   "1. Alternate offsets 0 and 4096 for 10000 iterations. Compile with gcc -O1 -g probe.c -o probe and run valgrind --tool=cachegrind --cache-sim=yes --D1=4096,1,64 ./probe.",
+   "2. Compare the D1 read misses with a build using offset 64. Keep the loop and compiler flags identical and account for startup traffic.",
+   "3. Retain both reports. Expect more D1 misses at 4096 than at 64. Explain the tradeoff between a simple slot mapping and conflict resistance without equating simulation counts to hardware time."
+  ],
+  "refs": [
+   "https://computationstructures.org/lectures/caches/caches.html",
+   "https://valgrind.org/docs/manual/cg-manual.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "digital",
+  "key": "digital-load-use",
+  "title": "Schedule around a load-use hazard",
+  "why": "A pipeline overlaps stages of several instructions. Forwarding sends a computed value directly to a later instruction before it reaches the register file. In a common five-stage design, a load produces data too late for the very next instruction’s execute stage. A stall inserts an idle cycle so the consumer can wait. An independent instruction can fill that gap if reordering preserves the program. Other pipelines have different timing.",
+  "er": "A packing line can pass a printed label directly to a checker. If printing takes an extra station, the checker must wait or handle an unrelated box first.",
+  "demo": "load_dest = 6\nsources = [[2,5],[6,1]]\nprint(load_dest in sources[0])",
+  "steps": [
+   "The destination is the register a load will write. Each inner list records the registers read by one subsequent instruction.",
+   "Check only the immediate successor, since a later consumer already has an instruction between it and the load."
+  ],
+  "task": "x is a list of 0 to 60 instructions [kind,dest,sources]. kind is \"load\" or \"alu\", dest is a register integer 0 to 31 and sources lists 0 to 2 such integers. In this fully forwarded five-stage model, count one stall whenever a load writes a nonzero register read by the very next instruction. Register 0 ignores writes. Return total stalls as an integer, counting duplicate reads in one instruction once.",
+  "bad": "def solve(x):\n    stalls = 0\n    for prev,cur in zip(x,x[1:]):\n        kind,dest,_ = prev\n        if dest != 0 and dest in cur[2]:\n            stalls += 1\n    return stalls",
+  "good": "def solve(x):\n    stalls = 0\n    for prev,cur in zip(x,x[1:]):\n        kind,dest,_ = prev\n        if kind == \"load\" and dest != 0 and dest in cur[2]:\n            stalls += 1\n    return stalls",
+  "tests": [
+   [
+    [
+     [
+      "load",
+      2,
+      [
+       3
+      ]
+     ],
+     [
+      "alu",
+      4,
+      [
+       2,
+       2
+      ]
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     [
+      "alu",
+      2,
+      [
+       1
+      ]
+     ],
+     [
+      "alu",
+      4,
+      [
+       2
+      ]
+     ]
+    ],
+    0
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     [
+      "load",
+      0,
+      [
+       1
+      ]
+     ],
+     [
+      "alu",
+      5,
+      [
+       0
+      ]
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     [
+      "alu",
+      7,
+      []
+     ],
+     [
+      "load",
+      3,
+      [
+       7
+      ]
+     ],
+     [
+      "alu",
+      1,
+      [
+       3
+      ]
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     [
+      "load",
+      1,
+      [
+       2
+      ]
+     ],
+     [
+      "alu",
+      6,
+      [
+       3
+      ]
+     ],
+     [
+      "alu",
+      4,
+      [
+       1
+      ]
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     [
+      "load",
+      1,
+      []
+     ],
+     [
+      "load",
+      2,
+      [
+       1
+      ]
+     ],
+     [
+      "alu",
+      3,
+      [
+       2
+      ]
+     ]
+    ],
+    2
+   ]
+  ],
+  "hint": "Is every register dependency equally late? At which stage does each producer make its value available?",
+  "trap": "Stalling on every register dependency ignores forwarding of arithmetic results. Check the producer kind as well as the destination and the next instruction’s actual sources.",
+  "tools": [
+   "Ripes",
+   "RISC-V assembler"
+  ],
+  "setup": "Open the free Ripes desktop simulator and choose a five-stage RISC-V processor with forwarding and hazard detection. In the assembly editor put .data, buf: .word 7, .text and la x1,buf on separate lines.",
+  "field": [
+   "1. Append lw x2,0(x1), add x3,x2,x2 and addi x4,x0,1 on separate lines. Single-step and locate the load and its consumer in the stage table.",
+   "2. Move the independent addi between lw and add. Reset the simulation and compare the stall between these two dependent instructions at the same completion point.",
+   "3. Save both stage tables. Require x3 to equal 14 and x4 to equal 1 in both runs and identify the removed bubble. Explain why moving an instruction with a dependency would be unsafe."
+  ],
+  "refs": [
+   "https://computationstructures.org/lectures/pbeta/pbeta.html",
+   "https://github.com/mortbopet/Ripes/blob/master/docs/introduction.md",
+   "https://docs.riscv.org/reference/isa/unpriv/rv32.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "kernels",
+  "key": "kernels-short-read",
+  "title": "Handle a short system read",
+  "why": "A system call asks the operating system to perform work for a program. A read requests up to a specified number of bytes. A positive result smaller than the request is still progress. For an ordinary file and a positive request, zero indicates end of file. Accumulate positive results until the target is reached or the file ends. This model leaves out errors and retry handling.",
+  "er": "An ER printer requests a stack of labels, but the supply window may send several smaller bundles. A small delivery alone does not close the order.",
+  "demo": "counts = [3,1,2,0]\nreceived = 0\nfor count in counts:\n    if count == 0: break\n    received += count\nprint(received)",
+  "steps": [
+   "Each count is a system result measured in bytes. break exits the loop at the first end marker.",
+   "Add each positive contribution even when it is smaller than the previous one."
+  ],
+  "task": "x is [target,counts] where target is an integer 0 to 500 and counts lists 0 to 40 simulated read results, integers 0 to 50. Process entries until target bytes are retained, the first zero appears or the trace ends. Discard excess beyond target in the last chunk and ignore later entries. Return [bytes retained,number of results consumed], counting a zero if read. A zero target consumes nothing.",
+  "bad": "def solve(x):\n    target,counts = x\n    got = calls = 0\n    for n in counts:\n        if got == target: break\n        calls += 1\n        if n == 0: break\n        if n < target-got:\n            got += n\n            break\n        got = min(target,got+n)\n    return [got,calls]",
+  "good": "def solve(x):\n    target,counts = x\n    got = calls = 0\n    for n in counts:\n        if got == target: break\n        calls += 1\n        if n == 0: break\n        got = min(target,got+n)\n    return [got,calls]",
+  "tests": [
+   [
+    [
+     3,
+     [
+      5,
+      2
+     ]
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   [
+    [
+     7,
+     [
+      2,
+      3,
+      2
+     ]
+    ],
+    [
+     7,
+     3
+    ]
+   ],
+   [
+    [
+     0,
+     [
+      1
+     ]
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     4,
+     [
+      0,
+      4
+     ]
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   [
+    [
+     6,
+     [
+      3,
+      0,
+      5
+     ]
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   [
+    [
+     2,
+     []
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     5,
+     [
+      1,
+      6
+     ]
+    ],
+    [
+     5,
+     2
+    ]
+   ]
+  ],
+  "hint": "What distinguishes a short read from the actual end marker? Does a zero-length target require any calls?",
+  "trap": "The faulty loop stops whenever one result cannot fill the remaining request. Keep reading after positive progress and stop on the explicit end marker, the target or trace exhaustion.",
+  "tools": [
+   "CPython",
+   "strace"
+  ],
+  "setup": "In a fresh Linux directory run printf abcde > sample.txt. Create readlab.py with import os and fd=os.open('sample.txt',os.O_RDONLY), then print os.read(fd,3) three times and close fd with os.close(fd).",
+  "field": [
+   "1. Run strace -e trace=read -yy python3 readlab.py and identify the three calls associated with sample.txt. Compare the requested sizes with the returned values.",
+   "2. Add one byte to the practice file and repeat. Distinguish a final partial chunk from the later empty result.",
+   "3. Save only the sample file calls and the printed chunks. Verify counts 3,2,0 then 3,3,0. Explain why larger buffers may reduce calls at the cost of extra space."
+  ],
+  "refs": [
+   "https://man7.org/linux/man-pages/man2/read.2.html",
+   "https://docs.python.org/3/library/os.html",
+   "https://man7.org/linux/man-pages/man1/strace.1.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "kernels",
+  "key": "kernels-ready",
+  "title": "Dispatch the shortest ready job",
+  "why": "Scheduling chooses which waiting task gets the processor. Nonpreemptive shortest-job-first dispatches the ready job with the smallest required running time and lets it finish. A job becomes ready only at its arrival time. Sorting all jobs once can schedule work that has not arrived. This policy can reduce average turnaround when durations are known and jobs arrive together, but repeated short arrivals may delay a long job.",
+  "er": "A single supply printer finishes each batch before choosing another. A tiny job still in transit cannot displace a larger batch already at the desk.",
+  "demo": "jobs = [[1,5],[3,2],[7,1]]\nnow = 4\nready = [(duration,i) for i,(arrival,duration) in enumerate(jobs) if arrival <= now]\nprint(min(ready)[1])",
+  "steps": [
+   "enumerate supplies a zero-based job identifier. The filter checks arrival time before building candidates.",
+   "Tuple comparison ranks duration first and then identifier. The second component of the winner identifies the next job."
+  ],
+  "task": "x contains 0 to 25 jobs [arrival,duration] with integer arrival 0 to 100 and integer duration 1 to 30. Start at time 0. Whenever idle choose the shortest arrived unfinished job, breaking ties by lower original zero-based index. Run it to completion. If none are ready advance to the next arrival. Return the list of job indices in dispatch order.",
+  "bad": "def solve(x):\n    left = set(range(len(x)))\n    order,now = [],0\n    while left:\n        now = max(now,min(x[i][0] for i in left))\n        i = min((x[j][1],j) for j in left)[1]\n        left.remove(i)\n        order.append(i)\n        now += x[i][1]\n    return order",
+  "good": "def solve(x):\n    left = set(range(len(x)))\n    order,now = [],0\n    while left:\n        now = max(now,min(x[i][0] for i in left))\n        i = min((x[j][1],j) for j in left if x[j][0] <= now)[1]\n        left.remove(i)\n        order.append(i)\n        now += x[i][1]\n    return order",
+  "tests": [
+   [
+    [
+     [
+      0,
+      5
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   [
+    [
+     [
+      0,
+      5
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   [
+    [],
+    []
+   ],
+   [
+    [
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    [
+     0,
+     2,
+     1
+    ]
+   ],
+   [
+    [
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    [
+     0,
+     2,
+     1
+    ]
+   ],
+   [
+    [
+     [
+      6,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    [
+     1,
+     0
+    ]
+   ]
+  ],
+  "hint": "Which jobs are actually in the waiting queue when the processor first becomes free? What if the queue is empty?",
+  "trap": "Comparing every unfinished job includes future arrivals. Advance through any idle gap, then filter by readiness before comparing lengths and indices.",
+  "tools": [
+   "CPython",
+   "OSTEP scheduler"
+  ],
+  "setup": "Open the cpu-sched directory of a local copy of the free OSTEP homework repository. Use python3 scheduler.py -h to inspect the list and policy options.",
+  "field": [
+   "1. Run python3 scheduler.py -p SJF -l 8,2,4 -c and compare with -p FIFO. In this simulator all three jobs arrive together.",
+   "2. Record each turnaround time. Manually delay the two-unit job to tick 1 in your own implementation and explain the new first dispatch.",
+   "3. Keep both simulator traces and the changed timeline. Require SJF order 1,2,0 with simultaneous arrivals and first index 2 after the delay. Discuss response time versus fairness."
+  ],
+  "refs": [
+   "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf",
+   "https://github.com/remzi-arpacidusseau/ostep-homework"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "kernels",
+  "key": "kernels-paging",
+  "title": "Trace FIFO page replacement",
+  "why": "Virtual memory divides addresses into pages. A limited number of physical frames can hold pages at once. A reference to an absent page causes a fault in this model. First-in, first-out replacement evicts the page loaded earliest, even if that page was just read. Hits preserve arrival order. Surprisingly, a larger frame budget can sometimes cause more faults under this policy, so capacity alone cannot predict its behavior.",
+  "er": "A supply cabinet removes the oldest stocked box when space runs out. Reading the label on a box leaves its stocking date unchanged.",
+  "demo": "frames = [4,8]\nfor p in [4,9]:\n    if p not in frames:\n        frames.pop(0)\n        frames.append(p)\nprint(frames)",
+  "steps": [
+   "The front of the list is the oldest resident. A hit bypasses the replacement block.",
+   "Trace which page stays oldest when it is read again just before a miss."
+  ],
+  "task": "x is [capacity,pages] where capacity is an integer 1 to 12 and pages lists 0 to 100 integer page identifiers 0 to 50. Start empty and load missing pages at the back. Evict the oldest loaded resident on a miss when full. Hits do not change order. Return the integer fault count.",
+  "bad": "def solve(x):\n    capacity,pages = x\n    frames,faults = [],0\n    for p in pages:\n        if p in frames:\n            frames.remove(p)\n            frames.append(p)\n            continue\n        faults += 1\n        if len(frames) == capacity:\n            frames.pop(0)\n        frames.append(p)\n    return faults",
+  "good": "def solve(x):\n    capacity,pages = x\n    frames,faults = [],0\n    for p in pages:\n        if p in frames:\n            continue\n        faults += 1\n        if len(frames) == capacity:\n            frames.pop(0)\n        frames.append(p)\n    return faults",
+  "tests": [
+   [
+    [
+     2,
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    3
+   ],
+   [
+    [
+     2,
+     [
+      1,
+      2,
+      1,
+      3,
+      1
+     ]
+    ],
+    4
+   ],
+   [
+    [
+     3,
+     []
+    ],
+    0
+   ],
+   [
+    [
+     1,
+     [
+      7,
+      7,
+      1
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     3,
+     [
+      1,
+      2,
+      3,
+      1,
+      4,
+      1
+     ]
+    ],
+    5
+   ],
+   [
+    [
+     3,
+     [
+      1,
+      2,
+      3,
+      4,
+      1,
+      2,
+      5,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    ],
+    9
+   ],
+   [
+    [
+     4,
+     [
+      1,
+      2,
+      3,
+      4,
+      1,
+      2,
+      5,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    ],
+    10
+   ]
+  ],
+  "hint": "Does reading a resident page change its load date? What differs if you refresh it on every hit?",
+  "trap": "Moving a hit to the back replaces the least recently used page instead of the earliest loaded one. Leave FIFO order unchanged on hits.",
+  "tools": [
+   "CPython",
+   "OSTEP paging simulator"
+  ],
+  "setup": "Open vm-beyondphys-policy in a local copy of the OSTEP homework repository and run python3 paging-policy.py -h. The -a option supplies a comma-separated reference string, and -C sets frame count.",
+  "field": [
+   "1. Run python3 paging-policy.py -p FIFO -C 3 -a 1,2,3,4,1,2,5,1,2,3,4,5 -c and repeat with -C 4.",
+   "2. Mark the first reference where one cache hits and the other misses. Repeat under -p LRU and compare the change in fault counts.",
+   "3. Keep both FIFO traces and the LRU totals. Require nine FIFO faults at three frames and ten at four. Explain the tracking cost of refreshing recency on every hit."
+  ],
+  "refs": [
+   "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf",
+   "https://github.com/remzi-arpacidusseau/ostep-homework"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "kernels",
+  "key": "kernels-pipe",
+  "title": "Predict when a pipe reaches EOF",
+  "why": "A pipe is a byte queue with a read end and a write end. Programs can duplicate a descriptor, creating another reference to an end. An empty pipe with a writer still open may receive more data. A blocking reader waits in that case. End of file arrives only when the queue is drained and all write descriptors are closed. Nonblocking reads signal a temporary shortage differently.",
+  "er": "A delivery chute has two loading windows. An empty chute means the run is finished only after both windows close and all waiting cartons are removed.",
+  "demo": "writers = 2\nqueued = 0\nwriters -= 1\nprint(queued == 0 and writers == 0)",
+  "steps": [
+   "writers counts references to the write end. Subtraction closes one reference while the queue remains empty.",
+   "Evaluate both parts of the condition before deciding whether the stream has ended."
+  ],
+  "task": "x is [queued,writers,limit] with integers queued 0 to 500, writers 0 to 20 and limit 1 to 50. Predict a single blocking pipe read assuming all queued bytes up to limit are returned immediately. Return the integer byte count if positive, otherwise \"wait\" if any writer is open or \"eof\" if none remain.",
+  "bad": "def solve(x):\n    queued,writers,limit = x\n    if queued and writers:\n        return min(queued,limit)\n    return \"wait\" if writers else \"eof\"",
+  "good": "def solve(x):\n    queued,writers,limit = x\n    if queued:\n        return min(queued,limit)\n    return \"wait\" if writers else \"eof\"",
+  "tests": [
+   [
+    [
+     7,
+     1,
+     3
+    ],
+    3
+   ],
+   [
+    [
+     5,
+     0,
+     8
+    ],
+    5
+   ],
+   [
+    [
+     0,
+     0,
+     2
+    ],
+    "eof"
+   ],
+   [
+    [
+     0,
+     1,
+     8
+    ],
+    "wait"
+   ],
+   [
+    [
+     20,
+     0,
+     4
+    ],
+    4
+   ],
+   [
+    [
+     0,
+     3,
+     1
+    ],
+    "wait"
+   ],
+   [
+    [
+     3,
+     2,
+     7
+    ],
+    3
+   ]
+  ],
+  "hint": "What happens to bytes written before the last writer closes? Can an empty queue still have a future sender?",
+  "trap": "Requiring an open writer to consume buffered data discards the tail of a stream. Check available bytes before deciding whether absence means wait or end.",
+  "tools": [
+   "CPython",
+   "Linux pipes"
+  ],
+  "setup": "Open python3 on Linux and enter import os, then r,w=os.pipe() and extra=os.dup(w) on separate lines. Run os.set_blocking(r,False) so an empty pipe cannot hang the practice session.",
+  "field": [
+   "1. Write os.write(w,b'AB'), close w with os.close(w) and call os.read(r,8) twice. Inspect the second result or exception before closing extra.",
+   "2. Run os.close(extra) and read again. Repeat in a fresh pipe, closing both writers before the first read. Close each remaining read descriptor afterward.",
+   "3. Record the bytes, BlockingIOError and empty byte string in order. Verify both trials preserve AB. Explain how nonblocking operation trades waiting for explicit retry logic."
+  ],
+  "refs": [
+   "https://man7.org/linux/man-pages/man7/pipe.7.html",
+   "https://docs.python.org/3/library/os.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "kernels",
+  "key": "kernels-publish",
+  "title": "Distinguish atomic replacement from durability",
+  "why": "Replacing a name with rename on one filesystem lets readers opening the path see the old file or the new file without a missing-name interval. Durability is a separate requirement about surviving interruption. A conservative local Linux sequence writes a temporary file, synchronizes its contents, replaces the destination and synchronizes the parent directory. This ordering assumes successful calls and filesystem support. It cannot predict every storage device’s behavior after power loss.",
+  "er": "An ER office finishes a new resupply manifest, records it in the archive, swaps the public copy and updates the archive index. Swapping the copy alone does not confirm that the index was saved.",
+  "demo": "events = [\"write\",\"file\",\"rename\"]\npublished = \"rename\" in events\nconfirmed = events[-1] == \"directory\"\nprint([published,confirmed])",
+  "steps": [
+   "The demo uses a valid prefix of a four-event procedure. Membership checks whether replacement occurred.",
+   "Inspect the last event separately to decide whether the directory update has been confirmed."
+  ],
+  "task": "x lists 0 to 30 successful events from \"write\",\"file\",\"rename\",\"directory\". Exactly one rename occurs. At least one write occurs and all writes and file syncs precede rename. A file event syncs all preceding writes. A directory event syncs preceding name changes. Return true exactly when the final write is followed by a file sync before rename and a directory sync occurs after rename.",
+  "bad": "def solve(x):\n    clean = False\n    published = False\n    for event in x:\n        if event == \"write\": continue\n        if event == \"file\": clean = True\n        if event == \"rename\": published = True\n        if event == \"directory\" and published: return clean\n    return False",
+  "good": "def solve(x):\n    clean = False\n    published = False\n    for event in x:\n        if event == \"write\": clean = False\n        if event == \"file\": clean = True\n        if event == \"rename\": published = True\n        if event == \"directory\" and published: return clean\n    return False",
+  "tests": [
+   [
+    [
+     "write",
+     "file",
+     "rename",
+     "directory"
+    ],
+    true
+   ],
+   [
+    [
+     "write",
+     "file",
+     "write",
+     "rename",
+     "directory"
+    ],
+    false
+   ],
+   [
+    [
+     "write",
+     "rename",
+     "directory"
+    ],
+    false
+   ],
+   [
+    [
+     "write",
+     "file",
+     "rename"
+    ],
+    false
+   ],
+   [
+    [
+     "file",
+     "write",
+     "rename",
+     "directory"
+    ],
+    false
+   ],
+   [
+    [
+     "directory",
+     "write",
+     "file",
+     "rename"
+    ],
+    false
+   ],
+   [
+    [
+     "write",
+     "file",
+     "write",
+     "file",
+     "rename",
+     "directory"
+    ],
+    true
+   ]
+  ],
+  "hint": "Can a sync confirm a write that had not yet happened? Does a directory sync before a name change cover that change?",
+  "trap": "The faulty state keeps a previous file sync valid across later writes. Mark the contents dirty after every write and require a fresh file sync before publication.",
+  "tools": [
+   "CPython",
+   "strace"
+  ],
+  "setup": "Use an empty disposable directory on a local Linux filesystem. In publish.py import os, create a new temporary file with f=open('draft','xb') and call f.write(b'v2'), f.flush(), os.fsync(f.fileno()) and f.close() in order.",
+  "field": [
+   "1. Call os.replace('draft','current'), open the directory using d=os.open('.',os.O_RDONLY), then os.fsync(d) and os.close(d). Run strace -e trace=fsync,rename,renameat,renameat2 python3 publish.py.",
+   "2. In a second empty directory move the directory sync before replacement. Compare the call order without crashing the machine or assuming a particular recovery outcome.",
+   "3. Save the two filtered traces. Require file sync, rename and directory sync in that order for the intended protocol. Explain how extra synchronization affects latency and what the trace leaves untested."
+  ],
+  "refs": [
+   "https://man7.org/linux/man-pages/man2/fsync.2.html",
+   "https://man7.org/linux/man-pages/man2/rename.2.html",
+   "https://man7.org/linux/man-pages/man1/strace.1.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "parallel",
+  "key": "parallel-speedup",
+  "title": "Bound speedup with a serial fraction",
+  "why": "Parallel work can use multiple processors at once. A serial part still needs its original time. Under Amdahl’s model, divide only the parallel portion by the worker count and then add the unchanged serial time. Comparing original time to this ideal runtime gives a speedup ceiling for that fixed workload. Unequal work, coordination and memory traffic can keep a real run well below the ceiling.",
+  "er": "One clerk signs off a supply list before a team packs it. Adding packers shortens packing but never removes the initial sign-off.",
+  "demo": "serial,shared = 3,18\nworkers = 6\nelapsed = serial+shared/workers\nprint(round((serial+shared)/elapsed,3))",
+  "steps": [
+   "The slash divides the perfectly shareable portion among workers. Addition restores the serial time.",
+   "Divide the original total by the elapsed time to express improvement as a ratio."
+  ],
+  "task": "x is [serial,parallel,workers]. The first two values are integer time units 0 to 10000 with positive sum. workers is an integer 1 to 64. Return the ideal speedup as a number rounded with Python round(value,3). Assume perfect division of parallel work and no overhead.",
+  "bad": "def solve(x):\n    s,p,w = x\n    elapsed = (s+p)/w\n    return round((s+p)/elapsed,3)",
+  "good": "def solve(x):\n    s,p,w = x\n    elapsed = s+p/w\n    return round((s+p)/elapsed,3)",
+  "tests": [
+   [
+    [
+     0,
+     8,
+     4
+    ],
+    4
+   ],
+   [
+    [
+     2,
+     6,
+     3
+    ],
+    2
+   ],
+   [
+    [
+     9,
+     0,
+     4
+    ],
+    1
+   ],
+   [
+    [
+     5,
+     5,
+     1
+    ],
+    1
+   ],
+   [
+    [
+     1,
+     9,
+     2
+    ],
+    1.818
+   ],
+   [
+    [
+     10,
+     30,
+     6
+    ],
+    2.667
+   ]
+  ],
+  "hint": "If the entire workload is serial, what can adding workers change? Which time appears undivided in the new total?",
+  "trap": "The faulty division distributes the serial phase across workers too. Split off the part that must run once and add it back after dividing the rest.",
+  "tools": [
+   "GCC",
+   "OpenMP"
+  ],
+  "setup": "In timing.c include omp.h and stdio.h, then time a loop with omp_get_wtime() before and after. In main accumulate i%7 for i from 0 to 9999999 into a long long initialized to zero and print the result and elapsed seconds.",
+  "field": [
+   "1. Run the loop twice, first serially and then with #pragma omp parallel for reduction(+:sum) on its own line before the second loop. Reset sum between runs. Build with gcc -O2 -fopenmp timing.c -o timing.",
+   "2. Run OMP_NUM_THREADS=1 ./timing then OMP_NUM_THREADS=2 ./timing three times each. Use one-worker phase times to predict the total with two workers.",
+   "3. Save equal checksums and median times. Report the observed and predicted speedups separately and identify a coordination cost that the bound omits."
+  ],
+  "refs": [
+   "https://hpc-wiki.info/hpc/Amdahl%27s_Law",
+   "https://gcc.gnu.org/onlinedocs/gcc/OpenMP.html",
+   "https://gcc.gnu.org/onlinedocs/libgomp/omp_005fget_005fwtime.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "parallel",
+  "key": "parallel-balance",
+  "title": "Measure static work imbalance",
+  "why": "A static loop schedule assigns iterations to workers in advance. With chunks of one, consecutive iterations rotate among workers. When every worker must finish before the next phase, the slowest assigned worker ultimately determines elapsed time. Add the assigned durations per worker and take the maximum. The sum of idle time reveals whether redistribution might help. Dynamic assignment could improve balance while introducing scheduling overhead.",
+  "er": "Two supply clerks take alternating boxes but one repeatedly gets the bulky ones. The loading door stays closed until the slower clerk finishes.",
+  "demo": "loads = [0,0]\nfor i,cost in enumerate([7,2,3,5]):\n    loads[i%2] += cost\nprint(max(loads))",
+  "steps": [
+   "enumerate gives each job a numbered position. The remainder alternates between two worker indices.",
+   "Accumulate complete jobs and inspect which worker finishes last."
+  ],
+  "task": "x is [workers,costs] with integer workers 1 to 16 and costs a list of 0 to 80 integer job times 0 to 100. Assign zero-based job i to worker i modulo workers. Everyone starts together and processes assigned jobs serially. Return [finish time,total idle worker time] as integers through the final finish, including workers receiving no jobs.",
+  "bad": "def solve(x):\n    workers,costs = x\n    loads = [0]*workers\n    for i,c in enumerate(costs):\n        loads[i%workers] += c\n    end = (sum(costs)+workers-1)//workers\n    return [end,end*workers-sum(costs)]",
+  "good": "def solve(x):\n    workers,costs = x\n    loads = [0]*workers\n    for i,c in enumerate(costs):\n        loads[i%workers] += c\n    end = max(loads)\n    return [end,end*workers-sum(costs)]",
+  "tests": [
+   [
+    [
+     2,
+     [
+      3,
+      3
+     ]
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   [
+    [
+     2,
+     [
+      7,
+      1,
+      7,
+      1
+     ]
+    ],
+    [
+     14,
+     12
+    ]
+   ],
+   [
+    [
+     4,
+     []
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     3,
+     [
+      4
+     ]
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   [
+    [
+     1,
+     [
+      2,
+      0,
+      5
+     ]
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   [
+    [
+     2,
+     [
+      1,
+      4,
+      3
+     ]
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   [
+    [
+     3,
+     [
+      5,
+      6,
+      1,
+      7
+     ]
+    ],
+    [
+     12,
+     17
+    ]
+   ]
+  ],
+  "hint": "Does an average finish all assigned work? How much idle time does a worker with no jobs accumulate?",
+  "trap": "Rounding the average up assumes work can move freely between workers. Calculate actual loads before comparing the slowest worker with the available worker time.",
+  "tools": [
+   "GCC",
+   "OpenMP"
+  ],
+  "setup": "Use a C program including omp.h and stdio.h. In main allocate int owner[8] and place #pragma omp parallel for schedule(static,1) on its own line before a loop that sets owner[i]=omp_get_thread_num() for i from 0 to 7.",
+  "field": [
+   "1. Build with gcc -fopenmp owners.c -o owners and run OMP_DYNAMIC=FALSE OMP_NUM_THREADS=2 ./owners. Print the owner array in index order after the loop.",
+   "2. Recompile with schedule(static,2). Give even iterations cost 8 and odd ones cost 1, then compute both worker totals from the traces.",
+   "3. Keep both owner arrays. For two workers verify peak loads of 32 and 18 respectively. Explain why a good chunk size for this pattern may fail on a different workload."
+  ],
+  "refs": [
+   "https://www.openmp.org/spec-html/5.1/openmpsu48.html",
+   "https://gcc.gnu.org/onlinedocs/gcc/OpenMP.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "parallel",
+  "key": "parallel-capture",
+  "title": "Allocate tickets with atomic capture",
+  "why": "An atomic operation makes a specific update indivisible with respect to competing atomic operations on the same location. Atomic capture can return the counter’s old value while incrementing it. This gives concurrent callers distinct tickets even though the order in which workers obtain them may vary. It does not protect separate shared data. A real implementation also needs a plan for counter overflow and reuse.",
+  "er": "A supply kiosk hands out the ticket showing on a roll and advances it in the same action. Two clerks cannot walk away with the same slip.",
+  "demo": "counter = 14\ntickets = []\nfor size in [2,3]:\n    tickets.append(counter)\n    counter += size\nprint(tickets)",
+  "steps": [
+   "The list records the first number reserved by each request. Increment by the entire requested size.",
+   "Follow the counter before each increment to find the beginning of each block."
+  ],
+  "task": "x is [start,requests] with integer start 0 to 1000 and 0 to 40 requests [worker,size] in atomic execution order. Worker is an integer 0 to 15 and size is an integer 1 to 20. Repeated workers are allowed. Each reserves size consecutive tickets starting at the old counter. Return [list of first ticket numbers in request order,final counter].",
+  "bad": "def solve(x):\n    n,requests = x\n    out = []\n    for worker,size in requests:\n        out.append(n)\n        n += 1\n    return [out,n]",
+  "good": "def solve(x):\n    n,requests = x\n    out = []\n    for worker,size in requests:\n        out.append(n)\n        n += size\n    return [out,n]",
+  "tests": [
+   [
+    [
+     0,
+     [
+      [
+       2,
+       1
+      ],
+      [
+       2,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      0,
+      1
+     ],
+     2
+    ]
+   ],
+   [
+    [
+     4,
+     [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       2
+      ]
+     ]
+    ],
+    [
+     [
+      4,
+      7
+     ],
+     9
+    ]
+   ],
+   [
+    [
+     6,
+     []
+    ],
+    [
+     [],
+     6
+    ]
+   ],
+   [
+    [
+     0,
+     [
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    [
+     [
+      0
+     ],
+     2
+    ]
+   ],
+   [
+    [
+     7,
+     [
+      [
+       5,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      7
+     ],
+     8
+    ]
+   ],
+   [
+    [
+     10,
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      10,
+      11,
+      16
+     ],
+     17
+    ]
+   ]
+  ],
+  "hint": "Which value should be returned before the next reservation? How far must the counter move to leave the entire block free?",
+  "trap": "Incrementing by one overlaps reservations longer than one. Advance by the requested block length within the same atomic operation as capturing the starting ticket.",
+  "tools": [
+   "GCC",
+   "OpenMP"
+  ],
+  "setup": "In main in tickets.c declare int next=0, start[8] and put #pragma omp parallel for before a loop over indices 0 through 7. Inside the loop put #pragma omp atomic capture on its own line before start[i]=next++ and end that statement with a semicolon.",
+  "field": [
+   "1. Build with gcc -fopenmp tickets.c -o tickets. Print the eight starts after the loop and run OMP_NUM_THREADS=4 ./tickets several times.",
+   "2. Reserve pairs instead using a capture block that assigns start[i]=next then adds two to next. Sort the recorded starts after the parallel region.",
+   "3. Save the unsorted and sorted starts. Require exactly the even numbers 0 through 14 and final counter 16 for pairs. Discuss contention versus the risk of unused reserved numbers."
+  ],
+  "refs": [
+   "https://www.openmp.org/spec-html/5.1/openmpsu105.html",
+   "https://gcc.gnu.org/onlinedocs/gcc/OpenMP.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "parallel",
+  "key": "parallel-barrier",
+  "title": "Check arrival at a phase barrier",
+  "why": "A barrier is a synchronization point. No participant may pass it until every member of the group arrives. Tracking only the number of arrival messages is risky when a log contains retries because duplicates can hide a missing participant. Track distinct workers separately for each phase. The last arrival determines release time. A barrier prevents an early start but cannot fix conflicting writes made inside a phase.",
+  "er": "A storeroom reopens after every aisle reports its count. A duplicate receipt from one aisle cannot stand in for a missing receipt from another.",
+  "demo": "seen = set()\nfor worker in [1,1,0,2]:\n    seen.add(worker)\nprint(len(seen))",
+  "steps": [
+   "The set begins empty. add records a worker only once even if a message repeats.",
+   "Compare distinct worker identities with the total number of messages."
+  ],
+  "task": "x is [n,events] where n is an integer 1 to 20 and events lists 0 to 60 arrivals [time,worker] for a single barrier. Times are nondecreasing integers 0 to 1000 and worker identifiers are integers 0 through n-1. Repeated arrivals are duplicates. Return the earliest integer time when all workers have arrived or -1 if incomplete.",
+  "bad": "def solve(x):\n    n,events = x\n    seen = []\n    for t,w in events:\n        seen.append(w)\n        if len(seen) == n: return t\n    return -1",
+  "good": "def solve(x):\n    n,events = x\n    seen = set()\n    for t,w in events:\n        seen.add(w)\n        if len(seen) == n: return t\n    return -1",
+  "tests": [
+   [
+    [
+     2,
+     [
+      [
+       1,
+       0
+      ],
+      [
+       3,
+       1
+      ]
+     ]
+    ],
+    3
+   ],
+   [
+    [
+     2,
+     [
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       8,
+       1
+      ]
+     ]
+    ],
+    8
+   ],
+   [
+    [
+     1,
+     []
+    ],
+    -1
+   ],
+   [
+    [
+     3,
+     [
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       0
+      ]
+     ]
+    ],
+    -1
+   ],
+   [
+    [
+     1,
+     [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       0
+      ]
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     3,
+     [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    0
+   ]
+  ],
+  "hint": "Can a worker’s second arrival make another worker ready? Which event first completes the set?",
+  "trap": "Counting raw messages opens the barrier after enough duplicates arrive. Track distinct worker identifiers and release only once all required participants are represented.",
+  "tools": [
+   "GCC",
+   "OpenMP"
+  ],
+  "setup": "In a C main function declare int slots[4]={0}, seen[4]={0} and begin a #pragma omp parallel num_threads(4) block. Include omp.h and use int t=omp_get_thread_num() to identify each participant.",
+  "field": [
+   "1. Write slots[t]=t+1, then put #pragma omp barrier on a separate line. After it each thread sums all active slots into seen[t]. Print the results after the parallel region. Compile with gcc -fopenmp phase.c -o phase.",
+   "2. Run OMP_DYNAMIC=FALSE ./phase with four workers and then change num_threads to two. Use omp_get_num_threads() inside the region to bound the sum.",
+   "3. Save per-thread totals. Require every active worker to see 10 for four workers or 3 for two. Explain why the slowest writer can delay an entire phase."
+  ],
+  "refs": [
+   "https://www.openmp.org/spec-html/5.1/openmpsu100.html",
+   "https://gcc.gnu.org/onlinedocs/gcc/OpenMP.html"
+  ]
+ },
+ {
+  "s": 5,
+  "track": "parallel",
+  "key": "parallel-sharing",
+  "title": "Detect false sharing between writers",
+  "why": "Processors typically coordinate shared memory in blocks called cache lines. Two workers writing different words in the same line can force ownership transfers even when the program has no conflicting access to the same word. This effect is called false sharing. Group writes by line to spot suspicious layouts. A trace of addresses identifies possible contention but cannot establish actual coherence traffic or a performance penalty on its own.",
+  "er": "Two clerks update separate boxes on a shared clipboard. Each has to pass the entire clipboard back, even though neither writes in the other’s box.",
+  "demo": "addresses = [8,24,72]\nlines = [a//64 for a in addresses]\nprint(len(set(lines)))",
+  "steps": [
+   "Integer division groups byte addresses into aligned 64-byte lines. set removes repeated line identifiers.",
+   "Compare the number of distinct lines with the number of separate locations."
+  ],
+  "task": "x is [lineSize,writes]. lineSize is 16, 32, 64 or 128 bytes. Up to 40 writes each contain [worker,address], two integers with worker 0 to 15 and byte address 0 to 4095. Count distinct aligned lines containing at least one pair of writes by different workers to different one-byte addresses. Return an integer. A line counts once even with many such pairs.",
+  "bad": "def solve(x):\n    size,writes = x\n    found = set()\n    for a,p in writes:\n        for b,q in writes:\n            if a != b and p//size == q//size:\n                found.add(p//size)\n    return len(found)",
+  "good": "def solve(x):\n    size,writes = x\n    found = set()\n    for a,p in writes:\n        for b,q in writes:\n            if a != b and p != q and p//size == q//size:\n                found.add(p//size)\n    return len(found)",
+  "tests": [
+   [
+    [
+     64,
+     [
+      [
+       0,
+       8
+      ],
+      [
+       1,
+       16
+      ]
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     64,
+     [
+      [
+       0,
+       4
+      ],
+      [
+       1,
+       4
+      ]
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     32,
+     []
+    ],
+    0
+   ],
+   [
+    [
+     16,
+     [
+      [
+       2,
+       0
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       3,
+       16
+      ]
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     16,
+     [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       17
+      ],
+      [
+       2,
+       18
+      ]
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     32,
+     [
+      [
+       0,
+       31
+      ],
+      [
+       1,
+       32
+      ]
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     64,
+     [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       68
+      ],
+      [
+       2,
+       69
+      ]
+     ]
+    ],
+    2
+   ]
+  ],
+  "hint": "Is writing the same byte an example of false sharing? Can several writer pairs describe the very same line?",
+  "trap": "The faulty model labels writes to the identical byte as false sharing. Require different addresses as well as different workers, then deduplicate by line.",
+  "tools": [
+   "GCC",
+   "OpenMP"
+  ],
+  "setup": "Use C11 with #include <stdalign.h> and #include <omp.h>. In a C main function declare alignas(64) volatile unsigned long counters[256]={0} and measure elapsed time with omp_get_wtime().",
+  "field": [
+   "1. Inside a two-worker OpenMP parallel region let each thread increment counters[omp_get_thread_num()*stride] two million times. Build with gcc -std=c11 -O2 -fopenmp sharing.c -o sharing and run ./sharing.",
+   "2. Compare stride 1 with stride 64 on the same machine. Keep worker count fixed, use distinct slots, print both final values and repeat each configuration five times.",
+   "3. Save the two medians and require both counters to reach two million per run. Explain the extra space used by padding and why timings without core-placement evidence cannot prove a cache cause."
+  ],
+  "refs": [
+   "https://docs.kernel.org/kernel-hacking/false-sharing.html",
+   "https://gcc.gnu.org/onlinedocs/gcc/OpenMP.html"
+  ]
+ },
+ {
+  "s": 11,
+  "track": "languages",
+  "key": "languages-patterns",
+  "title": "Audit a pattern match for missing variants",
+  "why": "A variant type describes a fixed set of alternatives, each named by a constructor. Pattern matching handles a value by choosing the first matching branch. Exhaustiveness means every possible value reaches some branch. A wildcard catches every remaining alternative. With a small closed list of tags, checking coverage is straightforward. Guards that inspect attached data introduce extra conditions, so counting constructor names alone may then give a misleading answer.",
+  "er": "A label desk has a separate routing bin for each approved parcel category. A catch-all tray accepts any remaining label but can hide a newly introduced category.",
+  "demo": "tags = [\"Box\",\"Bag\",\"Tube\"]\ncases = {\"Box\",\"Tube\"}\nprint([t for t in tags if t not in cases])",
+  "steps": [
+   "The list describes all possible constructors, while the set describes handled ones.",
+   "Walk the declaration list in order, keeping only tags without an explicit branch."
+  ],
+  "task": "x is [tags,cases]. tags contains 1 to 12 distinct nonempty ASCII letter strings. cases contains 0 to 20 entries, each an exact tag or \"_\" matching every tag. Repeats are allowed. Return all unhandled tags as a string list in declaration order. There are no guards.",
+  "bad": "def solve(x):\n    tags,cases = x\n    if not tags: return []\n    return [t for t in tags if t not in cases]",
+  "good": "def solve(x):\n    tags,cases = x\n    if \"_\" in cases: return []\n    return [t for t in tags if t not in cases]",
+  "tests": [
+   [
+    [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "A"
+     ]
+    ],
+    [
+     "B"
+    ]
+   ],
+   [
+    [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "_"
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "B",
+      "A"
+     ],
+     []
+    ],
+    [
+     "B",
+     "A"
+    ]
+   ],
+   [
+    [
+     [
+      "A",
+      "B",
+      "C"
+     ],
+     [
+      "A",
+      "_"
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "A",
+      "A"
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "Z",
+      "M",
+      "Q"
+     ],
+     [
+      "M",
+      "M"
+     ]
+    ],
+    [
+     "Z",
+     "Q"
+    ]
+   ]
+  ],
+  "hint": "Which tags can still fall through after a wildcard? Should sorting affect the declaration order?",
+  "trap": "Checking explicit names alone treats a wildcard as an ordinary tag. Recognize its universal coverage before listing missing alternatives.",
+  "tools": [
+   "OCaml",
+   "ocamlc"
+  ],
+  "setup": "Create routes.ml containing type parcel = Box | Bag | Tube and a second line let route = function Box -> 1 | Bag -> 2. Use ocamlc -w +8 -c routes.ml in that folder to request the exhaustiveness warning.",
+  "field": [
+   "1. Compile once and inspect the example missing case. Add the Tube branch and rebuild with ocamlc -w +8 -warn-error +8 -c routes.ml.",
+   "2. Compare an explicit Tube branch with a wildcard branch after adding a new Crate constructor. Inspect the new diagnostics.",
+   "3. Save both warnings and the complete version. Require the explicit incomplete match to be rejected under the error setting. Explain how a wildcard changes future maintenance."
+  ],
+  "refs": [
+   "https://ocaml.org/manual/5.5/patterns.html",
+   "https://ocaml.org/manual/5.4/comp.html"
+  ]
+ },
+ {
+  "s": 11,
+  "track": "languages",
+  "key": "languages-compose",
+  "title": "Type-check a chain of functions",
+  "why": "A function type describes accepted inputs and produced outputs. Composing functions passes the result of one call into the next. Each intermediate result must match the following input type, even when the first and final types agree. Static checking can catch incompatible links before any value is processed. This exercise uses exact named types. Languages with generic variables or implicit conversions need more sophisticated rules for matching.",
+  "er": "A supply export passes through a barcode reader, then a sorter. If the reader produces text while the sorter accepts only numbers, the handoff fails regardless of the final report format.",
+  "demo": "current = \"Code\"\nfor source,target in [[\"Code\",\"Text\"],[\"Text\",\"Size\"]]:\n    if current == source:\n        current = target\nprint(current)",
+  "steps": [
+   "Each pair names the input and output type of one function. Begin with the type of the original value.",
+   "After a successful match carry the output type into the next comparison."
+  ],
+  "task": "x is [start,chain]. start and every type name are nonempty ASCII letter strings. chain lists 0 to 30 [inputType,outputType] pairs applied left to right with case-sensitive equality. Return the zero-based integer index of the first incompatible function or -1 if the whole chain type-checks, including an empty chain.",
+  "bad": "def solve(x):\n    current,chain = x\n    for i,(source,target) in enumerate(chain):\n        if source != current:\n            return i\n        current = source\n    return -1",
+  "good": "def solve(x):\n    current,chain = x\n    for i,(source,target) in enumerate(chain):\n        if source != current:\n            return i\n        current = target\n    return -1",
+  "tests": [
+   [
+    [
+     "A",
+     [
+      [
+       "A",
+       "B"
+      ]
+     ]
+    ],
+    -1
+   ],
+   [
+    [
+     "A",
+     [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ]
+    ],
+    -1
+   ],
+   [
+    [
+     "X",
+     []
+    ],
+    -1
+   ],
+   [
+    [
+     "T",
+     [
+      [
+       "t",
+       "T"
+      ]
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     "A",
+     [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "A",
+       "C"
+      ]
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     "A",
+     [
+      [
+       "A",
+       "A"
+      ],
+      [
+       "A",
+       "B"
+      ],
+      [
+       "C",
+       "B"
+      ]
+     ]
+    ],
+    2
+   ]
+  ],
+  "hint": "After a successful conversion, does the next function see the old type or the new type? Try a two-stage conversion.",
+  "trap": "The broken checker carries the accepted input type forward. Update the current type to the declared result of each successful call.",
+  "tools": [
+   "OCaml",
+   "ocamlc"
+  ],
+  "setup": "Open an editor and save chain.ml with let show n = string_of_int n and let measure text = String.length text on separate lines. Run ocamlc -i chain.ml to print inferred signatures.",
+  "field": [
+   "1. Append let size n = measure (show n) and inspect its inferred type. Add let bad n = measure (measure n) and read the compiler error.",
+   "2. Repair the second definition by inserting a conversion at the mismatched boundary. Check both resulting signatures with ocamlc -i.",
+   "3. Keep the original type error and repaired signatures. Verify size accepts an int and returns an int. Explain why passing a type check cannot establish the intended meaning of the conversion."
+  ],
+  "refs": [
+   "https://ocaml.org/manual/5.4/types.html",
+   "https://ocaml.org/manual/5.4/comp.html"
+  ]
+ },
+ {
+  "s": 11,
+  "track": "languages",
+  "key": "languages-fold",
+  "title": "Choose the direction of a functional fold",
+  "why": "A fold replaces a sequence with one result by repeatedly combining an item and an accumulator. A left fold starts from the first item with the accumulator on the left. A right fold groups from the far end with the accumulator on the right. Direction matters for operations such as subtraction where parentheses change the result. An empty sequence returns the supplied starting value in either direction.",
+  "er": "An inventory clerk deducts one issue slip at a time from a starting balance. Nesting deductions from the last slip can reverse the effect of earlier slips.",
+  "demo": "acc = 12\nfor v in [2,5,1]:\n    acc = acc-v\nprint(acc)",
+  "steps": [
+   "The accumulator starts at the supplied balance. Each assignment replaces it with the result of the next subtraction.",
+   "Write out the nested parentheses with the oldest calculation at the far left."
+  ],
+  "task": "x is [seed,items] with integer seed and each item between -100 and 100. items has 0 to 40 entries. Return [left,right] as integers. For left, start at seed and subtract each item in order. For right, start at seed and scan in reverse, setting the result to the current item minus the prior result. Both return seed on an empty list.",
+  "bad": "def solve(x):\n    seed,items = x\n    left = right = seed\n    for v in items:\n        left -= v\n    for v in items:\n        right = v-right\n    return [left,right]",
+  "good": "def solve(x):\n    seed,items = x\n    left = right = seed\n    for v in items:\n        left -= v\n    for v in reversed(items):\n        right = v-right\n    return [left,right]",
+  "tests": [
+   [
+    [
+     2,
+     [
+      8
+     ]
+    ],
+    [
+     -6,
+     6
+    ]
+   ],
+   [
+    [
+     0,
+     [
+      2,
+      5
+     ]
+    ],
+    [
+     -7,
+     -3
+    ]
+   ],
+   [
+    [
+     7,
+     []
+    ],
+    [
+     7,
+     7
+    ]
+   ],
+   [
+    [
+     1,
+     [
+      2,
+      4,
+      8,
+      9
+     ]
+    ],
+    [
+     -22,
+     -2
+    ]
+   ],
+   [
+    [
+     0,
+     [
+      3,
+      3
+     ]
+    ],
+    [
+     -6,
+     0
+    ]
+   ],
+   [
+    [
+     5,
+     [
+      -1,
+      3
+     ]
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  ],
+  "hint": "Where does the first item appear in the fully parenthesized right fold? Which subtraction must be evaluated first?",
+  "trap": "Putting the accumulator on the right is only part of the rule. Visit the last element first to construct the required nested expression.",
+  "tools": [
+   "OCaml",
+   "OCaml REPL"
+  ],
+  "setup": "Start ocaml in a terminal. Enter let xs = [8; 3; 2; 1];; and use the double semicolon to submit each expression. The operator ( - ) can be passed as a function.",
+  "field": [
+   "1. Evaluate List.fold_left ( - ) 4 xs and List.fold_right ( - ) xs 4. Expand each calculation using parentheses.",
+   "2. Repeat with addition and an empty list. Identify whether matching outputs establish that the two function calls have identical semantics.",
+   "3. Save four subtraction or addition results for the nonempty list. Check subtraction gives -10 and 10 respectively, and explain when an operation can be regrouped safely."
+  ],
+  "refs": [
+   "https://ocaml.org/manual/5.4/api/List.html",
+   "https://ocaml.org/manual/5.4/toplevel.html"
+  ]
+ },
+ {
+  "s": 11,
+  "track": "languages",
+  "key": "languages-capture",
+  "title": "Prevent variable capture during substitution",
+  "why": "In lambda calculus a binder names a function parameter. Occurrences referring to an outside name are free relative to that function. Replacing a free variable with another name can accidentally make the inserted name refer to a nearby parameter. Rename that parameter and its bound occurrences to a fresh name first. This preserves meaning. With nested functions the renaming must respect each inner scope, which this flat model excludes.",
+  "er": "An ER supply template uses a local column called zone. Substituting a warehouse-wide zone label requires renaming the local column first so its rows still refer to the intended source.",
+  "demo": "binder = \"p\"\nbody = [\"p\",\"z\",\"p\"]\nfresh = \"u\"\nprint([fresh if v == binder else v for v in body])",
+  "steps": [
+   "The binder defines which tokens are local. The conditional expression replaces only references to that local name.",
+   "Leave the unrelated free token in place when giving the parameter a fresh name."
+  ],
+  "task": "x is [binder,body,target,replacement,fresh] for one flat function. All names are nonempty lowercase ASCII words. body lists 0 to 20 variable names and contains no nested binders. fresh occurs nowhere else. Return [newBinder,newBody] after substituting replacement for free target occurrences. If target equals binder or is absent, change nothing. If replacement equals binder and substitution occurs, first rename binder and its old occurrences to fresh.",
+  "bad": "def solve(x):\n    binder,body,target,value,fresh = x\n    if target == binder or target not in body:\n        return [binder,body]\n    if value == fresh:\n        body = [fresh if v == binder else v for v in body]\n        binder = fresh\n    return [binder,[value if v == target else v for v in body]]",
+  "good": "def solve(x):\n    binder,body,target,value,fresh = x\n    if target == binder or target not in body:\n        return [binder,body]\n    if value == binder:\n        body = [fresh if v == binder else v for v in body]\n        binder = fresh\n    return [binder,[value if v == target else v for v in body]]",
+  "tests": [
+   [
+    [
+     "x",
+     [
+      "x",
+      "y"
+     ],
+     "y",
+     "z",
+     "u"
+    ],
+    [
+     "x",
+     [
+      "x",
+      "z"
+     ]
+    ]
+   ],
+   [
+    [
+     "x",
+     [
+      "x",
+      "y"
+     ],
+     "y",
+     "x",
+     "u"
+    ],
+    [
+     "u",
+     [
+      "u",
+      "x"
+     ]
+    ]
+   ],
+   [
+    [
+     "x",
+     [
+      "x"
+     ],
+     "x",
+     "z",
+     "u"
+    ],
+    [
+     "x",
+     [
+      "x"
+     ]
+    ]
+   ],
+   [
+    [
+     "b",
+     [
+      "a"
+     ],
+     "a",
+     "b",
+     "q"
+    ],
+    [
+     "q",
+     [
+      "b"
+     ]
+    ]
+   ],
+   [
+    [
+     "x",
+     [],
+     "y",
+     "x",
+     "z"
+    ],
+    [
+     "x",
+     []
+    ]
+   ],
+   [
+    [
+     "m",
+     [
+      "k",
+      "k"
+     ],
+     "k",
+     "a",
+     "n"
+    ],
+    [
+     "m",
+     [
+      "a",
+      "a"
+     ]
+    ]
+   ]
+  ],
+  "hint": "After substitution, which occurrences should still refer to an outside value? Can an old bound occurrence be distinguished from an inserted token afterward?",
+  "trap": "Blind replacement lets a parameter capture the inserted name. Rename the original binding and its references before substitution, but only if a free occurrence will actually change.",
+  "tools": [
+   "OCaml",
+   "OCaml REPL"
+  ],
+  "setup": "Start ocaml and submit each expression with two semicolons. Use let y = 9;; to define an outer value and let f = (fun x -> fun y -> x) y;; to retain it in a function.",
+  "field": [
+   "1. Evaluate f 2 and compare it with (fun y -> y) 2. Trace which y is bound at each step.",
+   "2. Rename the inner parameter to z before substituting the outer y. Evaluate (fun z -> y) 2 and repeat after changing the supplied argument.",
+   "3. Save both expressions and their results. Verify the renamed form agrees with f for two arguments while the captured form changes. Explain why compilers benefit from unique internal names."
+  ],
+  "refs": [
+   "https://courses.cs.cornell.edu/cs3110/2021sp/textbook/interp/subst_lambda.html",
+   "https://ocaml.org/manual/5.4/toplevel.html"
+  ]
+ },
+ {
+  "s": 11,
+  "track": "languages",
+  "key": "languages-phi",
+  "title": "Validate a merge in compiler intermediate code",
+  "why": "An intermediate representation is a compiler’s working form of a program. In static single assignment form each named result is defined once. Where control paths merge, a phi instruction selects the value associated with the predecessor block actually taken. A simple merge needs exactly one incoming entry per distinct predecessor when each has one edge. Checking predecessor coverage alone cannot establish type compatibility or whether each value was available on that edge.",
+  "er": "A supply report takes its count from the warehouse that actually dispatched the lot. Duplicate records for one warehouse cannot replace a missing record for another.",
+  "demo": "entries = [[\"north\",6],[\"west\",9]]\ncame_from = \"west\"\nprint(next(v for label,v in entries if label == came_from))",
+  "steps": [
+   "Each pair associates a predecessor label with an incoming value. The generator yields values whose label matches the previous block.",
+   "next takes the first match. This demo assumes each predecessor appears exactly once."
+  ],
+  "task": "x is [preds,entries]. preds is a list of 1 to 12 distinct nonempty ASCII letter labels, one edge each. entries lists 0 to 20 [label,value] pairs with nonempty ASCII letter labels and integer values -100 to 100. Return true exactly when each predecessor occurs once and no other label appears. Order and equal values are irrelevant.",
+  "bad": "def solve(x):\n    preds,entries = x\n    names = [p for p,v in entries]\n    return set(names) == set(preds)",
+  "good": "def solve(x):\n    preds,entries = x\n    names = [p for p,v in entries]\n    return len(names) == len(preds) and set(names) == set(preds)",
+  "tests": [
+   [
+    [
+     [
+      "a",
+      "b"
+     ],
+     [
+      [
+       "b",
+       1
+      ],
+      [
+       "a",
+       1
+      ]
+     ]
+    ],
+    true
+   ],
+   [
+    [
+     [
+      "a"
+     ],
+     [
+      [
+       "a",
+       1
+      ],
+      [
+       "a",
+       1
+      ]
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [
+      "a",
+      "b"
+     ],
+     [
+      [
+       "a",
+       3
+      ]
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [
+      "x"
+     ],
+     []
+    ],
+    false
+   ],
+   [
+    [
+     [
+      "x",
+      "y"
+     ],
+     [
+      [
+       "x",
+       1
+      ],
+      [
+       "y",
+       2
+      ],
+      [
+       "x",
+       3
+      ]
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [
+      "x"
+     ],
+     [
+      [
+       "y",
+       2
+      ]
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [
+      "q"
+     ],
+     [
+      [
+       "q",
+       -1
+      ]
+     ]
+    ],
+    true
+   ]
+  ],
+  "hint": "Which detail disappears when a list becomes a set? Could every expected name appear and the number of entries still be wrong?",
+  "trap": "Set equality removes repeated labels. Check both membership and the original number of incoming entries to reject duplicates for this single-edge model.",
+  "tools": [
+   "llvm-as",
+   "LLVM opt"
+  ],
+  "setup": "In pick.ll define a function starting with define i32 @pick(i1 %c) { and use separate lines for labels and instructions. The entry: block ends with br i1 %c, label %a, label %b and each block a: and b: ends with br label %join.",
+  "field": [
+   "1. In join: add %v = phi i32 [ 3, %a ], [ 4, %b ] followed by ret i32 %v and the closing brace. Run llvm-as pick.ll -o pick.bc then opt -passes=verify -disable-output pick.bc.",
+   "2. Remove the second incoming pair but keep both branches. Reassemble and inspect the first diagnostic, then restore the missing pair.",
+   "3. Keep the valid module, successful exit status and rejected version’s message. Explain why explicit merge entries make downstream analysis easier while imposing bookkeeping on transformations."
+  ],
+  "refs": [
+   "https://llvm.org/docs/LangRef.html#phi-instruction",
+   "https://llvm.org/docs/CommandGuide/llvm-as.html",
+   "https://llvm.org/docs/CommandGuide/opt.html"
+  ]
+ },
+ {
+  "s": 11,
+  "track": "computation",
+  "key": "computation-epsilon",
+  "title": "Close an automaton over silent moves",
+  "why": "A nondeterministic finite automaton may have several possible next states. A silent transition, often called an epsilon transition, changes state without consuming input. The epsilon closure of a set contains every state reachable from it by zero or more such moves. Put newly reached states on a worklist and remember which states have already been seen. This handles cycles but says nothing yet about transitions that consume symbols.",
+  "er": "A parcel can move among several sorting tables before another barcode scan. The starting table remains possible because no transfer at all is also permitted.",
+  "demo": "edges = [[0,2],[2,3],[4,5]]\nseen = {0}\nfor _ in range(2):\n    seen = seen.union(b for a,b in edges if a in seen)\nprint(sorted(seen))",
+  "steps": [
+   "A set holds all current states. union adds destinations reached from an existing starting point in one pass.",
+   "Trace two rounds of silent movement and keep the original states as well as newly reached ones."
+  ],
+  "task": "x is [starts,edges]. starts lists 0 to 20 integers 0 to 19 and edges lists 0 to 60 directed silent transitions [a,b] on those same possible identifiers. Repeats, loops and states absent from starts are allowed. Return the sorted list of distinct states reachable from any start by zero or more edges. No starts gives [].",
+  "bad": "def solve(x):\n    starts,edges = x\n    seen = set(starts)\n    todo = list(seen)\n    while todo:\n        u = todo.pop()\n        for a,b in edges:\n            if a == u and b not in seen:\n                seen.add(b)\n                continue\n    return sorted(seen)",
+  "good": "def solve(x):\n    starts,edges = x\n    seen = set(starts)\n    todo = list(seen)\n    while todo:\n        u = todo.pop()\n        for a,b in edges:\n            if a == u and b not in seen:\n                seen.add(b)\n                todo.append(b)\n    return sorted(seen)",
+  "tests": [
+   [
+    [
+     [
+      0
+     ],
+     [
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   [
+    [
+     [
+      0
+     ],
+     [
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [
+    [
+     [],
+     [
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      2,
+      2
+     ],
+     [
+      [
+       2,
+       2
+      ]
+     ]
+    ],
+    [
+     2
+    ]
+   ],
+   [
+    [
+     [
+      4
+     ],
+     [
+      [
+       4,
+       2
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       7,
+       4
+      ]
+     ]
+    ],
+    [
+     2,
+     4,
+     7
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      3
+     ],
+     [
+      [
+       1,
+       5
+      ],
+      [
+       3,
+       5
+      ]
+     ]
+    ],
+    [
+     1,
+     3,
+     5
+    ]
+   ]
+  ],
+  "hint": "Does a newly discovered state have silent transitions of its own? Which rule stops a cycle from running forever?",
+  "trap": "The faulty loop remembers new states without exploring them. Schedule each first discovery once, so longer silent paths count without revisiting cycles.",
+  "tools": [
+   "CPython",
+   "NetworkX"
+  ],
+  "setup": "Run python -m pip install networkx in a local virtual environment and start python. Enter import networkx as nx and g=nx.DiGraph([(0,1),(1,2),(2,1),(3,4)]).",
+  "field": [
+   "1. Compare nx.descendants(g,0) with nx.descendants(g,0).union({0}). Draw the states included by zero moves.",
+   "2. Add g.add_edge(2,3) and repeat. Compare the library result with a worklist trace, recording how each discovery enters the queue.",
+   "3. Save both closures. Require three then five reachable states including the start. Explain when recomputing closures costs more than caching them."
+  ],
+  "refs": [
+   "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/resources/mit18_404f20_lec2-1/",
+   "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.dag.descendants.html"
+  ]
+ },
+ {
+  "s": 11,
+  "track": "computation",
+  "key": "computation-grammar",
+  "title": "Recognize a language by peeling productions",
+  "why": "A context-free grammar defines a language by replacing a named symbol with one of several permitted patterns. Consider a starting symbol S with rules S to c, S to aSb or S to bSa. Every outer production adds opposite letters at the two ends. Peeling them reveals a smaller instance. The middle must eventually be exactly c. This direct parsing strategy relies on the outer letters determining a unique production.",
+  "er": "A label printer wraps a center mark with opposite edge marks in successive passes. Inspecting both edges reconstructs which wrapper was added last.",
+  "demo": "word = \"aacbb\"\nwhile len(word)>1 and word[0]==\"a\" and word[-1]==\"b\":\n    word = word[1:-1]\nprint(word)",
+  "steps": [
+   "The indices 0 and -1 refer to the two ends. The slice excludes both endpoints.",
+   "For this simpler one-wrapper grammar, remove a matching pair until no more wrappers remain."
+  ],
+  "task": "x is a string of 0 to 101 characters from a, b and c. Return true exactly when it can be generated from S by the rules S → c, S → aSb, S → bSa. Every character must belong to the derivation. Empty input is rejected.",
+  "bad": "def solve(x):\n    while len(x) > 1:\n        if x[0]+x[-1] not in (\"ab\",\"ba\",\"aa\",\"bb\"):\n            return False\n        x = x[1:-1]\n    return x == \"c\"",
+  "good": "def solve(x):\n    while len(x) > 1:\n        if x[0]+x[-1] not in (\"ab\",\"ba\"):\n            return False\n        x = x[1:-1]\n    return x == \"c\"",
+  "tests": [
+   [
+    "acb",
+    true
+   ],
+   [
+    "aca",
+    false
+   ],
+   [
+    "c",
+    true
+   ],
+   [
+    "",
+    false
+   ],
+   [
+    "bcb",
+    false
+   ],
+   [
+    "abcab",
+    true
+   ],
+   [
+    "ab",
+    false
+   ],
+   [
+    "bccaa",
+    false
+   ]
+  ],
+  "hint": "Could equal outer letters ever be produced by a legal rule? What exactly remains when all wrappers are gone?",
+  "trap": "The broken recognizer accepts equal outer letters. Check the complete ordered pair against allowed productions before inspecting the interior.",
+  "tools": [
+   "CPython",
+   "NLTK"
+  ],
+  "setup": "In a fresh Python environment run python -m pip install nltk and then python. Enter import nltk and g=nltk.CFG.fromstring(\"S -> 'c' | 'a' S 'b' | 'b' S 'a'\"). No downloaded language corpus is needed.",
+  "field": [
+   "1. Build p=nltk.ChartParser(g) and print list(p.parse(list('abcab'))). Trace each nested S on the resulting tree.",
+   "2. Add a rule allowing equal outer a characters and parse aca with each grammar. Compare the number of trees for c and aca.",
+   "3. Keep the trees and counts. Require no original parse of aca and one after the rule change. Explain the flexibility of a general parser versus a dedicated peeling loop."
+  ],
+  "refs": [
+   "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/resources/mit18_404f20_lec3-1/",
+   "https://www.nltk.org/howto/parse.html"
+  ]
+ },
+ {
+  "s": 11,
+  "track": "computation",
+  "key": "computation-dovetail",
+  "title": "Interleave two complementary recognizers",
+  "why": "A recognizer eventually accepts every member of its language but might run forever on other inputs. If a second recognizer accepts exactly the complementary language, alternate their steps. Whichever accepts first decides the original question. The guarantee depends on both language claims and fair scheduling. A finite trace ending before either accepts cannot establish nonmembership. It only tells you the simulation needs more time to decide.",
+  "er": "Two stockroom searches look for mutually exclusive routing records. Alternating one shelf per search prevents an endless search through the wrong archive from blocking a valid match.",
+  "demo": "left = \"...A\"\nright = \"....\"\nfor i in range(len(left)):\n    if left[i] == \"A\" or right[i] == \"A\":\n        print(i+1)\n        break",
+  "steps": [
+   "Each position gives one simulated step of each search. A period means the search is still running while A signals acceptance.",
+   "The loop stops at the first accepting round and converts a zero-based index to a one-based round number."
+  ],
+  "task": "x is [yes,no], two strings of the same length 0 to 60 over \".\" and \"A\". At most one A occurs across both traces. Each round runs one yes step then one no step. Return [\"yes\",step] or [\"no\",step] for acceptance, counting individual steps starting at 1. Return [\"pending\",2*length] if neither accepts.",
+  "bad": "def solve(x):\n    yes,no = x\n    for i,(a,b) in enumerate(zip(yes,no)):\n        if a == \"A\": return [\"yes\",2*i+1]\n        if b == \"A\": return [\"no\",2*i+2]\n    return [\"no\",2*len(yes)]",
+  "good": "def solve(x):\n    yes,no = x\n    for i,(a,b) in enumerate(zip(yes,no)):\n        if a == \"A\": return [\"yes\",2*i+1]\n        if b == \"A\": return [\"no\",2*i+2]\n    return [\"pending\",2*len(yes)]",
+  "tests": [
+   [
+    [
+     "A.",
+     ".."
+    ],
+    [
+     "yes",
+     1
+    ]
+   ],
+   [
+    [
+     "..",
+     ".."
+    ],
+    [
+     "pending",
+     4
+    ]
+   ],
+   [
+    [
+     "..",
+     ".A"
+    ],
+    [
+     "no",
+     4
+    ]
+   ],
+   [
+    [
+     "",
+     ""
+    ],
+    [
+     "pending",
+     0
+    ]
+   ],
+   [
+    [
+     "...A",
+     "...."
+    ],
+    [
+     "yes",
+     7
+    ]
+   ],
+   [
+    [
+     "....",
+     "...."
+    ],
+    [
+     "pending",
+     8
+    ]
+   ],
+   [
+    [
+     "..",
+     "A."
+    ],
+    [
+     "no",
+     2
+    ]
+   ]
+  ],
+  "hint": "What evidence must exist to answer no? Could a still-running recognizer accept on the very next step?",
+  "trap": "The faulty simulation treats budget exhaustion as a negative decision. Preserve a pending outcome until one of the two recognizers actually accepts.",
+  "tools": [
+   "CPython",
+   "itertools"
+  ],
+  "setup": "Create fair.py with from itertools import chain, repeat, islice. Build one step stream with repeat('.') and another with chain(repeat('.',3),'A') to model a late acceptance.",
+  "field": [
+   "1. Use islice(zip(first,second),4) in a loop that prints each round, then run python fair.py. Always bound the number of rounds for this test.",
+   "2. Repeat with three rounds and with the two streams swapped. Recreate each iterator before every run and count the individual step at acceptance.",
+   "3. Keep the three traces. Verify the short budget remains pending and swapping execution order changes the accepting step from eight to seven. Explain the cost of fairness."
+  ],
+  "refs": [
+   "https://eecs376.github.io/notes/computability.html",
+   "https://docs.python.org/3/library/itertools.html"
+  ]
+ },
+ {
+  "s": 11,
+  "track": "computation",
+  "key": "computation-encoding",
+  "title": "Measure work against encoded input length",
+  "why": "Complexity measures work as a function of input length, which depends on the encoding. A positive integer n needs n marks in unary but only about a logarithmic number of binary digits. A loop running n times can therefore be linear in unary length yet exponential in binary length on a family of inputs. Counting iterations isolates this effect and does not capture the cost of arithmetic on large values.",
+  "er": "A stockroom receives an order as tally marks or as a compact numeric code. Packing one box per unit can dwarf the effort of reading the compact version.",
+  "demo": "n = 13\ndigits = len(format(n,\"b\"))\nprint([digits,n])",
+  "steps": [
+   "format with b writes binary digits without a prefix. len counts the symbols in that representation.",
+   "Compare the length of the encoded number with the work of one iteration per unit."
+  ],
+  "task": "x is a nonempty string of 1 to 30 binary digits, including possible leading zeros. A machine reads each supplied digit once, then does one step per unit of the represented unsigned number. Return [read steps,unit steps,total steps] as integers without running the unit loop.",
+  "bad": "def solve(x):\n    length = len(x.lstrip(\"0\") or \"0\")\n    value = int(x,2)\n    return [length,value,length+value]",
+  "good": "def solve(x):\n    length = len(x)\n    value = int(x,2)\n    return [length,value,length+value]",
+  "tests": [
+   [
+    "101",
+    [
+     3,
+     5,
+     8
+    ]
+   ],
+   [
+    "001",
+    [
+     3,
+     1,
+     4
+    ]
+   ],
+   [
+    "0",
+    [
+     1,
+     0,
+     1
+    ]
+   ],
+   [
+    "0000",
+    [
+     4,
+     0,
+     4
+    ]
+   ],
+   [
+    "1111",
+    [
+     4,
+     15,
+     19
+    ]
+   ],
+   [
+    "0101",
+    [
+     4,
+     5,
+     9
+    ]
+   ],
+   [
+    "100000",
+    [
+     6,
+     32,
+     38
+    ]
+   ]
+  ],
+  "hint": "Do extra leading zeros change the represented quantity? Does the machine still have to read them?",
+  "trap": "Removing padding before counting characters undercharges the reading phase. Measure the supplied representation separately from its numerical value.",
+  "tools": [
+   "CPython",
+   "csv"
+  ],
+  "setup": "Create lengths.py with import csv. Use with open('lengths.csv','w',newline='') as f and an indented writer=csv.writer(f) to store exact counts.",
+  "field": [
+   "1. For lengths 1 through 16 generate the string '1'*k and write [k,int(bits,2),k+int(bits,2)] with writer.writerow. Run python lengths.py.",
+   "2. Repeat with two leading zeros on every input. Compare values for the same original k without iterating through the represented quantities.",
+   "3. Save the table. Confirm each extra one doubles the previous value and adds one, while two leading zeros add only two read steps. Explain how changing encoding changes the complexity claim."
+  ],
+  "refs": [
+   "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/resources/mit18_404f20_lec12-1/",
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/resources/mit6_042js15_textbook_pdf/"
+  ]
+ },
+ {
+  "s": 11,
+  "track": "computation",
+  "key": "computation-reduction",
+  "title": "Reduce even-length walks to reachability",
+  "why": "A reduction translates one decision problem into another while preserving yes and no answers. To ask whether a directed walk has even length, make two copies of every vertex for even and odd steps. Each original edge switches parity in the copied graph. Reachability from the even start to the even target now answers the question. This construction permits repeated vertices, so it cannot certify a simple path with no repetitions.",
+  "er": "A supply shuttle alternates between two shift labels after each leg. Copying the route map for both labels lets dispatch verify arrival on the starting shift.",
+  "demo": "u,v = 2,5\neven = 2*u\nodd = 2*v+1\nprint([even,odd])",
+  "steps": [
+   "Encode the even copy of a vertex by doubling its number. Add one for the odd copy.",
+   "Follow a single edge from the even source and identify which copy of the destination it reaches."
+  ],
+  "task": "x lists 0 to 40 directed edges [u,v] with integer vertices 0 to 20. Encode an even copy by 2*v and an odd copy by 2*v+1. For each input edge in order return two directed edges in a flat list of pairs, first even source to odd destination, then odd source to even destination. Keep duplicates and loops. Empty input gives [].",
+  "bad": "def solve(x):\n    result = []\n    for u,v in x:\n        result.append([2*u,2*v+1])\n        if u != v: result.append([2*u+1,2*v])\n    return result",
+  "good": "def solve(x):\n    result = []\n    for u,v in x:\n        result.append([2*u,2*v+1])\n        result.append([2*u+1,2*v])\n    return result",
+  "tests": [
+   [
+    [
+     [
+      0,
+      1
+     ]
+    ],
+    [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   ],
+   [
+    [
+     [
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   ],
+   [
+    [],
+    []
+   ],
+   [
+    [
+     [
+      2,
+      2
+     ]
+    ],
+    [
+     [
+      4,
+      5
+     ],
+     [
+      5,
+      4
+     ]
+    ]
+   ],
+   [
+    [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      3,
+      4
+     ]
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    [
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   ]
+  ],
+  "hint": "Does taking a self-loop still count as one step? How many transformed edges arise from a single edge?",
+  "trap": "The faulty reduction drops a transition on a self-loop. A loop changes parity even though its original endpoint is unchanged, so retain both transitions.",
+  "tools": [
+   "CPython",
+   "NetworkX"
+  ],
+  "setup": "In an activated environment run python -m pip install networkx then start python and import networkx as nx. Start with g=nx.DiGraph() then call g.add_nodes_from(range(6)) for two copies of three vertices.",
+  "field": [
+   "1. Transform edges (0,1) and (1,2), add them to g with add_edges_from and test nx.has_path(g,0,4) and nx.has_path(g,0,2).",
+   "2. Add transformed copies of the loop (1,1). Repeat both tests, recording a shortest witness in the new graph with nx.shortest_path.",
+   "3. Save the four answers and a witness. Require the even walk to vertex 1 to become possible only after adding the loop. Explain why doubling vertices is a linear space cost and why projecting a witness preserves parity."
+  ],
+  "refs": [
+   "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/resources/lecture-9-reducibility/",
+   "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.generic.has_path.html"
+  ]
+ }
+]

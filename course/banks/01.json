@@ -1,0 +1,875 @@
+[
+ {
+  "s": 1,
+  "key": "normalize-ids",
+  "title": "Normalize an identifier without losing it",
+  "refs": [
+   "https://docs.python.org/3/library/stdtypes.html",
+   "https://docs.python.org/3/library/stdtypes.html"
+  ],
+  "why": "Before two exports can be joined, their identifiers need the same spelling convention. Normalization means applying only transformations that the data contract permits. Removing edge spaces and using one letter case can help. Removing internal punctuation or zeros can merge two genuinely different rooms. Start by writing down which changes are safe, make the operation predictable and check that applying it a second time makes no further changes. That last property is called idempotence.",
+  "er": "Bay 07 and Bay 7 could be different labels on an equipment map. Clean the smudge on the label without renumbering the bay.",
+  "demo": "tag = \"  er-02  \"\nclean = tag.strip().upper()\nprint(len(clean))",
+  "steps": [
+   "The first method trims only leading and trailing whitespace.",
+   "The dot calls upper on the returned string. Count the letters, punctuation and digits left in that new value."
+  ],
+  "task": "x is an ASCII room code string. Return a string with whitespace removed only at the two ends and all letters uppercased. Preserve inner spaces, punctuation and leading zeros. An all-whitespace input becomes an empty string.",
+  "bad": "def solve(x):\n    return x.replace(\" \", \"\").upper()",
+  "good": "def solve(x):\n    return x.strip().upper()",
+  "tests": [
+   [
+    "bay",
+    "BAY"
+   ],
+   [
+    " ab 01 ",
+    "AB 01"
+   ],
+   [
+    " 07 ",
+    "07"
+   ],
+   [
+    "  ",
+    ""
+   ],
+   [
+    " A-0 b",
+    "A-0 B"
+   ],
+   [
+    "\tward ",
+    "WARD"
+   ],
+   [
+    "",
+    ""
+   ]
+  ],
+  "hint": "Which two characters should remain separated after cleaning? Compare a leading space and a space in the middle.",
+  "trap": "Global replacement removes meaningful inner spaces and misses tabs. Trim only the boundaries before normalizing case.",
+  "field": [
+   "Open a new VS Code file, labels.py. Add your function, then run it on a list of six synthetic room tags with `python labels.py`.",
+   "Create two labels that would collide if spaces were removed. Add a check that a second cleanup leaves each result unchanged.",
+   "Keep the before and after pairs plus the assertion result. Explain which real ID policy you would need to confirm with a data owner."
+  ]
+ },
+ {
+  "s": 1,
+  "key": "checked-parsing",
+  "title": "Parse incomplete input safely",
+  "refs": [
+   "https://docs.python.org/3/library/functions.html",
+   "https://docs.python.org/3/tutorial/errors.html",
+   "https://docs.python.org/3/library/stdtypes.html"
+  ],
+  "why": "A numeric field arrives as text. Conversion and validation solve different problems. Conversion tells you whether a representation can become a number. Validation asks whether the resulting value belongs to the allowed domain. Python will accept representations that a particular import contract forbids. State the grammar first. A decimal count in this exercise consists only of ASCII digits after trimming. An invalid value must stay visible so a later total cannot treat missing information as zero.",
+  "er": "An empty box on an equipment sheet is an unknown count. A written zero means someone checked the shelf and found it empty.",
+  "demo": "value = \" 0025 \".strip()\nprint(value.isascii() and value.isdecimal() and int(value) < 20)",
+  "steps": [
+   "The methods test the representation before conversion.",
+   "The final comparison tests the value. With and, a failed earlier test prevents further evaluation."
+  ],
+  "task": "x is a string of at most 40 characters. Ignore whitespace at both ends. Return the integer for unsigned ASCII decimal text from 0 through 99 inclusive. For any other input return -1. Leading zeros are allowed.",
+  "bad": "def solve(x):\n    try:\n        n = int(x)\n        return n if 0 <= n <= 99 else -1\n    except ValueError:\n        return -1",
+  "good": "def solve(x):\n    s = x.strip()\n    if not s.isascii() or not s.isdecimal():\n        return -1\n    n = int(s)\n    return n if n < 100 else -1",
+  "tests": [
+   [
+    "07",
+    7
+   ],
+   [
+    "+3",
+    -1
+   ],
+   [
+    "1_0",
+    -1
+   ],
+   [
+    " 99 ",
+    99
+   ],
+   [
+    "",
+    -1
+   ],
+   [
+    "0",
+    0
+   ],
+   [
+    "100",
+    -1
+   ],
+   [
+    "１２",
+    -1
+   ]
+  ],
+  "hint": "Can a string produce a valid integer even when the original spelling violates the format?",
+  "trap": "Using int alone also accepts a sign, certain underscores and non-ASCII decimal digits. Check the grammar before the range.",
+  "field": [
+   "In a new test_counts.py write a loop over a table of raw text and expected results. Add an assert inside the loop and run `python test_counts.py`.",
+   "Change the rule to allow one leading plus. Add a pair of tests that distinguish a single sign from repeated signs.",
+   "Keep a diff of the rule and the two new tests. Record which valid values remained stable."
+  ]
+ },
+ {
+  "s": 1,
+  "key": "defensive-copies",
+  "title": "Keep an independent snapshot",
+  "refs": [
+   "https://docs.python.org/3/library/copy.html",
+   "https://docs.python.org/3/tutorial/datastructures.html"
+  ],
+  "why": "Python variables can refer to the same mutable object. Copying the outer list makes a new container, but its elements can still point into the original nested structure. A snapshot must preserve the earlier state after later edits. Draw the outer list and each inner row separately. Copy only the layers you intend to mutate. Deep copying can be expensive and is unnecessary when you can calculate a new result without touching the original.",
+  "er": "Photocopying a list of links leaves both sheets pointing at the same live board. A true shift snapshot needs the values as they stood when you copied it.",
+  "demo": "rows = [[2], [7]]\nview = rows.copy()\nview[0].append(4)\nprint(len(rows[0]))",
+  "steps": [
+   "The two outer containers are different.",
+   "Follow the reference in slot zero. The append mutates the inner list shared by both containers."
+  ],
+  "task": "x is a nonempty list of nonempty lists of integers. Save the first number in the first row as a snapshot. Increase that number by one in a working copy. Return [snapshot, updated_number]. Leave the input unchanged.",
+  "bad": "def solve(x):\n    before = [r[:] for r in x]\n    work = before.copy()\n    work[0][0] += 1\n    return [before[0][0], work[0][0]] if len(x) > 1 else [x[0][0], work[0][0]]",
+  "good": "def solve(x):\n    work = [r[:] for r in x]\n    work[0][0] += 1\n    return [x[0][0], work[0][0]]",
+  "tests": [
+   [
+    [
+     [
+      1
+     ]
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    [
+     [
+      3
+     ],
+     [
+      2
+     ]
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   [
+    [
+     [
+      0,
+      4
+     ]
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   [
+    [
+     [
+      -5
+     ],
+     [
+      9
+     ]
+    ],
+    [
+     -5,
+     -4
+    ]
+   ],
+   [
+    [
+     [
+      12
+     ]
+    ],
+    [
+     12,
+     13
+    ]
+   ],
+   [
+    [
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    [
+     0,
+     1
+    ]
+   ]
+  ],
+  "hint": "Which objects have distinct identities? Is the row shared even when the outer list is separate?",
+  "trap": "The multi-row path reads back a value that a shallow copy already changed. Copy the inner rows or keep the original scalar separately.",
+  "field": [
+   "Use the debugger on snapshot.py. Pause after copying two nested lists. Inspect `a is b` and `a[0] is b[0]` in the debug console.",
+   "Edit the copy in a second row and compare both objects. Replace the shallow copy with a row-by-row copy and repeat.",
+   "Keep both identity comparisons and the before/after lists. Explain what happens if a third level of mutable data is added."
+  ]
+ },
+ {
+  "s": 1,
+  "key": "frequency-map",
+  "title": "Count repeated events in one pass",
+  "refs": [
+   "https://docs.python.org/3/library/collections.html",
+   "https://docs.python.org/3/library/stdtypes.html"
+  ],
+  "why": "A frequency map stores a count for each distinct key. A single pass can update only the key for the current event. If the key has never appeared, its previous count is zero. This is a useful pattern for auditing repeat requests, spotting duplicate imports and compressing a large sequence into a summary. You can accumulate totals without repeatedly scanning the entire history. Think about whether empty input and arbitrary arrival order change the required output.",
+  "er": "Count calls to each station with one tally beside its name. The station may reappear later in the shift after many other calls.",
+  "demo": "counts = {}\nfor code in [\"P\",\"Q\",\"P\",\"R\"]:\n    counts[code] = counts.get(code,0) + 1\nprint(counts[\"P\"] + counts[\"Q\"])",
+  "steps": [
+   "A missing key starts at zero. Each occurrence adds one.",
+   "Trace each update to P and Q. Ignore R only in the final sum."
+  ],
+  "task": "x is a list of uppercase station IDs, each a nonempty string. Return a dictionary of their exact counts. Empty input returns an empty dictionary. Order of keys does not matter.",
+  "bad": "def solve(x):\n    counts = {}\n    for item in x:\n        counts[item] = 1\n    return counts",
+  "good": "def solve(x):\n    counts = {}\n    for item in x:\n        counts[item] = counts.get(item,0) + 1\n    return counts",
+  "tests": [
+   [
+    [
+     "N"
+    ],
+    {
+     "N": 1
+    }
+   ],
+   [
+    [
+     "B",
+     "B"
+    ],
+    {
+     "B": 2
+    }
+   ],
+   [
+    [],
+    {}
+   ],
+   [
+    [
+     "A",
+     "B",
+     "A"
+    ],
+    {
+     "A": 2,
+     "B": 1
+    }
+   ],
+   [
+    [
+     "A",
+     "R"
+    ],
+    {
+     "A": 1,
+     "R": 1
+    }
+   ],
+   [
+    [
+     "T",
+     "T",
+     "T"
+    ],
+    {
+     "T": 3
+    }
+   ]
+  ],
+  "hint": "What value occupies an existing key immediately before another event arrives?",
+  "trap": "Assigning one each time records presence alone. A frequency needs the prior count as well.",
+  "field": [
+   "Create frequency.py. Write two independent versions, one with a dictionary and one using collections.Counter. Run both on a synthetic shift log.",
+   "Reverse the log and run it again. Check whether the sum of all counts equals the event count and compare the two versions.",
+   "Keep the checks and explain why two reordered logs can agree on counts while disagreeing on the first arrival."
+  ]
+ },
+ {
+  "s": 1,
+  "key": "stable-filter",
+  "title": "Filter records without mutating the source",
+  "refs": [
+   "https://docs.python.org/3/tutorial/datastructures.html",
+   "https://docs.python.org/3/tutorial/controlflow.html"
+  ],
+  "why": "Removing a value from a list shifts later elements toward the beginning. A loop tracking a position can then skip the element that slid into the old slot. A safer design is to read one sequence and build a separate result. A list comprehension expresses this as an output expression, an iteration and an optional condition. Each accepted value appears in its original relative order. Empty input produces an empty result with no special branch.",
+  "er": "When copying unresolved transport requests to a new sheet, leave the first sheet intact so the next entry cannot shift while you read it.",
+  "demo": "raw = [3, 0, 0, 5]\nkept = [n for n in raw if n > 0]\nprint(len(raw) - len(kept))",
+  "steps": [
+   "Read the comprehension from its for clause. Each number becomes n in turn.",
+   "Only positive numbers enter kept. The subtraction measures how many were excluded."
+  ],
+  "task": "x is a list of integers. Return all nonnegative readings in original order, including zero and repeated readings. Do not change x.",
+  "bad": "def solve(x):\n    rows = x.copy()\n    for n in rows:\n        if n < 0: rows.remove(n)\n    return rows",
+  "good": "def solve(x):\n    return [n for n in x if n >= 0]",
+  "tests": [
+   [
+    [
+     2,
+     -1,
+     3
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     -1,
+     -2,
+     7
+    ],
+    [
+     7
+    ]
+   ],
+   [
+    [],
+    []
+   ],
+   [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     1,
+     -3,
+     -4,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   [
+    [
+     -1
+    ],
+    []
+   ],
+   [
+    [
+     -3,
+     -3
+    ],
+    []
+   ]
+  ],
+  "hint": "Inspect two consecutive rejected values. After one removal, where is the next value now?",
+  "trap": "Removing while iterating shifts unchecked entries behind the loop position. Accumulate the accepted rows separately.",
+  "field": [
+   "In filter.py write a loop version and a comprehension. Record the original list before each call and print both results.",
+   "Generate a list with consecutive invalid entries at the beginning, middle and end. Add a check for input preservation.",
+   "Keep one regression test per location. Explain how the extra output list changes memory use."
+  ]
+ },
+ {
+  "s": 1,
+  "key": "stream-windows",
+  "title": "Read a stream in complete and partial batches",
+  "refs": [
+   "https://docs.python.org/3/library/itertools.html",
+   "https://docs.python.org/3/tutorial/controlflow.html"
+  ],
+  "why": "Batching trades the overhead of many small operations against the memory needed for a large one. The final batch may contain fewer items than the others. Index slices exclude their stopping boundary and truncate safely at the end. Using the actual number of records rather than a guessed batch count keeps the remainder visible. When an entire input cannot fit in memory, a streaming iterator can hold only one batch at a time.",
+  "er": "A courier picks up packets in groups of three. The two packets remaining at closing time still count toward the day’s workload.",
+  "demo": "ids = [7,8,9,10,11]\nsizes = [len(ids[i:i+2]) for i in range(0,len(ids),2)]\nprint(sizes)",
+  "steps": [
+   "Range produces the starting offset of each group.",
+   "A slice stops at the end even if its requested endpoint goes beyond the last element."
+  ],
+  "task": "x is a list of integers. Return a list of sums, one for each consecutive group of three, including a shorter final group. Return [] for an empty input.",
+  "bad": "def solve(x):\n    return [sum(x[i:i+3]) for i in range(0,len(x)-2,3)]",
+  "good": "def solve(x):\n    return [sum(x[i:i+3]) for i in range(0,len(x),3)]",
+  "tests": [
+   [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     6
+    ]
+   ],
+   [
+    [
+     9
+    ],
+    [
+     9
+    ]
+   ],
+   [
+    [],
+    []
+   ],
+   [
+    [
+     1,
+     2,
+     3,
+     4
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   [
+    [
+     1,
+     2,
+     3,
+     -1,
+     1
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   [
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     3,
+     12
+    ]
+   ]
+  ],
+  "hint": "What start indexes are generated when the number of records is one more than a multiple of the batch size?",
+  "trap": "The shortened range counts only full groups. Use the true input length and let slicing clip the last group.",
+  "field": [
+   "Save a batch reader and generate a test file with seven fictional one-number lines. Run the reader from your shell.",
+   "Switch to an iterator and compare results for 0, 1, 3 and 7 lines. Confirm no leftover line disappears when the file ends.",
+   "Keep the input sizes, batch totals and a reconciliation against the sum of the source. Discuss a memory limit that would favor streaming."
+  ]
+ },
+ {
+  "s": 1,
+  "key": "decode-records",
+  "title": "Check structure after decoding JSON",
+  "refs": [
+   "https://docs.python.org/3/library/json.html",
+   "https://docs.python.org/3/library/stdtypes.html"
+  ],
+  "why": "A parser can successfully decode text even when it describes the wrong kind of value. The document could contain a list, dictionary, text or a number. Separate decoding from schema validation, the check that each required part has the promised type. A subtle Python detail is that a Boolean is also an instance of int. For a contract that requires exactly a whole number, check the precise type. Keep failure behavior deliberate and visible.",
+  "er": "A legible form can still be the wrong form, or the right form with a tick mark where a numeric count belongs.",
+  "demo": "import json\nrow = json.loads('{\"visits\": [2,3]}')\nprint(sum(row[\"visits\"]))",
+  "steps": [
+   "loads decodes a JSON string into Python objects.",
+   "A key lookup selects the list. Sum processes its numeric members."
+  ],
+  "task": "x is a short JSON string, which may be malformed. Return true only for an object with a count field whose exact type is integer and value is nonnegative. Reject Booleans, floats and missing fields. Other fields are permitted.",
+  "bad": "def solve(x):\n    import json\n    try:\n        v = json.loads(x)\n    except ValueError:\n        return False\n    return isinstance(v,dict) and isinstance(v.get(\"count\"),int) and v[\"count\"] >= 0",
+  "good": "def solve(x):\n    import json\n    try:\n        v = json.loads(x)\n    except ValueError:\n        return False\n    return type(v) is dict and type(v.get(\"count\")) is int and v[\"count\"] >= 0",
+  "tests": [
+   [
+    "{\"count\":3}",
+    true
+   ],
+   [
+    "{\"count\":true}",
+    false
+   ],
+   [
+    "{\"count\":false}",
+    false
+   ],
+   [
+    "[]",
+    false
+   ],
+   [
+    "bad",
+    false
+   ],
+   [
+    "{\"count\":-3}",
+    false
+   ],
+   [
+    "{\"count\":0}",
+    true
+   ],
+   [
+    "{}",
+    false
+   ]
+  ],
+  "hint": "Which Python values behave numerically even though they represent a yes or no?",
+  "trap": "An instance test for integers also admits Booleans. Check the exact type after checking both the structure and key.",
+  "field": [
+   "Put one document per line in cases.jsonl and run your validator from a VS Code terminal. Use synthetic values only.",
+   "Add a malformed row halfway through the file. Keep processing later valid lines while counting failures by line number.",
+   "Save the acceptance count and rejected line numbers. Show that a valid document after the malformed row still appears."
+  ]
+ },
+ {
+  "s": 1,
+  "key": "quoted-columns",
+  "title": "Read delimited text with quoted fields",
+  "refs": [
+   "https://docs.python.org/3/library/csv.html",
+   "https://docs.python.org/3/library/io.html"
+  ],
+  "why": "A file may use commas both to separate columns and to represent punctuation inside a value. A CSV reader tracks whether the current character is inside a quoted field. That gives identical punctuation two different meanings depending on context. The reader also handles escaped quotations. Decide whether the producer supplies headers and how many columns are expected before assigning positions. For actual files use the newline convention requested by the CSV module.",
+  "er": "A transport log can list one destination as “East, second floor”. Treating the internal comma as another column shifts the rest of the dispatch details.",
+  "demo": "import csv\nrow = next(csv.reader(['4,\"one,two\",9']))\nprint(len(row))",
+  "steps": [
+   "Pass the reader an iterable of text rows. next obtains the first parsed record.",
+   "The quotes keep one internal comma in a field. Count the resulting fields."
+  ],
+  "task": "x is exactly one valid nonempty CSV record in a string using comma delimiters and standard double quotes, no embedded newlines. Return the second decoded field as text, or an empty string if it is absent.",
+  "bad": "def solve(x):\n    parts = x.split(\",\")\n    return parts[1] if len(parts)>1 else \"\"",
+  "good": "def solve(x):\n    import csv\n    parts = next(csv.reader([x]))\n    return parts[1] if len(parts)>1 else \"\"",
+  "tests": [
+   [
+    "a,b,c",
+    "b"
+   ],
+   [
+    "A,\"North, 2\",B",
+    "North, 2"
+   ],
+   [
+    "abc",
+    ""
+   ],
+   [
+    "\"a,b\",c",
+    "c"
+   ],
+   [
+    "A,,C",
+    ""
+   ],
+   [
+    "A,\"x\"\"y\",C",
+    "x\"y"
+   ],
+   [
+    "r,07",
+    "07"
+   ]
+  ],
+  "hint": "Does every comma in the source denote a boundary? Sketch the fields after unquoting.",
+  "trap": "Splitting directly loses the distinction between a delimiter and punctuation in a quoted string. Let a CSV reader apply the quoting rules.",
+  "field": [
+   "Create visits.csv in a new folder with three simulated records, including one comma in a quoted field. Open it using newline=\"\" and encoding=\"utf-8\" in a Python script.",
+   "Read the records, write them with csv.writer to a separate file, then reopen and compare the field arrays.",
+   "Keep the equality check and three row counts. Explain why comparing parsed records is better here than comparing bytes."
+  ]
+ },
+ {
+  "s": 1,
+  "key": "time-zones",
+  "title": "Compare clocks from different offsets",
+  "refs": [
+   "https://docs.python.org/3/library/datetime.html"
+  ],
+  "why": "A clock label can refer to different instants depending on its offset from UTC. A timestamp that carries its offset gives enough information to compare instants even when local dates differ. Python datetime values with explicit offsets can be subtracted directly. The resulting interval separates days and seconds internally. Use its total duration to include complete days. This exercise uses explicit fixed offsets and whole minutes so no local calendar inference is needed.",
+  "er": "A transfer leaves one time zone and arrives in another. Two wall clocks alone can make the journey appear much longer or even run backward.",
+  "demo": "from datetime import datetime\na = datetime.fromisoformat(\"2025-06-01T08:00+02:00\")\nb = datetime.fromisoformat(\"2025-06-01T07:00+00:00\")\nprint(int((b-a).total_seconds()/3600))",
+  "steps": [
+   "The first local clock is two hours ahead of UTC. Convert both clocks to one scale.",
+   "Subtract the departure instant from arrival and convert the interval from seconds to hours."
+  ],
+  "task": "x contains [start, end], ISO timestamps with numeric UTC offsets and whole minutes. End is at or after start. Return elapsed whole minutes including complete days.",
+  "bad": "def solve(x):\n    from datetime import datetime\n    a,b = map(datetime.fromisoformat,x)\n    return (b-a).seconds // 60",
+  "good": "def solve(x):\n    from datetime import datetime\n    a,b = map(datetime.fromisoformat,x)\n    return int((b-a).total_seconds() // 60)",
+  "tests": [
+   [
+    [
+     "2026-01-01T00:00+00:00",
+     "2026-01-01T01:00+00:00"
+    ],
+    60
+   ],
+   [
+    [
+     "2026-01-01T00:00+00:00",
+     "2026-01-02T01:00+00:00"
+    ],
+    1500
+   ],
+   [
+    [
+     "2026-01-01T01:00+01:00",
+     "2026-01-01T00:00+00:00"
+    ],
+    0
+   ],
+   [
+    [
+     "2026-02-01T01:00+00:00",
+     "2026-02-03T01:00+00:00"
+    ],
+    2880
+   ],
+   [
+    [
+     "2026-01-01T00:00-06:00",
+     "2026-01-01T07:30+00:00"
+    ],
+    90
+   ],
+   [
+    [
+     "2026-01-01T23:50+00:00",
+     "2026-01-02T00:10+00:00"
+    ],
+    20
+   ]
+  ],
+  "hint": "Which part of the interval changes when you move the end by exactly 24 hours?",
+  "trap": "The seconds attribute excludes the days component. Read the full duration before converting units.",
+  "field": [
+   "Open elapsed.py and run the calculation on UTC and offset representations of the same two fictional events.",
+   "Slide only the end one day forward. Confirm the difference increases by exactly 1,440 minutes. Compare two representations of one instant.",
+   "Keep both checks and a note on why an offset-free timestamp is insufficient for this exercise."
+  ]
+ },
+ {
+  "s": 1,
+  "key": "decimal-policy",
+  "title": "Set a reproducible rounding policy",
+  "refs": [
+   "https://docs.python.org/3/library/decimal.html",
+   "https://docs.python.org/3/tutorial/floatingpoint.html"
+  ],
+  "why": "Binary floating-point values cannot represent many decimal fractions exactly. A total near a rounding boundary may move to the other side of the rule. Construct Decimal directly from the original text so all supplied digits are retained. Quantize chooses a target precision. A rounding mode then resolves halfway cases. Rounding each item and rounding a combined sum are separate policies. Name the one you intend and test exact ties.",
+  "er": "A supply department totals lengths reported to three decimal places. The warehouse and ordering screen must agree on when a fraction rounds up.",
+  "demo": "from decimal import Decimal, ROUND_HALF_UP\nvalue = Decimal(\"1.25\")\nprint(value.quantize(Decimal(\"0.1\"), rounding=ROUND_HALF_UP))",
+  "steps": [
+   "Text enters the decimal constructor without a binary conversion.",
+   "The decimal template keeps one fractional digit. Apply the specified rule for an exact tie."
+  ],
+  "task": "x is nonnegative decimal text less than 10000, with at most four fractional digits. Round to two places with exact halfway values rounded up. Return a string with exactly two digits after the point.",
+  "bad": "def solve(x):\n    from decimal import Decimal, ROUND_HALF_EVEN\n    return str(Decimal(x).quantize(Decimal(\"0.01\"),rounding=ROUND_HALF_EVEN))",
+  "good": "def solve(x):\n    from decimal import Decimal, ROUND_HALF_UP\n    return str(Decimal(x).quantize(Decimal(\"0.01\"),rounding=ROUND_HALF_UP))",
+  "tests": [
+   [
+    "2.1",
+    "2.10"
+   ],
+   [
+    "2.345",
+    "2.35"
+   ],
+   [
+    "0.005",
+    "0.01"
+   ],
+   [
+    "4.999",
+    "5.00"
+   ],
+   [
+    "1.235",
+    "1.24"
+   ],
+   [
+    "0",
+    "0.00"
+   ],
+   [
+    "2.3451",
+    "2.35"
+   ]
+  ],
+  "hint": "What happens at a tie when the retained digit is already even?",
+  "trap": "A tie-to-even rule differs from rounding a positive midpoint upward. Choose the required mode explicitly and preserve trailing zeros.",
+  "field": [
+   "In rounding.py read sample strings into Decimal. Compare rounding two separate lines and rounding their total once.",
+   "Use two lines of 0.005. Find the discrepancy between the policies and add a regression test for each.",
+   "Record both totals and the policy name. Explain which downstream contract would need to state this choice."
+  ]
+ },
+ {
+  "s": 1,
+  "key": "generator-cutoff",
+  "title": "Stop a generator at the right boundary",
+  "refs": [
+   "https://docs.python.org/3/library/itertools.html",
+   "https://docs.python.org/3/library/stdtypes.html"
+  ],
+  "why": "An iterator delivers one value at a time and moves forward when consumed. A generator creates such an iterator with yield, suspending the function between values. A consumer can stop as soon as it knows the answer. This matters for logs that cannot fit into memory. A sentinel is a marker with a special meaning, such as end of batch. Values after the marker belong to a different group.",
+  "er": "A handoff recorder reads a single shift until the closing marker. Entries after that marker must be kept for the next shift even if the rest of the file is already available.",
+  "demo": "from itertools import takewhile\nevents = [2,3,0,6]\nprint(sum(takewhile(lambda n: n > 0, events)))",
+  "steps": [
+   "The first item failing the predicate ends the iterator.",
+   "The final event comes after that stopping point and will never reach this sum."
+  ],
+  "task": "x is a list of integers. Return the sum of all values strictly before the first zero. Negative values count. If no zero occurs, use the entire list. The empty sum is zero.",
+  "bad": "def solve(x):\n    return sum(v for v in x if v != 0)",
+  "good": "def solve(x):\n    total = 0\n    for v in x:\n        if v == 0: break\n        total += v\n    return total",
+  "tests": [
+   [
+    [
+     1,
+     2
+    ],
+    3
+   ],
+   [
+    [
+     0,
+     2
+    ],
+    0
+   ],
+   [
+    [
+     1,
+     0,
+     9
+    ],
+    1
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     -1,
+     2,
+     0
+    ],
+    1
+   ],
+   [
+    [
+     1,
+     0,
+     0,
+     7
+    ],
+    1
+   ],
+   [
+    [
+     2,
+     -2
+    ],
+    0
+   ]
+  ],
+  "hint": "Is a marker just a value to skip, or does it change which future values are allowed?",
+  "trap": "A filter continues after a rejected item. A stopping rule must end consumption at the first sentinel.",
+  "field": [
+   "Write a generator that prints an event number immediately before yielding it. Feed that generator to a streaming version of the function.",
+   "Add two events after the marker. Confirm your program never asks the generator for either value. Compare it with a filter.",
+   "Save the trace and final sum. Explain how the trace would change if the list were first copied into memory."
+  ]
+ },
+ {
+  "s": 1,
+  "key": "error-boundary",
+  "title": "Report the first invalid field",
+  "refs": [
+   "https://docs.python.org/3/tutorial/errors.html",
+   "https://docs.python.org/3/library/unittest.html"
+  ],
+  "why": "The most useful error report identifies the smallest piece of input that needs attention. Preserve an index while converting each field, and catch only the failures defined by the input contract. Return a location the operator can act on. If you catch an exception around an entire pipeline, you may conceal unrelated programming errors. A fail-fast parser deliberately stops at the first bad item. A full audit would collect errors instead.",
+  "er": "An inventory sheet with 80 entries is quicker to correct when the checker identifies the exact row where counting broke down.",
+  "demo": "for number, word in enumerate([\"8\", \"x\", \"4\"], start=1):\n    if not word.isdecimal():\n        print(number)\n        break",
+  "steps": [
+   "Enumerate returns the position and text together. A starting index of one matches printed row numbers.",
+   "Stop on the first value that fails the decimal check."
+  ],
+  "task": "x contains short strings. A valid field contains only one or more ASCII digits, with no spaces or signs. Return the one-based index of the first invalid field. Return 0 if all fields are valid.",
+  "bad": "def solve(x):\n    bad = 0\n    for i, s in enumerate(x,1):\n        if not (s.isascii() and s.isdecimal()): bad = i\n    return bad",
+  "good": "def solve(x):\n    for i, s in enumerate(x,1):\n        if not (s.isascii() and s.isdecimal()): return i\n    return 0",
+  "tests": [
+   [
+    [
+     "2",
+     "A"
+    ],
+    2
+   ],
+   [
+    [
+     "x",
+     "0",
+     "y"
+    ],
+    1
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    1
+   ],
+   [
+    [
+     "00"
+    ],
+    0
+   ],
+   [
+    [
+     "1",
+     "2",
+     "3"
+    ],
+    0
+   ],
+   [
+    [
+     "3",
+     "2a",
+     ""
+    ],
+    2
+   ]
+  ],
+  "hint": "Does the stored error location ever get replaced by a later failure?",
+  "trap": "The loop overwrites its first discovery on every invalid input. Stop once the requested location is known.",
+  "field": [
+   "Create test_fields.py. Write separate unit tests for empty, all-valid, one-invalid and two-invalid inputs. Run `python -m unittest test_fields`.",
+   "Introduce a later invalid field after the first and confirm the returned row is unchanged. Make sure the test fails on the original faulty function.",
+   "Save the failing and passing test outputs and the exact row numbering convention."
+  ]
+ }
+]

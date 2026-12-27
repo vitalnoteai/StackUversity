@@ -1,0 +1,167 @@
+{
+  "Values & variables": {
+    "foundation": "Think of a name as a removable label. The number `5` is a value. `rooms` is a name you choose so later lines can use that value. Names can contain letters, underscores and digits, but cannot begin with a digit. Pick a name that tells a reader what the number counts.",
+    "steps": [
+      "Start with `rooms = 5`. Read this as “let rooms refer to five.” An assignment alone has no visible output.",
+      "On the second line look to the right of `=` first. The current value is 5. Subtracting 1 produces a new integer, 4. Only then does Python move the label to that result.",
+      "The last line looks up the new value. A comment beginning with `#` records what the author expects. Run the program to see what actually happens."
+    ],
+    "trap": "A first line of `rooms = rooms - 1` fails in a clean session. There is no earlier value for the right side to look up. Running from a fresh start catches hidden assumptions.",
+    "question": "If you insert `before = rooms` after line one, does before end up holding 4?",
+    "explanation": "It still refers to 5. Assignment captured the value at that moment. Reassigning rooms later does not instruct other names to follow it. Try printing both names on the last line."
+  },
+  "Numbers & text": {
+    "foundation": "A type describes what kind of value you have and which operations make sense for it. A whole number is an `int`, a number such as `2.5` is a `float`, and a sequence of characters is a `str`. Use `print(type(value))` when two values look alike but behave differently.",
+    "steps": [
+      "In the first call both operands are strings. For two strings `+` means concatenate, or put their characters side by side. This produces the two-character string 25.",
+      "In the second call Python must finish the inner parentheses first. `int(\"2\")` reads the digits and returns the whole number 2.",
+      "The remaining addition now has two integers. It gives the number 7. Change only the quotes on one operand in the first line and try again."
+    ],
+    "trap": "A string plus an integer raises `TypeError` because Python will not guess whether you mean arithmetic or joining text. Decide which meaning is appropriate before converting.",
+    "question": "Should you turn a room code like `\"007\"` into an integer?",
+    "explanation": "Keep it as text if the zeroes are part of its identity. Conversion produces the number 7 and discards that formatting. Use numbers when magnitude matters and strings when exact characters matter."
+  },
+  "Booleans": {
+    "foundation": "A program can ask a question with two possible answers. Python calls the result a Boolean and spells its values `True` and `False`. A comparison is an expression that produces one of those answers. You can display it, store it under a name or use it to decide what runs.",
+    "steps": [
+      "Read the first expression aloud. Is four strictly greater than four? Equality does not count, so the first line prints `False`.",
+      "The second expression combines greater than and equal to in the single operator `>=`. Four equals four, so this line prints `True`.",
+      "Try 3, 4 and 5 against the same threshold. Only the exact boundary separates the two rules."
+    ],
+    "trap": "`=` gives a name a value. `==` compares two values. The quoted string `\"False\"` is text and is truthy because it contains characters.",
+    "question": "A board allows at most 8 assignments. Which test means one more would exceed the limit?",
+    "explanation": "For whole assignments, `used >= 8` catches both a full board and one already over capacity. `used > 8` misses the case where the next addition would cross the limit."
+  },
+  "Branching": {
+    "foundation": "A program usually moves from one line to the next. A branch gives it a choice. The condition is the question following `if`. The colon announces a group of instructions called a block. Python uses leading spaces to decide which lines belong to that group.",
+    "steps": [
+      "Evaluate the question `2 > 0`. It produces True, so Python enters the first indented block.",
+      "The first block displays open. Because the condition already succeeded, Python skips the entire `else` block.",
+      "Change the number to 0. The comparison is now false. The alternate block displays full. A line aligned with `if` after both blocks would run either way."
+    ],
+    "trap": "Indenting the final report inside `else` makes it appear only on one path. Use four spaces consistently. For another condition before the fallback use `elif` with its own colon.",
+    "question": "Where should a message that always shows the current time go?",
+    "explanation": "Put it after both blocks, aligned with the original if. Both execution paths meet there. Run with zero and with one room to check that the message appears exactly once in each case."
+  },
+  "Lists & positions": {
+    "foundation": "A list keeps a sequence of values together. Square brackets create one and commas separate its items. Later, square brackets after a name have a different job. They request a position in the sequence. You can change, append or remove items without replacing the entire list.",
+    "steps": [
+      "Label the entries A, B and C with offsets 0, 1 and 2. An offset counts how many steps you move from the start.",
+      "Lookup at 1 moves a single step, so Python displays B. Try `queue[-1]` to start from the other end.",
+      "Add `queue.append(\"D\")` before printing. The last element changes. Earlier positions are still occupied by the same entries."
+    ],
+    "trap": "A list of length three has no index 3. Python raises `IndexError`. Check `len(queue)` before assuming a position exists, especially when the list might be empty.",
+    "question": "After `queue.pop(0)` removes the first entry from the original list, what occupies index 1?",
+    "explanation": "The surviving list is B followed by C. B moves to zero and C moves to one. A position may change even when an item’s identity is unchanged."
+  },
+  "Dictionaries": {
+    "foundation": "A dictionary looks up a value using a key that you choose. Curly braces enclose the mapping, a colon separates a key from its value, and commas separate pairs. Use one when the question is “Which count belongs to this unit?” A list is handy for “Who is next?”",
+    "steps": [
+      "The literal creates one entry whose key is the string A and whose value is 3. Python treats the key and value as separate objects.",
+      "The dot selects `get`, an operation provided by the dictionary. Its first input names the desired key. Its second input is a fallback.",
+      "No B entry exists, so the call returns 0. This does not insert B. Print the dictionary afterward to confirm it still contains one pair."
+    ],
+    "trap": "Defaulting to zero can hide missing data. If absence means unknown, check membership with `\"B\" in beds` or use a distinct missing marker such as `None`.",
+    "question": "What would happen after `beds[\"B\"] = 0` if you requested B with a fallback of 9?",
+    "explanation": "You would get 0. The key exists, so the fallback is ignored even if the recorded number is zero. Looking up C would still return the fallback."
+  },
+  "Reusable functions": {
+    "foundation": "A function gives a name to a small procedure. Write its definition once and call it with different inputs. The names inside the definition are parameters. Values supplied in a particular call are arguments. Keeping the calculation separate from display makes it easier to reuse and test.",
+    "steps": [
+      "`def` creates a function named free. Python stores the indented instructions without running them yet. The colon and indentation mark the body.",
+      "To print the result, Python first calls `free(7, 2)`. In that call the local name total is 7 and used is 2. These local bindings last for that call.",
+      "The subtraction gives 5. The return statement ends the call and hands that number to the surrounding print operation."
+    ],
+    "trap": "Printing the difference inside the function without returning it leaves the caller with `None`. It can look correct on screen until a caller tries to add two results.",
+    "question": "What is the result of `free(6, 2) + free(5, 1)` and how often is the definition run?",
+    "explanation": "The definition runs once. Its body executes twice with separate bindings. The calls return 4 and 4, giving 8. You can replace either call with its returned value to trace the expression."
+  },
+  "For loops": {
+    "foundation": "A loop tells Python to perform the same block once per item. An iterable supplies the items in sequence. An accumulator stores the work so far. For a sum you start at zero because adding zero leaves a number unchanged.",
+    "steps": [
+      "Initialize total before the loop. The first turn assigns 2 to n. For integers, `total += n` has the effect of `total = total + n`. Total is now 2.",
+      "On the second turn n becomes 4 while total is still 2. Adding gives 6. The list has no third item, so the loop ends.",
+      "The print line is back at the original indentation. It runs once after the loop. Move it into the block temporarily to see each intermediate sum."
+    ],
+    "trap": "Initializing total inside the loop erases earlier work. With the example inputs that version ends at 4. A test with only one item would miss this mistake.",
+    "question": "What should the same code print for an empty list?",
+    "explanation": "The body never runs. Total retains its initial value of zero. If you created total only inside the loop, the final lookup could fail because no turn would have created it."
+  },
+  "While loops": {
+    "foundation": "Use a while loop when a condition determines when to stop. Name three things before writing it. What state do you begin with? What permits one more turn? What changes so that eventually the answer is no? A loop condition is tested again from scratch each time.",
+    "steps": [
+      "There are two records left. The test `left > 0` is true. The indented `-= 1` subtracts one and saves the result, leaving 1.",
+      "Return to the condition. One is still positive, so another pass leaves 0. Evaluate the condition a third time. Zero is not greater than zero.",
+      "Execution moves to print. Count two trips through the body and three tests. The last test is how the program learns to stop."
+    ],
+    "trap": "An update outside the block never runs while the loop is active. If the condition stays true, stop a desktop run with Ctrl+C. Check the direction and indentation of the update.",
+    "question": "If you began at 5 and subtracted 2 on each pass, would you stop at zero?",
+    "explanation": "The values after each pass are 3, 1 and -1. The condition checks positivity, so it stops at -1. A test for “not equal to zero” would never become false in this example."
+  },
+  "Tuples & sets": {
+    "foundation": "Different containers preserve different facts. A tuple records an ordered group whose entries cannot be replaced. A set records which distinct values occurred. Its elements need a stable identity for lookup, called hashability. Strings and integers work. A mutable list cannot serve as a set element.",
+    "steps": [
+      "The commas make three entries in a tuple. The first two are the same label. Counting the tuple itself gives three events.",
+      "`set(seen)` visits those events. The first A adds a member, the second A adds nothing new, and B contributes a second member.",
+      "The outer call counts members of the new set, giving 2. The original tuple still preserves all three events in order."
+    ],
+    "trap": "Sets do not promise a useful display order. Keeping only a set loses both visit order and repeat counts. An empty set is `set()` because `{}` already means an empty dictionary.",
+    "question": "If A appears ten more times, which count changes?",
+    "explanation": "The event count increases from 3 to 13. The distinct count stays at 2 because A is already represented. Preserve the event sequence when repeats may matter later."
+  },
+  "Reading files": {
+    "foundation": "A file is named storage. A path identifies where to find it. The editor shows your script in one file, and the script can open a separate file containing data. Text is stored as bytes. An encoding such as UTF-8 tells Python how to turn those bytes back into characters.",
+    "steps": [
+      "Import Path, give it a practice filename and, only when the file is absent, create two lines. A backslash followed by n inside the string represents the line break between them.",
+      "The mode `\"r\"` opens the file for reading. The name f refers to the open stream. Each read advances its current position. `readline()` stops after the first line or at the end of the file.",
+      "On a fresh run `strip()` removes the trailing newline from the first line and print displays A. Leaving the block closes the stream. A loop over f would consume the remaining lines."
+    ],
+    "trap": "A relative filename starts from the working folder of the process. Before diagnosing a missing file, try `print(path.resolve())` to see where Python looked.",
+    "question": "What does an immediate second call to readline return in this fresh example?",
+    "explanation": "It returns B because the first call advanced the stream. A third returns an empty string at the end. A blank line in the middle would contain a newline character and is distinguishable before stripping."
+  },
+  "Handling errors": {
+    "foundation": "An exception is a signal that the current operation could not finish normally. A handler is code that decides what to do next for a particular kind of exception. To choose a handler, reproduce the failure with a harmless example and read the final line of the error report.",
+    "steps": [
+      "The try block attempts to interpret a word as a whole number. The input has the correct general type, a string, but its characters cannot describe an integer.",
+      "Python raises `ValueError` and skips any remaining instructions in the try block. It looks for a matching handler and enters the indented except block.",
+      "The word review is displayed. Replace the input with `\"8\"` and run again. Conversion succeeds, so the handler does nothing. Add print around the conversion to see the successful value."
+    ],
+    "trap": "Catching every exception in a large block can hide a misspelled variable or a missing file. Keep the protected operation narrow and handle only failures with a defined response.",
+    "question": "Why would replacing an invalid count with zero be a problem?",
+    "explanation": "Zero is a legitimate measurement. A silent substitution makes it impossible for the next step to distinguish an empty unit from a failed import. Preserve the failure or send it for review."
+  },
+  "Classes & instances": {
+    "foundation": "A class defines a new kind of object. Each object can remember its own data, called attributes. Functions defined on the class can operate on that data. Those functions are methods. Use this arrangement when several independent things should follow the same rules.",
+    "steps": [
+      "The capitalized name Board identifies the class. Defining it records how future boards should be initialized. No count has been recorded yet.",
+      "Calling `Board(8)` creates an instance. Python passes that object as self to `__init__` and the argument 8 as beds. The assignment stores 8 on that particular object.",
+      "The final dot reads the attribute from the newly created instance. Save an instance in a variable if you want to change it later, for example `north = Board(8)`."
+    ],
+    "trap": "Writing `beds = beds` changes only a local name. After initialization, reading the missing attribute raises `AttributeError`. The dot on self identifies the place to store persistent state.",
+    "question": "If `a = Board(2)` and `b = a`, what does b see after `a.beds = 6`?",
+    "explanation": "Both names refer to the same object. The change is visible through either name. To keep independent counts, call Board again to construct a second instance."
+  },
+  "Modules": {
+    "foundation": "Python groups related definitions into modules so you can use tested code from other files. Many ship with the interpreter as the standard library. Other packages require a separate installation. A module has its own collection of names, which lets two modules define functions with the same name safely.",
+    "steps": [
+      "When the import runs Python locates the standard math module and makes it available under the local name m. The alias is optional.",
+      "The dot asks that module for its floor operation. The parentheses call it with 4.8. Floor means the largest integer no greater than the input.",
+      "Because 4 is at or below 4.8 and 5 is above, the function returns 4. Printing it is a separate step."
+    ],
+    "trap": "Naming your own file `math.py` can cause Python to find your file when you intended its library module. Choose a distinct filename and check the imported module’s location when behavior looks wrong.",
+    "question": "Would floor of -2.2 give the same answer as `int(-2.2)`?",
+    "explanation": "Floor returns -3 because -2 is above -2.2. Conversion to an integer drops the fractional part toward zero and returns -2. Test the negative side whenever a rule sounds like rounding down."
+  },
+  "Type hints": {
+    "foundation": "A function signature tells readers how to use a function. Adding annotations makes the contract explicit. A colon after a parameter introduces its intended type. An arrow before the final colon introduces the intended type of the value returned to the caller. Editors and type checkers can use those promises to spot inconsistent calls.",
+    "steps": [
+      "The parameter n is marked as an integer. The arrow says callers should receive a string. The colon at the end still opens the indented function body.",
+      "The operation `str(n)` actually performs conversion. The annotation alone would leave the number unchanged. Calling label with 7 hands the caller the text representation of 7.",
+      "Both operands of the last addition are now strings. Python joins them and displays the words with a space taken from the second string."
+    ],
+    "trap": "If you replace the return expression with n, the declared result and actual result disagree. The later addition can fail at runtime. Check your program with real examples even when the editor shows no warnings.",
+    "question": "For a function taking a list of names and returning their number, where should the element type appear?",
+    "explanation": "Write the input annotation as `list[str]` to say what each element contains. The result of len is one integer, so the output annotation is int. The input collection and the answer describe different things."
+  }
+}

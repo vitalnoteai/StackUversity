@@ -1,0 +1,453 @@
+[
+ {
+  "s": 3,
+  "key": "quantifiers",
+  "title": "Distinguish every from at least one",
+  "refs": [
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/",
+   "https://docs.python.org/3/library/functions.html"
+  ],
+  "why": "Every changes the obligation from finding one successful example to checking a whole collection. For nested collections write the sentence using one quantifier for each level. Every team needs at least one available member. This allows different members on different teams. A team with no members fails the inner check, while a roster with no teams has no unmet obligations under this particular rule.",
+  "er": "A single available crew in one district does not establish that all districts have coverage.",
+  "demo": "teams = [[False,True],[False,False]]\nflags = [any(team) for team in teams]\nprint(sum(flags))",
+  "steps": [
+   "Each inner list reduces to one statement about its team.",
+   "True contributes one when Boolean flags are added."
+  ],
+  "task": "x is a list of teams, each a list of Boolean availability flags. Return true if every team has at least one true member. No teams qualifies. An empty team has no available member.",
+  "bad": "def solve(x):\n    return any(any(t) for t in x)",
+  "good": "def solve(x):\n    return all(any(t) for t in x)",
+  "tests": [
+   [
+    [
+     [
+      true
+     ],
+     [
+      true,
+      false
+     ]
+    ],
+    true
+   ],
+   [
+    [
+     [
+      true
+     ],
+     [
+      false
+     ]
+    ],
+    false
+   ],
+   [
+    [],
+    true
+   ],
+   [
+    [
+     []
+    ],
+    false
+   ],
+   [
+    [
+     [
+      false,
+      false
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [
+      false,
+      true
+     ],
+     []
+    ],
+    false
+   ]
+  ],
+  "hint": "After one team passes, what obligations remain?",
+  "trap": "A pair of existential checks proves only that someone somewhere is available. The outer rule must account for every team.",
+  "field": [
+   "Write a truth table for two two-person teams using itertools.product in coverage.py. Run `python coverage.py`.",
+   "Compare the proposed rule with the claim that a single person-position is available on every team. Find a case where they differ.",
+   "Retain one distinguishing roster and expand both sentences into individual Boolean operations."
+  ]
+ },
+ {
+  "s": 3,
+  "key": "set-equivalence",
+  "title": "Show that groups form a partition",
+  "refs": [
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/",
+   "https://docs.python.org/3/library/stdtypes.html"
+  ],
+  "why": "A partition divides a population into nonempty groups. Each member must occur in exactly one group and every population member must be accounted for. Checking only the union is insufficient because union removes duplicates. Build a set of seen members, reject any overlap and compare the final set to the intended population. These checks also reveal unexpected members.",
+  "er": "An equipment inventory split between two stations must account for every serial number. Listing the same device twice could make two teams expect it.",
+  "demo": "a = {\"X\",\"Y\"}\nb = {\"Y\",\"Z\"}\nprint(len(a)+len(b)-len(a.union(b)))",
+  "steps": [
+   "Compute the individual group sizes before combining them.",
+   "The union counts each ID once. The difference measures repeated membership."
+  ],
+  "task": "x is [universe, groups]. The universe and each group are lists of distinct integer IDs. Return true for a disjoint cover of the universe by nonempty groups. An empty universe with zero groups qualifies.",
+  "bad": "def solve(x):\n    u,g = x\n    return all(g) and set().union(*g)==set(u)",
+  "good": "def solve(x):\n    u,g=x\n    seen=set()\n    for row in g:\n        if not row or seen.intersection(row): return False\n        seen.update(row)\n    return seen==set(u)",
+  "tests": [
+   [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    ],
+    true
+   ],
+   [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      [
+       1,
+       2
+      ],
+      [
+       1
+      ]
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [
+      1
+     ],
+     [
+      [
+       1
+      ],
+      [
+       1
+      ]
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [],
+     []
+    ],
+    true
+   ],
+   [
+    [
+     [
+      1
+     ],
+     [
+      []
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      [
+       1
+      ]
+     ]
+    ],
+    false
+   ]
+  ],
+  "hint": "Can every member be represented while one is assigned twice?",
+  "trap": "A union discards duplicates and conceals overlap. Reject a nonempty intersection with the IDs already processed.",
+  "field": [
+   "Create small JSON fixtures for a valid split, a missing ID and a duplicated ID. Use a Python script to compare group sizes with a count table.",
+   "Generate a new fixture with one duplicate and one omission but the expected total size. Check which invariant catches it.",
+   "Save the fixture and the observed results. State why matching lengths is a necessary but insufficient check."
+  ]
+ },
+ {
+  "s": 3,
+  "key": "mapping-cardinality",
+  "title": "Detect a many-to-one mapping",
+  "refs": [
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/",
+   "https://docs.python.org/3/library/stdtypes.html"
+  ],
+  "why": "A function maps each input to one output. It is injective when different inputs always lead to different outputs. On a finite list of distinct input IDs you can check this by looking for repeated output labels. A collision means that looking backward at the label cannot identify a unique source. This question differs from whether every possible output label was used.",
+  "er": "A radio alias shared by two crews cannot uniquely identify the responding crew. Unused aliases do not cause that particular problem.",
+  "demo": "labels = [\"P\",\"Q\",\"P\",\"R\"]\nprint(len(labels)-len(set(labels)))",
+  "steps": [
+   "The list records one output per input.",
+   "Counting distinct labels reveals how many assignments are repeats beyond their first occurrences."
+  ],
+  "task": "x lists string labels, one per different source ID. Return true exactly when the mapping is injective. Empty input qualifies.",
+  "bad": "def solve(x):\n    return all(a!=b for a,b in zip(x,x[1:]))",
+  "good": "def solve(x):\n    return len(x)==len(set(x))",
+  "tests": [
+   [
+    [
+     "A",
+     "B"
+    ],
+    true
+   ],
+   [
+    [
+     "A",
+     "B",
+     "A"
+    ],
+    false
+   ],
+   [
+    [
+     "Q",
+     "Q"
+    ],
+    false
+   ],
+   [
+    [],
+    true
+   ],
+   [
+    [
+     "R",
+     "P",
+     "Q",
+     "R"
+    ],
+    false
+   ],
+   [
+    [
+     "Q"
+    ],
+    true
+   ]
+  ],
+  "hint": "Must two sources be neighbors to share an output?",
+  "trap": "Neighbor comparisons miss separated duplicates. Track all observed labels or compare cardinalities of the list and the set.",
+  "field": [
+   "Create a short Python inverse-map builder using synthetic labels. Record the number of keys before and after inversion.",
+   "Permute the input to separate matching labels. Check whether the verdict stays invariant under every permutation.",
+   "Keep one case where inversion drops information and identify which source is lost."
+  ]
+ },
+ {
+  "s": 3,
+  "key": "choose-groups",
+  "title": "Count combinations without enumeration",
+  "refs": [
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/",
+   "https://docs.python.org/3/library/math.html"
+  ],
+  "why": "When choosing a group of different items, counting every ordering overstates the number of possible groups. There are n choices for a first position, then one fewer for each additional position. Each unordered group of size k appears k factorial times in that count. Divide out its internal orders. The empty selection counts as one way to choose nothing. An impossible selection has zero possibilities.",
+  "er": "Picking two crews to attend a briefing does not depend on who is named first. Assigning one lead and one backup would change that rule.",
+  "demo": "from math import comb\nprint(comb(6,2))",
+  "steps": [
+   "Imagine six choices for the first position and five for the second.",
+   "Each pair is counted in both orders. Remove that duplication."
+  ],
+  "task": "x is [n,k] with integers from 0 through 20. Return the number of unordered groups of k distinct elements chosen from n. Return 0 if k exceeds n.",
+  "bad": "def solve(x):\n    from math import perm\n    return perm(*x)",
+  "good": "def solve(x):\n    from math import comb\n    return comb(*x)",
+  "tests": [
+   [
+    [
+     4,
+     1
+    ],
+    4
+   ],
+   [
+    [
+     4,
+     2
+    ],
+    6
+   ],
+   [
+    [
+     5,
+     3
+    ],
+    10
+   ],
+   [
+    [
+     2,
+     4
+    ],
+    0
+   ],
+   [
+    [
+     0,
+     0
+    ],
+    1
+   ],
+   [
+    [
+     5,
+     5
+    ],
+    1
+   ],
+   [
+    [
+     9,
+     2
+    ],
+    36
+   ]
+  ],
+  "hint": "Does exchanging two group members produce a new group?",
+  "trap": "Counting ordered positions includes all permutations of a group. Divide away those orderings or use a combination function.",
+  "field": [
+   "Use itertools.combinations to list every pair from five synthetic IDs. Count them, then compare with math.comb.",
+   "Give the two slots distinct job titles and count assignments using permutations. Compare the counts again for groups of three.",
+   "Keep the counts and explain exactly when exchanging two people creates a new outcome."
+  ]
+ },
+ {
+  "s": 3,
+  "key": "dag-order",
+  "title": "Verify a prerequisite schedule",
+  "refs": [
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/",
+   "https://docs.python.org/3/library/graphlib.html"
+  ],
+  "why": "Some tasks cannot start until others finish. Represent each requirement as a directed edge from prerequisite to dependent. A topological ordering lists every task once and places each prerequisite earlier than its dependent. One valid schedule is a certificate you can verify without discovering every possible schedule. A cycle makes a valid order impossible because some task would have to occur before itself.",
+  "er": "A transfer checklist may allow documentation and packing in either order, yet both must finish before release. Independent checks need no ordering between each other.",
+  "demo": "order = [\"read\",\"verify\",\"ship\"]\nposition = {v:i for i,v in enumerate(order)}\nprint(position[\"verify\"] < position[\"read\"])",
+  "steps": [
+   "Map each step to its index in the proposed sequence.",
+   "The inequality checks which step actually occurs first, independently of alphabetical order."
+  ],
+  "task": "x is [order, edges]. Order lists all task names exactly once. Edges are [a,b] pairs requiring a strictly before b. Every name is in order. Return true if every requirement holds, including rejecting self-dependencies.",
+  "bad": "def solve(x):\n    order,edges=x\n    pos={v:i for i,v in enumerate(order)}\n    return all(pos[a]<=pos[b] for a,b in edges)",
+  "good": "def solve(x):\n    order,edges=x\n    pos={v:i for i,v in enumerate(order)}\n    return all(pos[a]<pos[b] for a,b in edges)",
+  "tests": [
+   [
+    [
+     [
+      "a",
+      "b"
+     ],
+     [
+      [
+       "a",
+       "b"
+      ]
+     ]
+    ],
+    true
+   ],
+   [
+    [
+     [
+      "a"
+     ],
+     [
+      [
+       "a",
+       "a"
+      ]
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [
+      "u",
+      "v"
+     ],
+     [
+      [
+       "v",
+       "v"
+      ]
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [
+      "a",
+      "b"
+     ],
+     [
+      [
+       "b",
+       "a"
+      ]
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [],
+     []
+    ],
+    true
+   ],
+   [
+    [
+     [
+      "x",
+      "y",
+      "z"
+     ],
+     [
+      [
+       "x",
+       "y"
+      ],
+      [
+       "x",
+       "z"
+      ]
+     ]
+    ],
+    true
+   ]
+  ],
+  "hint": "Would a dependency on the same task count as being earlier?",
+  "trap": "Allowing equality accepts self-dependencies. A prerequisite must precede the dependent strictly.",
+  "field": [
+   "In a Python shell create graphlib.TopologicalSorter with a dictionary of task names to predecessor lists. Materialize its static_order in a list.",
+   "Add a return edge that creates a cycle and observe CycleError. Remove it and verify an alternative order using your checker.",
+   "Save the edge list, one valid order and the cycle witness. Explain why the reverse dictionary stores predecessors."
+  ]
+ }
+]

@@ -1,0 +1,4803 @@
+[
+  {
+    "s": 16,
+    "track": "inference",
+    "key": "inference-tail",
+    "title": "Test a batch with an exact binomial tail",
+    "why": "A null model states what you would expect if a baseline rate still held. With a fixed number of independent trials and the same chance of a delay on each one, the delay count has a binomial distribution. To test for an increase, add the probabilities of the observed count and every larger count. This tail probability measures surprise under the baseline. Shared outages can make the independence assumption untenable.",
+    "er": "A nurse counts late box deliveries across scheduled drops. If one van carried every box, a single breakdown could explain the whole count.",
+    "demo": "from math import comb\nn = 4\nways = sum(comb(n, i) for i in range(3, n+1))\nprint(ways / 2**n)",
+    "steps": [
+      "comb counts the ways to place i delays among n drops. The range stops just before its second argument.",
+      "With a fair coin for each drop, all binary sequences have equal probability. Divide the favorable count by the number of sequences."
+    ],
+    "task": "x is [n,k,p], with integers 1 ≤ n ≤ 30 and 0 ≤ k ≤ n and a probability p in [0,1]. Return the chance of at least k successes in n independent trials with probability p, rounded with round(value,4). Sum comb(n,i) times p**i times (1-p)**(n-i). Use Python's convention 0**0 = 1.",
+    "bad": "def solve(x):\n    from math import comb\n    n,k,p = x\n    return round(sum(comb(n,i)*p**i*(1-p)**(n-i) for i in range(k+1,n+1)),4)",
+    "good": "def solve(x):\n    from math import comb\n    n,k,p = x\n    return round(sum(comb(n,i)*p**i*(1-p)**(n-i) for i in range(k,n+1)),4)",
+    "tests": [
+      [
+        [
+          3,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          2,
+          1,
+          0.5
+        ],
+        0.75
+      ],
+      [
+        [
+          5,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          6,
+          6,
+          0.5
+        ],
+        0.0156
+      ],
+      [
+        [
+          3,
+          2,
+          0.2
+        ],
+        0.104
+      ]
+    ],
+    "hint": "Which counts are at least as surprising as the observation? Could the observed count itself carry all the probability?",
+    "trap": "Starting one count above the observation drops its probability mass. Include the observed count even at either endpoint.",
+    "tools": [
+      "SciPy",
+      "Python"
+    ],
+    "setup": "In a local virtual environment run python -m pip install scipy, then start python. Import binom and binomtest from scipy.stats. The survival function sf(j) measures the probability of strictly more than j.",
+    "field": [
+      "1. Compare binomtest(4,12,0.15,alternative='greater').pvalue with binom.sf(3,12,0.15) at the prompt.",
+      "2. Repeat with all twelve drops late. Compare the two adjacent survival cutoffs for that case.",
+      "3. Save the calls and results. Require agreement within 1e-12 for each correct pair and explain why choosing a direction after seeing the count undermines the test."
+    ],
+    "refs": [
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binom.html",
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html"
+    ]
+  },
+  {
+    "s": 16,
+    "track": "inference",
+    "key": "inference-halfwidth",
+    "title": "Build a small-sample mean interval",
+    "why": "The sample mean changes when you draw a new sample. Its estimated standard error is the sample standard deviation divided by the square root of the sample size. For independent normal observations with unknown variance, a Student t multiplier accounts for estimating that variance. Multiplying the two gives a margin around the mean. A 95 percent interval procedure covers the fixed mean in about 95 percent of repeated samples under these assumptions.",
+    "er": "The supply desk samples cart turnaround times from separate drills. More independent drills sharpen the estimate of the average even if individual runs still vary.",
+    "demo": "from statistics import stdev\ntimes = [3, 5, 7, 9]\nse = stdev(times) / len(times)**0.5\nprint(round(2.2 * se, 3))",
+    "steps": [
+      "stdev divides the sum of squared deviations by one fewer than the count before taking the square root.",
+      "The exponent 0.5 takes another square root, this time of the count. Scale the standard error by the supplied multiplier."
+    ],
+    "task": "x is [values,t]. values holds 2 to 50 integers from -100 to 100. t is a supplied positive critical multiplier at most 10. Return only the nonnegative margin t times the sample standard deviation divided by the square root of the count, rounded to four decimals. Constant samples have zero margin.",
+    "bad": "def solve(x):\n    from statistics import stdev\n    values,t = x\n    return round(t*stdev(values)/len(values),4)",
+    "good": "def solve(x):\n    from statistics import stdev\n    values,t = x\n    return round(t*stdev(values)/len(values)**0.5,4)",
+    "tests": [
+      [
+        [
+          [
+            2,
+            2
+          ],
+          2
+        ],
+        0
+      ],
+      [
+        [
+          [
+            2,
+            4
+          ],
+          2
+        ],
+        2
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          1.5
+        ],
+        0
+      ],
+      [
+        [
+          [
+            -3,
+            3
+          ],
+          1.2
+        ],
+        3.6
+      ],
+      [
+        [
+          [
+            0,
+            2,
+            4
+          ],
+          2
+        ],
+        2.3094
+      ],
+      [
+        [
+          [
+            1,
+            1,
+            3,
+            3
+          ],
+          3
+        ],
+        1.7321
+      ]
+    ],
+    "hint": "If the sample size quadruples and the measured spread stays fixed, how much should the margin shrink?",
+    "trap": "Dividing by the full count makes the uncertainty shrink too fast. Scale the sample deviation by the square root of the count.",
+    "tools": [
+      "SciPy",
+      "Python"
+    ],
+    "setup": "Use python -m pip install scipy in a local virtual environment and start python. Run from scipy.stats import sem, t, ttest_1samp. The degrees of freedom for n independent observations are n minus one.",
+    "field": [
+      "1. Set a=[8,9,12,15,16]. Calculate t.ppf(0.975,len(a)-1)*sem(a) and compare it with half the width of ttest_1samp(a,0).confidence_interval().",
+      "2. Replace 16 with 32 and recompute both widths. Inspect how one extreme run changes uncertainty.",
+      "3. Save both intervals and margins. Require the two calculations to agree within 1e-9 and describe the cost of sensitivity to a single extreme time."
+    ],
+    "refs": [
+      "https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm",
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.t.html",
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.sem.html"
+    ]
+  },
+  {
+    "s": 16,
+    "track": "inference",
+    "key": "inference-predictive",
+    "title": "Update a beta model for the next event",
+    "why": "A rate can be uncertain even after you have counted many outcomes. A beta distribution describes plausible values of a probability using two positive shape parameters. With independent trials at a common unknown rate, each success adds one to the first shape and each failure adds one to the second. The updated mean predicts success on the next trial. A strong prior stabilizes sparse data but can dominate a short run.",
+    "er": "An ER stockroom nurse begins with an expectation about on-time carts. One early arrival shifts a judgment based on two past observations much more than one based on two hundred.",
+    "demo": "a,b = 3,5\nhits,misses = 4,1\na,b = a+hits,b+misses\nprint(round(a/(a+b),3))",
+    "steps": [
+      "Tuple assignment updates both shapes using the previous values. Each observation contributes to exactly one shape.",
+      "The first updated shape goes in the numerator. Combine both updated shapes to get the total weight."
+    ],
+    "task": "x is [a,b,hits,misses] of integers. Initial shapes a and b are 1 to 100. Counts are 0 to 1000. Return the beta posterior predictive probability of one more hit as a number rounded to four decimals. With no observations use the prior mean.",
+    "bad": "def solve(x):\n    a,b,h,m = x\n    a += h\n    b += h\n    return round(a/(a+b),4)",
+    "good": "def solve(x):\n    a,b,h,m = x\n    a += h\n    b += m\n    return round(a/(a+b),4)",
+    "tests": [
+      [
+        [
+          2,
+          3,
+          0,
+          0
+        ],
+        0.4
+      ],
+      [
+        [
+          1,
+          1,
+          1,
+          2
+        ],
+        0.4
+      ],
+      [
+        [
+          3,
+          2,
+          5,
+          0
+        ],
+        0.8
+      ],
+      [
+        [
+          2,
+          8,
+          0,
+          10
+        ],
+        0.1
+      ],
+      [
+        [
+          1,
+          3,
+          4,
+          2
+        ],
+        0.5
+      ],
+      [
+        [
+          50,
+          50,
+          1,
+          1
+        ],
+        0.5
+      ]
+    ],
+    "hint": "When every new observation is a miss, which weight changes? Should the next prediction stay fixed?",
+    "trap": "Counting hits again in the second shape loses information about misses. Add each outcome to its own shape before evaluating the mean.",
+    "tools": [
+      "SciPy",
+      "Python"
+    ],
+    "setup": "Start a local Python prompt after python -m pip install scipy in a virtual environment. Run from scipy.stats import beta, betabinom. In betabinom.pmf(k,n,a,b), n is the number of future trials.",
+    "field": [
+      "1. With 2 hits and 6 misses, update a beta(1,1) prior. Call beta.mean(a,b), beta.interval(0.9,a,b) and betabinom.pmf(1,1,a,b) using the updated shapes.",
+      "2. Start again with beta(20,20) and the same observations. Compare the predictive probabilities and interval widths.",
+      "3. Save a two-row table. Require the mean and single-trial probability to agree within 1e-10 in both rows. Explain the tension between a narrow interval and sensitivity to the prior."
+    ],
+    "refs": [
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.beta.html",
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.betabinom.html"
+    ]
+  },
+  {
+    "s": 16,
+    "track": "inference",
+    "key": "inference-eliminate",
+    "title": "Eliminate a hidden node in a Bayesian network",
+    "why": "A Bayesian network represents a joint probability by multiplying smaller conditional tables along a directed graph without cycles. In the chain A to B to C, knowing B makes C independent of A under the model. To predict C for a fixed A, sum the probabilities of paths through each possible B. This is variable elimination. The shortcut fails if another direct link changes the distribution of C given B and A.",
+    "er": "A shift determines the chance that a supply cart takes the lift. If route alone determines lateness, combine the two route-specific delay rates using that shift's route mix.",
+    "demo": "route = [0.7,0.3]\nlate = [0.1,0.4]\nparts = [p*q for p,q in zip(route,late)]\nprint(round(sum(parts),3))",
+    "steps": [
+      "zip pairs each route's probability with its own conditional delay rate. Multiply each pair to form a joint event.",
+      "The routes are mutually exclusive and exhaustive. Their late-event contributions can be added."
+    ],
+    "task": "For fixed A, x is [p,c0,c1], numbers in [0,1]. B is binary with P(B=1 given A)=p. ci is P(C=1 given B=i), independent of A once B is known. Return P(C=1 given A) rounded to four decimals, including deterministic routes.",
+    "bad": "def solve(x):\n    p,c0,c1 = x\n    return round((c0+c1)/2,4)",
+    "good": "def solve(x):\n    p,c0,c1 = x\n    return round((1-p)*c0+p*c1,4)",
+    "tests": [
+      [
+        [
+          0.5,
+          0.1,
+          0.8
+        ],
+        0.45
+      ],
+      [
+        [
+          0.2,
+          0.1,
+          0.9
+        ],
+        0.26
+      ],
+      [
+        [
+          1,
+          0.4,
+          0.4
+        ],
+        0.4
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0.75,
+          0.8,
+          0.2
+        ],
+        0.35
+      ]
+    ],
+    "hint": "What remains when one route has zero probability? When would a plain average be justified?",
+    "trap": "Equal weighting silently treats the hidden state as a fair coin. Weight each conditional probability by the chance of its own state.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Install NumPy in a local virtual environment with python -m pip install numpy and open python. Run import numpy as np. The @ operator multiplies compatible arrays, summing over their shared dimension.",
+    "field": [
+      "1. Make P=np.array([[.8,.2],[.1,.9]]) for B given A and Q=np.array([[.9,.1],[.4,.6]]) for C given B. Print P@Q.",
+      "2. Swap the rows of Q without changing P. Check why row sums alone fail to reveal the mislabeled branches.",
+      "3. Keep both products and the state order. Require each row sum within 1e-12 of one and the original first row's second entry within 1e-12 of 0.2. Explain the cost of tracking labels explicitly."
+    ],
+    "refs": [
+      "https://inst.eecs.berkeley.edu/~cs188/textbook/bayes-nets/inference.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html"
+    ]
+  },
+  {
+    "s": 16,
+    "track": "inference",
+    "key": "inference-filter",
+    "title": "Filter a hidden state over time",
+    "why": "A hidden Markov model separates how an unseen state changes from how a sensor reports it. Filtering means estimating the current state using readings up to now. First move the previous probabilities through the transition model. Multiply each predicted state probability by its likelihood of producing the new reading. Divide by their sum to restore a probability distribution. If the reading has zero total probability, this model cannot explain the evidence.",
+    "er": "An empty-cart rack can refill between two shift checks. A nurse first accounts for the refill schedule and then weighs a new, sometimes stale, indicator light.",
+    "demo": "old = 0.2\npred = (1-old)*0.3 + old*0.7\nmass = [(1-pred)*0.4,pred*0.8]\nprint(round(mass[1]/sum(mass),3))",
+    "steps": [
+      "The prediction combines transitions into state one from both possible old states.",
+      "The two masses include the new reading. Normalize the second by the total likelihood of that reading."
+    ],
+    "task": "x is [p,t0,t1,l0,l1], all probabilities in [0,1] with at most three decimal places. p is the previous chance of state 1. ti is the chance of entering state 1 from i. li is the reading likelihood in new state i. Return the updated chance of state 1 rounded to four decimals, or -1 if the reading has zero total probability.",
+    "bad": "def solve(x):\n    p,t0,t1,l0,l1 = x\n    q = p\n    a,b = (1-q)*l0,q*l1\n    return round(b/(a+b),4) if a+b else -1",
+    "good": "def solve(x):\n    p,t0,t1,l0,l1 = x\n    q = (1-p)*t0+p*t1\n    a,b = (1-q)*l0,q*l1\n    return round(b/(a+b),4) if a+b else -1",
+    "tests": [
+      [
+        [
+          0.5,
+          0,
+          1,
+          0.3,
+          0.7
+        ],
+        0.7
+      ],
+      [
+        [
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0.8,
+          0.1,
+          0.5,
+          0,
+          0
+        ],
+        -1
+      ],
+      [
+        [
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0.5,
+          0.2,
+          0.4,
+          0.5,
+          1
+        ],
+        0.4615
+      ],
+      [
+        [
+          0,
+          0.4,
+          0.5,
+          0,
+          1
+        ],
+        1
+      ]
+    ],
+    "hint": "With an equally likely reading in both states, which distribution should survive? What if neither state can emit it?",
+    "trap": "Using the old belief directly freezes state transitions. Propagate it first and then condition on the reading, guarding against zero evidence.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "In a local virtual environment run python -m pip install numpy, then start python and enter import numpy as np. Use a row vector for the belief and a transition matrix with old states on rows.",
+    "field": [
+      "1. Set p=np.array([1.,0.]) and T=np.array([[.7,.3],[.2,.8]]). For each likelihood vector in [[.9,.1],[.3,.7],[.5,.5]], compute w=(p@T)*likelihood and set p=w/w.sum() if the sum is positive.",
+      "2. Append [0.,0.] and stop before division. Verify that the neutral third reading leaves the predicted distribution unchanged.",
+      "3. Save all prior, predicted and filtered rows plus the rejection. Require valid rows to sum to one within 1e-10. Explain why a zero-evidence warning is useful even if a fallback would keep processing."
+    ],
+    "refs": [
+      "https://inst.eecs.berkeley.edu/~cs188/textbook/hmms/hmm.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html"
+    ]
+  },
+  {
+    "s": 17,
+    "track": "planning",
+    "key": "planning-implication",
+    "title": "Find a counterexample to a rule",
+    "why": "A proposition is a statement that can be true or false. An implication says that whenever its premise holds, its conclusion must hold too. To challenge a proposed dispatch rule, look for a possible world where the premise holds and the conclusion fails. A world with a false premise says nothing about the promised behavior. Checking a sample can expose a defect, but proving the rule requires covering all possible worlds.",
+    "er": "A nurse checks the rule that every sealed crate has a label. An open labeled crate is harmless. A sealed unlabeled one disproves the rule.",
+    "demo": "rows = [(False, True), (True, True)]\nchecks = [a and not b for a,b in rows]\nprint(any(checks))",
+    "steps": [
+      "Each pair records the premise and conclusion. The expression inside the brackets flags a violation.",
+      "any asks whether at least one flag is true. Work through both rows in their original order."
+    ],
+    "task": "x is a list of 0 to 50 pairs [a,b] of booleans. Return the first zero-based row index violating the implication from a to b. Return -1 if no row violates it, including empty input.",
+    "bad": "def solve(x):\n    for i,(a,b) in enumerate(x):\n        if a != b:\n            return i\n    return -1",
+    "good": "def solve(x):\n    for i,(a,b) in enumerate(x):\n        if a and not b:\n            return i\n    return -1",
+    "tests": [
+      [
+        [
+          [
+            true,
+            true
+          ],
+          [
+            true,
+            false
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            false,
+            true
+          ]
+        ],
+        -1
+      ],
+      [
+        [],
+        -1
+      ],
+      [
+        [
+          [
+            false,
+            true
+          ],
+          [
+            true,
+            false
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            false,
+            false
+          ],
+          [
+            true,
+            true
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            true,
+            true
+          ]
+        ],
+        -1
+      ]
+    ],
+    "hint": "If a crate has a label, did the rule promise that it was sealed? Which direction is being tested?",
+    "trap": "Inequality treats the rule as a two-way equivalence. Only a true premise paired with a false conclusion breaks the forward implication.",
+    "tools": [
+      "SymPy",
+      "Python"
+    ],
+    "setup": "Install with python -m pip install sympy in a virtual environment and start python. Run from sympy import symbols, Implies, satisfiable and set a,b,c=symbols('a b c'). Use & for logical conjunction and ~ for negation.",
+    "field": [
+      "1. Set rules=Implies(a,b) & Implies(b,c). Ask SymPy for satisfiable(rules & a & ~c).",
+      "2. Remove the second implication and repeat. Check the returned assignment by substituting it into the remaining rule.",
+      "3. Keep both solver outputs. Require no model for the original and a concrete counterexample for the weakened rule. Explain how omitting a premise changes the proof."
+    ],
+    "refs": [
+      "https://docs.sympy.org/latest/modules/logic.html",
+      "https://docs.sympy.org/latest/guides/booleans.html"
+    ]
+  },
+  {
+    "s": 17,
+    "track": "planning",
+    "key": "planning-domains",
+    "title": "Assign distinct resources under constraints",
+    "why": "A constraint problem has variables, allowed values called domains, and rules about which assignments may coexist. An all-different rule requires every variable to receive a distinct value. Even nonempty domains can conflict when several requests compete for too few slots. For small cases enumerate candidate combinations and discard collisions. The number of combinations multiplies with each new domain, so larger schedules benefit from solvers that rule out impossible branches early.",
+    "er": "Three supply runners need different lift reservations. If all three can only use the first two slots, rearranging their names cannot create a third slot.",
+    "demo": "from itertools import product\noptions = product([1,2],[2,3])\nprint(sum(a!=b for a,b in options))",
+    "steps": [
+      "product yields every ordered choice of one slot from each list.",
+      "The comparison gives a Boolean for each pair. sum counts only the pairs that avoid sharing a slot."
+    ],
+    "task": "x contains 1 to 5 domains, each a list of 0 to 5 distinct integers in 0 through 9. Count ordered assignments choosing one value per domain with no repeated value anywhere. Return an integer, zero if any domain is empty.",
+    "bad": "def solve(x):\n    from itertools import product\n    return sum(all(a!=b for a,b in zip(row,row[1:])) for row in product(*x))",
+    "good": "def solve(x):\n    from itertools import product\n    return sum(len(set(row))==len(row) for row in product(*x))",
+    "tests": [
+      [
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [],
+          [
+            3
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        0
+      ]
+    ],
+    "hint": "Can an assignment pass every adjacent comparison and still reuse a slot? What if each domain has two values but three positions need filling?",
+    "trap": "Adjacent comparisons miss distant collisions. Check uniqueness across the entire assignment before counting it.",
+    "tools": [
+      "OR-Tools",
+      "Python"
+    ],
+    "setup": "Install locally with python -m pip install ortools and start python. Run from ortools.sat.python import cp_model. A CP-SAT model declares integer variables, then constraints.",
+    "field": [
+      "1. Set m=cp_model.CpModel() and v=[m.new_int_var(0,2,str(i)) for i in range(3)]. Run m.add_all_different(v), then s=cp_model.CpSolver() and s.solve(m). Print [s.value(i) for i in v] after a feasible result.",
+      "2. Add m.add(i<2) for each i in v and solve again. Inspect the status before reading any values.",
+      "3. Retain the first assignment and both statuses. Require three distinct slots initially and INFEASIBLE after shrinking. Explain why finding one solution differs from counting them all."
+    ],
+    "refs": [
+      "https://developers.google.com/optimization/cp/cp_solver",
+      "https://developers.google.com/optimization/cp/queens"
+    ]
+  },
+  {
+    "s": 17,
+    "track": "planning",
+    "key": "planning-consistency",
+    "title": "Audit a heuristic for A* search",
+    "why": "A* prioritizes a route by cost already paid plus an estimate of remaining cost, called a heuristic. A consistent estimate cannot drop across a directed edge by more than that edge costs. With zero at the goal, this rule bounds estimates by actual costs along paths to the goal. A consistent estimate can still be too vague to save work. Check the direction of every edge before trusting a route planner.",
+    "er": "A nurse estimates nine minutes left to the supply dock. If a one-minute corridor leads to a point only three minutes away, those estimates disagree.",
+    "demo": "h = [8,5,0]\nedges = [(0,1,3),(1,2,4)]\nprint(sum(h[u] > c+h[v] for u,v,c in edges))",
+    "steps": [
+      "Each triple stores the start, end and cost of a directed edge. Index h at both endpoints.",
+      "Compare the estimate at the start with the cost of moving plus the next estimate. Equality is allowed."
+    ],
+    "task": "x is [h,edges]. h has 1 to 30 integer estimates from 0 to 100, with the final node the goal and its estimate zero. Each of 0 to 100 edges is [u,v,c] with valid zero-based indices and integer cost 0 to 100. Return the integer count of edges where h[u] exceeds c+h[v]. Count repeated edges separately.",
+    "bad": "def solve(x):\n    h,edges = x\n    return sum(h[u] >= c+h[v] for u,v,c in edges)",
+    "good": "def solve(x):\n    h,edges = x\n    return sum(h[u] > c+h[v] for u,v,c in edges)",
+    "tests": [
+      [
+        [
+          [
+            4,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            4,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              4
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            0
+          ],
+          []
+        ],
+        0
+      ],
+      [
+        [
+          [
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            5,
+            1,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              2
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            3,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ]
+        ],
+        1
+      ]
+    ],
+    "hint": "How does total estimated route cost change on an edge whose actual cost exactly matches the drop in the estimate?",
+    "trap": "Treating equality as failure rejects exact estimates. Only a decrease larger than the edge cost violates consistency.",
+    "tools": [
+      "NetworkX",
+      "Python"
+    ],
+    "setup": "In a local virtual environment install with python -m pip install networkx and enter python. Run import networkx as nx. A heuristic accepts a current node and a target.",
+    "field": [
+      "1. Create g=nx.DiGraph() and call g.add_weighted_edges_from([(0,1,2),(1,2,2),(0,2,6)]). Try nx.astar_path(g,0,2,heuristic=lambda u,v:[4,2,0][u]). Compare with nx.shortest_path(g,0,2,weight='weight').",
+      "2. Overestimate the middle node at 10 and repeat. Check both edge inequalities involving that node and record the costs of returned paths.",
+      "3. Save estimates and paths. Require both initial costs to be 4 and identify the violated edge after the edit. Explain the risk of aggressive estimates."
+    ],
+    "refs": [
+      "https://inst.eecs.berkeley.edu/~cs188/textbook/search/informed.html",
+      "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.astar.astar_path.html"
+    ]
+  },
+  {
+    "s": 17,
+    "track": "planning",
+    "key": "planning-effects",
+    "title": "Replay a plan with disappearing facts",
+    "why": "In a classical planner a state is the set of facts currently true. An action requires certain facts before it runs, removes some facts and adds others. This lets you check a proposed plan without searching for it again. An action that consumes a resource can invalidate a later action even if both looked possible initially. Basic set membership cannot represent multiple identical items unless you give them distinct identities.",
+    "er": "A nurse signs out a backup label printer. The printer leaves the available list until someone signs it back in, even though it still appears in the inventory.",
+    "demo": "state = {'key','box'}\nstate = (state - {'key'}).union({'open'})\nprint('key' in state)",
+    "steps": [
+      "Set subtraction drops the consumed token. The union operator adds the effect of unlocking.",
+      "Membership asks about the updated set. Compare it with the initial inventory before predicting the result."
+    ],
+    "task": "x is [initial,actions,goal]. Each fact list holds 0 to 12 distinct lowercase ASCII words of 1 to 8 letters. Each of 0 to 15 actions is [needs,remove,add] of fact lists with disjoint remove and add lists. Return a Boolean. Fail immediately if any need is absent, otherwise remove listed facts if present and add new ones. After all actions require every goal fact, even for an empty plan.",
+    "bad": "def solve(x):\n    initial,actions,goal = x\n    state = set(initial)\n    for needs,remove,add in actions:\n        if not set(needs) <= state:\n            return False\n        state.difference(remove)\n        state.update(add)\n    return set(goal) <= state",
+    "good": "def solve(x):\n    initial,actions,goal = x\n    state = set(initial)\n    for needs,remove,add in actions:\n        if not set(needs) <= state:\n            return False\n        state.difference_update(remove)\n        state.update(add)\n    return set(goal) <= state",
+    "tests": [
+      [
+        [
+          [
+            "key"
+          ],
+          [
+            [
+              [
+                "key"
+              ],
+              [],
+              [
+                "open"
+              ]
+            ]
+          ],
+          [
+            "open"
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          [
+            "key"
+          ],
+          [
+            [
+              [
+                "key"
+              ],
+              [
+                "key"
+              ],
+              []
+            ]
+          ],
+          [
+            "key"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [],
+          [],
+          []
+        ],
+        true
+      ],
+      [
+        [
+          [
+            "a"
+          ],
+          [
+            [
+              [],
+              [
+                "a"
+              ],
+              []
+            ],
+            [
+              [
+                "a"
+              ],
+              [],
+              [
+                "b"
+              ]
+            ]
+          ],
+          [
+            "b"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [],
+          [
+            [
+              [
+                "a"
+              ],
+              [],
+              []
+            ]
+          ],
+          []
+        ],
+        false
+      ],
+      [
+        [
+          [
+            "a"
+          ],
+          [
+            [
+              [],
+              [
+                "a"
+              ],
+              [
+                "b"
+              ]
+            ],
+            [
+              [
+                "b"
+              ],
+              [],
+              [
+                "a"
+              ]
+            ]
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        true
+      ]
+    ],
+    "hint": "Which facts survive a consuming action? Can a later action legally rely on a consumed token?",
+    "trap": "difference creates a new set and the result is discarded. Store the reduced set or remove the facts in place before applying additions.",
+    "tools": [
+      "NetworkX",
+      "Python"
+    ],
+    "setup": "Open a local Python prompt after installing with python -m pip install networkx in a virtual environment. Import networkx as nx. Represent a state by a pair of bits for key held and door open.",
+    "field": [
+      "1. Construct g=nx.DiGraph() and add transitions g.add_edges_from([((0,0),(1,0)),((1,0),(0,1))]). Run nx.shortest_path(g,(0,0),(0,1)) and check each change against pickup and unlock.",
+      "2. Add the isolated node (1,1) with g.add_node and call nx.has_path from (0,0) to it. Add a return-key transition from (0,1) to (1,1) and retry.",
+      "3. Keep the paths and reachability flags. Require the second goal to become reachable only after the new action. Explain why explicit states become expensive as facts multiply."
+    ],
+    "refs": [
+      "https://unified-planning.readthedocs.io/en/latest/notebooks/01-basic-example.html",
+      "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.generic.shortest_path.html"
+    ]
+  },
+  {
+    "s": 17,
+    "track": "planning",
+    "key": "planning-minimax",
+    "title": "Choose an action against a best response",
+    "why": "In a two-player zero-sum game, every gain for one player is a loss for the other. Suppose you commit to an action and your opponent sees it before choosing a reply. Minimax evaluates your worst payoff in each row and selects the best such guarantee. The order of choices matters. This rule can be unnecessarily cautious if outcomes come from a known random process instead of a strategic opponent.",
+    "er": "For a tabletop drill, a nurse chooses a resupply route and a coordinator then blocks one corridor. Compare each route under its most disruptive permitted closure.",
+    "demo": "scores = [[8,-2],[3,4]]\nfloors = [min(row) for row in scores]\nprint(max(floors))",
+    "steps": [
+      "Each row lists possible payoffs after one commitment. Its minimum is the guarantee against every listed reply.",
+      "Only after computing all guarantees can you compare the possible first moves."
+    ],
+    "task": "x is a rectangular matrix with 1 to 20 rows and 1 to 20 columns of integer payoffs from -100 to 100. Rows are first moves and columns are replies. Return [first zero-based row maximizing the row minimum, guaranteed payoff] as integers. Break ties by smaller index.",
+    "bad": "def solve(x):\n    floors = [max(row) for row in x]\n    best = max(floors)\n    return [floors.index(best),best]",
+    "good": "def solve(x):\n    floors = [min(row) for row in x]\n    best = max(floors)\n    return [floors.index(best),best]",
+    "tests": [
+      [
+        [
+          [
+            2
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          1,
+          5
+        ]
+      ],
+      [
+        [
+          [
+            9,
+            -3
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            -5,
+            -5
+          ],
+          [
+            -5,
+            -5
+          ]
+        ],
+        [
+          0,
+          -5
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            -9,
+            -3
+          ]
+        ],
+        [
+          0,
+          -9
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            5
+          ]
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    ],
+    "hint": "Who selects the column after a row has been announced? How would a tie between unequal rows arise?",
+    "trap": "Maximizing inside each row assumes cooperation. Evaluate the least favorable reply first and then maximize the resulting guarantees.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Install with python -m pip install numpy in a local virtual environment and start python. Run import numpy as np. axis=1 collapses columns within each row.",
+    "field": [
+      "1. Create a=np.array([[9,-1],[2,3]]). Compare a.min(axis=1).argmax() with a.mean(axis=1).argmax() for an adversarial versus a uniformly random reply.",
+      "2. Add a third row [2,8] and repeat. Check which index wins the guaranteed-payoff tie.",
+      "3. Save both score vectors and choices. Require the guaranteed payoff to stay at 2 with the earlier tied move selected. Explain what response model makes the mean preferable."
+    ],
+    "refs": [
+      "https://inst.eecs.berkeley.edu/~cs188/textbook/games/minimax.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.min.html"
+    ]
+  },
+  {
+    "s": 17,
+    "track": "unsupervised",
+    "key": "unsupervised-centroids",
+    "title": "Move cluster centers after assignment",
+    "why": "Clustering groups observations without known labels. In k-means, each point belongs to its nearest center, then each center moves to the average of its assigned points. This average minimizes the sum of squared distances for a fixed group. Repeating those two steps can find different groupings from different starting centers. A group with no members has no average, so an implementation needs an explicit policy for empty groups.",
+    "er": "An ER nurse groups supply shelves by walking distance along a corridor. After assigning each shelf to a cart, the nurse moves each cart toward its own shelves.",
+    "demo": "points = [1,4,8,10]\ngroup = [p for p in points if abs(p-2)<=abs(p-9)]\nprint(sum(group)/len(group))",
+    "steps": [
+      "Absolute differences measure distance on a line. The filter collects points at least as close to the first center as the second.",
+      "Add only the selected points and divide by the membership count to move the first center."
+    ],
+    "task": "x is [points,a,b]. points contains 0 to 30 integers. All coordinates and both old centers a,b are integers from -100 to 100. Assign each point to its nearest old center, favoring a on ties. Return [new_a,new_b] after one simultaneous mean update rounded to four decimals. Keep an empty group's old center and count duplicates separately.",
+    "bad": "def solve(x):\n    points,a,b = x\n    groups = [[],[]]\n    for p in points:\n        i = 0 if abs(p-a)<abs(p-b) else 1\n        groups[i].append(p)\n    return [round(sum(g)/len(g),4) if g else old for g,old in zip(groups,[a,b])]",
+    "good": "def solve(x):\n    points,a,b = x\n    groups = [[],[]]\n    for p in points:\n        i = 0 if abs(p-a)<=abs(p-b) else 1\n        groups[i].append(p)\n    return [round(sum(g)/len(g),4) if g else old for g,old in zip(groups,[a,b])]",
+    "tests": [
+      [
+        [
+          [
+            1,
+            3,
+            9
+          ],
+          0,
+          10
+        ],
+        [
+          2,
+          9
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            5,
+            10
+          ],
+          0,
+          10
+        ],
+        [
+          2.5,
+          10
+        ]
+      ],
+      [
+        [
+          [],
+          1,
+          4
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            4
+          ],
+          2,
+          2
+        ],
+        [
+          3.5,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            -4,
+            -4,
+            0
+          ],
+          -3,
+          9
+        ],
+        [
+          -2.6667,
+          9
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            3,
+            5
+          ],
+          5,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ]
+    ],
+    "hint": "Which group owns the midpoint when the first center is on the right? What stays fixed during assignment?",
+    "trap": "A strict comparison sends ties to the second center. Include equality in the first center's selection rule before computing either new average.",
+    "tools": [
+      "scikit-learn",
+      "NumPy"
+    ],
+    "setup": "Run python -m pip install scikit-learn in a local virtual environment and start python. Enter import numpy as np and from sklearn.cluster import KMeans. Each sample must occupy its own row.",
+    "field": [
+      "1. Fit KMeans(n_clusters=2,init=np.array([[0.],[12.]]),n_init=1,max_iter=1) to np.array([[1.],[2.],[8.],[12.]]). Inspect cluster_centers_ and inertia_, the sum of squared distances.",
+      "2. Change the initial centers to 0 and 3. Compare one iteration with max_iter=30 from that same start.",
+      "3. Keep centers and inertia for each run. Require the first centers to be 1.5 and 10 and the longer run's inertia no larger than its one-step counterpart. Discuss initialization versus compute."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/clustering.html",
+      "https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html"
+    ]
+  },
+  {
+    "s": 17,
+    "track": "unsupervised",
+    "key": "unsupervised-silhouette",
+    "title": "Diagnose a point on a cluster boundary",
+    "why": "A silhouette score compares cohesion within a cluster to separation from its nearest rival. For one point, average the distances to its own companions, excluding itself. Find the smallest mean distance to any other cluster. Subtract the first mean from the second and divide by the larger mean. A negative score suggests a closer rival. The score depends on the chosen distance and can mislead when clusters curve around each other.",
+    "er": "A supply runner compares the average walk to other shelves on the assigned route with the average walk to each competing route. One nearby shelf alone cannot settle the comparison.",
+    "demo": "own = [2,4]\nrivals = [[1,9],[4,4]]\na = sum(own)/len(own)\nb = min(sum(r)/len(r) for r in rivals)\nprint(round((b-a)/max(a,b),3))",
+    "steps": [
+      "The first mean excludes the focal point. The generator supplies one average per rival to min.",
+      "Compare whole groups before scaling the signed gap by the larger distance."
+    ],
+    "task": "x is [own,rivals]. own contains 0 to 20 distances to same-cluster companions. rivals contains 1 to 10 nonempty lists of up to 20 distances each. Distances are integers 0 to 100. Return the silhouette rounded to four decimals. Return 0 for a singleton or if both means are zero.",
+    "bad": "def solve(x):\n    own,rivals = x\n    if not own:\n        return 0\n    a = sum(own)/len(own)\n    b = min(min(g) for g in rivals)\n    return round((b-a)/max(a,b),4) if max(a,b) else 0",
+    "good": "def solve(x):\n    own,rivals = x\n    if not own:\n        return 0\n    a = sum(own)/len(own)\n    b = min(sum(g)/len(g) for g in rivals)\n    return round((b-a)/max(a,b),4) if max(a,b) else 0",
+    "tests": [
+      [
+        [
+          [
+            1
+          ],
+          [
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        0.5
+      ],
+      [
+        [
+          [
+            2
+          ],
+          [
+            [
+              1,
+              7
+            ]
+          ]
+        ],
+        0.5
+      ],
+      [
+        [
+          [],
+          [
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            4,
+            6
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              8
+            ]
+          ]
+        ],
+        -0.6
+      ],
+      [
+        [
+          [
+            0
+          ],
+          [
+            [
+              0
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            [
+              0,
+              6
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        0
+      ]
+    ],
+    "hint": "Can a rival with one very close point still have a larger mean distance? Which average defines the comparison?",
+    "trap": "Selecting the nearest individual turns the comparison into a different distance measure. Calculate a mean for each rival cluster before taking the minimum.",
+    "tools": [
+      "scikit-learn",
+      "Python"
+    ],
+    "setup": "Install locally with python -m pip install scikit-learn and start python. Enter from sklearn.metrics import silhouette_samples. Use one label per row and at least two distinct labels.",
+    "field": [
+      "1. Call silhouette_samples([[0],[1],[8],[9],[10]],[0,0,0,1,1]). Inspect the value at index 2 and compute its two means by hand.",
+      "2. Reassign only the third row to group 1. Repeat with labels [0,0,1,1,1] and inspect how the other rows change.",
+      "3. Keep both per-row arrays. Require index 2 to change from a negative to a positive score and explain why optimizing only a global average could conceal a bad assignment."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.silhouette_samples.html",
+      "https://scikit-learn.org/stable/modules/clustering.html"
+    ]
+  },
+  {
+    "s": 17,
+    "track": "unsupervised",
+    "key": "unsupervised-reconstruct",
+    "title": "Restore a point from one principal axis",
+    "why": "Principal component analysis, or PCA, learns perpendicular directions of variation around a training mean. Keeping one axis stores a single coordinate per point. To reconstruct a point, subtract the mean, project onto that axis and add the mean back. The difference from the original reveals what the compression discarded. A direction can be flipped without changing the reconstruction. Low reconstruction error alone says little about whether a later classifier retains important distinctions.",
+    "er": "The supply team records shelf positions relative to a central desk. After keeping only distance along one aisle, a nurse must put the desk's offset back to recover map coordinates.",
+    "demo": "point,center = [7,5],[2,3]\nd = [1,1]\nz = sum((p-c)*u for p,c,u in zip(point,center,d)) / sum(u*u for u in d)\nprint([c+z*u for c,u in zip(center,d)])",
+    "steps": [
+      "Subtract each center coordinate before the dot product. Dividing by squared direction length also permits a non-unit direction.",
+      "Multiply the coefficient by each direction component. Restore the coordinate origin to obtain the reconstructed pair."
+    ],
+    "task": "x is [point,center,d], each a pair of integers from -50 to 50. Direction d is nonzero. Return the two coordinates of the closest point on the line through center parallel to d, each rounded to four decimals. The coefficient is dot(point-center,d) divided by dot(d,d).",
+    "bad": "def solve(x):\n    p,c,d = x\n    z = sum(v*u for v,m,u in zip(p,c,d))/sum(u*u for u in d)\n    return [round(m+z*u,4) for m,u in zip(c,d)]",
+    "good": "def solve(x):\n    p,c,d = x\n    z = sum((v-m)*u for v,m,u in zip(p,c,d))/sum(u*u for u in d)\n    return [round(m+z*u,4) for m,u in zip(c,d)]",
+    "tests": [
+      [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            8
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            3
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            5,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            -2,
+            -2
+          ]
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            -3,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          0.2,
+          0.4
+        ]
+      ]
+    ],
+    "hint": "What coordinate should the training mean receive on its own axis? Does flipping the direction change the recovered point?",
+    "trap": "Projecting raw coordinates and then restoring the mean counts its along-axis component twice. Center before compression and restore the origin once.",
+    "tools": [
+      "scikit-learn",
+      "NumPy"
+    ],
+    "setup": "Start python in a local environment with scikit-learn installed via python -m pip install scikit-learn. Run import numpy as np and from sklearn.decomposition import PCA. inverse_transform restores the fitted mean automatically.",
+    "field": [
+      "1. Fit m=PCA(n_components=1).fit([[4,6],[5,7],[6,8]]). Use p=np.array([[6.,6.]]) and r=m.inverse_transform(m.transform(p)).",
+      "2. Shift the training set and test point by [10,-2] and refit. Compare both reconstruction residuals, even if a component changes sign.",
+      "3. Save mean_, components_ and residuals. Require np.allclose((p-r)@m.components_.T,0) and identical residuals after translation. Explain the cost of discarding perpendicular variation."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html",
+      "https://scikit-learn.org/stable/modules/decomposition.html"
+    ]
+  },
+  {
+    "s": 17,
+    "track": "unsupervised",
+    "key": "unsupervised-parts",
+    "title": "Update a nonnegative representation",
+    "why": "Nonnegative matrix factorization approximates a table as the product of two nonnegative tables. Each observation becomes an additive mixture of reusable patterns. For squared error, a multiplicative update scales each mixture weight by a ratio comparing the observed and reconstructed signals along that pattern. Compute every ratio from the same old reconstruction. A weight initialized to zero stays zero under pure multiplication, which can prevent a useful pattern from entering the mixture.",
+    "er": "A nurse describes each supply order as a mixture of standard cart kits. If one kit starts with zero allocation, multiplying its current allocation can never introduce it.",
+    "demo": "observed = [4,2]\nestimated = [2,2]\npattern = [1,2]\ndef dot(v): return sum(a*b for a,b in zip(v,pattern))\nprint(round(3*dot(observed)/dot(estimated),3))",
+    "steps": [
+      "The function computes alignment with the same pattern for either signal. Matching positions multiply before they are added.",
+      "Divide observed alignment by estimated alignment. Apply this dimensionless correction to the previous weight."
+    ],
+    "task": "x is [weights,observed,estimated,patterns]. There are 1 to 6 weights and one pattern per weight. Signals and patterns have the same length from 1 to 8. Entries are integers 0 to 100. estimated is the supplied old fit and may include background. For each pattern d return its old weight times dot(observed,d)/dot(estimated,d), rounded to four decimals. Keep the old weight for zero denominator. Return the list in order.",
+    "bad": "def solve(x):\n    w,y,r,patterns = x\n    out = []\n    for old,d in zip(w,patterns):\n        a = sum(v*u for v,u in zip(y,d))\n        b = sum(v*u for v,u in zip(r,d))\n        out.append(round(a/b,4) if b else old)\n    return out",
+    "good": "def solve(x):\n    w,y,r,patterns = x\n    out = []\n    for old,d in zip(w,patterns):\n        a = sum(v*u for v,u in zip(y,d))\n        b = sum(v*u for v,u in zip(r,d))\n        out.append(round(old*a/b,4) if b else old)\n    return out",
+    "tests": [
+      [
+        [
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            2
+          ],
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        [
+          1.5
+        ]
+      ],
+      [
+        [
+          [
+            2
+          ],
+          [
+            8
+          ],
+          [
+            4
+          ],
+          [
+            [
+              2
+            ]
+          ]
+        ],
+        [
+          4
+        ]
+      ],
+      [
+        [
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            [
+              0
+            ]
+          ]
+        ],
+        [
+          3
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        [
+          0,
+          1.4615
+        ]
+      ],
+      [
+        [
+          [
+            4
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          3,
+          1.7143
+        ]
+      ]
+    ],
+    "hint": "What happens to a weight of zero when its pattern has positive alignment? What if the two signals match?",
+    "trap": "The ratio alone replaces the old weight, erasing its scale. Multiply the existing weight by the ratio so a perfect fit leaves every weight unchanged.",
+    "tools": [
+      "scikit-learn",
+      "NumPy"
+    ],
+    "setup": "Use python -m pip install scikit-learn locally, then start python. Run import numpy as np and from sklearn.decomposition import NMF. With solver='mu', fitting uses multiplicative updates.",
+    "field": [
+      "1. Set X=np.array([[5.,0.,1.],[4.,1.,0.],[0.,5.,1.],[1.,4.,0.]]). Fit m=NMF(n_components=2,solver='mu',init='random',random_state=8,max_iter=500) using W=m.fit_transform(X).",
+      "2. Compute R=W@m.components_. Repeat with one component, keeping the seed and solver fixed. Note any convergence warning.",
+      "3. Record both shapes and errors. Require nonnegative factors and np.isclose(np.linalg.norm(X-R),m.reconstruction_err_) in each run. Discuss storage against reconstruction quality."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.NMF.html",
+      "https://proceedings.neurips.cc/paper/2000/hash/f9d1152547c0bde01830b7e8bd60024c-Abstract.html"
+    ]
+  },
+  {
+    "s": 17,
+    "track": "unsupervised",
+    "key": "unsupervised-local-density",
+    "title": "Score an anomaly against local density",
+    "why": "A point can be unusual in a tight group even when its distances look ordinary across the entire dataset. Local Outlier Factor compares the density of nearby points with the density at the point being scored. Density here is the reciprocal of mean reachability distance, a distance adjusted for neighborhood scale. Scores above one indicate a sparser location than nearby peers. Changing neighborhood size can reverse a ranking, so a score alone does not establish a fault.",
+    "er": "A five-minute gap looks large between carts arriving every minute and unremarkable on a low-volume route. Compare the gap with nearby arrivals on the same pattern.",
+    "demo": "reach = [2,4]\nneighbor_density = [0.5,1.0]\nlocal = len(reach)/sum(reach)\nprint(round(sum(neighbor_density)/len(reach)/local,3))",
+    "steps": [
+      "The local density is one over the mean distance. The second list already contains densities, so leave those values in their original units.",
+      "Divide the average neighbor density by local density. Decide which location is sparser before predicting the scale."
+    ],
+    "task": "x is [reach,neighbors]. Both lists have the same length from 1 to 20 and contain positive numbers from 0.01 to 100. reach holds precomputed reachability distances and neighbors holds the corresponding local densities. Return the positive Local Outlier Factor, mean neighbor density divided by reciprocal mean reachability distance, rounded to four decimals. No smoothing term is needed.",
+    "bad": "def solve(x):\n    reach,neighbors = x\n    local = sum(1/r for r in reach)/len(reach)\n    return round((sum(neighbors)/len(neighbors))/local,4)",
+    "good": "def solve(x):\n    reach,neighbors = x\n    local = len(reach)/sum(reach)\n    return round((sum(neighbors)/len(neighbors))/local,4)",
+    "tests": [
+      [
+        [
+          [
+            2,
+            2
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            4
+          ],
+          [
+            0.1
+          ]
+        ],
+        0.4
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          [
+            0.5,
+            0.5
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            0.2,
+            0.3
+          ]
+        ],
+        0.75
+      ]
+    ],
+    "hint": "Is the reciprocal of an average equal to the average of reciprocals? Try two unequal distances.",
+    "trap": "Averaging inverse distances gives a short edge extra influence. Find the mean reachability distance before taking its reciprocal.",
+    "tools": [
+      "scikit-learn",
+      "NumPy"
+    ],
+    "setup": "Install locally with python -m pip install scikit-learn and launch python. Run from sklearn.neighbors import LocalOutlierFactor and import numpy as np. In novelty mode use score_samples on unseen rows. Lower values signal more unusual points.",
+    "field": [
+      "1. Fit m=LocalOutlierFactor(n_neighbors=2,novelty=True).fit(np.array([[0.],[1.],[2.],[3.],[4.],[5.]])). Evaluate m.score_samples([[2.5],[30.]]) and record both values.",
+      "2. Refit with four neighbors and repeat. Compare signs with the positive convention in the exercise and check whether the ordering survives.",
+      "3. Keep a two-by-two score table. Require the distant query to have the lower library score in both runs. Explain the loss of locality as the neighborhood grows."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.LocalOutlierFactor.html",
+      "https://scikit-learn.org/stable/modules/outlier_detection.html"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "language",
+    "key": "language-grammar",
+    "title": "Count alternative syntax trees",
+    "why": "A grammar describes how words combine into larger phrases. A parser tries to build a tree whose branches obey those rules. A sentence is structurally ambiguous when several trees fit. In a chart parser each cell summarizes a span of words. For a binary rule, every valid left tree can combine with every valid right tree. Counting those combinations detects ambiguity but gives no preference among the possible meanings.",
+    "er": "A nurse reads a label saying small cart wheels. It could refer to small wheels or to wheels for a small cart, depending on how the words group together.",
+    "demo": "left = [2,1]\nright = [3,4]\nways = [a*b for a,b in zip(left,right)]\nprint(sum(ways))",
+    "steps": [
+      "Each paired entry describes a distinct way to split the phrase. Multiplication counts combinations within one split.",
+      "Add the results for alternative splits because their root branches differ."
+    ],
+    "task": "x lists 0 to 30 distinct split or rule alternatives, each represented by [leftCount,rightCount] of integers 0 to 100. Different alternatives can have identical counts. Return the integer number of binary parent trees across all alternatives. A missing child contributes no trees and no alternatives means zero.",
+    "bad": "def solve(x):\n    total = 0\n    for a,b in x:\n        total += int(a*b > 0)\n    return total",
+    "good": "def solve(x):\n    total = 0\n    for a,b in x:\n        total += a*b\n    return total",
+    "tests": [
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            2,
+            2
+          ]
+        ],
+        4
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        12
+      ]
+    ],
+    "hint": "If two analyses fit the left child and three fit the right child, how many different pairings can a single split support?",
+    "trap": "Counting a viable split once forgets alternative child trees. Multiply the child counts for each split and sum across disjoint alternatives.",
+    "tools": [
+      "NLTK",
+      "Python"
+    ],
+    "setup": "Install locally with python -m pip install nltk, open python and enter from nltk import CFG, ChartParser. CFG.fromstring accepts a grammar whose first rule identifies the start symbol. This grammar needs no corpus downloads.",
+    "field": [
+      "1. Build g=CFG.fromstring(\"S -> S S | 'box'\") and p=ChartParser(g). Print list(p.parse(['box']*3)) and sketch the two possible branchings.",
+      "2. Increase the token count to four. Compare len(list(p.parse(['box']*4))) with the sum of counts for the three possible root splits.",
+      "3. Save the grammar, two trees and both counts. Require 2 and 5 trees respectively. Explain how counting shared spans avoids storing every complete tree."
+    ],
+    "refs": [
+      "https://www.nltk.org/book/ch08.html",
+      "https://www.nltk.org/api/nltk.parse.chart.html"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "language",
+    "key": "language-smoothing",
+    "title": "Give unseen bigrams probability mass",
+    "why": "A bigram model predicts a token from the immediately preceding token. Raw relative frequencies give zero probability to an unseen continuation, which can zero out the probability of a whole sentence. Laplace smoothing adds one imaginary observation to every possible continuation in a fixed vocabulary. The denominator grows by the vocabulary size. This is a transparent baseline, although a large vocabulary can divert too much probability from frequently observed pairs.",
+    "er": "An ER supply clerk keeps a small allowance for every permitted destination after a dispatch code. Reserving that allowance for five destinations changes the total even when only two have appeared.",
+    "demo": "counts = [3,0,2]\nadjusted = [c+1 for c in counts]\nprint(round(adjusted[1]/sum(adjusted),3))",
+    "steps": [
+      "Each entry is one possible next token for a fixed previous word. The comprehension adds one to each entry.",
+      "Use the second adjusted count because indices start at zero. Its denominator includes every adjusted entry."
+    ],
+    "task": "x is [counts,j]. counts contains 1 to 100 integers from 0 to 1000, one for each vocabulary item after a given context. j is a valid zero-based target index. Return its add-one smoothed probability rounded to four decimals. Treat all-zero counts as a uniform distribution.",
+    "bad": "def solve(x):\n    counts,j = x\n    return round((counts[j]+1)/(sum(counts)+1),4)",
+    "good": "def solve(x):\n    counts,j = x\n    return round((counts[j]+1)/(sum(counts)+len(counts)),4)",
+    "tests": [
+      [
+        [
+          [
+            4
+          ],
+          0
+        ],
+        1
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          1
+        ],
+        0.3333
+      ],
+      [
+        [
+          [
+            0
+          ],
+          0
+        ],
+        1
+      ],
+      [
+        [
+          [
+            4,
+            0
+          ],
+          1
+        ],
+        0.1667
+      ],
+      [
+        [
+          [
+            2,
+            3,
+            0
+          ],
+          1
+        ],
+        0.5
+      ],
+      [
+        [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        0.25
+      ]
+    ],
+    "hint": "If each candidate received one extra count, what should all the adjusted numerators sum to?",
+    "trap": "The denominator grows only once even though every outcome receives a count. Include one extra observation per vocabulary entry.",
+    "tools": [
+      "NLTK",
+      "Python"
+    ],
+    "setup": "Install nltk with python -m pip install nltk in a local environment, then start python. Run from nltk.lm import Laplace. NLTK includes an unknown-token entry, so inspect list(m.vocab) after fitting.",
+    "field": [
+      "1. Create m=Laplace(2) and run m.fit([[('load','cart'),('load','box'),('load','cart')]],['load','cart','box']). Print [(w,m.score(w,['load'])) for w in m.vocab].",
+      "2. Try the unseen context ['box']. Check each probability against the reciprocal of len(m.vocab) and include the unknown entry.",
+      "3. Keep both distributions and vocabulary order. Require each sum within 1e-10 of one. Explain why increasing vocabulary size lowers the mass of a previously frequent pair."
+    ],
+    "refs": [
+      "https://www.nltk.org/api/nltk.lm.models.html",
+      "https://web.stanford.edu/~jurafsky/slp3/3.pdf"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "language",
+    "key": "language-decode",
+    "title": "Trace a Viterbi backpointer",
+    "why": "In sequence tagging, a word such as pack may be a noun or a verb. A hidden Markov model scores the transition between tags and the likelihood of the word under each tag. Viterbi decoding retains the best path ending at each tag. A backpointer records which preceding tag supplied that path. This dynamic program uses the model's limited memory and finds a best complete path, which can differ from selecting the most probable tag at every position.",
+    "er": "A nurse reconstructs a cart's route from partial scanner records. The strongest previous reading might belong to a route that rarely reaches the current dock.",
+    "demo": "prefix = [0.8,0.2]\ntransition = [0.1,0.7]\nscores = [p*t for p,t in zip(prefix,transition)]\nprint(scores.index(max(scores)))",
+    "steps": [
+      "Each prefix is the best path score ending at one previous tag. Multiply by the corresponding probability of reaching a fixed next tag.",
+      "The emission likelihood is common to these candidates. Find the index of the largest incoming score."
+    ],
+    "task": "x is [prefix,transition,emission]. The first two lists have equal length 1 to 12. All entries and emission are probabilities in [0,1]. For one destination, compute each incoming prefix times transition times emission. Return [first zero-based index attaining the largest product, largest product rounded to four decimals]. Compare unrounded Python products. All-zero scores select index 0.",
+    "bad": "def solve(x):\n    p,t,e = x\n    scores = [a*e for a,b in zip(p,t)]\n    return [scores.index(max(scores)),round(max(scores),4)]",
+    "good": "def solve(x):\n    p,t,e = x\n    scores = [a*b*e for a,b in zip(p,t)]\n    return [scores.index(max(scores)),round(max(scores),4)]",
+    "tests": [
+      [
+        [
+          [
+            0.6,
+            0.2
+          ],
+          [
+            1,
+            1
+          ],
+          0.5
+        ],
+        [
+          0,
+          0.3
+        ]
+      ],
+      [
+        [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.1,
+            0.9
+          ],
+          1
+        ],
+        [
+          1,
+          0.27
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            0.5,
+            0.25
+          ],
+          [
+            0.5,
+            1
+          ],
+          0.4
+        ],
+        [
+          0,
+          0.1
+        ]
+      ],
+      [
+        [
+          [
+            0.4
+          ],
+          [
+            0
+          ],
+          0.8
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            0.1,
+            0.2,
+            0.4
+          ],
+          [
+            1,
+            1,
+            0.1
+          ],
+          0.5
+        ],
+        [
+          1,
+          0.1
+        ]
+      ]
+    ],
+    "hint": "Can the strongest previous path reach the destination? Which index survives when the observation rules out every path?",
+    "trap": "Ignoring transition probabilities lets an impossible connection win. Include the edge probability in every candidate before selecting a predecessor.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Open python after running python -m pip install numpy locally. Run import numpy as np. Adding an axis with [:,None] turns a row of previous scores into a column for broadcasting.",
+    "field": [
+      "1. Use p=np.array([.6,.4]), T=np.array([[.9,.1],[.2,.8]]) and e=np.array([.1,.9]). Form M=p[:,None]*T*e and print M.argmax(axis=0) and M.max(axis=0).",
+      "2. Change T's second row to [1.,0.] and repeat. Verify the winning predecessor for the second destination by listing both candidate products.",
+      "3. Keep both score tables and pointer vectors. Require the second pointer to change from 1 to 0. Explain why summing candidates would answer a different question."
+    ],
+    "refs": [
+      "https://inst.eecs.berkeley.edu/~cs188/textbook/hmms/viterbi.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.argmax.html"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "language",
+    "key": "language-association",
+    "title": "Build a word vector from context counts",
+    "why": "An embedding represents a word by a vector. A transparent version assigns one coordinate to each nearby context. Pointwise mutual information compares how often a pair appears with how often it would appear if the word and context were independent. Its positive version, PPMI, clips negative values to zero. This discounts common background words. A single rare pairing can still score highly, so review raw counts before interpreting an association.",
+    "er": "A nurse sees the word dock on many inventory slips. Its appearance beside a particular cart code is informative only if the pair occurs more often than their separate frequencies suggest.",
+    "demo": "from math import log2\nobserved,expected = 3,2\nprint(round(max(0,log2(observed/expected)),3))",
+    "steps": [
+      "The ratio compares a pair's observed count with its count under independence. log2 expresses the association in bits.",
+      "Keep only positive associations. Consider what a ratio of one would mean before predicting the value."
+    ],
+    "task": "x is [row,totals]. Each list has the same length 1 to 12, with integer counts 0 to 10000. row is one word's context counts and totals gives the corresponding column totals across all words. Each total is at least its row entry. Return a list rounded to four decimals. For entry c with column total t, use max(0,log2(c*sum(totals)/(sum(row)*t))). Assign zero to every absent pair, including an empty-count row.",
+    "bad": "def solve(x):\n    from math import log2\n    row,totals = x\n    n,r = sum(totals),sum(row)\n    return [round(log2(c*n/(r*t)),4) if c else 0 for c,t in zip(row,totals)]",
+    "good": "def solve(x):\n    from math import log2\n    row,totals = x\n    n,r = sum(totals),sum(row)\n    return [round(max(0,log2(c*n/(r*t))),4) if c else 0 for c,t in zip(row,totals)]",
+    "tests": [
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        [
+          0.585,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            7
+          ]
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ]
+    ],
+    "hint": "Which pairs occur less frequently than independence predicts? How should that evidence appear in a positive-only vector?",
+    "trap": "Returning signed information retains negative coordinates. Apply the positive cutoff after taking the logarithm and handle zero counts separately.",
+    "tools": [
+      "NLTK",
+      "NumPy"
+    ],
+    "setup": "Install locally with python -m pip install nltk numpy and enter python. Run from nltk.metrics.association import BigramAssocMeasures and import numpy as np. pmi accepts a joint count, a pair of marginal counts and the grand total.",
+    "field": [
+      "1. Calculate s=[BigramAssocMeasures.pmi(c,(6,t),24) for c,t in [(5,8),(1,16)]]. Use np.maximum(s,0) to form a vector.",
+      "2. Double joint counts, both marginal counts and the grand total together. Recalculate and compare the two vectors.",
+      "3. Save raw counts, signed scores and vectors. Require np.allclose to confirm scale invariance and exactly one positive component. Explain the evidence lost by clipping negative values."
+    ],
+    "refs": [
+      "https://www.nltk.org/api/nltk.metrics.association.html",
+      "https://aclanthology.org/W14-1618/"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "language",
+    "key": "language-perplexity",
+    "title": "Audit corpus perplexity across unequal batches",
+    "why": "Perplexity measures how uncertain a language model is about the observed next tokens. Compute the average negative log probability of the scored tokens and exponentiate it. A smaller result means the model assigned higher geometric mean probability to those tokens. When batches have different lengths, combine their losses using token counts before exponentiating. Only compare scores using compatible tokenization and context rules. Padding and repeated context must stay outside the scored count.",
+    "er": "A nurse averages packing times from a short shift and a long shift. Giving each shift equal weight lets three boxes influence the estimate as much as thirty.",
+    "demo": "from math import exp\nlosses = [(2,0.5),(6,1.5)]\nmean = sum(n*v for n,v in losses)/sum(n for n,v in losses)\nprint(round(exp(mean),3))",
+    "steps": [
+      "Each pair stores the number of scored tokens and their average loss in natural logarithm units. Multiply to recover total losses.",
+      "Normalize by the total number of scored tokens and then apply exp once."
+    ],
+    "task": "x lists 0 to 30 pairs [n,loss] of scored-token count and mean negative natural log probability. n is an integer from 0 to 1000 and loss a number in [0,10]. Ignore zero-count rows. Return exp of the token-weighted mean rounded to four decimals, or -1 if no token was scored.",
+    "bad": "def solve(x):\n    from math import exp\n    rows = [(n,l) for n,l in x if n]\n    if not rows:\n        return -1\n    return round(exp(sum(l for n,l in rows)/len(rows)),4)",
+    "good": "def solve(x):\n    from math import exp\n    rows = [(n,l) for n,l in x if n]\n    if not rows:\n        return -1\n    return round(exp(sum(n*l for n,l in rows)/sum(n for n,l in rows)),4)",
+    "tests": [
+      [
+        [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        2.7183
+      ],
+      [
+        [
+          [
+            3,
+            0
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        1.6487
+      ],
+      [
+        [],
+        -1
+      ],
+      [
+        [
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        12.1825
+      ],
+      [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1.5
+          ]
+        ],
+        2.7183
+      ]
+    ],
+    "hint": "If you split one long batch into equally scored smaller pieces, should the corpus result change?",
+    "trap": "A plain mean gives every batch the same influence regardless of length. Recover the total loss from each mean before dividing by the total token count.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Use python -m pip install numpy in a virtual environment and open python. Run import numpy as np. np.log uses natural logarithms and np.exp reverses that transformation.",
+    "field": [
+      "1. Set p=np.array([.8,.5,.25,.2]) for four scored targets. Compare np.exp(-np.log(p).mean()) with the result from averaging the first and remaining mean losses using np.average and weights=[1,3] before exponentiating.",
+      "2. Move the batch boundary to two tokens, updating the weights. Also compute both unweighted batch estimates.",
+      "3. Save the four estimates and direct baseline. Require the weighted methods to agree with the baseline within 1e-10. Explain why a tokenizer change complicates a comparison."
+    ],
+    "refs": [
+      "https://huggingface.co/docs/transformers/perplexity",
+      "https://numpy.org/doc/stable/reference/generated/numpy.log.html"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "perception",
+    "key": "perception-projection",
+    "title": "Project a calibrated camera point",
+    "why": "A camera turns a three-dimensional scene into a flat image. In the pinhole model, dividing sideways and vertical positions by depth produces normalized image coordinates. Calibration supplies focal lengths in pixels and the principal point where the optical axis meets the image. Scale each normalized coordinate and add the corresponding offset. This ideal model assumes the point is already in camera coordinates and lens distortion is negligible or corrected.",
+    "er": "A nurse checks a camera over a supply rack using two identical markers. The farther marker appears closer to the image center when both have the same sideways offset.",
+    "demo": "side,depth = 2,8\nfocal,origin = 120,50\nprint(origin + focal*side/depth)",
+    "steps": [
+      "The sideways displacement divided by depth measures the viewing direction. The focal length converts this ratio into pixels.",
+      "Add the principal point after scaling. Think about what would change if the depth doubled."
+    ],
+    "task": "x is [X,Y,Z,fx,fy,cx,cy] of integers. Camera coordinates and offsets range from -1000 to 1000 and focal lengths from 1 to 2000. For positive depth return [fx*X/Z+cx,fy*Y/Z+cy] rounded to four decimals without clipping. For Z ≤ 0 return an empty list.",
+    "bad": "def solve(x):\n    a,b,z,fx,fy,cx,cy = x\n    if z<=0:\n        return []\n    return [round(fx*a/z+cx,4),round(fx*b/z+cy,4)]",
+    "good": "def solve(x):\n    a,b,z,fx,fy,cx,cy = x\n    if z<=0:\n        return []\n    return [round(fx*a/z+cx,4),round(fy*b/z+cy,4)]",
+    "tests": [
+      [
+        [
+          2,
+          1,
+          2,
+          80,
+          80,
+          10,
+          10
+        ],
+        [
+          90,
+          50
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          2,
+          60,
+          90,
+          0,
+          5
+        ],
+        [
+          30,
+          95
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        []
+      ],
+      [
+        [
+          0,
+          -2,
+          4,
+          50,
+          100,
+          9,
+          8
+        ],
+        [
+          9,
+          -42
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          -2,
+          4,
+          5,
+          6,
+          7
+        ],
+        []
+      ],
+      [
+        [
+          1,
+          1,
+          3,
+          2,
+          4,
+          0,
+          0
+        ],
+        [
+          0.6667,
+          1.3333
+        ]
+      ]
+    ],
+    "hint": "Can one focal length serve both axes after an image has been resized unevenly? What happens on the optical axis?",
+    "trap": "Using horizontal calibration for both coordinates distorts the vertical position. Pair each coordinate with its own focal length and offset.",
+    "tools": [
+      "OpenCV",
+      "NumPy"
+    ],
+    "setup": "Run python -m pip install opencv-python-headless numpy locally, start python and enter import cv2, numpy as np. OpenCV uses a three-by-three intrinsic matrix K. Zero rotation and translation keep points in camera coordinates.",
+    "field": [
+      "1. Set K=np.array([[80.,0,20],[0,120,30],[0,0,1]]), P=np.array([[1.,1.,2.],[1.,1.,4.]]) and z=np.zeros(3). Inspect cv2.projectPoints(P,z,z,K,None)[0].",
+      "2. Double the first row of K to simulate horizontal resizing. Compare the new pixel positions with the originals.",
+      "3. Retain matrices and coordinates. Require horizontal positions to double and vertical positions to remain fixed within 1e-6. Explain why distortion could invalidate a direct comparison with real lens data."
+    ],
+    "refs": [
+      "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html",
+      "https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "perception",
+    "key": "perception-overlap",
+    "title": "Measure detection overlap with IoU",
+    "why": "A detector describes an object using a rectangle. Intersection over union, or IoU, compares the area shared by two rectangles with the area covered by either. Find the common width and height separately, clamping negative lengths to zero. Subtract the intersection once from the sum of areas because it appears twice. A perfect overlap scores one. For small objects, a tiny localization error can change this score substantially.",
+    "er": "Two nurses mark a cart's footprint on separate copies of a floor plan. Overlaying their rectangles reveals the common area and the total space either person reserved.",
+    "demo": "areas = [12,8]\nshared = 4\nunion = sum(areas)-shared\nprint(round(shared/union,3))",
+    "steps": [
+      "The list contains the individual areas. Their sum counts the common floor space twice.",
+      "Remove one copy of that space before dividing. Compare the result with the fraction of just the smaller box covered."
+    ],
+    "task": "x contains two boxes [left,top,right,bottom] with integer coordinates 0 to 1000 and strictly positive width and height. Use continuous lengths right-left and bottom-top. Return intersection area divided by union area rounded to four decimals. Touching or separated boxes score zero.",
+    "bad": "def solve(x):\n    (a,b,c,d),(e,f,g,h) = x\n    w = max(0,min(c,g)-max(a,e))\n    v = max(0,min(d,h)-max(b,f))\n    i = w*v\n    return round(i/((c-a)*(d-b)+(g-e)*(h-f)),4)",
+    "good": "def solve(x):\n    (a,b,c,d),(e,f,g,h) = x\n    w = max(0,min(c,g)-max(a,e))\n    v = max(0,min(d,h)-max(b,f))\n    i = w*v\n    return round(i/((c-a)*(d-b)+(g-e)*(h-f)-i),4)",
+    "tests": [
+      [
+        [
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2,
+            2
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            1,
+            1,
+            4,
+            4
+          ],
+          [
+            1,
+            1,
+            4,
+            4
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            0,
+            2,
+            2
+          ],
+          [
+            4,
+            3,
+            6,
+            6
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            4,
+            4
+          ]
+        ],
+        0.2857
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            4,
+            4
+          ],
+          [
+            1,
+            1,
+            2,
+            2
+          ]
+        ],
+        0.0625
+      ],
+      [
+        [
+          [
+            1,
+            0,
+            4,
+            2
+          ],
+          [
+            2,
+            0,
+            5,
+            2
+          ]
+        ],
+        0.5
+      ]
+    ],
+    "hint": "For two identical boxes, how much floor space is actually covered? How many times does the naive sum count it?",
+    "trap": "Summing both areas without a correction counts the shared region twice. Deduct one intersection from the denominator.",
+    "tools": [
+      "PyTorch",
+      "Torchvision"
+    ],
+    "setup": "Install matching local CPU packages with python -m pip install torch torchvision and start python. Run import torch and from torchvision.ops import box_iou. Each tensor row stores two opposing corners in x,y order.",
+    "field": [
+      "1. Create a=torch.tensor([[0.,0.,4.,4.],[1.,1.,3.,3.]]) and print box_iou(a,a). Check the off-diagonal entries by hand.",
+      "2. Translate both boxes by 5 in both axes, then translate just the smaller box by 5. Inspect the matrices after each edit.",
+      "3. Keep the three matrices. Require original off-diagonal scores of 0.25, invariance to common translation and zero overlap after separation. Explain how box size affects tolerance to a fixed shift."
+    ],
+    "refs": [
+      "https://docs.pytorch.org/vision/stable/generated/torchvision.ops.box_iou.html",
+      "https://docs.pytorch.org/vision/stable/generated/torchvision.ops.nms.html"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "perception",
+    "key": "perception-suppression",
+    "title": "Remove duplicate detections greedily",
+    "why": "A detector may propose several boxes for one object. Greedy non-maximum suppression sorts candidates by confidence and keeps a box only when it overlaps no earlier retained box too much. A discarded proposal cannot suppress later detections. The overlap threshold trades duplicate reports against missed nearby objects. Run the procedure within one object class when different kinds of objects are allowed to overlap. Tied scores require a deliberate ordering for reproducible checks.",
+    "er": "A nurse consolidates duplicate cart reports by checking each new report against confirmed carts. A rejected report never becomes a reason to discard another cart.",
+    "demo": "scores = [0.3,0.9,0.6]\norder = sorted(range(len(scores)),key=lambda i:-scores[i])\nprint(order)",
+    "steps": [
+      "range supplies proposal indices. The sorting key negates a score to put larger values first.",
+      "Return indices in priority order. Python's stable sort preserves original order for equal scores."
+    ],
+    "task": "x is [scores,M,t]. There are 0 to 15 same-class scores. M is a symmetric square table of pairwise overlaps with matching size and diagonal one. All numbers are in [0,1]. Visit indices by descending score then ascending index. Keep a candidate if every kept overlap is at most t. Return kept indices in visit order.",
+    "bad": "def solve(x):\n    scores,m,t = x\n    keep = []\n    for i in sorted(range(len(scores)),key=lambda i:-scores[i]):\n        if all(m[i][j]<t for j in keep):\n            keep.append(i)\n    return keep",
+    "good": "def solve(x):\n    scores,m,t = x\n    keep = []\n    for i in sorted(range(len(scores)),key=lambda i:-scores[i]):\n        if all(m[i][j]<=t for j in keep):\n            keep.append(i)\n    return keep",
+    "tests": [
+      [
+        [
+          [
+            0.5,
+            0.8
+          ],
+          [
+            [
+              1,
+              0.7
+            ],
+            [
+              0.7,
+              1
+            ]
+          ],
+          0.5
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            [
+              1,
+              0.5
+            ],
+            [
+              0.5,
+              1
+            ]
+          ],
+          0.5
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          [],
+          [],
+          0
+        ],
+        []
+      ],
+      [
+        [
+          [
+            0.3,
+            0.8
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            0.9,
+            0.8
+          ],
+          [
+            [
+              1,
+              0.6,
+              0.3
+            ],
+            [
+              0.6,
+              1,
+              0.6
+            ],
+            [
+              0.3,
+              0.6,
+              1
+            ]
+          ],
+          0.5
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            0.2,
+            0.3
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    ],
+    "hint": "Does equality cross the rejection threshold? Could two perfectly separate boxes suppress each other at threshold zero?",
+    "trap": "The strict retention check removes boxes exactly on the boundary. Reject only overlaps strictly above the threshold.",
+    "tools": [
+      "PyTorch",
+      "Torchvision"
+    ],
+    "setup": "Run python -m pip install torch torchvision in a local virtual environment and launch python. Enter import torch and from torchvision.ops import nms, box_iou. Use distinct scores for this cross-tool comparison.",
+    "field": [
+      "1. Set b=torch.tensor([[0.,0.,4.,4.],[1.,0.,5.,4.],[2.,0.,6.,4.]]) and s=torch.tensor([.9,.8,.7]). Print box_iou(b,b) and nms(b,s,0.5).",
+      "2. Raise the middle score to .95 and rerun suppression at the same threshold. Trace which surviving box suppresses each rejection.",
+      "3. Keep the overlap matrix and both output lists. Require indices [0,2] and then [1]. Discuss why higher confidence in one proposal can reduce the detection count."
+    ],
+    "refs": [
+      "https://docs.pytorch.org/vision/stable/generated/torchvision.ops.nms.html",
+      "https://docs.pytorch.org/vision/stable/generated/torchvision.ops.box_iou.html"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "perception",
+    "key": "perception-dice",
+    "title": "Score a segmentation mask with Dice",
+    "why": "Segmentation marks individual pixels that belong to an object. When an image contains mostly background, predicting background everywhere can produce high accuracy while missing the object completely. The Dice coefficient counts shared foreground pixels twice and divides by the combined foreground counts of both masks. Extra and missing pixels both lower the score. Two empty masks produce a zero denominator, so choose and report a convention before comparing results.",
+    "er": "A nurse compares two shaded floor grids showing plastic-bin storage. Hundreds of unused squares should not hide disagreement about the few squares reserved for bins.",
+    "demo": "a = {2,3,5}\nb = {3,5,7,8}\nprint(round(2*len(a & b)/(len(a)+len(b)),3))",
+    "steps": [
+      "The sets hold foreground pixel indices. Their intersection contains exactly the jointly marked locations.",
+      "Double the shared count and divide by the sum of both mask sizes, leaving background out."
+    ],
+    "task": "x is [truth,prediction], two equal-length flattened binary masks of 0 to 200 integer pixels, each 0 or 1. Return foreground Dice rounded to four decimals. Score two empty foregrounds as 1 and only one empty foreground as 0.",
+    "bad": "def solve(x):\n    a,b = x\n    total = sum(a)+sum(b)\n    shared = sum(i*j for i,j in zip(a,b))\n    return round(2*shared/total,4) if total else 0",
+    "good": "def solve(x):\n    a,b = x\n    total = sum(a)+sum(b)\n    shared = sum(i*j for i,j in zip(a,b))\n    return round(2*shared/total,4) if total else 1",
+    "tests": [
+      [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        0.6667
+      ],
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ]
+        ],
+        0.5
+      ]
+    ],
+    "hint": "What does an image with no true or predicted foreground contribute to an average under the stated convention?",
+    "trap": "The zero-denominator branch penalizes two empty masks. Apply the agreed perfect-match policy specifically to that branch.",
+    "tools": [
+      "SciPy",
+      "scikit-learn"
+    ],
+    "setup": "Install locally with python -m pip install scipy scikit-learn and open python. Enter from scipy.spatial.distance import dice and from sklearn.metrics import f1_score. SciPy returns a dissimilarity, so subtract it from one.",
+    "field": [
+      "1. Use a=[True,False,True] and b=[True,True,False]. Compare 1-dice(a,b) with f1_score(a,b,zero_division=1). Add 100 False entries to both and repeat.",
+      "2. Test two all-background masks with f1_score using zero_division=0 and then 1. Document why an explicit convention matters.",
+      "3. Save both normal comparisons and the empty-mask results. Require an unchanged score of 0.5 after padding. Explain how many empty frames can dominate a mean."
+    ],
+    "refs": [
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.dice.html",
+      "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "perception",
+    "key": "perception-tracking",
+    "title": "Associate detections across frames",
+    "why": "Tracking requires linking previous identities to new detections. A cost matrix measures how poorly each predicted track location matches each candidate. If every track needs one distinct detection, separate row minima may collide. The linear assignment problem finds the smallest total cost across one-to-one matches. Exhaustive permutation search works for tiny examples. A practical tracker also needs policies for missed objects, new arrivals and ambiguous crossings, which a square assignment alone cannot resolve.",
+    "er": "A nurse matches three cart tags to three unlabeled parking locations from an earlier map. Giving two tags the same nearest spot would leave one cart unaccounted for.",
+    "demo": "cost = [[1,2],[2,9]]\ndirect = cost[0][0]+cost[1][1]\nswap = cost[0][1]+cost[1][0]\nprint(min(direct,swap))",
+    "steps": [
+      "A direct assignment uses the diagonal. Swapping uses the two remaining entries.",
+      "Compare complete assignments. Choosing the cheapest first entry can leave an expensive forced match."
+    ],
+    "task": "x is a square cost matrix of size 1 to 6 with integer entries 0 to 100. Each row is a track and each column a detection. Return the minimum integer sum using every row and column exactly once. Only cost matters on ties.",
+    "bad": "def solve(x):\n    from itertools import permutations\n    n = len(x)\n    return min(sum(x[i][j] for i,j in enumerate(p)) for p in [tuple(row.index(min(row)) for row in x)])",
+    "good": "def solve(x):\n    from itertools import permutations\n    n = len(x)\n    return min(sum(x[i][j] for i,j in enumerate(p)) for p in permutations(range(n)))",
+    "tests": [
+      [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            9
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          [
+            7
+          ]
+        ],
+        7
+      ],
+      [
+        [
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            0,
+            3,
+            5
+          ],
+          [
+            3,
+            3,
+            1
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          [
+            2,
+            7
+          ],
+          [
+            3,
+            10
+          ]
+        ],
+        10
+      ]
+    ],
+    "hint": "If two tracks prefer the same location, which constraint must the complete assignment satisfy? How expensive is each alternative?",
+    "trap": "Independent row minima can reuse a detection. Compare only assignments with distinct columns, then minimize the complete cost.",
+    "tools": [
+      "SciPy",
+      "NumPy"
+    ],
+    "setup": "Use python -m pip install scipy locally, start python and run import numpy as np and from scipy.optimize import linear_sum_assignment. The returned row and column arrays index matched pairs.",
+    "field": [
+      "1. Set C=np.array([[1,3,8],[2,8,7],[6,2,1]]). Compare C.argmin(axis=1) with r,c=linear_sum_assignment(C) and print C[r,c].sum().",
+      "2. Remove the third detection with C[:,:2] and run the solver again. Identify the unmatched track from the missing row index.",
+      "3. Save pairs and costs. Require a full cost of 6 with three distinct columns and exactly two matches after removal. Explain the tradeoff in forcing a poor match instead of allowing an unmatched track."
+    ],
+    "refs": [
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html",
+      "https://arxiv.org/abs/1602.00763"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "decision",
+    "key": "decision-expectation",
+    "title": "Value an action with uncertain outcomes",
+    "why": "A Markov decision process models a choice using the current state, an action and a distribution of possible next states and rewards. The current state must summarize everything needed to predict the next step. To value one choice, add immediate reward to discounted future value on each branch and average by branch probability. The discount reduces the weight of distant rewards. This calculation inherits any mistakes in the supplied transition probabilities.",
+    "er": "In a tabletop supply drill a lift sometimes opens immediately and sometimes takes another turn. A nurse scores each branch with its own waiting cost before combining the possibilities.",
+    "demo": "branches = [(0.3,2,4),(0.7,0,2)]\ng = 0.5\nprint(round(sum(p*(r+g*v) for p,r,v in branches),3))",
+    "steps": [
+      "Each triple gives a branch probability, current reward and future value. Apply the discount only to future value.",
+      "Multiply the whole branch score by its probability. Sum across mutually exclusive outcomes."
+    ],
+    "task": "x is [discount,branches]. discount is in [0,1]. Each of 1 to 20 branches is [p,r,v] with p in [0,1], integer reward and continuation value from -100 to 100. Probabilities sum to one. Terminal continuations are already zero. Return the probability-weighted mean of r+discount*v rounded to four decimals.",
+    "bad": "def solve(x):\n    g,rows = x\n    return round(sum(p*(g*(r+v)) for p,r,v in rows),4)",
+    "good": "def solve(x):\n    g,rows = x\n    return round(sum(p*(r+g*v) for p,r,v in rows),4)",
+    "tests": [
+      [
+        [
+          1,
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          0,
+          [
+            [
+              1,
+              7,
+              3
+            ]
+          ]
+        ],
+        7
+      ],
+      [
+        [
+          0.5,
+          [
+            [
+              0.2,
+              0,
+              4
+            ],
+            [
+              0.8,
+              0,
+              2
+            ]
+          ]
+        ],
+        1.2
+      ],
+      [
+        [
+          0.5,
+          [
+            [
+              0.25,
+              -4,
+              0
+            ],
+            [
+              0.75,
+              4,
+              8
+            ]
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          0.9,
+          [
+            [
+              1,
+              -3,
+              0
+            ]
+          ]
+        ],
+        -3
+      ],
+      [
+        [
+          0.25,
+          [
+            [
+              0,
+              90,
+              3
+            ],
+            [
+              1,
+              4,
+              8
+            ]
+          ]
+        ],
+        6
+      ]
+    ],
+    "hint": "Which reward arrives before any time has passed? What should survive when the discount is zero?",
+    "trap": "Discounting the entire sum reduces the immediate reward too. Discount only the continuation before averaging over outcomes.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Install locally with python -m pip install numpy and start python. Run import numpy as np. The @ operator forms a weighted sum when both operands are vectors.",
+    "field": [
+      "1. Set p=np.array([.75,.25]), r=np.array([2.,-2.]), v=np.array([1.,9.]). Compute p@(r+g*v) separately for g=0 and g=.9.",
+      "2. Compare with a deterministic alternative that pays 3 immediately and ends. Find where the two choices tie by solving the linear equation.",
+      "3. Keep both scores and the tie discount. Require a tie at 2/3 within 1e-9. Explain which choice is sensitive to distant rewards."
+    ],
+    "refs": [
+      "https://inst.eecs.berkeley.edu/~cs188/textbook/mdp/markov-decision-processes.html",
+      "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "decision",
+    "key": "decision-sweep",
+    "title": "Perform a synchronous value iteration sweep",
+    "why": "Value iteration improves an estimate of the best future return from each state. For every possible action, combine immediate reward with discounted value at the successor. Keep the highest action value. In a synchronous sweep all states read the same old table. With a zero starting table each sweep extends the planning horizon by one step. An in-place version can propagate information farther in one pass, changing the interpretation of intermediate results.",
+    "er": "During a simulation a nurse updates remaining route scores from yesterday's map. Reading a freshly updated score halfway through would let some routes benefit from two planning rounds.",
+    "demo": "old = [2,7,0]\nmoves = [(1,1),(5,2)]\nscores = [r+0.5*old[j] for r,j in moves]\nprint(max(scores))",
+    "steps": [
+      "Each move provides a reward and a successor index. Look up the successor only in the original list.",
+      "Compare the two action scores after discounting. The move paying most immediately need not always win."
+    ],
+    "task": "x is [g,old,moves]. g is in [0,1]. old contains 1 to 20 integer state values from -100 to 100, with terminal entries zero. moves has one list per state of 0 to 10 deterministic [reward,nextIndex] pairs. Rewards are integers -100 to 100 and indices valid and zero-based. Return one synchronous sweep as a list of maxima of reward+g*old[nextIndex] rounded to four decimals. Empty action lists give zero.",
+    "bad": "def solve(x):\n    g,old,moves = x\n    result = old\n    for i,row in enumerate(moves):\n        result[i] = round(max((r+g*old[j] for r,j in row),default=0),4)\n    return result",
+    "good": "def solve(x):\n    g,old,moves = x\n    result = old.copy()\n    for i,row in enumerate(moves):\n        result[i] = round(max((r+g*old[j] for r,j in row),default=0),4)\n    return result",
+    "tests": [
+      [
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          [
+            [
+              [
+                3,
+                1
+              ]
+            ],
+            []
+          ]
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          [
+            [
+              [
+                5,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            2,
+            3
+          ],
+          [
+            [
+              [
+                -3,
+                1
+              ]
+            ],
+            [
+              [
+                1,
+                0
+              ]
+            ]
+          ]
+        ],
+        [
+          -3,
+          1
+        ]
+      ],
+      [
+        [
+          0.5,
+          [
+            2,
+            4
+          ],
+          [
+            [
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                0
+              ]
+            ]
+          ]
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      [
+        [
+          0.5,
+          [
+            1
+          ],
+          [
+            [
+              [
+                -2,
+                0
+              ],
+              [
+                -1,
+                0
+              ]
+            ]
+          ]
+        ],
+        [
+          -0.5
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            [
+              [
+                4,
+                2
+              ]
+            ],
+            [
+              [
+                1,
+                0
+              ]
+            ],
+            []
+          ]
+        ],
+        [
+          4,
+          1,
+          0
+        ]
+      ]
+    ],
+    "hint": "Should reversing state traversal alter a synchronous sweep? Do two Python names always point to two independent lists?",
+    "trap": "Assigning the old list to a second name aliases its storage. Allocate a separate output so every lookup reads the previous horizon.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Open python after installing NumPy with python -m pip install numpy. Run import numpy as np. An integer array of successor indices can gather several values at once.",
+    "field": [
+      "1. Use v=np.zeros(3), R=np.array([[0,1],[4,0],[0,0]]) and J=np.array([[1,2],[2,2],[2,2]]). Run v=(R+.5*v[J]).max(axis=1) twice and print each vector.",
+      "2. Reduce the discount to .1, restart with zeros and repeat. Compare which first-state action wins after two sweeps.",
+      "3. Keep both traces and action scores. Require the first state's two-step value to change from 2 to 1. Explain the extra storage needed for independent horizons."
+    ],
+    "refs": [
+      "https://inst.eecs.berkeley.edu/~cs188/textbook/mdp/value-iteration.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.argmax.html"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "decision",
+    "key": "decision-rollout",
+    "title": "Score a simulated episode in time order",
+    "why": "A rollout is a sequence of steps produced by following a policy in a simulated environment. Its discounted return counts the first reward at full weight, the second at one discount factor and each later reward at one additional factor. Computing backward lets one running total summarize the remaining sequence. Stop at the episode boundary. A single rollout describes one realized path and cannot establish a policy's expected performance in a stochastic world.",
+    "er": "A nurse scores a tabletop inventory drill in which a delayed bonus is worth less each round. Rewards from the next drill belong on another score sheet.",
+    "demo": "total = 0\nfor reward in reversed([2,0,6]):\n    total = reward + 0.5*total\nprint(total)",
+    "steps": [
+      "reversed starts at the final reward. Each step folds the already accumulated future into the earlier decision.",
+      "The first reward enters the calculation last and receives no discount. Trace how many times the final bonus is scaled."
+    ],
+    "task": "x is [g,rewards], where g is a number in [0,1] and rewards lists 0 to 50 chronological integer rewards from -20 to 20 for one complete toy episode. Return the sum of reward at index i times g**i, rounded to four decimals only at the end. Empty episodes return zero.",
+    "bad": "def solve(x):\n    g,rewards = x\n    value = 0\n    for r in rewards:\n        value = r+g*value\n    return round(value,4)",
+    "good": "def solve(x):\n    g,rewards = x\n    value = 0\n    for r in reversed(rewards):\n        value = r+g*value\n    return round(value,4)",
+    "tests": [
+      [
+        [
+          1,
+          [
+            3,
+            2
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          0.5,
+          [
+            0,
+            8
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          0,
+          []
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          [
+            4,
+            9
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          0.8,
+          [
+            2,
+            -1,
+            2
+          ]
+        ],
+        2.48
+      ],
+      [
+        [
+          0.9,
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        0.81
+      ]
+    ],
+    "hint": "Which end of the episode receives full weight? Put the only reward on the final step and trace its exponent.",
+    "trap": "Folding forward gives the last reward full weight. Process rewards backward when using a recurrence that discounts the existing accumulator.",
+    "tools": [
+      "Gymnasium",
+      "Python"
+    ],
+    "setup": "Install with python -m pip install gymnasium locally and start python. Run import gymnasium as gym. In FrozenLake, 1 moves down and 2 right. Reset before each trial and stop on either termination or truncation.",
+    "field": [
+      "1. Create env=gym.make('FrozenLake-v1',map_name='4x4',is_slippery=False). Call env.reset(seed=7), then record obs,r,done,cut,info=env.step(a) for a in [1,1,2,2,1,2] until done or cut.",
+      "2. Reset and use [2,1] instead. Compare reward sequences and discounted returns at .9. Close the environment with env.close().",
+      "3. Keep the two paths and flags. Require the first return to equal .9**5 within 1e-9 and the second zero. Explain why deterministic replay misses transition uncertainty."
+    ],
+    "refs": [
+      "https://gymnasium.farama.org/introduction/basic_usage/",
+      "https://gymnasium.farama.org/environments/toy_text/frozen_lake/"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "decision",
+    "key": "decision-mask",
+    "title": "Constrain exploration in a toy simulator",
+    "why": "An epsilon-greedy policy usually selects a high-scoring move but spends a fraction epsilon of decisions exploring. An action mask lists the moves a simulator currently allows. Apply it both when choosing the best move and when distributing exploratory probability. Otherwise a forbidden move can slip into one branch. A mask is only as reliable as its specification. Even legal moves can perform badly, so keep this exercise inside a toy simulator.",
+    "er": "On a mock ER floor map the coordinator tapes over closed corridors. A nurse drawing a random practice route must exclude the same corridors as someone choosing the shortest route.",
+    "demo": "legal = [0,2,3]\nepsilon = 0.3\nbonus = 1-epsilon\nprint(round(epsilon/len(legal)+bonus,3))",
+    "steps": [
+      "Exploration spreads its probability uniformly over every legal action, including the favorite.",
+      "The chosen favorite also receives all exploitation probability. Combine both ways it can be selected."
+    ],
+    "task": "x is [scores,mask,e]. Scores are 1 to 12 integers in -100 to 100. mask contains one Boolean per action and e is in [0,1]. Return probabilities in action order rounded individually to four decimals. Share e uniformly among legal actions and add 1-e to the first highest-scoring legal action. Illegal entries are zero. Return [] if none is legal.",
+    "bad": "def solve(x):\n    q,mask,e = x\n    legal = [i for i,v in enumerate(mask) if v]\n    if not legal:\n        return []\n    best = max(legal,key=lambda i:q[i])\n    return [round(e/len(q)+(1-e)*(i==best),4) if ok else 0 for i,ok in enumerate(mask)]",
+    "good": "def solve(x):\n    q,mask,e = x\n    legal = [i for i,v in enumerate(mask) if v]\n    if not legal:\n        return []\n    best = max(legal,key=lambda i:q[i])\n    return [round(e/len(legal)+(1-e)*(i==best),4) if ok else 0 for i,ok in enumerate(mask)]",
+    "tests": [
+      [
+        [
+          [
+            2,
+            4
+          ],
+          [
+            true,
+            true
+          ],
+          0.2
+        ],
+        [
+          0.1,
+          0.9
+        ]
+      ],
+      [
+        [
+          [
+            7,
+            4
+          ],
+          [
+            false,
+            true
+          ],
+          0.4
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            1
+          ],
+          [
+            false
+          ],
+          1
+        ],
+        []
+      ],
+      [
+        [
+          [
+            5,
+            5,
+            9
+          ],
+          [
+            true,
+            true,
+            false
+          ],
+          0.6
+        ],
+        [
+          0.7,
+          0.3,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            true,
+            false
+          ],
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            true,
+            false,
+            true
+          ],
+          1
+        ],
+        [
+          0.5,
+          0,
+          0.5
+        ]
+      ]
+    ],
+    "hint": "When exactly one legal move remains, where should the entire exploratory probability go? Does the vector still sum to one before rounding?",
+    "trap": "Dividing by the full action count loses mass assigned to forbidden moves. Split exploration only among legal actions.",
+    "tools": [
+      "Gymnasium",
+      "NumPy"
+    ],
+    "setup": "Use python -m pip install gymnasium numpy locally, start python and run import gymnasium as gym and import numpy as np. Taxi supplies a fresh action_mask in the info dictionary after reset and each step.",
+    "field": [
+      "1. Create env=gym.make('Taxi-v4') and call obs,info=env.reset(seed=19). Set allowed=np.flatnonzero(info['action_mask']) and build a uniform vector over those indices.",
+      "2. Move with env.step(int(allowed[0])) and recompute the mask from the new info. Give an illegal action a large mock score and check that greedy selection via allowed still excludes it.",
+      "3. Save two masks and distributions. Require total mass one within 1e-9 and zero on all blocked moves. Explain what a stale mask could miss and close the simulator."
+    ],
+    "refs": [
+      "https://gymnasium.farama.org/tutorials/training_agents/action_masking_taxi/",
+      "https://gymnasium.farama.org/introduction/basic_usage/",
+      "https://gymnasium.farama.org/environments/toy_text/taxi/"
+    ]
+  },
+  {
+    "s": 18,
+    "track": "decision",
+    "key": "decision-off-policy",
+    "title": "Reweight a logged toy policy",
+    "why": "Off-policy evaluation estimates how a different policy might perform using decisions already logged. For a one-step simulation, divide the target policy probability of the observed action by the probability used to collect it. This importance weight increases the influence of actions the target favors. Dividing weighted rewards by total weight stabilizes the scale but can introduce finite-sample bias. The logging policy must cover every action the target can choose in each relevant context.",
+    "er": "One tabletop drill sends most mock carts east. To estimate another routing mix, a nurse gives more weight to rare westbound examples, provided both routes were actually sampled.",
+    "demo": "rewards = [2,8]\nratios = [0.5,1.5]\nweighted = sum(r*w for r,w in zip(rewards,ratios))\nprint(weighted/sum(ratios))",
+    "steps": [
+      "Each ratio records the relative frequency desired for the logged choice. Multiply it by the realized reward.",
+      "The denominator is total weight. Trace whether the estimate moves toward the higher or lower reward."
+    ],
+    "task": "x contains 0 to 50 independent toy rows [reward,logged,target]. Each reward is an integer -20 to 20, logged is in [0.01,1] and target in [0,1], both for the observed action. Assume coverage was checked separately. Return the sum of reward times target/logged divided by the sum of these ratios, rounded to four decimals. Return the string \"undefined\" for zero total weight.",
+    "bad": "def solve(x):\n    pairs = [(r,t/b) for r,b,t in x]\n    mass = sum(w for r,w in pairs)\n    if not mass:\n        return 'undefined'\n    return round(sum(r*w for r,w in pairs)/len(pairs),4)",
+    "good": "def solve(x):\n    pairs = [(r,t/b) for r,b,t in x]\n    mass = sum(w for r,w in pairs)\n    if not mass:\n        return 'undefined'\n    return round(sum(r*w for r,w in pairs)/mass,4)",
+    "tests": [
+      [
+        [
+          [
+            2,
+            0.5,
+            0.5
+          ],
+          [
+            4,
+            1,
+            1
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [
+            6,
+            0.25,
+            0.5
+          ]
+        ],
+        6
+      ],
+      [
+        [],
+        "undefined"
+      ],
+      [
+        [
+          [
+            9,
+            0.5,
+            0
+          ],
+          [
+            2,
+            0.5,
+            0.5
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            2,
+            0.4,
+            0
+          ]
+        ],
+        "undefined"
+      ],
+      [
+        [
+          [
+            -2,
+            0.5,
+            1
+          ],
+          [
+            4,
+            0.5,
+            0.5
+          ]
+        ],
+        0
+      ]
+    ],
+    "hint": "What happens if every positive weight doubles? Should a normalized average of identical rewards ever differ from that reward?",
+    "trap": "Dividing by row count computes ordinary importance sampling. For the requested self-normalized estimate, divide by total weight after checking that it is positive.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Install NumPy locally with python -m pip install numpy, launch python and enter import numpy as np. np.average(r,weights=w) divides the weighted sum by total weight.",
+    "field": [
+      "1. Set r=np.array([1.,3.,9.]), b=np.array([.8,.8,.2]) and t=np.array([.5,.5,.5]). Compare r.mean() with np.average(r,weights=t/b) for simulated logged events.",
+      "2. Change b to [.99,.99,.01] and examine the largest normalized weight. Recompute after dropping the last event.",
+      "3. Retain both estimates, largest weight shares and deletion effects. Require the largest share in the second trial to exceed 95 percent and the deletion estimate to equal 2. Explain why high concentration weakens confidence."
+    ],
+    "refs": [
+      "https://papers.nips.cc/paper/2015/hash/39027dfad5138c9ca0c474d71db915c3-Abstract.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.average.html"
+    ]
+  },
+  {
+    "s": 19,
+    "track": "generative",
+    "key": "generative-sample",
+    "title": "Sample a category from cumulative weights",
+    "why": "A generative model assigns probability to possible outputs. To sample a category, imagine a strip of tickets divided into consecutive blocks whose lengths equal the category weights. A uniformly chosen ticket lands in a block with probability proportional to its length. Cumulative sums mark the exclusive right edges. Choose the first edge strictly beyond the ticket. A zero-weight category owns no tickets. The method assumes nonnegative weights and a positive total.",
+    "er": "A nurse running a mock supply drill gives each route a number of rehearsal tickets. Routes with no tickets should never appear even at a boundary between blocks.",
+    "demo": "from itertools import accumulate\nedges = list(accumulate([2,4,3]))\nticket = 4\nprint(next(i for i,v in enumerate(edges) if v>ticket))",
+    "steps": [
+      "accumulate produces running totals and enumerate pairs each with an index. Tickets start at zero.",
+      "next stops at the first upper boundary strictly larger than the ticket. Trace which blocks are skipped."
+    ],
+    "task": "x is [weights,ticket]. weights contains 1 to 30 nonnegative integers up to 100 with positive sum. ticket is an integer from 0 through sum(weights)-1. Return the zero-based index of the first cumulative weight strictly greater than ticket. Preserve order and skip zero-length intervals.",
+    "bad": "def solve(x):\n    weights,ticket = x\n    edge = 0\n    for i,w in enumerate(weights):\n        edge += w\n        if edge>=ticket:\n            return i",
+    "good": "def solve(x):\n    weights,ticket = x\n    edge = 0\n    for i,w in enumerate(weights):\n        edge += w\n        if edge>ticket:\n            return i",
+    "tests": [
+      [
+        [
+          [
+            3,
+            2
+          ],
+          1
+        ],
+        0
+      ],
+      [
+        [
+          [
+            3,
+            2
+          ],
+          3
+        ],
+        1
+      ],
+      [
+        [
+          [
+            2
+          ],
+          0
+        ],
+        0
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            4
+          ],
+          0
+        ],
+        2
+      ],
+      [
+        [
+          [
+            1,
+            0,
+            2
+          ],
+          1
+        ],
+        2
+      ],
+      [
+        [
+          [
+            2,
+            1,
+            3
+          ],
+          5
+        ],
+        2
+      ]
+    ],
+    "hint": "Which block contains the first ticket after a block of length three? Can a repeated edge own a ticket?",
+    "trap": "An inclusive upper edge allocates the first ticket of the next interval to the prior block. Use a strict upper boundary, including at zero.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Install locally with python -m pip install numpy and open python. Run import numpy as np. np.searchsorted finds insertion positions in a sorted array of boundaries.",
+    "field": [
+      "1. Use w=np.array([0,3,0,2]) and tickets=np.arange(w.sum()). Compute ids=np.searchsorted(w.cumsum(),tickets,side='right') and np.bincount(ids,minlength=len(w)).",
+      "2. Change side to 'left' and compare histograms. Identify every ticket assigned to an impossible category.",
+      "3. Keep the two histograms and ticket lists. Require exact agreement with w for the right-side rule. Explain why exhaustive checking is practical only for small integer totals."
+    ],
+    "refs": [
+      "https://numpy.org/doc/stable/reference/generated/numpy.searchsorted.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.cumsum.html"
+    ]
+  },
+  {
+    "s": 19,
+    "track": "generative",
+    "key": "generative-latent",
+    "title": "Reparameterize a Gaussian latent variable",
+    "why": "A variational autoencoder compresses data into a distribution over hidden coordinates called latent variables. A common encoder emits a mean and the logarithm of a variance. To draw a sample, multiply independent standard normal noise by the standard deviation and add the mean. This reparameterization separates randomness from the learned parameters so derivatives can pass through the transformation. A diagonal Gaussian ignores correlations between latent coordinates conditional on the input.",
+    "er": "A nurse simulates packing times by taking a standard drill variation, scaling it to a route's usual spread and adding that route's average. Reusing the variation isolates the effect of changing routes.",
+    "demo": "from math import exp,log\nmu,logvar,noise = 4,log(9),-0.5\nscale = exp(logvar/2)\nprint(round(mu+noise*scale,3))",
+    "steps": [
+      "log records a variance on the natural logarithm scale. Halving that log before exp produces its square root.",
+      "Scale the supplied deviation and shift by the mean. A negative deviation moves the result below the mean."
+    ],
+    "task": "x is [mu,logvar,noise], three equally long lists of 1 to 12 numbers between -5 and 5. Return a list of latent samples mu[i]+exp(logvar[i]/2)*noise[i] rounded individually to four decimals. Use natural logs and the supplied noise exactly. Draw no random numbers.",
+    "bad": "def solve(x):\n    from math import exp\n    mu,lv,noise = x\n    return [round(m+exp(v)*e,4) for m,v,e in zip(mu,lv,noise)]",
+    "good": "def solve(x):\n    from math import exp\n    mu,lv,noise = x\n    return [round(m+exp(v/2)*e,4) for m,v,e in zip(mu,lv,noise)]",
+    "tests": [
+      [
+        [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            2
+          ]
+        ],
+        [
+          3
+        ]
+      ],
+      [
+        [
+          [
+            0
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          2.7183
+        ]
+      ],
+      [
+        [
+          [
+            2
+          ],
+          [
+            -3
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          2
+        ]
+      ],
+      [
+        [
+          [
+            1
+          ],
+          [
+            -2
+          ],
+          [
+            -1
+          ]
+        ],
+        [
+          0.6321
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -2,
+            1
+          ]
+        ],
+        [
+          -2,
+          3.6487
+        ]
+      ],
+      [
+        [
+          [
+            -1
+          ],
+          [
+            4
+          ],
+          [
+            0.5
+          ]
+        ],
+        [
+          2.6945
+        ]
+      ]
+    ],
+    "hint": "If variance quadruples, how much should the scale on a fixed noise draw grow? When do variance and standard deviation coincide?",
+    "trap": "Exponentiating the full log variance scales noise by variance. Halve the logarithm first to recover standard deviation.",
+    "tools": [
+      "PyTorch",
+      "Python"
+    ],
+    "setup": "Install locally with python -m pip install torch and start python. Enter import torch. Set requires_grad=True on tensors whose derivatives you want to inspect and keep the noise fixed.",
+    "field": [
+      "1. Set m=torch.tensor(1.,requires_grad=True), v=torch.tensor(2.,requires_grad=True) and z=m+torch.exp(v/2)*.5. Run z.backward() and inspect m.grad and v.grad.",
+      "2. Recreate both tensors and repeat with noise zero. Recreating the tensors avoids adding gradients across runs.",
+      "3. Save both samples and derivatives. Require mean gradients of 1 and a zero log-variance gradient in the second run. Explain why a fixed draw aids debugging but cannot characterize the distribution."
+    ],
+    "refs": [
+      "https://arxiv.org/abs/1312.6114",
+      "https://keras.io/examples/generative/vae/"
+    ]
+  },
+  {
+    "s": 19,
+    "track": "generative",
+    "key": "generative-bound",
+    "title": "Balance reconstruction against latent divergence",
+    "why": "A variational autoencoder often maximizes an evidence lower bound, a tractable lower estimate of log likelihood. It rewards accurate reconstruction and penalizes divergence between the encoder distribution and a chosen prior. For independent Gaussian coordinates and a standard normal prior, the Kullback-Leibler divergence has a closed form. It vanishes when every mean is zero and every variance is one. A good bound does not guarantee that individual latent coordinates convey interpretable information.",
+    "er": "A nurse designing a packing template balances the effort of correcting each packed cart against the effort of describing exceptions to a common layout. Both costs count toward the design.",
+    "demo": "from math import log\nmean,var = 1,2\npenalty = (mean**2+var-1-log(var))/2\nprint(round(penalty,3))",
+    "steps": [
+      "The squared mean measures displacement from zero. The variance term compares the spread with unit variance using the natural logarithm.",
+      "Combine the contributions and halve once. Consider how the penalty would change at the standard normal prior."
+    ],
+    "task": "x is [reconstructionCost,means,variances]. Cost is an expected negative log likelihood in [0,100]. The two lists have equal lengths 1 to 12, means in [-10,10] and variances in [0.01,100]. Return negative evidence lower bound rounded to four decimals, equal to cost plus the sum of (m*m+v-1-log(v))/2 over coordinates using natural logs.",
+    "bad": "def solve(x):\n    from math import log\n    cost,means,variances = x\n    kl = sum((m*m+v-1-log(v))/2 for m,v in zip(means,variances))\n    return round(cost+kl/len(means),4)",
+    "good": "def solve(x):\n    from math import log\n    cost,means,variances = x\n    kl = sum((m*m+v-1-log(v))/2 for m,v in zip(means,variances))\n    return round(cost+kl,4)",
+    "tests": [
+      [
+        [
+          2,
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        2.5
+      ],
+      [
+        [
+          1,
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          0,
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0.5
+          ]
+        ],
+        0.25
+      ],
+      [
+        [
+          4,
+          [
+            0
+          ],
+          [
+            2
+          ]
+        ],
+        4.1534
+      ],
+      [
+        [
+          3,
+          [
+            1,
+            0,
+            -2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        5.5
+      ]
+    ],
+    "hint": "When an independent shifted coordinate is duplicated, how much additional divergence should the model pay? Which dimension represents different samples?",
+    "trap": "Averaging over coordinates dilutes a penalty that should add across independent dimensions. Sum across coordinates before combining with reconstruction cost.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Start python in a local environment with NumPy installed via python -m pip install numpy. Run import numpy as np. Array arithmetic applies the equation separately to each latent coordinate.",
+    "field": [
+      "1. Set m=np.array([[0.,0.],[1.,2.]]) and v=np.ones_like(m). Calculate k=.5*(m**2+v-1-np.log(v)) and inspect k.sum(axis=1) for the two samples.",
+      "2. Duplicate the coordinate columns with np.tile(k,(1,2)). Compare per-sample sums with the mean across the two samples.",
+      "3. Save both tables. Require the original penalties to be 0 and 2.5 and the second penalty to double after duplication. Explain why changing the reduction axis alters optimization."
+    ],
+    "refs": [
+      "https://arxiv.org/abs/1312.6114",
+      "https://keras.io/examples/generative/vae/"
+    ]
+  },
+  {
+    "s": 19,
+    "track": "generative",
+    "key": "generative-diffusion",
+    "title": "Noise a signal at a chosen diffusion step",
+    "why": "A diffusion model learns to reverse gradual corruption. At a specified step, the cumulative retention factor is the product of one minus each earlier noise rate, including the current step. Its square root scales the clean signal. The square root of the lost fraction scales an independent standard normal draw. This formula samples a noisy marginal directly. Reusing the same draw at multiple steps does not reproduce a full forward Markov trajectory.",
+    "er": "A nurse simulates a sequence of packing checks that each retain a fraction of the previous labels. The surviving share depends on every check, even when the last check removes nothing.",
+    "demo": "from math import prod,sqrt\nrates = [0.2,0.2]\nkeep = prod(1-b for b in rates)\nprint(round(sqrt(keep)*3+sqrt(1-keep)*0.5,3))",
+    "steps": [
+      "prod multiplies the retained fractions. The result describes cumulative signal power.",
+      "Take square roots before combining the clean value and the supplied noise. The two coefficients need not sum to one."
+    ],
+    "task": "x is [signal,noise,rates]. signal and supplied noise are numbers in [-10,10]. rates has 0 to 30 entries in [0,1]. Set a to the product of 1-rate, using 1 for an empty list. Return sqrt(a)*signal+sqrt(1-a)*noise rounded to four decimals. A rate of one is an allowed limiting case.",
+    "bad": "def solve(x):\n    from math import prod,sqrt\n    signal,noise,rates = x\n    a = prod(1-r for r in rates[-1:])\n    return round(sqrt(a)*signal+sqrt(1-a)*noise,4)",
+    "good": "def solve(x):\n    from math import prod,sqrt\n    signal,noise,rates = x\n    a = prod(1-r for r in rates)\n    return round(sqrt(a)*signal+sqrt(1-a)*noise,4)",
+    "tests": [
+      [
+        [
+          4,
+          2,
+          [
+            0.75
+          ]
+        ],
+        3.7321
+      ],
+      [
+        [
+          2,
+          0,
+          [
+            0.75,
+            0
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          3,
+          1,
+          []
+        ],
+        3
+      ],
+      [
+        [
+          2,
+          1,
+          [
+            1,
+            0.5
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          4,
+          -1,
+          [
+            0,
+            1
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          5,
+          2,
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        4.2321
+      ]
+    ],
+    "hint": "If the final step adds no noise, should earlier corruption disappear? What remains after the cumulative retention reaches zero?",
+    "trap": "Using only the last rate forgets the earlier schedule. Multiply all retained fractions through the requested step before computing either coefficient.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Run python -m pip install numpy locally and open python. Enter import numpy as np. np.cumprod returns the cumulative product at every step, which lets you inspect the complete schedule.",
+    "field": [
+      "1. Set b=np.array([.1,.2,.3]) and a=np.cumprod(1-b). Compute s=np.sqrt(a), n=np.sqrt(1-a) and y=2*s-.25*n for a fixed probe.",
+      "2. Swap the first and last rates and recalculate. Compare intermediate values with the final retention and the final probe value.",
+      "3. Keep both tables. Require np.allclose(s*s+n*n,1) for each and equal final values within 1e-10. Explain how identical endpoints can hide different training inputs."
+    ],
+    "refs": [
+      "https://arxiv.org/abs/2006.11239",
+      "https://huggingface.co/docs/diffusers/api/schedulers/ddpm"
+    ]
+  },
+  {
+    "s": 19,
+    "track": "generative",
+    "key": "generative-guidance",
+    "title": "Control a conditional diffusion prediction",
+    "why": "Classifier-free guidance combines two predictions at the same noisy input and timestep. One prediction omits the condition and the other includes it. Their difference gives a direction associated with conditioning. Starting at the unconditional prediction, scale that direction to adjust how strongly the condition influences the update. A scale of one recovers the conditional prediction in this convention. Extrapolating beyond it can reduce diversity or exaggerate features, so inspect outputs across scales.",
+    "er": "A nurse compares a base cart layout with the version requested for a drill. Scaling just the requested changes preserves any shelf where the two layouts already agree.",
+    "demo": "base,target = [1,4],[3,4]\nscale = 1.5\nprint([a+scale*(b-a) for a,b in zip(base,target)])",
+    "steps": [
+      "zip pairs values at matching positions. Subtract the baseline before applying the gain.",
+      "Add the scaled difference to the original baseline. Trace the coordinate where the two predictions agree."
+    ],
+    "task": "x is [base,conditional,scale]. Both prediction lists have the same length, 1 to 20, with numbers in [-20,20]. scale is in [0,10]. Return base+scale*(conditional-base) coordinate by coordinate rounded to four decimals. Use the unconditional baseline convention and do not clamp extrapolated values.",
+    "bad": "def solve(x):\n    base,cond,s = x\n    return [round(s*b,4) for a,b in zip(base,cond)]",
+    "good": "def solve(x):\n    base,cond,s = x\n    return [round(a+s*(b-a),4) for a,b in zip(base,cond)]",
+    "tests": [
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          2
+        ],
+        [
+          4,
+          -2
+        ]
+      ],
+      [
+        [
+          [
+            2
+          ],
+          [
+            5
+          ],
+          0
+        ],
+        [
+          2
+        ]
+      ],
+      [
+        [
+          [
+            2,
+            3
+          ],
+          [
+            7,
+            8
+          ],
+          1
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      [
+        [
+          [
+            4
+          ],
+          [
+            4
+          ],
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      [
+        [
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          0.5
+        ],
+        [
+          0,
+          0.5
+        ]
+      ],
+      [
+        [
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            0
+          ],
+          2
+        ],
+        [
+          4,
+          -4
+        ]
+      ]
+    ],
+    "hint": "What should happen when the two predictions coincide? Which vector should a zero scale recover?",
+    "trap": "Scaling the conditional vector directly shifts even coordinates shared by both predictions. Apply the gain only to their difference and restore the baseline.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Use python -m pip install numpy locally, launch python and run import numpy as np. Use arrays with identical shapes and the same prediction convention on both branches.",
+    "field": [
+      "1. Set u=np.array([1.,2.,-1.]) and c=np.array([2.,2.,1.]). For each s in [0,1,3], compute y=u+s*(c-u) and np.linalg.norm(y-u).",
+      "2. Swap the branches and repeat at scale 3. Inspect which coordinate never changes and how the direction reverses.",
+      "3. Save the vectors and norms. Require the middle coordinate to stay 2 and the displacement norm at scale 3 to triple the scale-one norm. Explain why larger displacement cannot prove higher output quality."
+    ],
+    "refs": [
+      "https://arxiv.org/abs/2207.12598",
+      "https://huggingface.co/docs/diffusers/api/modular_diffusers/guiders"
+    ]
+  },
+  {
+    "s": 19,
+    "track": "efficient",
+    "key": "efficient-roofline",
+    "title": "Estimate a kernel's ideal time floor",
+    "why": "An accelerator must both move data and perform arithmetic. Divide operation count by peak arithmetic rate and transferred bytes by peak bandwidth. Even if these activities overlap perfectly, execution cannot finish before the slower one completes under this model. This roofline reasoning helps identify which resource limits the ideal case. It omits launch overhead, imperfect utilization and other bottlenecks. Treat it as a lower bound under stated assumptions, never a measured runtime.",
+    "er": "A supply station can scan boxes while a belt carries them away. Even with perfect coordination the batch cannot finish before both the last scan and the last transfer.",
+    "demo": "work,traffic = 120,900\ncompute = work/40\nmove = traffic/150\nprint(max(compute,move))",
+    "steps": [
+      "Each division has units of time because a quantity is divided by its peak rate.",
+      "Compare the two independent limits. With full overlap, the longer activity determines the earliest possible finish."
+    ],
+    "task": "x is [operations,bytes,operationsPerUs,bytesPerUs]. Counts are integers 0 to 1000000 and rates are integers 1 to 1000000 per microsecond. Return the ideal time floor in microseconds rounded to four decimals for full overlap. Either or both counts may be zero.",
+    "bad": "def solve(x):\n    work,data,peak,band = x\n    return round(work/peak+data/band,4)",
+    "good": "def solve(x):\n    work,data,peak,band = x\n    return round(max(work/peak,data/band),4)",
+    "tests": [
+      [
+        [
+          20,
+          0,
+          4,
+          5
+        ],
+        5
+      ],
+      [
+        [
+          20,
+          30,
+          4,
+          5
+        ],
+        6
+      ],
+      [
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          100,
+          60,
+          10,
+          6
+        ],
+        10
+      ],
+      [
+        [
+          0,
+          5,
+          9,
+          3
+        ],
+        1.6667
+      ],
+      [
+        [
+          45,
+          8,
+          10,
+          4
+        ],
+        4.5
+      ]
+    ],
+    "hint": "What time would complete overlap save when both activities take exactly the same duration?",
+    "trap": "Adding times models serial execution. Compare the two resource limits and keep the larger one for the requested optimistic bound.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "In a local virtual environment run python -m pip install numpy and open python. Enter import numpy as np. A matrix product of shapes (m,k) and (k,n) conventionally counts 2*m*k*n floating-point operations.",
+    "field": [
+      "1. Make A=np.ones((8,16),dtype=np.float32), B=np.ones((16,8),dtype=np.float32), C=A@B. Divide the operation count by A.nbytes+B.nbytes+C.nbytes for ideal operations per byte, assuming each array transfers once.",
+      "2. Repeat with float64 inputs and the same shapes. Separate array payload from unmeasured internal traffic.",
+      "3. Keep shapes, data types, payloads and intensities. Require half the ideal intensity at twice the bytes per element. Explain why a hardware trace would still be needed to claim a speed change."
+    ],
+    "refs": [
+      "https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html",
+      "https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.ndarray.nbytes.html"
+    ]
+  },
+  {
+    "s": 19,
+    "track": "efficient",
+    "key": "efficient-quantize",
+    "title": "Quantize activations with scale and zero point",
+    "why": "Quantization stores real-valued activations as small integer codes. A scale sets the real distance between neighboring codes and a zero point identifies which integer represents real zero. Divide by the scale, round to the nearest integer, add the zero point and saturate at the storage limits. A smaller scale improves resolution near zero but shortens the representable range. Inspect both clipping and rounding error before deciding whether a calibration is adequate.",
+    "er": "A nurse records supply weights on a dial with fixed increments and a labeled zero mark. A reading beyond the dial's limit ends at the last mark and loses its excess.",
+    "demo": "values = [-2.5,0,1.25]\ncodes = [round(v/0.5)+3 for v in values]\nprint([max(0,min(7,q)) for q in codes])",
+    "steps": [
+      "Divide by the step and use Python's nearest-even rounding on ties. The offset moves real zero to its storage code.",
+      "This demonstration uses a three-bit range. Check each integer against both endpoints after shifting."
+    ],
+    "task": "x is [values,scale,zero]. values is a list of 0 to 30 numbers from -1000 to 1000. scale is in [0.001,100] and zero is an integer 0 to 255. Return unsigned eight-bit integer codes in order. Compute Python round(v/scale) with ties to even, then add zero and clamp to [0,255].",
+    "bad": "def solve(x):\n    values,scale,zero = x\n    codes = [round(v/scale)+zero for v in values]\n    return [q%256 for q in codes]",
+    "good": "def solve(x):\n    values,scale,zero = x\n    codes = [round(v/scale)+zero for v in values]\n    return [max(0,min(255,q)) for q in codes]",
+    "tests": [
+      [
+        [
+          [
+            0,
+            1,
+            2
+          ],
+          1,
+          3
+        ],
+        [
+          3,
+          4,
+          5
+        ]
+      ],
+      [
+        [
+          [
+            -1,
+            256
+          ],
+          1,
+          0
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      [
+        [
+          [],
+          2,
+          100
+        ],
+        []
+      ],
+      [
+        [
+          [
+            -100,
+            100
+          ],
+          0.5,
+          128
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      [
+        [
+          [
+            0.5,
+            1.5,
+            -0.5
+          ],
+          1,
+          3
+        ],
+        [
+          3,
+          5,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            2,
+            -5
+          ],
+          0.5,
+          254
+        ],
+        [
+          254,
+          255,
+          244
+        ]
+      ]
+    ],
+    "hint": "What should happen one code below zero or one above 255? Does a larger real value ever deserve a smaller code?",
+    "trap": "Modulo wraps overflow to the opposite end of the range. Saturate before converting to unsigned storage to preserve monotonicity.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Install NumPy locally with python -m pip install numpy and enter python. Run import numpy as np. np.rint rounds to nearest even and np.clip applies storage limits.",
+    "field": [
+      "1. Use a=np.array([-70.,-.25,0.,.25,70.]), s=.5 and z=128. Form q=np.clip(np.rint(a/s)+z,0,255).astype(np.uint8) and reconstruct with (q.astype(float)-z)*s.",
+      "2. Double the scale and repeat. Compare the maximum absolute error and the count outside the representable range before clipping.",
+      "3. Keep codes, reconstructions and errors. Require zero to reconstruct exactly and both original extremes to saturate at the smaller scale. Explain precision versus range."
+    ],
+    "refs": [
+      "https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.rint.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.clip.html"
+    ]
+  },
+  {
+    "s": 19,
+    "track": "efficient",
+    "key": "efficient-rank",
+    "title": "Budget a low-rank layer replacement",
+    "why": "A dense layer stores one weight per input-output pair. A low-rank approximation replaces this table with two smaller tables joined by a narrow intermediate dimension. Singular value decomposition orders directions by strength. Keeping the first few directions retains their squared singular values as reconstruction energy. Fold those singular values into one factor to avoid extra storage. A rank preserving most weight energy may still lose task accuracy, and two matrix operations can add overhead.",
+    "er": "A nurse compresses a supply chart by listing standard kit contents once and recording kit counts per cart. Too many kit types can make the two lists longer than the original chart.",
+    "demo": "m,n,k = 8,6,2\ndense = m*n\nfactors = k*(m+n)\nprint(dense-factors)",
+    "steps": [
+      "Multiply row and column counts for the original table. The replacement stores an m by k table and a k by n table.",
+      "Subtract their combined element count. A negative saving would signal a larger representation."
+    ],
+    "task": "x is [m,n,s,p]. Dimensions are integers 1 to 50. s holds min(m,n) nonincreasing integer singular values in 0 to 100. p is an integer percent 1 to 100. Return [smallest rank retaining at least p percent of total squared values, m*n-rank*(m+n)]. Zero energy needs rank zero. Keep negative savings and ignore biases.",
+    "bad": "def solve(x):\n    m,n,s,p = x\n    total = sum(v*v for v in s)\n    kept = k = 0\n    while 100*kept < p*total:\n        kept += s[k]**2\n        k += 1\n    return [k,m*n-k*n]",
+    "good": "def solve(x):\n    m,n,s,p = x\n    total = sum(v*v for v in s)\n    kept = k = 0\n    while 100*kept < p*total:\n        kept += s[k]**2\n        k += 1\n    return [k,m*n-k*(m+n)]",
+    "tests": [
+      [
+        [
+          1,
+          2,
+          [
+            0
+          ],
+          80
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          4,
+          3,
+          [
+            4,
+            3,
+            0
+          ],
+          64
+        ],
+        [
+          1,
+          5
+        ]
+      ],
+      [
+        [
+          3,
+          3,
+          [
+            0,
+            0,
+            0
+          ],
+          100
+        ],
+        [
+          0,
+          9
+        ]
+      ],
+      [
+        [
+          2,
+          2,
+          [
+            1,
+            1
+          ],
+          75
+        ],
+        [
+          2,
+          -4
+        ]
+      ],
+      [
+        [
+          5,
+          2,
+          [
+            3,
+            1
+          ],
+          95
+        ],
+        [
+          2,
+          -4
+        ]
+      ],
+      [
+        [
+          6,
+          3,
+          [
+            3,
+            2,
+            1
+          ],
+          90
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    ],
+    "hint": "Which two matrix shapes must be stored? If the intermediate dimension equals the input width, is compression guaranteed?",
+    "trap": "Counting only the second factor hides the cost of the first. Include both rectangular tables even if their combined size exceeds the dense layer.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Use python -m pip install numpy locally and launch python. Enter import numpy as np. np.linalg.svd with full_matrices=False returns the two sets of directions and a vector of singular values.",
+    "field": [
+      "1. Create A=np.diag([6.,3.,1.,0.]) and U,s,V=np.linalg.svd(A,full_matrices=False). For k=1 form R=(U[:,:k]*s[:k])@V[:k] and compute np.linalg.norm(A-R)**2.",
+      "2. Repeat for k=2 and compare retained energy with stored factor elements. Fold singular values into U when counting parameters.",
+      "3. Save rank, error and element counts. Require squared errors of 10 and 1 and no storage saving at rank two. Explain why improved reconstruction can erase compression."
+    ],
+    "refs": [
+      "https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html",
+      "https://arxiv.org/abs/1404.0736"
+    ]
+  },
+  {
+    "s": 19,
+    "track": "efficient",
+    "key": "efficient-dispatch",
+    "title": "Dispatch an inference batch on a deadline",
+    "why": "Dynamic batching groups independent inference requests arriving close together. Waiting can create a larger batch but delays the oldest request. A simple policy starts a timer when the first request arrives and dispatches when capacity is reached or that timer expires, whichever happens first. Requests arriving exactly at expiry need an explicit ordering rule. This model isolates queue formation and excludes service time, competing workers and hardware effects.",
+    "er": "A nurse dispatches a supply trolley when it fills or when the oldest box has waited five minutes. A newly added box never restarts the oldest box's clock.",
+    "demo": "arrivals = [3,6,10]\ndeadline = arrivals[0]+5\nprint(sum(t<=deadline for t in arrivals))",
+    "steps": [
+      "The first timestamp anchors the timeout. Adding a delay yields an absolute deadline.",
+      "Compare each arrival to that same boundary and count qualifying requests. Capacity is unlimited in this small demonstration."
+    ],
+    "task": "x is [arrivals,capacity,delay]. arrivals holds 0 to 40 nondecreasing integer timestamps in 0 to 10000 ms, including possible duplicates. capacity is an integer 1 to 20 and delay an integer 0 to 1000 ms. For the first batch return [dispatchTime,batchSize]. Dispatch when full or at oldest arrival plus delay. Include arrivals at expiry up to capacity in input order. Return [] for no arrivals.",
+    "bad": "def solve(x):\n    arrivals,cap,delay = x\n    if not arrivals:\n        return []\n    deadline = arrivals[0]+delay\n    count = min(cap,sum(t<deadline for t in arrivals))\n    return [arrivals[cap-1] if count==cap else deadline,count]",
+    "good": "def solve(x):\n    arrivals,cap,delay = x\n    if not arrivals:\n        return []\n    deadline = arrivals[0]+delay\n    count = min(cap,sum(t<=deadline for t in arrivals))\n    return [arrivals[cap-1] if count==cap else deadline,count]",
+    "tests": [
+      [
+        [
+          [
+            1,
+            2,
+            5
+          ],
+          2,
+          8
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            2,
+            4,
+            6
+          ],
+          3,
+          4
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      [
+        [
+          [],
+          1,
+          0
+        ],
+        []
+      ],
+      [
+        [
+          [
+            4,
+            4,
+            5
+          ],
+          3,
+          0
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            3
+          ],
+          4,
+          8
+        ],
+        [
+          9,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            1,
+            2,
+            2
+          ],
+          3,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    ],
+    "hint": "What happens if several requests arrive together with zero delay? Can a nonempty first batch ever contain zero requests?",
+    "trap": "A strict time comparison excludes arrivals at expiry and can drop the entire first batch at zero delay. Count arrivals through the deadline before limiting by capacity.",
+    "tools": [
+      "NumPy",
+      "Python"
+    ],
+    "setup": "Use python -m pip install numpy in a virtual environment and start python. Run import numpy as np. searchsorted with side='right' returns the count of sorted timestamps at or below a cutoff.",
+    "field": [
+      "1. Set t=np.array([1,2,5,5,8]) and capacity 3. For delay d=4 calculate end=t[0]+d and n=min(3,t.searchsorted(end,side='right')). Dispatch at t[2] if full and end otherwise.",
+      "2. Compare delays 0, 3, 4 and 9. Record both batch size and oldest waiting time for the same arrival trace.",
+      "3. Keep the four-row trace. Require sizes 1, 2, 3, 3 and waits no greater than the respective limits. Explain why observed queue delay alone cannot predict throughput."
+    ],
+    "refs": [
+      "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.searchsorted.html"
+    ]
+  },
+  {
+    "s": 19,
+    "track": "efficient",
+    "key": "efficient-accumulation",
+    "title": "Accumulate gradients across uneven microbatches",
+    "why": "A microbatch is a small part of a training batch processed separately to limit memory use. Adding gradients before one optimizer step can reproduce the larger batch gradient when losses add independently and parameters stay fixed. If local gradients were averaged over different numbers of valid tokens, weight each by its token count and divide by the global count. Batch-dependent layers or independent random effects can break exact agreement even with correct normalization.",
+    "er": "An ER nurse combines average restocking times from two carts. The cart carrying ten boxes should contribute more than one carrying a single box when estimating time per box.",
+    "demo": "parts = [(2,3.0),(4,-1.0)]\ntotal = sum(n*g for n,g in parts)\nprint(round(total/sum(n for n,g in parts),3))",
+    "steps": [
+      "Each pair contains a token count and an average scalar gradient. Multiplication recovers the signed contribution to the loss sum.",
+      "Divide once by the combined number of tokens. Opposite signs can partly cancel."
+    ],
+    "task": "x contains 0 to 20 pairs [n,vector] with valid-token counts n from 0 to 1000, integers, and local mean gradient vectors of equal length 1 to 10 with numbers in [-100,100]. Ignore zero-count rows. Return the token-weighted mean vector rounded to four decimals per coordinate or [] for no valid tokens. All means use identical parameters.",
+    "bad": "def solve(x):\n    rows = [(n,g) for n,g in x if n]\n    total = sum(n for n,g in rows)\n    if not total:\n        return []\n    return [round(sum(g[i] for n,g in rows)/len(rows),4) for i in range(len(rows[0][1]))]",
+    "good": "def solve(x):\n    rows = [(n,g) for n,g in x if n]\n    total = sum(n for n,g in rows)\n    if not total:\n        return []\n    return [round(sum(n*g[i] for n,g in rows)/total,4) for i in range(len(rows[0][1]))]",
+    "tests": [
+      [
+        [
+          [
+            2,
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            2,
+            [
+              3,
+              -2
+            ]
+          ]
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            [
+              4
+            ]
+          ],
+          [
+            3,
+            [
+              0
+            ]
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          [
+            0,
+            [
+              8
+            ]
+          ],
+          [
+            2,
+            [
+              1
+            ]
+          ],
+          [
+            1,
+            [
+              2
+            ]
+          ]
+        ],
+        [
+          1.3333
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            4,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            1,
+            [
+              -3,
+              6
+            ]
+          ]
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    ],
+    "hint": "Does a one-token microbatch deserve half the influence when the other has nine tokens? Which denominator stays fixed if the same tokens are regrouped?",
+    "trap": "A plain average gives every nonempty microbatch the same influence. Restore each gradient sum using its valid-token count and normalize across all tokens once.",
+    "tools": [
+      "PyTorch",
+      "Python"
+    ],
+    "setup": "In a local environment install with python -m pip install torch and open python. Run import torch. Calling backward adds to an existing gradient until it is cleared.",
+    "field": [
+      "1. Set w=torch.tensor(1.,requires_grad=True) and x=torch.tensor([1.,2.,3.,4.]). Run ((w*x)**2).mean().backward(), save full=w.grad.clone() and clear with w.grad=None.",
+      "2. For each part in [x[:1],x[1:]], run (((w*part)**2).sum()/len(x)).backward() without changing w. Repeat from a clear gradient using half each part's mean instead.",
+      "3. Keep all three gradients. Require the token-normalized result to match full=15 within 1e-6 and the equally weighted result to differ. Explain the tradeoff between peak activation memory and repeated passes."
+    ],
+    "refs": [
+      "https://huggingface.co/docs/accelerate/usage_guides/gradient_accumulation",
+      "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html"
+    ]
+  }
+]

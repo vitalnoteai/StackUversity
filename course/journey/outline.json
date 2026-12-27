@@ -1,0 +1,1931 @@
+[
+ {
+  "s": 1,
+  "goal": "Build Harbor’s shift ledger to turn a line of capacity changes into a checked total and a log the next dispatcher can inspect.",
+  "transfer": "Start with an empty editor and a single instruction, then learn to recognize what Python ran and what it printed.",
+  "units": [
+   {
+    "title": "Run your first dispatch message",
+    "why": "A dispatcher needs a clear message when a shift starts. Find where to type an instruction, run it in a prompt and a saved file, then use the error message to fix the first line that fails.",
+    "example": "Type print(4 + 2) in the editor and run the file. Seeing 6 tells you Python calculated the expression and displayed its result.",
+    "order": [
+     "1-start-1",
+     "1-start-2",
+     "1-start-3",
+     "1-start-4",
+     "1-start-5",
+     "1-start-6",
+     "1-start-7",
+     "1-start-8"
+    ]
+   },
+   {
+    "title": "Turn a reading into a decision",
+    "why": "Harbor receives counts as text. Convert a reading to a number before doing arithmetic, then use a comparison to choose which message the dispatcher sees.",
+    "example": "The text '8' becomes the number 8 through int('8'). Subtract 3 assigned places and the test 5 > 0 tells you that space remains.",
+    "order": [
+     "1-level-1",
+     "1-level-2",
+     "1-start-9",
+     "1-level-3",
+     "1-level-4"
+    ]
+   },
+   {
+    "title": "Process a whole shift of reports",
+    "why": "A shift brings many reports. Split the input into fields, give a function one job and use a loop to count each station’s reports, including genuine zeroes.",
+    "example": "For [4, 0, 2], the running total is 4, then 4, then 6. All three docks have reported, even though just two changed the total.",
+    "order": [
+     "1-level-5",
+     "1-start-10",
+     "1-level-6",
+     "1-level-7",
+     "1-level-8",
+     "1-normalize-ids-trace",
+     "1-frequency-map-trace",
+     "1-stable-filter-trace",
+     "work-0-1-0"
+    ]
+   },
+   {
+    "title": "Keep the original readings intact",
+    "why": "A supervisor may ask how the total was calculated. Group readings without changing the originals, save a log and identify the precise field that breaks a run.",
+    "example": "For four changes [3, 1, 2, 4], grouping by threes produces totals of 6 and 4. Silently discarding the short final group would lose four places.",
+    "order": [
+     "1-start-11",
+     "1-level-9",
+     "1-level-10",
+     "1-defensive-copies-trace",
+     "1-stream-windows-trace",
+     "1-level-11",
+     "1-start-12",
+     "1-level-12",
+     "1-checked-parsing-trace",
+     "1-error-boundary-trace",
+     "1-native-protocols-cleanup"
+    ]
+   },
+   {
+    "title": "Isolate the missing report defect",
+    "why": "Separate each ledger’s state from the shared rules that validate readings. Once you know how to import a helper, follow its return value, write a failing check and fix the service.",
+    "example": "Two docks sending [0, None] produce a total of zero and exactly one valid report. Checking only the total would miss a broken counter.",
+    "order": [
+     "1-level-13",
+     "1-level-14",
+     "1-level-15",
+     "1-native-protocols-values",
+     "work-0-1-1",
+     "work-0-1-2",
+     "work-0-1-3",
+     "work-1-1-0"
+    ]
+   },
+   {
+    "title": "Read different formats without losing meaning",
+    "why": "A receiving program must preserve the meaning of each field, whether a partner sends a table, a structured message or a sequence of readings. Choose the parser and stopping rule that match each source.",
+    "example": "The CSV row 7,\"East, Dock\",3 contains three fields. The comma inside the quotes belongs to the dock name.",
+    "order": [
+     "1-decode-records-trace",
+     "1-quoted-columns-trace",
+     "1-native-protocols-closure",
+     "1-native-protocols-iter",
+     "1-generator-cutoff-trace"
+    ]
+   },
+   {
+    "title": "Deliver a repeatable capacity calculation",
+    "why": "Set explicit rules for clocks and rounding so two shifts can reproduce the same report. Extend the dock service without breaking its first caller and package a calculation someone can run from a command line.",
+    "example": "A shift opens with 4 available places, loses 1 and gains 2. The ledger input 4,-1,2 must end at 5 every time, even after a previous run.",
+    "order": [
+     "1-time-zones-trace",
+     "1-decimal-policy-trace",
+     "work-0-1-4",
+     "1-deploy-cli"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 2,
+  "goal": "Build Harbor’s repository health check so a reviewer can identify exactly which Python files a proposed change touches.",
+  "transfer": "Your shift ledger now has source, tests and a log. The next release needs a way to tell those files apart and reproduce the tests.",
+  "units": [
+   {
+    "title": "Find the files Harbor actually uses",
+    "why": "Run commands from a known project folder and trace where their input and output go. A wrong path or missing permission can make a good ledger look broken.",
+    "example": "From the project root, reports/../src/ledger.py resolves to src/ledger.py. Opening the latter in the editor lets you inspect the file you meant to test.",
+    "order": [
+     "2-start-1",
+     "2-level-1",
+     "2-safe-paths-trace",
+     "2-level-2",
+     "2-level-3",
+     "2-level-4"
+    ]
+   },
+   {
+    "title": "Separate local edits from staged changes",
+    "why": "Git keeps a proposed snapshot separate from later edits on disk. Read both status columns before choosing which paths Harbor should include in its release report.",
+    "example": "If ledger.py has status MM, one change is staged and another remains local. The staged report counts the path once.",
+    "order": [
+     "2-level-5",
+     "2-status-columns-trace",
+     "work-0-2-0",
+     "work-0-2-1"
+    ]
+   },
+   {
+    "title": "Review the patch on a branch",
+    "why": "Repair the status checker on an isolated branch. Show a reviewer that subsequent local edits stay out of the proposed change, then extend the check to flag files outside an approved list.",
+    "example": "Stage ledger.py and test_ledger.py but approve only ledger.py. The extended report should flag test_ledger.py alone.",
+    "order": [
+     "2-level-6",
+     "work-0-2-2",
+     "2-level-7",
+     "work-0-2-3",
+     "work-0-2-4"
+    ]
+   },
+   {
+    "title": "Locate the first failing change",
+    "why": "A failed check leaves evidence in both the running program and its revision history. Inspect a value at a breakpoint, then narrow the search to the change that first produced it.",
+    "example": "If revisions 1 through 4 pass and 5 through 8 fail, revision 5 is the first suspect. Test its parent with the same input before blaming the change.",
+    "order": [
+     "2-level-8",
+     "2-exit-status-trace",
+     "2-bisect-changes-trace",
+     "2-native-builds-pipeline"
+    ]
+   },
+   {
+    "title": "Recreate the build on another machine",
+    "why": "The repository check must give the same answer for two reviewers. Isolate dependencies, compare version numbers component by component and reuse cached builds only when the environments agree.",
+    "example": "Version 2.10.0 is newer than 2.9.0 because 10 is greater than 9. Comparing the two versions as text can reverse that decision.",
+    "order": [
+     "2-level-9",
+     "2-level-10",
+     "2-version-order-trace",
+     "2-native-builds-review",
+     "2-native-builds-cache"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 3,
+  "goal": "Build Harbor’s coverage auditor to count distinct stations and connections and prove the network totals agree.",
+  "transfer": "The repository check counted a repeated path once. Apply that same idea to driver eligibility and to links recorded in both directions.",
+  "units": [
+   {
+    "title": "State the rule before checking coverage",
+    "why": "A dispatcher asking whether every depot has an available driver needs a different check from one asking whether anyone is available. Translate each request into a claim that a small example could disprove.",
+    "example": "East has one available driver and West has none. Someone is available, yet the claim that every depot is covered is false.",
+    "order": [
+     "3-start-1",
+     "3-level-1",
+     "3-level-2",
+     "3-quantifiers-trace"
+    ]
+   },
+   {
+    "title": "Find which drivers can take a job",
+    "why": "Model training, availability and holds as sets. Use a driver who satisfies most of the rule to test whether the roster mistakenly accepts a partial match.",
+    "example": "If trained drivers are A and B, available drivers are B and C, and B is on hold, nobody qualifies. Giving B priority cannot change eligibility.",
+    "order": [
+     "3-level-3",
+     "work-0-3-0",
+     "3-set-equivalence-trace",
+     "3-mapping-cardinality-trace",
+     "3-level-4",
+     "work-0-3-1",
+     "work-0-3-2"
+    ]
+   },
+   {
+    "title": "Prove what a roster change preserves",
+    "why": "One passing example cannot establish that every future roster stays valid. Use an initial case and a repeatable step to explain why moving eligible priority drivers forward preserves membership.",
+    "example": "A queue B, A, B, C with eligible drivers A and B yields B, A. Giving A priority changes the order to A, B while leaving the same two eligible people.",
+    "order": [
+     "3-level-5",
+     "3-logic-math-parity-trace",
+     "work-0-3-3",
+     "work-0-3-4"
+    ]
+   },
+   {
+    "title": "Count choices without listing every roster",
+    "why": "As the number of stations grows, listing every possible assignment becomes expensive. Count groups once, correct for overlaps and reuse counts from smaller scheduling problems.",
+    "example": "Four trained drivers can form six unordered pairs. There are twelve ordered choices, and each pair appears in both orders.",
+    "order": [
+     "3-level-6",
+     "3-choose-groups-trace",
+     "3-logic-math-overlap-trace",
+     "3-logic-math-recurrence-trace",
+     "3-logic-math-strong-trace"
+    ]
+   },
+   {
+    "title": "Audit the links between stations",
+    "why": "Represent stations as vertices and their connections as edges. Check the direction rule before counting, because a two-way road and a prerequisite relationship behave differently.",
+    "example": "A-B, B-A, B-C contains three stations and two distinct undirected links. The degrees 1, 2 and 1 add to 4 because each link has two ends.",
+    "order": [
+     "3-level-7",
+     "3-logic-math-transitive-trace",
+     "3-dag-order-trace"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 4,
+  "goal": "Build Harbor’s route finder to return the fewest links between depots, then use the dispatch simulator to manage arrivals when capacity runs out.",
+  "transfer": "Your coverage auditor established which stations and links exist. The route finder must now follow those links without getting trapped in a cycle.",
+  "units": [
+   {
+    "title": "Measure the cost of finding a depot",
+    "why": "Trace a search one comparison at a time, then count how work changes as Harbor’s event log grows. Arrays let you reuse a recent sum instead of scanning the same window repeatedly.",
+    "example": "The first three readings in [2, 5, 1, 4] sum to 8. Dropping 2 and adding 4 gives the next window’s sum of 10 in two operations.",
+    "order": [
+     "4-start-1",
+     "4-level-1",
+     "4-level-2",
+     "4-window-peak-trace",
+     "4-alg-scale-doubling-trace"
+    ]
+   },
+   {
+    "title": "Choose what to remember about arrivals",
+    "why": "Use a table to recognize a repeat and a queue to preserve arrival order. When the history exceeds memory, distinguish approximate frequency estimates from the exact records needed to authorize dispatch.",
+    "example": "With space for two cached routes, look up A, B, A and then C. Evicting the least recently used route removes B and keeps the recently requested A.",
+    "order": [
+     "4-level-3",
+     "4-level-4",
+     "4-lru-cache-trace",
+     "4-alg-scale-bloom-trace",
+     "4-alg-scale-reservoir-trace",
+     "4-alg-scale-sketch-trace"
+    ]
+   },
+   {
+    "title": "Follow a route one link at a time",
+    "why": "Compare how sorted lists, trees and networks guide a search. For equal-cost links, visit the nearest layer first and mark a depot when you queue it so cycles cannot keep adding work.",
+    "example": "With links A-B, B-C, A-D and D-C, starting at A puts B and D in the first layer. C first appears in the second layer, so the route needs two hops.",
+    "order": [
+     "4-level-5",
+     "4-level-6",
+     "4-level-7",
+     "work-1-4-1",
+     "work-0-4-0"
+    ]
+   },
+   {
+    "title": "Correct the fastest route under closures",
+    "why": "A route with fewer hops can still take longer. Track the cheapest time found for each depot, test a case where that time improves, and preserve the reverse direction when one lane closes.",
+    "example": "A direct road from A to C takes 12 minutes. Going through B takes 3 plus 4 minutes, so the fastest trip takes 7 minutes even though the direct road uses fewer hops.",
+    "order": [
+     "4-weighted-path-trace",
+     "work-0-4-1",
+     "work-0-4-2",
+     "4-alg-design-relax-trace",
+     "work-0-4-3",
+     "work-0-4-4"
+    ]
+   },
+   {
+    "title": "Check what the whole network can carry",
+    "why": "The fastest route for one request says little about total dispatch capacity. Use a cut to isolate the connections every crossing must use and a matching to identify independent obligations.",
+    "example": "If exactly two roads cross from the west depots to the east, carrying 3 and 4 vehicles per hour, no plan can move more than 7 vehicles per hour across that cut.",
+    "order": [
+     "4-alg-design-cut-trace",
+     "4-alg-design-flow-trace",
+     "4-alg-design-cover-trace"
+    ]
+   },
+   {
+    "title": "Allocate time and capacity under load",
+    "why": "Sort the incoming work, then test when an immediate choice blocks a better later one. Reuse solutions to smaller allocation problems before investigating a simulated backlog.",
+    "example": "To supply six spaces using bundles of 1, 3 and 4, choosing 4 first leaves two singles. Two bundles of 3 meet the same need with one fewer bundle.",
+    "order": [
+     "4-level-8",
+     "4-merge-intervals-trace",
+     "4-alg-design-exchange-trace",
+     "4-alg-scale-merge-io-trace",
+     "4-level-9",
+     "4-minimum-coins-trace",
+     "4-level-10",
+     "work-2-4-0"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 5,
+  "goal": "Build Harbor’s event counter to validate a status byte and report how many of its eight flags are set.",
+  "transfer": "Your dispatcher reasoned about queues and capacity. Trace what happens when the processor stores those events in fixed-width counters and several workers update them.",
+  "units": [
+   {
+    "title": "Read the flags inside an event",
+    "why": "Compile a small C program and follow a value from decimal text to its bits. Work out how a fixed width affects interpretation before trusting a counter imported from a device.",
+    "example": "The byte 00000101 has two set bits. Its unsigned value is 5, so the event counter should report 2 rather than 5.",
+    "order": [
+     "5-start-1",
+     "5-level-1",
+     "5-signed-reading-trace",
+     "5-byte-order-trace",
+     "5-digital-adder-trace",
+     "5-digital-register-trace",
+     "5-native-embedded-ticks",
+     "work-0-5-0"
+    ]
+   },
+   {
+    "title": "Trace the instructions behind a calculation",
+    "why": "Work through the instructions that load, compare and update a value. Check signed comparisons and elapsed time at a boundary where ordinary subtraction can produce an impossible result.",
+    "example": "For an eight-bit clock advancing from 254 to 1 in less than one cycle, the ticks are 255, 0 and 1. Three ticks elapsed.",
+    "order": [
+     "5-level-2",
+     "5-digital-immediate-trace",
+     "5-digital-load-use-trace",
+     "5-level-3",
+     "5-native-wasm-abi",
+     "work-0-5-1",
+     "work-0-5-2"
+    ]
+   },
+   {
+    "title": "Locate records in memory",
+    "why": "A fast event counter still has to fetch each record. Trace addresses, page boundaries and cache locations, then compare individual loads with a kernel that processes several values together.",
+    "example": "A four-byte read beginning at address 14 on 16-byte pages touches addresses 14 through 17. The first two bytes and last two bytes occupy different pages.",
+    "order": [
+     "5-level-4",
+     "5-aligned-fields-trace",
+     "5-memory-pages-trace",
+     "5-digital-cache-line-trace",
+     "5-kernels-paging-trace",
+     "5-native-wasm-vector",
+     "work-1-5-2"
+    ]
+   },
+   {
+    "title": "Follow events between operating system processes",
+    "why": "A read can return only part of a record. Track how many bytes remain, when all writers have closed and which steps protect a saved result through a restart.",
+    "example": "If Harbor expects six bytes and the first read returns four, it still needs two. An empty pipe with a writer still open can receive more bytes later.",
+    "order": [
+     "5-level-5",
+     "5-kernels-short-read-trace",
+     "5-kernels-pipe-trace",
+     "5-kernels-publish-trace",
+     "work-0-5-3"
+    ]
+   },
+   {
+    "title": "Measure waiting time across restarts",
+    "why": "Compare scheduling rules using arrival, start and finish times. A reboot resets the clock, so the extended timing service must distinguish a restart from a counter rolling over.",
+    "example": "An eight-bit clock shows 254 and then 1 on boot A, followed by 7 and 9 on boot B. Count 3 ticks plus 2 ticks and leave the gap between boots unmeasured.",
+    "order": [
+     "5-round-robin-trace",
+     "5-kernels-ready-trace",
+     "5-native-embedded-deadline",
+     "5-native-embedded-interrupt",
+     "work-0-5-4"
+    ]
+   },
+   {
+    "title": "Protect a counter shared by workers",
+    "why": "Two workers can overwrite each other’s progress. Coordinate updates, check that every worker reached the same phase and measure what still limits speed after parallelizing the count.",
+    "example": "Two workers each read 9 before either writes. If both write 10, one increment is lost and the expected total of 11 never appears.",
+    "order": [
+     "5-level-6",
+     "5-condition-predicate-trace",
+     "5-parallel-capture-trace",
+     "5-parallel-barrier-trace",
+     "5-parallel-sharing-trace",
+     "5-parallel-speedup-trace",
+     "5-parallel-balance-trace"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 6,
+  "goal": "Build Harbor’s loopback status board to classify server replies and decide when another request is safe.",
+  "transfer": "The event counter gave you values inside one process. To show those values to a separate client, both sides must agree on where a message goes and when it ends.",
+  "units": [
+   {
+    "title": "Choose a path to the server",
+    "why": "Trace the request from Harbor’s client to its destination address. Compare candidate network routes and identify the smallest link limit along the path before choosing a packet size.",
+    "example": "The address 10.2.3.4 fits both 10.0.0.0/8 and 10.2.0.0/16. The second route wins because it matches more address bits.",
+    "order": [
+     "6-start-1",
+     "6-level-1",
+     "6-prefix-route-trace",
+     "6-transport-distance-vector-trace",
+     "6-transport-datagram-budget-trace"
+    ]
+   },
+   {
+    "title": "Reassemble the count from a stream",
+    "why": "A server write and a client read need not have the same boundaries. Reconstruct messages across reads, then use acknowledgments and available space to explain why transmission can stall.",
+    "example": "If # ends each message, the fragments 'DO' and 'CK#3#' contain two complete messages, 'DOCK' and '3'. Treating each read as one message would corrupt both.",
+    "order": [
+     "6-level-2",
+     "6-stream-frame-trace",
+     "6-transport-ack-frontier-trace",
+     "6-transport-flight-credit-trace"
+    ]
+   },
+   {
+    "title": "Interpret a reply in context",
+    "why": "Follow the hostname to an address and examine what the HTTP request actually asks for. A dashboard can show a stale or misleading count even when the request succeeds.",
+    "example": "A response has a 60-second freshness lifetime and is 20 seconds old on arrival. After another 15 seconds, it has 25 seconds of freshness left.",
+    "order": [
+     "6-level-3",
+     "6-level-4",
+     "6-query-component-trace",
+     "6-http-preference-trace",
+     "6-freshness-window-trace",
+     "6-level-5",
+     "work-0-6-0"
+    ]
+   },
+   {
+    "title": "Retry without repeating a booking",
+    "why": "Separate the transport timer from the application’s decision to retry a request. Write a check for the exact time budget, then determine what evidence would justify repeating a booking operation.",
+    "example": "A GET that receives 503 and a requested wait of 3 seconds fits a 3-second budget. A booking POST with the same response needs an explicit guarantee against duplicate effects.",
+    "order": [
+     "6-level-6",
+     "6-transport-rto-estimator-trace",
+     "work-0-6-1",
+     "work-0-6-2",
+     "work-0-6-3"
+    ]
+   },
+   {
+    "title": "Control a surge of repeated requests",
+    "why": "Extend the retry policy to account for an extra delay, then test your reasoning in the incident simulator. Compare new requests with total attempts to spot load created by the retry policy itself.",
+    "example": "If 1,000 requests arrive and 200 callers try once more, the service handles 1,200 attempts. A stronger server may still fall behind if the repeat rate keeps rising.",
+    "order": [
+     "work-0-6-4",
+     "work-2-6-1"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 7,
+  "goal": "Build Harbor’s capacity warehouse to record visits and answer a depot’s count reliably, even when there are no matching rows.",
+  "transfer": "A network retry can deliver the same booking twice. The warehouse needs a stable identity for each booking and a way to distinguish repeated deliveries from separate visits.",
+  "units": [
+   {
+    "title": "Define what one row means",
+    "why": "Decide whether a row represents a depot, a visit or a message about a visit. Write a query with a reproducible order and choose keys that preserve the distinction.",
+    "example": "Visits A, A, B contain three arrivals and two depot IDs. Asking for depot A’s visit count should return 2.",
+    "order": [
+     "7-start-1",
+     "7-level-1",
+     "7-native-sql-lab-filter",
+     "7-level-2",
+     "7-null-count-trace",
+     "7-stable-cursor-trace"
+    ]
+   },
+   {
+    "title": "Keep empty depots in the report",
+    "why": "Begin with the complete registry and join the bookings to it. Test an unbooked depot before choosing what to count, since a left join can return a placeholder row for a missing match.",
+    "example": "If A and B are registered and only A has booking 17, the report must show A with 1 and B with 0. Counting all joined rows would give B a phantom booking.",
+    "order": [
+     "7-level-3",
+     "7-native-sql-lab-absence",
+     "work-0-7-0",
+     "7-level-4",
+     "7-outer-retention-trace",
+     "7-native-sql-lab-group",
+     "7-native-sql-lab-retain",
+     "work-0-7-1"
+    ]
+   },
+   {
+    "title": "Reconcile duplicate and overlapping records",
+    "why": "A second join can multiply a single booking into several rows. Repair the report, inspect the running totals and check how a boundary time affects whether two assignments overlap.",
+    "example": "Booking 17 appears twice for depot A and once for B. Counting distinct active IDs within each depot gives A one booking and B one, assuming all three rows are active.",
+    "order": [
+     "7-native-sql-lab-rollup",
+     "work-0-7-2",
+     "7-window-balance-trace",
+     "7-native-sql-lab-rank",
+     "7-native-sql-lab-window",
+     "7-interval-overlap-trace",
+     "work-0-7-3"
+    ]
+   },
+   {
+    "title": "Keep updates consistent under concurrent use",
+    "why": "Use constraints to reject impossible records, indexes to find the relevant rows and transactions to decide what each reader sees. Check whether a delayed message can overwrite newer information.",
+    "example": "A booking is active at revision 8 when a delayed cancellation from revision 7 arrives. Comparing revisions preserves the newer active state.",
+    "order": [
+     "7-level-5",
+     "7-level-6",
+     "7-storage-covering-trace",
+     "7-level-7",
+     "7-storage-read-view-trace",
+     "7-versioned-upsert-trace"
+    ]
+   },
+   {
+    "title": "Find the expensive part of a query",
+    "why": "Measure work across repeated plan steps and inspect how rows reach the application. A quick lookup can dominate the request if the reader repeats it for every record.",
+    "example": "A plan step producing 12 rows per loop over 50 loops processes 600 rows. Inspect why it repeats before adding an index.",
+    "order": [
+     "7-level-8",
+     "7-storage-plan-loops-trace",
+     "work-1-7-3"
+    ]
+   },
+   {
+    "title": "Choose a store for each question",
+    "why": "Compare an individual depot’s document, a short-lived cached count, links between depots and a similarity search over descriptions. Choose the representation that can actually answer the question.",
+    "example": "For links A to B, B to C and C to A, following relationships from A reaches three distinct depots including A. Remembering visited IDs prevents the walk from cycling forever.",
+    "order": [
+     "7-level-9",
+     "7-level-10",
+     "7-level-11",
+     "7-recursive-links-trace",
+     "7-level-12",
+     "7-onto-identity-trace"
+    ]
+   },
+   {
+    "title": "Preserve capacity through a migration",
+    "why": "Recover only complete updates and check that the restored rows still agree with the report. Introduce capacity without breaking earlier callers that only asked for booking counts.",
+    "example": "A depot with capacity 2 and three active bookings has −1 places remaining. If the capacity is unknown, report a missing value instead of inventing a limit of zero.",
+    "order": [
+     "7-level-13",
+     "7-storage-checkpoint-trace",
+     "7-storage-committed-prefix-trace",
+     "7-level-14",
+     "7-deploy-db",
+     "work-0-7-4"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 8,
+  "goal": "Build Harbor’s accessible queue board so a dispatcher can filter open work and move between views using a keyboard or a small screen.",
+  "transfer": "The warehouse distinguishes quiet depots from missing data. The board must carry that distinction through every filter, screen size and refresh.",
+  "units": [
+   {
+    "title": "Lay out a readable queue",
+    "why": "Use meaningful HTML to identify the queue, then inspect which styles win and how much room a column needs. A narrow display should preserve the labels and counts a dispatcher relies on.",
+    "example": "Two 160-pixel columns separated by a 16-pixel gap need 336 pixels. With 320 pixels available, switch to one column.",
+    "order": [
+     "8-start-1",
+     "8-level-1",
+     "8-level-2",
+     "8-text-contrast-trace",
+     "8-level-3",
+     "8-grid-fit-trace",
+     "8-deploy-static"
+    ]
+   },
+   {
+    "title": "Transform records without damaging the source",
+    "why": "Build the count and filters from the warehouse results. Preserve the original order so clearing a filter can restore the dispatcher’s previous view.",
+    "example": "For the statuses open, held, open, the open filter reports 2. The source still has three records when the filter is cleared.",
+    "order": [
+     "8-level-4",
+     "8-native-webjs-dedupe",
+     "8-native-webjs-count",
+     "8-native-webjs-fallback",
+     "8-native-webjs-order",
+     "8-deploy-desktop"
+    ]
+   },
+   {
+    "title": "Separate moving focus from opening a panel",
+    "why": "Trace a click from the element that received it to its parent and follow keyboard focus separately. Reproduce a panel that opens before the dispatcher confirms the choice.",
+    "example": "With East selected and West next, ArrowRight moves focus to West while East stays open. Enter selects West.",
+    "order": [
+     "8-level-5",
+     "8-event-path-trace",
+     "8-tab-focus-trace",
+     "work-0-8-0",
+     "work-0-8-1"
+    ]
+   },
+   {
+    "title": "Keep the latest view on screen",
+    "why": "Responses may arrive in a different order from the requests that produced them. Protect the latest selection and distinguish a successfully loaded empty list from a failed request.",
+    "example": "Request 12 for East starts first and request 13 for West finishes first. When 12 arrives later, the board should still show West.",
+    "order": [
+     "8-level-6",
+     "8-latest-response-trace",
+     "8-level-7",
+     "8-typed-view-state-trace",
+     "8-level-8",
+     "8-level-9",
+     "8-native-webjs-state",
+     "8-queued-updates-trace",
+     "work-0-8-2"
+    ]
+   },
+   {
+    "title": "Restore navigation across screens and routes",
+    "why": "Connect the selected panel to a route, then test what happens after a return visit, a form error or a smaller touch target. Check that hidden panels cannot steal focus.",
+    "example": "If the saved selection is West and West is now hidden, choose the first visible tab. With every tab hidden, both focus and selection must be empty.",
+    "order": [
+     "8-level-10",
+     "8-mobile-navigation-path-trace",
+     "8-mobile-restored-state-trace",
+     "8-level-11",
+     "8-form-constraints-trace",
+     "8-mobile-touch-targets-trace",
+     "work-0-8-3",
+     "work-0-8-4"
+    ]
+   },
+   {
+    "title": "Match map interactions to visible pixels",
+    "why": "A dispatch map may draw into a different number of pixels than its on-screen size. Trace a location through scaling, triangle coverage and depth so a pointer selects the visible feature.",
+    "example": "A map shown at 300 by 200 pixels uses a drawing buffer of 600 by 400. Moving 30 display pixels to the right spans 60 buffer columns.",
+    "order": [
+     "8-graphics-pivot-trace",
+     "8-graphics-winding-trace",
+     "8-graphics-sample-coverage-trace",
+     "8-graphics-depth-buffer-trace",
+     "8-graphics-pointer-picking-trace"
+    ]
+   },
+   {
+    "title": "Recover the board after a disconnect",
+    "why": "Check whether rendering fits the available frame time and reconcile edits made while offline. Decide which updates can be merged before preparing the mobile event counter.",
+    "example": "If the local user changes a depot’s label while the server changes only its count, both edits can survive. Two different edits to the same original label need a conflict decision.",
+    "order": [
+     "8-mobile-frame-deadlines-trace",
+     "8-mobile-offline-conflicts-trace",
+     "8-deploy-pwa"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 9,
+  "goal": "Build Harbor’s intake API so a dispatcher can retry an interrupted request without creating a second job.",
+  "transfer": "The queue board can already display an open job. Now trace the request behind that row and decide what the server must remember if the connection drops.",
+  "units": [
+   {
+    "title": "Follow a request off the board",
+    "why": "Harbor needs to keep answering requests while it waits for another service. Trace the event loop, handle a failed lookup alongside successful ones and connect a request to a route.",
+    "example": "Three depots return 4, no response and 7 in that order. Mark the middle result unavailable so a timeout cannot turn into a false zero.",
+    "order": [
+     "9-start-1",
+     "9-level-1",
+     "9-native-servicejs-async",
+     "9-level-2"
+    ]
+   },
+   {
+    "title": "Define how clients read and edit",
+    "why": "The board and the intake worker share records. Decide which changes are allowed, what happens when someone else edits first and which fields a caller may receive.",
+    "example": "A dispatcher opens revision 6 and edits only the bay. If the record is now revision 7, rejecting the stale edit gives the dispatcher a chance to review the new assignment.",
+    "order": [
+     "9-level-3",
+     "9-patch-presence-trace",
+     "9-conditional-write-trace",
+     "9-level-4",
+     "9-batch-alignment-trace",
+     "9-level-5",
+     "9-response-envelope-trace",
+     "9-deploy-api"
+    ]
+   },
+   {
+    "title": "Keep retries from multiplying jobs",
+    "why": "A worker can finish saving a job and lose its acknowledgment. Give each logical event a durable identity and test how replay and out-of-order updates affect the stored result.",
+    "example": "IDs A, B, A represent three delivery attempts but only two jobs. The intake report should show two stored and one duplicate.",
+    "order": [
+     "9-level-6",
+     "9-outbox-delivery-trace",
+     "9-native-servicejs-latest",
+     "9-deploy-queue"
+    ]
+   },
+   {
+    "title": "Control pressure on the intake queue",
+    "why": "A retry also consumes worker time. Set an admission limit, pause producers when buffers fill and trace how much time remains before another call becomes pointless.",
+    "example": "A request has 300 ms in total. After 220 ms of work, a downstream operation with a 150 ms cap can use at most 80 ms.",
+    "order": [
+     "9-throttle-burst-trace",
+     "9-stream-drain-trace",
+     "9-deadline-chain-trace",
+     "9-native-trace-self"
+    ]
+   },
+   {
+    "title": "Check whether an assignment is current",
+    "why": "A gateway can return a perfectly formed response that is already out of date. Use the age supplied by the upstream cache to decide when the board needs new evidence.",
+    "example": "An assignment was already 12 seconds old when it reached the gateway. After another 8 seconds it reaches a 20-second freshness limit and must be checked again.",
+    "order": [
+     "9-level-7",
+     "work-0-9-0",
+     "work-0-9-1"
+    ]
+   },
+   {
+    "title": "Release the fix without losing protection",
+    "why": "Repair the freshness check, explain it to a reviewer and extend it for callers that require a fresh check on every read. Then use version-specific failures to decide when to reverse a rollout.",
+    "example": "A canary handles 100 of 1,000 requests and returns 10 wrong responses. A 1% overall error rate hides a 10% failure rate on the new version.",
+    "order": [
+     "work-0-9-2",
+     "work-0-9-3",
+     "work-0-9-4",
+     "work-2-9-2"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 10,
+  "goal": "Build a release gate that shows whether Harbor has enough passing checks to ship a change.",
+  "transfer": "Use the intake API’s promise that a retry stores only one job as a release requirement. Now decide what test would actually prove that promise.",
+  "units": [
+   {
+    "title": "Turn a complaint into acceptance criteria",
+    "why": "A depot reports that splitting a booking changes its price. Separate what the scanner recorded from assumptions about the cause, then name the behavior your release gate must protect.",
+    "example": "Two scanner rows for one booking show 4 and 9 minutes. A useful acceptance check compares the charge with one 13-minute row for that same booking.",
+    "order": [
+     "10-start-1",
+     "10-level-1",
+     "10-hci-observation-codes-trace",
+     "10-trace-matrix-trace",
+     "work-0-10-0"
+    ]
+   },
+   {
+    "title": "Test the decision on the screen",
+    "why": "A correct release decision still has to be usable by the person on shift. Build a reversible interaction and measure whether someone can complete it without a hint.",
+    "example": "A fixed header covers the first 60 pixels of a page. A focused control at pixel 45 is hidden, even if the keyboard selected the correct item.",
+    "order": [
+     "10-hci-dialog-commit-trace",
+     "10-hci-focus-obscured-trace",
+     "10-hci-unaided-completion-trace",
+     "10-hci-order-effects-trace"
+    ]
+   },
+   {
+    "title": "Assign responsibility for each change",
+    "why": "Separate the rule that computes a charge from scanning, display and storage. Make each boundary explicit so adding a new client or plugin cannot silently change the rule.",
+    "example": "One depot reports 3 packs of 8. Convert that to 24 items once at the boundary so the billing service never multiplies it by 8 again.",
+    "order": [
+     "10-level-2",
+     "10-level-3",
+     "10-level-4",
+     "10-architecture-domain-owners-trace",
+     "10-architecture-legacy-adapter-trace",
+     "10-architecture-entry-points-trace",
+     "10-architecture-reserved-tags-trace"
+    ]
+   },
+   {
+    "title": "Challenge the design before committing",
+    "why": "A release can pass tests and still cost too much to maintain. Compare transition costs and check which design remains acceptable under several possible workloads.",
+    "example": "A new design saves 50 credits per month after a 200-credit migration. The totals tie after four months, and the new design first costs less in month five.",
+    "order": [
+     "10-native-economics-cost",
+     "10-architecture-decision-regret-trace"
+    ]
+   },
+   {
+    "title": "Prove a test catches the defect",
+    "why": "A green check is useful only if the test can distinguish correct behavior from a plausible mistake. Write tests for the invoice regression and follow the decision from the function to the screen.",
+    "example": "If a rule permits at most 10 items, tests at 8 and 12 cannot distinguish less than from less than or equal. A test at 10 exposes the difference.",
+    "order": [
+     "10-level-5",
+     "10-mutation-score-trace",
+     "10-property-counterexample-trace",
+     "work-0-10-1",
+     "10-level-6"
+    ]
+   },
+   {
+    "title": "Find the change and review its repair",
+    "why": "Trace a regression to the code that owns the behavior. Apply that review habit to a library mode change and then repair the invoice without breaking existing clients.",
+    "example": "When revisions 1 through 5 pass and 6 through 9 fail, comparing revisions 5 and 6 narrows the investigation to one change.",
+    "order": [
+     "10-level-7",
+     "10-regression-bisect-trace",
+     "work-1-10-4",
+     "10-level-8",
+     "work-0-10-2",
+     "work-0-10-3",
+     "work-0-10-4"
+    ]
+   },
+   {
+    "title": "Decide which version may ship",
+    "why": "Put the tests in dependency order and include a measurable latency condition. Distinguish a passing build from a build with no evidence before publishing the release decision.",
+    "example": "A report of 8 passes in 8 tests can ship under the project rule. A report of 0 in 0 must hold because nothing ran.",
+    "order": [
+     "10-compatibility-change-trace",
+     "10-build-layers-trace",
+     "10-tail-percentile-trace"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 11,
+  "goal": "Build a small interpreter that calculates dispatch rules and rejects malformed expressions before Harbor acts on them.",
+  "transfer": "Your release gate evaluated a rule you wrote directly in code. Now decide how Harbor can accept a rule written as text while keeping its meaning precise and testable.",
+  "units": [
+   {
+    "title": "Recognize a legal sequence of symbols",
+    "why": "A dispatch rule must be readable before it can be evaluated. Track which symbol may come next and which states a recognizer can reach without consuming more input.",
+    "example": "A routing flag must be followed by an operator or the end of the rule. Reading two flags in a row leaves the recognizer with no legal next step.",
+    "order": [
+     "11-start-1",
+     "11-level-1",
+     "11-combined-state-trace",
+     "11-computation-epsilon-trace"
+    ]
+   },
+   {
+    "title": "Separate a decision from a timeout",
+    "why": "Harbor needs different responses for a rule that failed, a computation known to loop and one that simply ran out of time. Trace what a recognizer can actually establish.",
+    "example": "A run that stops after its fifth allowed step may have been one step from finishing. Repeating the same complete state in a deterministic process is stronger evidence of a loop.",
+    "order": [
+     "11-level-2",
+     "11-bounded-machine-trace",
+     "11-computation-dovetail-trace"
+    ]
+   },
+   {
+    "title": "Estimate the work behind a rule",
+    "why": "A small rule can describe a large search. Measure cost against the representation Harbor reads and practice turning a route constraint into an ordinary reachability question.",
+    "example": "To find a route with an even number of links, track each depot twice, once for each parity. Two links from A through B to C reach the even copy of C.",
+    "order": [
+     "11-level-3",
+     "11-halving-cost-trace",
+     "11-computation-encoding-trace",
+     "11-computation-reduction-trace"
+    ]
+   },
+   {
+    "title": "Keep names and types consistent",
+    "why": "A rule can reuse a name in a narrower scope. Trace which value a name refers to and which operations can safely follow each other before changing the expression.",
+    "example": "The depot default is 8 slots and a local rule sets slots to 3. Inside that rule, adding 1 gives 4. Outside it, the default is still 8.",
+    "order": [
+     "11-level-4",
+     "11-scope-resolution-trace",
+     "11-languages-capture-trace",
+     "11-languages-compose-trace",
+     "11-languages-patterns-trace",
+     "11-languages-fold-trace"
+    ]
+   },
+   {
+    "title": "Read a rule into a structure",
+    "why": "A scanner groups characters into tokens, then a parser groups tokens into operations. Practice matching nested delimiters and choosing the intended grouping before diagnosing a routing dispute.",
+    "example": "With left-associative subtraction, 9 minus 3 minus 2 gives 4. Grouping the last two operands first gives 8, even though the tokens are identical.",
+    "order": [
+     "11-level-5",
+     "11-lexer-priority-trace",
+     "11-nesting-stack-trace",
+     "11-computation-grammar-trace",
+     "11-left-association-trace",
+     "work-0-11-0"
+    ]
+   },
+   {
+    "title": "Preserve meaning through every evaluation step",
+    "why": "Use the expression tree to explain which operation runs first. Compare a direct calculation with stack instructions and check that simplifying a rule leaves its meaning intact.",
+    "example": "In 2 + 3 × 4, the multiplication subtree produces 12 and the root produces 14. Moving the addition into its own parentheses changes the result to 20.",
+    "order": [
+     "11-level-6",
+     "work-0-11-1",
+     "11-stack-evaluation-trace",
+     "11-native-lower-ir",
+     "11-constant-fold-trace",
+     "11-languages-phi-trace"
+    ]
+   },
+   {
+    "title": "Extend a rule without changing old callers",
+    "why": "Repair the order of operations and defend it with a case that would fail under the old interpreter. Then extend the new input format while keeping the original grammar strict.",
+    "example": "For a rule that allows local inversion, negating a false flag makes it true. A dangling inversion symbol still has no operand, so the parser must reject it.",
+    "order": [
+     "work-0-11-2",
+     "work-0-11-3",
+     "work-0-11-4"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 12,
+  "goal": "Build Harbor’s access review workbench so each role can perform only its approved actions and each decision leaves a useful, limited record.",
+  "transfer": "Your interpreter can decide whether a rule is valid. Apply that same discipline to permission requests, where an unknown role or a missing condition must have a defined outcome.",
+  "units": [
+   {
+    "title": "Identify who may change a record",
+    "why": "Start with an action, an actor and a resource. Map where Harbor learns each identity and check whether a permitted role also belongs to the correct depot.",
+    "example": "A planner assigned to East asks to edit a West booking. The role alone cannot establish that the booking belongs to the planner’s depot.",
+    "order": [
+     "12-start-1",
+     "12-level-1",
+     "12-level-2",
+     "12-tenant-boundary-trace",
+     "12-explicit-deny-trace",
+     "work-0-12-0"
+    ]
+   },
+   {
+    "title": "Protect information between trusted components",
+    "why": "Access rules depend on the systems carrying the data. Distinguish authenticated encryption from permission checks and review when a service has a usable credential.",
+    "example": "One credential expires at minute 20 and its replacement becomes available at minute 23. The service has a three-minute gap even if both credentials are valid during their own windows.",
+    "order": [
+     "12-level-3",
+     "12-level-4",
+     "12-rotation-window-trace"
+    ]
+   },
+   {
+    "title": "Return only what each caller needs",
+    "why": "A permitted row can still contain information the caller does not need. Test the depot filter independently from the field selection, then repair the service and inspect what reaches its logs.",
+    "example": "A viewer may need a load number and status to confirm dispatch. A private note can be omitted from both the response and the decision log.",
+    "order": [
+     "12-level-5",
+     "12-purpose-limits-trace",
+     "12-audit-projection-trace",
+     "work-0-12-1",
+     "work-0-12-2",
+     "12-onto-exposure-trace"
+    ]
+   },
+   {
+    "title": "Review exports and document missing evidence",
+    "why": "Apply the narrower export policy to the same service and evaluate how much evidence supports the audit. Use the safeguards exercise to distinguish a tested control from a wider compliance claim.",
+    "example": "A report with two successful checks out of two has a perfect observed rate. An audit requiring at least ten observations still reports the result as unknown.",
+    "order": [
+     "work-0-12-3",
+     "work-0-12-4",
+     "12-level-6",
+     "12-native-ethics-audit"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 13,
+  "goal": "Build a local release drill for Harbor that counts missing service replicas and records when a failed rollout has actually recovered.",
+  "transfer": "Apply your access review to the account that releases Harbor. Decide what that account may change, then make its deployment repeatable and observable.",
+  "units": [
+   {
+    "title": "Package the service and its dependencies",
+    "why": "Harbor needs to start the same way on each run. Separate the files that belong in an image from the settings and dependency checks needed when a process starts.",
+    "example": "A dispatch API starts before its database is ready. Counting running processes shows two, but a successful readiness check must still wait for the database.",
+    "order": [
+     "13-start-1",
+     "13-level-1",
+     "13-deploy-container",
+     "13-deploy-compose"
+    ]
+   },
+   {
+    "title": "Place enough replicas to serve dispatch",
+    "why": "A requested replica needs both CPU and memory on the same node. Work through capacity, rollout headroom and zone placement before predicting how many copies can actually serve requests.",
+    "example": "A pod needs 2 CPU units and 4 GB of memory. Nodes with 3 units and 2 GB or 1 unit and 6 GB have enough combined capacity, but neither can host that pod.",
+    "order": [
+     "13-level-2",
+     "13-rollout-headroom-trace",
+     "13-node-fit-trace",
+     "13-native-k8s-spread",
+     "13-deploy-kubernetes"
+    ]
+   },
+   {
+    "title": "Review the proposed infrastructure changes",
+    "why": "A small configuration edit can replace an entire resource. Read the plan and account permissions, then compare what Harbor must supply for a managed process, a function and an edge route.",
+    "example": "If the proposed change deletes a worker before creating its replacement, a single-worker service may briefly have zero ready workers.",
+    "order": [
+     "13-level-3",
+     "13-replacement-plan-trace",
+     "13-level-4",
+     "13-deploy-vm",
+     "13-deploy-lambda",
+     "13-deploy-edge"
+    ]
+   },
+   {
+    "title": "Make delivery depend on passing checks",
+    "why": "Bring the release gate into the delivery workflow. Trace direct and indirect dependencies so an artifact cannot reach the rollout step while an essential check is still running.",
+    "example": "Promotion depends on packaging, and packaging depends on tests. Even if promotion names only packaging, a failed test must still block it.",
+    "order": [
+     "13-level-5",
+     "13-build-dependencies-trace",
+     "13-deploy-pipeline"
+    ]
+   },
+   {
+    "title": "Measure what the rollout actually did",
+    "why": "Harbor’s operators need to tell a real change in service behavior from a restarted counter or a missing measurement. Compare new and established traffic before deciding whether evidence is sufficient to advance.",
+    "example": "One error in 20 requests is 5%, but a policy requiring 100 observations still treats this minute as unknown. That gap cannot count toward consecutive healthy minutes.",
+    "order": [
+     "13-level-6",
+     "13-release-counter-resets-trace",
+     "13-release-trace-overlap-trace",
+     "13-slo-burn-trace",
+     "13-release-pending-alert-trace",
+     "13-release-canary-gate-trace",
+     "work-0-13-0",
+     "work-0-13-1"
+    ]
+   },
+   {
+    "title": "Prove recovery before advancing the release",
+    "why": "Repair the rollout rule so an evidence gap interrupts a streak. Review the correction, then distinguish the time an operator intervened from the later time the service demonstrably recovered.",
+    "example": "If the service was unavailable from minute 3 to 8 and a second failure ran from 6 to 10, the combined outage lasted 7 minutes. The overlapping minutes count once.",
+    "order": [
+     "work-0-13-2",
+     "work-0-13-3",
+     "13-level-7",
+     "13-native-operations-outage",
+     "13-release-incident-recovery-trace",
+     "work-0-13-4"
+    ]
+   },
+   {
+    "title": "Respond to a failure and retest",
+    "why": "Use a regional failure simulation to practice restoring capacity. Then probe a staged dispatch policy on the training endpoint, reverse the faulty change and verify the replacement before promotion.",
+    "example": "A target of 5 replicas with 3 ready leaves a shortfall of 2. Returning to 5 ready closes that gap, but the policy probe still needs to confirm correct routing.",
+    "order": [
+     "work-2-13-3",
+     "work-2-13-6"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 14,
+  "goal": "Build a dispatch cluster simulation that decides when Harbor has enough votes to commit and measures the effect of delays, retries and network splits.",
+  "transfer": "The release drill counted how many replicas were ready. Now investigate what can go wrong when ready replicas have different information or cannot reach one another.",
+  "units": [
+   {
+    "title": "Separate new work from repeated deliveries",
+    "why": "A missed acknowledgment can make one accepted job appear twice. Count logical operations before sizing the queue, then examine how quickly capacity should be removed after a peak.",
+    "example": "With room for 5 waiting jobs, a queue of 4 that serves 1 before 3 arrive ends full and must turn away 1.",
+    "order": [
+     "14-start-1",
+     "14-level-1",
+     "14-queue-pressure-trace",
+     "14-scale-stability-trace"
+    ]
+   },
+   {
+    "title": "Track which version a depot saw",
+    "why": "A fast response may come from a replica that has not seen the latest write. Track a minimum acceptable version for reads and reject edits based on a stale version.",
+    "example": "After writing revision 12, a client can use a replica at revision 12 or later. A faster replica at revision 10 still lacks two updates.",
+    "order": [
+     "14-level-2",
+     "14-conditional-update-trace",
+     "14-fresh-replica-trace",
+     "14-replication-lamport-trace"
+    ]
+   },
+   {
+    "title": "Reconcile edits when depots reconnect",
+    "why": "A single counter can hide independent changes. Compare per-replica versions, preserve concurrent edits and test what happens when a synchronization message arrives twice.",
+    "example": "Clocks [2, 1] and [1, 3] each lead on one coordinate. Neither update includes all of the other’s history, so adding the coordinates cannot identify a winner.",
+    "order": [
+     "14-replication-vector-order-trace",
+     "work-0-14-0",
+     "work-0-14-1",
+     "14-replication-grow-counter-trace",
+     "14-native-crdt-delta",
+     "14-native-crdt-undo",
+     "work-0-14-2"
+    ]
+   },
+   {
+    "title": "Decide what can safely become final",
+    "why": "Some edits can remain in conflict. A dispatch commitment needs a stronger rule, so compare voting groups and log evidence before reviewing how the repaired service treats concurrent changes and removals.",
+    "example": "With 5 voters divided into groups of 3 and 2, only the larger group has a strict majority. The simplified exercise assumes a fixed membership and term.",
+    "order": [
+     "14-level-3",
+     "14-replication-partition-votes-trace",
+     "14-replication-raft-commit-trace",
+     "14-native-joint-consensus",
+     "work-0-14-3",
+     "work-0-14-4"
+    ]
+   },
+   {
+    "title": "Bound the damage from a retry",
+    "why": "When depots reconnect, simultaneous retries can overwhelm a recovering service. Keep attempts inside one deadline and stop repeatedly calling a dependency that is already failing.",
+    "example": "A request with 120 ms remaining spends 80 ms waiting to retry. A 60 ms attempt no longer fits the remaining 40 ms.",
+    "order": [
+     "14-level-4",
+     "14-level-5",
+     "14-retry-deadline-trace",
+     "14-circuit-open-trace"
+    ]
+   },
+   {
+    "title": "Compare outcomes across workers and workloads",
+    "why": "Cost and reliability both depend on which observations count. Inspect how a distributed library averages worker contributions, then use measured load and recovery signals to respond to a second surge.",
+    "example": "One worker finishes 9 of 10 requests and another finishes 1 of 2. Pooling the counts gives 10 of 12, while averaging their success percentages gives 70%.",
+    "order": [
+     "14-level-6",
+     "work-1-14-5",
+     "work-2-14-4"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 15,
+  "goal": "Build Harbor’s ontology and knowledge graph. Validate device assignments, query the latest room and trace each answer to its sources.",
+  "transfer": "The cluster exercise exposed duplicates, delayed updates and conflicting versions. Preserve those distinctions now that the same events feed reports and forecasts.",
+  "units": [
+   {
+    "title": "Make each input ready for the next",
+    "why": "Harbor receives tables from several depots. Check each table’s shape and identify which processing steps can run together before publishing a combined report.",
+    "example": "The East and West files can load in parallel. A report comparing their totals needs both loads validated before it can run.",
+    "order": [
+     "15-start-1",
+     "15-level-1",
+     "15-dependency-batches-trace"
+    ]
+   },
+   {
+    "title": "Decide what one row represents",
+    "why": "A shipment, a scan and a device assignment have different meanings. Choose the right level for a total and check the version of an assignment that was in effect at the time of an event.",
+    "example": "A shipment of 12 crates appears in three scan records. Summing its quantity after joining to every scan produces 36, even though only 12 crates moved.",
+    "order": [
+     "15-level-2",
+     "15-join-fanout-trace",
+     "15-latest-dimension-trace",
+     "15-deploy-batch"
+    ]
+   },
+   {
+    "title": "Separate event time from arrival time",
+    "why": "A delayed update can describe an earlier event. Choose when to close a reporting window and when to issue a correction, then use those decisions to investigate a disputed forecast.",
+    "example": "A change takes effect at minute 4 but first appears in the data at minute 9. A forecast made at minute 6 could not have used it.",
+    "order": [
+     "15-level-3",
+     "15-late-events-trace",
+     "15-native-stream-corrections",
+     "work-0-15-0"
+    ]
+   },
+   {
+    "title": "Rebuild a report as it was known",
+    "why": "Define a repeatable rule for tied records and check for duplicates before repairing the historical lookup. A scheduled rerun should be able to explain why two reports for the same event time disagree.",
+    "example": "A first report lists 6 bays. A correction recorded later lists 4 for the same minute. Comparing the two snapshots shows a change of −2 while preserving what the first report actually said.",
+    "order": [
+     "15-level-4",
+     "15-deterministic-winner-trace",
+     "work-0-15-1",
+     "work-0-15-2",
+     "work-0-15-3",
+     "work-0-15-4",
+     "15-deploy-job"
+    ]
+   },
+   {
+    "title": "Connect devices to rooms and teams",
+    "why": "Translate cleaned records into named relationships. Distinguish a device’s category from its location and follow each link to answer questions the original table could not express directly.",
+    "example": "Scanner A moves from room R to S while scanner B stays in R. Counting only the latest assignment leaves one scanner in each room.",
+    "order": [
+     "15-level-5",
+     "15-class-closure-trace",
+     "15-level-6"
+    ]
+   },
+   {
+    "title": "Ontology engineering · Define what the registry means",
+    "why": "Write the questions your graph must answer. Give each resource an identity, choose the right kinds of terms and name the concepts for different users.",
+    "example": "When a moved monitor is replaced, the inventory count can stay the same while the answer to ‘which devices?’ changes.",
+    "order": [
+     "15-onto-cq-trace",
+     "15-onto-terms-trace",
+     "15-onto-labels-trace"
+    ]
+   },
+   {
+    "title": "Author the model and check its consequences",
+    "why": "Build a domain model. Determine which implied facts follow, which questions remain open and when a set of classes becomes inconsistent.",
+    "example": "A monitor can be a subclass of Device. If it is also classified as a Room, disjointness can make an asserted instance contradictory.",
+    "order": [
+     "15-onto-domain-trace",
+     "15-onto-open-trace",
+     "15-onto-disjoint-trace",
+     "15-graph-model"
+    ]
+   },
+   {
+    "title": "Validate evidence before inference",
+    "why": "Distinguish OWL restrictions from SHACL record checks. Decide which incomplete or conflicting assignments the registry must reject.",
+    "example": "One location under two different names can violate the form without proving a logical contradiction.",
+    "order": [
+     "15-onto-restriction-trace",
+     "15-onto-cardinality-trace",
+     "15-onto-shapes-trace",
+     "15-graph-shapes"
+    ]
+   },
+   {
+    "title": "Query, align and trace the graph",
+    "why": "Write the actual inventory query, connect imported concepts carefully and preserve the provenance of each answer.",
+    "example": "Two tag records can support one assignment. Query for unique device identifiers and keep the source records for the audit.",
+    "order": [
+     "15-onto-sparql-trace",
+     "15-graph-devices",
+     "15-onto-align-trace",
+     "15-onto-provenance-trace",
+     "15-onto-chain-trace"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 16,
+  "goal": "Build an optimization notebook for Harbor that checks a gradient calculation and shows how the step size changes the path toward a smaller loss.",
+  "transfer": "Use the data engineering rule that one row must have a clear meaning. Turn each completed unloading job into a pair of observations so you can model its duration.",
+  "units": [
+   {
+    "title": "Turn dispatch records into model inputs",
+    "why": "Keep each job’s measurements aligned in a row and give each column a consistent meaning. Use a dot product to combine features, then check the shapes before applying one calculation across many jobs.",
+    "example": "One row records a fixed setup indicator of 1 and a load of 3 crates. With weights of 5 and 2 minutes, the predicted duration is 1 × 5 + 3 × 2 = 11 minutes.",
+    "order": [
+     "16-start-1",
+     "16-level-1",
+     "16-level-2",
+     "16-native-numerics-projection",
+     "work-3-16-0",
+     "16-onto-paths-trace"
+    ]
+   },
+   {
+    "title": "Check what the measurements can identify",
+    "why": "Two columns that carry the same information cannot distinguish two separate effects. Inspect redundancy and variation before choosing a smaller representation or fitting a coefficient.",
+    "example": "If every crate holds 8 units, the unit count is always 8 times the crate count. A model using only those records cannot distinguish a per-crate effect from a per-unit effect.",
+    "order": [
+     "16-dependent-features-trace",
+     "16-direction-variance-trace",
+     "16-native-numerics-rank",
+     "16-least-squares-ray-trace"
+    ]
+   },
+   {
+    "title": "Measure how a parameter changes error",
+    "why": "Before tuning a duration model, determine how a small change in a weight affects the loss. Follow the derivative through intermediate operations and use a second derivative to examine curvature.",
+    "example": "For a loss of x² at x = 3, the derivative is 6. Increasing x by 0.01 increases the loss by 0.0601, close to the first-order estimate of 0.06.",
+    "order": [
+     "16-level-3",
+     "16-chain-through-loss-trace",
+     "16-native-autodiff"
+    ]
+   },
+   {
+    "title": "Update a forecast when evidence arrives",
+    "why": "A warning flag and an actual delay are different events. Reverse the conditioning carefully and follow how new observations update the probability of a hidden operating state.",
+    "example": "Of 100 loads, 20 are delayed. A warning catches 15 delays and flags 10 on-time loads, so 15 of 25 warnings signal a real delay even though the system catches 15 of 20 delays.",
+    "order": [
+     "16-level-4",
+     "16-posterior-alerts-trace",
+     "16-inference-predictive-trace",
+     "16-inference-eliminate-trace",
+     "16-inference-filter-trace"
+    ]
+   },
+   {
+    "title": "Distinguish setup time from marginal time",
+    "why": "Use paired observations to measure how crate count and unloading time vary together. Allow for a fixed setup cost, test whether the data can identify a slope and judge how much uncertainty remains in a small sample.",
+    "example": "Two crates take 9 minutes and four take 15. The extra 6 minutes for two more crates imply 3 minutes per crate and a fixed setup time of 3 minutes for that line.",
+    "order": [
+     "16-level-5",
+     "16-covariance-sample-trace",
+     "work-0-16-0",
+     "work-0-16-1",
+     "work-0-16-2",
+     "16-inference-tail-trace",
+     "16-inference-halfwidth-trace"
+    ]
+   },
+   {
+    "title": "Choose and defend a training update",
+    "why": "Use the gradient to propose a step and verify that the loss decreases enough. Then review the fitted duration model and extend it with a penalty on the slope while leaving the setup cost unpenalized.",
+    "example": "At x = 6 the derivative of x² is 12. A step size of 0.25 moves x to 3, reducing the loss from 36 to 9.",
+    "order": [
+     "16-level-6",
+     "16-first-descent-trace",
+     "work-0-16-3",
+     "16-ridge-shrinkage-trace",
+     "work-0-16-4"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 17,
+  "goal": "Build a benchmark that checks whether Harbor’s late-load forecast beats a simple baseline on depots the model has never seen.",
+  "transfer": "Your optimization notebook showed how a parameter learns from errors. Now you must decide which observations it may learn from and which ones can fairly judge it.",
+  "units": [
+   {
+    "title": "Train a baseline across depots",
+    "why": "Start with a rule you can beat. Trace how a fitted rule changes when one depot contributes more examples or a parameter receives no gradient.",
+    "example": "Two depots report mean updates of 1 and 3 from 10 and 90 examples. Weighting by the number of examples gives an update of 2.8, while averaging the two reports gives 2.",
+    "order": [
+     "17-start-1",
+     "17-level-1",
+     "17-native-optimize",
+     "work-1-17-6",
+     "17-native-federated",
+     "work-3-17-1"
+    ]
+   },
+   {
+    "title": "Find patterns in unlabeled shifts",
+    "why": "Harbor has dispatch records without reliable late-load labels. Group similar shifts, compress correlated features and investigate points that look unusual relative to nearby shifts.",
+    "example": "Two shifts with queue lengths 2 and 4 belong to the same cluster. Moving its center to 3 reduces the sum of their squared distances from 4 at center 2 to 2 at center 3.",
+    "order": [
+     "17-level-2",
+     "17-unsupervised-centroids-trace",
+     "17-unsupervised-silhouette-trace",
+     "17-unsupervised-reconstruct-trace",
+     "17-unsupervised-parts-trace",
+     "17-unsupervised-local-density-trace"
+    ]
+   },
+   {
+    "title": "Protect the evaluation set",
+    "why": "A dispatch decision can use only information available at that moment. Define your depot and time boundaries before learning any replacement values, then compare classifiers on the same untouched rows.",
+    "example": "If the training delays are 2, 4 and 6 minutes, fill a missing evaluation delay with the training median of 4. A later delay of 90 minutes must leave that choice unchanged.",
+    "order": [
+     "17-level-3",
+     "17-level-4",
+     "17-group-time-leakage-trace",
+     "17-training-imputation-trace",
+     "17-neighbor-vote-trace",
+     "17-tree-impurity-trace",
+     "17-onto-leak-trace"
+    ]
+   },
+   {
+    "title": "Investigate the flood of false alerts",
+    "why": "East depot reports too many false alarms. Separate missed loads from false alerts, score the probability estimates and reproduce the discrepancy in a regression test.",
+    "example": "Among 100 departures, 5 are late. Finding 4 of them while flagging 6 on-time departures gives 80% recall and 40% precision. Six of ten calls waste a dispatcher’s time.",
+    "order": [
+     "17-level-5",
+     "work-0-17-0",
+     "17-native-causal-brier",
+     "17-probability-score-trace",
+     "17-subgroup-recall-trace",
+     "work-0-17-1"
+    ]
+   },
+   {
+    "title": "Turn forecasts into feasible assignments",
+    "why": "A warning is useful only if the team can act on it. Price the misses, test assignment rules against counterexamples and check whether a planned route still works when another team takes a vehicle.",
+    "example": "Two urgent loads both require van 7. Assigning it to the first removes it from the available fleet, leaving zero valid assignments for the second until another van becomes eligible.",
+    "order": [
+     "17-threshold-cost-trace",
+     "17-planning-implication-trace",
+     "17-planning-domains-trace",
+     "17-planning-consistency-trace",
+     "17-planning-effects-trace",
+     "17-planning-minimax-trace"
+    ]
+   },
+   {
+    "title": "Separate prediction from intervention effects",
+    "why": "Use the local late-load rate to repair the forecast and test how sensitive it is to that assumption. Check which groups can support a comparison before suggesting that an intervention prevented delays.",
+    "example": "A depot with 40 shifts under the new rule and none under the old rule has no local comparison group. Its improved alert rate alone cannot establish how many delays the change prevented.",
+    "order": [
+     "17-level-6",
+     "17-native-causal-overlap",
+     "17-standardized-difference-trace",
+     "17-native-integrated-gradients",
+     "work-0-17-2",
+     "work-0-17-3",
+     "work-0-17-4"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 18,
+  "goal": "Build a small neural classifier that distinguishes a pulse from a flat sensor signal and compare its mistakes with a simpler Harbor detector.",
+  "transfer": "Reuse the held-out evaluation design from your late-load benchmark to find out whether a learned representation helps on unfamiliar signals.",
+  "units": [
+   {
+    "title": "Represent a signal as numbers",
+    "why": "Trace one signal from a tensor through a layer and a sliding filter. Count what the model learns and see which local features a simple average would erase.",
+    "example": "The sequences [0, 3, 0] and [1, 1, 1] both average 1. A filter with weights [0, 1, 0] returns 3 for the first and 1 for the second.",
+    "order": [
+     "18-start-1",
+     "18-level-1",
+     "18-level-2",
+     "18-waveform-kernel-trace",
+     "18-native-graph-convolution",
+     "18-onto-messages-trace"
+    ]
+   },
+   {
+    "title": "Train and evaluate the detector",
+    "why": "Follow the loss back to each parameter, stabilize the updates and inspect how a library switches to evaluation. Verify that parallel reductions preserve the total before trusting the reported loss.",
+    "example": "A gradient of [3, 4] has length 5. Clipping its length to 2.5 gives [1.5, 2], so the update keeps its direction while taking a smaller step.",
+    "order": [
+     "18-stable-logloss-trace",
+     "18-level-3",
+     "18-batch-sgd-trace",
+     "18-global-gradient-cap-trace",
+     "18-level-4",
+     "18-inference-mode-trace",
+     "work-1-18-7",
+     "work-3-18-2"
+    ]
+   },
+   {
+    "title": "Read a sequence of dispatch messages",
+    "why": "Messages arrive as sequences just as sensor samples do. Work from counts and possible interpretations to vectors, then check how attention and padding affect a summary.",
+    "example": "A pooled message has real token values 2 and 6 plus two padding zeros. Their unmasked average is 2, while the average over the two real tokens is 4.",
+    "order": [
+     "18-language-grammar-trace",
+     "18-language-smoothing-trace",
+     "18-language-decode-trace",
+     "18-language-association-trace",
+     "18-language-perplexity-trace",
+     "18-level-5",
+     "18-mask-before-normalizing-trace",
+     "18-padding-pool-trace"
+    ]
+   },
+   {
+    "title": "Make incremental decoding match full replay",
+    "why": "Harbor’s summarizer disagrees with full replay once it reuses a cached prefix. Trace which earlier tokens each query can see, then write a failing test and repair the cached calculation.",
+    "example": "A message has five tokens and the last two arrive together. The first new query may see keys 1 through 4, while the second may see all five.",
+    "order": [
+     "18-level-6",
+     "18-native-causal-attention",
+     "work-0-18-0",
+     "18-native-kv-cache",
+     "work-0-18-1",
+     "work-0-18-2"
+    ]
+   },
+   {
+    "title": "Check position and history limits",
+    "why": "Inspect how position changes attention scores before reviewing the decoder repair. Extend it to retain a bounded history while preserving the original behavior for existing callers.",
+    "example": "At position 5, a window of three permits keys 3, 4 and 5. If the window exceeds the history length, all five keys stay visible.",
+    "order": [
+     "18-native-rotary",
+     "work-0-18-3",
+     "work-0-18-4"
+    ]
+   },
+   {
+    "title": "Track a load across camera frames",
+    "why": "Extend the signal filter to two dimensions. Map a point to the image, evaluate overlapping detections and associate observations so one moving load is counted once.",
+    "example": "Two boxes each cover 10 pixels and share 6. The union covers 14, so their intersection over union is 6/14, about 0.43.",
+    "order": [
+     "18-level-7",
+     "18-vision-feature-map-trace",
+     "18-perception-projection-trace",
+     "18-perception-overlap-trace",
+     "18-perception-suppression-trace",
+     "18-perception-dice-trace",
+     "18-perception-tracking-trace"
+    ]
+   },
+   {
+    "title": "Evaluate decisions in a simulator",
+    "why": "Harbor’s simulator can turn a detected signal into an action. Compute the resulting motion, limit the command and compare policies while accounting for time limits and which actions the logs actually contain.",
+    "example": "A simulated action earns 2 now and 4 one step later. A discount of 0.5 gives a two-step return of 2 + 0.5 × 4 = 4.",
+    "order": [
+     "18-native-robotics-wheels",
+     "18-native-robotics-feedback",
+     "18-level-8",
+     "18-decision-rollout-trace",
+     "18-decision-expectation-trace",
+     "18-decision-sweep-trace",
+     "18-bootstrap-target-trace",
+     "18-decision-mask-trace",
+     "18-decision-off-policy-trace"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 19,
+  "goal": "Build a read-only Harbor assistant that retrieves dispatch instructions, checks its citations and abstains when it lacks evidence.",
+  "transfer": "Use the device ontology, measured model costs and retrieval skills to build an assistant whose claims are supported by explicit evidence.",
+  "units": [
+   {
+    "title": "Specify a complete model exchange",
+    "why": "The dispatcher needs a clear distinction between a finished reply and a partial stream. Define accepted requests and records, then trace which randomness can still change a response.",
+    "example": "The stream delivers the fragments ‘Gate ’ and ‘B’ before the completion flag. Harbor can assemble ‘Gate B’ once the flag arrives, while a disconnected stream remains incomplete.",
+    "order": [
+     "19-start-1",
+     "19-level-1",
+     "19-level-2",
+     "19-stream-frame-trace",
+     "19-shape-check-trace",
+     "19-generative-sample-trace",
+     "work-1-19-8"
+    ]
+   },
+   {
+    "title": "Recover the right manual",
+    "why": "A long manual can drown out a short exception notice when every chunk gets a vote. Check search results against an exact ranking and test how the same document appears across engines.",
+    "example": "One engine returns [A, A, B]. After collapsing repeated documents, B takes rank 2 and adds 1/62 to its score under a reciprocal-rank rule with offset 60.",
+    "order": [
+     "19-level-3",
+     "19-native-retrieval-rank",
+     "19-fuse-rank-trace",
+     "work-0-19-0",
+     "work-0-19-1",
+     "work-0-19-2",
+     "19-onto-ground-trace",
+     "19-graph-chain"
+    ]
+   },
+   {
+    "title": "Bind each answer to evidence",
+    "why": "A valid manual ID identifies where to look. Check that the passage supports the answer, review the ranking change and exclude retired manuals before assigning ranks.",
+    "example": "If A is retired, [A, B, C] becomes [B, C]. B now ranks first. An answer citing only A cannot be supported by this retrieval.",
+    "order": [
+     "19-level-4",
+     "work-0-19-3",
+     "work-0-19-4",
+     "19-onto-explain-trace",
+     "19-graph-teams",
+     "19-onto-abstain-trace"
+    ]
+   },
+   {
+    "title": "Separate generated examples from records",
+    "why": "A model can generate plausible synthetic signals for an assistant test suite. Trace latent sampling and diffusion so you can explain why generated examples belong in experiments and require separate provenance from the manuals.",
+    "example": "With mean 3, standard deviation 2 and a noise draw of −1, a latent sample is 3 + 2 × (−1) = 1. That value came from the generator.",
+    "order": [
+     "19-generative-latent-trace",
+     "19-generative-bound-trace",
+     "19-generative-diffusion-trace",
+     "19-native-diffusion-recovery",
+     "19-generative-guidance-trace"
+    ]
+   },
+   {
+    "title": "Adapt a model within budget",
+    "why": "Estimate the memory needed to change a layer before training an adapter. Compare preference scores and combine uneven batches without letting the smallest batch dominate the update.",
+    "example": "A dense 100 × 80 layer has 8,000 weights. A rank-two update uses 100 × 2 + 2 × 80 = 360 new weights when the base stays fixed.",
+    "order": [
+     "19-level-5",
+     "19-efficient-rank-trace",
+     "19-native-lora-train",
+     "19-native-preference",
+     "19-efficient-accumulation-trace",
+     "19-efficient-quantize-trace"
+    ]
+   },
+   {
+    "title": "Constrain tool calls and measure regressions",
+    "why": "Trace the assistant’s tool loop, stop repeated discovery requests and limit actions to permitted lookups. Evaluate errors by depot so a gain at one site cannot conceal a loss at another.",
+    "example": "Across two depots, correct replies change from 80 to 90 and from 16 to 10 on unchanged workloads. The total improves by four, yet the second depot loses six correct replies.",
+    "order": [
+     "19-level-6",
+     "19-level-7",
+     "19-cursor-stop-trace",
+     "19-level-8",
+     "19-score-confidence-trace",
+     "19-slice-regression-trace",
+     "19-level-9"
+    ]
+   },
+   {
+    "title": "Keep the assistant responsive under load",
+    "why": "Estimate the memory and time each request needs, then test a versioned predictor and a retrieval service. Monitor slow responses, contain a simulated overload and recover a missing training partition before accepting an updated model.",
+    "example": "A batch can hold 64 tokens. Requests of 24 and 36 fit together, leaving room for 4 tokens. An 8-token request needs a later batch or a different allocation.",
+    "order": [
+     "19-level-10",
+     "19-efficient-roofline-trace",
+     "19-native-online-softmax",
+     "19-pad-budget-trace",
+     "19-efficient-dispatch-trace",
+     "19-deploy-model",
+     "19-deploy-retrieval",
+     "19-level-11",
+     "19-tail-latency-trace",
+     "work-2-19-5",
+     "work-3-19-3"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 20,
+  "goal": "Build a review harness that accepts a proposed Harbor change only when the tests, reviewer and revision agree.",
+  "transfer": "Your assistant can reject a citation it never retrieved. Apply the same evidence requirement to a coding agent that claims a patch passed its tests.",
+  "units": [
+   {
+    "title": "Define what the agent may change",
+    "why": "Turn a request into observable acceptance criteria and a list of approved files. A passing test has little value if you cannot say which requirement it exercises.",
+    "example": "An agent may change counter.py. A diff touching counter.py and policy.py leaves policy.py outside the approved scope, even if the current tests pass.",
+    "order": [
+     "20-start-1",
+     "20-level-1",
+     "20-trace-contract-trace",
+     "20-level-2",
+     "20-patch-scope-trace",
+     "work-0-20-0"
+    ]
+   },
+   {
+    "title": "Challenge the agent’s green dashboard",
+    "why": "Use independent tests to expose a defect and check that a deliberate fault is caught. Locate the first broken revision and test whether an existing caller can still use the changed function.",
+    "example": "The counter handles [2, 3] but crashes on []. A suite that exercises only nonempty lists still turns green, so keep the failing empty input as a regression case.",
+    "order": [
+     "20-level-3",
+     "20-test-sensitivity-trace",
+     "20-call-shapes-trace",
+     "20-first-regression-trace",
+     "work-0-20-1",
+     "20-onto-diff-trace",
+     "20-graph-guard"
+    ]
+   },
+   {
+    "title": "Approve only the reviewed revision",
+    "why": "Trace who ran each check and which revision it covers. Repair the decision logic, review the result and extend it to accept reports only from trusted reviewers.",
+    "example": "A failing behavior was caught on revision 8, but the proposed change is revision 9. If no one reran that check on 9, hold the change until the missing evidence arrives.",
+    "order": [
+     "20-level-4",
+     "20-native-agent-replay",
+     "20-level-5",
+     "20-current-checks-trace",
+     "work-0-20-2",
+     "work-0-20-3",
+     "work-0-20-4"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 21,
+  "goal": "Build a reproducible trial that compares a proposed Harbor scheduling rule with a baseline on the same simulated shifts.",
+  "transfer": "Your agent review tied every test to the revision it examined. Carry that habit into an experiment by tying each claim to a protocol, a code version and the observations that could refute it.",
+  "units": [
+   {
+    "title": "Turn a headline into a test",
+    "why": "Read a paper for the specific outcome, population and comparison behind its claim. Decide whether a depot, a shift or an individual job should count as one independent observation.",
+    "example": "One depot records delays of 2 and 4 minutes. A second records 9. Giving each depot one vote yields (3 + 9) / 2 = 6 minutes, compared with 5 when every observation gets a vote.",
+    "order": [
+     "21-start-1",
+     "21-level-1",
+     "21-unit-weight-trace",
+     "work-0-21-0",
+     "21-onto-falsify-trace"
+    ]
+   },
+   {
+    "title": "Match comparable shifts before analysis",
+    "why": "A faster dispatch policy may simply have received lighter workloads. Keep both policies on the same cases, detect overlap between data splits and identify pairs with missing or duplicate runs.",
+    "example": "A shift takes 15 minutes under the baseline and 11 under the candidate, a paired gain of 4 minutes. A separate shift with two baseline runs and no candidate cannot produce that comparison.",
+    "order": [
+     "21-level-2",
+     "21-paired-blocks-trace",
+     "21-native-study-leakage",
+     "21-level-3"
+    ]
+   },
+   {
+    "title": "Count assignments behind the result",
+    "why": "Reproduce Harbor’s disputed probability by enumerating the possible assignments within pairs. Repair the calculation so equally likely assignments still count when they produce identical totals.",
+    "example": "For two paired gains of 1, the four sign assignments produce totals of 2, 0, 0 and −2. Only one of four is at least as large as the observed 2.",
+    "order": [
+     "21-paired-flips-trace",
+     "work-0-21-1",
+     "work-0-21-2"
+    ]
+   },
+   {
+    "title": "Budget for uncertainty and missing outcomes",
+    "why": "Resample complete pairs, plan for a useful level of precision and ask how multiple comparisons affect the strength of the evidence. Review what the result would mean if some outcomes never arrived.",
+    "example": "A trial has six successes, two failures and two missing outcomes. With ten planned observations the success rate could be as low as 60% or as high as 80%.",
+    "order": [
+     "21-level-4",
+     "21-mean-precision-trace",
+     "21-holm-family-trace",
+     "21-missing-outcome-trace",
+     "work-0-21-3"
+    ]
+   },
+   {
+    "title": "Freeze the protocol and run it",
+    "why": "Specify which direction counts as evidence before opening the results. Extend the test to support those planned comparisons, register a minimum useful gain and write a scheduling policy whose output you can reproduce.",
+    "example": "A job with deadline 8, finish time 11 and weight 4 contributes 12 weighted minutes of delay. If the baseline loses 32 and your rule loses 20 on that shift, the paired gain is 12.",
+    "order": [
+     "21-level-5",
+     "21-level-6",
+     "work-0-21-4",
+     "work-4-21-0",
+     "work-4-21-1"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 22,
+  "goal": "Reconstruct Fisher’s Table II from the supplied observations and use the same audit process to check Harbor’s scheduling study.",
+  "transfer": "You saved a scheduling rule, seed and paired outcomes. Treat that run as another investigator’s work and test whether the recorded procedure can recover the individual results.",
+  "units": [
+   {
+    "title": "Specify the result to reproduce",
+    "why": "Locate the exact table entries, units and versions needed for a fair comparison. Trace a library seed through its implementation to see which parts of a run it controls.",
+    "example": "A target of 5.006 centimeters equals 50.06 millimeters. Comparing those numbers before converting the units would create a discrepancy even with the right data.",
+    "order": [
+     "22-start-1",
+     "22-package-drift-trace",
+     "22-level-1",
+     "work-1-22-9"
+    ]
+   },
+   {
+    "title": "Recover the original observation set",
+    "why": "Match records by identity before applying filters. Use the missing row in Harbor’s calibration benchmark to distinguish a repeated delivery from two legitimate observations that happen to share a value.",
+    "example": "A runner receives IDs [4, 4, 7]. The retry leaves two distinct rows. Both still belong in the sample if their predictor values happen to be equal.",
+    "order": [
+     "22-level-2",
+     "work-0-22-0",
+     "22-pair-by-id-trace",
+     "22-level-3",
+     "22-fold-membership-trace",
+     "work-0-22-1",
+     "22-onto-isomorphic-trace"
+    ]
+   },
+   {
+    "title": "Rebuild estimates from the underlying rows",
+    "why": "Reconstruct group means and pool correct predictions over comparable held-out folds. Then fit the calibration line and check whether preserving row identity restores its published coefficients.",
+    "example": "Two test folds give 8 correct out of 10 and 45 out of 50. Pooling the rows yields 53/60, about 88.3%. Averaging the two percentages gives 85% and gives the small fold extra influence.",
+    "order": [
+     "22-level-4",
+     "22-pool-folds-trace",
+     "22-quartet-slope-trace",
+     "work-0-22-2"
+    ]
+   },
+   {
+    "title": "Explain agreement and isolate discrepancies",
+    "why": "Apply the tolerance specified for each target and recover the spread across runs. Review the corrected fit and remove one observation at a time to find which record affects its slope most.",
+    "example": "Suppose the fitted slope is 2.00. Removing row 1 gives 1.91 and removing row 2 gives 2.02. Of these two rows, row 1 has the larger absolute influence at 0.09.",
+    "order": [
+     "22-level-5",
+     "22-reference-scale-trace",
+     "22-seed-spread-trace",
+     "work-0-22-3",
+     "work-0-22-4"
+    ]
+   },
+   {
+    "title": "Rerun Harbor and compare every pair",
+    "why": "Execute the frozen scheduling policy and compare every paired observation with the archive. Distinguish repeating that computation from combining estimates obtained by separate investigations.",
+    "example": "Recorded gains [2, 8] and replayed gains [4, 6] both average 5. The first shift differs by 2, so an exact replay has failed despite agreement on the headline number.",
+    "order": [
+     "22-level-6",
+     "work-4-22-2",
+     "22-native-replication-synthesis"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 23,
+  "goal": "Build a dissertation evidence audit for an original Harbor experiment and defend the limits of its claims.",
+  "transfer": "Your reproduction work established whether a saved result can be recovered. Use that procedure as a control while testing a new explanation that makes a different prediction.",
+  "units": [
+   {
+    "title": "Separate rival explanations before building",
+    "why": "Develop an original question about Harbor and name an observation that would favor one explanation over another. Record the proposed test before you see results so later discoveries can be labeled exploratory.",
+    "example": "One explanation predicts 2 to 4 minutes saved under heavy traffic. Another predicts 7 to 9. A measured gain of 3 agrees with the first range and falls outside the second.",
+    "order": [
+     "23-start-1",
+     "23-competing-models-trace",
+     "23-level-1",
+     "23-freeze-protocol-trace"
+    ]
+   },
+   {
+    "title": "Lock the comparison and challenge transfer",
+    "why": "Build a prototype and record which features and labels were available at each cutoff. Select a candidate on validation data, then check the earlier scheduling policy on new shifts with longer jobs and larger penalties.",
+    "example": "Two candidates have validation scores of 83 and 81. If their test scores are 78 and 84, report 78 for the first candidate selected on validation. Switching after seeing 84 would contaminate the test.",
+    "order": [
+     "23-level-2",
+     "23-time-barrier-trace",
+     "23-level-3",
+     "23-selection-wall-trace",
+     "work-4-23-3"
+    ]
+   },
+   {
+    "title": "Isolate what each change contributes",
+    "why": "Harbor’s routing and staging teams both claim credit. Compare the baseline, each change alone and both together, then reproduce the bug that lets a heavily sampled depot dominate the verdict.",
+    "example": "The four scores are 10 for baseline, 13 with routing, 12 with staging and 18 together. The interaction is 18 − 13 − 12 + 10 = 3 points beyond the sum of the separate gains.",
+    "order": [
+     "23-level-4",
+     "23-factor-effects-trace",
+     "23-native-ablation-defense",
+     "work-0-23-0",
+     "work-0-23-1",
+     "work-0-23-2",
+     "23-onto-ablation-trace"
+    ]
+   },
+   {
+    "title": "Find where the conclusion breaks",
+    "why": "Compare accuracy with latency and specify how close results must be to count as practically equivalent. Stress-test the repaired conclusion by removing a whole depot, including all its repeated runs.",
+    "example": "Three depots have interaction estimates of 6, 2 and 1. The equally weighted mean is 3. Removing the first depot lowers it to 1.5, which no longer clears a strict threshold of 2.",
+    "order": [
+     "23-budget-frontier-trace",
+     "23-equivalence-band-trace",
+     "23-case-removal-trace",
+     "work-0-23-3",
+     "work-0-23-4"
+    ]
+   },
+   {
+    "title": "Defend only claims the record supports",
+    "why": "Link each dissertation claim to its evidence, including assumptions inherited from earlier claims. Answer a challenge to the baseline and prepare an executable replication packet for a separate investigator.",
+    "example": "Claim B relies on claim A’s clean evaluation split. Even a complete timing log for B cannot establish its generalization claim if the split supporting A cannot be verified.",
+    "order": [
+     "23-level-5",
+     "23-defense-chain-trace",
+     "23-level-6",
+     "work-4-23-4",
+     "work-4-23-5",
+     "23-onto-justify-trace",
+     "23-graph-lineage",
+     "23-graph-audit"
+    ]
+   }
+  ]
+ },
+ {
+  "s": 24,
+  "goal": "Build a maintainer portfolio that lets another engineer run Harbor, inspect its research evidence and decide whether a release is ready for handoff.",
+  "transfer": "Bring the dissertation’s claim audit into the release process by connecting each promised capability to a reproducible case, a responsible maintainer and a recorded limitation.",
+  "units": [
+   {
+    "title": "Turn research into a reproducible case",
+    "why": "Choose evidence another engineer can check on the same workload. Present the original problem, the measured change and the conditions that limit the comparison.",
+    "example": "Reducing a replay from 800 to 600 milliseconds on the same input saves 200 milliseconds, or 25%. Keep the original input and timing method with the claim.",
+    "order": [
+     "24-start-1",
+     "24-level-1",
+     "24-impact-baseline-trace"
+    ]
+   },
+   {
+    "title": "Prepare a contribution someone can review",
+    "why": "Select a version that signals compatibility, identify accountable reviewers and verify the quickstart against actual output. Apply that discipline to a disputed Harbor release calculation.",
+    "example": "A backwards-compatible feature added to version 2.4.1 moves it to 2.5.0 under the project’s release rule. A change that breaks an existing call would instead require 3.0.0.",
+    "order": [
+     "24-level-2",
+     "24-version-decision-trace",
+     "24-review-routing-trace",
+     "24-level-3",
+     "24-doc-examples-trace",
+     "work-0-24-0"
+    ]
+   },
+   {
+    "title": "Explain a disputed reliability calculation",
+    "why": "Reconstruct arrivals and overlapping outage windows while explaining the algorithm to an interviewer. Use the same accounting discipline to show why splitting a report must preserve Harbor’s release verdict.",
+    "example": "At a budget of one failure per thousand requests, windows of 450 and 550 requests together permit one failure. Rounding each window down separately would permit zero.",
+    "order": [
+     "24-level-4",
+     "24-window-counter-trace",
+     "24-incident-handoff-trace",
+     "24-reliability-budget-trace",
+     "work-0-24-1",
+     "work-0-24-2"
+    ]
+   },
+   {
+    "title": "Hand over the release decision",
+    "why": "Evaluate the canary against its baseline, answer the reviewer and check who can recover the service if the rollout fails. Tie the technical decision to an owner, a backup and a rehearsed rollback.",
+    "example": "A window of 3,000 requests permits three failures under Harbor’s rule. With one already observed and two predicted, the canary fits the budget exactly. Naming the same person twice still blocks the handoff.",
+    "order": [
+     "24-level-5",
+     "24-native-release-review",
+     "work-0-24-3",
+     "work-0-24-4",
+     "24-onto-migration-trace",
+     "24-graph-release"
+    ]
+   }
+  ]
+ }
+]

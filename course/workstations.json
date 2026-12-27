@@ -1,0 +1,463 @@
+[
+  {
+    "titles": [
+      "CPU instructions",
+      "C expressions",
+      "Memory & pointers"
+    ],
+    "label": "Run the C fragment",
+    "src": "compiler c",
+    "steps": [
+      "Open `first.c` from the first lesson in this subject. Keep its include directive and main function. Replace the two lines inside main above `return 0;` with this lesson’s fragment.",
+      "Print the changed variable before returning. Use `printf(\"%u\", r);` for the unsigned register example, `printf(\"%d\", groups);` for groups or `printf(\"%d\", x);` for the pointer example.",
+      "Rebuild with `gcc -Wall -std=c17 first.c -o first && ./first` in Bash. Compare the result with the comment. Do one change at a time."
+    ]
+  },
+  {
+    "titles": [
+      "DNS resolution",
+      "TLS identity"
+    ],
+    "label": "Inspect Python’s network tools",
+    "src": "socket ssl",
+    "steps": [
+      "Save the example in a new file named `lookup_demo.py`. Keep the default TLS settings. Run with `python lookup_demo.py`. The cache and certificate settings can be examined without a live request.",
+      "For DNS, a commented line is an illustration only. The cache time shown here is simulated. For TLS the Boolean confirms the client’s hostname-checking setting. It does not verify a specific remote service."
+    ]
+  },
+  {
+    "titles": [
+      "HTTP requests",
+      "REST semantics"
+    ],
+    "label": "Read the HTTP message",
+    "src": "networkintro devtools",
+    "steps": [
+      "These lines are a request as it might look on the wire. Use the local status page from Networking to inspect a real GET in the browser’s Network panel.",
+      "Select the request and compare the method, destination and path. The earlier file server can read files and does not implement a room update. Review the PUT example on paper without sending it to a third-party host."
+    ]
+  },
+  {
+    "titles": [
+      "Selecting rows with SQL",
+      "Joining tables",
+      "Aggregating data",
+      "Indexes",
+      "Transactions",
+      "Query tuning",
+      "Migrations"
+    ],
+    "label": "Make a PostgreSQL practice table",
+    "src": "pgenv postgres",
+    "steps": [
+      "Open SQL Shell (psql) and connect to your own local training database. In a fresh session run `CREATE TEMP TABLE rooms(id int PRIMARY KEY, pod int, room_no int, busy boolean);` then `INSERT INTO rooms VALUES (1,2,12,false),(2,1,8,false);`.",
+      "Add related rows with `CREATE TEMP TABLE visits(id int, room_id int, pod int);` and `INSERT INTO visits VALUES (10,1,2),(11,1,2),(12,2,1);`. These tables belong to this practice session.",
+      "Run the lesson’s SQL in that session. Check rows with `SELECT * FROM rooms ORDER BY id;` and inspect columns or indexes with `\\d rooms`. Use a fresh session to repeat schema changes. The temporary tables disappear at disconnect."
+    ]
+  },
+  {
+    "titles": [
+      "Keys & data modeling",
+      "Postgres constraints"
+    ],
+    "label": "Try a constraint without keeping the table",
+    "src": "pgenv transactions",
+    "steps": [
+      "Connect to a clean local training database with psql. Enter `BEGIN;`. Run the CREATE statement from the lesson inside the transaction.",
+      "For pods try `INSERT INTO pods VALUES (1),(1);`. For bays try `INSERT INTO bays VALUES (-1);`. Read the constraint error. Enter `ROLLBACK;` to leave the test transaction and undo its table creation."
+    ]
+  },
+  {
+    "titles": [
+      "MongoDB documents"
+    ],
+    "label": "Open MongoDB locally",
+    "src": "mongoInstall mongosh",
+    "steps": [
+      "Use MongoDB Community Edition and the MongoDB Shell, mongosh, from the official instructions for your OS. Start the local database service. Type `mongosh \"mongodb://127.0.0.1:27017\"` in a terminal.",
+      "At the mongosh prompt switch to an unused practice database with `use peak_demo`. Enter `db.rooms.insertMany([{stock:{masks:2}},{stock:{masks:4}}])` once.",
+      "Run the find expression. Only the document with four masks qualifies. Change the operator to `$gte` and compare both results. Type `exit` to leave the shell."
+    ]
+  },
+  {
+    "titles": [
+      "Redis expiration"
+    ],
+    "label": "Watch a Redis key expire",
+    "src": "redisInstall redisCli",
+    "steps": [
+      "Install the open-source Redis server and CLI for a supported local Linux environment using the linked guide. Use a fresh local instance bound to loopback. Start the service and check `redis-cli PING` for PONG.",
+      "Open `redis-cli`. Enter the lesson command once, then `GET bay:1` and `TTL bay:1`. Check again after one minute. A missing key should return a nil value. Type `QUIT` to exit."
+    ]
+  },
+  {
+    "titles": [
+      "Neo4j relationships"
+    ],
+    "label": "Query a local graph",
+    "src": "neoInstall neoBrowser",
+    "steps": [
+      "Start a new Neo4j Community database locally using the installation guide. Open its browser interface, normally `http://localhost:7474`, and connect with the local credentials you configured.",
+      "In the Cypher editor run `CREATE (:Unit {name:'A'})-[:SENDS]->(:Unit {name:'B'})` once. Run the lesson query separately. The destination should be B. Reverse only the arrow in the query to test which end you select."
+    ]
+  },
+  {
+    "titles": [
+      "pgvector distance"
+    ],
+    "label": "Search two practice vectors",
+    "src": "pgsql pgenv",
+    "steps": [
+      "Use the pgvector installation guide for your local PostgreSQL version. In a dedicated database with the extension available, run `CREATE EXTENSION IF NOT EXISTS vector;`. Check installed extensions with `\\dx`.",
+      "In the same session run `CREATE TEMP TABLE items(id int, v vector(2));` and `INSERT INTO items VALUES (1,'[9,9]'), (2,'[1,2]');`.",
+      "Execute the example. Row 2 matches the query exactly. Change the query to `'[8,9]'` and compare the closest row."
+    ]
+  },
+  {
+    "titles": [
+      "Tested backups"
+    ],
+    "label": "Rehearse a restore",
+    "src": "backups postgres",
+    "steps": [
+      "In a terminal with PostgreSQL client tools use `createdb peak_source` and `createdb peak_restore` for two fresh local databases. If either name is already taken, choose unused names. Add a small table and one synthetic row to the source.",
+      "Run `pg_dump -Fc -f peak.dump peak_source` in that terminal. Using the output-file flag preserves binary data across shells. Restore only to the empty target with `pg_restore --exit-on-error -d peak_restore peak.dump`.",
+      "Connect to the restored database and compare rows and schema with the original. Preserve your source throughout the exercise. Never target an existing working database."
+    ]
+  },
+  {
+    "titles": [
+      "Semantic HTML",
+      "Accessible forms"
+    ],
+    "label": "Use an HTML file",
+    "src": "cssweb html",
+    "steps": [
+      "Return to `index.html` in your web practice folder. Replace its main region with this example. Keep one main element and put form controls inside it.",
+      "Save and reload in the browser. Inspect the heading in developer tools. For a form, click the label and confirm that focus moves to the intended input. Try Tab without using the mouse."
+    ]
+  },
+  {
+    "titles": [
+      "CSS cascade",
+      "Flexible layouts"
+    ],
+    "label": "Connect a style sheet",
+    "src": "css flex",
+    "steps": [
+      "Create `board.css` beside `index.html`. Put `<link rel=\"stylesheet\" href=\"board.css\">` after the title. Put `<div class=\"list\"><p class=\"tile\" id=\"one\">One</p><p>Two</p></div>` in main.",
+      "Save the lesson’s rules in board.css. Reload and inspect the first paragraph’s Styles panel. For wrapping, add `.list p {min-width: 160px}` and narrow the window until the items separate."
+    ]
+  },
+  {
+    "titles": [
+      "JavaScript transformations",
+      "The DOM",
+      "Asynchronous JavaScript"
+    ],
+    "label": "Run JavaScript in the browser",
+    "src": "dom devtools websrv",
+    "steps": [
+      "In a fresh practice directory create `index.html` with `<p id=\"bay\">Waiting</p><script src=\"board.js\"></script>`. Save the example as `board.js` beside it.",
+      "From that folder run `python -m http.server 8000 --bind 127.0.0.1`. Visit `http://127.0.0.1:8000/`. Open Developer Tools, then Console. Save and reload after edits.",
+      "For the async example add `load().then(console.log)` to the file. A missing /status returns false. Create a plain file called status in that folder and reload to see true. Stop the local server with Ctrl+C."
+    ]
+  },
+  {
+    "titles": [
+      "TypeScript narrowing"
+    ],
+    "label": "Check and compile TypeScript",
+    "src": "tsget nodeget npminit",
+    "steps": [
+      "Install Node.js LTS, reopen a terminal and check `node --version` and `npm --version`. In a new empty practice folder run `npm init -y` followed by `npm install --save-dev typescript`.",
+      "Save the example as `size.ts`. Add `console.log(size(\"bay\"), size(7));`. Run `npx tsc --strict size.ts` in that folder.",
+      "Run `node size.js` to see 3 and 7. Try a Boolean input and run the type checker again. Read its explanation before changing the accepted types."
+    ]
+  },
+  {
+    "titles": [
+      "React components",
+      "React state"
+    ],
+    "label": "Mount a component locally",
+    "src": "reactget nodevite nodeget",
+    "steps": [
+      "With a supported Node.js LTS installed, open a practice folder. Run `npm create vite@latest board -- --template react`. Enter `cd board`, run `npm install` and start `npm run dev`. Open the local URL printed by Vite.",
+      "For the component demo, replace `src/App.jsx` with the Bed function and `export default function App(){return <Bed id={4} />}`. Keep the tag inside App. Save to render 4.",
+      "For the state demo begin the file with `import {useState} from \"react\"`. Put its two example declarations inside `export default function App(){ ... }` and finish that function with `return <button onClick={increment}>{n}</button>`. Click twice and watch the count. Stop the server with Ctrl+C."
+    ]
+  },
+  {
+    "titles": [
+      "Next.js routes"
+    ],
+    "label": "Create a Next.js route",
+    "src": "nextget nodeget",
+    "steps": [
+      "In an empty parent directory use a supported Node.js LTS and run `npx create-next-app@latest queue-board`. Choose TypeScript and App Router. Run `cd queue-board` followed by `npm run dev`.",
+      "Find the existing app directory, either app or src/app. Create `roster/page.tsx` under it. Save the example, then visit /roster at the printed development address. You should see Staff. Stop with Ctrl+C."
+    ]
+  },
+  {
+    "titles": [
+      "Node event loop"
+    ],
+    "label": "Run Node from the terminal",
+    "src": "nodeget node",
+    "steps": [
+      "Install Node.js LTS for your OS. Reopen the terminal and enter `node --version`. Save the example as `order.js` in a new folder.",
+      "In that folder run `node order.js`. Label the lines produced immediately and the one scheduled for later. Increase the timeout and run again."
+    ]
+  },
+  {
+    "titles": [
+      "FastAPI routes"
+    ],
+    "label": "Add a route to a live practice app",
+    "src": "faststart fastapi",
+    "steps": [
+      "Open main.py from the first service exercise. Paste the example below the existing app declaration. Save it and run `fastapi dev main.py` in the activated practice environment.",
+      "Open `http://127.0.0.1:8000/docs` and expand the rooms route. Try a whole number and a word as the path parameter. Compare the successful response with validation feedback. Stop with Ctrl+C."
+    ]
+  },
+  {
+    "titles": [
+      "GraphQL selection"
+    ],
+    "label": "Read a GraphQL selection",
+    "src": "graphqlLearn graphql",
+    "steps": [
+      "Open the linked GraphQL query guide and follow its example schema. A query is valid only against a schema that defines those field names. The unit field here belongs to an imagined practice service.",
+      "In a text file model a unit with id, name and location. Draw the expected JSON response using only the requested fields. Change the selection and predict which fields disappear."
+    ]
+  },
+  {
+    "titles": [
+      "End-to-end tests"
+    ],
+    "label": "Open a browser test project",
+    "src": "e2e nodeget playNode",
+    "steps": [
+      "In a clean folder with Node.js installed, run `npm init playwright@latest`. Select TypeScript, browser installation and local tests. Skip CI setup for this practice. Run `npx playwright test --headed` for the supplied sample.",
+      "Create a test using the starter’s test and expect imports. Inside the async test callback use `await page.setContent('<button onclick=\"this.textContent=&quot;Saved&quot;\">Save</button>')` before the two example lines. The markup is a local test fixture.",
+      "Run that test again and confirm it goes green. Change the expected label to an incorrect one and inspect which locator times out."
+    ]
+  },
+  {
+    "titles": [
+      "Authenticated encryption"
+    ],
+    "label": "Run a local library example",
+    "src": "crInstall fernet",
+    "steps": [
+      "In a fresh Python environment run `python -m pip install cryptography`. Save the example locally as `sealed_demo.py`. Keep the sample synthetic. The key exists only during this practice run.",
+      "Add `print(box.decrypt(token) == b\"demo\")` and run `python sealed_demo.py`. Confirm the original content comes back. Leave keys and real application data out of saved drafts."
+    ]
+  },
+  {
+    "titles": [
+      "Secrets management"
+    ],
+    "label": "Practice with a fake setting",
+    "src": "osenv secrets",
+    "steps": [
+      "In a new PowerShell terminal set `$env:SERVICE_KEY=\"training-only\"`. In Bash set `export SERVICE_KEY=training-only` instead. Use only this disposable value. Save the example as `settings_demo.py`.",
+      "Add `print(bool(key))` to confirm presence without displaying the value. Run `python settings_demo.py` in that terminal. Compare with a separate clean shell without the setting. Close the practice shell."
+    ]
+  },
+  {
+    "titles": [
+      "Docker images"
+    ],
+    "label": "Build your own local image",
+    "src": "docker dockerrun",
+    "steps": [
+      "Create a new folder containing only a file named `Dockerfile` with the example and a file `main.py` containing `print(\"Started\")`. Check that the engine is running with `docker version`.",
+      "In that folder use `docker build -t peak-demo .` then `docker run --rm peak-demo`. Look for Started. Change the Python text, rebuild and compare. The dot is the build directory."
+    ]
+  },
+  {
+    "titles": [
+      "Kubernetes reconciliation"
+    ],
+    "label": "Observe a local cluster",
+    "src": "kind kubectl",
+    "steps": [
+      "For optional desktop practice install kind and kubectl from their official tools pages with Docker running. Run `kind create cluster --name peak-practice`. This uses your own computer. Check that `kubectl config current-context` reports kind-peak-practice.",
+      "Use `kubectl --context kind-peak-practice create deployment demo --image=nginx:alpine --replicas=2`. Run `kubectl --context kind-peak-practice get pods` as the new containers start.",
+      "Compare available and requested replicas with `kubectl --context kind-peak-practice get deployments`. When done, remove only the disposable cluster you created with `kind delete cluster --name peak-practice`."
+    ]
+  },
+  {
+    "titles": [
+      "Terraform plans"
+    ],
+    "label": "Create a plan without a provider",
+    "src": "tfget localtf tfp",
+    "steps": [
+      "Install the Terraform CLI and verify `terraform version`. In an empty directory save `output \"capacity\" { value = 3 }` as main.tf. This exercise uses no cloud resources or credentials.",
+      "Run `terraform init`, then `terraform validate`. Run the plan command and inspect the proposed output with `terraform show review.tfplan`. Change 3 to 4 and compare a new plan. Keep plan files out of version control."
+    ]
+  },
+  {
+    "titles": [
+      "AWS identity",
+      "Continuous delivery"
+    ],
+    "label": "Review configuration offline",
+    "src": "aws cicd actionperm",
+    "steps": [
+      "Use an empty practice folder. Treat policy and workflow fragments as reading exercises. Open them as plain text in VS Code. Keep real credentials and deployment targets out of the folder.",
+      "For identity, list the actor, allowed actions and resource scope, then mark one forbidden action. For a workflow, trace the needs field to its upstream job. Decide what should happen if that job fails. No hosted run is required."
+    ]
+  },
+  {
+    "titles": [
+      "Pipeline dependencies"
+    ],
+    "label": "Read a workflow before running it",
+    "src": "airflow pipelines",
+    "steps": [
+      "The example uses Airflow task objects inside a directed acyclic graph. It is a fragment. Draw the three tasks and write the required input and produced output below each one.",
+      "For a local desktop lab, follow Airflow’s standalone quick start in a separate Linux or WSL environment using its version-matched installation constraints. Open its local UI and select Graph on a sample DAG. Trace an upstream task. Stop the local process when done."
+    ]
+  },
+  {
+    "titles": [
+      "Warehouse grain",
+      "Data quality"
+    ],
+    "label": "Run SQL on a local sample",
+    "src": "duck quality",
+    "steps": [
+      "Create a virtual environment, run `python -m pip install duckdb` and open Python in that environment. Enter `import duckdb`. Use `duckdb.sql(\"CREATE TABLE notes AS SELECT * FROM (VALUES (1),(1),(2)) AS t(visit_id)\")`.",
+      "Create visits with `duckdb.sql(\"CREATE TABLE visits AS SELECT * FROM (VALUES (1),(NULL)) AS t(id)\")`. Put the lesson query inside `duckdb.sql(\"…\").show()` in place of the ellipsis. Compare rows and unique IDs. Exit Python to discard this in-memory exercise."
+    ]
+  },
+  {
+    "titles": [
+      "Ontologies",
+      "Knowledge graphs"
+    ],
+    "label": "Open a tiny RDF graph",
+    "src": "rg rdfl",
+    "steps": [
+      "Run `python -m pip install rdflib` in an isolated environment. Create `model.ttl` and begin with `@prefix : <urn:peak:> .` plus `@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .` and `@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .` on separate lines.",
+      "Add the lesson’s Turtle statements or the sample triple `:r1 :coveredBy :north .`. At the Python prompt enter `from rdflib import Graph` and `g = Graph().parse(\"model.ttl\", format=\"turtle\")`. Use `print(len(g))` to count stored triples.",
+      "For a query use `print(list(g.query(\"PREFIX : <urn:peak:> SELECT ?team WHERE { :r1 :coveredBy ?team . }\")))`. An empty result is expected if that relationship is absent."
+    ]
+  },
+  {
+    "titles": [
+      "Matrix shapes",
+      "Reproducibility"
+    ],
+    "label": "Run NumPy locally",
+    "src": "numpyintro jupyter",
+    "steps": [
+      "In an activated Python environment run `python -m pip install numpy`. Save the demonstration as `experiment.py` and run `python experiment.py` twice. Record dimensions or seed values along with the output.",
+      "For a notebook version install `python -m pip install jupyterlab` and run `jupyter lab`. Choose a Python notebook in the local tab. Run a cell with Shift+Enter. Restart the kernel and run from the top to catch hidden dependencies."
+    ]
+  },
+  {
+    "titles": [
+      "Fit & predict",
+      "Data leakage",
+      "Cross-validation"
+    ],
+    "label": "Use a scikit-learn environment",
+    "src": "skinstall pipeline",
+    "steps": [
+      "Create a new virtual environment, activate it and run `python -m pip install scikit-learn`. Check the interpreter from VS Code’s interpreter selector. Save the example as `experiment.py` outside the environment directory.",
+      "Run `python experiment.py` inside the same environment. Change only the prediction input, pipeline step or fold count and rerun. Record the change alongside the new result. Never fit on the held-out rows."
+    ]
+  },
+  {
+    "titles": [
+      "PyTorch tensors",
+      "Neural layers",
+      "Automatic differentiation",
+      "Training loop",
+      "Attention weights"
+    ],
+    "label": "Run PyTorch on CPU",
+    "src": "torchinstall torchopt",
+    "steps": [
+      "Choose your platform and CPU on the official installation page, then run its Python install command in an activated environment. Verify with `python -c \"import torch; print(torch.__version__)\"`. Use a filename other than torch.py.",
+      "Save the example in `network.py`. Run `python network.py`. Inspect the printed shape, parameter count, gradient, loss or weights. A randomly initialized layer can give a different loss on each run. For the same starting weights put `torch.manual_seed(7)` immediately after importing torch."
+    ]
+  },
+  {
+    "titles": [
+      "Local LLM APIs"
+    ],
+    "label": "Call a local model from Python",
+    "src": "ollamaapi ola",
+    "steps": [
+      "For the fixture in this lesson no server is needed. To try an actual local model, start Ollama on your computer. Use `ollama list` to choose an already installed local model. Use its exact name instead of local in the example. Use only fictional inputs.",
+      "In your own `client.py` add `import json, urllib.request`. After the body add `req = urllib.request.Request(\"http://127.0.0.1:11434/api/chat\", data=json.dumps(body).encode(), headers={\"Content-Type\":\"application/json\"})`.",
+      "Add `print(json.load(urllib.request.urlopen(req, timeout=60))[\"message\"][\"content\"])` and run `python client.py`. If no model is installed, keep using the earlier fixture. The browser lab does not make network calls."
+    ]
+  },
+  {
+    "titles": [
+      "MCP tools"
+    ],
+    "label": "Inspect a test tool list",
+    "src": "mcpinspect mcpget",
+    "steps": [
+      "Open the official Python server guide in a separate folder with a disposable environment. Use only an example tool you have read and understand with fictional data. The displayed JSON is a protocol message. It cannot start a server by itself.",
+      "With Node.js installed, run `npx @modelcontextprotocol/inspector` in a terminal. Open the local URL printed by the tool. Choose the local process transport (stdio) and your own reviewed server command and arguments.",
+      "Connect, open Tools and list the advertised names and input schemas. Identify what permissions each would need. Stop before calling any tool with external effects. Stop the local process afterward."
+    ]
+  },
+  {
+    "titles": [
+      "Independent tests",
+      "Unit tests"
+    ],
+    "label": "Run the tests with pytest",
+    "src": "pytest agenttests",
+    "steps": [
+      "In your practice environment run `python -m pip install pytest`. Save the example as `test_rule.py`. If the example uses top-level assertions, group them under `def test_boundary():` with four spaces of indentation.",
+      "From that folder run `python -m pytest -q`. Look for the number of tests collected and passed. Change one expectation temporarily. Check that the report points to the intended line, restore it and rerun."
+    ]
+  },
+  {
+    "titles": [
+      "Agent permissions"
+    ],
+    "label": "Check workflow permissions",
+    "src": "actionperm agentsecurity",
+    "steps": [
+      "In VS Code read the example as a YAML fragment from a workflow. List the allowed actions and the jobs that inherit that setting. Do the review locally without enabling automation.",
+      "Compare one read task with an attempted repository edit on paper. Review the official permissions table and identify which permission would determine the outcome. Keep this exercise read-only."
+    ]
+  },
+  {
+    "titles": [
+      "Dataset identity",
+      "Filtering the cohort",
+      "Reconstructing the means"
+    ],
+    "label": "Recreate the pinned environment",
+    "src": "iris skinstall reproducibility",
+    "steps": [
+      "Use the clean Python 3.12 environment from this subject’s first exercise. Confirm `python -c \"import sklearn; print(sklearn.__version__)\"` prints 1.8.0. Record the NumPy version too.",
+      "Save the code in `reproduce.py` and run `python reproduce.py`. Keep the feature order, row selection, unrounded values and displayed values in separate columns in your log. Record discrepancies before investigating them."
+    ]
+  },
+  {
+    "titles": [
+      "Open-source contribution",
+      "Technical writing"
+    ],
+    "label": "Practice a change locally",
+    "src": "gitstart gitdiff vscodeMD",
+    "steps": [
+      "Start from a local practice Git repository with a committed README. Open it in VS Code. Create a docs branch and change a sentence or a reproducible shell example in README.md. Use the preview to check formatting.",
+      "Run shell commands in the terminal rather than the Python prompt. Check the change with `git diff --stat` and `git diff`. Follow the steps from an empty folder. A local review requires no public post or pull request."
+    ]
+  }
+]

@@ -1,0 +1,467 @@
+[
+ {
+  "id": "1-project-0",
+  "scope": "The browser parses signed changes, balances a ledger and records an in-memory text log for each valid run, with long-term log storage left to a deployed program.",
+  "walk": [
+   "Give solve one line such as 4,-1,2. Each comma separates one transaction. parse_changes declares its input and output types with str and list[int]. Python still needs the explicit digit checks, because annotations alone do not reject malformed input.",
+   "The parser strips outer spaces and removes at most one leading sign for its digit check. It keeps the sign when calling int. Building the entire list first prevents a bad final entry from leaving earlier changes in the log.",
+   "Ledger starts at zero. Its apply method records an entry number, the signed change and the resulting balance. On the example, the balance moves through 4, 3 and 5. run_ledger returns both the answer and the text so another caller can inspect it. solve returns just the answer.",
+   "Try 6,,2. The missing middle number makes the entire run INVALID and the log stays empty. Compare that with 6,0,2, where the second line records a genuine zero change. The checks also confirm that separate runs cannot inherit an earlier balance."
+  ],
+  "source": "from io import StringIO\n\ndef parse_changes(line: str) -> list[int]:\n    changes = []\n    for position, raw in enumerate(line.split(\",\"), 1):\n        token = raw.strip()\n        digits = token[1:] if token.startswith((\"+\", \"-\")) else token\n        if not digits.isascii() or not digits.isdecimal():\n            raise ValueError(f\"Bad change at entry {position}\")\n        changes.append(int(token))\n    return changes\n\n\nclass Ledger:\n    def __init__(self):\n        self.balance = 0\n        self.count = 0\n        self.log = StringIO()\n\n    def apply(self, amount: int) -> None:\n        self.count += 1\n        self.balance += amount\n        self.log.write(f\"{self.count},{amount:+d},{self.balance}\\n\")\n\n\ndef run_ledger(line: str) -> tuple[str, str]:\n    try:\n        changes = parse_changes(line)\n        ledger = Ledger()\n        for amount in changes:\n            ledger.apply(amount)\n        return str(ledger.balance), ledger.log.getvalue()\n    except ValueError:\n        return \"INVALID\", \"\"\n\n\ndef solve(line):\n    answer, log = run_ledger(line)\n    return answer\n",
+  "checks": "assert solve(\"4,-1,2\") == \"5\"\nassert solve(\"1,,2\") == \"INVALID\"\nassert run_ledger(\"8,9,-\") == (\"INVALID\", \"\")\nassert run_ledger(\" -2 ,+4\") == (\"2\", \"1,-2,-2\\n2,+4,2\\n\")\nassert parse_changes(\"+0,-0,03\") == [0, 0, 3]\nassert solve(\"2.0\") == \"INVALID\"\nassert solve(\"0\") == \"0\"\n",
+  "assignment": "Support RANGE followed by one space and the same change list. Return the lowest and highest running balances as low/high, including the opening zero and every balance after a change. Return INVALID if any entry is malformed or omitted. Keep every unprefixed input working as before.",
+  "cases": [
+   [
+    "RANGE 5,-9,3",
+    "-4/5"
+   ],
+   [
+    "RANGE 6,2,3",
+    "0/11"
+   ],
+   [
+    "RANGE -4,-7",
+    "-11/0"
+   ],
+   [
+    "RANGE 0",
+    "0/0"
+   ],
+   [
+    "RANGE 7,,2",
+    "INVALID"
+   ],
+   [
+    "RANGE 3,-8,10,-2",
+    "-5/5"
+   ],
+   [
+    "RANGE +2, -3 , 1",
+    "-1/2"
+   ]
+  ],
+  "hint": "Before any changes, what balance has already been observed? How could you keep both extremes without retaining a list of every balance?",
+  "extension": "def solve(line):\n    if not line.startswith(\"RANGE \"):\n        return old_solve(line)\n    try:\n        changes = parse_changes(line[6:])\n    except ValueError:\n        return \"INVALID\"\n    low = high = balance = 0\n    for amount in changes:\n        balance += amount\n        low = min(low, balance)\n        high = max(high, balance)\n    return f\"{low}/{high}\"\n",
+  "refs": [
+   "https://docs.python.org/3/library/typing.html",
+   "https://docs.python.org/3/tutorial/classes.html",
+   "https://docs.python.org/3/library/io.html#io.StringIO"
+  ]
+ },
+ {
+  "id": "2-project-0",
+  "scope": "This browser review processes a supplied change list and builds a review summary in memory, while branch history and repository state require an actual Git checkout.",
+  "walk": [
+   "A change list is a snapshot. review_paths walks its comma-separated path strings, preserving exact spelling and case. For this input format commas separate records and the paths have no quoting. Nothing here inspects a filesystem.",
+   "The set seen handles duplicate paths. The first occurrence of src/a.py enters seen and selected. A later copy enters duplicates and cannot increase the count. A different path such as tests/a.py is distinct even though the final component matches.",
+   "The selected list preserves the order of first appearance for the review text. endswith('.py') ignores code.py.txt and code.PY. Keeping both the list and the set costs memory but gives predictable review order and efficient membership checks.",
+   "Try src/a.py,src/a.py,docs/a.md. Compare review_note with solve. The first gives a concise review of what was counted and skipped. The second returns one number. Adding an empty field increments the diagnostic counter without inventing a changed file."
+  ],
+  "source": "def review_paths(line: str) -> dict:\n    seen = set()\n    selected = []\n    duplicates = []\n    other_files = 0\n    empty_fields = 0\n\n    for path in line.split(\",\"):\n        if path == \"\":\n            empty_fields += 1\n            continue\n        if path in seen:\n            duplicates.append(path)\n            continue\n        seen.add(path)\n        if path.endswith(\".py\"):\n            selected.append(path)\n        else:\n            other_files += 1\n\n    return {\n        \"python\": selected,\n        \"other\": other_files,\n        \"duplicates\": duplicates,\n        \"empty\": empty_fields,\n    }\n\n\ndef review_note(report: dict) -> str:\n    selected = report[\"python\"]\n    names = \", \".join(selected) if selected else \"(none)\"\n    lines = [\n        f\"Review {len(selected)} distinct Python files\",\n        names,\n        f\"Other distinct files: {report['other']}\",\n        f\"Repeated entries: {len(report['duplicates'])}\",\n        f\"Empty fields: {report['empty']}\",\n    ]\n    return \"\\n\".join(lines)\n\n\ndef solve(line):\n    report = review_paths(line)\n    return str(len(report[\"python\"]))\n",
+  "checks": "assert solve(\"x.py,x.py\") == \"1\"\nassert solve(\"lib/a.py,tests/a.py,a.py.txt\") == \"2\"\nassert solve(\"A.py,a.py,UP.PY\") == \"2\"\nassert solve(\"\") == \"0\"\nreview = review_paths(\"docs/X,,docs/X,src/m.py,src/m.py\")\nassert review[\"duplicates\"] == [\"docs/X\", \"src/m.py\"]\nassert review[\"empty\"] == 1 and review[\"other\"] == 1\nassert review_note(review).splitlines()[1] == \"src/m.py\"\n",
+  "assignment": "Add TEAM followed by a space and the same change list. Group distinct Python paths by the first directory before the first slash. A file with no slash belongs to the group named . (a single period). For this mode, paths are relative, use forward slashes, have no empty components and may include empty comma fields to skip. Return the largest group as name/count. Break ties by case-sensitive Python string order. Return NONE when no Python paths qualify. Keep every unprefixed input working as before.",
+  "cases": [
+   [
+    "TEAM a.py,a.py,b.py,docs.txt",
+    "./2"
+   ],
+   [
+    "TEAM src/a.py,src/sub/b.py,test/a.py",
+    "src/2"
+   ],
+   [
+    "TEAM z/p.py,a/w.py",
+    "a/1"
+   ],
+   [
+    "TEAM readme,notes/a.md",
+    "NONE"
+   ],
+   [
+    "TEAM pkg/a.py,x.py",
+    "./1"
+   ],
+   [
+    "TEAM ,api/a.py,,api/b.py,api/a.py",
+    "api/2"
+   ]
+  ],
+  "hint": "Which part of review_paths already removes duplicate paths? What group should a filename without a slash enter?",
+  "extension": "def solve(line):\n    if not line.startswith(\"TEAM \"):\n        return old_solve(line)\n    report = review_paths(line[5:])\n    counts = {}\n    for path in report[\"python\"]:\n        parent = path.split(\"/\", 1)[0] if \"/\" in path else \".\"\n        counts[parent] = counts.get(parent, 0) + 1\n    if not counts:\n        return \"NONE\"\n    winner = min(counts, key=lambda group: (-counts[group], group))\n    return f\"{winner}/{counts[winner]}\"\n",
+  "refs": [
+   "https://git-scm.com/docs/git-diff",
+   "https://docs.python.org/3/tutorial/datastructures.html",
+   "https://docs.python.org/3/library/stdtypes.html"
+  ]
+ },
+ {
+  "id": "3-project-0",
+  "scope": "The browser builds and audits a finite graph from supplied edges and checks its degree identity, without connecting to an external graph store.",
+  "walk": [
+   "Each edge joins two distinct named locations. split separates records at commas and endpoints at a hyphen. parse_graph expects nonempty ASCII letters or digits for each label. A bad pair or a self-link rejects the entire input.",
+   "A dictionary maps each vertex to a set of its neighbors. For A-B, the code adds B under A and A under B. Entering B-A afterward repeats those same insertions, so the graph remains unchanged. The sorted pair used in edges provides a separate record of each undirected link.",
+   "A vertex’s degree is its number of distinct neighbors. Every retained edge has exactly two different endpoints and contributes one to each endpoint’s degree. Adding all degrees therefore counts each edge twice. On A-B,B-C, the degrees 1, 2 and 1 sum to 4 for two edges.",
+   "Test a disconnected pair such as A-B,C-D and a reversed duplicate such as D-C,C-D. Neither breaks the counting argument. The independent count in audit_graph would catch a missing reverse insertion. A location with no edges cannot appear in this format."
+  ],
+  "source": "def location(name: str) -> bool:\n    return name.isascii() and name.isalnum()\n\n\ndef parse_graph(line: str):\n    neighbors = {}\n    edges = set()\n    for record in line.split(\",\"):\n        pair = record.split(\"-\")\n        if len(pair) != 2 or not all(location(v) for v in pair):\n            raise ValueError(\"Expected two location codes\")\n        a, b = pair\n        if a == b:\n            raise ValueError(\"Self-link\")\n        neighbors.setdefault(a, set()).add(b)\n        neighbors.setdefault(b, set()).add(a)\n        edges.add(tuple(sorted((a, b))))\n    return neighbors, edges\n\n\ndef audit_graph(line: str):\n    neighbors, edges = parse_graph(line)\n    degrees = {name: len(links) for name, links in neighbors.items()}\n    if sum(degrees.values()) != 2 * len(edges):\n        raise AssertionError(\"Endpoint count disagrees with edge count\")\n    return degrees, len(edges)\n\n\ndef solve(line):\n    try:\n        degrees, count = audit_graph(line)\n    except ValueError:\n        return \"INVALID\"\n    return f\"{len(degrees)}/{count}\"\n",
+  "checks": "assert solve(\"A-B,B-C\") == \"3/2\"\nassert solve(\"A-B,B-A\") == \"2/1\"\nassert solve(\"A-B,B-C,C-C\") == \"INVALID\"\nassert solve(\"AA-B1,BB-C1\") == \"4/2\"\nassert solve(\"A-B-C\") == \"INVALID\"\nassert solve(\"Q-\") == \"INVALID\"\nassert audit_graph(\"B-A,B-C,C-B\")[0] == {\"A\": 1, \"B\": 2, \"C\": 1}\n",
+  "assignment": "Support HUB followed by a space and a graph using the same validation. Return every vertex with the maximum degree in case-sensitive Python string order, separated by commas, then a slash and that degree. Count repeated or reversed edges once. Return INVALID for malformed input or any self-link. Keep every unprefixed input working as before.",
+  "cases": [
+   [
+    "HUB A-B,B-C",
+    "B/2"
+   ],
+   [
+    "HUB B-A,A-B",
+    "A,B/1"
+   ],
+   [
+    "HUB Z-X,X-Y,Y-Z",
+    "X,Y,Z/2"
+   ],
+   [
+    "HUB A-B,C-D,B-C",
+    "B,C/2"
+   ],
+   [
+    "HUB U-V,V-V",
+    "INVALID"
+   ],
+   [
+    "HUB L1-H2,H2-M0,H2-Z",
+    "H2/3"
+   ],
+   [
+    "HUB A-",
+    "INVALID"
+   ]
+  ],
+  "hint": "Which helper already gives one degree per vertex? How can you retain every tied maximum before ordering the labels?",
+  "extension": "def solve(line):\n    if not line.startswith(\"HUB \"):\n        return old_solve(line)\n    try:\n        degrees, count = audit_graph(line[4:])\n    except ValueError:\n        return \"INVALID\"\n    highest = max(degrees.values())\n    hubs = sorted(v for v, degree in degrees.items() if degree == highest)\n    return \",\".join(hubs) + \"/\" + str(highest)\n",
+  "refs": [
+   "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/resources/mit6_042js15_textbook_pdf/",
+   "https://networkx.org/documentation/stable/reference/classes/generated/networkx.Graph.degree.html",
+   "https://docs.python.org/3/tutorial/datastructures.html"
+  ]
+ },
+ {
+  "id": "4-project-0",
+  "scope": "The browser computes shortest hop counts on an in-memory undirected network, with live routing and real travel durations outside this model.",
+  "walk": [
+   "The line A-B,B-C A:C contains a map and a query separated by a space. parse_route validates the codes and stores each edge in both directions. Neighbor sets remove repeated edges. A malformed query gives INVALID. An unreachable destination in a valid query gives -1.",
+   "Breadth-first search explores a graph a layer at a time. distances begins with the source at distance zero. A deque is a queue that removes its oldest member with popleft. When A reveals B, the code records distance 1 before appending B. That prevents a cycle from adding B twice.",
+   "When B is removed it discovers C at distance 2. If a shorter route to C existed, one of the earlier layers would already have reached it. A route from a location to itself takes zero hops even when the map does not list that location.",
+   "Run A-B,B-C,C-A,D-E A:E to test both a cycle and a disconnected target. Building the map scans the input once. With V vertices and E distinct edges, search takes O(V + E) time under ordinary dictionary operations and O(V) extra space beyond the map."
+  ],
+  "source": "from collections import deque\n\n\ndef endpoints(text, separator):\n    labels = text.split(separator)\n    if len(labels) != 2:\n        raise ValueError(\"Expected a pair of codes\")\n    if not all(s.isascii() and s.isalnum() for s in labels):\n        raise ValueError(\"Invalid location code\")\n    return labels\n\n\ndef parse_route(line):\n    parts = line.split()\n    if len(parts) != 2:\n        raise ValueError(\"Expected a map and a query\")\n    roads, query = parts\n    graph = {}\n    for edge in roads.split(\",\"):\n        a, b = endpoints(edge, \"-\")\n        graph.setdefault(a, set()).add(b)\n        graph.setdefault(b, set()).add(a)\n    start, goal = endpoints(query, \":\")\n    return graph, start, goal\n\n\ndef distances(graph, start):\n    queue = deque([start])\n    hops = {start: 0}\n    while queue:\n        here = queue.popleft()\n        for neighbor in graph.get(here, ()):\n            if neighbor not in hops:\n                hops[neighbor] = hops[here] + 1\n                queue.append(neighbor)\n    return hops\n\n\ndef solve(line):\n    try:\n        graph, start, goal = parse_route(line)\n    except ValueError:\n        return \"INVALID\"\n    return str(distances(graph, start).get(goal, -1))\n",
+  "checks": "assert solve(\"A-B,B-C A:C\") == \"2\"\nassert solve(\"A-B,C-D A:D\") == \"-1\"\nassert solve(\"A-B,B-A,A-A B:A\") == \"1\"\nassert solve(\"A-B X:X\") == \"0\"\nassert solve(\"A-B A::C\") == \"INVALID\"\nassert solve(\"A-B,B-C C:Z\") == \"-1\"\ngraph, start, goal = parse_route(\"A-B,C-B,A-C A:C\")\nassert distances(graph, start) == {\"A\": 0, \"B\": 1, \"C\": 1}\n",
+  "assignment": "Add PATH followed by one space and the same map and query. Return a shortest route as vertex codes joined by > from start through destination. Among equal-length options choose the lexicographically smallest list of codes using Python string order. Return the start alone if it equals the goal, -1 if unreachable and INVALID for malformed input. Keep every unprefixed input working as before.",
+  "cases": [
+   [
+    "PATH A-B,B-C A:C",
+    "A>B>C"
+   ],
+   [
+    "PATH A-D,D-Z,A-B,B-Z A:Z",
+    "A>B>Z"
+   ],
+   [
+    "PATH P-Q,C-D P:D",
+    "-1"
+   ],
+   [
+    "PATH X-Y A:A",
+    "A"
+   ],
+   [
+    "PATH X-Y,Z-Y,X-Z Z:X",
+    "Z>X"
+   ],
+   [
+    "PATH A-B A::B",
+    "INVALID"
+   ],
+   [
+    "PATH X-Y,Y-B,Y-A,A-Z,B-Z X:Z",
+    "X>Y>A>Z"
+   ]
+  ],
+  "hint": "If you compute distances from the destination, which neighbors can continue a shortest route? When those neighbors tie, which choice affects the first differing code?",
+  "extension": "def solve(line):\n    if not line.startswith(\"PATH \"):\n        return old_solve(line)\n    try:\n        graph, here, goal = parse_route(line[5:])\n    except ValueError:\n        return \"INVALID\"\n    remaining = distances(graph, goal)\n    if here not in remaining:\n        return \"-1\"\n    path = [here]\n    while here != goal:\n        here = min(v for v in graph[here] if remaining[v] == remaining[here] - 1)\n        path.append(here)\n    return \">\".join(path)\n",
+  "refs": [
+   "https://docs.python.org/3/library/collections.html",
+   "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.unweighted.single_source_shortest_path_length.html",
+   "https://docs.python.org/3/tutorial/datastructures.html"
+  ]
+ },
+ {
+  "id": "4-cap-0",
+  "scope": "The browser runs a deterministic fleet simulation with a replayable text log and a 10,000-event workload, while persistent storage and hardware timing require a deployment environment.",
+  "walk": [
+   "Read 1 +A +B +C -A as a capacity of one and four events. Fleet keeps active identifiers in a set, pending identifiers in a first-in, first-out deque, and a second set called queued for fast duplicate checks. This uses extra memory to avoid searching the entire waiting line.",
+   "The first request admits A. B and C must wait. Releasing A removes it before promoting B, the oldest waiter. An arrival already present in either set is ignored. A release for an inactive identifier is also ignored, even when that identifier is waiting.",
+   "The capacity claim follows by induction. Initially there are zero active vehicles. An arrival increases that count only when it is below capacity. A promotion follows an actual removal, so it can refill at most the newly freed place. Waiting and ignored events leave the count unchanged. This also covers a fleet with no available places.",
+   "export_text stores the starting capacity and events in replay order. Feeding that text into simulate rebuilds the same state. The checks include a malformed event after an earlier valid one. Parsing finishes before simulation begins, preventing a partially applied batch.",
+   "The workload uses 5,000 distinct arrivals followed by their releases with 100 places. Check that peak waiting reaches 4,900 and the fleet ends empty. These are deterministic workload measurements. They do not measure elapsed time or establish production throughput."
+  ],
+  "source": "from collections import deque\n\n\ndef parse_batch(line):\n    fields = line.split()\n    if not fields or not (fields[0].isascii() and fields[0].isdecimal()):\n        raise ValueError(\"Expected a nonnegative capacity\")\n    capacity = int(fields[0])\n    for event in fields[1:]:\n        code = event[1:]\n        if event[0] not in \"+-\" or not code.isascii() or not code.isalnum():\n            raise ValueError(\"Expected a sign and a vehicle code\")\n    return capacity, fields[1:]\n\n\nclass Fleet:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.active = set()\n        self.waiting = deque()\n        self.queued = set()\n        self.history = []\n        self.peak_waiting = 0\n\n    def step(self, event):\n        action, code = event[0], event[1:]\n        if action == \"+\":\n            if code not in self.active and code not in self.queued:\n                if len(self.active) < self.capacity:\n                    self.active.add(code)\n                else:\n                    self.waiting.append(code)\n                    self.queued.add(code)\n        elif code in self.active:\n            self.active.remove(code)\n            if self.waiting:\n                promoted = self.waiting.popleft()\n                self.queued.remove(promoted)\n                self.active.add(promoted)\n        self.history.append(event)\n        self.peak_waiting = max(self.peak_waiting, len(self.waiting))\n        assert len(self.active) <= self.capacity\n        assert len(self.waiting) == len(self.queued)\n\n    def export_text(self):\n        return \" \".join([str(self.capacity)] + self.history)\n\n\ndef simulate(line):\n    capacity, events = parse_batch(line)\n    fleet = Fleet(capacity)\n    for event in events:\n        fleet.step(event)\n    return fleet\n\n\ndef workload():\n    fleet = Fleet(100)\n    for action in (\"+\", \"-\"):\n        for i in range(5000):\n            fleet.step(f\"{action}V{i}\")\n    return (len(fleet.history), fleet.peak_waiting,\n            len(fleet.active), len(fleet.waiting))\n\n\ndef solve(line):\n    try:\n        fleet = simulate(line)\n    except ValueError:\n        return \"INVALID\"\n    return f\"{len(fleet.active)}/{len(fleet.waiting)}\"\n",
+  "checks": "assert solve(\"2 +A +B +C\") == \"2/1\"\nassert solve(\"0 +B +B -B\") == \"0/1\"\nassert solve(\"1 +Q +\") == \"INVALID\"\nassert solve(\"-1 +Z\") == \"INVALID\"\nassert solve(\"3\") == \"0/0\"\nfleet = simulate(\"1 +A +B +C +B -A -A\")\nassert fleet.active == {\"B\"} and list(fleet.waiting) == [\"C\"]\nreplay = simulate(fleet.export_text())\nassert replay.active == fleet.active and replay.queued == fleet.queued\nassert workload() == (10000, 4900, 0, 0)\n",
+  "assignment": "Add ROSTER followed by a space and a regular dispatch batch. Return the final active IDs in case-sensitive Python string order, then a slash, then the waiting IDs in queue order. Separate IDs within a group by commas and show - for an empty group. Follow the original duplicate and release rules. Return INVALID for a malformed batch. Keep every unprefixed input working as before.",
+  "cases": [
+   [
+    "ROSTER 2 +Z +A +Y +B",
+    "A,Z/Y,B"
+   ],
+   [
+    "ROSTER 1 +Z +Y +B -Z",
+    "Y/B"
+   ],
+   [
+    "ROSTER 0 +B +A +B",
+    "-/B,A"
+   ],
+   [
+    "ROSTER 1 +A -A",
+    "-/-"
+   ],
+   [
+    "ROSTER 2 +C +A -A +Z",
+    "C,Z/-"
+   ],
+   [
+    "ROSTER 1 +A +B -B",
+    "A/B"
+   ],
+   [
+    "ROSTER 1 +X ?Y",
+    "INVALID"
+   ]
+  ],
+  "hint": "Which collection has a meaningful order already? How should you display an empty collection without losing the separator?",
+  "extension": "def solve(line):\n    if not line.startswith(\"ROSTER \"):\n        return old_solve(line)\n    try:\n        fleet = simulate(line[7:])\n    except ValueError:\n        return \"INVALID\"\n    active = \",\".join(sorted(fleet.active)) or \"-\"\n    waiting = \",\".join(fleet.waiting) or \"-\"\n    return active + \"/\" + waiting\n",
+  "refs": [
+   "https://docs.python.org/3/library/collections.html",
+   "https://docs.python.org/3/tutorial/datastructures.html",
+   "https://docs.python.org/3/tutorial/classes.html"
+  ]
+ },
+ {
+  "id": "5-project-0",
+  "scope": "This Python model validates and inspects exactly eight bits per byte in the browser, while C17 compilation, compiler warnings and actual thread scheduling are outside the run.",
+  "walk": [
+   "Each byte contains eight binary digits. A set bit is one whose value is 1. read_byte accepts unsigned ASCII decimal digits only and constructs the value from left to right. At each character, multiplying the prefix by ten makes room for the next digit. A value above 255 cannot fit in a byte.",
+   "inspect_byte tests the low bit with & 1 and removes it with >> 1. For 13, the low-to-high sequence begins 1, 0, 1, 1 and ends with four zeros. The formatted binary representation displays the high bit first. The total is three either way.",
+   "The eight loop iterations are fixed even when the input is zero. The tuples in trace keep the position, remaining value and extracted bit available for inspection. The exhaustive check compares all 256 possibilities with Python’s independent bit_count method.",
+   "Try 255 and 256 to check the storage boundary. In a C translation, validate in a wider type before converting to a byte. The scanning variables can be local to each call. Two workers updating one shared total could both read the old value and lose an increment, so an implementation could combine independent counts after both finish."
+  ],
+  "source": "def read_byte(text: str) -> int:\n    if not text or not text.isascii() or not text.isdecimal():\n        raise ValueError(\"Expected unsigned decimal digits\")\n    number = 0\n    for digit in text:\n        number = 10 * number + int(digit)\n        if number > 255:\n            raise ValueError(\"Value exceeds a byte\")\n    return number\n\n\ndef inspect_byte(value: int) -> dict:\n    if not 0 <= value <= 255:\n        raise ValueError(\"Expected a byte\")\n    remaining = value\n    ones = 0\n    trace = []\n    for position in range(8):\n        bit = remaining & 1\n        trace.append((position, remaining, bit))\n        ones += bit\n        remaining = remaining >> 1\n    return {\n        \"binary\": format(value, \"08b\"),\n        \"ones\": ones,\n        \"trace\": trace,\n    }\n\n\ndef solve(line):\n    try:\n        value = read_byte(line)\n    except ValueError:\n        return \"INVALID\"\n    return str(inspect_byte(value)[\"ones\"])\n",
+  "checks": "assert solve(\"0\") == \"0\"\nassert solve(\"255\") == \"8\"\nassert solve(\"256\") == \"INVALID\"\nassert solve(\"+3\") == \"INVALID\"\nassert solve(\"0009\") == \"2\"\nassert solve(\"1.0\") == \"INVALID\"\nassert inspect_byte(128)[\"trace\"][-1] == (7, 1, 1)\nassert inspect_byte(13)[\"binary\"] == \"00001101\"\nassert all(inspect_byte(n)[\"ones\"] == n.bit_count() for n in range(256))\n",
+  "assignment": "Support CHANGED followed by one space and two decimal bytes separated by exactly one comma, with no extra spaces. Return the number of bit positions that differ between the old and new bytes. Keep leading zeros legal and return INVALID for invalid bytes, missing values or the wrong number of fields. Keep every unprefixed input working as before.",
+  "cases": [
+   [
+    "CHANGED 0,255",
+    "8"
+   ],
+   [
+    "CHANGED 13,13",
+    "0"
+   ],
+   [
+    "CHANGED 15,16",
+    "5"
+   ],
+   [
+    "CHANGED 128,000",
+    "1"
+   ],
+   [
+    "CHANGED 256,1",
+    "INVALID"
+   ],
+   [
+    "CHANGED 5,7,8",
+    "INVALID"
+   ],
+   [
+    "CHANGED 170,85",
+    "8"
+   ],
+   [
+    "CHANGED 1, 3",
+    "INVALID"
+   ]
+  ],
+  "hint": "Which bitwise operation gives a one exactly where two input bits differ? Which existing function can count those positions?",
+  "extension": "def solve(line):\n    if not line.startswith(\"CHANGED \"):\n        return old_solve(line)\n    try:\n        left, right = line[8:].split(\",\")\n        mask = read_byte(left) ^ read_byte(right)\n    except ValueError:\n        return \"INVALID\"\n    return str(inspect_byte(mask)[\"ones\"])\n",
+  "refs": [
+   "https://docs.python.org/3/library/stdtypes.html#int.bit_count",
+   "https://cs50.harvard.edu/x/notes/0/",
+   "https://docs.python.org/3/library/stdtypes.html"
+  ]
+ },
+ {
+  "id": "6-project-0",
+  "scope": "This browser simulation exchanges a synthetic status and count in memory, with no listening port, network traffic, DNS resolution or encrypted transport.",
+  "walk": [
+   "Think of a status check as two steps. board_reply builds the outcome of a read-only request for a fictional queue. request_trace then records the request, result and client decision. These functions exchange ordinary Python values, so the same test can be repeated without a server.",
+   "The input 503 is three decimal characters. The integer falls in the range 500 through 599, so the exercise policy returns RETRY. A 204 returns OK even though a 204 response has no body. A 404 returns STOP. These are local policy decisions. A 5xx response alone does not guarantee that a real operation should be retried.",
+   "Try TIMEOUT. No HTTP response arrived, so board_reply returns None and request_trace records a separate timeout outcome. A client can budget another attempt for this safe read. Changing operations that affect inventory would require a separate policy for avoiding duplicate effects.",
+   "The checks distinguish malformed codes, timeouts and successful empty replies. In a deployed service DNS can translate a named host to an address, and TLS can authenticate the server and protect data in transit. The in-memory trace verifies neither of those properties."
+  ],
+  "source": "def board_reply(token: str, pending: int = 7):\n    if pending < 0:\n        raise ValueError(\"Negative queue count\")\n    if token == \"TIMEOUT\":\n        return None\n    if len(token) != 3 or not token.isascii() or not token.isdecimal():\n        raise ValueError(\"Expected a three-digit code\")\n    status = int(token)\n    if not 100 <= status <= 599:\n        raise ValueError(\"Status outside the HTTP range\")\n    # Only the modeled 200 response carries a count.\n    body = {\"pending\": pending} if status == 200 else None\n    return status, body\n\n\ndef response_action(status: int) -> str:\n    if 200 <= status < 300:\n        return \"OK\"\n    if 500 <= status < 600:\n        return \"RETRY\"\n    return \"STOP\"\n\n\ndef request_trace(token: str, pending: int = 7) -> dict:\n    response = board_reply(token, pending)\n    trace = {\"request\": \"GET /board\", \"count\": None}\n    if response is None:\n        trace.update(outcome=\"TIMEOUT\", action=\"RETRY\")\n    else:\n        code, body = response\n        trace.update(outcome=str(code), action=response_action(code))\n        if body is not None:\n            trace[\"count\"] = body[\"pending\"]\n    return trace\n\n\ndef solve(line):\n    try:\n        return request_trace(line)[\"action\"]\n    except ValueError:\n        return \"INVALID\"\n",
+  "checks": "assert solve(\"200\") == \"OK\"\nassert solve(\"503\") == \"RETRY\"\nassert solve(\"499\") == \"STOP\"\nassert solve(\"600\") == \"INVALID\"\nassert solve(\"2x0\") == \"INVALID\"\nassert request_trace(\"204\")[\"count\"] is None\nassert request_trace(\"200\", 0)[\"count\"] == 0\nassert request_trace(\"TIMEOUT\")[\"outcome\"] == \"TIMEOUT\"\nassert solve(\"TIMEOUT\") == \"RETRY\"\n",
+  "assignment": "Add RETRIES followed by one space and a comma-separated sequence of 1 to 10 outcomes for the same read-only request. Each must be TIMEOUT or exactly three ASCII digits representing 100 through 599. Validate the entire list first, returning INVALID for any bad token. Stop on the first OK or STOP or after three attempts, whichever comes first. Return action/attempts. If every available attempt is RETRY, return EXHAUSTED/attempts, even if fewer than three outcomes were supplied. Keep every unprefixed input working as before.",
+  "cases": [
+   [
+    "RETRIES 503,200",
+    "OK/2"
+   ],
+   [
+    "RETRIES TIMEOUT,503,404",
+    "STOP/3"
+   ],
+   [
+    "RETRIES 500,500,503,204",
+    "EXHAUSTED/3"
+   ],
+   [
+    "RETRIES 302,200",
+    "STOP/1"
+   ],
+   [
+    "RETRIES TIMEOUT",
+    "EXHAUSTED/1"
+   ],
+   [
+    "RETRIES 200,abc",
+    "INVALID"
+   ],
+   [
+    "RETRIES 503,,204",
+    "INVALID"
+   ],
+   [
+    "RETRIES 200,500,500,500,500,500,500,500,500,500,500",
+    "INVALID"
+   ]
+  ],
+  "hint": "Which outcome ends the current run? How can validation catch malformed entries after the first success without charging those entries as attempts?",
+  "extension": "def solve(line):\n    if not line.startswith(\"RETRIES \"):\n        return old_solve(line)\n    tokens = line[8:].split(\",\")\n    if not 1 <= len(tokens) <= 10:\n        return \"INVALID\"\n    actions = [old_solve(token) for token in tokens]\n    if \"INVALID\" in actions:\n        return \"INVALID\"\n    for i, action in enumerate(actions[:3], 1):\n        if action != \"RETRY\":\n            return f\"{action}/{i}\"\n    return f\"EXHAUSTED/{min(3, len(actions))}\"\n",
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc9110.html#section-15",
+   "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+   "https://www.rfc-editor.org/rfc/rfc1034.html",
+   "https://datatracker.ietf.org/doc/html/rfc8446"
+  ]
+ },
+ {
+  "id": "7-project-0",
+  "scope": "The browser models related tables, an index, isolated writes, rollback and restoration in memory, without a PostgreSQL server, query planner or durable backup.",
+  "walk": [
+   "A visit is one synthetic loading-pod arrival. For A,A,B A, the left field describes three visits and the right field asks about A. The set pods stores each known pod once. Each row in visits receives its own sequential ID and a code linking it to an existing pod. Repeated arrivals are real rows that share a single pod definition.",
+   "Before build_index, lookup scans visits one by one. The index groups row IDs under pod codes, so a lookup can take the length of the matching list. For A the row IDs are 1 and 2. The extra structure uses memory and insert must maintain it once it exists.",
+   "trial copies a starting warehouse through dump and restore. Only that private copy receives new rows. Discarding it leaves the original warehouse unchanged, which models rollback. The method label explains the path chosen by this code. It is not a measured database execution plan.",
+   "Try X,Y Z to query an absent pod. The answer is zero and no Z row is invented. The checks load an indexed warehouse, query after another insertion, and compare its saved contents before and after a private trial. Copying a whole warehouse makes the isolation easy to see but costly for large data."
+  ],
+  "source": "import json\n\n\ndef valid_code(code):\n    return code.isascii() and code.isalnum()\n\n\ndef parse_request(line):\n    parts = line.split()\n    if len(parts) != 2:\n        raise ValueError(\"Expected arrivals and a requested pod\")\n    arrivals = parts[0].split(\",\")\n    if not all(valid_code(code) for code in arrivals + [parts[1]]):\n        raise ValueError(\"Invalid pod code\")\n    return arrivals, parts[1]\n\n\nclass Warehouse:\n    def __init__(self):\n        self.pods = set()\n        self.visits = []\n        self.index = None\n\n    def register(self, pod):\n        if not valid_code(pod):\n            raise ValueError(\"Invalid pod\")\n        self.pods.add(pod)\n\n    def insert(self, pod):\n        if pod not in self.pods:\n            raise ValueError(\"Unknown pod\")\n        row_id = len(self.visits) + 1\n        self.visits.append((row_id, pod))\n        if self.index is not None:\n            self.index.setdefault(pod, []).append(row_id)\n\n    def build_index(self):\n        self.index = {}\n        for row_id, pod in self.visits:\n            self.index.setdefault(pod, []).append(row_id)\n\n    def lookup(self, pod):\n        if self.index is None:\n            return sum(code == pod for _, code in self.visits), \"table scan\"\n        return len(self.index.get(pod, [])), \"index lookup\"\n\n    def dump(self):\n        return json.dumps([sorted(self.pods), self.visits, self.index is not None])\n\n\ndef restore(text):\n    pods, rows, indexed = json.loads(text)\n    result = Warehouse()\n    for pod in pods:\n        result.register(pod)\n    for row_id, pod in rows:\n        if row_id != len(result.visits) + 1:\n            raise ValueError(\"Broken row sequence\")\n        result.insert(pod)\n    if indexed:\n        result.build_index()\n    return result\n\n\ndef trial(base, arrivals, requested):\n    private = restore(base.dump())\n    for pod in arrivals:\n        private.register(pod)\n        private.insert(pod)\n    private.build_index()\n    return private.lookup(requested)\n\n\ndef solve(line):\n    try:\n        arrivals, requested = parse_request(line)\n        count, method = trial(Warehouse(), arrivals, requested)\n        return str(count)\n    except ValueError:\n        return \"INVALID\"\n",
+  "checks": "assert solve(\"A,A,B A\") == \"2\"\nassert solve(\"X,Y Z\") == \"0\"\nassert solve(\"X,,Y X\") == \"INVALID\"\nbase = Warehouse()\nbase.register(\"Q\")\nbase.insert(\"Q\")\nassert base.lookup(\"Q\") == (1, \"table scan\")\nbase.build_index()\nbase.insert(\"Q\")\nassert base.lookup(\"Q\") == (2, \"index lookup\")\nsaved = base.dump()\nassert trial(base, [\"Q\", \"Z\"], \"Q\") == (3, \"index lookup\")\nassert base.dump() == saved\nrestored = restore(saved)\nassert restored.pods == {\"Q\"} and len(restored.visits) == 2\nassert restored.lookup(\"Q\") == (2, \"index lookup\")\n",
+  "assignment": "Add BATCH followed by one space, the original comma-separated arrival codes, one space, and a comma-separated list of requested pod codes. Use nonempty ASCII letter or digit codes with no embedded spaces. Return a comma-separated list of counts in request order, keeping repeated requests and showing 0 for absent pods. Build the index just once for the whole batch. Return INVALID for malformed input. Keep every unprefixed input working as before.",
+  "cases": [
+   [
+    "BATCH A,A,B A,B,Z",
+    "2,1,0"
+   ],
+   [
+    "BATCH X,Y,X Y,X,Y",
+    "1,2,1"
+   ],
+   [
+    "BATCH K K",
+    "1"
+   ],
+   [
+    "BATCH Q Q1,Q2",
+    "0,0"
+   ],
+   [
+    "BATCH A,B A,,B",
+    "INVALID"
+   ],
+   [
+    "BATCH X,,X X",
+    "INVALID"
+   ],
+   [
+    "BATCH P1,P2,P1 P2,P1",
+    "1,2"
+   ],
+   [
+    "BATCH A,B  A",
+    "INVALID"
+   ]
+  ],
+  "hint": "What information in the index is reusable across requests? If you convert the request list to a set, which useful details disappear?",
+  "extension": "def solve(line):\n    if not line.startswith(\"BATCH \"):\n        return old_solve(line)\n    fields = line[6:].split(\" \")\n    if len(fields) != 2:\n        return \"INVALID\"\n    arrivals, queries = (part.split(\",\") for part in fields)\n    if not all(valid_code(code) for code in arrivals + queries):\n        return \"INVALID\"\n    db = Warehouse()\n    for code in arrivals:\n        db.register(code)\n        db.insert(code)\n    db.build_index()\n    return \",\".join(str(db.lookup(code)[0]) for code in queries)\n",
+  "refs": [
+   "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+   "https://www.postgresql.org/docs/current/indexes.html",
+   "https://www.postgresql.org/docs/current/backup-dump.html"
+  ]
+ },
+ {
+  "id": "8-project-0",
+  "scope": "The browser builds a self-contained HTML queue board and checks its filter logic and markup as text, while rendered keyboard, screen reader and small-screen behavior still need direct testing.",
+  "walk": [
+   "Each comma-separated entry gives the status of one queue position. read_queue assigns positions starting at one and keeps the original ordering. select_rows compares exact text, so only lowercase open qualifies. Empty input describes an empty board. A missing status between two commas is invalid.",
+   "For open,held,open, select_rows returns positions 1 and 3. Both solve and board_html use that same function. The first returns the string 2. The second builds three views with headings, counts and lists, keeping the position numbers visible when a filter hides another item.",
+   "The generated HTML groups native radio controls under a legend. Every label refers to a matching input ID. A CSS rule using :checked and the sibling selector ~ reveals the corresponding later section. With no matching entries the section explains why the list is empty. Values inserted into HTML text pass through escape.",
+   "Run the checks to confirm the labels, initial filter, real position numbers and empty-state message. These are structural checks. A rendered review would still need to confirm visible keyboard focus, arrow-key behavior and readable wrapping at narrow widths."
+  ],
+  "source": "from html import escape\n\n\nFILTERS = (\"open\", \"held\", \"closed\")\n\n\ndef read_queue(line):\n    if line == \"\":\n        return []\n    values = line.split(\",\")\n    if any(value == \"\" for value in values):\n        raise ValueError(\"Missing status\")\n    return list(enumerate(values, 1))\n\n\ndef select_rows(rows, status):\n    if status not in FILTERS:\n        raise ValueError(\"Unknown filter\")\n    return [(number, text) for number, text in rows if text == status]\n\n\ndef panel(rows, status):\n    visible = select_rows(rows, status)\n    heading = f\"<h2>{status.title()} items ({len(visible)})</h2>\"\n    if visible:\n        entries = [\n            f\"<li>Position {number} · {escape(text)}</li>\"\n            for number, text in visible\n        ]\n        body = \"<ul>\" + \"\".join(entries) + \"</ul>\"\n    else:\n        body = \"<p>No items in this view.</p>\"\n    return f'<section id=\"view-{status}\">{heading}{body}</section>'\n\n\ndef board_html(line):\n    rows = read_queue(line)\n    styles = [\n        \"fieldset {min-inline-size:0; overflow-wrap:anywhere}\",\n        \"label {display:inline-block; padding:0.5rem}\",\n        \"section {display:none}\",\n    ]\n    controls = []\n    views = []\n    for status in FILTERS:\n        styles.append(f\"#pick-{status}:checked ~ #view-{status} {{display:block}}\")\n        checked = \" checked\" if status == \"open\" else \"\"\n        controls.append(\n            f'<input type=\"radio\" id=\"pick-{status}\" name=\"queue\"{checked}>'\n            f'<label for=\"pick-{status}\">{status.title()}</label>'\n        )\n        views.append(panel(rows, status))\n    return \"\".join([\n        '<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">',\n        '<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">',\n        \"<title>Queue board</title><style>\", \"\".join(styles), \"</style></head>\",\n        \"<body><main><h1>Queue board</h1><fieldset><legend>Filter by status</legend>\",\n        \"\".join(controls), \"\".join(views),\n        \"</fieldset></main></body></html>\",\n    ])\n\n\ndef solve(line):\n    try:\n        return str(len(select_rows(read_queue(line), \"open\")))\n    except ValueError:\n        return \"INVALID\"\n",
+  "checks": "assert solve(\"open,held,open\") == \"2\"\nassert solve(\"closed,held\") == \"0\"\nassert solve(\"Open,open,opened\") == \"1\"\nassert solve(\"\") == \"0\"\nassert solve(\"open,,held\") == \"INVALID\"\nmarkup = board_html(\"held,open\")\nassert \"Position 2 · open\" in markup\nassert '<legend>Filter by status</legend>' in markup\nassert 'id=\"pick-open\" name=\"queue\" checked' in markup\nassert 'for=\"pick-held\"' in markup\nassert \"No items in this view.\" in markup\n",
+  "assignment": "Add SHOW followed by one space, a filter, one space and a comma-separated nonempty list of statuses. Use only open, held and closed for the filter and the entries, with exact lowercase spelling and no extra spaces. Return the matching one-based original positions in increasing order, separated by commas. Return NONE when there are no matches and INVALID for malformed requests or unknown statuses. Keep every unprefixed input working as before.",
+  "cases": [
+   [
+    "SHOW open open,held,open",
+    "1,3"
+   ],
+   [
+    "SHOW held open,closed",
+    "NONE"
+   ],
+   [
+    "SHOW closed closed",
+    "1"
+   ],
+   [
+    "SHOW held held,held,closed",
+    "1,2"
+   ],
+   [
+    "SHOW all open,held",
+    "INVALID"
+   ],
+   [
+    "SHOW open Open,open",
+    "INVALID"
+   ],
+   [
+    "SHOW open open,,held",
+    "INVALID"
+   ],
+   [
+    "SHOW closed open,closed,closed",
+    "2,3"
+   ]
+  ],
+  "hint": "Where does each row acquire its original position? How can a filter preserve that number even after earlier rows disappear?",
+  "extension": "def solve(line):\n    if not line.startswith(\"SHOW \"):\n        return old_solve(line)\n    fields = line[5:].split(\" \")\n    if len(fields) != 2 or not fields[1]:\n        return \"INVALID\"\n    status, text = fields\n    try:\n        rows = read_queue(text)\n        if any(value not in FILTERS for _, value in rows):\n            return \"INVALID\"\n        visible = select_rows(rows, status)\n    except ValueError:\n        return \"INVALID\"\n    return \",\".join(str(i) for i, value in visible) or \"NONE\"\n",
+  "refs": [
+   "https://www.w3.org/WAI/tutorials/forms/labels/",
+   "https://html.spec.whatwg.org/multipage/form-elements.html#the-form-element",
+   "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+   "https://docs.python.org/3/library/html.html#html.escape"
+  ]
+ }
+]

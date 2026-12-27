@@ -1,0 +1,409 @@
+{
+  "Threat modeling": {
+    "foundation": "Imagine a scheduling app that accepts a request from a phone and writes an appointment into a database. The appointment is an asset because losing it or assigning it twice has consequences. A trust boundary is a point where the assumptions you can safely make about a request change. Draw those points before choosing safeguards.",
+    "steps": [
+      "The list stores two labels in travel order. Position `0` means the public side, where the phone supplies data. Position `1` means the internal service receiving it.",
+      "The operator `!=` asks whether the labels differ. They do, so Python produces `True`. This marks a place to examine, without claiming an incident occurred.",
+      "For a longer path, compare each adjacent pair. At each change, name a specific concern, such as a request referring to someone else’s appointment, and a server check that would prevent it."
+    ],
+    "trap": "The word `internal` can hide a trust decision. If reporting and booking services have different permissions, mark the handoff even on a shared network.",
+    "question": "A phone sends a request through a gateway, which passes it to two internal services in sequence. How many changes does the simple label model see?",
+    "explanation": "With labels `public, gateway, internal, internal`, two adjacent pairs differ. Review the last hop too if the services have different authority."
+  },
+  "OWASP access control": {
+    "foundation": "A signed-in employee might be allowed to read one team’s schedule yet have no right to edit it. Authentication establishes who is asking. Authorization is a decision about that person, this action and the particular record. OWASP is a community that publishes guidance on common software risks, including failures in these decisions.",
+    "steps": [
+      "The outer braces form a dictionary. Its key `lead` identifies a role. The inner braces hold a set containing just one action, `read`.",
+      "Python evaluates `allowed.get(\"guest\", set())` first. The role is absent, so the lookup supplies an empty set. It leaves the original dictionary unchanged.",
+      "The membership test asks whether `edit` appears in that set. It does not, so the answer is `False`. A real service should stop the write before it reaches storage."
+    ],
+    "trap": "Checking the role alone could let a lead read another branch’s schedule. Include branch membership in the decision and test both matching and mismatched records.",
+    "question": "A known lead requests an edit. Would adding a guest entry change that result?",
+    "explanation": "No. A lead already resolves to the set containing only `read`. Changing another role leaves that set untouched. An explicit editing rule and the correct resource scope would be needed."
+  },
+  "Authenticated encryption": {
+    "foundation": "Suppose a service stores a confidential note for later retrieval. It must be able to read the original and detect an invalid stored copy. A symmetric key is secret material used for both operations. Anyone holding that key can also create valid messages, so access to it determines who can act as a sender.",
+    "steps": [
+      "The import selects Fernet from the installed `cryptography` package. Its interface handles the protection and verification steps together.",
+      "Python evaluates `Fernet.generate_key()` first. The surrounding `Fernet(...)` creates a helper configured with that key. `box` refers to the helper.",
+      "The `b` before the quotes means bytes. `encrypt` accepts those bytes and returns a protected token. A matching helper can call `decrypt` and return the original bytes after verification."
+    ],
+    "trap": "Generating a new key at every restart leaves old tokens unreadable. Use protected, durable key storage and a planned rotation process. Treat invalid tokens as errors and never log confidential contents.",
+    "question": "A service can read newly stored records but fails on every record from before a restart. What would you check first?",
+    "explanation": "Check which key version each deployment loaded and whether authorized access to earlier keys was retained. Verify recovery using a synthetic record before resuming normal processing."
+  },
+  "Secrets management": {
+    "foundation": "A service credential gives its holder authority to use a system. The application needs a way to receive it without distributing the same credential with every copy of its code. An environment variable is a named setting available to a running process. A trusted deployment system can supply that setting when it starts the process.",
+    "steps": [
+      "`import os` gives access to operating-system interfaces. `os.environ` behaves like a dictionary containing the process environment.",
+      "The quoted text `SERVICE_KEY` is the setting’s name. Square brackets request its value. If the name exists, the returned string is assigned to `key`.",
+      "If the name is absent, Python raises `KeyError` before the assignment completes. A startup check can report the missing setting by name without disclosing its contents."
+    ],
+    "trap": "An empty string still counts as a present setting. Check for an absent or blank value before calling the service. Avoid dumping the full environment while troubleshooting, since unrelated credentials may be present.",
+    "question": "Two workers run the same release. Only one reports a missing setting. Should you edit the source?",
+    "explanation": "First compare how each worker was launched and whether its deployment was granted the intended setting. Correct the configuration, restart as appropriate and verify a harmless operation without printing credentials."
+  },
+  "Privacy by design": {
+    "foundation": "Design the smallest output that serves the recipient’s actual task. Someone estimating staffing may need a workload total while a coordinator needs individual assignments. These are different views of the same source record. Deciding what should leave a service before writing the export makes new fields easier to handle safely.",
+    "steps": [
+      "The first dictionary represents an internal record. It contains a short unit label and extra detail. Both remain available to authorized internal processing.",
+      "The expression `record[\"unit\"]` retrieves just `\"A\"`. The outer braces create a second dictionary with one approved field. The original record remains intact.",
+      "If a future release adds `contact` to the source, this expression still copies just the unit. Test this by supplying an extra synthetic field and inspecting the output keys."
+    ],
+    "trap": "The variable name `public` grants no permission and guarantees no anonymity. A rare combination of unit and date might identify someone. Consider who can access the result and what other data they possess.",
+    "question": "A partner needs the total number of events per day. Should the export keep the unit name?",
+    "explanation": "Only if the stated task requires unit-level distinctions. Otherwise aggregate across units and return the date and count, then review whether very small totals could still disclose sensitive information."
+  },
+  "HIPAA safeguards": {
+    "foundation": "HIPAA is a US health information law. Its Security Rule addresses electronic protected health information, or ePHI, handled by covered entities and their business associates. These include many healthcare providers and certain contractors handling identifiable health information on their behalf. An audit trail helps a reviewer reconstruct who acted, what happened and when. Use invented identifiers here.",
+    "steps": [
+      "The brackets contain one event dictionary. Its keys describe an actor and an action. The word `staff` here is a role label, so it cannot distinguish individual users.",
+      "`len(audit)` counts entries in the outer list. It returns `1` even though that entry contains two fields.",
+      "The challenge checks whether the actor key exists. A missing key, an empty value and a shared identity are three different data-quality problems. A test for the first misses the other two."
+    ],
+    "trap": "A full log can still be unusable if many employees share one sign-in. Use unique workforce identifiers, protect the logs and define who reviews recorded activity. Avoid putting clinical text in routine telemetry.",
+    "question": "Every event has an actor field, but all contain the same generic role. What conclusion can a reviewer draw?",
+    "explanation": "The field-presence check passed. Attribution remains unresolved. Check the authenticated user IDs behind the events and the applicable audit controls before reaching a compliance conclusion."
+  },
+  "Docker images": {
+    "foundation": "A script that runs on one laptop can fail on another because the Python version or installed files differ. Docker packages a filesystem and startup instructions into an image. Starting that image creates a container, a running environment with its own processes. The Dockerfile records how to assemble the image so the next build can repeat those steps.",
+    "steps": [
+      "`FROM python:3.12-slim` selects an existing image with Python installed. The tag describes a small Python 3.12 environment. The exact contents behind a tag can change over time.",
+      "`COPY main.py /app.py` reads `main.py` from the files supplied to the build and places it at the absolute path `/app.py` inside the image.",
+      "The brackets in `CMD` specify an executable and its argument. With this base image, starting the container normally launches `python /app.py`. Copying the file alone would leave it sitting in the image until something launched it."
+    ],
+    "trap": "Editing your laptop’s copy of `main.py` leaves an already built image unchanged. Rebuild the image and start a new container before checking the revised behavior.",
+    "question": "Why might a container that prints one correct line immediately stop?",
+    "explanation": "If the script finishes, its main process exits and the container stops. That is expected for a one-time report. A long-running service needs a process that continues accepting work."
+  },
+  "Kubernetes reconciliation": {
+    "foundation": "A Kubernetes Pod is a unit that runs one or more related containers. A replica is one copy of the application. A Deployment describes how many copies should exist and manages updates through ReplicaSets. Kubernetes keeps checking reality against the requested state, a feedback process called reconciliation.",
+    "steps": [
+      "The line beginning with `#` is a Python comment. It reminds you that a Kubernetes configuration requested four replicas. This demo never contacts a cluster.",
+      "Two replicas are ready to handle requests. Subtracting `2` from `4` gives a readiness shortfall of two.",
+      "`max(0, difference)` selects the larger number. If a rollout briefly produces five ready copies, the difference becomes negative and the shortfall stays at zero."
+    ],
+    "trap": "Two missing ready replicas do not necessarily mean two Pods are absent. All four might exist while two are starting or failing readiness checks. Inspect their status and events before changing the target.",
+    "question": "Four copies are requested. Four Pods are running, but one cannot reach a required dependency. Its readiness check fails. What should the dashboard show?",
+    "explanation": "Three ready out of four, with a shortfall of one. Investigate the dependency and readiness failure. Increasing the desired count could create more copies with exactly the same problem."
+  },
+  "Terraform plans": {
+    "foundation": "Infrastructure configuration describes resources you want a tool to manage. Terraform also keeps state, a record linking those descriptions to real resources. A provider is the component that talks to a particular platform. Planning compares these sources so a reviewer can inspect the consequences of a change before approving it.",
+    "steps": [
+      "Run the example in an initialized Terraform project. The first word starts the command-line program. `plan` asks it to calculate proposed resource changes, typically reading current resource information through providers.",
+      "`-out=review.tfplan` saves the proposal in Terraform’s plan format. You can inspect that saved plan with `terraform show review.tfplan`.",
+      "Read the proposed actions. Updating a setting in place and replacing an entire resource can have very different consequences for stored data and downtime."
+    ],
+    "trap": "Saved plans can contain sensitive values even when the screen hides them. Keep them out of shared repositories and protect access to the review environment.",
+    "question": "A teammate expects a label change, but the plan proposes replacing a storage resource. What should happen next?",
+    "explanation": "Pause the rollout. Identify the property forcing replacement, check whether the intended resource is correctly mapped in state and review the recovery plan. Generate a fresh plan after correcting the configuration."
+  },
+  "AWS identity": {
+    "foundation": "AWS Identity and Access Management, abbreviated IAM, controls which identities may perform actions on cloud resources. A role is an identity a workload can temporarily assume. Its permissions should match a specific job. A report generator that reads stored files usually has no operational reason to delete them.",
+    "steps": [
+      "The braces create a Python set containing one string. In `s3:GetObject`, the prefix names Amazon’s object storage service and the suffix names the operation that retrieves an object.",
+      "The expression tests whether the complete string `s3:DeleteObject` belongs to that set. Sharing the `s3` prefix does not make two actions equivalent.",
+      "The result is `False`. This small model checks only the action. A real IAM decision also considers the requesting identity, resource, conditions and applicable policies, including explicit denials."
+    ],
+    "trap": "A permission to read a single report can accidentally cover an entire collection if the resource scope is too broad. Verify the intended object and an unrelated object separately.",
+    "question": "A report worker can read its assigned input but receives a denial when saving its output. Should it get full storage access?",
+    "explanation": "Determine the precise write operation and intended output location. If approved, grant only that operation there. Keep deletion and unrelated input locations outside the grant, then retest the workflow."
+  },
+  "Continuous delivery": {
+    "foundation": "Continuous integration runs automated checks on proposed changes. Continuous delivery keeps a tested version ready to release. A workflow is a set of jobs connected by rules. A job runs its own steps on a computer called a runner. Independent jobs can run at the same time, so file order alone cannot protect a release.",
+    "steps": [
+      "In this YAML fragment, `jobs` contains job definitions. Indentation puts `publish` under `jobs` and the next two settings inside `publish`.",
+      "`needs: test` refers to the identifier of another job in the same workflow. By default, a failed or skipped prerequisite causes this dependent job to be skipped.",
+      "`runs-on: ubuntu-latest` selects the runner environment. A complete workflow also needs a trigger, the referenced test job and actual steps for the publish job."
+    ],
+    "trap": "A successful check on one revision provides little assurance if publication rebuilds different source. Pass the tested artifact forward and record the exact revision it came from.",
+    "question": "Unit tests and browser tests should run concurrently. Both must pass before publishing. Which job should declare the dependencies?",
+    "explanation": "Give `publish` the setting `needs: [unit, browser]`, using the jobs’ actual IDs. Leave those two checks independent so neither unnecessarily waits for the other."
+  },
+  "Monitoring signals": {
+    "foundation": "Monitoring starts with a question about the experience of someone using the service. Traffic measures incoming work. Latency measures how long it takes. Errors identify unsuccessful outcomes. Saturation describes how close a resource is to its limit, often visible as a growing queue. Any single signal can hide an important change in another.",
+    "steps": [
+      "The paired assignment stores two failed requests and fifty total requests for one measurement window. The total includes the two failures.",
+      "Dividing two by fifty gives `0.04`, the fraction of requests that failed. Multiplying by one hundred expresses that fraction on a percentage scale.",
+      "Python’s `/` gives a floating-point result, so the display reads `4.0`. The denominator determines how much each additional error changes the reported rate."
+    ],
+    "trap": "If no requests arrived, dividing by zero is undefined. Mark that window as having no observations and investigate whether traffic disappeared or the measurement system stopped reporting.",
+    "question": "Yesterday there were two failures in fifty requests. Today there are twelve in six hundred. Did reliability improve?",
+    "explanation": "The measured failure rate fell from 4% to 2%, while ten more requests failed in absolute terms. Report both measures, compare equivalent traffic and check whether a particular operation got worse."
+  },
+  "Incident response": {
+    "foundation": "During a service disruption, separate restoring service from proving the underlying cause. Detection is when the team becomes aware of trouble. Mitigation reduces immediate impact. Recovery is when the affected workflow meets its agreed health criteria again. A later investigation can establish why the incident began and how to prevent a recurrence.",
+    "steps": [
+      "The two variables represent minute marks on one clock. `4` is the moment of detection and `12` is the moment of restoration.",
+      "Subtracting the earlier timestamp from the later one yields an eight-minute interval. Counting both labeled minutes as complete elapsed minutes would overstate it.",
+      "The code has no timestamp for when impact began. To measure the full duration experienced by users, look for evidence of the first failed request."
+    ],
+    "trap": "A server can respond successfully while a backlog still prevents work from completing. Define recovery using a representative user action and an acceptable backlog, then record the evidence.",
+    "question": "Failures began at minute 1, detection occurred at 4, traffic shifted at 7 and the queue recovered at 12. Which intervals matter?",
+    "explanation": "Detection took three minutes. The mitigation began three minutes after detection. Full recovery took eight minutes after detection, and the total period of user impact lasted eleven minutes."
+  },
+  "Scaling capacity": {
+    "foundation": "Imagine a queue that receives eleven files every second. A worker is a running process that takes one file at a time from that queue. Capacity measures how many files the system can finish per second while meeting its response-time target. One worker can finish five in our test. More workers help if files can be processed independently and there is spare capacity elsewhere.",
+    "steps": [
+      "`from math import ceil` makes Python’s ceiling function available. It rounds a number up to the nearest integer, leaving whole numbers alone.",
+      "`11 / 5` divides demand by the rate for one worker. The seconds and files cancel, leaving a requirement of 2.2 workers.",
+      "Two workers finish ten files each second, so the queue would grow by one every second. `ceil` gives three workers, with room for up to fifteen files per second under these assumptions."
+    ],
+    "trap": "If extra workers leave the queue growing, check the shared storage or database. Measure completed files per second under load before buying additional capacity.",
+    "question": "What if one of the three workers must be able to go offline without growing the queue?",
+    "explanation": "Keep four ready. Losing one leaves three workers serving up to fifteen files per second. With only three initially, a single loss leaves capacity for ten."
+  },
+  "Replication lag": {
+    "foundation": "A database can maintain a second copy so another machine can answer queries or take over during a failure. The primary records a sequence of changes. A standby receives and applies them in order. With asynchronous replication the primary can confirm a write while the standby still has older data. That gap matters when someone immediately checks a change they just saved.",
+    "steps": [
+      "`latest, local = 12, 9` assigns two measurements taken at the same instant. In this model every committed change advances the version by exactly one.",
+      "The local copy already contains version 9. Count forward to find the missing changes, numbered 10, 11 and 12.",
+      "`latest - local` gives 3. That describes how many changes are missing. Their age depends on when each was made."
+    ],
+    "trap": "Real PostgreSQL log positions track locations in a stream of bytes. Subtracting them gives a byte distance. Use appropriate replication metrics before labeling a chart in seconds or transactions.",
+    "question": "Someone saves version 12 and immediately reloads from a copy at version 11. How can you keep their change visible?",
+    "explanation": "Route that read to the primary or wait until the chosen copy has applied the required change. A fixed pause can expire while the copy is still catching up."
+  },
+  "Consensus quorums": {
+    "foundation": "Several servers can cooperate to keep a single agreed history of updates. If communication breaks into two isolated groups, letting both groups independently accept changes risks conflicting histories. A quorum is the number of participating voters required to proceed. Here each configured voter counts once, and the group membership stays fixed.",
+    "steps": [
+      "`voters = 5` counts every voting member, even if one is unreachable.",
+      "Python’s `//` takes the whole-number floor of the division. Five divided by two gives 2.5, so `5 // 2` is 2. Adding 1 puts the result strictly above half.",
+      "Any two groups of three drawn from five share at least one voter. Otherwise they would need six different machines. Protocols such as Raft also enforce voting and history rules to use that overlap safely."
+    ],
+    "trap": "Recomputing the threshold from reachable members would let each isolated group invent its own majority. Consult the configured membership when diagnosing a loss of quorum.",
+    "question": "Would adding a sixth voter let the cluster tolerate three unavailable voters?",
+    "explanation": "No. Six voters require four votes. Three unavailable leaves only three. Seven voters also require four votes and can therefore tolerate three losses when the remaining four can communicate."
+  },
+  "Reliability budgets": {
+    "foundation": "A reliability target needs an observable event, a rule for success and a time window. Suppose a report request counts as good when a correct report arrives within two seconds. A service level objective, or SLO, might require at least 99% good requests over a week. The error budget makes the cost of each failure visible to the team deciding whether to release a change.",
+    "steps": [
+      "`total = 1000` fixes the number of eligible requests in this example. Decide which requests count before inspecting outcomes.",
+      "The allowed failure percentage is `100 - 99`, or 1. Multiplying by 1 and dividing by 100 converts that percentage into a count.",
+      "`//` rounds the allowed count down. Ten failures leave 990 good requests. An eleventh would put the service at 98.9%."
+    ],
+    "trap": "An event budget cannot be directly converted into downtime. An outage during a busy minute may affect more requests than a longer one overnight. Count actual affected events.",
+    "question": "If only 250 requests arrive this week and two fail, can one more fail within that same total?",
+    "explanation": "No. One percent of 250 is 2.5, so at most two can fail. Three failures leave 247 successes out of 250, or 98.8%."
+  },
+  "Retries & backoff": {
+    "foundation": "A timeout means the caller stopped waiting. The receiving service might still finish the work. Retrying can help when a disruption is brief, but each new attempt consumes resources while the service is recovering. A retry policy decides which failures are temporary, whether repeating the operation is safe and when the caller should give up.",
+    "steps": [
+      "Assume a starting wait of one second and a counter that starts at zero. The first three waits are one, two and four seconds.",
+      "In Python `**` means exponentiation. At counter 3 the candidate delay is `2 × 2 × 2`, or eight seconds.",
+      "`min(30, 8)` chooses eight. The assignment stores a delay. A real caller must still schedule the wait, often choosing a random duration within the limit to spread requests out."
+    ],
+    "trap": "A timed-out job submission can succeed twice if you simply resubmit it. Use a service-supported request identifier that lets the receiver recognize repeats of the same job.",
+    "question": "At counter 5 the caller has only six seconds left before its deadline. Should it sleep for the full capped delay?",
+    "explanation": "No. The computed 32 seconds is capped at 30, which still exceeds the time left. Stop if the remaining budget cannot fit another permitted wait and attempt."
+  },
+  "Cost per outcome": {
+    "foundation": "An infrastructure bill tells you what you spent. To compare two designs, define what the spending bought. A useful unit might be one distinct report delivered correctly within a deadline. Decide which costs belong to those reports, including idle workers, storage, network use and wasted attempts. Measure costs and deliveries over the same period in the same currency.",
+    "steps": [
+      "`expense = 300` represents the entire cost for the period, including work that failed. Suppose the units are cents.",
+      "Sixty distinct reports met the delivery rule. A report that required three tries still adds just one to that count.",
+      "Python’s `/` produces `5.0`, an average of five cents per delivered report. It does not mean the next report will necessarily cost another five cents."
+    ],
+    "trap": "A dashboard that divides by attempts can look cheaper when retries rise. Deduplicate successes by job ID. If there were no successes, report that fact and the total spend instead of dividing by zero.",
+    "question": "A cheaper design costs 240 cents and delivers 40 reports out of the same workload. Which design uses money more effectively?",
+    "explanation": "The second design costs six cents per delivery, a 20% increase from five. The original delivers more reports and spends less per success at the stated quality threshold."
+  },
+  "Pipeline dependencies": {
+    "foundation": "Suppose a dashboard pulls a file, fixes invalid dates and publishes a table. Running those actions in the wrong order could publish yesterday’s results. Airflow represents each action as a task and each prerequisite as an arrow. The whole plan is a directed acyclic graph, or DAG. Following the arrows can never take you back to the same task, so nothing has to wait for itself.",
+    "steps": [
+      "The line starting with `#` is a comment. The next line assumes that `extract`, `clean` and `publish` already refer to task objects in an Airflow workflow.",
+      "Airflow gives `>>` a special meaning for those objects. `extract >> clean` makes extraction an upstream requirement for cleaning. The second arrow adds the requirement for publishing.",
+      "Under the default trigger rule, each task waits for all its direct upstream tasks to succeed. Defining the arrows records the plan. The scheduler coordinates actual runs."
+    ],
+    "trap": "The arrows alone transfer no file contents. Arrange shared storage and pass a reference to the file for this run so cleaning reads the right input.",
+    "question": "Two independent checks must both pass before publishing. Must the checks run one after the other?",
+    "explanation": "No. With `[check_dates, check_ids] >> publish`, both checks can run concurrently if resources allow. Publishing waits for both successes."
+  },
+  "Warehouse grain": {
+    "foundation": "A warehouse organizes historical data for questions such as how many visits generated notes last week. Start by completing the sentence “one row represents one …”. That answer is the table’s grain. A single visit can create several notes, and a single person can have several visits. Counting notes, visits and people therefore answers three different questions.",
+    "steps": [
+      "`FROM notes` selects the source. Imagine four rows whose `visit_id` values are `A`, `A`, `B` and `NULL`. The last has no known visit ID.",
+      "`DISTINCT` asks for distinct values, so the two copies of `A` contribute only once. `COUNT` of an expression ignores missing values.",
+      "The result is two identified visits represented in the notes. `COUNT(*)` would return four rows and `COUNT(visit_id)` would return three rows with known IDs."
+    ],
+    "trap": "An encounter with no note cannot appear in this result. For all encounters, start from the visit register and check that each encounter has a unique identifier.",
+    "question": "If each of the two notes from visit A has three tags, what happens when you join notes to tags?",
+    "explanation": "Visit A now contributes six matching rows. It still contributes one distinct visit. To total a visit-level charge safely, keep one row per visit before summing."
+  },
+  "Streaming windows": {
+    "foundation": "A scanner can record an event at noon and upload it minutes later. If you need counts by when activity happened, preserve the event timestamp. A fixed window is a nonoverlapping slice of that timeline. Give every slice the same width and choose one common starting instant so events from different devices land in compatible groups.",
+    "steps": [
+      "`event_minute = 12` means twelve minutes from the chosen origin. The width is five minutes. The first window, numbered zero, includes minute zero up to but excluding minute five.",
+      "`12 // 5` gives the number of complete widths before the event, which is two. The remainder is two minutes into that window.",
+      "Multiply the window number by five to recover its start, minute ten. Minute fifteen belongs to the next window."
+    ],
+    "trap": "Grouping by arrival time can move delayed events across a boundary. Streaming systems use a watermark, an estimate of event-time progress, plus a policy for whether late records update prior results.",
+    "question": "An event recorded at minute 14 arrives at minute 19. Which count should it affect, and can the update still occur?",
+    "explanation": "Its event-time window is 2. Arrival-time grouping would place it in 3. Updating the earlier count depends on whether that window still accepts late events and emits revisions."
+  },
+  "Data quality": {
+    "foundation": "A quality test turns a requirement into a question you can ask of every incoming batch. Suppose each visit must have an identifier so later records can refer to it. A convenient test selects the exceptions. Zero returned rows then means this particular rule held for the rows the test actually examined.",
+    "steps": [
+      "`FROM visits` names the table. In this example it is a staging table, where incoming rows can still contain mistakes.",
+      "`WHERE id IS NULL` keeps just the rows whose identifier is missing. SQL treats comparisons such as `id = NULL` as unknown, so that comparison cannot select these rows.",
+      "`SELECT id` returns one null value per failed row. Include a source row number or import key if you need to locate the failures for repair."
+    ],
+    "trap": "With IDs `A`, `A`, `B`, the missing-value test passes. To test uniqueness, exclude null IDs, group by ID and use `HAVING` to filter groups based on their row count.",
+    "question": "An import is expected to contain 50 rows. Both the missing-ID and duplicate-ID checks return nothing. Could the whole import have failed?",
+    "explanation": "Yes. An empty table violates neither rule. Add a row-count check against the source manifest and verify that the rows belong to the expected batch before publishing."
+  },
+  "Ontologies": {
+    "foundation": "Two teams can share an inventory only if they agree on what their labels mean. An ontology records categories and the rules that connect them. RDF expresses a fact with three parts, a subject, a named relation and an object. Turtle is a way of writing those triples in text. A prefix is shorthand for the beginning of a longer identifier.",
+    "steps": [
+      "Assume the prefixes `:`, `rdf:` and `rdfs:` have been declared. Each period ends a statement. `:Chair` names a category in the inventory’s vocabulary.",
+      "`rdfs:subClassOf` says every member of `:Chair` is also a member of `:Equipment`. It leaves room for equipment of other kinds.",
+      "`:chair7` names one particular object. `rdf:type` puts that object in `:Chair`. A system applying the RDFS rules can therefore infer that `:chair7` also belongs to `:Equipment`."
+    ],
+    "trap": "An exact lookup may return only stored facts. If an inferred type is missing, check whether reasoning is enabled or whether the query must follow the class links itself.",
+    "question": "If `:item8` is listed only as equipment, can we rule out that it is a chair?",
+    "explanation": "No. The rule runs from chair to equipment. Equipment alone cannot establish the narrower type, and the missing chair assertion leaves that possibility open."
+  },
+  "Knowledge graphs": {
+    "foundation": "Think of a small directory whose entries are people, rooms and teams. A named relationship connects one entry to another. SPARQL searches RDF graphs by describing the relationships that must exist. A variable acts like an empty space in a pattern. Each match supplies a possible value, and repeating a variable requires the same value in both places.",
+    "steps": [
+      "Assume the default prefix `:` has been declared. Inside `WHERE`, `:r1` identifies a particular room and `:coveredBy` names the relationship to follow.",
+      "`?team` is the unknown endpoint. Given `:r1 :coveredBy :blue` and `:r1 :coveredBy :green`, the pattern has two solutions.",
+      "`SELECT ?team` keeps that variable in the result. The query returns two rows, one for each matching team. It makes no promise about row order."
+    ],
+    "trap": "Two patterns with different room variables can pair a person with teams from unrelated rooms. Write down the intermediate room for each match and make both patterns share its variable.",
+    "question": "One person is assigned to two rooms, both covered by the blue team. How many times could blue appear in the result?",
+    "explanation": "Each path contributes a solution, so blue can appear twice even if only the team column is shown. Use `SELECT DISTINCT ?team` when you need a unique list."
+  },
+  "Vectors & dot products": {
+    "foundation": "Imagine pricing a batch of three scans and four copies. Put the counts in one ordered list and the prices per item in another, with scans first in both. Multiplying a count by its price gives a cost. Adding the costs gives a single total. This same calculation lets a prediction model combine different measurements into one score by assigning a weight to each measurement.",
+    "steps": [
+      "`x` contains the counts `[3, 4]`. `w` contains prices `[2, 1]`. A weight of two means each additional scan contributes two units to the total.",
+      "`zip(x, w)` pairs the first entries, then the second entries. The names `a` and `b` take the values `(3, 2)` and then `(4, 1)`.",
+      "Each `a*b` produces one contribution. `sum` consumes those results, six and four, so the printed value is ten."
+    ],
+    "trap": "Ordinary `zip` stops when the shorter list ends. Check the lengths or use `zip(x, w, strict=True)` in modern Python so a missing weight raises an error.",
+    "question": "What if the two prices arrive in reverse order while the counts stay unchanged?",
+    "explanation": "The score becomes `3 × 1 + 4 × 2 = 11`. Both lists still have length two, so also verify the names and order of the fields."
+  },
+  "Matrix shapes": {
+    "foundation": "A matrix is a rectangular table of numbers. Its shape gives the number of rows followed by the number of columns. Suppose each of three reports has two measurements. Five different scoring rules each need a weight for both measurements. Storing one rule per column makes it possible to calculate all fifteen scores in a single matrix product.",
+    "steps": [
+      "`import numpy as np` gives NumPy a short name. `np.zeros((3, 2))` makes three rows of two zeros each. The inner parentheses hold the shape.",
+      "The second table has two rows and five columns. `@` takes one report row and one rule column at a time, multiplying matching entries and adding the two products.",
+      "Every score here is zero. Reading `.shape` gives `(3, 5)` because there are three reports and five rules. Different entries could change scores without changing the shape."
+    ],
+    "trap": "NumPy’s `*` multiplies matching entries element by element. When you expect one score per rule, check the operator and make sure the shared dimension describes the same measurements in the same order.",
+    "question": "If a report row becomes `[2, 3]` and the first rule column is `[4, 1]`, what is its first score?",
+    "explanation": "Pair the two entries and add `2 × 4 + 3 × 1 = 11`. The other four columns determine that report’s four remaining scores."
+  },
+  "Derivatives": {
+    "foundation": "Suppose a penalty is the square of an error. An error of four costs sixteen, but how quickly will the penalty grow if the error changes a little? The derivative answers that local question. It gives an approximate change in penalty per unit of input near the current value. Its sign tells you whether a small increase makes the penalty rise or fall.",
+    "steps": [
+      "For a small nonzero change `h`, compare the new penalty `(4 + h)²` with `4²`. The difference is `8h + h²`.",
+      "Divide the difference by `h` to get the average change per unit, `8 + h`. As `h` approaches zero, that rate approaches eight.",
+      "The same calculation at any input `x` gives `2*x`. `slope(4)` evaluates that rule and returns eight. The function computes the rate of change."
+    ],
+    "trap": "The slope is local. Increasing the input from four to five changes the penalty from sixteen to twenty-five, a difference of nine. For a large step, evaluate the full formula.",
+    "question": "At `x = -3`, what change would you predict for a step of `+0.1`?",
+    "explanation": "The slope is negative six. Multiplying by `0.1` predicts a decrease of `0.6`. The exact penalty falls from `9` to `8.41`, a decrease of `0.59`."
+  },
+  "Conditional probability": {
+    "foundation": "A monitoring system makes two separate observations about each time interval. It records whether an alert fired and whether an investigation confirmed a fault. A conditional probability describes how common one outcome is within a chosen group. In `P(fault | alert)`, read the bar as “given”. First restrict attention to intervals with an alert, then look for faults inside that group.",
+    "steps": [
+      "The comment reports twelve alerts. Assume one decision per interval and a known investigation outcome for every interval in the sample.",
+      "Three of those twelve alerts correspond to confirmed faults. The remaining nine alerted intervals had no confirmed fault.",
+      "`3 / 12` returns `0.25`. Multiply by 100 to express that observed fraction as 25%. This sample estimates how often an alert points to a real fault."
+    ],
+    "trap": "If only the most urgent alerts were investigated, treating all unreviewed cases as false alarms would bias the result. Record unknown outcomes separately and check how cases were selected for review.",
+    "question": "Investigators also find three faulty intervals with no alert. What fraction of all faulty intervals triggered an alert?",
+    "explanation": "Count the three detected faults and the three missed faults. Three of six triggered an alert, giving 50%. The original 25% still describes the twelve alerted intervals."
+  },
+  "Sampling variability": {
+    "foundation": "Imagine timing nine independent runs of a job and averaging their durations. If you repeated the whole experiment, each average would differ a little. Standard deviation describes variation among individual run times. The standard error of the mean describes how much those averages would vary from sample to sample under the same conditions. Both quantities use the same units as the original times.",
+    "steps": [
+      "`sqrt` returns a square root. `sqrt(9)` is three because three multiplied by itself gives nine.",
+      "Assume the sample standard deviation is twelve milliseconds. Independent fluctuations partly cancel when averaged. Variance, the squared measure of spread, shrinks by a factor of nine, so its square root shrinks by three.",
+      "`12 / sqrt(9)` gives an estimated standard error of `4.0` milliseconds. Individual runs still have a sample standard deviation of twelve milliseconds."
+    ],
+    "trap": "Nine consecutive measurements during the same slowdown may move together. The independence formula can then understate uncertainty. Sample independent runs or account for the shared conditions in the analysis.",
+    "question": "If the spread stays similar, how many independent runs would cut the estimated standard error from four to two milliseconds?",
+    "explanation": "Set `12 / sqrt(n)` equal to two. The square root must be six, so use 36 runs. Halving the standard error requires four times the sample size."
+  },
+  "Gradient descent": {
+    "foundation": "Training a model means adjusting numbers called parameters to reduce a penalty, or loss. Start with just one parameter `x` and the loss `x²`. Its smallest value is at zero. The slope tells us which way the loss rises nearby. Moving against that slope can reduce the loss, and a multiplier called the learning rate controls how far to move.",
+    "steps": [
+      "At `x = 8` the initial loss is `8² = 64`. The derivative of the square is twice the input, so `grad` becomes sixteen.",
+      "The learning rate `0.25` scales the gradient to four. Subtract four from eight to get the proposed next parameter, `4.0`.",
+      "The new loss would be `4² = 16`. The code only prints the proposal. To continue training, assign the new value back to `x` and recompute the slope."
+    ],
+    "trap": "Reusing the first gradient keeps subtracting four even after the parameter reaches zero. If the loss starts climbing again, check that every update uses the current parameter.",
+    "question": "What happens with a learning rate of one on this same loss?",
+    "explanation": "The first step gives `8 - 16 = -8`. The slope there is negative sixteen, so the next step returns to eight. The parameter oscillates while the loss stays at 64."
+  },
+  "Fit & predict": {
+    "foundation": "Suppose two print jobs contain one and two pages, and take two and four seconds. You want an estimate for a third job before running it. A regression model predicts a numeric quantity. Here the input feature is page count and the target is measured time. Linear regression looks for a straight line that makes the sum of squared prediction errors as small as possible.",
+    "steps": [
+      "`LinearRegression()` creates an unfitted model. In `[[1], [2]]` each inner list is one job with one feature. The targets `[2, 4]` follow the same row order.",
+      "`.fit(...)` finds a line that rises two seconds per page and crosses zero at zero pages. It returns the fitted model, which `m` now refers to.",
+      "`m.predict([[3]])` receives one new row. The result is an array containing approximately six seconds. Floating-point arithmetic can introduce a tiny rounding difference."
+    ],
+    "trap": "An exact line through two points gives little evidence about larger jobs. Predicting outside the observed range is extrapolation. Compare predictions with new jobs before relying on them.",
+    "question": "If starting the printer always takes one extra second and the observed times become three and five, what changes?",
+    "explanation": "The line still rises by two seconds per page. Its intercept, the value at zero pages, becomes one. A three-page job now has a predicted time of seven seconds."
+  },
+  "Feature engineering": {
+    "foundation": "A feature is a quantity a model can use as evidence. Imagine finding similar jobs using file size and page count. Changing file size from megabytes to bytes makes its numbers much larger even though the jobs are unchanged. A distance calculation can then be dominated by that one measurement. Standardization expresses each measurement relative to the usual spread of its own feature.",
+    "steps": [
+      "`mean, scale = 10, 2` stores a training average of ten and a training standard deviation of two. Both describe the same feature in its original units.",
+      "The new value fourteen is four units above average. Parentheses make Python calculate `14 - mean` before dividing.",
+      "Dividing four by two gives `2.0`. The value is two training standard deviations above the training mean. A value below the mean would produce a negative score."
+    ],
+    "trap": "A score of two does not imply a fixed percentile for every distribution. Inspect the training distribution before describing how rare a value is, especially when extreme values stretch the scale.",
+    "question": "A second feature has mean 100 and standard deviation 20. Which value sits as far above its own average?",
+    "explanation": "Add two standard deviations to the mean, `100 + 2 × 20 = 140`. The original quantities differ, but both standardized coordinates equal two."
+  },
+  "Data leakage": {
+    "foundation": "You want a test score that estimates how a model will behave on future cases. Reserve those cases before learning anything from their values. Even a step that ignores the correct answers can change the model by learning a typical value or a scale. Data leakage happens when training gains information that would be unavailable at the time of prediction.",
+    "steps": [
+      "`make_pipeline` connects processing steps in order. Here `scaler` and `estimator` must already be suitable objects, such as a standardizer followed by a regression model.",
+      "Creating the pipeline stores the steps. Calling `model.fit(X_train, y_train)` later learns the scale from training rows and passes transformed training rows to the estimator.",
+      "At prediction time the pipeline transforms new rows using the stored training statistics. The estimator receives inputs expressed in the same units it learned from."
+    ],
+    "trap": "A pipeline cannot undo information you already mixed into the data. If you filled missing values using the full dataset, return to the original split and move that calculation inside the pipeline.",
+    "question": "Training values are 2 and 4. A held-out value is 30. Which mean should a centering step subtract, and what happens otherwise?",
+    "explanation": "The training mean is three, so 30 becomes 27. Including 30 makes the mean twelve and changes even the training inputs using information from the test set."
+  },
+  "Cross-validation": {
+    "foundation": "One lucky split can make a weak model look good. Cross-validation uses several practice rounds to see how sensitive a score is to the particular examples held back. A fold is a subset of the development data. In each round one fold plays the role of unseen examples while the other folds supply training data. Keep a separate final test set for after model selection.",
+    "steps": [
+      "`KFold(3)` creates a splitter for three rounds. By default it keeps the incoming order when forming folds.",
+      "`get_n_splits()` returns the number of rounds, three. This line has received no data, fitted no models and computed no performance scores.",
+      "For nine rows, `.split(X)` would first hold back rows 0 through 2. The next two rounds hold back 3 through 5 and then 6 through 8. Each row is evaluated once."
+    ],
+    "trap": "If rows are repeated observations of one device, memorizing that device can inflate the score. Use group-based splitting for unseen devices or a time-ordered split for future predictions.",
+    "question": "How does ordinary three-fold splitting distribute ten rows, and how many rows train the first model?",
+    "explanation": "Three groups of three leave one extra row. `KFold` puts it in the first validation fold, giving sizes four, three and three. The first training set therefore has six rows."
+  },
+  "Precision & recall": {
+    "foundation": "Imagine a model that flags files for manual review. A positive prediction means it raised a flag. The actual label records whether a file genuinely needed review. Comparing those decisions tells you both how much work the flags create and how many problems are still missed. Decide what counts as a positive and how the true labels were established before computing any scores.",
+    "steps": [
+      "`tp` counts eight correctly flagged files. `fp` counts two unnecessary flags. `fn` counts four files that needed review but received no flag.",
+      "Precision starts with all flags. Eight correct out of ten total gives `8 / (8 + 2) = 0.8`, or 80%.",
+      "Recall starts with all files that needed review. Eight caught out of twelve gives approximately 66.7%. Correctly ignored files enter neither calculation."
+    ],
+    "trap": "Reviewing only flagged files hides false negatives. Check a representative sample of unflagged files too, and account for sampling when estimating performance across all files.",
+    "question": "A lower threshold catches two of the missed files but creates five additional unnecessary flags. What changes?",
+    "explanation": "There are now ten correct flags, seven false flags and two misses. Recall rises to `10 / 12`, about 83%. Precision falls to `10 / 17`, about 59%. Reviewers receive seven more files."
+  },
+  "Causal inference": {
+    "foundation": "Suppose a new editor shortcut might save time. Experienced users adopt it more often and also work faster without it. Experience can therefore mix its own effect into a simple comparison of users and nonusers. This is confounding. A causal question asks how completion times would change if the same target population used the shortcut versus worked without it.",
+    "steps": [
+      "Divide users by experience measured before adoption. Each group is a stratum. Assume we have credible estimates of minutes saved within each group, two for beginners and six for experienced users.",
+      "The comment specifies a target population split equally between groups. Each group contributes half its estimated effect, regardless of its size in the observed sample.",
+      "`(2 + 6) / 2` prints `4.0`, an estimated four minutes saved per person in that target population."
+    ],
+    "trap": "If every experienced user adopted the shortcut, their group lacks a comparison. Check for both choices within relevant groups, consistent definitions of use and plausible control of other shared causes before interpreting differences causally.",
+    "question": "What if 75% of the target users are beginners and the group-specific effects still apply?",
+    "explanation": "Weight the estimates by the new mix. `0.75 × 2 + 0.25 × 6 = 3` minutes. The population average changes even though neither group’s estimated effect changed."
+  }
+}

@@ -1,0 +1,5533 @@
+[
+  {
+    "s": 19,
+    "key": "pad-budget",
+    "title": "Batch requests within memory",
+    "why": "A transformer commonly receives several sequences as a rectangular batch. Shorter sequences may need padding so every row has the same width. A single unusually long request can therefore make all of its neighbors cost more. Estimate the number of token slots before admitting a batch and compare it to a declared limit. This simplified budget ignores attention memory, generated replies and systems that pack sequences without padding.",
+    "er": "An ER coordinator books equal slots for a group simulation. One long drill extends every reserved slot even if the others finish early.",
+    "demo": "sizes = [5, 8, 6]\nwidth = max(sizes)\nprint(width * len(sizes) - sum(sizes))",
+    "steps": [
+      "`max` finds the width required by the longest sequence. Multiplying by the number of sequences counts every reserved slot.",
+      "Subtract the lengths actually used to isolate padding. Think about what happens when you add a very short sequence."
+    ],
+    "task": "x is [limit, lengths]. The limit is a nonnegative integer. Lengths is a possibly empty list of positive integer token counts. Return the largest number of requests from the START of the list whose padded rectangle fits within limit, including equality. Preserve order. The empty prefix costs zero.",
+    "bad": "def solve(x):\n    limit, lengths = x\n    used = 0\n    for i, n in enumerate(lengths):\n        used += n\n        if used > limit: return i\n    return len(lengths)",
+    "good": "def solve(x):\n    limit, lengths = x\n    width = 0\n    for i, n in enumerate(lengths):\n        width = max(width, n)\n        if width * (i+1) > limit: return i\n    return len(lengths)",
+    "tests": [
+      [
+        [
+          6,
+          [
+            3,
+            3
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          7,
+          [
+            1,
+            6
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          []
+        ],
+        0
+      ],
+      [
+        [
+          4,
+          [
+            5,
+            1
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          11,
+          [
+            5,
+            1,
+            3
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          8,
+          [
+            2,
+            2,
+            4
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          12,
+          [
+            4,
+            1,
+            2
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          1,
+          [
+            1,
+            1
+          ]
+        ],
+        1
+      ]
+    ],
+    "hint": "If the next sequence is longer than every earlier row, what happens to the length of the earlier rows?",
+    "trap": "Adding raw lengths ignores the slots reserved for padding. Recompute the width of the entire prefix before deciding whether to accept its newest row.",
+    "field": [
+      "Open a Python notebook and create six fictional token sequences as lists of integers. Pad each with zeros up to the longest sequence and count inserted zeros.",
+      "Combine five short rows with one long outlier. Then group by similar lengths into two batches and measure the total padded slots in both arrangements.",
+      "Save the two batch shapes and slot totals in a table. Check that the count of real tokens is unchanged and explain why waiting for a similar request could worsen latency."
+    ],
+    "refs": [
+      "https://huggingface.co/docs/transformers/en/pad_truncation",
+      "https://docs.ollama.com/context-length"
+    ]
+  },
+  {
+    "s": 19,
+    "key": "fuse-rank",
+    "title": "Fuse two ranked searches",
+    "why": "A keyword index and a vector index can rank the same passages using incompatible score scales. Reciprocal rank fusion combines positions instead. Each result contributes one divided by a constant plus its rank, starting at rank one. Appearing high in several lists can outweigh a single first place. This simple method avoids normalizing raw scores but ignores the size of the relevance gap between adjacent positions.",
+    "er": "Two shift coordinators independently rank training requests. One uses urgency bands and one uses days waiting. Their relative positions can be combined without pretending the scales share units.",
+    "demo": "positions = [1, 3]\nscore = sum(1/(1+r) for r in positions)\nprint(score)",
+    "steps": [
+      "The generator visits each listed rank. The added constant softens the advantage of being first.",
+      "Compute each fraction separately, then add only the contributions where this passage appeared."
+    ],
+    "task": "x contains two ranked lists of unique nonempty uppercase ASCII document IDs. A list can be empty. For every document sum 1/(1+rank) across lists where it appears. Ranks begin at 1. Return the winning ID or an empty string if both lists are empty. Resolve exact ties alphabetically. Use fractions.Fraction for exact arithmetic.",
+    "bad": "def solve(x):\n    from fractions import Fraction\n    scores = {}\n    for rows in x:\n        for i, doc in enumerate(rows,1):\n            scores[doc] = Fraction(1,1+i)\n    return min(scores,key=lambda k:(-scores[k],k),default=\"\")",
+    "good": "def solve(x):\n    from fractions import Fraction\n    scores = {}\n    for rows in x:\n        for i, doc in enumerate(rows,1):\n            scores[doc] = scores.get(doc,0) + Fraction(1,1+i)\n    return min(scores,key=lambda k:(-scores[k],k),default=\"\")",
+    "tests": [
+      [
+        [
+          [
+            "A",
+            "B"
+          ],
+          []
+        ],
+        "A"
+      ],
+      [
+        [
+          [
+            "A",
+            "C"
+          ],
+          [
+            "B",
+            "C"
+          ]
+        ],
+        "C"
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        ""
+      ],
+      [
+        [
+          [
+            "Z"
+          ],
+          [
+            "B"
+          ]
+        ],
+        "B"
+      ],
+      [
+        [
+          [
+            "M",
+            "A"
+          ],
+          [
+            "Z",
+            "M"
+          ]
+        ],
+        "M"
+      ],
+      [
+        [
+          [],
+          [
+            "Q",
+            "T"
+          ]
+        ],
+        "Q"
+      ],
+      [
+        [
+          [
+            "X",
+            "Y"
+          ],
+          [
+            "Y",
+            "X"
+          ]
+        ],
+        "X"
+      ],
+      [
+        [
+          [
+            "D",
+            "C",
+            "B"
+          ],
+          [
+            "B",
+            "D",
+            "C"
+          ]
+        ],
+        "D"
+      ]
+    ],
+    "hint": "What information must survive when the second search includes a document already present in the first?",
+    "trap": "The assignment replaces a previous contribution. Accumulate contributions for each ID before ranking the final totals. An exact fraction avoids rounding a genuine tie into a preference.",
+    "field": [
+      "In VS Code create two CSV files with query, passage ID and rank for three synthetic support queries. Give one list exact keyword matches and the other paraphrases.",
+      "Write a short script to fuse them for constants 1 and 60. Include a passage ranked second in both lists. Evaluate top choice against an independently written answer key.",
+      "Retain the lists, answer key and both rankings. Check that duplicate appearances contribute twice but each ID appears only once in the output. Explain one precision tradeoff."
+    ],
+    "refs": [
+      "https://www.elastic.co/guide/en/elasticsearch/reference/current/rrf.html",
+      "https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html"
+    ]
+  },
+  {
+    "s": 19,
+    "key": "stream-frame",
+    "title": "Validate a streamed response",
+    "why": "Streaming sends a reply in pieces so a client can display progress before generation finishes. A complete response and an interrupted response can look identical on screen until the final signal arrives. Separate accumulating text from deciding whether the result is ready for downstream use. In this exercise a single completion flag closes the response. Actual clients must also handle transport errors, timeouts and model-specific termination reasons.",
+    "er": "A handoff transmitted over radio may stop mid-sentence. The receiving desk can take notes as it hears each phrase but waits for confirmation before treating the report as complete.",
+    "demo": "parts = [\"door\", \" \", \"open\"]\ntext = \"\".join(parts)\nprint(len(text))",
+    "steps": [
+      "The empty separator joins all pieces in their arrival order. A space is also a piece of text.",
+      "Count characters in the resulting string, including the separator supplied by the sender."
+    ],
+    "task": "x is a list of [text, done] frames for one response. Text is a string which may be empty. Done is Boolean. Return the concatenated text if and only if there is exactly one true flag and it is on the final frame. Return null (Python None) for all other cases, including no frames.",
+    "bad": "def solve(x):\n    if not x or not x[-1][1]: return None\n    return \"\".join(t for t,d in x)",
+    "good": "def solve(x):\n    if not x or not x[-1][1]: return None\n    if any(d for _,d in x[:-1]): return None\n    return \"\".join(t for t,d in x)",
+    "tests": [
+      [
+        [
+          [
+            "A",
+            false
+          ],
+          [
+            "B",
+            true
+          ]
+        ],
+        "AB"
+      ],
+      [
+        [
+          [
+            "A",
+            true
+          ],
+          [
+            "B",
+            true
+          ]
+        ],
+        null
+      ],
+      [
+        [],
+        null
+      ],
+      [
+        [
+          [
+            "",
+            true
+          ]
+        ],
+        ""
+      ],
+      [
+        [
+          [
+            "a",
+            false
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            "a",
+            true
+          ],
+          [
+            "b",
+            false
+          ],
+          [
+            "",
+            true
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            "a ",
+            false
+          ],
+          [
+            "b",
+            true
+          ]
+        ],
+        "a b"
+      ],
+      [
+        [
+          [
+            "one",
+            false
+          ],
+          [
+            "",
+            false
+          ],
+          [
+            "!",
+            true
+          ]
+        ],
+        "one!"
+      ]
+    ],
+    "hint": "Can a stream end correctly and still contain an earlier invalid transition?",
+    "trap": "The flawed version inspects only the final flag. A second completion can conceal an earlier end marker. Once the response closes, reject any additional frames in this exercise.",
+    "field": [
+      "Open a terminal and create a tiny local NDJSON file with three JSON lines. Each object has message.content and done as in the linked streaming API. Use Python json.loads on each line.",
+      "Replay the file in order, truncate it by removing the last line and then append a second completion to the original. Separate provisional display from finalized storage.",
+      "Save logs for the three runs. Only the intact run should publish a final message. Explain how early rendering helps responsiveness while risking incomplete text."
+    ],
+    "refs": [
+      "https://docs.ollama.com/api/streaming",
+      "https://docs.ollama.com/api/chat",
+      "https://docs.python.org/3/library/json.html"
+    ]
+  },
+  {
+    "s": 19,
+    "key": "shape-check",
+    "title": "Reject invalid model records",
+    "why": "Structured generation constrains a model to return fields with specified types. After parsing the reply, the consuming application must still enforce the contract. Missing fields, extra properties and values outside the permitted range require deliberate policies. One subtlety is that Python treats Boolean values as a subclass of the integer type. A strict application can distinguish these representations with an exact type check. Valid structure alone cannot prove the underlying claim is true.",
+    "er": "An ER equipment form has separate boxes for quantity and approval. A checked approval box cannot stand in for the number of devices requested.",
+    "demo": "values = [False, 2, \"3\"]\nprint(sum(type(v) is int for v in values))",
+    "steps": [
+      "The generator compares each exact type to int. A quoted digit is text.",
+      "Each match contributes one when summed. Check how the Boolean is classified separately."
+    ],
+    "task": "x is a JSON object. Return a Boolean accepting exactly the keys state and count with no extras. State must be the string OPEN or HELD. Count must be a Python int between 0 and 20 inclusive. Reject Boolean and float representations explicitly. Field values may be any JSON type.",
+    "bad": "def solve(x):\n    return set(x)=={\"state\",\"count\"} and x[\"state\"] in (\"OPEN\",\"HELD\") and isinstance(x[\"count\"],int) and 0<=x[\"count\"]<=20",
+    "good": "def solve(x):\n    return set(x)=={\"state\",\"count\"} and x[\"state\"] in (\"OPEN\",\"HELD\") and type(x[\"count\"]) is int and 0<=x[\"count\"]<=20",
+    "tests": [
+      [
+        {
+          "state": "OPEN",
+          "count": 3
+        },
+        true
+      ],
+      [
+        {
+          "state": "OPEN",
+          "count": true
+        },
+        false
+      ],
+      [
+        {
+          "state": "HELD",
+          "count": false
+        },
+        false
+      ],
+      [
+        {
+          "count": 1
+        },
+        false
+      ],
+      [
+        {
+          "state": "HELD",
+          "count": 20
+        },
+        true
+      ],
+      [
+        {
+          "state": "OPEN",
+          "count": 2,
+          "id": "A"
+        },
+        false
+      ],
+      [
+        {
+          "state": "OPEN",
+          "count": "1"
+        },
+        false
+      ],
+      [
+        {
+          "state": "OPEN",
+          "count": 21
+        },
+        false
+      ]
+    ],
+    "hint": "How does Python distinguish a numeric count from a yes-or-no flag? Try both boundary values.",
+    "trap": "The broad instance check also accepts true and false. Use a representation-aware check for count, then enforce the range. A JSON Schema integer rule can differ for a number like 2.0, so document this local restriction.",
+    "field": [
+      "Open a local JSON file in VS Code and author a schema with required properties, an enum, a bounded integer and additionalProperties set to false. Use the linked schema reference.",
+      "Use Python to decode three made-up replies, including one with a Boolean count and one malformed line. Record whether each failed during parsing or application validation.",
+      "Keep the schema, fixtures and precise failure stage. Verify exactly one conforming record. Explain why validating field types cannot establish factual accuracy."
+    ],
+    "refs": [
+      "https://docs.ollama.com/capabilities/structured-outputs",
+      "https://json-schema.org/understanding-json-schema/reference/object",
+      "https://docs.python.org/3/library/json.html"
+    ]
+  },
+  {
+    "s": 19,
+    "key": "cursor-stop",
+    "title": "Terminate paginated tool discovery",
+    "why": "A tool service may return only part of its catalogue in each response. The next cursor is an opaque string identifying where to continue. Reuse it as supplied instead of calculating page numbers. A defective service could repeat a cursor forever. A client can recognize a cycle by tracking past cursor values, then stop and report the incomplete catalogue. Real deployments also need a page budget to bound a stream of entirely new cursors.",
+    "er": "A coordinator collecting a multipart equipment inventory follows the continuation slips. Seeing the same slip twice means the route has looped, even if the desk labels have changed.",
+    "demo": "slips = [\"q\", \"a\", \"q\", \"b\"]\nprint(len(slips) - len(set(slips)))",
+    "steps": [
+      "`set` retains one copy of each observed slip. It makes no assumptions about alphabetic order.",
+      "Compare the total observations and the count of distinct identifiers."
+    ],
+    "task": "x is a list of observed next cursors. Each is a nonempty case-sensitive string or null for completion. Scan in order and return the first terminal outcome as a string. A previously seen cursor gives CYCLE, null gives DONE. Ignore later entries. Return MORE if neither occurs, including an empty list.",
+    "bad": "def solve(x):\n    prev = None\n    for c in x:\n        if c is None: return \"DONE\"\n        if c == prev: return \"CYCLE\"\n        prev = c\n    return \"MORE\"",
+    "good": "def solve(x):\n    seen = set()\n    for c in x:\n        if c is None: return \"DONE\"\n        if c in seen: return \"CYCLE\"\n        seen.add(c)\n    return \"MORE\"",
+    "tests": [
+      [
+        [
+          "x",
+          null
+        ],
+        "DONE"
+      ],
+      [
+        [
+          "a",
+          "b",
+          "a"
+        ],
+        "CYCLE"
+      ],
+      [
+        [],
+        "MORE"
+      ],
+      [
+        [
+          "m",
+          "m"
+        ],
+        "CYCLE"
+      ],
+      [
+        [
+          "b",
+          "d",
+          "e",
+          "b",
+          null
+        ],
+        "CYCLE"
+      ],
+      [
+        [
+          null,
+          "q",
+          "q"
+        ],
+        "DONE"
+      ],
+      [
+        [
+          "q",
+          "Q"
+        ],
+        "MORE"
+      ],
+      [
+        [
+          "A",
+          "a",
+          "A"
+        ],
+        "CYCLE"
+      ]
+    ],
+    "hint": "How long can a loop be? Would comparing only neighboring pages catch every repetition?",
+    "trap": "Only the previous cursor survives each step in the flawed client. A longer cycle slips through. Keep all observed identifiers for this listing and stop at its first terminal event.",
+    "field": [
+      "Open VS Code and write a JSON fixture containing three synthetic tools/list results with distinct tool names. Set nextCursor on the first two. Use the linked MCP pagination format.",
+      "Write a local replay script that passes each opaque cursor to a dictionary of responses. Change one continuation to repeat a cursor and impose a four-page cap.",
+      "Retain a trace of cursor, page number and stop reason. Verify normal completion and bounded loop termination. Explain how a page limit can also truncate a legitimate catalogue."
+    ],
+    "refs": [
+      "https://modelcontextprotocol.io/specification/latest/server/utilities/pagination",
+      "https://modelcontextprotocol.io/specification/latest/server/tools"
+    ]
+  },
+  {
+    "s": 19,
+    "key": "score-confidence",
+    "title": "Measure probabilistic forecast error",
+    "why": "A prediction that an answer is likely to be useful carries more information than a yes or no vote. The binary Brier score compares each predicted probability with the observed zero or one, squares that miss and averages across examples. Smaller scores indicate better forecasts on that sample. The square penalizes large confident errors strongly. A single average can conceal a poor subgroup and combines several properties beyond calibration alone.",
+    "er": "A staffing desk predicts whether an equipment delivery will arrive on time. An almost certain promise that fails should count more heavily than a cautious estimate that misses.",
+    "demo": "p = 0.7\noutcome = 1\nprint(round((p-outcome)**2,3))",
+    "steps": [
+      "The forecast and realized outcome share a scale from zero to one. Subtract before taking the power.",
+      "The exponent removes the direction of the error. Round only after computing the squared miss."
+    ],
+    "task": "x is a list of [probability, outcome] pairs. Probabilities are numbers from 0 to 1 inclusive. Outcomes are integers 0 or 1. Return the mean squared probability error rounded with Python round(value,4). For an empty list return null (None).",
+    "bad": "def solve(x):\n    if not x: return None\n    return round(sum(abs(p-y) for p,y in x)/len(x),4)",
+    "good": "def solve(x):\n    if not x: return None\n    return round(sum((p-y)**2 for p,y in x)/len(x),4)",
+    "tests": [
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            0.5,
+            1
+          ]
+        ],
+        0.25
+      ],
+      [
+        [],
+        null
+      ],
+      [
+        [
+          [
+            1,
+            0
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            0.2,
+            1
+          ],
+          [
+            0.2,
+            0
+          ]
+        ],
+        0.34
+      ],
+      [
+        [
+          [
+            0.9,
+            1
+          ],
+          [
+            0.1,
+            0
+          ]
+        ],
+        0.01
+      ],
+      [
+        [
+          [
+            0.25,
+            1
+          ]
+        ],
+        0.5625
+      ],
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        0.4167
+      ]
+    ],
+    "hint": "Which error magnitudes remain unchanged when you square them? Can those examples alone expose a wrong metric?",
+    "trap": "The implementation averages absolute misses. That agrees at the endpoints and diverges on fractional misses. Square each error before averaging rather than squaring the final average.",
+    "field": [
+      "In a Python notebook with scikit-learn, create six synthetic binary labels and two arrays of probabilities. Use sklearn.metrics.brier_score_loss with the positive class 1.",
+      "Make the second forecaster more confident without changing its threshold decisions. Compare accuracy with the probability score and repeat after deliberately reversing one label.",
+      "Save the two metric pairs and the changed case. Match one row of your manual calculation within 0.0001. Explain how identical accuracy can mask different forecast quality."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html",
+      "https://scikit-learn.org/stable/modules/model_evaluation.html"
+    ]
+  },
+  {
+    "s": 19,
+    "key": "tail-latency",
+    "title": "Detect slow requests at the tail",
+    "why": "The mean response time can remain low even when a minority of requests stall. A percentile asks which value covers at least a chosen fraction of observations. This lab uses the empirical inverse distribution, also called nearest rank, rather than interpolating between adjacent times. Its upper percentiles can change sharply in small samples. Report the sample size, units and convention so another engineer can reproduce the number.",
+    "er": "Most ER supply requests finish quickly. A supervisor interested in the slowest part of the shift needs the ordered delays, since averaging can hide one cart that waited far longer.",
+    "demo": "import math\na = sorted([14, 8, 3, 20, 1])\nprint(a[math.ceil(0.75*len(a))-1])",
+    "steps": [
+      "First order the times from fastest to slowest. Multiply the requested fraction by the sample size.",
+      "Round the rank upward to a whole position. Python indices start at zero, so convert the position before lookup."
+    ],
+    "task": "x is [p, times], where p is an integer percentile from 1 to 100 and times is a list of nonnegative integer milliseconds. Return the smallest observed time covering at least p percent of observations, counting repeats. Use rank ceil(p*n/100) starting at 1. Return None for no observations.",
+    "bad": "def solve(x):\n    p,a = x\n    if not a: return None\n    return sorted(a)[max(0,p*len(a)//100-1)]",
+    "good": "def solve(x):\n    p,a = x\n    if not a: return None\n    return sorted(a)[(p*len(a)+99)//100-1]",
+    "tests": [
+      [
+        [
+          50,
+          [
+            8,
+            2,
+            4,
+            6
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          95,
+          [
+            1,
+            3,
+            90
+          ]
+        ],
+        90
+      ],
+      [
+        [
+          100,
+          []
+        ],
+        null
+      ],
+      [
+        [
+          1,
+          [
+            3,
+            8
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          60,
+          [
+            9,
+            1,
+            5,
+            3
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          100,
+          [
+            6,
+            6,
+            1
+          ]
+        ],
+        6
+      ],
+      [
+        [
+          50,
+          [
+            7,
+            1,
+            2
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          75,
+          [
+            8,
+            8,
+            1,
+            5,
+            9
+          ]
+        ],
+        8
+      ]
+    ],
+    "hint": "What if the percentile rank lands between the second and third observations? How many must lie at or below the selected time?",
+    "trap": "Integer division rounds down. On a fractional rank the selected time can leave fewer observations covered than requested. Round upward first, then translate to a zero-based index.",
+    "field": [
+      "Open a NumPy notebook and create an array of ten synthetic response times with one extreme delay. Compute the 95th percentile using method=\"inverted_cdf\" and the default method.",
+      "Double only the largest delay. Record the mean and both percentile estimates before and after. Compare the sorted data against a manual nearest-rank selection.",
+      "Save the table with units, sample count and method. Confirm your manual result matches inverted_cdf. Explain why ten requests cannot characterize a rare production delay reliably."
+    ],
+    "refs": [
+      "https://numpy.org/doc/stable/reference/generated/numpy.percentile.html",
+      "https://sre.google/sre-book/monitoring-distributed-systems/"
+    ]
+  },
+  {
+    "s": 19,
+    "key": "slice-regression",
+    "title": "Gate releases on subgroup regressions",
+    "why": "A candidate can improve overall while failing an important class of requests. A release policy can therefore define a maximum tolerated drop for each named segment before evaluation begins. Compare matching populations with the same metric direction and denominator definition. This exercise treats a missing count as insufficient evidence. In a real release, account for uncertainty and the number of comparisons before concluding that a measured difference reflects an actual change.",
+    "er": "A new dispatch board may improve daytime performance across many desks while one small overnight team loses access. The shift-level check keeps the larger group from hiding the regression.",
+    "demo": "old = [94, 80, 92]\nnew = [96, 72, 91]\nprint(max(a-b for a,b in zip(old,new)))",
+    "steps": [
+      "`zip` pairs each old percentage with its corresponding new percentage. Subtraction is old minus new because a loss is positive.",
+      "Choose the largest drop even when another segment improves enough to raise an overall average."
+    ],
+    "task": "x is a list of [oldCorrect, newCorrect, n] integer rows, with 0 <= both counts <= n and n >= 0. Return False if empty or if any row has n=0. Otherwise return True exactly when no row lost MORE than five percentage points in accuracy. Do not round before comparing.",
+    "bad": "def solve(x):\n    if not x or any(n==0 for a,b,n in x): return False\n    return 100*sum(a-b for a,b,n in x)<=5*sum(n for a,b,n in x)",
+    "good": "def solve(x):\n    if not x or any(n==0 for a,b,n in x): return False\n    return all(100*(a-b)<=5*n for a,b,n in x)",
+    "tests": [
+      [
+        [
+          [
+            20,
+            19,
+            20
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          [
+            90,
+            100,
+            100
+          ],
+          [
+            5,
+            3,
+            5
+          ]
+        ],
+        false
+      ],
+      [
+        [],
+        false
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            90,
+            90,
+            100
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            3,
+            2,
+            3
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            9,
+            10,
+            10
+          ],
+          [
+            4,
+            4,
+            5
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          [
+            75,
+            70,
+            100
+          ],
+          [
+            4,
+            5,
+            20
+          ]
+        ],
+        true
+      ]
+    ],
+    "hint": "Which group dominates if all cases are added together? Is the policy defined over traffic or over each group?",
+    "trap": "Pooling the cases lets a large stable group offset a smaller group’s decline. Evaluate the declared tolerance independently for each segment and preserve the missing-evidence rule.",
+    "field": [
+      "In VS Code create a CSV of baseline and candidate outcomes for fictional daytime and overnight queries. Write a Python summary with a separate row for each shift and an overall row.",
+      "Give the overnight shift only a few examples, then introduce a regression there while improving the larger daytime group. Compare the two release recommendations.",
+      "Keep the counts, group rates and a short decision record. Demonstrate one case where pooling and per-group checks disagree. Explain the cost of pausing a release when the smaller group has little data."
+    ],
+    "refs": [
+      "https://sre.google/workbook/canarying-releases/",
+      "https://scikit-learn.org/stable/modules/model_evaluation.html"
+    ]
+  },
+  {
+    "s": 20,
+    "key": "trace-contract",
+    "title": "Map requirements to passing tests",
+    "why": "An agent can produce an impressive test report while omitting the hardest requirement. Assign each acceptance criterion a stable ID before requesting a change. A trace links that ID to a test and its outcome. This exercise requires at least one observed pass and no failures for each criterion. The trace establishes coverage of the stated claims. Human review must still determine whether each test really exercises the linked behavior.",
+    "er": "During a new equipment rollout, a signed checklist for opening a cabinet says nothing about closing it after a restock. The charge desk tracks each required action separately.",
+    "demo": "required = {\"load\",\"save\",\"close\"}\nseen = {\"load\",\"save\",\"export\"}\nprint(len(required - seen))",
+    "steps": [
+      "Two sets eliminate accidental duplication. Subtracting the second keeps only required actions without a matching observation.",
+      "An extra observation cannot satisfy an unrelated missing requirement. Compare names before counting."
+    ],
+    "task": "x is [required, results]. Required is a list of distinct nonempty string IDs. Results contains [ID, passed] rows with a Boolean flag. Rows may repeat. Ignore unknown IDs. Return a sorted list of required IDs with no recorded pass OR at least one recorded failure, including an ID that both passed and failed. Either list can be empty.",
+    "bad": "def solve(x):\n    required,rows = x\n    passed = {k for k,ok in rows if ok}\n    return sorted(set(required)-passed)",
+    "good": "def solve(x):\n    required,rows = x\n    passed = {k for k,ok in rows if ok}\n    failed = {k for k,ok in rows if not ok}\n    return sorted(set(required)-(passed-failed))",
+    "tests": [
+      [
+        [
+          [
+            "A",
+            "B"
+          ],
+          [
+            [
+              "A",
+              true
+            ]
+          ]
+        ],
+        [
+          "B"
+        ]
+      ],
+      [
+        [
+          [
+            "A"
+          ],
+          [
+            [
+              "A",
+              true
+            ],
+            [
+              "A",
+              false
+            ]
+          ]
+        ],
+        [
+          "A"
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            [
+              "Z",
+              false
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "C",
+            "A"
+          ],
+          []
+        ],
+        [
+          "A",
+          "C"
+        ]
+      ],
+      [
+        [
+          [
+            "B",
+            "C"
+          ],
+          [
+            [
+              "C",
+              false
+            ],
+            [
+              "C",
+              true
+            ],
+            [
+              "B",
+              false
+            ]
+          ]
+        ],
+        [
+          "B",
+          "C"
+        ]
+      ],
+      [
+        [
+          [
+            "B"
+          ],
+          [
+            [
+              "A",
+              false
+            ],
+            [
+              "B",
+              true
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "K",
+            "A"
+          ],
+          [
+            [
+              "K",
+              false
+            ],
+            [
+              "K",
+              true
+            ],
+            [
+              "A",
+              true
+            ]
+          ]
+        ],
+        [
+          "K"
+        ]
+      ],
+      [
+        [
+          [
+            "T"
+          ],
+          [
+            [
+              "T",
+              true
+            ],
+            [
+              "T",
+              true
+            ]
+          ]
+        ],
+        []
+      ]
+    ],
+    "hint": "What if an ordinary case passes but a boundary test fails under the same requirement ID?",
+    "trap": "The proposed gate remembers successes and drops failures. Group outcomes by criterion and require all observed checks to agree on success before clearing that criterion.",
+    "field": [
+      "Create SPEC.md in VS Code with three observable rules for a fictional queue counter. Write three pytest tests with matching IDs in their names. Run python -m pytest -v in a practice environment.",
+      "Add a second case under one requirement that exposes a missing boundary check. Compare the number of green tests with the number of satisfied requirements.",
+      "Retain a table mapping all three criteria to test names and outcomes. Demonstrate one failing criterion despite multiple passes. Explain when an additional example would still leave coverage uncertain."
+    ],
+    "refs": [
+      "https://docs.github.com/en/copilot/tutorials/cloud-agent/get-the-best-results",
+      "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+      "https://docs.github.com/en/copilot/responsible-use/agents"
+    ]
+  },
+  {
+    "s": 20,
+    "key": "patch-scope",
+    "title": "Check the boundaries of an agent patch",
+    "why": "A change request should state which parts of a repository the agent may edit. A patch can add, delete or rename files as well as modify them. For a rename both its old and new locations matter. This exercise reviews already-normalized names from a trusted change list against an exact set of approved paths. It helps spot broad changes early. Real repository protection and runtime permissions remain separate controls.",
+    "er": "Equipment transfer records name the sending desk and the receiving desk. Checking only the receiving desk can hide an unauthorized removal from another area.",
+    "demo": "before = {\"board.py\", \"notes.md\"}\nafter = {\"board.py\", \"guide.md\"}\nprint(len(before ^ after))",
+    "steps": [
+      "The caret on sets forms the symmetric difference. An unchanged path belongs to both sets and drops out.",
+      "A rename removes one name and introduces another. Count all names affected by that change."
+    ],
+    "task": "x is [approved, changes]. Approved is a list of exact normalized path strings. Each change is [old, new], with either path possibly null for creation or deletion. Return a sorted list of distinct non-null paths outside the approved set, looking at BOTH sides of each change. Either list can be empty.",
+    "bad": "def solve(x):\n    approved,changes = x\n    return sorted({new for old,new in changes if new is not None} - set(approved))",
+    "good": "def solve(x):\n    approved,changes = x\n    paths = {p for pair in changes for p in pair if p is not None}\n    return sorted(paths-set(approved))",
+    "tests": [
+      [
+        [
+          [
+            "a"
+          ],
+          [
+            [
+              null,
+              "b"
+            ]
+          ]
+        ],
+        [
+          "b"
+        ]
+      ],
+      [
+        [
+          [
+            "a"
+          ],
+          [
+            [
+              "b",
+              "a"
+            ]
+          ]
+        ],
+        [
+          "b"
+        ]
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [],
+          [
+            [
+              "z",
+              null
+            ],
+            [
+              "a",
+              null
+            ]
+          ]
+        ],
+        [
+          "a",
+          "z"
+        ]
+      ],
+      [
+        [
+          [
+            "a"
+          ],
+          [
+            [
+              "a",
+              "a"
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [],
+          [
+            [
+              null,
+              "f"
+            ],
+            [
+              "f",
+              "f"
+            ]
+          ]
+        ],
+        [
+          "f"
+        ]
+      ],
+      [
+        [
+          [
+            "main.py"
+          ],
+          [
+            [
+              "main.py",
+              "demo.py"
+            ]
+          ]
+        ],
+        [
+          "demo.py"
+        ]
+      ],
+      [
+        [
+          [
+            "docs/x"
+          ],
+          [
+            [
+              "docs/a",
+              "docs/b"
+            ],
+            [
+              "docs/x",
+              null
+            ]
+          ]
+        ],
+        [
+          "docs/a",
+          "docs/b"
+        ]
+      ]
+    ],
+    "hint": "Which side of the change identifies a deletion? Is that path represented in the document after the change?",
+    "trap": "Inspecting destinations alone discards removed names. Take the union of all changed source and destination paths, exclude nulls and compare it with the approved set.",
+    "field": [
+      "In a disposable Git repository with a committed text fixture, write an approved-path list. Use git mv to rename the fixture and inspect git diff --cached --name-status -M.",
+      "Approve the destination while leaving the original path outside the list. Compare the decision against an ordinary edit in a permitted file. Inspect the content diff before trusting rename detection.",
+      "Save both name-status outputs and your decision for each. The rename must flag its original path. Explain why an approved path alone cannot establish that the content is correct."
+    ],
+    "refs": [
+      "https://docs.github.com/en/copilot/tutorials/cloud-agent/get-the-best-results",
+      "https://git-scm.com/docs/git-diff",
+      "https://docs.github.com/en/copilot/responsible-use/agents"
+    ]
+  },
+  {
+    "s": 20,
+    "key": "test-sensitivity",
+    "title": "Challenge tests with deliberate faults",
+    "why": "A test suite can execute a branch without detecting a wrong answer from that branch. Mutation testing changes one small behavior at a time and asks whether the tests notice. A mutation is killed if at least one valid test fails against it. A surviving mutation deserves investigation, though some changes behave identically on every valid input. Make sure the unchanged implementation passes first, otherwise a failure is hard to attribute.",
+    "er": "During a desk exercise an instructor deliberately changes a routing label. A checklist that every participant completes without spotting the planted discrepancy deserves another look.",
+    "demo": "failures = [[1,0], [0,0], [0,1]]\nprint(sum(any(row) for row in failures))",
+    "steps": [
+      "Each row represents a different altered implementation. A one means a test detected that alteration.",
+      "`any` asks whether a single row contains at least one failure. Summing the flags counts the altered implementations detected."
+    ],
+    "task": "x is a list of rows, one per altered implementation. Each row contains integer flags 0 or 1, where 1 means a test detected the fault. Return the zero-based indices in increasing order of mutations missed by every test. An empty row means no tests checked that mutation. x can be empty.",
+    "bad": "def solve(x):\n    return [i for i,row in enumerate(x) if not all(row)]",
+    "good": "def solve(x):\n    return [i for i,row in enumerate(x) if not any(row)]",
+    "tests": [
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        []
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          [],
+          [
+            1
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            0
+          ],
+          []
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        []
+      ]
+    ],
+    "hint": "Is detection by one test enough? How much evidence does an empty row provide?",
+    "trap": "The faulty logic treats a mutation as detected only when every test catches it. One valid failing test is sufficient, while a mutation with no executed tests has no evidence of detection.",
+    "field": [
+      "Open a Python practice folder. Write a function accepting quantities from 1 through 5 and a pytest test for quantity 3. Confirm python -m pytest -q passes.",
+      "Change only the upper comparison to reject 5. Run the original test, add the missing boundary case and run again. Restore the correct implementation and confirm both tests pass.",
+      "Save the three distinct outcomes and the one-line mutation. The new test must fail only on the broken implementation. Explain which additional edge your suite still misses."
+    ],
+    "refs": [
+      "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+      "https://docs.github.com/en/copilot/responsible-use/agents",
+      "https://coverage.readthedocs.io/en/latest/branch.html"
+    ]
+  },
+  {
+    "s": 20,
+    "key": "call-shapes",
+    "title": "Protect callers when signatures change",
+    "why": "A function signature describes the arguments a caller can supply. An agent refactoring a public function can break old call sites by adding a required argument or removing an optional one. A simplified positional interface accepts a range of argument counts. Preserving every old call requires the new range to contain the old one. This structural check cannot detect changes in return values, keyword names or side effects.",
+    "er": "A shared dispatch form used to accept two through four entries. A redesign that requires a third entry strands every team that legitimately filled only two.",
+    "demo": "minimum, maximum = 2, 5\ncounts = [1,2,4,6]\nprint(sum(minimum <= n <= maximum for n in counts))",
+    "steps": [
+      "A chained comparison asks whether each count falls inside both inclusive limits.",
+      "Treat each matching count as one valid call and accumulate the matches."
+    ],
+    "task": "x is [oldMin, oldMax, newMin, newMax]. Each pair consists of nonnegative integers with min <= max. Assume positional arguments only and no other constraints. Return a Boolean indicating whether ALL previously accepted argument counts are still accepted, including both endpoints.",
+    "bad": "def solve(x):\n    a,b,c,d = x\n    return c<=a<=d",
+    "good": "def solve(x):\n    a,b,c,d = x\n    return c<=a and d>=b",
+    "tests": [
+      [
+        [
+          1,
+          3,
+          0,
+          4
+        ],
+        true
+      ],
+      [
+        [
+          1,
+          4,
+          1,
+          3
+        ],
+        false
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        true
+      ],
+      [
+        [
+          2,
+          4,
+          3,
+          5
+        ],
+        false
+      ],
+      [
+        [
+          0,
+          2,
+          0,
+          0
+        ],
+        false
+      ],
+      [
+        [
+          1,
+          1,
+          2,
+          3
+        ],
+        false
+      ],
+      [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        false
+      ],
+      [
+        [
+          3,
+          6,
+          1,
+          6
+        ],
+        true
+      ]
+    ],
+    "hint": "Could the shortest legal call still work while the longest legal call starts failing?",
+    "trap": "Checking only the lower endpoint leaves old callers that supplied optional arguments unprotected. Verify containment at both ends of the accepted interval.",
+    "field": [
+      "In a Python REPL define an old function with one required and two optional positional arguments. Define a proposed replacement with just one optional argument. Import inspect.",
+      "For counts one through three, call inspect.signature(fn).bind(*range(n)) on both versions and record any TypeError. Then test one keyword argument with a changed name.",
+      "Save a caller compatibility table with at least one broken old call. Explain why successful binding cannot guarantee identical behavior after the refactor."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/inspect.html#inspect.Signature.bind",
+      "https://docs.pytest.org/en/stable/how-to/parametrize.html"
+    ]
+  },
+  {
+    "s": 20,
+    "key": "first-regression",
+    "title": "Locate a change that broke a contract",
+    "why": "A failing end-to-end test may implicate dozens of changes. If revisions form a linear history and the defect begins once and never disappears, a binary search cuts the uncertainty roughly in half on each test. Preserve an interval containing the first failure. Stop only when the interval has a single possible position. Nonmonotone failures, flaky tests or environment changes can make the resulting attribution unreliable.",
+    "er": "A desk audits a stack of numbered forms printed after a template update. Once a footer disappears it stays missing. Sampling the midpoint narrows where printing first changed.",
+    "demo": "marks = [0,0,0,1,1,1]\nmid = len(marks)//2\nprint(marks[mid])",
+    "steps": [
+      "Divide the list length by two using floor division to choose a zero-based position.",
+      "Look up the value stored there. The index and the failure flag are different quantities."
+    ],
+    "task": "x is a possibly empty list of integer flags sorted as zeros then ones, with zero meaning good and one meaning broken. Use a halving search to return the first index holding 1, or len(x) if there is none. Do not linearly scan. The sample tests check output. Demonstrate the search cost in the tool exercise.",
+    "bad": "def solve(x):\n    lo,hi=0,len(x)\n    while lo<hi:\n        m=(lo+hi)//2\n        if x[m]: return m\n        lo=m+1\n    return lo",
+    "good": "def solve(x):\n    lo,hi=0,len(x)\n    while lo<hi:\n        m=(lo+hi)//2\n        if x[m]: hi=m\n        else: lo=m+1\n    return lo",
+    "tests": [
+      [
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        2
+      ],
+      [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        3
+      ],
+      [
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        3
+      ]
+    ],
+    "hint": "When the middle revision is broken, does that establish that the preceding revision was good?",
+    "trap": "Returning the first failing midpoint may skip earlier failures. Retain that midpoint as the upper boundary while narrowing the interval toward the earliest transition.",
+    "field": [
+      "In a clean disposable Git repository create four successive commits with a text fixture that changes from GOOD to BAD once. Use git log --oneline to identify the oldest good and newest bad revisions.",
+      "Run git bisect start BAD_ID GOOD_ID after replacing BAD_ID and GOOD_ID with those commit IDs. Check the selected file, issue git bisect good or git bisect bad as appropriate and repeat until Git names the transition. Finish with git bisect reset.",
+      "Save the visited revisions and first bad commit. Verify it against its parent. Explain how a later fix followed by another regression would violate the single-transition assumption."
+    ],
+    "refs": [
+      "https://git-scm.com/docs/git-bisect",
+      "https://docs.pytest.org/en/stable/how-to/parametrize.html"
+    ]
+  },
+  {
+    "s": 20,
+    "key": "current-checks",
+    "title": "Use evidence from the latest revision",
+    "why": "After an agent revises a patch, a green build from yesterday may still appear in its history. Even within one revision, a later run of a named check can change the outcome. Define a gate that considers only the target revision and the last event for each mandatory check. This explicit local policy is an exercise in freshness. Real review workflows must also authenticate who supplied each result.",
+    "er": "A revised shift roster needs approval for its current version. Yesterday’s approval cannot clear new changes, and a later correction can revoke an earlier sign-off.",
+    "demo": "status = {}\nfor name,result in [(\"ui\",\"pass\"),(\"ui\",\"wait\")]:\n    status[name] = result\nprint(status[\"ui\"])",
+    "steps": [
+      "The loop unpacks a check name and result in chronological order. The same key appears twice.",
+      "Dictionary assignment replaces the stored result for that key. Trace the value after the final event."
+    ],
+    "task": "x is [target, required, events]. Target and check names are strings. Required is a nonempty list of distinct check names. Events is a chronological list of [revision, name, state] with strings and state in pass, fail or wait. Return True only if the latest event for EACH required name on the target revision is pass. A missing required event prevents release.",
+    "bad": "def solve(x):\n    target,required,events=x\n    passed={name for rev,name,status in events if rev==target and status==\"pass\"}\n    return set(required)<=passed",
+    "good": "def solve(x):\n    target,required,events=x\n    last={}\n    for rev,name,status in events:\n        if rev==target: last[name]=status\n    return all(last.get(name)==\"pass\" for name in required)",
+    "tests": [
+      [
+        [
+          "A",
+          [
+            "ui"
+          ],
+          [
+            [
+              "A",
+              "ui",
+              "pass"
+            ]
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          "A",
+          [
+            "ui"
+          ],
+          [
+            [
+              "A",
+              "ui",
+              "pass"
+            ],
+            [
+              "A",
+              "ui",
+              "fail"
+            ]
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          "B",
+          [
+            "test"
+          ],
+          [
+            [
+              "A",
+              "test",
+              "pass"
+            ]
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          "B",
+          [
+            "x"
+          ],
+          []
+        ],
+        false
+      ],
+      [
+        [
+          "C",
+          [
+            "x",
+            "y"
+          ],
+          [
+            [
+              "C",
+              "x",
+              "pass"
+            ],
+            [
+              "C",
+              "y",
+              "pass"
+            ],
+            [
+              "C",
+              "x",
+              "wait"
+            ]
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          "B",
+          [
+            "a"
+          ],
+          [
+            [
+              "B",
+              "a",
+              "fail"
+            ],
+            [
+              "B",
+              "a",
+              "pass"
+            ],
+            [
+              "A",
+              "a",
+              "fail"
+            ]
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          "a",
+          [
+            "q"
+          ],
+          [
+            [
+              "a",
+              "q",
+              "wait"
+            ],
+            [
+              "a",
+              "q",
+              "pass"
+            ]
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          "z",
+          [
+            "build",
+            "qa"
+          ],
+          [
+            [
+              "z",
+              "build",
+              "pass"
+            ]
+          ]
+        ],
+        false
+      ]
+    ],
+    "hint": "Which result wins if the same check is rerun on an unchanged revision? Can a passing result from another revision affect it?",
+    "trap": "A set of historical successes cannot represent revocation or a pending rerun. Restrict events to the target revision, then retain the most recent state per required name.",
+    "field": [
+      "In a local Git repository record git rev-parse HEAD and run a tiny pytest suite. Create a JSON log with revision, check name, state and order. Use invented revisions for comparison cases.",
+      "Replay a passing event followed by a pending rerun on the same revision. Add a successful result under a different revision and observe whether the gate changes.",
+      "Retain the log and the release verdict after every event. Confirm only a fresh pass on the target revision clears the gate. Explain why trusted result provenance also matters."
+    ],
+    "refs": [
+      "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://docs.github.com/en/copilot/responsible-use/agents"
+    ]
+  },
+  {
+    "s": 21,
+    "key": "unit-weight",
+    "title": "Choose the unit of analysis",
+    "why": "The estimand is the quantity a study aims to learn. The average request time and the average team’s request time answer different questions when teams handle different volumes. Giving every request equal weight lets busy teams dominate. Averaging each team first gives each team equal weight regardless of volume. Choose the target before examining results. Equal weighting alone cannot make dependent observations independent or fix unrepresentative sampling.",
+    "er": "A busy ER desk records a hundred check-ins while a satellite desk records ten. Averaging all check-ins describes traffic. Averaging the two desk means describes the typical desk.",
+    "demo": "from statistics import mean\nshifts = [[6,10],[20]]\nprint(mean(mean(row) for row in shifts))",
+    "steps": [
+      "The inner mean processes one shift at a time. Each shift now contributes a single summary regardless of length.",
+      "The outer mean treats the shift summaries as equally weighted observations."
+    ],
+    "task": "x is a nonempty list of nonempty lists of integer delays in milliseconds, one list per team. Return the equally weighted average of the team means, rounded once to four decimals using Python round. Do not round intermediate means.",
+    "bad": "def solve(x):\n    return round(sum(map(sum,x))/sum(map(len,x)),4)",
+    "good": "def solve(x):\n    means=[sum(row)/len(row) for row in x]\n    return round(sum(means)/len(means),4)",
+    "tests": [
+      [
+        [
+          [
+            2,
+            4
+          ],
+          [
+            8,
+            10
+          ]
+        ],
+        6
+      ],
+      [
+        [
+          [
+            2
+          ],
+          [
+            8,
+            8,
+            8
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          [
+            0
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            3,
+            3
+          ],
+          [
+            9
+          ],
+          [
+            6
+          ]
+        ],
+        6
+      ],
+      [
+        [
+          [
+            4
+          ],
+          [
+            2
+          ],
+          [
+            0
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            9
+          ]
+        ],
+        5.8333
+      ],
+      [
+        [
+          [
+            3,
+            9,
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        2.5
+      ],
+      [
+        [
+          [
+            11,
+            4
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        4
+      ]
+    ],
+    "hint": "Would copying every observation from just the busiest team change the quantity the study claims to measure?",
+    "trap": "Pooling observations weights each team by the number of rows it produced. First compute a mean per team and then give the team means equal weight.",
+    "field": [
+      "Open a notebook with pandas and construct two synthetic desks with unequal numbers of delay records. Compare the overall Series mean with groupby(\"desk\")[\"delay\"].mean().mean().",
+      "Duplicate all records from only the larger desk. Recompute both estimates without changing any measured delay. Identify which target should remain stable.",
+      "Keep both estimates before and after duplication, the group counts and an estimand sentence. Verify the team-weighted figure stays unchanged. Explain which figure would guide a staffing-volume question."
+    ],
+    "refs": [
+      "https://www.itl.nist.gov/div898/handbook/pri/section1/pri11.htm",
+      "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.average.html"
+    ]
+  },
+  {
+    "s": 21,
+    "key": "paired-blocks",
+    "title": "Audit complete comparison blocks",
+    "why": "A block is a set of trials run under a shared nuisance condition, such as a machine and workload combination. A paired comparison needs the required observations from each condition. Duplicate runs in one arm cannot replace a missing run in the other. Check the design against the planned block list before computing effects. Report incomplete blocks separately, since dropping unsuccessful runs can bias conclusions if failure is related to performance.",
+    "er": "Two roster systems are compared on matching weekday shifts. Two Monday runs of the old system cannot supply the missing Monday run of the new one.",
+    "demo": "from collections import Counter\nrows = [\"old\",\"new\",\"old\"]\nprint(Counter(rows)[\"old\"])",
+    "steps": [
+      "Counter builds a frequency table from repeated strings. Each occurrence increments its own label’s count.",
+      "Indexing by a label retrieves its total. Compare that value with a design expecting exactly one run."
+    ],
+    "task": "x is [planned, runs]. Planned lists distinct string block IDs. Each run is [ID, arm], with arm A or B. A valid planned block has exactly one A and exactly one B. Return sorted invalid planned IDs, including unobserved ones. Ignore runs for unplanned IDs. Both lists may be empty.",
+    "bad": "def solve(x):\n    planned,runs=x\n    return sorted(k for k in planned if sum(r[0]==k for r in runs)!=2)",
+    "good": "def solve(x):\n    from collections import Counter\n    planned,runs=x\n    counts=Counter((k,a) for k,a in runs)\n    return sorted(k for k in planned if counts[k,\"A\"]!=1 or counts[k,\"B\"]!=1)",
+    "tests": [
+      [
+        [
+          [
+            "X"
+          ],
+          [
+            [
+              "X",
+              "A"
+            ],
+            [
+              "X",
+              "B"
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "X"
+          ],
+          [
+            [
+              "X",
+              "A"
+            ],
+            [
+              "X",
+              "A"
+            ]
+          ]
+        ],
+        [
+          "X"
+        ]
+      ],
+      [
+        [
+          [
+            "Z",
+            "C"
+          ],
+          []
+        ],
+        [
+          "C",
+          "Z"
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            [
+              "X",
+              "B"
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "A",
+            "B"
+          ],
+          [
+            [
+              "B",
+              "B"
+            ],
+            [
+              "B",
+              "B"
+            ],
+            [
+              "A",
+              "A"
+            ]
+          ]
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ],
+      [
+        [
+          [
+            "P"
+          ],
+          [
+            [
+              "P",
+              "A"
+            ],
+            [
+              "P",
+              "B"
+            ],
+            [
+              "P",
+              "B"
+            ]
+          ]
+        ],
+        [
+          "P"
+        ]
+      ],
+      [
+        [
+          [
+            "J",
+            "H"
+          ],
+          [
+            [
+              "J",
+              "B"
+            ],
+            [
+              "J",
+              "A"
+            ],
+            [
+              "H",
+              "A"
+            ]
+          ]
+        ],
+        [
+          "H"
+        ]
+      ],
+      [
+        [
+          [
+            "S"
+          ],
+          [
+            [
+              "S",
+              "B"
+            ],
+            [
+              "Q",
+              "B"
+            ],
+            [
+              "Q",
+              "A"
+            ]
+          ]
+        ],
+        [
+          "S"
+        ]
+      ]
+    ],
+    "hint": "If a block contains two rows, what else would you need to know before comparing its conditions?",
+    "trap": "Counting total rows loses the arm labels. A complete block must have the planned multiplicity for each arm. Report duplicate and missing runs even if their counts offset.",
+    "field": [
+      "In a local SQLite session create planned(block) and runs(block, arm) tables with four fictional machine IDs. Insert one complete block, one duplicate arm, one missing run and one empty block.",
+      "Use a left join and conditional counts per arm to audit the plan. Repeat with an inner join. Identify which incomplete block vanishes.",
+      "Save both queries and the three flagged IDs. Verify the empty block appears in the plan-based audit and explain the selection bias risk if failed runs were discarded."
+    ],
+    "refs": [
+      "https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm",
+      "https://help.osf.io/article/330-registrations"
+    ]
+  },
+  {
+    "s": 21,
+    "key": "paired-flips",
+    "title": "Enumerate an exact randomization test",
+    "why": "In a randomized paired experiment, suppose each pair receives its two labels by an independent fair coin flip. Under the sharp null of no treatment effect, swapping labels simply reverses the difference within that pair. Enumerating every sign pattern produces the exact reference distribution. A one-sided p-value is the fraction of assignments at least as favorable as the observed one. This reasoning requires a design that justifies those swaps.",
+    "er": "A dispatch drill gives two identical workstations opposite scheduling tools by coin flip. Reversing which tool receives which label reverses the signed timing difference for that pair.",
+    "demo": "from itertools import product\nsigns = list(product((-1,1), repeat=3))\nprint(len(signs))",
+    "steps": [
+      "`product` selects one sign for each of three positions. Both possible signs remain available at every position.",
+      "The list contains all ordered sign patterns. Count assignments even if some generate equal statistics."
+    ],
+    "task": "x is a list of 1 to 8 signed integer differences. Positive favors the candidate. Enumerate all independent sign flips. Return the proportion of signed sums greater than OR equal to sum(x), rounded with round(value,4). Keep repeated sums with their multiplicity, including when a difference is zero. No simulation or correction.",
+    "bad": "def solve(x):\n    from itertools import product\n    sums={sum(a*b for a,b in zip(x,s)) for s in product((-1,1),repeat=len(x))}\n    return round(sum(v>=sum(x) for v in sums)/len(sums),4)",
+    "good": "def solve(x):\n    from itertools import product\n    sums=[sum(a*b for a,b in zip(x,s)) for s in product((-1,1),repeat=len(x))]\n    return round(sum(v>=sum(x) for v in sums)/len(sums),4)",
+    "tests": [
+      [
+        [
+          2
+        ],
+        0.5
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        0.25
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          -1
+        ],
+        0.75
+      ],
+      [
+        [
+          -1,
+          -1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          2,
+          4
+        ],
+        0.125
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0.125
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0.25
+      ]
+    ],
+    "hint": "Are distinct sums equally likely, or are assignments equally likely? How many ways can two equal differences cancel?",
+    "trap": "The set removes repeated sums, giving each distinct statistic equal weight. The randomized design assigns equal probabilities to sign patterns instead. Preserve multiplicity, including ties at the observed value.",
+    "field": [
+      "Open a SciPy notebook. With a synthetic difference vector call scipy.stats.permutation_test((d,), sum, permutation_type=\"samples\", alternative=\"greater\", n_resamples=float(\"inf\"), vectorized=False).",
+      "Compare d=[2,2,0] with d=[2,-2,0]. Count occurrences of each null statistic in the returned null_distribution. Explain the role of the zero.",
+      "Save both p-values and the eight assigned sums per run. Verify by explicit enumeration. State why the result would need a different justification for nonrandomized observational data."
+    ],
+    "refs": [
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html",
+      "https://docs.python.org/3/library/itertools.html#itertools.product",
+      "https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm"
+    ]
+  },
+  {
+    "s": 21,
+    "key": "mean-precision",
+    "title": "Plan for a precision target",
+    "why": "The standard error describes how much an estimated mean varies across repeated samples. For independent, identically distributed observations with known standard deviation sigma, it is sigma divided by the square root of the sample size. Halving the standard error therefore takes four times as many observations. Use this relationship to budget runs. It is a planning model, and uncertainty in the variance or dependence between runs may invalidate the estimate.",
+    "er": "A supervisor estimates typical dispatch times using independent simulated shifts. Recording one shift repeatedly does not create new independent shifts even when the log grows longer.",
+    "demo": "from math import sqrt\nsigma = 18\nprint(sigma / sqrt(36))",
+    "steps": [
+      "`sqrt` returns the square root of the number of independent observations.",
+      "Divide the assumed population spread by this factor. The result has the same units as the original measurement."
+    ],
+    "task": "x is [sigma, target], both positive integers at most 1000 in the same units. Return the smallest positive integer sample size n for which sigma/sqrt(n) <= target. Assume independent observations and known sigma. Use exact integer arithmetic for a robust boundary decision.",
+    "bad": "def solve(x):\n    sigma,target=x\n    return max(1,sigma*sigma//(target*target))",
+    "good": "def solve(x):\n    sigma,target=x\n    a,b=sigma*sigma,target*target\n    return (a+b-1)//b",
+    "tests": [
+      [
+        [
+          10,
+          5
+        ],
+        4
+      ],
+      [
+        [
+          5,
+          2
+        ],
+        7
+      ],
+      [
+        [
+          1,
+          4
+        ],
+        1
+      ],
+      [
+        [
+          8,
+          3
+        ],
+        8
+      ],
+      [
+        [
+          2,
+          2
+        ],
+        1
+      ],
+      [
+        [
+          10,
+          3
+        ],
+        12
+      ],
+      [
+        [
+          1000,
+          1
+        ],
+        1000000
+      ],
+      [
+        [
+          1,
+          1000
+        ],
+        1
+      ]
+    ],
+    "hint": "What if the continuous calculation suggests 6.25 observations? Does taking fewer still meet the threshold?",
+    "trap": "Floor division can leave too few observations to meet the bound. Square the ratio and round upward to the next whole independent observation.",
+    "field": [
+      "Create a local spreadsheet with a cell for assumed standard deviation and columns for sample count and standard error. Enter a square-root formula for counts 4, 16 and 64.",
+      "Halve the precision target while leaving the spread unchanged. Compare the smallest qualifying integer count with the count immediately below it.",
+      "Save the two boundary rows and their computed errors. Confirm that only the larger count meets the tighter target. Document why a run with shared cache state may violate independence."
+    ],
+    "refs": [
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.sem.html",
+      "https://www.itl.nist.gov/div898/handbook/prc/section2/prc222.htm",
+      "https://www.itl.nist.gov/div898/handbook/ppc/section3/ppc332.htm"
+    ]
+  },
+  {
+    "s": 21,
+    "key": "holm-family",
+    "title": "Control errors across many tests",
+    "why": "When several hypotheses form a family, testing every one at the same threshold increases the chance of at least one false rejection. Holm’s step-down procedure orders valid p-values from smallest to largest. At each step it compares the current value with the family threshold divided by the number still under consideration. Stop on the first failure. This rule controls family-wise error but does not tell you the size or practical value of any effect.",
+    "er": "A team reviewing multiple proposed changes uses a shared error budget. A later item cannot take advantage of a relaxed gate until the earlier checkpoint has cleared.",
+    "demo": "values = sorted([0.04,0.01,0.02])\nprint(values[0] <= 0.05 / len(values))",
+    "steps": [
+      "Sort the values from smallest to largest. The first comparison uses the entire family size as divisor.",
+      "Compare the first value to the adjusted boundary. Decide whether a second step should even be attempted."
+    ],
+    "task": "x is a possibly empty list of integer p-values in ten-thousandths. For example 100 means 0.01. Values range from 0 to 10000. Return the number rejected by Holm at family alpha 0.05, represented by 500. At sorted index i starting from zero compare p*(len(x)-i) <= 500. Stop at the first failed comparison.",
+    "bad": "def solve(x):\n    return sum(p*(len(x)-i)<=500 for i,p in enumerate(sorted(x)))",
+    "good": "def solve(x):\n    for i,p in enumerate(sorted(x)):\n        if p*(len(x)-i)>500: return i\n    return len(x)",
+    "tests": [
+      [
+        [
+          100,
+          400
+        ],
+        2
+      ],
+      [
+        [
+          260,
+          300
+        ],
+        0
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          500
+        ],
+        1
+      ],
+      [
+        [
+          100,
+          270,
+          290
+        ],
+        1
+      ],
+      [
+        [
+          800,
+          900
+        ],
+        0
+      ],
+      [
+        [
+          200,
+          200,
+          200
+        ],
+        0
+      ],
+      [
+        [
+          500,
+          250
+        ],
+        2
+      ]
+    ],
+    "hint": "After a comparison fails, can a larger p-value qualify just because there are fewer tests left?",
+    "trap": "The flawed version counts every locally passing comparison. Holm requires an unbroken sequence of rejections from the smallest value onward. Once a comparison fails, subsequent hypotheses remain unrejected.",
+    "field": [
+      "In a local R session enter p <- c(.01,.027,.029) and p.adjust(p, method=\"holm\"). Compare each adjusted p-value with 0.05. Keep the original labels.",
+      "Add a fourth hypothesis with p=.9 and rerun. Record whether the earlier decisions change when the prespecified family grows.",
+      "Save the two results and an independent step-by-step calculation. Verify the number of rejected hypotheses agrees. Explain why choosing the family after seeing the p-values can mislead."
+    ],
+    "refs": [
+      "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html",
+      "https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.multipletests.html"
+    ]
+  },
+  {
+    "s": 21,
+    "key": "missing-outcome",
+    "title": "Bound an effect with missing outcomes",
+    "why": "When some trials have an unknown binary result, a success rate among complete cases may conceal a large range of possibilities. Lower and upper bounds ask what the rate would be if all unknown outcomes failed or all succeeded. They make no guess about why values are missing. The interval describes uncertainty from missing outcomes in these recorded trials. It is not a sampling confidence interval for a wider population.",
+    "er": "The supply desk knows how many scheduled deliveries were confirmed, late or still unverified. Treating every unverified delivery as on time would overstate what the receipts establish.",
+    "demo": "confirmed,missing,total = 4,2,10\nprint((confirmed + missing)/total)",
+    "steps": [
+      "The optimistic calculation gives every unresolved trial the benefit of success.",
+      "The denominator remains the number of planned trials. Only the numerator changes when assumptions change."
+    ],
+    "task": "x is a nonempty list of trial outcomes. Each item is integer 1 for success, integer 0 for failure or null for missing. Return [lowestRate, highestRate] across all assignments of the missing results, retaining all trials in the denominator. Round each rate with round(value,4).",
+    "bad": "def solve(x):\n    n=len(x)\n    a=x.count(1)\n    return [round(a/n,4),round(a/n,4)]",
+    "good": "def solve(x):\n    n=len(x)\n    a=x.count(1)\n    return [round(a/n,4),round((a+x.count(None))/n,4)]",
+    "tests": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      [
+        [
+          1,
+          null
+        ],
+        [
+          0.5,
+          1
+        ]
+      ],
+      [
+        [
+          null
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          null,
+          1
+        ],
+        [
+          0.3333,
+          0.6667
+        ]
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          null,
+          null,
+          1,
+          1,
+          1
+        ],
+        [
+          0.6,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          0.6667,
+          0.6667
+        ]
+      ]
+    ],
+    "hint": "What would the largest compatible success rate be if every unresolved trial eventually succeeded?",
+    "trap": "The second endpoint repeats the pessimistic assumption. Preserve the denominator and let the unresolved observations contribute to the optimistic numerator.",
+    "field": [
+      "In a local spreadsheet enter six simulated queue trials with one blank outcome. Add separate columns replacing unresolved values with zero and one. Compare the two means.",
+      "Change two successes into unknowns. Compare the resulting interval with a predeclared target of 75 percent. Mark whether every plausible assignment reaches that target.",
+      "Save the original and altered intervals with counts of missing trials. Confirm the width equals the missing fraction. Explain why neither endpoint estimates the missingness mechanism."
+    ],
+    "refs": [
+      "https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-10",
+      "https://help.osf.io/article/330-registrations",
+      "https://neurips.cc/public/guides/PaperChecklist"
+    ]
+  },
+  {
+    "s": 22,
+    "key": "package-drift",
+    "title": "Audit a reproduction environment",
+    "why": "A result depends on software as well as data. A version pin names the specific release expected for a dependency. A reproduction manifest can distinguish a missing package from an installed but different release. Compare declared requirements with the actual interpreter environment before interpreting changed numbers. Matching package versions removes one source of variation. Operating system, hardware libraries, threading and source changes can still affect the outcome even when every pin matches.",
+    "er": "Two training desks compare queue timing. They first verify which release of the board software each desk used, including the export utility one desk forgot to install.",
+    "demo": "need = {\"tool\":\"2.0\", \"reader\":\"1.1\"}\nfound = {\"tool\":\"2.0\"}\nprint(len(set(need)-set(found)))",
+    "steps": [
+      "Converting a dictionary to a set keeps its keys. Here each key names a package.",
+      "Subtract installed package names from required names to expose absent components. Version checks are a separate step."
+    ],
+    "task": "x is [required, installed], two objects mapping already-normalized package names to exact version strings. Return the sorted list of required names whose versions differ or are absent. Version strings use exact equality. Ignore undeclared extras. Both objects can be empty.",
+    "bad": "def solve(x):\n    need,have=x\n    return sorted(k for k in need if k in have and have[k]!=need[k])",
+    "good": "def solve(x):\n    need,have=x\n    return sorted(k for k,v in need.items() if have.get(k)!=v)",
+    "tests": [
+      [
+        [
+          {
+            "a": "1"
+          },
+          {
+            "a": "2"
+          }
+        ],
+        [
+          "a"
+        ]
+      ],
+      [
+        [
+          {
+            "b": "1"
+          },
+          {}
+        ],
+        [
+          "b"
+        ]
+      ],
+      [
+        [
+          {},
+          {
+            "x": "4"
+          }
+        ],
+        []
+      ],
+      [
+        [
+          {
+            "z": "3",
+            "a": "1"
+          },
+          {
+            "a": "2"
+          }
+        ],
+        [
+          "a",
+          "z"
+        ]
+      ],
+      [
+        [
+          {
+            "p": "1.0"
+          },
+          {
+            "p": "1.0",
+            "q": "0"
+          }
+        ],
+        []
+      ],
+      [
+        [
+          {
+            "z": "0",
+            "a": "0"
+          },
+          {}
+        ],
+        [
+          "a",
+          "z"
+        ]
+      ],
+      [
+        [
+          {
+            "lib": "1"
+          },
+          {
+            "lib": "1.0"
+          }
+        ],
+        [
+          "lib"
+        ]
+      ],
+      [
+        [
+          {
+            "aa": "2",
+            "o": "3"
+          },
+          {
+            "aa": "2",
+            "q": "3"
+          }
+        ],
+        [
+          "o"
+        ]
+      ]
+    ],
+    "hint": "What does the check say when a required component is absent from the observed manifest altogether?",
+    "trap": "The flawed condition compares only packages present on both sides. Start with the declared set and classify every missing or mismatched version before accepting the environment.",
+    "field": [
+      "Activate your reproduction environment. In a local terminal run python -m pip freeze and save the result beside the Python version. In a Python prompt inspect one package with importlib.metadata.version.",
+      "Make a copy of the manifest for testing. Remove one entry and change a separate version in the copy only. Compare the copy against your original without reinstalling anything.",
+      "Keep both manifests and an exception report containing exactly the two altered names. Explain one source of variation that a dependency list cannot capture."
+    ],
+    "refs": [
+      "https://pip.pypa.io/en/stable/topics/repeatable-installs/",
+      "https://docs.python.org/3/library/importlib.metadata.html"
+    ]
+  },
+  {
+    "s": 22,
+    "key": "pair-by-id",
+    "title": "Align independent result files by ID",
+    "why": "Independent reruns often write results in a different order, especially when work is parallelized. A row number is then a poor identity. Choose a stable key, verify uniqueness on each side and compare measurements for the same key. An inner join alone can silently discard missing records. In this exercise even identical duplicate rows make the comparison ambiguous, since the expected relationship is one measurement per ID per run.",
+    "er": "An ER desk sorts its equipment log by arrival time while the warehouse sorts by asset number. Reconcile the asset labels before comparing quantities on the two sheets.",
+    "demo": "left = {\"b\":8,\"a\":2}\nright = {\"a\":1,\"b\":8}\nprint(sum(left[k] != right[k] for k in left))",
+    "steps": [
+      "Iterate over the identifiers in the first dictionary. Each lookup in the other dictionary uses the same identifier.",
+      "A true comparison contributes one difference. The order of insertion on either side has no role in the measurement."
+    ],
+    "task": "x is [runA, runB]. Each run is a list of [string ID, integer value]. Return None for any duplicated ID within a run or unequal ID sets. Otherwise return the sum of absolute differences over matched IDs. Two empty lists give zero. Row order must not matter.",
+    "bad": "def solve(x):\n    a,b=x\n    u,v=dict(a),dict(b)\n    if u.keys()!=v.keys(): return None\n    return sum(abs(u[k]-v[k]) for k in u)",
+    "good": "def solve(x):\n    a,b=x\n    u,v=dict(a),dict(b)\n    if len(a)!=len(u) or len(b)!=len(v) or u.keys()!=v.keys(): return None\n    return sum(abs(u[k]-v[k]) for k in u)",
+    "tests": [
+      [
+        [
+          [
+            [
+              "a",
+              3
+            ],
+            [
+              "b",
+              4
+            ]
+          ],
+          [
+            [
+              "b",
+              4
+            ],
+            [
+              "a",
+              1
+            ]
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "a",
+              2
+            ]
+          ],
+          [
+            [
+              "a",
+              2
+            ]
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        0
+      ],
+      [
+        [
+          [
+            [
+              "q",
+              2
+            ]
+          ],
+          [
+            [
+              "b",
+              2
+            ]
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            [
+              "d",
+              9
+            ]
+          ],
+          [
+            [
+              "d",
+              9
+            ],
+            [
+              "d",
+              9
+            ]
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            [
+              "u",
+              -2
+            ]
+          ],
+          [
+            [
+              "u",
+              2
+            ]
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          [
+            [
+              "Z",
+              1
+            ],
+            [
+              "J",
+              9
+            ]
+          ],
+          [
+            [
+              "Z",
+              2
+            ],
+            [
+              "J",
+              7
+            ]
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [
+            [
+              "a",
+              0
+            ]
+          ],
+          []
+        ],
+        null
+      ]
+    ],
+    "hint": "What happens to repeated keys when a list is converted directly into a dictionary?",
+    "trap": "Constructing a dictionary replaces earlier entries for the same ID. Check that key counts equal original row counts before comparing results. Also reject any unmatched identifier.",
+    "field": [
+      "Open a pandas notebook and create two tiny DataFrames of run IDs and values. Reverse one table. Use merge with on=\"id\", how=\"outer\", validate=\"one_to_one\" and indicator=True.",
+      "Remove an ID in one copy and duplicate a different ID in another. Inspect the unmatched marker in the first case and the validation error in the second.",
+      "Save the merged rows and the two diagnostics. A reordered but otherwise identical run must yield zero discrepancy. Explain why silently discarding incomplete pairs can conceal failures."
+    ],
+    "refs": [
+      "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html",
+      "https://docs.python.org/3/library/csv.html"
+    ]
+  },
+  {
+    "s": 22,
+    "key": "fold-membership",
+    "title": "Verify held-out group boundaries",
+    "why": "A repeated measurement carries information about its group. If records from one machine or route appear in both training and evaluation, a model can benefit from memorized group patterns. Reproduction therefore needs the split membership as well as the fold count. For a group-disjoint partition, every occurrence of a group belongs to one held-out fold. This does not rule out other contamination, such as preprocessing fitted on the entire dataset.",
+    "er": "An evaluator compares staff training materials. If copies of the same desk scenario are used for both practice and the final assessment, familiarity can inflate apparent transfer.",
+    "demo": "groups = [(\"A\",0),(\"B\",1),(\"A\",2)]\nfolds = {k for g,k in groups if g==\"A\"}\nprint(len(folds))",
+    "steps": [
+      "The comprehension selects only rows belonging to group A. The braces deduplicate the observed fold numbers.",
+      "Count distinct assignments rather than total rows when deciding if a group crosses the boundary."
+    ],
+    "task": "x is a list of [groupID, fold] pairs with string IDs and nonnegative integer held-out fold indices. Group IDs can repeat. Return a sorted list of distinct group IDs assigned to more than one fold. Multiple appearances within a single fold are allowed. An empty input returns [].",
+    "bad": "def solve(x):\n    seen=set()\n    bad=set()\n    for g,f in x:\n        if g in seen: bad.add(g)\n        seen.add(g)\n    return sorted(bad)",
+    "good": "def solve(x):\n    seen={}\n    for g,f in x: seen.setdefault(g,set()).add(f)\n    return sorted(g for g,values in seen.items() if len(values)>1)",
+    "tests": [
+      [
+        [
+          [
+            "A",
+            0
+          ],
+          [
+            "A",
+            1
+          ]
+        ],
+        [
+          "A"
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            0
+          ],
+          [
+            "A",
+            0
+          ]
+        ],
+        []
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          [
+            "B",
+            2
+          ],
+          [
+            "A",
+            1
+          ],
+          [
+            "A",
+            1
+          ],
+          [
+            "B",
+            3
+          ]
+        ],
+        [
+          "B"
+        ]
+      ],
+      [
+        [
+          [
+            "M",
+            0
+          ],
+          [
+            "N",
+            0
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "Z",
+            1
+          ],
+          [
+            "A",
+            3
+          ],
+          [
+            "Z",
+            2
+          ],
+          [
+            "A",
+            2
+          ]
+        ],
+        [
+          "A",
+          "Z"
+        ]
+      ],
+      [
+        [
+          [
+            "b",
+            0
+          ],
+          [
+            "a",
+            0
+          ],
+          [
+            "b",
+            0
+          ],
+          [
+            "a",
+            1
+          ]
+        ],
+        [
+          "a"
+        ]
+      ],
+      [
+        [
+          [
+            "Y",
+            0
+          ],
+          [
+            "Y",
+            3
+          ],
+          [
+            "Y",
+            2
+          ]
+        ],
+        [
+          "Y"
+        ]
+      ]
+    ],
+    "hint": "Is a group with ten rows in one fold contaminated? What exactly must differ for a violation?",
+    "trap": "The flawed detector flags every repeated ID. Record the distinct fold assignments for each ID and flag only groups spanning a boundary.",
+    "field": [
+      "In a scikit-learn notebook create six rows with group labels A, B, C, A, B, C. Inspect three unshuffled KFold splits and then three GroupKFold splits using the same rows.",
+      "For each split print the intersection of training and test group labels. Compare the number of contaminated folds across both splitters.",
+      "Save the row indices and intersections. All GroupKFold intersections should be empty. Explain why enforcing group separation can change the number of rows in each fold."
+    ],
+    "refs": [
+      "https://scikit-learn.org/1.8/modules/generated/sklearn.model_selection.GroupKFold.html",
+      "https://scikit-learn.org/1.8/common_pitfalls.html",
+      "https://scikit-learn.org/1.8/modules/cross_validation.html"
+    ]
+  },
+  {
+    "s": 22,
+    "key": "pool-folds",
+    "title": "Reconstruct pooled accuracy",
+    "why": "Published results may average fold accuracies or pool correct predictions across examples. With unequal test sizes these operations can disagree. A pooled accuracy gives each evaluated observation one vote. An unweighted average gives every fold one vote. Establish which definition the paper used and preserve the raw counts before rounding. This pooling shortcut works for decomposable accuracy. Other metrics, such as F1, need their own sufficient counts or original predictions.",
+    "er": "A small desk processes two forms and a larger desk processes fifty. Averaging their percentages gives each desk equal influence, while combining counts describes all fifty-two forms.",
+    "demo": "right = [6,4]\nsizes = [8,5]\nprint(round(sum(right)/sum(sizes),3))",
+    "steps": [
+      "The first list records how many predictions were correct in each fold. The second records how many were evaluated.",
+      "Add the numerators and denominators separately. Only one division is needed for a pooled result."
+    ],
+    "task": "x is a nonempty list of [correct, total] integer counts for disjoint test folds with 0 <= correct <= total and total positive. Return the fraction of all test observations predicted correctly, rounded once with Python round(value,4).",
+    "bad": "def solve(x):\n    return round(sum(c/n for c,n in x)/len(x),4)",
+    "good": "def solve(x):\n    return round(sum(c for c,n in x)/sum(n for c,n in x),4)",
+    "tests": [
+      [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        0.75
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        0.25
+      ],
+      [
+        [
+          [
+            0,
+            5
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            9,
+            10
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        0.8333
+      ],
+      [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        0.3333
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        0.2857
+      ],
+      [
+        [
+          [
+            3,
+            3
+          ],
+          [
+            7,
+            7
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        0.25
+      ]
+    ],
+    "hint": "If two folds disagree and one contains ten times more observations, should their scores get equal weight for this target?",
+    "trap": "The proposed implementation averages proportions without their denominators. Pooled accuracy counts every observation once and therefore weights folds by test size.",
+    "field": [
+      "Use scikit-learn KFold with three folds over ten fictional labeled records. Record correct and total counts for a fixed prediction vector. Compare pooled accuracy with the mean of fold accuracies.",
+      "Move one error from a larger fold into a smaller one while preserving the overall number of errors. Recompute both summaries.",
+      "Save both fold tables and metrics to four decimals. Confirm the pooled result is unchanged. Explain which definition a reader needs to recover the published number."
+    ],
+    "refs": [
+      "https://scikit-learn.org/1.8/modules/generated/sklearn.model_selection.cross_val_predict.html",
+      "https://scikit-learn.org/1.8/modules/generated/sklearn.model_selection.KFold.html",
+      "https://scikit-learn.org/stable/modules/model_evaluation.html"
+    ]
+  },
+  {
+    "s": 22,
+    "key": "reference-scale",
+    "title": "Compare results at different scales",
+    "why": "A fixed numerical tolerance can be too strict for a large quantity and too permissive for a tiny one. A comparison can combine a fixed allowance with a fraction of the reference magnitude. This convention is directional. Swapping the reference and observed values can change borderline decisions. Document the original reference and units. A successful tolerance check establishes numerical agreement for the tested quantities, while methods and scientific interpretation require independent inspection.",
+    "er": "An equipment audit allows a small fixed count discrepancy plus an allowance proportional to the original inventory. Letting the new count set its own allowance would change the rule.",
+    "demo": "reference = -40\nallowance = 1 + 0.1*abs(reference)\nprint(allowance)",
+    "steps": [
+      "`abs` gives the magnitude of the original reference even when it is negative.",
+      "Scale that magnitude by the relative tolerance and add the fixed allowance. Compare the units of the two terms."
+    ],
+    "task": "x is a list of [reference, observed] integer pairs. Return the zero-based indices in ascending order where absolute error exceeds 2 plus ten percent of the absolute reference. Equality passes. Use multiplication by 10 to compare exactly in integers. An empty list gives [].",
+    "bad": "def solve(x):\n    return [i for i,(r,o) in enumerate(x) if 10*abs(o-r)>20+abs(o)]",
+    "good": "def solve(x):\n    return [i for i,(r,o) in enumerate(x) if 10*abs(o-r)>20+abs(r)]",
+    "tests": [
+      [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            10,
+            20
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            100,
+            113
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          [
+            100,
+            88
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            -100,
+            -113
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            10,
+            13
+          ],
+          [
+            10,
+            14
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            -100,
+            -88
+          ],
+          [
+            -100,
+            -112
+          ]
+        ],
+        []
+      ]
+    ],
+    "hint": "Which quantity is fixed before the rerun? Should a high observation be able to raise its own tolerance?",
+    "trap": "The relative term incorrectly uses the observed magnitude. Compute the allowance from the declared reference. This directional convention matches NumPy’s expected-value comparison.",
+    "field": [
+      "Open a NumPy notebook. Run np.testing.assert_allclose with observed values first, reference values second, atol=2 and rtol=0.1. Include positive and negative references.",
+      "Compare a reference of 100 against an observation of 113, then reverse them. Inspect the mismatched elements and the stated bounds.",
+      "Retain the results in both directions, hand calculations and which direction your replication protocol requires. Describe when an absolute tolerance dominates near zero."
+    ],
+    "refs": [
+      "https://numpy.org/doc/stable/reference/generated/numpy.testing.assert_allclose.html",
+      "https://docs.python.org/3/tutorial/floatingpoint.html"
+    ]
+  },
+  {
+    "s": 22,
+    "key": "seed-spread",
+    "title": "Recover the reported spread across runs",
+    "why": "A table entry written as mean plus or minus a number is incomplete without its definition. Sample standard deviation describes how variable individual runs are around their average. Standard error instead describes uncertainty in a mean under suitable independence assumptions. NumPy’s default standard deviation uses the number of observations as divisor. To reconstruct a reported sample standard deviation, declare the degrees-of-freedom adjustment. A tiny set of seeds yields a noisy estimate of variability.",
+    "er": "A shift supervisor distinguishes variation among individual dispatch drills from uncertainty in the average drill time. Reporting the latter as the typical variation makes individual drills look unusually consistent.",
+    "demo": "from statistics import stdev\nvalues = [4,7,10]\nprint(stdev(values))",
+    "steps": [
+      "The import selects the sample standard deviation. The middle observation is at the mean of these equally spaced values.",
+      "Square each deviation, divide the sum by one less than the number of observations, then take the square root."
+    ],
+    "task": "x is a list of integer run scores, possibly empty. Return the sample standard deviation rounded with round(value,4), or None when fewer than two scores are available. Use the sample divisor n-1. The statistics module is permitted.",
+    "bad": "def solve(x):\n    from statistics import pstdev\n    return round(pstdev(x),4) if len(x)>1 else None",
+    "good": "def solve(x):\n    from statistics import stdev\n    return round(stdev(x),4) if len(x)>1 else None",
+    "tests": [
+      [
+        [
+          4,
+          4,
+          4
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        1.4142
+      ],
+      [
+        [],
+        null
+      ],
+      [
+        [
+          1
+        ],
+        null
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          2,
+          4,
+          6
+        ],
+        2.582
+      ],
+      [
+        [
+          -1,
+          1
+        ],
+        1.4142
+      ],
+      [
+        [
+          2,
+          5,
+          8
+        ],
+        3
+      ]
+    ],
+    "hint": "Would a set of identical runs detect a wrong divisor? What does one observation tell you about variation across runs?",
+    "trap": "Population standard deviation divides by n. Sample spread uses n minus one. They agree for constant scores, so add variable scores and a one-run edge case.",
+    "field": [
+      "In a notebook record three synthetic run scores. Compare np.std(scores), np.std(scores, ddof=1) and scipy.stats.sem(scores). Label the units of every entry.",
+      "Append the original scores again as a duplicate block. Recompute all three quantities. Explain why these duplicate records are not independent new runs.",
+      "Retain a table of both runs and statistics. Confirm the original sample spread equals sem times the square root of the original run count. State exactly what your error bars represent."
+    ],
+    "refs": [
+      "https://numpy.org/doc/stable/reference/generated/numpy.std.html",
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.sem.html"
+    ]
+  },
+  {
+    "s": 22,
+    "key": "quartet-slope",
+    "title": "Reproduce the regression paradox",
+    "why": "Anscombe’s quartet contains four datasets with nearly matching summary statistics and strikingly different plots. An ordinary least-squares line with an intercept chooses a slope using deviations from the means of both coordinates. Centering removes the contribution of their absolute offsets. A fit through the origin answers a different question. Even an exact coefficient match leaves open whether the data are curved or a single influential point determines the line.",
+    "er": "Two supply depots can report nearly identical average throughput and trend lines. Plotting each shift can reveal steady growth at one depot and one exceptional shipment driving the other.",
+    "demo": "xs = [2,4,6]\ncenter = sum(xs)/len(xs)\nprint(sum((v-center)**2 for v in xs))",
+    "steps": [
+      "Compute the average x coordinate first. Subtract it from each observation before squaring.",
+      "Adding the squared deviations measures horizontal spread. With no spread, a fitted slope cannot be uniquely estimated."
+    ],
+    "task": "x is a nonempty list of [a,b] integer coordinate pairs. Return the ordinary least-squares slope of b on a WITH an intercept. Divide the sum of products of centered coordinates by the sum of squared centered a values. If all a values are equal return None. Use round(value,4).",
+    "bad": "def solve(x):\n    if len({a for a,b in x})<2: return None\n    return round(sum(a*b for a,b in x)/sum(a*a for a,b in x),4)",
+    "good": "def solve(x):\n    if len({a for a,b in x})<2: return None\n    ma=sum(a for a,b in x)/len(x)\n    mb=sum(b for a,b in x)/len(x)\n    return round(sum((a-ma)*(b-mb) for a,b in x)/sum((a-ma)**2 for a,b in x),4)",
+    "tests": [
+      [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            9
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            -1,
+            2
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            7
+          ],
+          [
+            3,
+            7
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            4,
+            5
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            -1
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            5,
+            7
+          ]
+        ],
+        0.75
+      ]
+    ],
+    "hint": "If a constant is added to every vertical coordinate, should a line with a free intercept change slope?",
+    "trap": "The uncentered ratio forces the fitted line through zero. Centering both coordinates permits a separate intercept, which absorbs a constant vertical shift.",
+    "field": [
+      "Open a local R session and run data(anscombe). Estimate the slope with coef(lm(y1 ~ x1, data=anscombe)) and repeat for matching columns numbered two through four.",
+      "Use par(mfrow=c(2,2)) and plot each matching pair. Investigate why visually different datasets can produce similar slopes. Locate the nearly constant horizontal coordinate in the fourth panel.",
+      "Save four slopes and the four-panel plot. Verify all slopes round to 0.50 at two decimals, then state one conclusion a matching slope cannot support about the generating process."
+    ],
+    "refs": [
+      "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/anscombe.html",
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.linregress.html",
+      "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html"
+    ]
+  },
+  {
+    "s": 23,
+    "key": "competing-models",
+    "title": "Design a discriminating observation",
+    "why": "Two mechanisms can explain the same observations yet make different predictions elsewhere. A useful follow-up experiment seeks a condition where their predictions separate beyond measurement uncertainty. Represent each model’s prediction as an interval of plausible values. Disjoint intervals create a clear opportunity to distinguish them under the assumed bounds. A separating observation cannot prove either model is correct because both may be wrong or their assumed bounds may be too narrow.",
+    "er": "Two dispatch explanations predict the same wait on quiet shifts. A simulated surge makes one predict a short backlog and the other a long one. That is where a timing observation becomes informative.",
+    "demo": "a = (4,9)\nb = (7,12)\nprint(max(a[0],b[0]) <= min(a[1],b[1]))",
+    "steps": [
+      "Take the larger lower endpoint and the smaller upper endpoint. They mark the possible shared region.",
+      "A shared point exists when those boundaries meet or cross in the permitted order, including equality."
+    ],
+    "task": "x is a list of conditions [aLow,aHigh,bLow,bHigh] with closed integer intervals for predictions A and B. Each low is at most its high. Return the first zero-based condition index with disjoint intervals. A shared endpoint counts as overlap. Return None when no condition separates the models, including empty input.",
+    "bad": "def solve(x):\n    for i,(a,b,c,d) in enumerate(x):\n        if b<=c or d<=a: return i\n    return None",
+    "good": "def solve(x):\n    for i,(a,b,c,d) in enumerate(x):\n        if b<c or d<a: return i\n    return None",
+    "tests": [
+      [
+        [
+          [
+            0,
+            2,
+            5,
+            7
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            0,
+            3,
+            3,
+            6
+          ]
+        ],
+        null
+      ],
+      [
+        [],
+        null
+      ],
+      [
+        [
+          [
+            3,
+            7,
+            0,
+            3
+          ],
+          [
+            7,
+            8,
+            3,
+            4
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            8,
+            2,
+            5
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            -2,
+            -1,
+            -5,
+            -3
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            3,
+            4,
+            4,
+            5
+          ],
+          [
+            0,
+            7,
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            9,
+            10
+          ]
+        ],
+        2
+      ]
+    ],
+    "hint": "Can both models explain a reading that lies exactly on a shared endpoint?",
+    "trap": "The proposed rule treats touching intervals as separate. With closed intervals that boundary is a compatible observation for both models. Require a genuine gap in either direction.",
+    "field": [
+      "In a local notebook describe two competing explanations for synthetic queue delay, such as fixed worker overhead versus a growing wait. Predict timing intervals for three distinct load levels before measuring anything.",
+      "Choose a condition whose intervals are disjoint. Widen the timing allowance until they touch. Record what observation would challenge each explanation under each allowance.",
+      "Save a prediction table and a one-paragraph design rationale. Name one result inconsistent with both mechanisms. Explain why the chosen load may improve discrimination at an experimental cost."
+    ],
+    "refs": [
+      "https://mitcommlab.mit.edu/eecs/commkit/thesis-proposal/",
+      "https://www.itl.nist.gov/div898/handbook/pri/section3/pri3.htm",
+      "https://www.itl.nist.gov/div898/handbook/pri/section1/pri11.htm"
+    ]
+  },
+  {
+    "s": 23,
+    "key": "freeze-protocol",
+    "title": "Separate planned from exploratory results",
+    "why": "Preregistration records a study plan before the relevant outcomes are observed. It makes the chronology of choices inspectable. A team may legitimately refine the analysis after seeing data, but should label that change and distinguish it from its original test. Here an immutable sequence of protocol versions and first-view events controls the classification. Local timestamps or a Git history alone do not establish that no one had prior access to the observations.",
+    "er": "The training team records how it will grade a dispatch drill before watching it. A useful improvement discovered on replay becomes a new exploratory question for the next drill.",
+    "demo": "events = [\"plan\",\"open\",\"amend\"]\nprint(events.index(\"amend\") < events.index(\"open\"))",
+    "steps": [
+      "`index` gives the position of the first matching event. Lower indices correspond to earlier decisions.",
+      "Compare the amendment position against the first outcome access. Later edits cannot move that moment."
+    ],
+    "task": "x is [firstView, plans]. FirstView is an integer timestamp. Plans is an unordered list of [distinct string ID, integer time]. Return a sorted list of IDs recorded STRICTLY before firstView. Ties have uncertain order and are excluded. Return [] if none. This timing screen does not validate the scientific content.",
+    "bad": "def solve(x):\n    t,plans=x\n    return sorted(k for k,time in plans if time<=t)",
+    "good": "def solve(x):\n    t,plans=x\n    return sorted(k for k,time in plans if time<t)",
+    "tests": [
+      [
+        [
+          9,
+          [
+            [
+              "B",
+              1
+            ],
+            [
+              "A",
+              8
+            ],
+            [
+              "C",
+              10
+            ]
+          ]
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ],
+      [
+        [
+          5,
+          [
+            [
+              "X",
+              5
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          7,
+          []
+        ],
+        []
+      ],
+      [
+        [
+          4,
+          [
+            [
+              "A",
+              2
+            ],
+            [
+              "B",
+              4
+            ]
+          ]
+        ],
+        [
+          "A"
+        ]
+      ],
+      [
+        [
+          8,
+          [
+            [
+              "x",
+              9
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          0,
+          [
+            [
+              "p",
+              -3
+            ]
+          ]
+        ],
+        [
+          "p"
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            [
+              "abc",
+              0
+            ],
+            [
+              "b",
+              -1
+            ]
+          ]
+        ],
+        [
+          "b"
+        ]
+      ],
+      [
+        [
+          10,
+          [
+            [
+              "Z",
+              5
+            ],
+            [
+              "A",
+              4
+            ],
+            [
+              "D",
+              6
+            ]
+          ]
+        ],
+        [
+          "A",
+          "D",
+          "Z"
+        ]
+      ]
+    ],
+    "hint": "If two events are recorded with identical clock resolution, is their order established?",
+    "trap": "Allowing an equal timestamp assumes more precision than the record provides. Use an explicit ordering rule and classify unresolved cases separately when preparing the real report.",
+    "field": [
+      "In a disposable Git repository commit protocol.md with a primary metric, comparison, stop rule and numerical failure condition for a fictional benchmark. Commit synthetic output separately.",
+      "After inspecting results add an appealing secondary metric in a third commit. Use git log --reverse --oneline to label which choices preceded inspection and which followed.",
+      "Save the three revision IDs and a deviations table. Verify the original primary metric remains in your report even if it looks worse. Explain which chronology evidence an independent reviewer would still need."
+    ],
+    "refs": [
+      "https://help.osf.io/article/330-registrations",
+      "https://neurips.cc/public/guides/PaperChecklist",
+      "https://mlflow.org/docs/latest/ml/tracking/"
+    ]
+  },
+  {
+    "s": 23,
+    "key": "time-barrier",
+    "title": "Prevent look-ahead in temporal studies",
+    "why": "A forecasting experiment must recreate what information was available at prediction time. An event can occur before a training cutoff while its label arrives later. A row is eligible only after every required input and its outcome are available under the chosen policy. Sorting by event time alone can therefore overstate deployable performance. Actual studies should also reconstruct historical feature versions, because a corrected record may contain information learned much later.",
+    "er": "A coordinator reconstructing yesterday’s assignment board can use only updates that had reached the desk at the time. A late message about an earlier event was still unavailable to the original dispatcher.",
+    "demo": "event,reported = 3,9\ncutoff = 6\nprint(max(event,reported) < cutoff)",
+    "steps": [
+      "The later timestamp controls when the combined record first becomes usable.",
+      "Compare that time to the cutoff. A past event can remain unusable when its report has not arrived."
+    ],
+    "task": "x is [cutoff, rows]. Cutoff is an integer. Each row contains [featureAvailable, labelAvailable] integer timestamps, with null allowed only for a missing label. Return a list of eligible zero-based row indices in original order. Both timestamps must be known and strictly earlier than cutoff. Rows may be empty.",
+    "bad": "def solve(x):\n    cut,rows=x\n    return [i for i,(f,y) in enumerate(rows) if y is not None and f<cut]",
+    "good": "def solve(x):\n    cut,rows=x\n    return [i for i,(f,y) in enumerate(rows) if y is not None and f<cut and y<cut]",
+    "tests": [
+      [
+        [
+          6,
+          [
+            [
+              1,
+              2
+            ],
+            [
+              7,
+              8
+            ]
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          6,
+          [
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              6
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          0,
+          []
+        ],
+        []
+      ],
+      [
+        [
+          4,
+          [
+            [
+              1,
+              null
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          5,
+          [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          8,
+          [
+            [
+              6,
+              8
+            ],
+            [
+              3,
+              null
+            ],
+            [
+              7,
+              7
+            ]
+          ]
+        ],
+        [
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        [
+          0
+        ]
+      ]
+    ],
+    "hint": "Can the learner use a label that exists in today’s file but arrived tomorrow relative to the study cutoff?",
+    "trap": "The flawed filter checks only whether a label exists somewhere in the final export. Compare its availability timestamp with the historical cutoff as well as checking the feature time.",
+    "field": [
+      "In a local SQLite database create an events table with feature_time, label_time and group_id. Insert one delayed label and one NULL. Write two queries for the same training cutoff.",
+      "Compare filtering by feature time alone with filtering by both availability times. Advance the cutoff one step and inspect which rows change eligibility.",
+      "Save the queries and the excluded row IDs. Confirm no future label enters the earlier run. Explain why waiting for complete labels can reduce training coverage."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html",
+      "https://scikit-learn.org/1.8/common_pitfalls.html"
+    ]
+  },
+  {
+    "s": 23,
+    "key": "selection-wall",
+    "title": "Select on validation and report on test",
+    "why": "Repeatedly inspecting a test set while choosing a model makes the final score depend on that test set. Validation is a separate comparison used to select among candidate configurations. Freeze the selection rule and its tie handling before looking at the final evaluation. Nested cross-validation repeats that separation in outer folds. Even an untouched test sample can give a noisy estimate, especially when it contains few independent examples.",
+    "er": "A team rehearses several shift templates on training scenarios. It chooses a template before opening the sealed assessment drill. Changing the winner after that drill turns the assessment into another rehearsal.",
+    "demo": "scores = [62,85,85,71]\nchosen = max(range(len(scores)), key=scores.__getitem__)\nprint(chosen)",
+    "steps": [
+      "`range` supplies positions. The key function translates each position to the score used for comparison.",
+      "When several positions share the largest score, Python max returns the first encountered position."
+    ],
+    "task": "x is a nonempty list of [validation, test] integer score pairs, higher being better. Choose the largest validation score and break ties by earliest list index. Return [chosenIndex, testScoreOfChosen]. The test score must never influence selection.",
+    "bad": "def solve(x):\n    i=max(range(len(x)),key=lambda i:x[i])\n    return [i,x[i][1]]",
+    "good": "def solve(x):\n    i=max(range(len(x)),key=lambda i:x[i][0])\n    return [i,x[i][1]]",
+    "tests": [
+      [
+        [
+          [
+            3,
+            6
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            9
+          ]
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            7,
+            5
+          ]
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            0
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            7,
+            8
+          ]
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            8
+          ],
+          [
+            4,
+            7
+          ]
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      [
+        [
+          [
+            -2,
+            7
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            5,
+            1
+          ],
+          [
+            4,
+            9
+          ],
+          [
+            3,
+            10
+          ]
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "hint": "When two validation values tie, what other field does Python compare if the whole row is the key?",
+    "trap": "A list compares lexicographically, so the test value silently becomes the tiebreaker. Compare only the selection metric and preserve the predeclared order of tied candidates.",
+    "field": [
+      "Create validation.csv and sealed.csv in a local project, both keyed by configuration name. In a notebook write and run a selection cell that loads only validation.csv and saves one chosen ID.",
+      "Give two candidates identical validation scores. Change only their sealed scores and restart the notebook. Load the sealed data only after reading back the chosen ID.",
+      "Save both selections and the final reported scores. The selected ID must be unchanged. Explain why selecting on an outer test fold invalidates an independent performance estimate."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html",
+      "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html",
+      "https://scikit-learn.org/1.8/common_pitfalls.html"
+    ]
+  },
+  {
+    "s": 23,
+    "key": "factor-effects",
+    "title": "Measure interaction in a two-factor experiment",
+    "why": "A feature can behave differently when another feature is enabled. A full factorial study tests every combination of their settings. For two binary factors, compare the effect of enabling A while B is on with its effect while B is off. The difference of those effects measures interaction on the original outcome scale. A nonzero result suggests the effects do not simply add. Repeated trials are still needed to distinguish a stable pattern from noise.",
+    "er": "One ER desk tries a second printer and a new queue board. A second printer may help only when the board stops sending duplicate jobs. Testing each upgrade alone can miss that dependency.",
+    "demo": "off,only_a,only_b,both = 4,7,5,10\nprint(only_a + only_b - off)",
+    "steps": [
+      "The effect of A alone is its score minus the all-off baseline. The same subtraction gives B’s effect.",
+      "Start at the baseline and add each isolated effect. Compare this additive prediction with the measured combined score."
+    ],
+    "task": "x is [neither, Aonly, Bonly, both], four integer scores on a common higher-is-better scale. Return the signed interaction defined as the gain from turning A on with B enabled MINUS the gain from turning A on with B disabled. Return an integer, including negative effects.",
+    "bad": "def solve(x):\n    base,a,b,both=x\n    return max(0,both-b) - (a-base)",
+    "good": "def solve(x):\n    base,a,b,both=x\n    return (both-b)-(a-base)",
+    "tests": [
+      [
+        [
+          10,
+          13,
+          12,
+          15
+        ],
+        0
+      ],
+      [
+        [
+          10,
+          13,
+          12,
+          11
+        ],
+        -4
+      ],
+      [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          8,
+          5,
+          7,
+          6
+        ],
+        2
+      ],
+      [
+        [
+          0,
+          2,
+          3,
+          8
+        ],
+        3
+      ],
+      [
+        [
+          2,
+          5,
+          1,
+          2
+        ],
+        -2
+      ],
+      [
+        [
+          -3,
+          -2,
+          -2,
+          -3
+        ],
+        -2
+      ],
+      [
+        [
+          5,
+          2,
+          9,
+          6
+        ],
+        0
+      ]
+    ],
+    "hint": "If enabling A makes the combined system worse, is that run irrelevant or informative?",
+    "trap": "The conditional discards an adverse effect precisely where the interaction could be informative. Retain the sign of both within-setting comparisons, even when a feature hurts performance.",
+    "field": [
+      "Open a local notebook with a four-row table for caching off or on and batching off or on. Use invented throughput values first. Plot the cache effect separately for both batching states.",
+      "Change only the combined cell until the two effect lines are parallel. Then introduce a slowdown in the combined cell and recompute the interaction.",
+      "Save both plots and all four scores for each. Verify zero interaction in the additive example. Explain why this synthetic mechanism check requires replication on measured workloads before making a claim."
+    ],
+    "refs": [
+      "https://www.itl.nist.gov/div898/handbook/pri/section3/pri333.htm",
+      "https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm",
+      "https://www.itl.nist.gov/div898/handbook/pri/section1/pri11.htm"
+    ]
+  },
+  {
+    "s": 23,
+    "key": "budget-frontier",
+    "title": "Compare competing systems on a frontier",
+    "why": "An algorithm can improve model quality while increasing latency. Before choosing one weighted score, identify the Pareto frontier. A candidate is dominated when another is at least as good on every declared objective and strictly better on at least one. Frontier membership means a tradeoff remains. It cannot identify the best choice without a workload, measurement uncertainty and an explicit priority. Keep equivalent candidates visible until another criterion separates them.",
+    "er": "One ER routing board clears more jobs but takes longer to refresh. A second board with the same throughput and faster refresh would remove the slower board from consideration.",
+    "demo": "quality = [70,80]\ndelay = [15,15]\nprint(quality[1] >= quality[0] and delay[1] <= delay[0])",
+    "steps": [
+      "Higher quality and lower delay are the favorable directions. The code compares candidate two with candidate one.",
+      "Check whether either objective gets worse. A full dominance decision must also ask whether something improves strictly."
+    ],
+    "task": "x is a list of at most 50 [quality, latency] integer pairs. Higher quality and lower latency are better. Return the zero-based indices of all nondominated candidates in original order. Another candidate dominates when quality is at least as high and latency at most as high with one strict improvement. Keep equal duplicates if nondominated. Empty input yields [].",
+    "bad": "def solve(x):\n    return [i for i,(q,t) in enumerate(x) if not any(a>q and b<t for a,b in x)]",
+    "good": "def solve(x):\n    return [i for i,(q,t) in enumerate(x) if not any(a>=q and b<=t and (a>q or b<t) for a,b in x)]",
+    "tests": [
+      [
+        [
+          [
+            5,
+            8
+          ],
+          [
+            8,
+            5
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            5,
+            8
+          ],
+          [
+            5,
+            7
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            8,
+            7
+          ],
+          [
+            8,
+            7
+          ]
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            8,
+            4
+          ]
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        [
+          2
+        ]
+      ],
+      [
+        [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    ],
+    "hint": "Does an improvement on one objective require sacrificing or improving the other? How should exact duplicates behave?",
+    "trap": "Requiring both coordinates to improve strictly leaves an inferior candidate whenever the other coordinate ties. Accept equality on either coordinate as long as at least one improves.",
+    "field": [
+      "In a spreadsheet enter six fictional systems with quality and latency columns. Plot a scatter chart and label the nondominated points. Include a pair with equal latency.",
+      "Impose a hard response limit and choose the highest-quality feasible candidate. Tighten the limit until a different candidate wins. Keep the raw frontier visible.",
+      "Save the plot and both decisions with units. Verify no selected candidate is dominated by a feasible alternative. Explain why a single weighted score could conceal this change in requirements."
+    ],
+    "refs": [
+      "https://www.itl.nist.gov/div898/handbook/pri/section1/pri11.htm",
+      "https://neurips.cc/public/guides/PaperChecklist",
+      "https://mlflow.org/docs/latest/ml/tracking/"
+    ]
+  },
+  {
+    "s": 23,
+    "key": "equivalence-band",
+    "title": "Defend a practical equivalence claim",
+    "why": "A study can lack evidence for a difference while still allowing a difference too large to ignore. Practical equivalence asks a different question. Decide how much difference would matter, then check whether a suitably constructed uncertainty interval falls entirely inside those limits. The limits and confidence level must follow the design. This exercise classifies intervals using a strict rule. It does not construct the intervals or validate the assumptions of an equivalence test.",
+    "er": "Two dispatch boards look equally fast in a small rehearsal. If the range of plausible delays still includes an unacceptable wait, the coordinator cannot promise the boards are interchangeable.",
+    "demo": "lower,upper = -3,1\nprint(lower <= 0 <= upper)",
+    "steps": [
+      "The lower and upper endpoints describe an interval of plausible effects. The expression asks whether zero lies inside.",
+      "This calculation ignores the largest tolerable effect. Compare those separate questions before making an equivalence claim."
+    ],
+    "task": "x is [low, high, margin] with integer endpoints low <= high and positive integer margin. Return True exactly when the whole interval lies STRICTLY inside (-margin, margin). Touching a boundary fails. Zero need not belong to the interval. Use the supplied endpoints unchanged.",
+    "bad": "def solve(x):\n    low,high,m=x\n    return low<=0<=high",
+    "good": "def solve(x):\n    low,high,m=x\n    return -m<low and high<m",
+    "tests": [
+      [
+        [
+          -1,
+          1,
+          2
+        ],
+        true
+      ],
+      [
+        [
+          -6,
+          1,
+          2
+        ],
+        false
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        true
+      ],
+      [
+        [
+          3,
+          4,
+          2
+        ],
+        false
+      ],
+      [
+        [
+          -2,
+          0,
+          2
+        ],
+        false
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        true
+      ],
+      [
+        [
+          -3,
+          -1,
+          5
+        ],
+        true
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        false
+      ]
+    ],
+    "hint": "Can an interval exclude exactly zero yet contain only practically negligible differences? What about the reverse?",
+    "trap": "The faulty test checks compatibility with zero, which can hold for arbitrarily wide intervals. An equivalence claim requires both ends to satisfy the practical bounds under the specified decision rule.",
+    "field": [
+      "In an R or Python notebook use five synthetic paired differences and a predeclared margin. Compute their two-sided 90 percent paired-mean t interval for an illustrative 5 percent two-one-sided-test design.",
+      "Increase variability while retaining the same sample mean. Compare intervals against both margins. Note the assumptions about independent pairs and approximately normal differences in this small example.",
+      "Save both intervals, margins and verdicts. Verify the verdict follows the entire interval. Explain why a nonsignificant difference alone cannot establish interchangeability."
+    ],
+    "refs": [
+      "https://www.statsmodels.org/stable/generated/statsmodels.stats.weightstats.ttost_paired.html",
+      "https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm",
+      "https://help.osf.io/article/330-registrations"
+    ]
+  },
+  {
+    "s": 23,
+    "key": "case-removal",
+    "title": "Test a result against one-case removal",
+    "why": "A positive average gain may depend on one unusually favorable workload. A leave-one-out sensitivity analysis repeats a statistic while omitting one independent unit at a time. The least favorable remaining estimate reveals whether any single deletion overturns the direction of the finding. This is a diagnostic for influence. It cannot justify automatically excluding a difficult case, and it cannot replace uncertainty estimation or evaluation on genuinely new workloads.",
+    "er": "A desk reports faster completion across five drills. The supervisor checks whether removing one unusually fast exercise reverses the conclusion before recommending the procedure to another shift.",
+    "demo": "gains = [2,3,8]\nprint((sum(gains)-gains[1])/(len(gains)-1))",
+    "steps": [
+      "The numerator removes the middle case from the total gain.",
+      "The denominator also drops by one. Each retained unit must still contribute exactly once to the mean."
+    ],
+    "task": "x is a list of at least two signed integer paired gains. Positive means improvement. Return True only when EVERY mean after deleting exactly one position stays strictly positive. Repeated values are separate observations. No rounding. A zero mean fails.",
+    "bad": "def solve(x):\n    return sum(x)>0",
+    "good": "def solve(x):\n    total=sum(x)\n    return all(total-v>0 for v in x)",
+    "tests": [
+      [
+        [
+          1,
+          2,
+          4
+        ],
+        true
+      ],
+      [
+        [
+          8,
+          -2,
+          -1
+        ],
+        false
+      ],
+      [
+        [
+          -2,
+          -1
+        ],
+        false
+      ],
+      [
+        [
+          3,
+          0,
+          0
+        ],
+        false
+      ],
+      [
+        [
+          3,
+          3,
+          -1
+        ],
+        true
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        false
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        true
+      ],
+      [
+        [
+          2,
+          2,
+          -2
+        ],
+        false
+      ]
+    ],
+    "hint": "Does the largest positive gain carry the whole conclusion? Would removing it leave a positive total?",
+    "trap": "The overall mean says nothing about the weakest deletion result. Subtract one observation at a time. Since every remaining denominator is positive, the residual total determines the sign.",
+    "field": [
+      "In a notebook create a table of fictional workload IDs and paired improvements. Compute a full estimate and one mean per omitted workload, retaining every row in the original file.",
+      "Identify the omission that most weakens the estimate. Change the outlying value in a separate synthetic copy and rerun. Describe why removing rows after observing results would be misleading.",
+      "Save the sensitivity table with one row per independent unit and a stated stability verdict. Confirm the original full result remains visible. Explain how correlated units limit this diagnostic."
+    ],
+    "refs": [
+      "https://neurips.cc/public/guides/PaperChecklist",
+      "https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-10",
+      "https://numpy.org/doc/stable/reference/generated/numpy.average.html"
+    ]
+  },
+  {
+    "s": 23,
+    "key": "defense-chain",
+    "title": "Trace a dissertation claim through its dependencies",
+    "why": "A dissertation claim may depend on several earlier findings. A direct measurement supporting the final claim cannot repair an unresolved premise. Represent the argument as a directed acyclic graph where each claim lists earlier claims that must hold. Trace the chain until every premise has evidence. This simple audit catches broken links in the argument. It leaves the strength of the evidence, alternative explanations and novelty to an independent reviewer.",
+    "er": "A handoff checklist depends on an equipment inventory which depends on a completed count. A signature on the handoff alone cannot establish that the original count was done.",
+    "demo": "evidence = [True,False,True]\nrequired = [0,1]\nprint(all(evidence[i] for i in required))",
+    "steps": [
+      "The list of required indices identifies the specific premises. Each index selects its own evidence flag.",
+      "Every required flag has to be true. A successful unrelated claim cannot substitute for a missing premise."
+    ],
+    "task": "x is a list of [hasDirectEvidence, dependencies] in claim order. The first field is Boolean. Dependencies is a list of integer indices strictly earlier than the current claim. A claim is supported only if it has direct evidence AND all its dependencies are themselves supported. Return ascending indices of unsupported claims. Empty input gives [].",
+    "bad": "def solve(x):\n    return [i for i,(ok,deps) in enumerate(x) if not ok or any(not x[j][0] for j in deps)]",
+    "good": "def solve(x):\n    status=[]\n    for ok,deps in x:\n        status.append(ok and all(status[j] for j in deps))\n    return [i for i,ok in enumerate(status) if not ok]",
+    "tests": [
+      [
+        [
+          [
+            true,
+            []
+          ],
+          [
+            true,
+            [
+              0
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            false,
+            []
+          ],
+          [
+            true,
+            [
+              0
+            ]
+          ],
+          [
+            true,
+            [
+              1
+            ]
+          ]
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          [
+            true,
+            []
+          ],
+          [
+            false,
+            []
+          ],
+          [
+            true,
+            [
+              1
+            ]
+          ],
+          [
+            true,
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            false,
+            []
+          ],
+          [
+            true,
+            []
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          [
+            true,
+            []
+          ],
+          [
+            true,
+            []
+          ],
+          [
+            true,
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            false,
+            []
+          ],
+          [
+            true,
+            [
+              0
+            ]
+          ],
+          [
+            true,
+            [
+              1
+            ]
+          ],
+          [
+            true,
+            []
+          ],
+          [
+            true,
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        [
+          0,
+          1,
+          2,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            true,
+            []
+          ],
+          [
+            true,
+            []
+          ],
+          [
+            false,
+            [
+              1
+            ]
+          ]
+        ],
+        [
+          2
+        ]
+      ]
+    ],
+    "hint": "Could a directly documented premise have a missing premise of its own? What value should each later lookup use?",
+    "trap": "The proposed implementation inspects only immediate evidence flags. Store each claim’s resolved support status, including every earlier dependency, and pass that result forward.",
+    "field": [
+      "Open a local Markdown document for your thesis rehearsal. List three connected claims with IDs, exact supporting artifact locations and one assumption each. Include a proposed counterexample.",
+      "Withdraw support for an early premise in a copy and mark every conclusion affected. Record a one-minute oral response defending only what remains justified.",
+      "Save both argument maps and your response transcript. Every remaining assertion must identify evidence and limitations. Explain one objection that an automated dependency check could miss."
+    ],
+    "refs": [
+      "https://mitcommlab.mit.edu/eecs/commkit/thesis-proposal/",
+      "https://web.mit.edu/course/21/21.guide/th-form.htm",
+      "https://csd.cs.cmu.edu/academics/doctoral-resources/thesis-oral-defense-process",
+      "https://neurips.cc/public/guides/PaperChecklist"
+    ]
+  },
+  {
+    "s": 24,
+    "key": "impact-baseline",
+    "title": "Report measurable portfolio impact",
+    "why": "An engineering case study needs a baseline, a comparison, a unit and a direction. A reduction in duration and an increase in throughput produce different percentages even for the same job. State which one you measured. When the baseline is zero a relative change is undefined. Report an absolute difference instead. A favorable benchmark still cannot establish production impact unless the tested workload represents actual use and the comparison was fair.",
+    "er": "A desk that prints a packet in half the previous time can theoretically print twice as many packets per hour. Those are different numerical claims about the same improvement.",
+    "demo": "before,after=12,8\nprint(round(before/after,3))",
+    "steps": [
+      "With identical work, the ratio of old duration to new duration gives the speedup factor.",
+      "This ratio is dimensionless. Converting it directly into a percentage reduction in duration would answer a different question."
+    ],
+    "task": "x is [before, after], two nonnegative integer durations in milliseconds for equal workloads. Return [millisecondsSaved, percentReduction] with positive values for faster work and negative for slower work. Round the percentage once to three decimals using round. Return None as the second item whenever before is zero, retaining the signed difference.",
+    "bad": "def solve(x):\n    a,b=x\n    return [a-b,round(100*(a-b)/b,3) if b else None]",
+    "good": "def solve(x):\n    a,b=x\n    return [a-b,round(100*(a-b)/a,3) if a else None]",
+    "tests": [
+      [
+        [
+          4,
+          4
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          10,
+          8
+        ],
+        [
+          2,
+          20
+        ]
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      [
+        [
+          0,
+          5
+        ],
+        [
+          -5,
+          null
+        ]
+      ],
+      [
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          100
+        ]
+      ],
+      [
+        [
+          3,
+          4
+        ],
+        [
+          -1,
+          -33.333
+        ]
+      ],
+      [
+        [
+          27,
+          27
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          2
+        ],
+        [
+          1,
+          33.333
+        ]
+      ]
+    ],
+    "hint": "Which duration describes the starting point for the claim? What if the starting point is zero?",
+    "trap": "The proposed formula divides by the new duration. A percentage reduction measures the change relative to the original duration. Preserve the raw difference when that reference is zero.",
+    "field": [
+      "Use Python timeit in a local notebook to compare two ways to sum the same list. Confirm equal outputs first, then record repeated timings with the same setup and repetition count.",
+      "Swap the order of the timing runs and compare the signs of the measured differences. Write one résumé-style claim with the workload and units, qualified as a local benchmark.",
+      "Keep the raw trials and a reproducible command. A reader should recover the rounded percentage from your baseline. Explain why this cannot promise a corresponding production cost reduction."
+    ],
+    "refs": [
+      "https://docs.github.com/en/account-and-profile/tutorials/using-your-github-profile-to-enhance-your-resume",
+      "https://developers.google.com/tech-writing/one",
+      "https://docs.python.org/3/library/time.html#time.perf_counter_ns"
+    ]
+  },
+  {
+    "s": 24,
+    "key": "version-decision",
+    "title": "Choose an API release number",
+    "why": "A public API gives other engineers a contract to build against. Semantic versioning communicates whether that contract remains compatible. For a stable release, incompatible API changes require a major increment. Backward-compatible new public functionality requires a minor increment. A compatible bug fix can use a patch increment. Consider the strongest change in the release and reset less significant numbers appropriately. A version number signals intent. Test actual callers to verify the claim.",
+    "er": "Adding an optional field to an intake board can preserve old workflows. Requiring a new field from every linked desk changes the agreement for all existing senders.",
+    "demo": "major,minor,patch = (2,7,4)\nprint([major,minor+1,0])",
+    "steps": [
+      "Unpacking names the three numeric parts of the starting release.",
+      "The expression keeps the compatibility family and increments the feature number. Watch what happens to the previous patch count."
+    ],
+    "task": "x is [[major,minor,patch], changes]. Major is an integer >=1. Minor and patch are nonnegative integers. Changes is a nonempty list of strings fix, feature or break, in any order. Return the new three-integer list. A break anywhere increments major and resets minor and patch. Otherwise a feature increments minor and resets patch. Only fixes increment patch. Increment just once.",
+    "bad": "def solve(x):\n    (a,b,c),changes=x\n    if changes[0]==\"break\": return [a+1,0,0]\n    if changes[0]==\"feature\": return [a,b+1,0]\n    return [a,b,c+1]",
+    "good": "def solve(x):\n    (a,b,c),changes=x\n    if \"break\" in changes: return [a+1,0,0]\n    if \"feature\" in changes: return [a,b+1,0]\n    return [a,b,c+1]",
+    "tests": [
+      [
+        [
+          [
+            2,
+            2,
+            5
+          ],
+          [
+            "fix"
+          ]
+        ],
+        [
+          2,
+          2,
+          6
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            "fix",
+            "break"
+          ]
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            "feature",
+            "fix"
+          ]
+        ],
+        [
+          3,
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            4,
+            6
+          ],
+          [
+            "feature",
+            "break",
+            "fix"
+          ]
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            2,
+            4,
+            7
+          ],
+          [
+            "fix",
+            "feature"
+          ]
+        ],
+        [
+          2,
+          5,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            7,
+            1,
+            1
+          ],
+          [
+            "break"
+          ]
+        ],
+        [
+          8,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            "fix",
+            "fix"
+          ]
+        ],
+        [
+          1,
+          2,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            2,
+            1
+          ],
+          [
+            "feature",
+            "break"
+          ]
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ]
+    ],
+    "hint": "Can reordering a list of identical changes alter the compatibility of the resulting API?",
+    "trap": "The first change can be less consequential than a later one. Inspect the full set for the strongest compatibility impact, then perform one increment and reset the lower positions.",
+    "field": [
+      "In a disposable local repository open git log --oneline. Draft three synthetic release entries in CHANGELOG.md for a bug fix, a new optional method and a removed public method.",
+      "Write an old caller that invokes the removed method and run it against both versions. Compare the resulting compatibility decision with your predicted release increment.",
+      "Save the caller output and one proposed release number with migration instructions. Demonstrate that reordering the entries preserves the decision. Explain which change would affect downstream projects most."
+    ],
+    "refs": [
+      "https://semver.org/spec/v2.0.0.html",
+      "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source",
+      "https://git-scm.com/docs/git-log"
+    ]
+  },
+  {
+    "s": 24,
+    "key": "review-routing",
+    "title": "Route a patch to accountable reviewers",
+    "why": "Before asking someone to approve a patch, identify who owns its affected components. In this simplified review policy every changed component needs a nonauthor approval from its own owner list. A single reviewer can cover several components they own. An unowned area remains unresolved. Real repositories implement their own matching and branch protection rules, so this local simulation illustrates how to state and audit a team agreement without assuming the host enforces it.",
+    "er": "A revised handoff crosses dispatch and equipment services. One peer may understand both desks, but a signature from an unrelated area does not cover either team’s responsibilities.",
+    "demo": "owners={\"equipment\",\"dispatch\"}\nreviewers={\"dispatch\",\"finance\"}\nprint(len(owners & reviewers))",
+    "steps": [
+      "The intersection keeps the names shared by the two sets. Each name counts at most once.",
+      "A nonempty overlap means at least one reviewer belongs to the relevant owner group."
+    ],
+    "task": "x is [author, owners, changed, approved]. Author is a string. Owners maps component strings to lists of reviewer strings. Changed and approved are lists of strings. Remove the author from eligible approvals. Return sorted distinct changed component names that lack any approved eligible owner. Missing and empty owner lists provide no coverage.",
+    "bad": "def solve(x):\n    author,owners,changed,approved=x\n    return sorted(c for c in set(changed) if not set(owners.get(c,[])).intersection(approved))",
+    "good": "def solve(x):\n    author,owners,changed,approved=x\n    peers=set(approved)-{author}\n    return sorted(c for c in set(changed) if not peers.intersection(owners.get(c,[])))",
+    "tests": [
+      [
+        [
+          "A",
+          {
+            "ui": [
+              "B"
+            ]
+          },
+          [
+            "ui"
+          ],
+          [
+            "B"
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          "A",
+          {
+            "ui": [
+              "A"
+            ]
+          },
+          [
+            "ui"
+          ],
+          [
+            "A"
+          ]
+        ],
+        [
+          "ui"
+        ]
+      ],
+      [
+        [
+          "A",
+          {},
+          [
+            "b",
+            "a",
+            "a"
+          ],
+          []
+        ],
+        [
+          "a",
+          "b"
+        ]
+      ],
+      [
+        [
+          "z",
+          {
+            "db": [
+              "z",
+              "x"
+            ],
+            "api": [
+              "x"
+            ]
+          },
+          [
+            "api",
+            "db"
+          ],
+          [
+            "z"
+          ]
+        ],
+        [
+          "api",
+          "db"
+        ]
+      ],
+      [
+        [
+          "a",
+          {},
+          [],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          "m",
+          {
+            "x": [
+              "m",
+              "p"
+            ]
+          },
+          [
+            "x"
+          ],
+          [
+            "m",
+            "p"
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          "b",
+          {
+            "api": [
+              "f"
+            ],
+            "ui": [
+              "f"
+            ]
+          },
+          [
+            "ui",
+            "api"
+          ],
+          [
+            "f"
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          "d",
+          {
+            "x": []
+          },
+          [
+            "x"
+          ],
+          [
+            "x"
+          ]
+        ],
+        [
+          "x"
+        ]
+      ]
+    ],
+    "hint": "Can the author’s own approval satisfy the independent-check requirement if that author owns the component?",
+    "trap": "The proposed review includes the author among eligible reviewers. Remove the author from approvals before evaluating each component. Treat unresolved ownership as an explicit review gap.",
+    "field": [
+      "Use git diff --name-only in a local practice project with two edited components. Draft a small owner mapping using fictional reviewer aliases and list the required approvals in REVIEW.md.",
+      "Simulate an author who owns both components, then add one independent reviewer who owns only one. Compare the remaining review gaps with the written policy.",
+      "Keep the file list, ownership table and decision for each scenario. Verify self-approval alone clears nothing. Explain how your policy differs from simply requesting reviewers on the hosting service."
+    ],
+    "refs": [
+      "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+      "https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request",
+      "https://handbook.gitlab.com/handbook/engineering/careers/ic-leadership/tech-lead/"
+    ]
+  },
+  {
+    "s": 24,
+    "key": "doc-examples",
+    "title": "Test technical documentation as code",
+    "why": "A quick-start guide is useful only if the displayed example still works against the current release. Executable documentation pairs an invocation with an expected result. Python’s doctest can replay interactive examples and compare actual text with documented text. In this smaller checker, line endings may vary across platforms but significant spaces must remain visible. A passing transcript cannot establish the clarity of installation instructions or behavior on undocumented inputs.",
+    "er": "A training manual lists the exact label an equipment printer should produce. Line endings can vary by computer, while a missing space inside the label can still change what a reader sees.",
+    "demo": "line = \"A  B\"\nprint(len(line.split()), len(line))",
+    "steps": [
+      "`split` without an explicit separator treats runs of whitespace as separators between words.",
+      "Compare the count of words with the count of all characters. The second count includes both internal spaces."
+    ],
+    "task": "x is [expected, observed], two strings. Normalize each Windows CRLF pair to a single LF. Otherwise require exact equality, including leading, internal and trailing spaces, standalone CR characters and final line breaks. Return a Boolean. Empty strings are valid.",
+    "bad": "def solve(x):\n    a,b=x\n    return a.split()==b.split()",
+    "good": "def solve(x):\n    a,b=x\n    return a.replace(chr(13)+chr(10),chr(10))==b.replace(chr(13)+chr(10),chr(10))",
+    "tests": [
+      [
+        [
+          "abc",
+          "abc"
+        ],
+        true
+      ],
+      [
+        [
+          "A  B",
+          "A B"
+        ],
+        false
+      ],
+      [
+        [
+          "",
+          ""
+        ],
+        true
+      ],
+      [
+        [
+          " x",
+          "x"
+        ],
+        false
+      ],
+      [
+        [
+          "A",
+          "A "
+        ],
+        false
+      ],
+      [
+        [
+          "",
+          " "
+        ],
+        false
+      ],
+      [
+        [
+          "A\r\nB",
+          "A\nB"
+        ],
+        true
+      ],
+      [
+        [
+          "A\n",
+          "A"
+        ],
+        false
+      ]
+    ],
+    "hint": "Does collapsing whitespace preserve a label’s exact character positions? Which transformation did the contract explicitly permit?",
+    "trap": "The broad split removes whitespace runs and also erases leading or trailing spaces. Normalize only the allowed platform line-ending difference, keeping every other character.",
+    "field": [
+      "In VS Code create examples.txt containing a Python doctest prompt such as >>> print(\"open\") followed by its expected output on the next line. Run python -m doctest -v examples.txt locally.",
+      "Change a significant internal space in the expected output of a second example. Run again without enabling whitespace normalization, then restore the documented text.",
+      "Save the before-and-after reports. Confirm one controlled mismatch is detected. Explain when exact formatting is an important public contract and when it makes documentation brittle."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/doctest.html",
+      "https://developers.google.com/tech-writing/one",
+      "https://code.visualstudio.com/docs/languages/markdown"
+    ]
+  },
+  {
+    "s": 24,
+    "key": "window-counter",
+    "title": "Solve a sliding-window interview problem",
+    "why": "A sliding window maintains the relevant part of a stream as new events arrive. On a time-ordered stream, expired events always leave from the oldest end. A deque supports efficient removal there and insertion at the newest end. An item can enter and leave only once, so the entire scan is linear in the number of events. This argument relies on sorted timestamps and needs a precise rule for the lower time boundary.",
+    "er": "A desk reports calls received in the last ten minutes. When the clock advances, an old call ages out exactly as a new one arrives. The desk keeps only the current interval.",
+    "demo": "from collections import deque\nq = deque([2,4,9])\nwhile q and q[0] <= 4:\n    q.popleft()\nprint(len(q))",
+    "steps": [
+      "The leftmost item is the oldest timestamp. The loop checks that the queue is nonempty before looking at that item.",
+      "Remove every timestamp that fails the open lower boundary. Stop at the first one still inside the interval."
+    ],
+    "task": "x is [width, times]. Width is a positive integer. Times is a sorted nondecreasing list of integer timestamps with duplicates allowed. After each arrival t return the count of arrivals seen so far in (t-width, t]. Return all counts in order or [] if empty. Aim for linear total time. Explain the complexity separately.",
+    "bad": "def solve(x):\n    from collections import deque\n    w,times=x\n    q=deque()\n    out=[]\n    for t in times:\n        q.append(t)\n        while q[0]<t-w: q.popleft()\n        out.append(len(q))\n    return out",
+    "good": "def solve(x):\n    from collections import deque\n    w,times=x\n    q=deque()\n    out=[]\n    for t in times:\n        q.append(t)\n        while q[0]<=t-w: q.popleft()\n        out.append(len(q))\n    return out",
+    "tests": [
+      [
+        [
+          3,
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            1,
+            3
+          ]
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          5,
+          []
+        ],
+        []
+      ],
+      [
+        [
+          1,
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        [
+          1,
+          2,
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          10,
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          3,
+          [
+            0,
+            1,
+            3,
+            9
+          ]
+        ],
+        [
+          1,
+          2,
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          8,
+          [
+            8,
+            9,
+            10,
+            11,
+            16
+          ]
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          4
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    ],
+    "hint": "When two arrivals are separated by exactly the specified width, is the older arrival still inside the open end?",
+    "trap": "Using a strict less-than comparison keeps the endpoint excluded by the contract. Remove equality at the lower cutoff. Because width is positive the newest arrival always remains.",
+    "field": [
+      "In a local Python file implement a straightforward reference that scans every prefix. Compare it to a deque implementation on duplicates, exact boundaries and large gaps.",
+      "Add a counter for inspected events. Double a sorted input while keeping width fixed. Record both implementations’ counts and rehearse a two-minute interview explanation.",
+      "Keep output equality checks and counts at both sizes. Justify the deque bound using total insertions and removals. Explain what breaks when timestamps arrive out of order."
+    ],
+    "refs": [
+      "https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing",
+      "https://docs.python.org/3/library/collections.html#collections.deque",
+      "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+    ]
+  },
+  {
+    "s": 24,
+    "key": "reliability-budget",
+    "title": "Explain a reliability tradeoff",
+    "why": "An error budget translates a service objective into an allowance for bad outcomes within a defined measurement window. If an objective requires a minimum success fraction, only whole failures that keep the service above or exactly at the objective are affordable. A negative balance means the service already missed that target. A budget informs release discussions. It does not independently determine whether a particular urgent fix should ship or how severe an individual incident was.",
+    "er": "A dispatch desk promises a percentage of training requests will be acknowledged on time. A fraction of one late request cannot be rounded upward without changing the promise.",
+    "demo": "requests = 250\nallowed_per_thousand = 5\nprint(requests * allowed_per_thousand // 1000)",
+    "steps": [
+      "The ratio defines the tolerated fraction of failed requests. Multiplication scales that fraction to the window volume.",
+      "Floor division keeps the largest whole number of failures the promise can afford."
+    ],
+    "task": "x is [total, failed, objective] with positive integer total, integer failed from 0 to total and integer objective in 0 to 10000. Objective is the minimum success rate in ten-thousandths. Return the signed integer balance of allowable failures minus failed. Count only whole affordable failures. Preserve negative balances. Traffic volume is fixed.",
+    "bad": "def solve(x):\n    total,failed,objective=x\n    return round(total*(10000-objective)/10000)-failed",
+    "good": "def solve(x):\n    total,failed,objective=x\n    return total*(10000-objective)//10000-failed",
+    "tests": [
+      [
+        [
+          100,
+          1,
+          9900
+        ],
+        0
+      ],
+      [
+        [
+          9,
+          0,
+          9000
+        ],
+        0
+      ],
+      [
+        [
+          10,
+          2,
+          9000
+        ],
+        -1
+      ],
+      [
+        [
+          6,
+          1,
+          9000
+        ],
+        -1
+      ],
+      [
+        [
+          50,
+          0,
+          10000
+        ],
+        0
+      ],
+      [
+        [
+          8,
+          1,
+          0
+        ],
+        7
+      ],
+      [
+        [
+          10000,
+          2,
+          9999
+        ],
+        -1
+      ],
+      [
+        [
+          3,
+          1,
+          6667
+        ],
+        -1
+      ]
+    ],
+    "hint": "If the allowance is 0.9 failures, would a single failure still satisfy the original success requirement?",
+    "trap": "Ordinary rounding can permit a failure that violates the objective. Round down the allowed count, subtract actual failures and retain a deficit for review.",
+    "field": [
+      "In a spreadsheet create synthetic traffic windows with totals, failures and a declared success objective. Compute the signed remaining budget and independently check the observed success percentage.",
+      "Model a low-volume period in which a single failure breaks the objective. Write a decision note comparing a feature rollout with an urgent reliability repair.",
+      "Keep both scenarios and your decision. Verify the sign agrees with the raw success calculation. Explain why window length, failure severity and urgent repairs still require judgment."
+    ],
+    "refs": [
+      "https://sre.google/workbook/error-budget-policy/",
+      "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "https://handbook.gitlab.com/handbook/engineering/careers/ic-leadership/tech-lead/"
+    ]
+  },
+  {
+    "s": 24,
+    "key": "incident-handoff",
+    "title": "Reconstruct unique downtime",
+    "why": "Two support teams may report overlapping intervals for one outage. Adding their raw durations double counts shared minutes. Merge intervals by start time and extend the current end only when a report reaches later. The combined duration estimates how long at least one report was active. It does not tell you how many users were affected or establish the root cause. State the timing convention and evidence sources in a post-incident review.",
+    "er": "Two desks log the same label-printer outage a few minutes apart. Counting the overlapping time twice would overstate how long the shared printer was unavailable.",
+    "demo": "a,b = [3,10],[7,12]\nprint(max(0,min(a[1],b[1])-max(a[0],b[0])))",
+    "steps": [
+      "The overlap starts at the later start and ends at the earlier end.",
+      "Subtract those times. The outer maximum prevents a negative overlap for disjoint intervals."
+    ],
+    "task": "x is a list of unsorted [start,end] integer minute intervals with 0 <= start <= end. Each covers [start,end). Intervals may repeat, overlap or be nested. Return total minutes covered by at least one interval. Empty input returns integer zero.",
+    "bad": "def solve(x):\n    return sum(b-a for a,b in x)",
+    "good": "def solve(x):\n    total=0\n    end=0\n    for a,b in sorted(x):\n        total+=max(0,b-max(a,end))\n        end=max(end,b)\n    return total",
+    "tests": [
+      [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          [
+            0,
+            5
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        6
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          [
+            10,
+            11
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            2,
+            8
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            9
+          ]
+        ],
+        7
+      ],
+      [
+        [
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            6,
+            8
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            3,
+            7
+          ]
+        ],
+        8
+      ]
+    ],
+    "hint": "If an entire report fits inside a longer report, how many new minutes should it add? Which endpoint must survive it?",
+    "trap": "Summing durations counts overlapping reports multiple times. Sort them and count each interval only beyond the furthest end already covered, preserving that end even when another report is nested.",
+    "field": [
+      "Open INCIDENT.md in a local repository. Create a timeline with reports from two fictional desks, partially overlapping windows and one delayed recovery notification. Separate observed impact from notification times.",
+      "Calculate unique downtime and compare it with the raw total. Write an incident handoff with the current owner, next check, known evidence and one unresolved uncertainty.",
+      "Retain the timeline, reconciliation and a blameless follow-up action with an owner and verification date. A reviewer must be able to recover the duration without counting notifications as extra downtime. Explain why affected-user minutes need additional evidence."
+    ],
+    "refs": [
+      "https://sre.google/sre-book/managing-incidents/",
+      "https://sre.google/sre-book/postmortem-culture/",
+      "https://sre.google/sre-book/monitoring-distributed-systems/"
+    ]
+  }
+]

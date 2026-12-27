@@ -1,0 +1,112 @@
+{
+  "Terminal navigation": {
+    "foundation": "A filesystem arranges directories like a tree. A path is a route through it. In Bash a path beginning with `/` starts at the root. Without that slash the route starts in the working directory. The shorthand `.` means here, `..` means the parent, and `~` usually expands to your home directory.",
+    "steps": [
+      "Start in Bash. For a safe practice version run `mkdir -p ~/demo/logs` and substitute `~/demo/logs` for the example’s assumed path. Each slash separates two folder names.",
+      "The first change moves all the way to logs. Moving up with two dots removes only that last step. It leaves the working folder at demo.",
+      "The last command displays the absolute path. The comment shows the result for the original example account. A silent change of directory usually means success."
+    ],
+    "trap": "If a path contains a space, the shell can split it into two arguments. Quote it, as in `cd \"shift notes\"`. After an error run pwd to confirm where you stayed.",
+    "question": "From a folder called logs, what does `cd ../archive` do if no archive folder exists?",
+    "explanation": "The shell tries the whole path in one operation. On failure the working directory stays at logs. It does not stop partway at the parent."
+  },
+  "Pipes & redirection": {
+    "foundation": "A command often reads a stream called standard input and writes ordinary results to standard output. Errors travel on a separate channel. A shell can connect these streams so that small programs cooperate. Start in Bash with a practice file containing two lines, each ended by pressing Enter.",
+    "steps": [
+      "First run `cat visits.txt` alone. It sends the contents to standard output, normally your terminal. You should see both lines.",
+      "The vertical pipe connects that output to the input of `wc -l`. The option is a lowercase L. It counts newline characters, so two complete lines produce 2.",
+      "The greater-than sign routes the count into a file. Read it with `cat count.txt`. Silence on the terminal is expected because the destination changed."
+    ],
+    "trap": "Redirection can truncate a file before the first command reads it. Use a different output filename and keep the original intact. For deliberate appending use two greater-than signs.",
+    "question": "If three visible records have only two newline characters, what will the count report?",
+    "explanation": "The count is two. The last unterminated record has no newline to count. Inspect how the source writes its final record before assuming a line count equals a record count."
+  },
+  "Linux permissions": {
+    "foundation": "A Linux file has an owner, a group and permissions for other users. Read means viewing its contents, write means changing them and execute allows an eligible file to be run as a program. In a personal Linux practice directory create an empty sample with `touch notes.txt` and inspect it with `ls -l notes.txt`.",
+    "steps": [
+      "Read the permission characters after the file type as three groups of three. The triplets describe owner, group and everyone else, in that order.",
+      "The command chmod changes mode. The letter g selects the file’s group, the plus sign adds a permission and r requests reading.",
+      "Run the listing again. Compare the middle triplet. If group read already existed, nothing changes. The filename and contents should stay intact."
+    ],
+    "trap": "Execute permission on a file is separate from whether it contains a valid program. Grant only the capability required to the intended audience. Practice on files you own.",
+    "question": "Would granting group read let group members edit a read-only file?",
+    "explanation": "No. Read and write are separate permissions. Inspect the group’s write bit too. Replacing a file through its parent directory also depends on directory permissions."
+  },
+  "VS Code workspace": {
+    "foundation": "An editor changes the text of a file. An interpreter runs that text. A workspace tells the editor which folder or folders belong to one project, so search, terminal sessions and settings have a natural starting point. Install VS Code from its official download and open a new terminal afterward.",
+    "steps": [
+      "Create a practice directory with `mkdir my_app` before the example. Change into it. Check your path before launching the editor.",
+      "The command `code` starts VS Code and the separate dot names your current directory. File → Open Folder reaches the same place if the command is unavailable.",
+      "In Explorer create `hello.py`. Add a print call, save with Ctrl+S and choose Terminal → New Terminal. Run `python hello.py` or use your platform’s Python 3 launcher."
+    ],
+    "trap": "Opening one file instead of its folder can leave neighboring files out of view. Trust a workspace only when you know its contents and origin. On macOS install the code shell command from the command palette if needed.",
+    "question": "Why might the editor show new words while the terminal still prints the old ones?",
+    "explanation": "The terminal usually reads the saved copy on disk. Save the file, compare its path to the current directory and run the same file again."
+  },
+  "Git staging": {
+    "foundation": "Git keeps a local history of a project. A repository is its folder plus saved history. Install Git, reopen a terminal and check `git --version`. In a new practice folder run `git init -b main`. Create and save report.py there. Use `git status` before and after every step to see what changed.",
+    "steps": [
+      "The working file is your editable copy. The add command places its current content into a proposed snapshot called the staging area.",
+      "Run `git diff --staged` to inspect that proposal. Edit and save the file again. The newer difference appears in `git diff` until you stage it too.",
+      "Commit records the staged snapshot in local history. The message after `-m` should explain the change. If Git requests identity, configure a name and email for this practice repository before retrying."
+    ],
+    "trap": "A commit does not automatically upload anything. Inspect what is staged and exclude credentials, private records and environment files before committing.",
+    "question": "You stage a file, fix a typo and commit immediately. Which spelling is in history?",
+    "explanation": "The earlier spelling. Staging captured a particular version, so the later fix stays in your working directory. Add it again to include the correction in another commit."
+  },
+  "Git branches": {
+    "foundation": "A commit records a snapshot. A branch is a movable name pointing to a commit. Git remembers which branch is active. A new commit normally advances that one branch, letting you test a change while keeping a known working history available. Begin with the clean practice repository and at least one commit.",
+    "steps": [
+      "Use `git status` to check your starting branch and make sure pending edits are accounted for. The switch command changes which branch you are working on.",
+      "The short creation flag creates add-tests at your current commit and selects it. Check the result with `git branch --show-current`.",
+      "Save and commit a new test on that branch, switch back with `git switch main`, then inspect the files. The new commit still belongs to the other branch until its history is integrated."
+    ],
+    "trap": "Uncommitted edits can follow you when switching branches or block the switch. Save and inspect them before moving. A branch by itself is no backup of uncommitted work.",
+    "question": "If you create a branch and immediately switch back without making a commit, why are the files identical?",
+    "explanation": "Both branch names still point to the same snapshot. The new name gave you an independent place to advance the history. It did not itself change any file."
+  },
+  "GitHub pull requests": {
+    "foundation": "Git tracks local versions. GitHub can host a copy and a conversation about proposed changes. A pull request compares two branches so a reviewer can inspect the difference before integration. For real practice open your own test repository on GitHub, select Pull requests and choose New pull request. Use fictional data.",
+    "steps": [
+      "The example uses the separate GitHub CLI. Check `gh --version` and authenticate with `gh auth login` if using it. First make sure both branches exist on your test remote.",
+      "Read the base as the destination and the head as the branch offering new commits. In the web comparison choose those same names. Inspect Files changed and write what changed and how it was tested.",
+      "The draft flag marks the work as still in progress. Running create publishes the request to that repository, so stop at the comparison screen when practicing privately."
+    ],
+    "trap": "A draft can still be visible to other people who can read the repository. It is not private storage. Reversing the two branches also reverses what the comparison proposes.",
+    "question": "Will a new commit pushed to the same head branch require opening a second request?",
+    "explanation": "Usually the open comparison updates to include the new head. Check the changed files again because earlier comments and test evidence may now refer to older code."
+  },
+  "Breakpoints": {
+    "foundation": "A debugger can pause an executing program so you can inspect its values. Install the Python and Python Debugger extensions by Microsoft in VS Code. Save the example in a file. Click the margin to the left of the second line number until a red dot appears.",
+    "steps": [
+      "Choose Run and Debug, select Python Debugger and start the Python File configuration. Execution reaches the assignment on line one and gives used a value of 2.",
+      "The highlighted second line is the next instruction to execute. Expand Variables or hover over used. The value is still 2 while paused there.",
+      "Add a final `print(used)` before starting if you want another stopping place. Use Step Over, often F10, and inspect the new value, 3. Continue lets the program finish."
+    ],
+    "trap": "Running the file normally can bypass breakpoints. A hollow breakpoint can indicate a different file or a line that has no executable instruction. Check the active file and interpreter.",
+    "question": "Why might a breakpoint on the second instruction of an if block never be reached?",
+    "explanation": "The branch may never be entered. Pause on the comparison first and inspect the inputs. Find which path actually ran before blaming the line inside the block."
+  },
+  "Virtual environments": {
+    "foundation": "Two projects can require incompatible versions of a library. A virtual environment is a project-specific Python installation context with its own package directory. It lets each project resolve imports separately. Begin in a fresh project directory and verify which Python command launches your interpreter.",
+    "steps": [
+      "The `-m` option runs an installed module. The standard venv module creates an environment at the path .venv. Use `python3` in Linux if that is your launcher.",
+      "On Linux or macOS the source command changes the current shell’s search path. In Windows PowerShell the corresponding script is `.venv\\Scripts\\Activate.ps1`. You can also call the environment’s interpreter directly.",
+      "Check `python -c \"import sys; print(sys.executable)\"`. The path should include .venv. In VS Code choose Python: Select Interpreter and point to the same one."
+    ],
+    "trap": "Activation in one terminal does not update every open window. If imports fail in the editor, compare interpreter paths. Run `deactivate` to leave the current environment without deleting it.",
+    "question": "Does creating an environment make imported code safe to run?",
+    "explanation": "No. It separates package installations. Code still runs with your user permissions. Review sources and avoid running unfamiliar projects with access to sensitive files."
+  },
+  "Package managers": {
+    "foundation": "A package is installable code. Pip downloads and installs Python packages and their dependencies. A requirements file lists what a project needs so another person can recreate the environment. Start in a fresh virtual environment. For practice save one line containing `packaging` in requirements.txt.",
+    "steps": [
+      "Using `python -m pip` ties pip to the interpreter you selected. Check it first with `python -m pip --version` and inspect the path.",
+      "The install action asks for packages. The short flag before the filename means read requirements from this file. Review its contents and sources before proceeding.",
+      "Run `python -m pip show packaging` afterward. Compare the reported version and location with the chosen environment. Record tested versions when repeatable results matter."
+    ],
+    "trap": "A successful install in the wrong environment still leaves your project unable to import the package. In addition, distribution names and Python import names sometimes differ.",
+    "question": "If two people install an unpinned file a month apart, will they necessarily get identical versions?",
+    "explanation": "No. New compatible releases and different platforms may change the resolved dependencies. Use a reviewed lockfile or fully specified versions and record the Python version for reproducible builds."
+  }
+}

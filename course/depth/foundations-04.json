@@ -1,0 +1,112 @@
+{
+  "Big O": {
+    "foundation": "Big O describes an upper bound on how a resource grows as inputs become large. Choose the input size n and a unit of work first. Here n is the length of each range and a visit to the inner body costs one unit. The wall clock also depends on the machine and the work inside each visit.",
+    "steps": [
+      "The outer loop takes values 0, 1 and 2. For each of them the inner loop starts over and visits three positions.",
+      "Each turn adds one to the counter. Add `print(a, b)` inside the inner block to see the nine ordered pairs. For two ranges of length n the exact count is n times n.",
+      "Double both lengths. The visit count rises from 9 to 36. Quadratic growth is written `O(n²)`. A fixed-size inner range of three would instead leave growth linear."
+    ],
+    "trap": "Counting nested loops without inspecting their limits can misclassify a procedure. Check how often each loop body runs as the input grows.",
+    "question": "Would two separate loops of length n also need n squared visits?",
+    "explanation": "No. The second starts after the first finishes. Visits add to 2n. The constant factor matters for actual runtime but the growth remains linear."
+  },
+  "Arrays": {
+    "foundation": "An array keeps items in numbered slots. In Python’s array module one type code describes how each element is stored. With fixed-width slots the computer can calculate the address of position i from the starting address plus i times the slot width. That makes direct indexing efficient.",
+    "steps": [
+      "Import the array constructor. The type code i selects signed integers. The initial values occupy two consecutive positions, with 6 at zero and 9 at one.",
+      "Index one means move one slot from the beginning. Reading that position gives 9 regardless of the number of later items.",
+      "Try `a.insert(0, 42)` before the lookup. Existing entries move one position right. Reading position one now gives 6."
+    ],
+    "trap": "Fast indexing does not imply fast insertion. Creating a gap at the front can shift every existing entry. Large numbers must also fit the selected element type.",
+    "question": "If each slot occupied four bytes, how far from the beginning would index 5 be?",
+    "explanation": "The offset would be twenty bytes. You skip five complete slots to reach the sixth item. Always check that the index is valid before reasoning about a location."
+  },
+  "Hash tables": {
+    "foundation": "A dictionary is implemented using a hash table. A hash function converts a key into a number used to locate a candidate slot. If two different keys lead to the same candidate, the dictionary compares actual keys and searches further as needed. Expected lookup is fast when keys are distributed well.",
+    "steps": [
+      "Create one key A holding the number 2. The length counts key-value pairs, not the magnitudes of their values.",
+      "Assigning 9 using A finds an equal existing key. Python replaces its associated value. Print the dictionary to see the update.",
+      "There is still one key, so len returns 1. Repeat with B on the second line. A new key creates a second pair."
+    ],
+    "trap": "A hash value is not a unique ID. Distinct keys can collide and still coexist. Python requires keys to be hashable so their lookup behavior stays consistent.",
+    "question": "What should you store if you need every historical reading under a repeated device ID?",
+    "explanation": "Map each device ID to a list and append readings to that list. Replacing a single value on each arrival only preserves the most recent one. The dictionary length would still count devices."
+  },
+  "Stacks & queues": {
+    "foundation": "The order in which work leaves a collection affects the result. A stack removes the most recently added item first. A first-in, first-out queue serves the oldest item first. Python’s deque, pronounced “deck,” can add and remove items efficiently at either end.",
+    "steps": [
+      "The constructor places 4 at the left and 7 at the right. Imagine entries arriving on the right, so 4 arrived first.",
+      "Calling pop without an index removes and returns the rightmost value, 7. Printing the deque afterward shows only 4.",
+      "Reset the example and replace pop with popleft. Now the first arrival leaves and 7 remains. The direction of removal changed the policy."
+    ],
+    "trap": "Removing from an empty deque raises IndexError. Check that an item exists or explicitly handle the empty case. A plain queue cannot model priority by itself.",
+    "question": "Which end would you remove from when implementing Undo with new actions appended on the right?",
+    "explanation": "Remove from the right. The latest edit needs to be reversed first. Taking the oldest edit could invalidate assumptions made by later edits."
+  },
+  "Binary search": {
+    "foundation": "Binary search locates a value in sorted data by ruling out part of the remaining range after each comparison. Use inclusive endpoints for this exercise. The possible positions run from lo through hi. The key invariant is that a target still present must lie within those positions.",
+    "steps": [
+      "Start with positions 0 through 8. Adding the endpoints and dividing by two with floor division selects position 4. This number is an index, not the value stored there.",
+      "If the middle value is smaller than the target, every earlier value is too small as well. Set lo to mid plus one. If it is larger, set hi to mid minus one.",
+      "Equality ends the search. Otherwise repeat until lo exceeds hi. A failed search then has no positions left to inspect."
+    ],
+    "trap": "Retaining the already rejected midpoint can leave a one-item interval unchanged forever. Verify the remaining interval strictly shrinks on every mismatch.",
+    "question": "If sorted values are 2, 7, 12, 15 and 21 and you seek 9, what survives the first comparison?",
+    "explanation": "The middle value 12 is too large. Discard it and everything to its right. Only positions 0 and 1 remain. The next comparisons will show that neither is 9."
+  },
+  "Tree lookup": {
+    "foundation": "A tree organizes values in nodes linked by parent-child relationships. In a binary search tree with distinct keys, every value in a node’s left subtree is smaller and every value in its right subtree is larger. This is an ordering rule across entire subtrees, which makes it possible to prune a search.",
+    "steps": [
+      "The example considers a root holding 10 and a different target, 7. The expression between the two result strings is a comparison.",
+      "Seven is smaller than ten, so the expression selects left. It illustrates a single decision. A full lookup would now inspect the left child.",
+      "At each child check equality before choosing another direction. Finding no child means the key is absent. A balanced tree keeps this path short."
+    ],
+    "trap": "The two-way demonstration assumes unequal keys. Sending an equal target to the right can skip the correct answer at the current node. A highly skewed tree can be as slow as a list.",
+    "question": "How can inserting 1, 2, 3 and 4 in order produce slow lookup in an ordinary unbalanced tree?",
+    "explanation": "Each new value is greater than every previous value. It becomes the next right child. Reaching 4 then visits four nodes, with no useful branching to shorten the path."
+  },
+  "Graph traversal": {
+    "foundation": "Traversing a graph means following connections to discover reachable locations. Breadth-first search uses a queue to visit neighbors before their more distant neighbors. Start with a queue of places waiting for inspection and a set of places already discovered. Count one step per edge for an unweighted shortest route.",
+    "steps": [
+      "The example initializes a queue with A and appends B and C behind it. This is a snapshot illustrating queue order. Reading from the left still gives A.",
+      "In a full search remove A for expansion, inspect its neighboring vertices and add each unseen neighbor to the right. Mark it discovered when adding it.",
+      "B and C will be processed before any locations newly appended from B. Carry a distance with each queued location to recover the number of edges traveled."
+    ],
+    "trap": "Without a discovered set, an edge back to A can send you in circles. Marking only on removal can also leave multiple copies waiting in line.",
+    "question": "If A connects to B and C and both connect to D, how many times should D be queued?",
+    "explanation": "Once. Whichever neighbor discovers D first marks it immediately. The other sees that mark and skips insertion. D is two edges away through either neighbor."
+  },
+  "Stable sorting": {
+    "foundation": "Sorting rearranges records by a comparison rule. A key function extracts the part that decides order. A stable sort retains the original relative order of records whose keys compare equal. That lets an earlier arrival order survive when sorting by a second priority.",
+    "steps": [
+      "Each pair contains a number at position zero and a name at one. The short function `lambda j: j[0]` returns the number for a particular pair.",
+      "The default order is ascending. The record labeled B has key 1, so it moves ahead of A with key 2. The sorted function returns a new list.",
+      "The first index selects its first record. The next index selects that record’s label. Set both keys to 2 to observe A remaining ahead of B."
+    ],
+    "trap": "Sorting the full pair without a key also compares the label when numbers tie. That changes the requested rule and can accidentally reorder equal-priority arrivals.",
+    "question": "What happens to a queue containing Z then A when both have key 4?",
+    "explanation": "A stable sort by the numeric key leaves Z before A. An alphabetic tiebreaker would give a different answer. Decide explicitly which policy the task requires."
+  },
+  "Recursion": {
+    "foundation": "A recursive function solves one problem by asking itself to solve a smaller one. The base case supplies a direct answer. Each unfinished call remembers where to resume and what remains to be done. The stack of waiting calls consumes memory, so a correct stopping rule still needs a practical depth limit.",
+    "steps": [
+      "The final line starts a call with 3. It waits for one plus the result at 2. That call waits for the result at 1. Trace these values from the top of a page downward.",
+      "At zero the base case returns zero without another call. The suspended calls resume one at a time, producing 1, 2 and finally 3.",
+      "The result counts reductions, while the total number of calls includes the base case too. Change only the base return value and trace how it reaches the top."
+    ],
+    "trap": "A negative starting number moves farther from zero on every subtraction. State a nonnegative input requirement and reject invalid inputs before recursing.",
+    "question": "For input 2, how many separate calls exist and what value is returned?",
+    "explanation": "The calls receive 2, 1 and 0. Three calls are made. Starting from a base return of zero, the two waiting additions produce a final result of 2."
+  },
+  "Dynamic programming": {
+    "foundation": "Suppose you can move one or two steps at a time. Count the distinct sequences that reach a target. Every route has exactly one last move. Removing that move leaves a shorter route you may already have counted. Dynamic programming stores those smaller answers for reuse.",
+    "steps": [
+      "Define ways at position i as the number of routes to step i. At step zero there is one empty route. Step one has one route. These facts explain the two starting ones.",
+      "At step two the last move either came from one or from zero. The negative indices select those two previously stored counts. Their sum is two.",
+      "Appending stores the new result so the next iteration can use it. The two routes are a single double step or two single steps. For step three the count becomes three."
+    ],
+    "trap": "A table of zeros loses the empty route and makes every later total wrong. Define what each cell counts before writing the update, then verify the smallest cases by enumeration.",
+    "question": "Why can you add the two earlier counts without counting one route twice?",
+    "explanation": "A route ending in a single step cannot also end in a double step. The two groups are disjoint, and every allowed route ends in one of them. That establishes the recurrence."
+  }
+}

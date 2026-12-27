@@ -1,0 +1,10 @@
+{
+  "rdflib-7.1.4-py3-none-any.whl": "72f4adb1990fa5241abd22ddaf36d7cafa5d91d9ff2ba13f3086d339b213d997",
+  "owlrl-7.1.4-py3-none-any.whl": "e78b46020169783345636da93a467d318f18700c483184dd15e885850cf64775",
+  "pyparsing-3.2.3-py3-none-any.whl": "a749938e02d6fd0b59b356ca504a24982314bb090c383e3cf201c95ef7e2bfcf",
+  "pyshacl-0.30.1-py3-none-any.whl": "d7e0c21b25e948bb643dbc5db6258da64a90a8ac89055c1fe562b469031072aa",
+  "html5rdf-1.2.1-py2.py3-none-any.whl": "1f519121bc366af3e485310dc8041d2e86e5173c1a320fac3dc9d2604069b83e",
+  "prettytable-3.12.0-py3-none-any.whl": "77ca0ad1c435b6e363d7e8623d7cc4fcf2cf15513bf77a1c1b2e814930ac57cc",
+  "packaging-25.0-py3-none-any.whl": "29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484",
+  "wcwidth-0.2.13-py2.py3-none-any.whl": "3da69048e4540d84af32131829ff948f1e022c1c6bdb8d6102117aac784f6859"
+}

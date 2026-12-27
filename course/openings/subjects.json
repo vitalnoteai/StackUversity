@@ -1,0 +1,637 @@
+{
+  "2": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Open a terminal and run a command|ps ubuntu wsl shell gitget|Every shell starts in a working directory, the folder that relative paths start from. A command usually starts with a program or action followed by its arguments, separated by spaces. Press Enter to submit one line.|At the desk you check which unit is selected before entering an update. A perfectly spelled command in the wrong folder can operate on the wrong project.|pwd\\nmkdir peak_demo\\ncd peak_demo\\npwd|In Bash, create a new directory, enter it and display its absolute path.|«mkdir» %w_%n\\n«cd» %w_%n\\n«pwd»|Creating a directory and moving into it are separate actions. The last command prints the working directory.|shell",
+      "teaching": {
+        "objective": "Find your current folder and identify which program is listening.",
+        "foundation": "A terminal is a window for typing commands. A shell is the program inside it that reads them. PowerShell and Bash understand different command languages. The Python prompt accepts Python. You can launch Python from a shell and leave it to get back to the same shell.",
+        "steps": [
+          "`pwd` reports the full path of your current folder. Your username and starting path will differ.",
+          "`mkdir` creates one child directory. Creating it leaves you where you were. The space separates the command from the folder name.",
+          "`cd` changes directory. The last line shows the new location. Return to the parent with `cd ..` after the exercise."
+        ],
+        "trap": "If you see `>>>`, leave Python with `exit()`. At a shell prompt, omit the example prompt symbols `$` and `>`. If the folder already exists, skip its creation.",
+        "question": "What happens if you skip the third line?",
+        "explanation": "The folder exists, but the second pwd reports the same location as the first. Creation and navigation are independent operations.",
+        "phone": [
+          "Read the commands top to bottom. Keep a note of your imagined folder after each one.",
+          "The challenge tests your command choices. Use a computer later to create real folders."
+        ],
+        "desktop": [
+          "Windows · Open Start, search PowerShell and press Enter. Use your home directory for this practice. Type each example line separately.",
+          "For the Linux exercises use Bash. On a personal Windows PC, run `wsl --install` from an administrator PowerShell, restart if requested and open Ubuntu. Finish its username prompt. Or use an existing Linux terminal.",
+          "On macOS open Terminal. The navigation commands here work there too. In VS Code, Terminal → New Terminal opens a shell inside the editor."
+        ],
+        "output": "The final path ends in /peak_demo in Bash or \\peak_demo in PowerShell."
+      }
+    }
+  ],
+  "3": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Turn a statement into a test|discrete logic builtins|Start by defining what you count. Assume each usable room can hold one assignment and every listed room is usable. Subtract assigned rooms from capacity, then compare the difference with zero. This connects a sentence to code that can check a concrete case.|Before promising a bed, a charge nurse distinguishes licensed capacity from beds actually staffed. A flawless subtraction can answer the wrong question if you choose the wrong starting count.|capacity = 6\\nassigned = 5\\nprint(capacity - assigned > 0)|Test whether at least one slot is available. Compare the difference to zero.|capacity = %n\\nassigned = ~2;7;5;6;6;2;4~\\nprint(capacity - assigned «>» 0)⇒~True;False;False;True;False;True;True~|The difference must be positive. Decide whether equality with zero should qualify.|py",
+      "teaching": {
+        "objective": "Translate a sentence into a test that can be true or false.",
+        "foundation": "Discrete mathematics studies separate objects like tasks, IDs and connections. Engineers use it to specify what must always be true. A proposition is a statement with a definite truth value. “Is there space?” is a question. “At least one space is available” becomes a proposition once we know the counts.",
+        "steps": [
+          "The two names make the facts explicit. Keep the rule separate so you can reuse it with other numbers.",
+          "Subtraction leaves one available spot. The comparison asks whether that difference is positive.",
+          "Now change assigned to 6 and then 7. Check that the rule behaves as intended both at the boundary and beyond."
+        ],
+        "trap": "“At least one” includes exactly one. “More than one” excludes it. Write down a case where those statements disagree before choosing an operator.",
+        "question": "Does testing three inputs establish that every possible input is handled correctly?",
+        "explanation": "No. An example checks a particular case. A proof needs a reason that covers every allowed case, and the assumptions define which cases belong.",
+        "phone": [
+          "Run the test and change the counts one at a time. Keep a note of the first value that flips the result."
+        ],
+        "desktop": [
+          "Open a blank file named `rules.py` in VS Code. Above the code, write your rule in plain words after a hash mark.",
+          "Run `python rules.py` and compare the output to a hand-made table with a row for each input pair."
+        ],
+        "output": "True"
+      }
+    }
+  ],
+  "4": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Trace a search by hand|algo costly control|An unsorted list gives no clue where an unseen ID belongs. A linear search examines items in order until one matches or the list runs out. You can count comparisons before you ever measure elapsed time.|Looking for a particular name on an arrival sheet, you stop when you see it. To say confidently that nobody with that name is listed, you have to reach the bottom.|checks = 0\\nfor item in [8, 3, 6, 1]:\\n    checks += 1\\n    if item == 6:\\n        break\\nprint(checks)|Stop on the first match. Count the comparisons made.|checks = 0\\nfor item in [%n, %m, 0]:\\n    checks += 1\\n    if item == ~%m;%n;0;%m;0;%n;%m~:\\n        «break»\\nprint(checks)⇒~2;1;3;2;3;1;2~|The matching item is examined too. Choose the keyword that leaves the loop immediately.|py",
+      "teaching": {
+        "objective": "Find a target in a list and count how much work the search did.",
+        "foundation": "A data structure is a way to organize values for the operations you need. An algorithm is a precise procedure for turning inputs into an answer. Here the input is a list in arrival order and a target ID. The goal is to decide whether that ID appears anywhere.",
+        "steps": [
+          "Start at zero. The first two items fail the comparison but still cost one check each.",
+          "The third item matches. The break statement exits the closest loop immediately, leaving the fourth item untouched.",
+          "The printed value measures comparisons. Change the target to 1 and then to 9. Both runs visit four items even though their search outcomes differ."
+        ],
+        "trap": "A counter alone cannot distinguish a last-position match from complete failure. Store a separate Boolean to report whether a match actually happened.",
+        "question": "If the list has ten thousand entries, can this method still finish after one comparison?",
+        "explanation": "Yes, if the first item matches. A best case can stay constant even though the worst case grows with the list length.",
+        "phone": [
+          "Run once. Move 6 to the start without changing the loop and compare counts."
+        ],
+        "desktop": [
+          "Open `search.py` in a new VS Code practice folder. Place a breakpoint on the comparison.",
+          "Run with the Python debugger. At each stop record the item and checks, then continue. Match this trace to the final output."
+        ],
+        "output": "3"
+      }
+    }
+  ],
+  "5": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Compile and run your first C file|c compiler gnuget wsl|In a small hosted C program, execution of your code starts at `main`. Braces group statements. A semicolon ends a statement. A library function called `printf` can send a formatted value to the terminal.|Writing a transport protocol, preparing the dispatch cards and sending a crew are separate events. Updating the protocol file alone cannot change the card already in use.|#include <stdio.h>\\nint main(void) {\\n    int beds = 4;\\n    printf(\"%d\", beds + 1);\\n    return 0;\\n}|Inside main, display a signed integer with the standard formatted output function.|int count = %n;\\n«printf»(\"%d\", count + 1)⇒%n+1|The percent placeholder controls the display format. The function name belongs before the parentheses.|c",
+      "teaching": {
+        "objective": "Turn a source file into a program the operating system can start.",
+        "foundation": "A CPU follows machine instructions. A C source file is text for people and a compiler. The compiler translates it, and a linker combines the result with needed library code. The operating system loads the executable into a new running process. That separation explains why editing source alone leaves yesterday’s program unchanged.",
+        "steps": [
+          "The include directive supplies declarations for standard input and output. The main function takes no arguments here and returns an integer status.",
+          "The declaration reserves a whole-number variable initialized to 4. In the next line `%d` marks the place where the calculated integer 5 is displayed.",
+          "Returning zero signals a successful exit. It is separate from the text displayed. This example omits a line break, so the shell prompt may sit next to 5."
+        ],
+        "trap": "If compilation fails, an older executable may still exist. In Bash connect build and run with `&&` so the run only happens after a successful build.",
+        "question": "Change 4 to 10, save and run only the existing executable. What will you see?",
+        "explanation": "It still contains the previous instructions and prints 5. Rebuild from the edited source and the next run prints 11.",
+        "phone": [
+          "Trace the two integer values on your phone. In the challenge you edit the body of main. Compiling your own C file requires the computer steps."
+        ],
+        "desktop": [
+          "In Ubuntu or WSL open Bash and enter `gcc --version`. If missing, on your own Ubuntu installation use `sudo apt update` followed by `sudo apt install build-essential`.",
+          "Open a practice folder. Use a text editor to save the example as `first.c`. In Ubuntu you can use `nano first.c`, then Ctrl+O, Enter and Ctrl+X.",
+          "In the same folder run `gcc -Wall -std=c17 first.c -o first && ./first`. Change the initial value and run that command again."
+        ],
+        "output": "5"
+      }
+    }
+  ],
+  "6": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Watch a request travel to a server|networkintro websrv devtools http|The loopback address `127.0.0.1` leads back to this computer. Using a web server on that address lets you observe HTTP without publishing a site. The browser sends a request and reads a status line, headers and any response body.|A dispatcher calls a facility, asks a particular desk for a report and receives a reply. Reaching the right building and getting the requested report are separate successes.|GET /status.txt HTTP/1.1\\nHost: 127.0.0.1:8000|Retrieve this file using the standard HTTP read method and destination header.|«GET» /%w-%n.txt HTTP/1.1\\n«Host¬host»: 127.0.0.1:8000|The first line describes the action. The next line names the receiving machine and port.|text",
+      "teaching": {
+        "objective": "Open a local page and match it to the request and response.",
+        "foundation": "A network lets programs exchange messages. One program, the client, asks for something. A server listens and answers. Both can run on your computer. A web address identifies a protocol, a host, sometimes a port number, and the path to the resource. A port tells the host which listening service should receive the connection.",
+        "steps": [
+          "GET asks the server to retrieve a resource. The path after it identifies the file inside the folder being served.",
+          "The Host line names the destination and port. The blank line ending the headers is implicit in this display. The browser supplies it for you.",
+          "Request a missing filename next. A 404 means a server answered but could not find the requested resource. A connection failure happens earlier."
+        ],
+        "trap": "A phone’s loopback address points to the phone itself. Type the example URL in the computer browser on the same machine that started the local server.",
+        "question": "What changes if you stop the server and reload with the browser cache disabled?",
+        "explanation": "No process is listening at that port, so the connection can fail before a status exists. A missing-file response would require a running server.",
+        "phone": [
+          "Use the two lines as a captured message. Identify the method, path, host and port. The challenge checks the message format without opening a server."
+        ],
+        "desktop": [
+          "In an empty practice folder create `status.txt` containing Ready. In its terminal run `python -m http.server 8000 --bind 127.0.0.1`. Leave the terminal open.",
+          "In Chrome open Developer Tools with F12 and select Network. Visit `http://127.0.0.1:8000/status.txt` and select that row. Inspect Headers and Response.",
+          "Try `/missing.txt` on the same host. Compare statuses. Return to the terminal and press Ctrl+C to stop the practice server."
+        ],
+        "output": "A successful response begins with status 200 and shows the contents of status.txt."
+      }
+    }
+  ],
+  "7": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Open a database and make a query|sqlite pgstart winpg postgres|PostgreSQL runs as a server. A client such as psql connects to a database and sends SQL. For instant practice here, Python includes SQLite, a small database engine. Both understand the basic query used in this example. Their operations and advanced features differ.|The chart system stores facts. A census report asks it a question. You can change the question without changing the underlying entries.|import sqlite3\\ndb = sqlite3.connect(\":memory:\")\\nrow = db.execute(\"SELECT 12 - 5 AS available\").fetchone()\\nprint(row[0])\\ndb.close()|Ask SQL to return a calculated value under a named column.|«SELECT» %m - %n AS %w_free;⇒%n|The first SQL keyword requests the result of an expression. Read only the numeric cell for output.|text",
+      "teaching": {
+        "objective": "Ask a database to calculate a value and identify the row it returns.",
+        "foundation": "A database stores organized facts. A database management system reads and changes them while enforcing rules. SQL is a language for describing what result you want. A query can return a table of rows and named columns even before you have stored a single record.",
+        "steps": [
+          "The Python code opens a temporary database in memory. The quoted portion is SQL. SELECT requests a value. The expression subtracts 5 from 12.",
+          "AS gives the result column a readable name. Fetching one row returns a tuple. Position zero holds its first value.",
+          "Printing that value shows 7. Closing this in-memory database discards it. In psql run just the SQL statement followed by a semicolon."
+        ],
+        "trap": "Do not paste Python scaffolding at the SQL prompt. A PostgreSQL prompt ending in a hyphen often means the client is waiting for the rest of a statement.",
+        "question": "If you rename the column to free_spaces, does the value change?",
+        "explanation": "No. The alias describes the returned column. The subtraction and its inputs still produce 7.",
+        "phone": [
+          "Read the query inside the quotes. Change the two counts on paper and predict the first column. The phone challenge uses plain SQL."
+        ],
+        "desktop": [
+          "Use the PostgreSQL installer for Windows, including the server and command-line tools. Keep the local credentials private. Open SQL Shell (psql) from Start and connect to the local postgres database with the credentials you configured.",
+          "At the database prompt enter `SELECT 12 - 5 AS available;`. Read the header and the single row. Type `\\q` to exit.",
+          "For the independent SQLite version save the entire walkthrough as `query.py` and run `python query.py`. No server is needed for this version."
+        ],
+        "output": "7"
+      }
+    }
+  ],
+  "8": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Open a page you made|cssweb html css js|An opening tag begins an element and a matching closing tag ends it. The slash marks the closing tag. Nested elements describe relationships. When a browser interprets the file as HTML it displays the contents using its own default styles.|The form defines a section for the shift heading and a line for the count. Styling controls how that section looks. Behavior determines what happens when someone edits the count.|<!doctype html>\\n<html lang=\"en\">\\n<title>Unit board</title>\\n<main><h1>Shift board</h1><p>3 rooms open</p></main>\\n</html>|Complete the top-level heading and the paragraph inside the main region.|<main><«h1»>%w %n</h1><«p»>Available</p></main>|Pair each opening element with the corresponding closing tag. Type only the tag name.|text",
+      "teaching": {
+        "objective": "Create an HTML file and see how the browser turns text into a page.",
+        "foundation": "The browser reads HTML to build a tree of elements representing document structure. CSS supplies visual styles. JavaScript can react to events and change that tree. Start with structure alone so you can tell which layer is responsible for a visible change.",
+        "steps": [
+          "The doctype asks for standard HTML behavior. The language helps tools pronounce the document. The browser supplies the omitted head and body elements.",
+          "The title supplies the tab label. Main identifies the principal content and h1 names its top-level heading.",
+          "The paragraph holds the count as text. Change it, save the file and refresh the browser to see the update. It cannot read a live count by itself."
+        ],
+        "trap": "If the browser shows angle brackets as ordinary text, check that the file ends in .html rather than .txt and that you opened it in a browser.",
+        "question": "What happens when you change the title but leave the heading untouched?",
+        "explanation": "The tab or window name changes. The visible heading in the document remains Shift board. The two elements have different jobs.",
+        "phone": [
+          "Trace the opening and closing tags. Predict which words belong in the browser tab and which appear in the page. Use the computer path to render the file."
+        ],
+        "desktop": [
+          "Open an empty folder in VS Code. Create `index.html` and save the example as plain text.",
+          "In your file manager open that file in a browser. Keep the editor and browser side by side. Edit the paragraph, save with Ctrl+S and reload.",
+          "Right-click the heading and select Inspect. Look for the matching element in the browser’s Elements panel."
+        ],
+        "output": "The tab says Unit board. The page displays Shift board above 3 rooms open."
+      }
+    }
+  ],
+  "9": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Start a service and call it|faststart fastapi installdeps nodeget|FastAPI maps Python functions to HTTP operations. When the client requests a matching path, the framework calls your function and converts the returned dictionary into JSON, a text format for exchanging structured data. The process stays alive to handle future requests.|A central assignment desk receives a named request, checks its board and sends back a structured reply. The caller needs to understand the request and reply format without knowing how the desk is staffed.|from fastapi import FastAPI\\napp = FastAPI()\\n\\n@app.get(\"/status\")\\ndef status():\\n    return {\"open\": 3}|Register this read-only route and send a dictionary back to the framework.|@app.«get»(\"/%w\")\\ndef status():\\n    «return» {\"count\": %n}|Choose the lowercase method for retrieval. The function must hand the dictionary back to its caller.|text",
+      "teaching": {
+        "objective": "Start a local server, call one route and locate the returned data.",
+        "foundation": "A back end is a program that handles requests from other programs. An API is the agreement about which requests are allowed and how answers are formatted. A route joins a method and path to a function. A web framework handles the details of receiving requests and sending responses.",
+        "steps": [
+          "Construct an application object. Starting the server imports this file and registers its routes.",
+          "The line beginning with @ is a decorator. It registers the function immediately below it as the handler for a GET request to this path.",
+          "When called, the function returns a dictionary containing a number. The response body uses JSON. Spacing in a browser’s display can differ."
+        ],
+        "trap": "Running the file as an ordinary script can define the routes and exit. Use the development server command so there is a process listening for requests.",
+        "question": "Would renaming the function to board change the address the browser calls?",
+        "explanation": "No. The path lives in the decorator. The internal function name can change while the route remains available to clients at the same address.",
+        "phone": [
+          "Read the request path and find the matching Python function. Try the route challenge here. The running server and API explorer are computer exercises."
+        ],
+        "desktop": [
+          "Open a new VS Code folder. In its terminal run `python -m venv .venv`. Activate with `.venv\\Scripts\\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash on Linux.",
+          "Install with `python -m pip install \"fastapi[standard]\"`. Save the example as `main.py`. Run `fastapi dev main.py`.",
+          "Open `http://127.0.0.1:8000/docs`. Expand GET /status, choose Try it out and Execute. Inspect the response. Stop with Ctrl+C.",
+          "For later JavaScript examples install Node.js LTS from its official download. Verify `node --version` and run saved scripts with `node file.js`."
+        ],
+        "output": "A GET request to /status returns {\"open\":3} with status 200."
+      }
+    }
+  ],
+  "10": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Make a requirement executable|unittest requirements pytest|A test supplies a known situation and compares the result to an expectation chosen in advance. A case just below a limit and one exactly at it distinguish two plausible implementations. A single ordinary example may allow both through.|A simulation checkoff gives the team a starting situation and an observable passing condition. The instructor can repeat the same scenario after a process change.|def fits(used, limit):\\n    return used < limit\\n\\nassert fits(3, 4)\\nassert not fits(4, 4)\\nprint(\"Checks passed\")|Make the check reject an arrival when used equals the limit. Fill the strict comparison or report the Boolean.|def fits(used, limit):\\n    return used «<» limit\\nprint(fits(%n, ~%n;%n+1;%n;%n-1;%n+1;%n;%n-1~))⇒~False;True;False;False;True;False;False~|At equality there is no spare place. Try one value below the boundary too.|py",
+      "teaching": {
+        "objective": "Turn one sentence into a check you can repeat after changing code.",
+        "foundation": "Software engineering is the work of turning a need into behavior others can understand, test and maintain. Begin with a rule narrow enough to check. “The board should work” is vague. “An arrival fits only if used capacity is strictly below the limit” gives us a decision with an exact boundary.",
+        "steps": [
+          "Define the rule independently of any screen or database. The return value is a Boolean.",
+          "The first assertion requires a true result. The second uses not because the expected answer at full capacity is false.",
+          "Change the comparison to include equality. Run again. The second check now raises AssertionError and the success line is never reached."
+        ],
+        "trap": "A test that repeats the implementation’s formula may copy its bug. Choose expected outcomes from the original requirement. Assertions in these exercises are for testing and can be disabled by optimized Python.",
+        "question": "If a function always returned False, would the full-capacity case reveal it?",
+        "explanation": "No. You also need a known available case. Together, those tests reject both always-allow and always-deny implementations.",
+        "phone": [
+          "Run the working version. Change the comparison and use the exception line to find which expectation broke."
+        ],
+        "desktop": [
+          "Save the walkthrough as `check_capacity.py` and run `python check_capacity.py`. Repeat after introducing the boundary mistake.",
+          "For a repeatable test suite use a practice environment. Install `python -m pip install pytest`, move the assertions into a function named `test_capacity` in `test_capacity.py` and run `python -m pytest -q`. Keep fits available in that file."
+        ],
+        "output": "Checks passed"
+      }
+    }
+  ],
+  "11": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Build a tiny language recognizer|automata languages pytypes|Consider an alphabet containing A and B. Our rule accepts strings ending in B. You only need to remember whether the latest symbol was B. A single Boolean captures that state, regardless of the length of the input.|A board shows whether the most recent event was a check-in. It can discard older events for that one question. It would need different memory to tell you how many check-ins occurred.|last_b = False\\nfor symbol in \"ABA\":\\n    last_b = symbol == \"B\"\\nprint(last_b)|Test whether the last symbol was B. Compare the symbol without assigning to it.|last_b = False\\nfor symbol in \"~A;B;BA;AB;AA;BB;ABA~\":\\n    last_b = symbol «==» \"B\"\\nprint(last_b)⇒~False;True;False;True;False;True;False~|Overwrite the state on every turn. Only the final symbol can decide the answer.|py",
+      "teaching": {
+        "objective": "Describe which strings belong to a language and test a recognizer.",
+        "foundation": "In computation theory a language is a set of permitted strings. An alphabet lists the symbols you can use. A recognizer examines input and accepts strings in the language. For this exercise it always halts and returns a yes or no, so it is also a decider.",
+        "steps": [
+          "Before the first symbol there is no final B, so the state begins false.",
+          "The first A leaves it false. B changes it to true. The last A overwrites that state with false.",
+          "Only the final state determines acceptance. Compare the trace for ABB, then for an empty string. Assume inputs use the stated alphabet."
+        ],
+        "trap": "Asking whether B occurs anywhere describes a different language. Keep an example with B in the middle to separate the two requirements.",
+        "question": "What if your rule accepts the empty string as well as words ending in B?",
+        "explanation": "Start in the accepting state. Reading any symbol still overwrites the state, so every nonempty input keeps its previous outcome.",
+        "phone": [
+          "Run the example and change the string to B, BA and the empty string. Record the state after each symbol."
+        ],
+        "desktop": [
+          "Save as `recognize.py`. Create a table in a text file with columns for input, state before and state after.",
+          "Use a breakpoint on the update to compare the trace with your table. Try a string long enough to convince yourself the memory rule stays the same."
+        ],
+        "output": "False"
+      }
+    }
+  ],
+  "12": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Test a permission rule safely|permissions threat authorization|Here a verified staff ID must match the owner of a draft. The decision starts from the trusted owner field and a known identity. No match means no access. Real software must make this check for each protected request on the server.|A staff badge identifies a person. Assignment to a unit and a specific responsibility determine which handoff they are permitted to receive. Recognizing a badge alone does not establish that need.|def may_edit(actor, owner):\\n    return actor is not None and actor == owner\\n\\nprint(may_edit(\"A\", \"B\"))\\nprint(may_edit(None, None))|Require a present identity and matching ownership for the fictional note.|actor = ~\"bay\";\"room\";None;\"desk\";\"guest\";None;\"ward\"~\\nowner = \"%w\"\\nprint(actor is not None «and» actor == owner)⇒~True;True;False;True;False;False;True~|Both conditions must hold. With just one satisfied, the policy must deny access.|py",
+      "teaching": {
+        "objective": "Decide who may do what to a fictional record and verify the denied case.",
+        "foundation": "Security starts with something worth protecting, called an asset. Identify the actor requesting an action, the resource affected and the conditions for permission. Authentication establishes identity. Authorization decides whether this particular identity may perform this action. Use a fictional training roster with no real records.",
+        "steps": [
+          "The function models one limited policy. It assumes the identity has already been established and the owner came from a trusted record.",
+          "A and B differ. An identified user still fails the ownership test. The second example has no caller identity at all.",
+          "The explicit check rejects the missing identity first. Without it, two missing values might compare equal and accidentally satisfy the policy."
+        ],
+        "trap": "A button hidden in the interface is only a display choice. The protected operation needs its own authorization check. Avoid using real identifiers, secrets or patient data in practice.",
+        "question": "What test prevents an implementation that rejects everyone from appearing secure?",
+        "explanation": "Add a permitted case with the same verified, nonempty ID on both sides. A good permission test checks intended access as well as refusal.",
+        "phone": [
+          "Use Walkthrough to run both denied cases and add a matching pair. Compare all three decisions in the output panel."
+        ],
+        "desktop": [
+          "In a new folder create `policy.py` and paste the example. Run `python policy.py` without connecting to any outside service.",
+          "Add assertions for a verified owner, another user and missing identity. Save the expected decisions separately before changing the rule."
+        ],
+        "output": "False\nFalse"
+      }
+    }
+  ],
+  "13": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Run a disposable container|dockerhello dockerstart dockerrun docker|Docker’s command-line client asks an engine to start the container. The process inside the container determines what runs and when it exits. A short command makes the full lifecycle visible without a cloud account.|Think of a standardized sealed supply kit and a particular kit opened for one training event. You can open a new kit for the next drill from the same specification.|docker run --rm python:3.12-slim python -c \"print(2 + 3)\"|Start this container and have Docker remove it automatically when the process exits.|docker «run» «--rm» python:3.12-slim python -c \"print(%n)\"|The first word after docker starts a new container. The cleanup option goes before the image name.|shell",
+      "teaching": {
+        "objective": "Start one isolated process, read its output and tell when it has stopped.",
+        "foundation": "DevOps connects building software to running it reliably. A container image packages a program and its filesystem dependencies. A container is an instance created from that image. On Linux it runs as a process with isolation provided by the host operating system. You can practice locally without renting a server.",
+        "steps": [
+          "The run command asks the engine to create and start a container. The image name selects a small Python environment and the tag names its version line.",
+          "Everything after the image selects a program and arguments inside the container. Python reads the quoted code after the -c flag, prints 5 and exits.",
+          "The removal option cleans up that stopped container. The image remains cached locally. Run `docker image ls` to see the distinction."
+        ],
+        "trap": "If the client cannot connect to the engine, check `docker version` for both client and server. A working client alone does not demonstrate a running engine.",
+        "question": "Will the automatic removal option erase the image after this command exits?",
+        "explanation": "No. It removes the stopped container and its writable layer. Another container can still be created from the cached image.",
+        "phone": [
+          "Identify which part of the command runs on the host and which part runs inside the container. Use the graded command exercise on your phone."
+        ],
+        "desktop": [
+          "Use a personal Linux environment such as Ubuntu. Follow the linked Docker Engine installation for your release. Windows users can use an Ubuntu environment with a supported engine. No paid cloud service is required.",
+          "Open a shell, check `docker version` and follow the installer’s verification step. On Ubuntu use `sudo docker` for these commands if required by your local installation.",
+          "Run the example with an internet connection for the first image download. Then run `docker ps -a`. Check that the short-lived practice container is gone."
+        ],
+        "output": "5, possibly after a first-time image download."
+      }
+    }
+  ],
+  "14": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Model a request that arrives twice|design backoff reliability|Give each logical operation a stable identifier. Repeated deliveries with the same identifier can be recognized. An operation is idempotent when applying it again has the same intended effect as applying it once. This single-process example lets you inspect the idea before adding networking.|Two radio calls can repeat one transport request. Count the dispatch number before assigning a second crew. A later transport for the same person still needs a different job number.|received = [\"R1\", \"R1\", \"R2\"]\\ncompleted = set()\\nfor request in received:\\n    completed.add(request)\\nprint(len(completed))|Count distinct logical operations when a delivery is repeated.|events = [\"%w-%n\", \"%w-%n\", \"%w-~%m;%n;%n;%m;%m;%n;%m~\"]\\nprint(len(«set»(events)))⇒~2;1;1;2;2;1;2~|Use a collection that remembers membership. Read the entire ID before deciding which messages match.|py",
+      "teaching": {
+        "objective": "Distinguish a repeated message from a second real job.",
+        "foundation": "In a distributed system multiple processes cooperate by sending messages. A message may be delayed, repeated or lost. A client that hears nothing cannot tell whether a request failed or the work succeeded and its acknowledgment disappeared. Retrying carelessly can repeat a side effect.",
+        "steps": [
+          "There are three deliveries but only two operation IDs. The first R1 creates a member in the set.",
+          "The retry adds no new member. The final R2 increases the count to two. The state records unique IDs, not arrival attempts.",
+          "The set simulates a result. A production service needs durable coordination between recording an ID and performing the action, especially when workers run concurrently."
+        ],
+        "trap": "A local set disappears when the process restarts. Two workers with separate sets can both accept the same job. In a real design specify how they share and commit the decision.",
+        "question": "What happens if a retry is assigned a brand-new ID?",
+        "explanation": "The receiver sees a different operation and may apply it twice. The caller must reuse the logical operation’s original key across attempts.",
+        "phone": [
+          "Run the simulation. Add two deliveries of R2, then one R3. Compare the message and completion counts."
+        ],
+        "desktop": [
+          "Create `delivery.py` in VS Code. Run the example locally and print both lengths.",
+          "Split the list between two independent sets, one per simulated worker. Compare the sum of their lengths with the size of their union. Record what sharing state changed."
+        ],
+        "output": "2"
+      }
+    }
+  ],
+  "15": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Import a table and check its shape|csv pipeio quality|A CSV parser understands headers and quoted fields. It can preserve a comma inside a quoted label that a simple string split would mistake for a new column. Reading into dictionaries lets later code name the field it needs.|A coordinator receives multiple handoff sheets. Before adding up counts, check whether the columns mean the same thing and whether any rows vanished during transfer.|import csv\\nfrom io import StringIO\\nsource = StringIO(\"unit,count¶nA,4¶nB,7¶n\")\\nrows = list(csv.DictReader(source))\\nprint(len(rows), rows[1][\"unit\"])|Use the header to read each record as a dictionary and display its unit.|import csv\\nrows = list(csv.«DictReader»([\"unit,count\", \"%w,%n\"]))\\nprint(rows[0][\"unit\"])⇒%w|Choose the CSV reader that maps each column name to a value. The header does not occupy a result row.|py",
+      "teaching": {
+        "objective": "Convert a tiny text export into named records and verify its row count.",
+        "foundation": "Data engineering makes data usable from its source through its destination. A source might be a comma-separated values file, abbreviated CSV. A schema says which columns exist, what their values mean and which types are allowed. A pipeline reads, checks and transforms the records before publishing them.",
+        "steps": [
+          "StringIO makes text behave like an open file so this demonstration needs no external upload. Each backslash-n marks a new line.",
+          "DictReader treats the first line as field names. Converting the reader to a list collects two data records. The header is excluded.",
+          "Position one selects the second record. The named lookup gives B. Count fields still contain text and require validation before arithmetic."
+        ],
+        "trap": "A correct row count does not prove correct column meaning. Inspect field names, repeated IDs, blanks and units before accepting an import.",
+        "question": "What changes if the two data rows exchange positions?",
+        "explanation": "The count remains two. The second record now represents A. Use a stable ID to find a particular unit rather than relying on arrival order.",
+        "phone": [
+          "Run the example and add a third fictional row. Print the entire rows list to see how the parser interpreted each field."
+        ],
+        "desktop": [
+          "Save as `ingest.py` and run `python ingest.py`. For a disk-based version create `units.csv` with the same header and two rows.",
+          "Replace the StringIO assignment and next line with `with open(\"units.csv\", newline=\"\", encoding=\"utf-8\") as source:` and an indented `rows = list(csv.DictReader(source))`. Compare outputs."
+        ],
+        "output": "2 B"
+      }
+    }
+  ],
+  "16": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Turn observations into a matrix|numpyintro linear installdeps|Keep the feature order fixed so entries in the same column can be compared. For this exercise each row lists arrivals, available rooms and elapsed minutes. A model sees positions and numbers. It needs you to supply consistent meaning and units.|Two sets of observations on a flowsheet occupy different rows. If someone exchanges the time and count columns on just one row, the table still looks rectangular while the comparisons become meaningless.|x = [[5, 2, 10], [8, 3, 20]]\\nprint(len(x), len(x[0]))\\nprint(x[1][2])|Select the second row and its third measurement using zero-based positions.|x = [[1, 2, 3], [%m, 0, %n]]\\nprint(x[«1»][2])⇒%n|Read the first index as a row offset and the second as the feature offset.|py",
+      "teaching": {
+        "objective": "Represent two records as a rectangular table of numbers and read its dimensions.",
+        "foundation": "Math for AI begins with deciding what each number describes. A scalar is one number. A vector is an ordered group of numbers. A matrix is a rectangular arrangement in rows and columns. We will use a row for one observation and a column for one measured feature.",
+        "steps": [
+          "The outer brackets hold two rows. Each inner list holds three features. We describe this as a two-by-three matrix.",
+          "Look up row one using zero-based indexing. That returns the second observation. Index two within it selects the third feature.",
+          "The selected value is 20 minutes. Swap the two rows. The shape stays unchanged while the value at this address changes."
+        ],
+        "trap": "Measuring the first row’s length assumes every row has the same width. Check for missing fields. Converting an uneven table without a plan can distort the data or fail.",
+        "question": "If you add one new measurement for every observation, which dimension changes?",
+        "explanation": "The row count stays at two and the column count rises to four. A third observation would instead add a row and require all the same features.",
+        "phone": [
+          "Run the example with lists. Change the last measurement, then add another whole row. Compare what changed in the output."
+        ],
+        "desktop": [
+          "Activate your Python practice environment and run `python -m pip install numpy`. Save the example as `matrix.py` and run it first.",
+          "Add `import numpy as np` and `print(np.array(x).shape)`. Run again. Compare the shape tuple to the two lengths computed manually."
+        ],
+        "output": "2 3\n20"
+      }
+    }
+  ],
+  "17": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Build the simplest prediction first|skinstall sklearn regression metrics|Here you predict the next hour’s arrival count using the average of earlier hours. Average the training counts, then compare the prediction to an hour kept aside. Absolute error measures the size of the miss without allowing opposite signs to cancel.|Before trusting a new staffing forecast, compare it with the ordinary shift estimate using the same days and the same counting rule.|training = [2, 4, 6]\\nactual = 7\\nprediction = sum(training) / len(training)\\nprint(prediction, abs(actual - prediction))|Calculate the magnitude of the prediction error. Keep the test value out of training.|training = [%n, %n+2]\\nprediction = sum(training) / len(training)\\nprint(«abs»(~%n+3;%n-2;%n;%n+1;%n+5;%n+3;%n-1~ - prediction))⇒~2.0;3.0;1.0;0.0;4.0;2.0;2.0~|The two training numbers straddle their mean. Use the built-in operation that returns a nonnegative distance.|py",
+      "teaching": {
+        "objective": "Make a baseline prediction before training a model.",
+        "foundation": "Machine learning uses examples to fit a rule for new data. A feature is information available when the prediction is made. A target is the outcome you hope to predict. A baseline is a simple competitor. If a complex model cannot improve on it when tested fairly, complexity may be wasted.",
+        "steps": [
+          "Only the three earlier counts enter the prediction. Their sum is 12 and the number of training hours is three.",
+          "Dividing gives 4.0. The number 7 represents a new observation that was unavailable when forecasting.",
+          "Subtract and take the absolute value. The miss is three arrivals. One trial demonstrates the calculation and is insufficient to rank models."
+        ],
+        "trap": "Including the test hour in the training mean lets the answer influence the prediction. Separate training and evaluation before computing even a simple average.",
+        "question": "Would a prediction of 10 have the same absolute error on that hour?",
+        "explanation": "Yes. Both forecasts are three away from seven. If underprediction and overprediction have different consequences, report the direction or use a cost-sensitive metric too.",
+        "phone": [
+          "Use Run code and change only the actual value. The forecast must stay fixed. Change the training rows separately."
+        ],
+        "desktop": [
+          "In a new virtual environment run `python -m pip install scikit-learn`. Confirm with `python -c \"import sklearn; print(sklearn.__version__)\"`.",
+          "Save the example as `baseline.py` and run it. Record the training values, held-out value and metric before replacing the predictor in the next lesson."
+        ],
+        "output": "4.0 3.0"
+      }
+    }
+  ],
+  "18": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Run a tiny neural computation|torchinstall pytorch neural|A common activation called ReLU returns the larger of zero and its input. Positive results pass through and negative ones become zero. This bend allows stacked layers to express relationships that a single straight line cannot capture.|A simplified threshold model produces no signal below a cutoff and a larger signal above it. Real cells have much richer dynamics. The analogy only describes the shape of this mathematical function.|x = 3\\nweight, bias = 2, -5\\nscore = x * weight + bias\\nprint(score, max(0, score))|Apply the activation that keeps the larger of the score and zero.|score = %n - 5\\nprint(«max»(0, score))⇒~0;2;0;4;1;3;0~|Below zero the output is clipped. Above zero it passes through unchanged.|py",
+      "teaching": {
+        "objective": "Compute a weighted input and activation before building a network.",
+        "foundation": "A neural network composes layers of adjustable calculations. An input number is multiplied by a weight, then a bias is added. An activation transforms the result. Training adjusts parameters using examples. Start with fixed numbers so every part of the forward calculation can be checked by hand.",
+        "steps": [
+          "Multiply three by two to get six. The negative bias moves six down to one.",
+          "The second number comes from comparing one to zero. One is larger, so the activation returns one.",
+          "Set x to two. The score becomes negative one while the output becomes zero. The parameters have stayed fixed throughout these runs."
+        ],
+        "trap": "This is a forward calculation. Running it repeatedly does not train anything. Learning needs an objective, feedback about the error and an update to the parameters.",
+        "question": "What happens to the activated result when x changes from 0 to 1?",
+        "explanation": "The scores change from negative five to negative three. Both lie below zero, so both activated results stay at zero. Different inputs can have the same output.",
+        "phone": [
+          "Run the arithmetic version. Change x until you see the activation stop following the score."
+        ],
+        "desktop": [
+          "Open the official PyTorch selector. Choose your OS, Pip, Python and CPU. Run its installation command inside a compatible virtual environment. A GPU is unnecessary.",
+          "Verify `python -c \"import torch; print(torch.__version__)\"`. Save the example as `neuron.py`.",
+          "Add `import torch` and `print(torch.relu(torch.tensor(float(score))).item())`. Run the script and compare the PyTorch result with your manual output."
+        ],
+        "output": "1 1"
+      }
+    }
+  ],
+  "19": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Inspect a model call before sending it|llmstart ollamaapi llm|In a chat request the messages form an ordered list. Each has a role that names its source and content carrying the text. Here a fixed reply stands in for a model. A test double like this lets you check your program’s handling of a reply for free, even offline.|A handoff distinguishes who made a request, what they asked and what came back. Recording the correct speaker helps interpret the message. It cannot establish that every claim in the message is accurate.|messages = [{\"role\": \"user\", \"content\": \"Say ready\"}]\\nreply = {\"message\": {\"role\": \"assistant\", \"content\": \"Ready\"}}\\nprint(reply[\"message\"][\"content\"])|Extract just the text from a simulated assistant response. Fill the nested key without quotes.|reply = {\"message\": {\"role\": \"assistant\", \"content\": \"%w %n\"}}\\nprint(reply[\"message\"][\"«content»\"])⇒%w %n|After selecting the message object, choose the field containing its text instead of the speaker’s role.|py",
+      "teaching": {
+        "objective": "Read one model request and distinguish the instruction from its reply.",
+        "foundation": "A language model generates text from an input sequence. An AI application also decides what to ask, which data to include, what to do with a reply and how to recover if the reply is unusable. An API defines the structure of that exchange.",
+        "steps": [
+          "The list contains one instruction from a user. It has not been sent anywhere. The second line supplies a simulated response.",
+          "The first lookup selects the nested message object. The second lookup extracts its text.",
+          "Change only the instruction and run again. The output stays fixed because this example has no model call. Change the reply to exercise different outputs."
+        ],
+        "trap": "Successful parsing tells you the structure was readable. A fluent answer can still contradict the given evidence. Check important claims separately and keep practice prompts synthetic.",
+        "question": "What will happen if the response has an error field but no message?",
+        "explanation": "The lookup raises KeyError. A real client should check transport status and validate the response structure before displaying text or taking action.",
+        "phone": [
+          "Run the simulated reply locally. Remove the content field and inspect the error. No account, API key or model download is needed for these exercises."
+        ],
+        "desktop": [
+          "Save the example as `client_demo.py` and run it. Use this fixture for repeatable tests.",
+          "For optional live local generation install Ollama using its official guide. Run `ollama --version` and `ollama list`. If you have a local model, run `ollama run MODEL` with its actual name and type a fictional prompt. Use `/bye` to exit.",
+          "A first model download may be large. Use the fixture if your computer has limited resources. Keep the local service private."
+        ],
+        "output": "Ready"
+      }
+    }
+  ],
+  "20": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Inspect a proposed code change|gitdiff specs agentreview agenttests|Suppose a request says “accept at most four jobs.” A suggested patch replaces a strict comparison with an inclusive one. Test below, at and above four. These tests distinguish the two rules without trusting the author’s explanation.|When a protocol wording changes, ask which actual cases would be handled differently. A reassuring change summary is weaker evidence than tracing the boundary case that motivated it.|def before(n): return n < 4\\ndef proposed(n): return n <= 4\\nfor n in (3, 4, 5):\\n    print(n, before(n), proposed(n))|Test the inclusive upper limit. Fill the comparison or predict the decision for the submitted number of jobs.|limit = %n\\njobs = ~%n;%n+1;%n-1;%n;%n+1;%n-1;%n~\\nprint(jobs «<=» limit)⇒~True;False;True;True;False;True;True~|The requirement permits equality as well as values below the limit.|py",
+      "teaching": {
+        "objective": "Review a proposed change as the person responsible for accepting it.",
+        "foundation": "A coding agent can read a specification, edit files and run tools within the permissions you give it. Start with a small task, a separate workspace and concrete tests. The proposed difference between versions is called a diff. Your job is to inspect what changed and compare its behavior with the original requirement.",
+        "steps": [
+          "The first function represents the earlier behavior. The second represents a proposed edit. This is a recorded example and needs no agent subscription.",
+          "The loop runs identical inputs through both functions. Each output row shows the input, old answer and new answer.",
+          "Only the middle row differs. The requirement includes four, so this particular edit fixes that boundary. It establishes nothing about unrelated parts of a larger patch."
+        ],
+        "trap": "A passing test written by the same agent might encode the same misunderstanding. Write at least one expectation independently and inspect every changed file before accepting.",
+        "question": "If the actual requirement said “fewer than four,” would you approve this edit?",
+        "explanation": "No. In that case the existing behavior is correct and the proposed edit accepts one job too many. The requirement determines which implementation is right.",
+        "phone": [
+          "Run the recorded comparison. Change the limit in just one function. Locate every input where the two answers diverge."
+        ],
+        "desktop": [
+          "Create an isolated Git practice repository. Save the before function in `policy.py`, stage and commit it. Make the proposed one-character edit in the same function.",
+          "Open VS Code Source Control and click the changed file, or run `git diff -- policy.py`. Read the removed and added lines.",
+          "Run the comparison in a separate file. If using a local agent later, start with read-only review of this diff and withhold credentials and deployment permissions."
+        ],
+        "output": "3 True True\n4 False True\n5 False False"
+      }
+    }
+  ],
+  "21": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Extract a claim you can test|reading neurips experiment vscodeMD|Use a fictional paper for this first pass. It reports a median processing time of 120 milliseconds before a change and 90 milliseconds after it on the same test workload. Lower is better here. Define the subtraction order before computing an improvement.|At journal club you ask who was included, what changed, which outcome was measured and over what interval. The engineering version also asks which machine, workload and software version produced the observation.|old_ms = 120\\nnew_ms = 90\\nsaved = old_ms - new_ms\\nprint(saved, 100 * saved / old_ms)|Compute milliseconds saved when a smaller time is better. Report the absolute improvement in the original units.|baseline = %m\\ncandidate = %n\\nprint(baseline «-» candidate)⇒%n|Start with the reference time. A faster candidate must give a positive saving.|py",
+      "teaching": {
+        "objective": "Turn a research claim into a comparison with a unit and a direction.",
+        "foundation": "A research paper makes a claim and offers evidence. Start by separating the question, population or dataset, comparison, outcome and conditions. A result that sounds impressive can completely change meaning when the unit, denominator or baseline is missing.",
+        "steps": [
+          "The difference is 30 milliseconds. This is an absolute change in the original unit.",
+          "Dividing by the baseline of 120 and multiplying by 100 gives a 25 percent reduction. The denominator tells the reader what the change is relative to.",
+          "Record the reported medians and the claim separately. Without the underlying runs you cannot infer how variable the result was or whether every request improved."
+        ],
+        "trap": "A difference between two medians is generally different from the median of paired differences. Identify the reported statistic before deciding what to reproduce.",
+        "question": "If another workload went from 60 to 30 milliseconds, would the two claims be equivalent?",
+        "explanation": "Both report a saving of 30 milliseconds. The second reduces its own baseline by 50 percent. Equal absolute effects can have different relative sizes.",
+        "phone": [
+          "Run the calculation and change the starting value. Use the linked reading guide to practice finding a question and its evidence in a real paper."
+        ],
+        "desktop": [
+          "Open the paper-reading guide and create `reading.md` in VS Code. Record a paper title, question, comparison, dataset, metric, figure or table number, and one unresolved assumption.",
+          "Save the walkthrough as `effect.py`. Run `python effect.py`. Write a one-sentence claim with the unit and a second sentence saying what the evidence cannot establish."
+        ],
+        "output": "30 25.0"
+      }
+    }
+  ],
+  "22": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Prepare a clean reproduction folder|fisher iris reproducibility skinstall|A supplied dataset and a historical table may differ. Keep the original target separate from your computed result. Run a miniature example to verify the arithmetic before loading the real records. These three numbers are practice values only.|Before reconciling an audit, keep a copy of the original report and its census definition. Rebuilding a different reporting month cannot verify that report even if the totals happen to match.|practice_cm = [4.8, 5.0, 5.2]\\nmean = sum(practice_cm) / len(practice_cm)\\nprint(mean)|Compute the mean of these synthetic measurements by dividing the sum by the observation count.|sample = [%n-1, %n, %n+1]\\nprint(sum(sample) / «len»(sample))⇒%n.0|The divisor counts included observations. The middle of three evenly spaced values is a useful cross-check.|py",
+      "teaching": {
+        "objective": "Make a record of exactly which published number you intend to reproduce.",
+        "foundation": "A reproduction asks whether stated data and methods lead back to a specified result. Pick one table cell first. Identify the paper, table, population, measurement, units and rounding rule before running code. The next levels extend this check to the rest of Fisher’s Iris comparison and a separate classifier benchmark.",
+        "steps": [
+          "The variable name records the unit. Each practice value contributes once. The total is fifteen centimeters.",
+          "The denominator is the number of included observations, three. Their arithmetic mean is five centimeters.",
+          "Check the script against this known answer. Then replace the practice input with the prescribed species and column in the later experiment. Keep the target unchanged."
+        ],
+        "trap": "Never copy the number your own code produced into the file of expected results. That turns a comparison into a self-check that can agree with an error.",
+        "question": "If the measured values were exported in millimeters, how would you compare them to a centimeter target?",
+        "explanation": "Convert the values to centimeters by dividing by ten and record the conversion. Keep both the source units and the transformation in the reproduction record.",
+        "phone": [
+          "Open the cited table or dataset description. Find the measurement labels. Run the miniature example and check the mean independently."
+        ],
+        "desktop": [
+          "Create an empty folder with `target.md`, `environment.txt` and `reproduce.py`. Open the linked paper at Table II and transcribe the selected cell with its species, unit and table location.",
+          "Create a clean Python 3.12 environment and activate it. Install `python -m pip install scikit-learn==1.8.0`. Use `python -m pip freeze > environment.txt` and record the Python version separately.",
+          "Run the practice calculation, then check the bundled dataset with `python -c \"from sklearn.datasets import load_iris; print(load_iris().data.shape)\"`. Expect 150 rows and four columns."
+        ],
+        "output": "5.0"
+      }
+    }
+  ],
+  "23": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Design a study that can fail|proposal preregister experiment neurips|Use a toy criterion for this rehearsal. A proposed scheduler must reduce typical delay by at least five milliseconds without reducing completed work. Choose the threshold before collecting results. A real study also needs uncertainty estimates, multiple trials and justified thresholds.|When trialing a new handoff format, shorter handoff time is only useful if the required information still arrives. Track both the desired improvement and the possible loss.|saved_ms = 8\\ncompleted_before = 100\\ncompleted_after = 96\\nprint(saved_ms >= 5 and completed_after >= completed_before)|Require both the minimum time saving and no lost work. Review the rule on this test outcome.|saved = %n\\ncompleted = ~10;10;10;9;10;9;10~\\nprint(saved >= 5 «and» completed >= 10)⇒~False;True;False;False;True;False;True~|One passing measure cannot compensate for a failed safeguard. Evaluate the comparisons separately.|py",
+      "teaching": {
+        "objective": "Specify what result would make you reject your preferred design.",
+        "foundation": "Original research begins with a question whose answer you do not already know. Read the closest prior work and name a specific limitation. Propose a mechanism that might address it, a competing explanation and an experiment that could distinguish them. A prototype is a way to test that idea.",
+        "steps": [
+          "The delay improvement exceeds the minimum. Evaluating only that comparison would favor the new scheduler.",
+          "The completion count dropped by four. The second comparison fails. Both conditions were declared necessary, so the overall result is false.",
+          "Keep this negative outcome in the record. Use it to revise your proposed mechanism and design a new experiment with fresh evaluation data."
+        ],
+        "trap": "Moving the success threshold after seeing the output turns confirmation into exploration. Label exploratory work accurately and test a revised claim independently.",
+        "question": "Would passing this check once prove that the scheduler works for every workload?",
+        "explanation": "No. The rule describes one decision on a specified workload. Replications, uncertainty, workload diversity and independent review determine how far the evidence can support the claim.",
+        "phone": [
+          "Run the decision rule. Change one outcome at a time until you can identify the exact pass boundary for each measure."
+        ],
+        "desktop": [
+          "Open a new Git folder in VS Code. Create `protocol.md` with the question, competing methods, workload, outcomes, exclusion rules, stopping rule and what would count against your idea.",
+          "Save this check as `decision.py`. Test boundary cases on invented numbers and commit the protocol before evaluating real experimental outputs. Use only public or synthetic data for this course."
+        ],
+        "output": "False"
+      }
+    }
+  ],
+  "24": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Make a project another engineer can run|portfolio markdown vscodeMD gitdiff|A quick start is an experiment in reproducibility. A small example with a known result helps a reviewer distinguish successful installation from a plausible screenshot. Test it from a clean folder using only the instructions in the README.|A good handoff gives the receiving team enough context to continue independently. A good repository does the same for the engineer who inherits your work.|def remaining(capacity, used):\\n    return capacity - used\\n\\nassert remaining(12, 8) == 4\\nprint(\"4 slots verified\")|Make the quick-start example verify its claim before reporting success.|def remaining(n): return n - 1\\n«assert» remaining(%n) == %n-1\\nprint(\"verified %w\")⇒verified %w|Use the testing statement that raises an error when a condition is false. For the output, read the message only if the check succeeds.|py",
+      "teaching": {
+        "objective": "Give a reviewer evidence they can reproduce without you in the room.",
+        "foundation": "A portfolio project is a technical claim supported by work another person can inspect. Start with one finished project. Explain the problem, your contribution, a command to run, the expected output, a test that could fail and an honest limitation. The first reader may have only a few minutes.",
+        "steps": [
+          "The function expresses the claim in one place. The fixed example states the expected behavior with synthetic counts.",
+          "The assertion compares a real call against the expected number. Deliberately change the subtraction to addition and verify that the check fails.",
+          "Restore the implementation. Record the run command and expected message. Add a separate case for a full unit and document how overcapacity is handled."
+        ],
+        "trap": "A success message printed unconditionally can survive a broken implementation. Connect the message to a real check. Review the files and history for private data before considering publication.",
+        "question": "Would this demonstration support a claim that the system prevents double booking?",
+        "explanation": "No. It checks subtraction on one input. Preventing double booking would require evidence about conflicting requests, atomic updates, recovery and the conditions under which the guarantee holds.",
+        "phone": [
+          "Run the example and deliberately make the assertion fail. Read the final error. Write a short claim that this one test actually supports."
+        ],
+        "desktop": [
+          "Open a completed project and create or revise `README.md` in VS Code. Use Ctrl+Shift+V to preview the Markdown. Include prerequisites, exact commands, example input and expected output.",
+          "Save the example separately as `demo.py`. Run `python demo.py` from a clean practice folder. For your portfolio repeat the process with the actual project’s entry point.",
+          "Use `git diff` to review tracked changes and `git status` to spot new files. Keep drafts local until you have reviewed what you want others to see."
+        ],
+        "output": "4 slots verified"
+      }
+    }
+  ]
+}

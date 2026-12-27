@@ -1,0 +1,640 @@
+{
+  "Binary representation": {
+    "foundation": "A bit can store one of two states. Combine bits into positions to represent larger numbers. Decimal has ten symbols and starts a new place after nine. Binary has two symbols and carries after one. Both systems can express the same quantity.",
+    "steps": [
+      "The quotes make `\"101\"` three characters. Python needs to know what those characters represent before it can do arithmetic.",
+      "Read the inner call first. In `int(\"101\", 2)` the second argument selects the base. The three positions are worth 4, 2 and 1 from left to right.",
+      "The middle digit contributes zero. Adding 4 + 0 + 1 gives the integer five. The outer `print` displays it as `5`. Everything after `#` is a comment."
+    ],
+    "trap": "Leaving out the base produces `101`. That looks plausible because all three characters are valid in decimal too. Always check how a device encodes its readings before converting them.",
+    "question": "A display sends `0101` and later `1010`. Did the quantity double, and what happened to the leading zero?",
+    "explanation": "The first word is worth 4 + 1. The second is worth 8 + 2. A leading zero contributes nothing, while moving the two active digits one place left doubles their contributions."
+  },
+  "CPU instructions": {
+    "foundation": "A processor operates on values held in fast storage called registers. A compiler translates C into instructions and may simplify calculations ahead of time. Imagine a row of bits, each worth twice its neighbor on the right.",
+    "steps": [
+      "`unsigned int` declares a whole number with no negative values. The assignment initializes `r` to three, whose low four bits read `0011`.",
+      "In `r << 1` the amount after the operator tells how far to shift. Each bit moves one place left and a zero enters at the right. The low bits now read `0110`.",
+      "The assignment writes the result back to `r`. The two active positions contribute four and two. In C the semicolon ends the statement, and `//` starts a comment."
+    ],
+    "trap": "Writing only `r << 1;` computes a result and discards it. Read `r` afterward and you still get three. Assign the expression or use `r <<= 1;`.",
+    "question": "An eight-bit display starts at `10000001`. What remains if you shift left once and keep only eight bits?",
+    "explanation": "The high bit falls outside the retained width. The low bit moves to the twos position, leaving `00000010`. Doubling works as ordinary arithmetic only when the result fits the chosen width."
+  },
+  "C expressions": {
+    "foundation": "A type tells C which sort of value an expression represents. An `int` can hold whole numbers. A `double` can also approximate fractions. Division chooses its behavior from the operands, so deciding whether you need a count, a ratio or a remainder comes before writing the formula.",
+    "steps": [
+      "In `int groups = 11 / 4;` both numeric literals are integers. C calculates the right side before storing anything in `groups`.",
+      "Four fits into eleven twice with three left over. Integer division truncates toward zero, so the result is two. The separate expression `11 % 4` yields the remainder three.",
+      "The integer variable receives two. This declaration alone produces no screen output. Inside a C program, `printf(\"%d\", groups);` would display it."
+    ],
+    "trap": "Changing the destination to `double groups` still stores 2.0 when the expression is `11 / 4`. Write `11.0 / 4` so a floating-point operand participates in the calculation.",
+    "question": "You have 19 supply packs and boxes holding six packs each. How many full boxes, how many loose packs and how many boxes for everything?",
+    "explanation": "Integer division gives three full boxes. The remainder is one pack, so the shipment needs a fourth box. Add one only when the remainder is nonzero."
+  },
+  "Memory & pointers": {
+    "foundation": "Every live C object occupies storage. Its address tells you where to reach it. A pointer can hold that address. Passing a pointer lets a function update the caller’s existing data directly.",
+    "steps": [
+      "`int x = 4;` creates an integer and initializes its storage to four. Picture a box labeled `x` with a location and contents.",
+      "In `int *p = &x;` the star in the declaration describes the kind of variable. The expression `&x` obtains the address of the integer, which becomes the value of `p`.",
+      "In `*p = 6;` the star is an operation. Follow the address and write six into that location. The address in `p` stays the same, while reading `x` now gives six."
+    ],
+    "trap": "An uninitialized pointer has no reliably usable target. Writing through it can crash or corrupt data. Initialize it with the address of a valid object whose lifetime covers the access.",
+    "question": "After the example, you execute `int y = *p;` and then `x = 9;`. What do `y` and `*p` contain?",
+    "explanation": "The first statement copies the integer six into separate storage. The pointer still designates `x`, so reading through it sees nine. This distinction determines whether later updates propagate."
+  },
+  "Processes & isolation": {
+    "foundation": "A process is a running instance of a program. The operating system gives each process its own view of memory, so workers can use the same variable name while their updates remain independent. This Python example models that effect.",
+    "steps": [
+      "`a = {\"n\": 5}` creates a dictionary mapping a field name to the integer five.",
+      "`b = a.copy()` creates another dictionary with the same initial entries. Both lookups currently produce five, but each dictionary can replace its own entry.",
+      "`b[\"n\"] += 1` reads five, adds one and stores six in the second dictionary. Inspecting `a[\"n\"]` still yields five. A real worker could send its result back through a queue."
+    ],
+    "trap": "`copy()` makes a shallow copy. If an entry points to a list, both dictionaries initially refer to that list. Appending to it can affect both views. Copy nested data deliberately or avoid mutating it.",
+    "question": "Two independent workers start from a census of 20. One records two arrivals and the other records three. Why would keeping the last returned snapshot undercount?",
+    "explanation": "Their snapshots are 22 and 23. Each omits the other worker’s work. Send changes of two and three to one owner, which applies each once to reach 25."
+  },
+  "Race conditions": {
+    "foundation": "Threads are independently scheduled paths through a process that can share memory. Correctness depends on which operations other threads can observe midway through an update. A critical section is the group of operations that must be completed together while competing workers wait.",
+    "steps": [
+      "`from threading import Lock` loads a tool for controlling access. `lock = Lock()` creates a shared lock. Initialize `count` before starting the workers.",
+      "Entering `with lock:` acquires that lock. A second worker trying to acquire the same lock must wait until the first releases it.",
+      "`count += 1` reads the value, increments it and writes it back. Leaving the block releases the lock even on an exception."
+    ],
+    "trap": "Creating a new lock inside each worker protects unrelated objects. Both workers can still enter at once. Create one lock in shared scope and protect every competing read-modify-write sequence with it.",
+    "question": "Two workers both read 12 outside the lock, then each locks only while writing its saved value plus one. What final count is possible?",
+    "explanation": "Both computed 13 using the old value. Serializing the writes still leaves 13. Protect the read and calculation as well so the second worker can see 13 and produce 14."
+  },
+  "IP addresses": {
+    "foundation": "An IPv4 address is a 32-bit number usually written as four decimal groups of eight bits each. A network prefix describes a whole block of addresses compactly. Routers compare those leading bits to decide where traffic should go. An address alone does not tell you which application will answer.",
+    "steps": [
+      "The import makes two constructors available. `ip_address(\"192.0.2.9\")` parses the dotted text into an address object, so comparisons follow numeric rules.",
+      "`ip_network(\"192.0.2.0/24\")` fixes the first 24 bits, leaving eight bits free. The block extends from `192.0.2.0` through `192.0.2.255`.",
+      "The `in` operator tests block membership. The first three groups match, and nine fits in the remaining byte, so Python prints `True`. No packets were sent."
+    ],
+    "trap": "Checking only the first three numbers works for this prefix but fails for smaller blocks. A `/28` fixes four more bits. Use network arithmetic to test the full prefix.",
+    "question": "Do `192.0.2.15` and `192.0.2.16` belong to the same `/28` block?",
+    "explanation": "Four free bits give sixteen possible addresses. The first block includes zero through fifteen. Sixteen begins the next block. Membership and whether an address is assignable to a host are separate questions."
+  },
+  "TCP streams": {
+    "foundation": "An application needs a rule for finding messages inside a continuous flow of bytes. TCP handles ordering and retransmission within a connection. The application must decide where one record ends and the next starts. A delimiter is a reserved symbol marking that boundary.",
+    "steps": [
+      "The prefix `b` creates bytes. In `b\"ok#next\"` the hash mark is data inside quotes. Here both parties agree that a hash ends a record.",
+      "`buffer.count(b\"#\")` scans for the delimiter. It occurs once, so the displayed count is one even though two pieces of text are visible.",
+      "A receiver can process `ok` now. It must keep `next` in a buffer until more bytes complete that record or the connection closes unexpectedly."
+    ],
+    "trap": "Treating each socket read as one message produces occasional chopped records or combined messages. Accumulate bytes, extract all complete frames and retain any unfinished suffix. If payloads can contain the delimiter, define escaping or use lengths.",
+    "question": "The next read contains `b\" visit#done#en\"`. Which records can be processed now?",
+    "explanation": "Join this chunk to the retained bytes. The result is `next visit#done#en`. Two complete records are available, `next visit` and `done`. Keep `en` for the next read."
+  },
+  "DNS resolution": {
+    "foundation": "Applications usually start with a hostname, while a network connection needs an address. A resolver looks up records that can supply one or more addresses. Caching reduces repeated lookup time, but old answers can persist for a while after an address changes.",
+    "steps": [
+      "`import socket` loads Python’s networking interface. The next line begins with `#`, so this demonstration does not perform a live lookup.",
+      "Running `socket.getaddrinfo(\"example.org\", 443)` would ask the system resolver for connection addresses for that host and service port. This call does not return a cache lifetime.",
+      "The final line models a cached record aged twelve seconds with a thirty-second time to live. Twelve is below thirty, so the policy considers it fresh for another eighteen seconds."
+    ],
+    "trap": "A successful lookup does not establish that the service is running. Separate failures in name resolution from failures connecting to the returned address or validating the server’s identity.",
+    "question": "An address is cached at 10:00:00 for 60 seconds. The owner changes it at 10:00:20. Can a request at 10:00:45 still use the old address?",
+    "explanation": "Yes. The entry is 45 seconds old, with 15 seconds of ordinary freshness left. The change does not immediately invalidate every cached copy."
+  },
+  "HTTP requests": {
+    "foundation": "HTTP is a request and response protocol. A client identifies a resource and describes an operation. The server returns a status, headers and sometimes a body. Reading the message as separate fields helps distinguish a bad address, an unsupported operation and an application failure.",
+    "steps": [
+      "The request line starts with `GET`, a method for retrieving a representation. A representation might be JSON for software or HTML for a browser.",
+      "`/rooms/3` is the service path. The server defines its meaning. `HTTP/1.1` identifies the message format.",
+      "The `Host` field identifies the target host. Several sites may share a network address. A blank line ends the headers in an actual HTTP/1.1 message. The displayed fragment has no response yet."
+    ],
+    "trap": "Assuming every reply contains JSON can lead to parsing errors when a request returns an empty body or an HTML error page. Check the status and content type before decoding.",
+    "question": "A server returns `404 Not Found` for this request. What has already worked, and where would you look next?",
+    "explanation": "An HTTP responder was reached. Check the host, path, deployed route and whether room 3 exists. A proxy may have answered, so confirm which component produced the status."
+  },
+  "TLS identity": {
+    "foundation": "TLS protects data while it crosses a network. For an ordinary HTTPS client, the server presents a certificate that connects a public key with an identity. The client checks a chain to a trusted authority and checks whether the requested hostname is covered by that certificate.",
+    "steps": [
+      "`import ssl` brings Python’s TLS support into scope. A context holds the shared settings used to establish secure connections.",
+      "With its standard server-authentication purpose, `ssl.create_default_context()` prepares a client context with certificate verification and hostname checking enabled and loads trusted certificates where available.",
+      "`ctx.check_hostname` reads a setting, so the demonstration prints `True` without contacting a server. The actual handshake needs the intended hostname and a valid certificate from the peer."
+    ],
+    "trap": "A hostname mismatch often means an incorrect endpoint, alias or certificate. Disabling verification removes the identity check. Correct the requested name or deploy a certificate covering the intended name.",
+    "question": "A certificate chains to a trusted authority but covers only `a.example.org`. Should a normal client accept it for `b.example.org`?",
+    "explanation": "No. Trust in the issuer and a match for the intended service are separate checks. The client cannot authenticate that second name using a certificate limited to the first."
+  },
+  "Timeouts": {
+    "foundation": "A timeout limits waiting for a particular operation. A deadline sets the latest acceptable completion time for the whole task. When a request involves several calls, give each step only the remaining budget. This keeps slow work from accumulating across retries and downstream services.",
+    "steps": [
+      "The example treats twelve seconds as the total allowance and five seconds as elapsed time. Subtracting leaves seven seconds.",
+      "`max(0, 12 - 5)` compares the remaining time with zero. This prevents an overdue request from producing a negative allowance.",
+      "The result is stored in `remaining`. Nothing has been interrupted yet. The caller must use that value for its next operation or stop immediately when the budget is exhausted."
+    ],
+    "trap": "Passing zero to a Python socket timeout switches the socket into nonblocking mode. If the deadline has passed, branch explicitly and report the timeout. Use a monotonic clock to measure elapsed time.",
+    "question": "A task has a ten-second budget. Connection setup takes four seconds and a failed attempt takes five. Can you give a retry its usual four seconds?",
+    "explanation": "Only one second remains. A retry must fit within that second, including overhead, or be skipped. Restarting a four-second timer would allow the original task to overrun its deadline."
+  },
+  "Selecting rows with SQL": {
+    "foundation": "A relational table has named columns and rows. Each row records one thing, such as a room. SQL lets you state which facts you want. The database decides how to retrieve them, so two queries can return equivalent results while doing different amounts of work.",
+    "steps": [
+      "Start mentally at `FROM rooms`. Suppose the table contains rooms 11 and 12 in pod 2 and room 31 in pod 3.",
+      "Apply `WHERE pod = 2` to each candidate. Here `=` tests equality. The first two rows qualify. The third drops out.",
+      "`SELECT id` keeps one column from each surviving row. The result contains 11 and 12. Their order is unspecified unless a clause such as `ORDER BY id` requests it."
+    ],
+    "trap": "Replacing `SELECT id` with `SELECT *` can pull large or sensitive fields the caller never uses. Name just the columns the task needs.",
+    "question": "What comes back if you request IDs for pod 9 and no rooms belong to that pod?",
+    "explanation": "You get a valid result with one named column and zero rows. An empty result differs from an error about a missing table or a row whose value is null."
+  },
+  "Keys & data modeling": {
+    "foundation": "A database model begins with identity. Decide what one row represents and which identifier will stay stable if a descriptive label changes. A constraint is a rule the database applies even when records arrive through different apps, imports or scripts.",
+    "steps": [
+      "`CREATE TABLE pods` defines a new relation. The parentheses contain its column declarations. No pod records exist yet.",
+      "`id int` names an integer column. `PRIMARY KEY` requires a unique, non-null identifier for each row. Inserting a second pod with the same ID fails.",
+      "A second table can declare `pod_id int REFERENCES pods(id)`. A non-null reference must identify an existing pod. Several different entries can reference that one pod."
+    ],
+    "trap": "Using a room number as the only primary key fails when two pods both have room 4. Give rooms stable IDs and, if needed, enforce uniqueness on the pair of pod and room number.",
+    "question": "A pod is optional during registration. Does a foreign key alone force every new entry to have a pod?",
+    "explanation": "No. A nullable foreign key allows an absent assignment, but rejects a supplied ID that does not exist. Add `NOT NULL` only when every row must carry an assignment."
+  },
+  "Joining tables": {
+    "foundation": "A relational model often stores one fact once, then links to it by ID. A join brings related facts together for a particular question. Before running one, predict whether each left row should match zero, one or many right rows. That prediction helps catch counting mistakes.",
+    "steps": [
+      "`rooms r` and `visits v` give each table a short name. Since both tables contain `id`, the prefixes tell SQL which ID you mean.",
+      "`ON r.id = v.room_id` tests whether a visit belongs to a room. Imagine visits 41 and 42 both reference room 8, while room 9 has no visits.",
+      "The plain `JOIN` emits matched pairs only. Selecting `r.id, v.id` produces (8, 41) and (8, 42). Room 9 contributes no pair."
+    ],
+    "trap": "Joining `r.id` to `v.id` can return accidental matches between unrelated identifiers. Trace the foreign key from the visit back to the room it describes.",
+    "question": "How would you list every room, including those without visits, and count visits correctly?",
+    "explanation": "Use `rooms r LEFT JOIN visits v` on the same key, group by room ID and count `v.id`. An unmatched room has a null visit ID, so its count is zero."
+  },
+  "Aggregating data": {
+    "foundation": "An aggregate combines several rows into a single result, such as a count, sum or average. The critical choice is the unit being counted. A visit table with one row per visit can answer volume questions directly. A note table may include several rows for each visit.",
+    "steps": [
+      "`FROM visits` supplies the rows. Imagine the pod column contains A, A, B and A.",
+      "`GROUP BY pod` forms one group for A and one for B. Conceptually their sizes are three and one.",
+      "`COUNT(*)` counts all rows in each group. Selecting `pod` alongside that count labels each result. Adding `HAVING COUNT(*) >= 2` would keep only A."
+    ],
+    "trap": "Using `COUNT(completed_at)` counts only rows where that field has a value. If unfinished visits lack a timestamp, that expression measures a different population. Choose the count that matches the question.",
+    "question": "You need pods with at least ten visits today. Should the date test and volume test go in the same clause?",
+    "explanation": "Filter today’s rows with `WHERE` before grouping. Then use `HAVING` for the minimum group size. Otherwise older visits could contribute to today’s threshold."
+  },
+  "Postgres constraints": {
+    "foundation": "A column type defines which kinds of values the database can store. Real applications usually need tighter rules. An integer can be negative, yet a count of physical spaces cannot. You also need a policy for missing measurements, represented in SQL by `NULL`.",
+    "steps": [
+      "`CREATE TABLE bays` defines one column, `n`, using PostgreSQL’s integer type.",
+      "`NOT NULL` rejects a row with no value for `n`. Zero remains a valid, known measurement.",
+      "`CHECK(n >= 0)` rejects a value when the comparison is false. Testing −1 fails. Testing zero succeeds. PostgreSQL also permits a check expression to evaluate to unknown, which explains the separate missing-value rule."
+    ],
+    "trap": "A form with a minimum of zero covers only submissions through that form. A batch import could still send a negative number. Put critical invariants in the database and give users helpful validation in the app.",
+    "question": "A site can have between 0 and 40 bays, and the count must be known. Would `CHECK(n BETWEEN 0 AND 40)` alone suffice?",
+    "explanation": "It enforces both numeric boundaries, including zero and forty. A missing value can still pass the check as unknown. Keep the separate `NOT NULL` constraint."
+  },
+  "Indexes": {
+    "foundation": "An index is a separate structure connecting search keys to rows. PostgreSQL’s usual B-tree organizes keys so a lookup can narrow the search before visiting table pages. This helps when a query needs relatively few rows. Building and maintaining the structure costs storage and write work.",
+    "steps": [
+      "`CREATE INDEX by_pod` names the new index. The name helps humans inspect and maintain it. Queries still refer to the table.",
+      "`ON rooms(pod, room_no)` orders keys first by pod, then by room number inside each pod. Imagine (A, 1), (A, 3), (B, 1).",
+      "A request for pod A and room numbers above one can jump into the A range and examine the relevant part. The planner still compares this approach with a table scan."
+    ],
+    "trap": "Adding an index for every visible column can slow imports without improving common queries. Capture representative filters, inspect their plans and measure read and write costs.",
+    "question": "Why might a lookup for room number 7 across all pods benefit less from this particular index?",
+    "explanation": "Matching sevens may appear in separate pod ranges. The planner may choose repeated searches or a scan. A room-number-first index could help if that lookup is frequent and selective."
+  },
+  "Transactions": {
+    "foundation": "A transaction gives a group of database changes a shared outcome. The database can accept all of them or discard them together. This matters when a workflow has several writes and a later step can fail after earlier steps have succeeded.",
+    "steps": [
+      "`BEGIN` opens a transaction for the current connection. Later statements on that connection belong to the same unit of work.",
+      "`UPDATE rooms SET busy = true WHERE id = 2` targets a matching room. The session can inspect its own change before finishing. If no room matches, zero rows change.",
+      "`COMMIT` makes the successful transaction permanent under normal durability settings. During a rehearsal, issue `ROLLBACK` instead to discard the pending changes."
+    ],
+    "trap": "A successful statement can still update zero rows. Before recording a dependent assignment, inspect the affected row count or use `RETURNING id` and verify the expected result.",
+    "question": "Two desks may both try to reserve the same room. How could the database distinguish the successful reservation?",
+    "explanation": "Include `AND busy = false` in the update and check the returned row. Under PostgreSQL’s default isolation, a competing update waits when needed and rechecks the condition. Handle zero matches as an unavailable room."
+  },
+  "Query tuning": {
+    "foundation": "A query planner compares possible ways to produce the same result. It estimates how many rows each operation will process and how expensive those operations will be. Reading the plan helps locate expensive work before changing schema or application code.",
+    "steps": [
+      "The underlying query asks for every column of rooms whose ID is two. If ID is unique, at most one record can match.",
+      "The leading `EXPLAIN` requests the planned operations. A small table might produce a sequential scan. A large table with a suitable index might produce an index scan.",
+      "The displayed cost figures are planner units. To compare estimated rows to observed rows on this read, use `EXPLAIN ANALYZE` and inspect the actual counts and loops."
+    ],
+    "trap": "A plan with a sequential scan is not proof of a defect. Reading a tiny table from start to finish can cost less than consulting an index. Compare plans on representative data.",
+    "question": "A node predicts 10 rows but produces 10,000. What should you investigate before adding an index?",
+    "explanation": "Check whether the table changed substantially, whether statistics are current and whether a few values dominate the distribution. Refresh statistics when needed and compare the plan again on the same input."
+  },
+  "MongoDB documents": {
+    "foundation": "MongoDB stores records as documents grouped into collections. A document can contain strings, numbers, arrays and other documents. Keeping closely related values together can make a frequent read simple. First inspect a representative record so you know the path to the value and its type.",
+    "steps": [
+      "`db.rooms` refers to the rooms collection in the selected database. `find` accepts a filter and returns a cursor over matching documents.",
+      "The quoted path `\"stock.masks\"` looks for a field called `masks` inside a nested `stock` document. A room with `stock: {masks: 4}` supplies four for the comparison.",
+      "`$gt: 2` means strictly greater than two. Four qualifies and two does not. The filter determines which documents qualify, while a projection determines which fields appear."
+    ],
+    "trap": "Storing counts as text can cause numeric filters to miss them. Inspect the stored type and normalize counts when records enter the collection.",
+    "question": "A restock report must include rooms with two or fewer masks and rooms missing a count. Is a numeric upper bound sufficient?",
+    "explanation": "No. A missing value cannot satisfy the numeric test. Include an explicit missing-field condition alongside the upper bound and distinguish unknown stock from known zero."
+  },
+  "Redis expiration": {
+    "foundation": "Redis is a key-value store often used to keep short-lived data close to a service. A key identifies one entry. A value holds the content. Expiration lets Redis remove that entry after a chosen lifetime, reducing the chance of serving an old status indefinitely.",
+    "steps": [
+      "`SET` asks Redis to store a string. `bay:1` is the key, with a colon used by convention to separate the category from the identifier.",
+      "`ready` is the stored value. A subsequent `GET bay:1` can retrieve it while the key remains present.",
+      "`EX 60` attaches a sixty-second lifetime to that same write. After expiration a lookup reports a missing key. The application must decide how to obtain current status."
+    ],
+    "trap": "Overwriting an expiring key with an ordinary `SET` removes its prior expiration by default. Specify a new lifetime or deliberately keep the old one with `KEEPTTL`.",
+    "question": "The cache stores `ready` for 60 seconds. Ten seconds later a room becomes busy. Can the cached result be trusted for another fifty seconds?",
+    "explanation": "The key may still say ready. Expiration limits age, while an explicit update or invalidation responds to the change. Check authoritative state before making a reservation."
+  },
+  "Neo4j relationships": {
+    "foundation": "A graph stores entities as nodes and connections as relationships. A label categorizes a node. Properties such as a unit’s name describe it. Cypher expresses the pattern you want to follow, making the meaning and direction of a connection part of the question.",
+    "steps": [
+      "`(a:Unit)` binds a unit node to the local query name `a`. The label restricts which nodes qualify.",
+      "`-[:SENDS]->` follows an outgoing relationship whose type is `SENDS`. The arrowhead points toward `(b:Unit)`, the receiving unit.",
+      "`RETURN b.name` emits the receiver’s name for every matched path. If two different senders both link to Central, its name can appear twice."
+    ],
+    "trap": "Reversing the arrow changes who is considered the receiver. Test with a tiny graph where only East sends to West. The correct receiver in that case is West.",
+    "question": "You need the number of distinct receiving units. Is it safe to count unique names?",
+    "explanation": "Two separate units could share a display name. Use `count(DISTINCT b)` to deduplicate by node identity, or use a property with a verified uniqueness constraint."
+  },
+  "pgvector distance": {
+    "foundation": "A vector is an ordered list of coordinates. If comparable items use the same coordinates and scales, a distance can express similarity. PostgreSQL’s pgvector extension supports several measures. Euclidean distance is the length of a straight line between points in that coordinate space.",
+    "steps": [
+      "`SELECT id FROM items` requests identifiers from a table whose `v` column stores vectors. The query point `'[1,2]'` has two coordinates.",
+      "The `<->` operator computes Euclidean distance. For a stored vector [4, 6], the coordinate differences are three and four. Squaring, adding and taking the square root gives five.",
+      "`ORDER BY` uses ascending order by default, so smaller distances come first. `LIMIT 1` keeps just one row. Equal distances need another ordering key for a deterministic winner."
+    ],
+    "trap": "A measurement ranging into the thousands can overwhelm one ranging from zero to one. Choose scaling and a distance measure that reflect the intended notion of similarity.",
+    "question": "Which item is nearer to [1, 2], item A at [1, 5] or B at [3, 4]?",
+    "explanation": "A differs by zero and three, giving distance three. B differs by two on both axes, giving the square root of eight, about 2.83. B comes first."
+  },
+  "Tested backups": {
+    "foundation": "A logical backup describes database objects and their data in a form a compatible server can reconstruct. A recovery drill answers two separate questions. Can a fresh environment read the backup, and do the restored records support the application’s normal operations?",
+    "steps": [
+      "Run these commands in a terminal using PostgreSQL client tools. `pg_dump -Fc demo` reads the database named demo and creates a custom-format archive.",
+      "The shell’s `>` writes that output to `demo.dump`. Choose a fresh filename to avoid replacing an earlier backup. Check that the command succeeded.",
+      "`pg_restore -d scratch demo.dump` restores the archive into a separate, precreated database. Inspect reported errors, then compare row counts, constraints and representative query results against the source snapshot."
+    ],
+    "trap": "A nonempty file can still be incomplete or require missing roles and extensions. Record the required environment and rehearse restoration using a trusted archive in an isolated database.",
+    "question": "The backup restores and the row counts match, but the dashboard cannot connect. What could a table-count test have missed?",
+    "explanation": "The service’s login role, privileges or connection settings may be absent. Test a read using the intended application identity. A single-database dump does not recreate every cluster-wide role."
+  },
+  "Migrations": {
+    "foundation": "A schema defines the structure that applications rely on when reading and writing records. A migration records a deliberate change to that structure. Deployments often run older and newer application versions together, so intermediate states need to work for both.",
+    "steps": [
+      "`ALTER TABLE rooms` targets the existing table. This preserves its identity and lets the change be recorded as a migration in source control.",
+      "`ADD COLUMN label text` introduces a field holding text. The example declares neither a default value nor a requirement that the field be populated.",
+      "Existing rows initially read as `NULL` for that column. Older inserts that explicitly name their original columns can still omit the new field. New readers must handle the missing value."
+    ],
+    "trap": "Adding a mandatory column to a populated table without supplying valid existing values can fail. Add the field in a compatible form and fill it before enforcing the stronger rule.",
+    "question": "All old rows now have labels. Can you immediately require labels on future writes?",
+    "explanation": "Check every writer first. An older service might still create unlabeled rows. Upgrade writers, fill any remaining gaps, verify them and then add the required constraint during a planned migration."
+  },
+  "Semantic HTML": {
+    "foundation": "A browser reads an HTML document as nested pieces of content called elements. Tags mark where each piece begins and, for elements like headings, where it ends. Choosing an element by meaning lets keyboards and screen readers offer shortcuts even when a reader cannot see the page layout.",
+    "steps": [
+      "The opening `<main>` starts the page’s primary region. Put repeated site navigation outside this region so a reader can skip it.",
+      "Inside that region, `<h1>` introduces a top-level heading. The characters `Queue` form the visible text that names the page.",
+      "The slash in `</h1>` ends the heading first. Then `</main>` ends its enclosing region. The browser now has a heading inside a landmark."
+    ],
+    "trap": "A bold paragraph can look exactly like a title yet disappear from a screen reader’s heading list. Give it heading markup and style its size separately.",
+    "question": "A dashboard headed “Queue” gains two equally important sections, “Waiting” and “Assigned”. What heading levels would make their relationship clear?",
+    "explanation": "Keep “Queue” as the `h1`. Put each section under its own `h2` inside the same main region. A reader listing headings can hear two peers beneath one overall title."
+  },
+  "CSS cascade": {
+    "foundation": "CSS is a set of rules that control presentation. A selector names which elements a rule applies to. The braces hold declarations, each pairing a property with a value. A single element can match many selectors, so the browser needs a way to choose each property’s value.",
+    "steps": [
+      "Imagine `<p id=\"one\" class=\"tile\">Ready</p>`. The dot in `.tile` looks for a class called tile. That rule proposes blue text.",
+      "The hash in `#one` matches the element’s ID. The rule proposes gold for the same property, `color`. The comment between `/*` and `*/` has no effect.",
+      "Both rules are ordinary declarations in the same stylesheet layer. The ID selector carries more weight, so the text becomes gold even if the class rule moves below it."
+    ],
+    "trap": "Writing `.one` for an ID leaves the paragraph blue. Inspect the element’s matched styles in browser developer tools and check the selector prefix.",
+    "question": "What happens if a later `#one` rule sets only `background: black`?",
+    "explanation": "The text stays gold and the background becomes black. The cascade chooses a winner for each property independently. The new ID rule never supplied a competing text color."
+  },
+  "Flexible layouts": {
+    "foundation": "Layouts need to survive different widths, long labels and enlarged text. A parent element controls how its direct children are arranged. Flexbox treats those children as items along a main axis, which runs across the page in a typical left-to-right row layout.",
+    "steps": [
+      "The dot in `.list` selects a container by class. Put this class on the element that holds the tiles.",
+      "`display: flex` gives its direct children a shared row by default. A single row may squeeze items or extend beyond the container.",
+      "`flex-wrap: wrap` lets the browser start another line when the next item’s proposed outer size exceeds available room. It then distributes space within each line."
+    ],
+    "trap": "Putting flex on each tile rearranges its internal label and icon while the tiles themselves stay stacked. Inspect which element directly contains the tiles and apply the layout there.",
+    "question": "A container has 310 pixels of usable width. Three tiles each need 100 pixels and each gap is 10 pixels. How many fit across?",
+    "explanation": "Three require 320 pixels when both gaps are counted. Two require 210 pixels, so the first line holds two and the third tile starts a new line."
+  },
+  "JavaScript transformations": {
+    "foundation": "An array is an ordered collection of values. Frequently a page needs the same operation applied to every entry, such as turning durations in hours into minutes. A callback is a function you supply for another operation to call with successive inputs.",
+    "steps": [
+      "The bracketed expression `[1, 2]` creates two numbers in order. The dot selects the array’s `map` method, which collects one returned value for each occupied position.",
+      "Read `x => x + 2` as “take a value called x and return x plus two.” For the first call, x is 1 and the result is 3. For the next, 2 becomes 4.",
+      "`const updated` names the resulting array `[3, 4]`. Positions start at zero, so `console.log(updated[0])` displays 3."
+    ],
+    "trap": "Using braces in `x => { x + 2 }` gives the callback a statement block. With no explicit return, it produces undefined values. Remove the braces or add `return`.",
+    "question": "What will the same callback produce from `[\"1\", \"2\"]`?",
+    "explanation": "Both inputs are strings. With a string on the left, JavaScript joins text using plus. The result is `[\"12\", \"22\"]`. Convert validated numeric text to numbers before doing arithmetic."
+  },
+  "The DOM": {
+    "foundation": "The Document Object Model, or DOM, lets JavaScript inspect and change the current page. Each element has a live object in memory. Finding the object gives you a way to update what someone sees without downloading a new page.",
+    "steps": [
+      "`document` represents the page. The method `querySelector` accepts a selector string, so `\"#bay\"` asks for the element whose ID is bay.",
+      "`const box` stores a reference to that element, or `null` when there is no match. The condition `if (box)` skips the assignment when the reference is missing.",
+      "Assigning `\"Open\"` to `textContent` replaces the element’s existing children with one text node. The browser displays the word inside that element."
+    ],
+    "trap": "A perfectly spelled selector can return null if the script runs before the HTML has been parsed. Defer the script or run the lookup after the element exists.",
+    "question": "Suppose the box already contains an icon and a caption. What happens after the assignment, and how could you preserve the icon?",
+    "explanation": "The assignment removes both children and inserts “Open”. Wrap only the caption in a span, select that span and replace its text. The icon remains a sibling."
+  },
+  "Asynchronous JavaScript": {
+    "foundation": "A request for data takes time. JavaScript represents a future result with a promise, which can succeed with a value or fail with a reason. This lets the browser handle interactions while it waits for the network.",
+    "steps": [
+      "Declaring `async function load()` creates a function. The request begins only when something calls `load()`. That call immediately returns a promise.",
+      "`fetch(\"/status\")` requests a path on the current site. `await` suspends this function until a response is available or the request fails. Other browser work can continue.",
+      "With a response, `r.ok` is true for status codes 200 through 299. Returning it settles the function’s promise with a Boolean. Reading the response body would require a separate operation."
+    ],
+    "trap": "Testing `if (load())` takes the true branch because the promise object itself is truthy. Inside an async function, await the result and handle rejection as well.",
+    "question": "How do a 404 response and an unreachable server affect a caller using `await load()`?",
+    "explanation": "A 404 is an HTTP response, so the caller receives false. A network failure can reject the fetch promise before a response arrives. The rejection reaches the caller’s error handler."
+  },
+  "TypeScript narrowing": {
+    "foundation": "TypeScript checks which operations make sense before JavaScript runs. A type annotation describes allowed inputs. When an input can have several types, a runtime test lets the checker work out which operations are safe along a particular path.",
+    "steps": [
+      "The colon after `x` introduces its type. The vertical bar means a caller may supply either a string or a number. Both remain possible when `size` begins.",
+      "`typeof x` produces a word describing the runtime type. Strict equality, `===`, tests whether that word is exactly `\"string\"`.",
+      "The question mark introduces the true result, `x.length`. The colon introduces the other result, `x` itself. Calling `size(\"abc\")` gives 3, while `size(9)` gives 9."
+    ],
+    "trap": "Reading `x.length` before checking its type produces a compiler error because a number lacks that property. Move the read inside the branch that establishes a string.",
+    "question": "Two inputs look identical on a form. What do `size(\"120\")` and `size(120)` return?",
+    "explanation": "The quotes make the first input a string containing three digits, so its length is 3. The numeric input takes the second branch and returns 120 unchanged."
+  },
+  "React components": {
+    "foundation": "React builds a screen from reusable pieces called components. A parent supplies named inputs, called props, to customize each instance. JSX is a syntax for describing the elements React should display by combining tag-like expressions with JavaScript.",
+    "steps": [
+      "The capital B in `Bed` tells JSX to use a component defined in the program. At `<Bed id={4} />` the braces pass the number 4 as a prop named id.",
+      "React calls the function with an object containing that prop. The pattern `{id}` in the parameter list extracts the property into a local variable.",
+      "Within `<b>{id}</b>` the braces evaluate the variable. The lowercase b names a built-in HTML element, so the browser normally shows a bold 4."
+    ],
+    "trap": "Writing `<b>id</b>` prints the literal letters “id” for every bed. Wrap the variable in braces to read the input each time React renders it.",
+    "question": "Another developer passes `<Bed number={8} />`. What appears, and how can the team fix it?",
+    "explanation": "The component reads a missing id property, which gives undefined. React displays no text for that value. Agree on one prop name and update either the caller or the component to use it consistently."
+  },
+  "React state": {
+    "foundation": "A React render is one calculation of what the screen should show. Local variables are recreated during that calculation. State gives a component a place to remember a value between renders, such as how many items someone has selected.",
+    "steps": [
+      "Inside a component, `useState(0)` starts the counter at zero on its first render. The brackets unpack the returned pair into `n` for reading and `setN` for requesting a change.",
+      "Put `setN(prev => prev + 1)` inside an event handler, such as a button click. The arrow function tells React how to calculate the next value from the pending one.",
+      "On the first click, the pending value starts at zero. The updater returns one. React renders again and the new `n` is one. The earlier handler still sees its original snapshot."
+    ],
+    "trap": "Calling the setter unconditionally in the component body triggers another render every time. React eventually reports too many renders. Move the update into a handler and pass that handler to the button.",
+    "question": "Starting at 3, what happens if one click queues the updater twice?",
+    "explanation": "The first updater receives 3 and produces 4. The second receives that pending 4 and produces 5. The next render displays 5."
+  },
+  "Next.js routes": {
+    "foundation": "A route connects a web address to the interface someone should see. In a Next.js App Router project, the organization of files inside the app directory gives the framework enough information to construct many routes without a handwritten routing table.",
+    "steps": [
+      "The line beginning with `//` is a comment identifying the file’s location. Create the folder `roster` inside `app`. This ordinary folder supplies the path segment roster.",
+      "The special file `page.tsx` defines the page at that location. Its extension allows TypeScript and JSX. The file name itself stays out of the public URL.",
+      "`export default` marks the function that Next.js should render. Opening `/roster` renders its returned paragraph, so the reader sees “Staff”."
+    ],
+    "trap": "A component saved as `app/roster/Staff.tsx` alone leaves the route unavailable. Add a page file with a default component that returns the staff interface.",
+    "question": "If you move the file to `app/team/roster/page.tsx` and rename the function to `StaffList`, which address now works?",
+    "explanation": "The two ordinary folders give `/team/roster`. Renaming the exported function leaves the address unchanged. Moving the only page file also removes the original route unless you add another page or redirect."
+  },
+  "Accessible forms": {
+    "foundation": "A form control needs a name that remains clear when someone types, zooms in or navigates by keyboard. In HTML, a label can connect visible words to a particular input. That relationship also lets assistive technology announce the purpose of the focused control.",
+    "steps": [
+      "The first tag creates a label containing “Room”. Its `for` attribute identifies a control by its ID, even when the two elements are separated in the page layout.",
+      "The input declares `id=\"room\"`. The matching spelling connects the two elements. An input with no explicit type defaults to a text field.",
+      "Clicking “Room” should move focus into this field. You can also tab to it and inspect its accessible name in the browser’s accessibility tools."
+    ],
+    "trap": "Copying a row with the same ID twice can send both labels to the first input. Assign each control a unique ID and update its corresponding label.",
+    "question": "You change the label text to “Assigned room” and add `name=\"location\"` to the input. Does the link still work?",
+    "explanation": "Yes. The label’s for value and the input’s ID still match. The visible words change the accessible name. The name attribute supplies the key when the browser submits form data."
+  },
+  "Node event loop": {
+    "foundation": "Node.js runs JavaScript outside a browser. A server often waits for disk or network work while other requests arrive. Its event loop coordinates callbacks, functions scheduled to run when work is ready. One JavaScript callback on this thread must finish before another timer callback can start.",
+    "steps": [
+      "The first `console.log` runs immediately and prints A. There is no waiting operation in that statement.",
+      "`setTimeout` receives an arrow function that would print B and a requested delay of zero milliseconds. Registering the function schedules future work. Even a very short timer must wait for its turn.",
+      "The current script continues and prints C. After it returns, Node can run the eligible timer callback and print B. The order is A, C, B."
+    ],
+    "trap": "Using a zero-delay timer as a deadline can make reports run late under load. A busy thread delays eligible callbacks. Measure elapsed time and keep work on this thread short.",
+    "question": "Suppose a two-second calculation is inserted just before the line printing C. Can B appear during that calculation?",
+    "explanation": "No. The calculation occupies the same JavaScript thread, then the script prints C. The timer callback can only run afterward. A worker thread can handle substantial CPU work separately."
+  },
+  "FastAPI routes": {
+    "foundation": "FastAPI connects incoming HTTP requests to Python functions called handlers. A path is the part of a web address after the host and before any query string. A path parameter marks a position where different requests can supply different values.",
+    "steps": [
+      "Assume `app` is a FastAPI instance. The decorator `@app.get` registers the function immediately below it for GET requests. The fixed part of the path is `/rooms/`.",
+      "For `/rooms/12`, the braces around room capture the text “12”. The matching parameter `room: int` asks FastAPI to turn that text into the Python integer 12.",
+      "The handler returns a dictionary with one key. FastAPI serializes this as JSON, giving the caller `{\"id\": 12}` with a numeric value."
+    ],
+    "trap": "Naming the argument `room_id` while leaving the placeholder as room can make FastAPI look for a separate query parameter. Give the placeholder and argument the same name.",
+    "question": "A client requests `/rooms/west`. Will the dictionary contain the string “west”?",
+    "explanation": "The path pattern captures the segment, but it fails integer validation. FastAPI normally sends a validation error before calling the handler. If named rooms are intended, define the parameter as a string and specify which names are allowed."
+  },
+  "REST semantics": {
+    "foundation": "An API exposes identifiable resources such as a single room or a collection of rooms. In HTTP, the method expresses the intended action and the address selects its target. Agreement about that action matters when a client loses the reply and must decide whether to retry.",
+    "steps": [
+      "Read the request line from left to right. `PUT` asks the server to create or replace the target’s state from supplied content. `/rooms/7` identifies a specific room.",
+      "`HTTP/1.1` specifies the protocol version. The next line, `Host: demo.example`, identifies the destination host.",
+      "This excerpt shows the request opening only. A typical full request also supplies content headers and a body describing the desired room. If the body specifies four seats, repeating it should still leave four seats."
+    ],
+    "trap": "Treating PUT as “add four seats” doubles the change on retry. Define the representation in terms of the desired final capacity and document required fields.",
+    "question": "The first PUT creates a room. A retry updates that same room and returns a different success status. Does that violate idempotence?",
+    "explanation": "No. The intended final state matches a single successful request. The server can report creation on the first attempt and successful replacement on the next."
+  },
+  "GraphQL selection": {
+    "foundation": "GraphQL lets a client describe the exact shape of data it needs. A schema is the server’s catalog of available fields, their input arguments and the types of values they return. The server checks a request against that catalog before resolving its fields.",
+    "steps": [
+      "The word `query` introduces a read operation. Its outer braces enclose the fields requested from the root of the schema.",
+      "`unit(id: 2)` requests a unit using a named argument. Supplying the ID helps select the object. It does not add the ID to the returned fields.",
+      "The inner braces select `name` from that unit. A successful result for East contains a data object with a unit object whose only selected field is name, valued “East”."
+    ],
+    "trap": "Omitting the inner braces for an object-valued field produces a validation error. Inspect the schema and list the properties the screen needs.",
+    "question": "A screen needs only the unit name and its current free count. Does requesting just those two fields guarantee a quick response?",
+    "explanation": "No. The server might read a stored name immediately yet calculate the count by scanning thousands of records. A smaller selection can reduce transmitted data. Measure how the server computes each field before predicting response time."
+  },
+  "Authentication": {
+    "foundation": "A protected endpoint needs to establish who is making a request and which actions that identity may perform. The first decision is authentication. The second is authorization. An HTTP status code gives the caller a compact outcome that software can interpret.",
+    "steps": [
+      "The function `status(valid)` assumes trusted server code has already checked the credentials. Its one input is a Boolean, a value that can be true or false.",
+      "Python evaluates the condition in `200 if valid else 401` first. With `True` the expression produces 200. With `False` it produces 401.",
+      "The function returns an integer for this exercise. A real HTTP 401 response also includes a `WWW-Authenticate` header describing an applicable authentication challenge."
+    ],
+    "trap": "Accepting a client-provided `valid` field would let the caller claim success. Obtain this decision from the server’s credential validator and check resource permissions before returning protected data.",
+    "question": "An authenticated viewer requests an edit operation reserved for managers. What should happen after the demo check?",
+    "explanation": "The credential check succeeds, but the permission check denies the edit. A 403 response can communicate this refusal. Re-entering the same credentials would leave the viewer’s permissions unchanged."
+  },
+  "Reliable queues": {
+    "foundation": "A queue holds jobs until a worker can process them. A worker acknowledges a delivery to tell the queue it can stop retaining that job. If the worker finishes the job and crashes before acknowledging it, the same job may arrive again.",
+    "steps": [
+      "`set()` creates an empty collection of unique values. The name `done` indicates that its members identify completed jobs.",
+      "`done.add(\"A\")` records the identifier A. Adding A again would leave one member because a set keeps only one copy of each equal value.",
+      "`\"A\" in done` tests membership and prints true. A worker could use this check before repeating a job, assuming identifiers remain stable across deliveries."
+    ],
+    "trap": "The example set lives only in memory. Restart the process and its history disappears. For database changes, record a unique job ID and the change in the same database transaction, then acknowledge after commit.",
+    "question": "A job creates an invoice and commits its ID. The worker loses its connection before the acknowledgment. How should the next worker respond?",
+    "explanation": "Look up the same ID in durable storage. Its committed record shows the invoice already exists. Acknowledge the repeat without creating another invoice. A unique constraint can also prevent concurrent workers from claiming the same ID."
+  },
+  "Cache freshness": {
+    "foundation": "A cache saves a copy of a response so later requests can reuse it. This reduces network time and server load while introducing a period when the copy may differ from the original. Freshness describes when the policy lets the cache reuse a suitable copy without checking for changes.",
+    "steps": [
+      "The first line is a Python comment modeling an HTTP response header. The directive `max-age=10` gives this response a freshness lifetime of ten seconds.",
+      "Python compares the response’s age in seconds on the left of `8 < 10` to its allowed lifetime on the right.",
+      "Eight is smaller, so the comparison prints `True`. At exactly ten seconds the comparison becomes false. A stale entry may still be useful if the server confirms it remains current."
+    ],
+    "trap": "Using `<=` treats the deadline itself as fresh. Test ages just before, exactly at and just after the limit to catch that boundary error.",
+    "question": "A shared cache forwards a response already aged six seconds. Your browser keeps it for five more seconds. Is it fresh under this rule?",
+    "explanation": "Its total age is now eleven seconds. The ten-second lifetime has expired. Receiving an older copy from another cache does not restart its lifetime."
+  },
+  "Testable requirements": {
+    "foundation": "A requirement states what a system must do under given conditions. Words such as “quickly” leave two developers free to build different behavior. Agree on a measurable quantity, its units, the start and end of the measurement and whether an exact deadline counts.",
+    "steps": [
+      "Suppose `s` measures elapsed seconds from clicking Submit to seeing confirmation. The definition `def on_time(s)` names the decision we want to test.",
+      "`s <= 5` includes equality. Four seconds passes, five seconds also passes and six fails. The function returns that decision as a Boolean.",
+      "`assert on_time(5)` runs the function at the exact deadline. Because the result is true, Python continues silently. A false result would raise an assertion error."
+    ],
+    "trap": "Comparing raw elapsed milliseconds against a limit in seconds makes ordinary requests appear thousands of times slower. Choose one unit and convert at the measurement boundary.",
+    "question": "A customer changes “no later than five seconds” to “under five seconds”. Which single test exposes the difference?",
+    "explanation": "Exactly five seconds separates the two interpretations. The new rule excludes equality, so the expected result becomes false. A case at four seconds or six seconds would agree under both rules."
+  },
+  "Readable code": {
+    "foundation": "Readable code explains a transformation to the next person who needs to change it. Numbers carry no built-in indication of whether they describe minutes, seconds or a count. Naming the inputs and outputs helps a reviewer follow the calculation without searching through the rest of the program.",
+    "steps": [
+      "`def` introduces a reusable function. The name `minutes_to_seconds` identifies both the starting unit and the desired unit. Defining it alone produces no converted value.",
+      "Calling `minutes_to_seconds(3)` binds the local parameter `minutes` to 3. Each minute contains 60 seconds, so multiplication gives 180.",
+      "`return` hands 180 back to the caller. The caller can store that number, compare it with a timeout or display it with a seconds label."
+    ],
+    "trap": "Passing an already converted value through the function again multiplies by 60 twice. A three-minute delay becomes 10,800 seconds. Label intermediate values by unit and convert once.",
+    "question": "A service accepts a 1.5-minute timeout but stores milliseconds. What result should a test expect, and where would you convert?",
+    "explanation": "Convert 1.5 minutes to 90 seconds, then multiply by 1,000 to obtain 90,000 milliseconds. Keep the final conversion at the storage boundary and name the submitted value `timeout_ms`."
+  },
+  "Design patterns": {
+    "foundation": "A design pattern describes a repeatable way to organize cooperating pieces of software. In the observer pattern, one publisher announces a change. Other pieces subscribe by supplying functions to call. This helps when a new use for an event should require minimal changes to the publisher.",
+    "steps": [
+      "`log = []` creates an empty list. Its method `log.append` knows how to add a value to that particular list.",
+      "The brackets in `listeners = [log.append]` store a reference to the method. Leaving out call parentheses postpones the work. At this point the log is still empty.",
+      "The loop names the first listener `notify` and calls `notify(3)`. That invokes the stored method and changes the log to `[3]`."
+    ],
+    "trap": "Using `log.append(3)` at registration time writes too early and stores the call’s result, `None`. Dispatch then fails because None cannot be called. Register the method itself.",
+    "question": "A screen registers the same callback every time it opens and never removes it. What happens after three openings and one event?",
+    "explanation": "The listener list contains three references to the same method. One event writes three entries. Unsubscribe on close or make registration reject duplicates when the design requires one notification per subscriber."
+  },
+  "Architecture boundaries": {
+    "foundation": "A dependency is something a piece of software needs to do its work. A capacity decision needs a count, but the count could come from a database, a file or a test. Passing a reader into the decision function keeps those details separate from the rule.",
+    "steps": [
+      "`def ready(read)` expects a function that takes no arguments and returns an available count.",
+      "In `ready(lambda: 2)`, the lambda expression creates a tiny unnamed function. Passing it gives `ready` a reader it can use without setting up a database.",
+      "The parentheses in `read()` invoke that function and produce 2. Comparing `2 > 0` gives true. The outer print displays `True`."
+    ],
+    "trap": "Passing `ready(2)` supplies a number. When Python reaches `read()` it reports that an integer is not callable. Supply a function that returns the number, or deliberately redesign the interface to accept values.",
+    "question": "A real reader returns occupied seats instead of free seats. A full room has ten occupied seats. What does this reveal?",
+    "explanation": "The existing rule would see ten and report availability. Both readers return integers, yet the meanings differ. Document the unit and meaning, then adapt the real reader to subtract occupied seats from total capacity."
+  },
+  "Unit tests": {
+    "foundation": "A unit test checks a small piece of behavior in isolation. Start with a statement of what the function promises. Then select inputs whose expected answers you can determine independently. A useful test should fail when a plausible bug slips into the implementation.",
+    "steps": [
+      "Suppose a list becomes full at four entries. The parameter `n` holds the current count. `n >= 4` treats four and every larger count as full.",
+      "The test calls `full(4)`. Substitution gives `4 >= 4`, which evaluates to true. That is exactly the first count the requirement calls full.",
+      "`assert` checks this result. A true value lets execution continue silently. A false one raises `AssertionError`, which a test runner reports as a failure."
+    ],
+    "trap": "An implementation that always returns true passes this single test. Also check `assert not full(3)` so the suite protects against rejecting available space.",
+    "question": "Which extra case would catch a programmer who replaced the comparison with equality?",
+    "explanation": "Try `full(5)` and expect true. The original rule still considers an overfilled list full. Equality accepts exactly four, so the faulty implementation would return false for five."
+  },
+  "End-to-end tests": {
+    "foundation": "An end-to-end test drives the interface a person uses and checks an observable outcome. Playwright controls a browser for this purpose. A locator describes how to find an element when the test performs an action, even if the page has updated since the test began.",
+    "steps": [
+      "Assume the test already opened an editable page. `page.getByRole` looks for a button with the accessible name Save. Its name may come from the visible button text.",
+      "`await` waits for Playwright to find an actionable button and finish the click. The application can still be saving after the click completes.",
+      "`page.getByText('Saved')` describes the confirmation. The awaited `toBeVisible()` assertion retries until it sees the message or reaches its timeout."
+    ],
+    "trap": "A message left over from a previous save can make this check pass instantly. Start from a known unsaved state and verify a transition caused by this action.",
+    "question": "The interface briefly displays “Saved” even when the server discards the change. How could a test detect that?",
+    "explanation": "Enter a unique value, save it, then reload the record from the server in a fresh page. Check the displayed value against the one entered. This tests persistence beyond the confirmation message."
+  },
+  "Code review": {
+    "foundation": "Code review checks a proposed change against the behavior its users need. A counterexample is one input where the implementation disagrees with that requirement. Showing the input, expected answer and observed answer makes a review comment directly reproducible.",
+    "steps": [
+      "The text after `#` is a comment describing the promise. For a minimum of three, every value from three upward must qualify.",
+      "The executable expression uses `>`. This asks whether the left value is strictly larger than the right value. With equal operands, `3 > 3` evaluates to false.",
+      "The printed `False` conflicts with the expected true result for exactly three. Inputs two and four produce the expected answers under both rules, so they would hide the mistake."
+    ],
+    "trap": "A review saying “comparison seems wrong” leaves the author to reconstruct the problem. Include the failing example and request a regression test that protects the boundary in future changes.",
+    "question": "How would you review a rule that says “at most eight” when the code uses `n < 8`?",
+    "explanation": "Show that eight should be accepted but is rejected. Recommend including equality and testing seven, eight and nine. These cases check both sides and the exact limit."
+  },
+  "Safe refactoring": {
+    "foundation": "Refactoring improves the internal structure of working code while preserving its behavior for supported inputs. Extracting a calculation into one named function gives future changes a single home. The important first decision is which inputs, outputs and side effects the original code promises.",
+    "steps": [
+      "`def double(x)` creates a function for the repeated calculation. Keeping it separate lets callers use the same operation without copying its arithmetic.",
+      "The new implementation multiplies the argument by two. Calling `double(3)` therefore returns 6. The older expression on the right, `3 + 3`, also gives 6.",
+      "`==` compares the two results. The assertion succeeds silently for this input. It supplies one piece of evidence that the replacement is safe."
+    ],
+    "trap": "Testing only three also lets a function that always returns six pass. Try zero, a negative value and a positive value different from the first example. Include additional types only if the interface supports them.",
+    "question": "A new implementation uses `abs(x) * 2`. Which test would expose a behavior change?",
+    "explanation": "With `x = -4` the old addition gives −8. Taking the absolute value first produces 8. The mismatch matters whenever negative inputs are valid, so keep that case as a regression test."
+  },
+  "Finite automata": {
+    "foundation": "Imagine receiving events one at a time and needing to know whether they form complete pairs. A finite automaton is a machine with a fixed set of possible states. Each input symbol triggers a rule that moves the machine to its next state. Some states are marked as accepting.",
+    "steps": [
+      "Before reading anything, the count is zero, an even number. The variable `odd` starts at `False`. Let true represent the accepting state for an odd count.",
+      "The loop reads the first A. The underscore is a conventional name for a value the loop ignores. `not odd` flips false to true, marking one unmatched event.",
+      "The second A flips true back to false. After the loop, the program prints `False` because the two events form an even count."
+    ],
+    "trap": "This loop flips for every character, including spaces. If only A events should count, inspect the current character and flip only when it equals A.",
+    "question": "Can you decide the state after 1,001 events without storing their entire history?",
+    "explanation": "Yes. Each pair restores the preceding state. The first 1,000 events make 500 pairs, leaving one flip from the starting state. The final state is true."
+  },
+  "Computability": {
+    "foundation": "A computation halts when it finishes after a finite number of steps. A decision procedure must reach a correct yes or no answer for every allowed input. The halting problem asks for a single procedure that could decide eventual termination for any program and input. No such general procedure exists.",
+    "steps": [
+      "The comment describes a bounded observation. Imagine a monitor that runs a program for up to five steps. It supplies a Boolean named `stopped` indicating whether completion was observed.",
+      "The conditional expression checks `stopped`. If true, it assigns the string `\"done\"` to `result`. One observed finish establishes termination for this run.",
+      "Otherwise it assigns `\"unknown\"`. Reaching the limit still leaves open both a later finish and an endless run. The assignment itself prints nothing."
+    ],
+    "trap": "If `stopped` is undefined, the expression raises a name error. Set `stopped = False` first to model a timeout, then inspect `result`.",
+    "question": "A known countdown starts at seven and decreases by one each step until zero. What can five observations and a separate analysis tell you?",
+    "explanation": "Five steps leave two, so the monitor reports unknown. Analyzing this specific rule proves that two more steps suffice. Individual programs can have termination proofs."
+  },
+  "Search complexity": {
+    "foundation": "A search problem often asks which settings satisfy a rule. If each switch can be off or on, one complete configuration is a sequence of zeros and ones. Exhaustive search tries every sequence. Its cost depends on how many choices combine, even when each individual check is simple.",
+    "steps": [
+      "`from itertools import product` brings a Python tool for forming every ordered combination of choices into scope. Here each position can hold 0 or 1.",
+      "`repeat=3` uses the same two choices in three positions. A leading 0 allows four possible endings. A leading 1 allows the same four endings, for eight sequences total.",
+      "`list` stores those tuples, and `len` counts them. The print call displays 8. In general, n independent binary choices give two raised to the power n configurations."
+    ],
+    "trap": "Building the entire list can exhaust memory before the search finishes. Iterate directly over the generated tuples to reduce storage. Visiting every candidate still takes exponential time.",
+    "question": "What happens to the amount of work when a fourth switch with three settings is added?",
+    "explanation": "Each of the eight existing configurations can be extended in three ways. That gives 24 candidates, three times the original count if all must be examined."
+  },
+  "Scope in programming languages": {
+    "foundation": "A variable name is a label bound to a value within a particular region of code. Scope describes where that binding can be used. Functions can reuse familiar names for private calculations while leaving the caller’s bindings intact.",
+    "steps": [
+      "At the top level, `n = 2` creates a module-level binding. The `def` statement defines the function but leaves its indented body for a later call.",
+      "Calling `f()` creates a local scope. Because the function assigns to n, Python treats n as local throughout that function unless the code declares otherwise. This local binding receives 7.",
+      "The function ends without returning a value explicitly. Back outside, `print(n)` reads the module’s original binding and displays 2."
+    ],
+    "trap": "Adding `print(n)` before the assignment inside the function raises `UnboundLocalError`. Python already considers n local, yet no local value has been assigned. Pass the starting value as an argument if the function needs it.",
+    "question": "What if you add `return n` after the inner assignment and call `print(f())` followed by `print(n)`?",
+    "explanation": "The first print receives the returned local value 7. The second still reads 2. Returning a value gives the caller a result without rebinding the caller’s variable."
+  },
+  "Compiler front ends": {
+    "foundation": "A compiler translates a program into another form. Its front end first identifies meaningful pieces of text, then checks how they fit together. The first task is called lexing. The pieces it recognizes, such as operation names and numbers, are called tokens.",
+    "steps": [
+      "The example uses a miniature language whose words must be separated by spaces. In `\"add 2 4\"` the operation name comes first, followed by two operands, the values it acts on.",
+      "Calling `split()` with no argument breaks the text at whitespace and drops empty pieces. It yields `[\"add\", \"2\", \"4\"]`. Both digit tokens are still strings.",
+      "The print call displays this list. A later parser could check that add has exactly two valid operands. An evaluator could then convert the numbers and compute six."
+    ],
+    "trap": "Applying this splitter to `\"2+4\"` gives a single token. To allow adjacent operators and numbers, give the lexer rules for recognizing those characters separately.",
+    "question": "Would splitting `\"add   2\"` succeed? At what point should the missing value become an error?",
+    "explanation": "Splitting succeeds and produces two tokens. The parser knows the add instruction requires two operands. It can report the missing second operand before evaluation."
+  },
+  "Expression trees": {
+    "foundation": "An expression can contain smaller expressions. A parser records their relationships in an abstract syntax tree, often shortened to AST. Each operation connects to the expressions it combines. A binary operation has two inputs. The highest operation in the tree combines the outermost pair.",
+    "steps": [
+      "`import ast` loads Python’s syntax tools. Calling `ast.parse` with `mode=\"eval\"` asks for a single expression. Parsing describes its structure without calculating the numeric answer.",
+      "In `2 + 3 * 4`, multiplication has higher precedence. The parser groups three times four as the right input of addition. The left input is two.",
+      "`.body` selects the expression node and `.op` selects its outer operator. `type(...).__name__` reads the operator’s class name, so the program prints `Add`. Evaluating the expression separately would give 14."
+    ],
+    "trap": "Looking for the first arithmetic symbol in the text can misidentify the root. Trace the grouping and find which operation combines the complete subexpressions.",
+    "question": "How would parentheses around two plus three change the tree and the answer?",
+    "explanation": "In `(2 + 3) * 4` the addition forms the left input to multiplication. The outer class is `Mult`. Evaluating the grouped sum gives five, then multiplying by four gives twenty."
+  }
+}

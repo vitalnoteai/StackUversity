@@ -1,0 +1,2536 @@
+[
+  {
+    "s": 1,
+    "service": "docktally",
+    "title": "Recover the empty dock reports",
+    "incident": "East Depot sent counts of 4, 0 and 2. The total shows six crates, but the screen says only two of three docks reported. A dispatcher has sent someone to recount the empty dock.",
+    "deadline": "Before the 07:15 van leaves",
+    "client": "Can we fill every missing count with zero so I can close the report?",
+    "peer": "We must distinguish an empty dock from a failed scanner. We also need the number of real reports.",
+    "why": "A loop visits one scanner cell at a time. The helper read_count returns an integer for a real count or None when the cell is unusable. In Python a bare if tests truthiness. Both 0 and None are false in that test, even though the two values mean different things here. With [3, 0] the sum stays at 3 on the second visit, while the number of successful reports must rise from 1 to 2. Trace both counters separately.",
+    "er": "At shift change a unit reporting zero arrivals has answered. A unit that has not called still needs follow-up.",
+    "plan": [
+      "Keep the helper’s validation and count every valid transmission, including an empty dock.",
+      "Count every input cell as a report and treat unusable cells as empty docks.",
+      "Count only positive transmissions because they are the only ones that change the sum."
+    ],
+    "decision": "Counting valid reports preserves the meaning of the total and keeps the follow-up list accurate. Filling in a missing report would hide a scanner failure.",
+    "contract": "Input x is a list of scanner cells. Use read_count on each cell. Return [sum of valid counts, number of valid counts], counting zero and ignoring negative integers, text, booleans and None. An empty list returns [0, 0].",
+    "helper": "def read_count(cell):\n    \"\"\"A scanner sends nonnegative integers. None marks missing data.\"\"\"\n    if type(cell) is int and cell >= 0:\n        return cell\n    return None\n",
+    "starter": "from docktally_policy import read_count\n\ndef solve(x):\n    total = 0\n    reports = 0\n    for cell in x:\n        count = read_count(cell)\n        if count:\n            total += count\n            reports += 1\n    return [total, reports]\n",
+    "fixed": "from docktally_policy import read_count\n\ndef solve(x):\n    total = 0\n    reports = 0\n    for cell in x:\n        count = read_count(cell)\n        if count is not None:\n            total += count\n            reports += 1\n    return [total, reports]\n",
+    "tests": [
+      [
+        [
+          4,
+          2
+        ],
+        [
+          6,
+          2
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          2
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      [
+        [],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          null,
+          -1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          false,
+          true,
+          "3",
+          8
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          null,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          -5,
+          0,
+          "0",
+          7
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      [
+        [
+          4,
+          4
+        ],
+        [
+          8,
+          2
+        ]
+      ]
+    ],
+    "hint": "Which two values can read_count return that make Python skip the body of the current if statement?",
+    "change": "Keep list input unchanged. A new caller sends a dictionary with the single key cells containing the same list. For dictionary input return [sum of valid counts, number of valid counts, number of unusable cells]. Count each unusable cell once, including repeated failures. An empty list under cells gives [0, 0, 0].",
+    "upgrade": "from docktally_policy import read_count\n\ndef solve(x):\n    if isinstance(x, dict):\n        cells = x[\"cells\"]\n        total, reports = solve(cells)\n        return [total, reports, len(cells) - reports]\n\n    total = 0\n    reports = 0\n    for cell in x:\n        count = read_count(cell)\n        if count is not None:\n            total += count\n            reports += 1\n    return [total, reports]\n",
+    "later": [
+      [
+        {
+          "cells": []
+        },
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        {
+          "cells": [
+            4,
+            0,
+            2
+          ]
+        },
+        [
+          6,
+          3,
+          0
+        ]
+      ],
+      [
+        {
+          "cells": [
+            "0",
+            false,
+            null
+          ]
+        },
+        [
+          0,
+          0,
+          3
+        ]
+      ],
+      [
+        {
+          "cells": [
+            2,
+            -1,
+            -1,
+            0
+          ]
+        },
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      [
+        {
+          "cells": [
+            0,
+            0
+          ]
+        },
+        [
+          0,
+          2,
+          0
+        ]
+      ],
+      [
+        {
+          "cells": [
+            7,
+            "8",
+            5
+          ]
+        },
+        [
+          12,
+          2,
+          1
+        ]
+      ]
+    ],
+    "review": "Which test would catch someone changing a missing reading into zero while the total still looks correct?",
+    "hazard": "A scanner firmware change could serialize integers as text. Replay a captured synthetic message through the helper and compare its rejected count with the prior version.",
+    "refs": [
+      "https://docs.python.org/3/library/stdtypes.html",
+      "https://docs.python.org/3/tutorial/controlflow.html"
+    ]
+  },
+  {
+    "s": 2,
+    "service": "patchscope",
+    "title": "Check what will actually ship",
+    "incident": "The dock tally fix is ready, but the release report lists an unstaged dashboard experiment. It also omits a test already added to Git. The shift lead cannot tell which files will be committed.",
+    "deadline": "Before the 08:00 change window",
+    "client": "Stage everything so the release list matches what I see on the laptop.",
+    "peer": "The dashboard work is unfinished. Generate the list from the existing staging area and leave local edits alone.",
+    "why": "Git distinguishes the last commit, the index that prepares the next commit and the working files on disk. For ordinary short status rows, the first column describes the index and the second describes the working tree. In \"AM\", a new file is staged but the developer has edited it again. Its staged version still belongs in the next normal commit. Compare git status --short with git diff --cached to inspect the actual staged patch.",
+    "er": "An approved handoff copy and handwritten changes on the desk may have the same title. The receiving shift sees only the signed copy.",
+    "plan": [
+      "Report paths with staged changes. Inspect the cached diff before committing the approved patch.",
+      "Run git add on the entire folder so the listing agrees with the working tree.",
+      "Drop every path with an unstaged edit to prevent incomplete files from reaching the list."
+    ],
+    "decision": "A read-only report lets the reviewer inspect the exact staged contents. Excluding a partially staged file hides its staged version, while staging the entire tree could include unrelated work.",
+    "contract": "Input x contains unique [XY, path] rows from a simplified non-merge short status feed. XY is a two-character string with spaces preserved, and the helper returns both columns separately. Return the paths whose index column is A, M, D or R, sorted in Python string order, including paths with additional local edits. Use the supplied new path for renames, ignore untracked ?? rows and return [] for an empty input.",
+    "helper": "INDEX_CHANGES = {\"A\", \"M\", \"D\", \"R\"}\n\ndef status(row):\n    \"\"\"Return the index column, working-tree column and destination path.\"\"\"\n    xy, path = row\n    return xy[0], xy[1], path\n",
+    "starter": "from patchscope_policy import status, INDEX_CHANGES\n\ndef solve(x):\n    paths = []\n    for row in x:\n        staged, local, path = status(row)\n        if local in INDEX_CHANGES:\n            paths.append(path)\n    return sorted(paths)\n",
+    "fixed": "from patchscope_policy import status, INDEX_CHANGES\n\ndef solve(x):\n    paths = []\n    for row in x:\n        staged, local, path = status(row)\n        if staged in INDEX_CHANGES:\n            paths.append(path)\n    return sorted(paths)\n",
+    "tests": [
+      [
+        [
+          [
+            "MM",
+            "dock.py"
+          ]
+        ],
+        [
+          "dock.py"
+        ]
+      ],
+      [
+        [
+          [
+            "M ",
+            "dock.py"
+          ],
+          [
+            " M",
+            "preview.py"
+          ]
+        ],
+        [
+          "dock.py"
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          [
+            "??",
+            "notes.txt"
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "A ",
+            "test.py"
+          ]
+        ],
+        [
+          "test.py"
+        ]
+      ],
+      [
+        [
+          [
+            "D ",
+            "old.py"
+          ],
+          [
+            "R ",
+            "new.py"
+          ]
+        ],
+        [
+          "new.py",
+          "old.py"
+        ]
+      ],
+      [
+        [
+          [
+            "AM",
+            "file one.py"
+          ],
+          [
+            "MM",
+            "abc.py"
+          ]
+        ],
+        [
+          "abc.py",
+          "file one.py"
+        ]
+      ],
+      [
+        [
+          [
+            " D",
+            "old.py"
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "M ",
+            "a b.py"
+          ],
+          [
+            "A ",
+            "A.py"
+          ],
+          [
+            "??",
+            "x"
+          ]
+        ],
+        [
+          "A.py",
+          "a b.py"
+        ]
+      ]
+    ],
+    "hint": "Which column represents what a plain git commit would record if a file has been edited since it was staged?",
+    "change": "Keep the list behavior. For a dictionary with rows and approved, rows contains the same feed and approved is a list of allowed paths. Return only staged paths absent from approved, in Python string order. Match the entire case-sensitive path. Repeated approvals have no extra effect and an empty feed yields [].",
+    "upgrade": "from patchscope_policy import status, INDEX_CHANGES\n\ndef solve(x):\n    if isinstance(x, dict):\n        allow = set(x[\"approved\"])\n        return [p for p in solve(x[\"rows\"]) if p not in allow]\n\n    paths = []\n    for row in x:\n        staged, local, path = status(row)\n        if staged in INDEX_CHANGES:\n            paths.append(path)\n    return sorted(paths)\n",
+    "later": [
+      [
+        {
+          "rows": [],
+          "approved": []
+        },
+        []
+      ],
+      [
+        {
+          "rows": [
+            [
+              "A ",
+              "lib/a.py"
+            ],
+            [
+              "M ",
+              "b.py"
+            ]
+          ],
+          "approved": [
+            "a.py"
+          ]
+        },
+        [
+          "b.py",
+          "lib/a.py"
+        ]
+      ],
+      [
+        {
+          "rows": [
+            [
+              "??",
+              "tmp"
+            ],
+            [
+              "MM",
+              "log"
+            ]
+          ],
+          "approved": [
+            "log",
+            "log"
+          ]
+        },
+        []
+      ],
+      [
+        {
+          "rows": [
+            [
+              "D ",
+              "Doc"
+            ]
+          ],
+          "approved": [
+            "doc"
+          ]
+        },
+        [
+          "Doc"
+        ]
+      ],
+      [
+        {
+          "rows": [
+            [
+              " M",
+              "draft"
+            ],
+            [
+              "AM",
+              "file"
+            ]
+          ],
+          "approved": []
+        },
+        [
+          "file"
+        ]
+      ],
+      [
+        {
+          "rows": [
+            [
+              "R ",
+              "new"
+            ]
+          ],
+          "approved": [
+            "old"
+          ]
+        },
+        [
+          "new"
+        ]
+      ]
+    ],
+    "review": "How would you show that a file with both staged and unstaged edits appears exactly once, with only its staged contents eligible for release?",
+    "hazard": "The upstream feed might strip a leading or trailing space. Compare both columns on a staged-only and a local-only fixture before switching adapters.",
+    "refs": [
+      "https://git-scm.com/docs/git-status",
+      "https://git-scm.com/docs/git-diff"
+    ]
+  },
+  {
+    "s": 3,
+    "service": "crewfilter",
+    "title": "Keep the dispatch roster eligible",
+    "incident": "The afternoon board offered a job to an unavailable driver. A second offer went to a driver who was on shift but had never qualified for the lift. The depot has put both loads on hold.",
+    "deadline": "Before the 12:30 roster freeze",
+    "client": "Take everyone on the available list first and let dispatch check qualifications later.",
+    "peer": "Both checks must pass before an offer exists. A hold overrides any qualifications, and queue order determines who gets the next offer.",
+    "why": "Model an eligibility rule as a predicate about one driver at a time. Membership in a union requires either condition. Membership in an intersection requires both. Set difference can then exclude drivers on hold. A driver who is trained but off shift is a counterexample to the weaker rule. Set membership answers who qualifies. Iterating through the original requests separately preserves the order promised to drivers.",
+    "er": "Building an emergency shift roster requires the right preparation and an actual shift assignment. A name appearing on one list alone does not fill a slot.",
+    "plan": [
+      "Compute eligibility from both required lists, remove holds and scan the queue once per distinct driver.",
+      "Filter the queue by availability and holds, then flag unqualified offers during review.",
+      "Compute the joint eligible set and return its members alphabetically, including those who never joined the queue."
+    ],
+    "decision": "Both required checks must happen before issuing an offer. Using the original request order also prevents a qualified driver from jumping the line or receiving duplicate offers.",
+    "contract": "Input is [queue, trained, available, held], each a list of case-sensitive driver IDs. A requested driver qualifies only if trained and available and absent from held. Return qualifying IDs once each in order of first request, using distinct_requests. An empty queue or no qualifying drivers yields [].",
+    "helper": "def distinct_requests(queue):\n    \"\"\"Keep the first request from each driver, in queue order.\"\"\"\n    return list(dict.fromkeys(queue))\n",
+    "starter": "from crewfilter_policy import distinct_requests\n\ndef solve(x):\n    queue, trained, available, held = x\n    candidates = set(trained) | set(available)\n    allowed = candidates - set(held)\n    return [driver for driver in distinct_requests(queue) if driver in allowed]\n",
+    "fixed": "from crewfilter_policy import distinct_requests\n\ndef solve(x):\n    queue, trained, available, held = x\n    candidates = set(trained) & set(available)\n    allowed = candidates - set(held)\n    return [driver for driver in distinct_requests(queue) if driver in allowed]\n",
+    "tests": [
+      [
+        [
+          [
+            "B",
+            "A"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          []
+        ],
+        [
+          "B",
+          "A"
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [],
+          [
+            "X"
+          ],
+          [
+            "X"
+          ],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "S"
+          ],
+          [
+            "S"
+          ],
+          [
+            "S"
+          ],
+          [
+            "S"
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "J",
+            "J",
+            "K"
+          ],
+          [
+            "J",
+            "K"
+          ],
+          [
+            "J"
+          ],
+          []
+        ],
+        [
+          "J"
+        ]
+      ],
+      [
+        [
+          [
+            "Q",
+            "J",
+            "A",
+            "Q",
+            "X",
+            "T"
+          ],
+          [
+            "J",
+            "A",
+            "Q",
+            "X"
+          ],
+          [
+            "Q",
+            "A",
+            "T",
+            "X",
+            "J"
+          ],
+          [
+            "X"
+          ]
+        ],
+        [
+          "Q",
+          "J",
+          "A"
+        ]
+      ],
+      [
+        [
+          [
+            "a",
+            "A"
+          ],
+          [
+            "A"
+          ],
+          [
+            "a",
+            "A"
+          ],
+          []
+        ],
+        [
+          "A"
+        ]
+      ],
+      [
+        [
+          [
+            "A"
+          ],
+          [],
+          [
+            "A"
+          ],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "Y",
+            "X",
+            "Y"
+          ],
+          [
+            "Y",
+            "X"
+          ],
+          [
+            "Y",
+            "X"
+          ],
+          [
+            "X"
+          ]
+        ],
+        [
+          "Y"
+        ]
+      ]
+    ],
+    "hint": "Can you construct a driver whose membership in exactly one required list changes the answer?",
+    "change": "For a dictionary with roster and priority, apply the original eligibility rules to roster, then move eligible IDs in the priority list to the front. Preserve first-request order within both groups. Never add an ineligible or unrequested driver, even when the priority list repeats their ID. Ordinary list input must retain its original order and rules.",
+    "upgrade": "from crewfilter_policy import distinct_requests\n\ndef solve(x):\n    if isinstance(x, dict):\n        eligible = solve(x[\"roster\"])\n        priority = set(x[\"priority\"])\n        first = [d for d in eligible if d in priority]\n        rest = [d for d in eligible if d not in priority]\n        return first + rest\n\n    queue, trained, available, held = x\n    candidates = set(trained) & set(available)\n    allowed = candidates - set(held)\n    return [driver for driver in distinct_requests(queue) if driver in allowed]\n",
+    "later": [
+      [
+        {
+          "roster": [
+            [
+              "Q",
+              "J",
+              "A",
+              "Q",
+              "X",
+              "T"
+            ],
+            [
+              "J",
+              "A",
+              "Q",
+              "X"
+            ],
+            [
+              "Q",
+              "A",
+              "T",
+              "X",
+              "J"
+            ],
+            [
+              "X"
+            ]
+          ],
+          "priority": [
+            "A",
+            "Q"
+          ]
+        },
+        [
+          "Q",
+          "A",
+          "J"
+        ]
+      ],
+      [
+        {
+          "roster": [
+            [
+              "Q",
+              "J",
+              "A",
+              "Q",
+              "X",
+              "T"
+            ],
+            [
+              "J",
+              "A",
+              "Q",
+              "X"
+            ],
+            [
+              "Q",
+              "A",
+              "T",
+              "X",
+              "J"
+            ],
+            [
+              "X"
+            ]
+          ],
+          "priority": [
+            "T",
+            "X",
+            "A",
+            "A"
+          ]
+        },
+        [
+          "A",
+          "Q",
+          "J"
+        ]
+      ],
+      [
+        {
+          "roster": [
+            [
+              "Q",
+              "J",
+              "A",
+              "Q",
+              "X",
+              "T"
+            ],
+            [
+              "J",
+              "A",
+              "Q",
+              "X"
+            ],
+            [
+              "Q",
+              "A",
+              "T",
+              "X",
+              "J"
+            ],
+            [
+              "X"
+            ]
+          ],
+          "priority": []
+        },
+        [
+          "Q",
+          "J",
+          "A"
+        ]
+      ],
+      [
+        {
+          "roster": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "priority": [
+            "X"
+          ]
+        },
+        []
+      ],
+      [
+        {
+          "roster": [
+            [
+              "C",
+              "A"
+            ],
+            [
+              "C",
+              "A"
+            ],
+            [
+              "C",
+              "A"
+            ],
+            [
+              "A"
+            ]
+          ],
+          "priority": [
+            "A"
+          ]
+        },
+        [
+          "C"
+        ]
+      ],
+      [
+        {
+          "roster": [
+            [
+              "Q",
+              "J",
+              "A",
+              "Q",
+              "X",
+              "T"
+            ],
+            [
+              "J",
+              "A",
+              "Q",
+              "X"
+            ],
+            [
+              "Q",
+              "A",
+              "T",
+              "X",
+              "J"
+            ],
+            [
+              "X"
+            ]
+          ],
+          "priority": [
+            "A",
+            "J",
+            "Q"
+          ]
+        },
+        [
+          "Q",
+          "J",
+          "A"
+        ]
+      ]
+    ],
+    "review": "What pair of cases demonstrates that priority changes the order of offers without ever changing who qualifies?",
+    "hazard": "The availability feed may be older than the holds feed. Compare their snapshot times before forming the roster and rehearse a hold arriving between refreshes.",
+    "refs": [
+      "https://docs.python.org/3/library/stdtypes.html",
+      "https://docs.python.org/3/tutorial/datastructures.html#sets"
+    ]
+  },
+  {
+    "s": 4,
+    "service": "laneclock",
+    "title": "Recover a faster route through the hub",
+    "incident": "The dispatcher sees 14 minutes from East to West despite an open two-minute leg to the hub and a three-minute connection. Listing the connecting legs earlier in the input does not reliably repair the estimate.",
+    "deadline": "Before the 13:00 express departures",
+    "client": "Sort each depot’s outgoing roads by travel time so the first estimate will be cheapest.",
+    "peer": "A direct road can be discovered before a better multi-leg route. We have parallel lanes, one-way roads and zero-minute internal links.",
+    "why": "Dijkstra’s algorithm keeps a tentative best time to each node. A min-heap removes the smallest queued time. Suppose the direct time to West is 14 and a later transfer produces 2 + 3 = 5. Relaxing an edge means improving the stored time and queuing the better candidate. The old entry may remain in the heap and is ignored when popped. Nonnegative durations make it safe to finish once the current best time for the destination is popped.",
+    "er": "The first transport estimate on the board can improve after another unit reports a faster connection. An older estimate should not overwrite the better one.",
+    "plan": [
+      "Accept a strictly cheaper route to an already discovered node and queue its new cost.",
+      "Sort outgoing roads by duration and finalize each destination the instant it is first seen.",
+      "Return the cost on the first edge into the goal encountered during the heap search."
+    ],
+    "decision": "A discovered path is only a candidate. Updating it when a shorter path appears handles transfers and parallel lanes. Requiring strict improvement also prevents zero-minute cycles from endlessly reinserting the same cost.",
+    "contract": "Input is [start, goal, roads], with string depot IDs and directed [origin, destination, nonnegative integer minutes] rows. Return the minimum total minutes, or -1 if unreachable, and return 0 for start equal to goal even if roads is empty. Keep parallel lanes and allow zero-duration edges. Equal-cost routes have the same result and should not trigger more heap work.",
+    "helper": "def outgoing(roads):\n    \"\"\"Preserve direction and parallel routes.\"\"\"\n    graph = {}\n    for origin, destination, minutes in roads:\n        graph.setdefault(origin, []).append((destination, minutes))\n    return graph\n",
+    "starter": "from laneclock_policy import outgoing\nfrom heapq import heappop, heappush\n\ndef solve(x):\n    start, goal, roads = x\n    graph = outgoing(roads)\n    best = {start: 0}\n    queue = [(0, start)]\n    while queue:\n        cost, node = heappop(queue)\n        if cost != best[node]:\n            continue\n        if node == goal:\n            return cost\n        for neighbor, duration in graph.get(node, []):\n            candidate = cost + duration\n            if neighbor not in best:\n                best[neighbor] = candidate\n                heappush(queue, (candidate, neighbor))\n    return -1\n",
+    "fixed": "from laneclock_policy import outgoing\nfrom heapq import heappop, heappush\n\ndef solve(x):\n    start, goal, roads = x\n    graph = outgoing(roads)\n    best = {start: 0}\n    queue = [(0, start)]\n    while queue:\n        cost, node = heappop(queue)\n        if cost != best[node]:\n            continue\n        if node == goal:\n            return cost\n        for neighbor, duration in graph.get(node, []):\n            candidate = cost + duration\n            if neighbor not in best or candidate < best[neighbor]:\n                best[neighbor] = candidate\n                heappush(queue, (candidate, neighbor))\n    return -1\n",
+    "tests": [
+      [
+        [
+          "E",
+          "W",
+          [
+            [
+              "E",
+              "W",
+              14
+            ]
+          ]
+        ],
+        14
+      ],
+      [
+        [
+          "E",
+          "W",
+          [
+            [
+              "E",
+              "W",
+              14
+            ],
+            [
+              "E",
+              "H",
+              4
+            ],
+            [
+              "H",
+              "W",
+              3
+            ],
+            [
+              "E",
+              "H",
+              2
+            ],
+            [
+              "W",
+              "H",
+              5
+            ]
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          "E",
+          "E",
+          []
+        ],
+        0
+      ],
+      [
+        [
+          "W",
+          "E",
+          [
+            [
+              "E",
+              "W",
+              14
+            ],
+            [
+              "E",
+              "H",
+              4
+            ],
+            [
+              "H",
+              "W",
+              3
+            ],
+            [
+              "E",
+              "H",
+              2
+            ],
+            [
+              "W",
+              "H",
+              5
+            ]
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          "A",
+          "B",
+          [
+            [
+              "A",
+              "B",
+              7
+            ],
+            [
+              "A",
+              "B",
+              0
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          "E",
+          "W",
+          [
+            [
+              "E",
+              "H",
+              1
+            ],
+            [
+              "H",
+              "E",
+              0
+            ],
+            [
+              "H",
+              "W",
+              4
+            ]
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          "A",
+          "D",
+          [
+            [
+              "A",
+              "B",
+              1
+            ],
+            [
+              "A",
+              "C",
+              2
+            ],
+            [
+              "B",
+              "D",
+              9
+            ],
+            [
+              "C",
+              "D",
+              2
+            ]
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          "Q",
+          "T",
+          []
+        ],
+        -1
+      ],
+      [
+        [
+          "A",
+          "C",
+          [
+            [
+              "A",
+              "C",
+              4
+            ],
+            [
+              "A",
+              "B",
+              2
+            ],
+            [
+              "B",
+              "C",
+              2
+            ],
+            [
+              "B",
+              "B",
+              0
+            ]
+          ]
+        ],
+        4
+      ]
+    ],
+    "hint": "When two paths reach the same depot at different costs, what does the existing best entry tell you and what does it leave undecided?",
+    "change": "Also accept a dictionary with trip, the original trip list, and closed, a list of [origin, destination] pairs. Exclude every parallel lane in each specified direction before finding the minimum time. Reverse directions remain available unless listed separately. Ignore unknown and repeated closures. Preserve the old list contract including the zero-length trip rule.",
+    "upgrade": "from laneclock_policy import outgoing\nfrom heapq import heappop, heappush\n\ndef solve(x):\n    if isinstance(x, dict):\n        start, goal, roads = x[\"trip\"]\n        shut = {tuple(pair) for pair in x[\"closed\"]}\n        roads = [row for row in roads if (row[0], row[1]) not in shut]\n    else:\n        start, goal, roads = x\n    graph = outgoing(roads)\n    best = {start: 0}\n    queue = [(0, start)]\n    while queue:\n        cost, node = heappop(queue)\n        if cost != best[node]:\n            continue\n        if node == goal:\n            return cost\n        for neighbor, duration in graph.get(node, []):\n            candidate = cost + duration\n            if neighbor not in best or candidate < best[neighbor]:\n                best[neighbor] = candidate\n                heappush(queue, (candidate, neighbor))\n    return -1\n",
+    "later": [
+      [
+        {
+          "trip": [
+            "E",
+            "W",
+            [
+              [
+                "E",
+                "W",
+                14
+              ],
+              [
+                "E",
+                "H",
+                4
+              ],
+              [
+                "H",
+                "W",
+                3
+              ],
+              [
+                "E",
+                "H",
+                2
+              ],
+              [
+                "W",
+                "H",
+                5
+              ]
+            ]
+          ],
+          "closed": [
+            [
+              "E",
+              "H"
+            ]
+          ]
+        },
+        14
+      ],
+      [
+        {
+          "trip": [
+            "E",
+            "W",
+            [
+              [
+                "E",
+                "W",
+                14
+              ],
+              [
+                "E",
+                "H",
+                4
+              ],
+              [
+                "H",
+                "W",
+                3
+              ],
+              [
+                "E",
+                "H",
+                2
+              ],
+              [
+                "W",
+                "H",
+                5
+              ]
+            ]
+          ],
+          "closed": [
+            [
+              "H",
+              "E"
+            ]
+          ]
+        },
+        5
+      ],
+      [
+        {
+          "trip": [
+            "E",
+            "W",
+            [
+              [
+                "E",
+                "W",
+                14
+              ],
+              [
+                "E",
+                "H",
+                4
+              ],
+              [
+                "H",
+                "W",
+                3
+              ],
+              [
+                "E",
+                "H",
+                2
+              ],
+              [
+                "W",
+                "H",
+                5
+              ]
+            ]
+          ],
+          "closed": [
+            [
+              "H",
+              "W"
+            ],
+            [
+              "E",
+              "W"
+            ]
+          ]
+        },
+        -1
+      ],
+      [
+        {
+          "trip": [
+            "H",
+            "W",
+            [
+              [
+                "E",
+                "W",
+                14
+              ],
+              [
+                "E",
+                "H",
+                4
+              ],
+              [
+                "H",
+                "W",
+                3
+              ],
+              [
+                "E",
+                "H",
+                2
+              ],
+              [
+                "W",
+                "H",
+                5
+              ]
+            ]
+          ],
+          "closed": [
+            [
+              "W",
+              "H"
+            ],
+            [
+              "Z",
+              "Q"
+            ]
+          ]
+        },
+        3
+      ],
+      [
+        {
+          "trip": [
+            "E",
+            "W",
+            [
+              [
+                "E",
+                "W",
+                14
+              ],
+              [
+                "E",
+                "H",
+                4
+              ],
+              [
+                "H",
+                "W",
+                3
+              ],
+              [
+                "E",
+                "H",
+                2
+              ],
+              [
+                "W",
+                "H",
+                5
+              ]
+            ]
+          ],
+          "closed": [
+            [
+              "E",
+              "W"
+            ],
+            [
+              "E",
+              "W"
+            ]
+          ]
+        },
+        5
+      ],
+      [
+        {
+          "trip": [
+            "A",
+            "A",
+            []
+          ],
+          "closed": [
+            [
+              "A",
+              "A"
+            ]
+          ]
+        },
+        0
+      ]
+    ],
+    "review": "Where does the algorithm establish that returning the time to the goal is safe, and what assumption about the road data is essential?",
+    "hazard": "An upstream caching layer may use only origin and destination as its key. Close a fast lane, request the same trip again and confirm the answer changes with the closure snapshot.",
+    "refs": [
+      "https://networkx.org/documentation/stable/reference/algorithms/shortest_paths/dijkstra.html",
+      "https://docs.python.org/3/library/heapq.html"
+    ]
+  },
+  {
+    "s": 5,
+    "service": "beacontime",
+    "title": "Stop the clock from running backward",
+    "incident": "The hub beacon reported a negative travel time after moving from tick 254 to tick 3. The board rejected an on-time van, yet the sequence numbers confirm that the readings arrived in order.",
+    "deadline": "Before the 14:00 beacon refresh",
+    "client": "Take the absolute value of the difference. That should eliminate every negative duration.",
+    "peer": "The hardware exposes a fixed-width counter that wraps. We know the readings are ordered, from the same boot, and separated by less than one whole cycle.",
+    "why": "An unsigned register with b bits has 2 to the power b states. An eight-bit counter goes from 255 to 0 on the next tick. Count the transitions from 254 through 255, 0, 1, 2 and 3. That is five ticks, although the ordinary signed difference is −251. Python’s remainder with a positive divisor maps that difference into a single cycle. Only the guarantee of a gap shorter than a full cycle makes the answer unique.",
+    "er": "A shift crossing midnight can start at 23:58 and finish at 00:03. Taking the absolute difference between those clock readings gives the wrong duration.",
+    "plan": [
+      "Use the hardware period to recover the forward interval after validating both readings.",
+      "Use the absolute value of the signed difference for every pair of valid readings.",
+      "Assume all beacons wrap at 256 and add 255 to any negative difference."
+    ],
+    "decision": "The period depends on register width. Accounting for every transition, including the transition to zero, keeps the interval correct. Absolute differences discard direction and a hardcoded period fails after a hardware change.",
+    "contract": "Input is [bits, before, after]. The width is an integer from 1 through 32. Each tick must be an integer other than a boolean between zero and 2**bits − 1 inclusive, or return -1. For validated readings in chronological order from the same boot separated by less than one cycle, return the elapsed ticks, including zero for equal readings.",
+    "helper": "def period(bits):\n    \"\"\"An unsigned register of this width cycles through 2**bits states.\"\"\"\n    return 1 << bits\n\ndef valid(tick, size):\n    return type(tick) is int and 0 <= tick < size\n",
+    "starter": "from beacontime_policy import period, valid\n\ndef solve(x):\n    bits, before, after = x\n    size = period(bits)\n    if not valid(before, size) or not valid(after, size):\n        return -1\n    return after - before\n",
+    "fixed": "from beacontime_policy import period, valid\n\ndef solve(x):\n    bits, before, after = x\n    size = period(bits)\n    if not valid(before, size) or not valid(after, size):\n        return -1\n    return (after - before) % size\n",
+    "tests": [
+      [
+        [
+          8,
+          3,
+          7
+        ],
+        4
+      ],
+      [
+        [
+          8,
+          254,
+          3
+        ],
+        5
+      ],
+      [
+        [
+          4,
+          15,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          8,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          8,
+          255,
+          255
+        ],
+        0
+      ],
+      [
+        [
+          4,
+          16,
+          0
+        ],
+        -1
+      ],
+      [
+        [
+          8,
+          -1,
+          0
+        ],
+        -1
+      ],
+      [
+        [
+          16,
+          65530,
+          3
+        ],
+        9
+      ],
+      [
+        [
+          32,
+          4294967295,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          3,
+          true,
+          2
+        ],
+        -1
+      ]
+    ],
+    "hint": "Which transition is missed if you count only the numbers up to the largest value and start again at zero?",
+    "change": "Also accept a dictionary with bits and samples. Each chronological sample is [bootID, tick] with a string boot ID. Sum elapsed ticks for adjacent samples from the same boot, ignoring intervals across a boot change. Each same-boot gap is less than one cycle. Any invalid tick returns -1 even when it is the only sample or starts a new boot. Empty samples or a single valid sample give 0. Keep list input unchanged.",
+    "upgrade": "from beacontime_policy import period, valid\n\ndef solve(x):\n    if isinstance(x, dict):\n        bits = x[\"bits\"]\n        samples = x[\"samples\"]\n        size = period(bits)\n        total = 0\n        for i, (boot, tick) in enumerate(samples):\n            if not valid(tick, size):\n                return -1\n            if i:\n                last_boot, last_tick = samples[i-1]\n                if last_boot == boot:\n                    total += (tick - last_tick) % size\n        return total\n\n    bits, before, after = x\n    size = period(bits)\n    if not valid(before, size) or not valid(after, size):\n        return -1\n    return (after - before) % size\n",
+    "later": [
+      [
+        {
+          "bits": 8,
+          "samples": []
+        },
+        0
+      ],
+      [
+        {
+          "bits": 4,
+          "samples": [
+            [
+              "A",
+              14
+            ],
+            [
+              "A",
+              2
+            ],
+            [
+              "B",
+              3
+            ],
+            [
+              "B",
+              7
+            ]
+          ]
+        },
+        8
+      ],
+      [
+        {
+          "bits": 8,
+          "samples": [
+            [
+              "A",
+              250
+            ],
+            [
+              "B",
+              1
+            ]
+          ]
+        },
+        0
+      ],
+      [
+        {
+          "bits": 4,
+          "samples": [
+            [
+              "A",
+              16
+            ]
+          ]
+        },
+        -1
+      ],
+      [
+        {
+          "bits": 4,
+          "samples": [
+            [
+              "a",
+              13
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "a",
+              15
+            ],
+            [
+              "a",
+              1
+            ]
+          ]
+        },
+        20
+      ],
+      [
+        {
+          "bits": 8,
+          "samples": [
+            [
+              "a",
+              3
+            ],
+            [
+              "b",
+              false
+            ]
+          ]
+        },
+        -1
+      ],
+      [
+        {
+          "bits": 4,
+          "samples": [
+            [
+              "a",
+              3
+            ]
+          ]
+        },
+        0
+      ]
+    ],
+    "review": "What two real time intervals could produce identical register readings if the sampling guarantee were removed?",
+    "hazard": "A radio outage can exceed one complete counter period. Compare the largest wall-clock gap with the period from the hardware specification and flag ambiguous gaps before computing elapsed time.",
+    "refs": [
+      "https://docs.python.org/3/reference/expressions.html",
+      "https://docs.micropython.org/en/latest/library/time.html#time.ticks_diff"
+    ]
+  },
+  {
+    "s": 6,
+    "service": "retrydesk",
+    "title": "Avoid a duplicate booking after a busy response",
+    "incident": "A booking request received a 503 after a downstream service had already reserved a van. The gateway repeated the request and created a second reservation. Route lookups using GET still need to recover from short disruptions.",
+    "deadline": "Before reopening booking at 14:30",
+    "client": "Retry every busy response once. Our users should not have to press submit again.",
+    "peer": "A lookup can be replayed. The legacy booking endpoint offers no guarantee that a repeated POST has only one effect.",
+    "why": "An idempotent operation has the same intended effect when repeated. A failed response alone cannot prove that every downstream change was rolled back. Here a GET reads a route and our legacy POST creates an additional booking on every successful attempt. We first decide whether replay is allowed, then ask how long to wait. A normalized Retry-After of 7 seconds exceeds a remaining wait budget of 6 even when a replay would otherwise be safe. The one-retry rule and minimum delay are local policies.",
+    "er": "If a call drops while arranging transport, checking the current booking is different from requesting another van. A dropped line does not prove that the first request went unheard.",
+    "plan": [
+      "Retry eligible lookups once within budget, and reconcile uncertain bookings before reissuing them.",
+      "Retry both operations once whenever the Retry-After value fits the budget.",
+      "Retry only POST requests because booking availability matters more than recovering route lookups."
+    ],
+    "decision": "A single permitted replay can restore read availability. Restricting booking retries avoids creating another reservation while the original outcome is uncertain. The wait budget prevents unbounded delays.",
+    "contract": "For [method, status, retryAfter, budget], decide one possible retry after the initial attempt. Only uppercase GET with integer status 429 or 503 qualifies. Use the helper to wait 2 seconds when retryAfter is None, otherwise the larger of 1 and retryAfter, with delays and budget supplied as nonnegative integer seconds. Return \"WAIT n\" if eligible and the delay fits the budget inclusive, otherwise \"STOP\".",
+    "helper": "def backoff(code, retry_after):\n    \"\"\"This feed normalizes Retry-After to seconds or None.\"\"\"\n    if code not in (429, 503):\n        return None\n    if retry_after is None:\n        return 2\n    return max(1, retry_after)\n",
+    "starter": "from retrydesk_policy import backoff\n\ndef solve(x):\n    method, code, retry_after, budget = x\n    delay = backoff(code, retry_after)\n    if delay is None or delay > budget:\n        return \"STOP\"\n    return \"WAIT \" + str(delay)\n",
+    "fixed": "from retrydesk_policy import backoff\n\ndef solve(x):\n    method, code, retry_after, budget = x\n    delay = backoff(code, retry_after)\n    if method != \"GET\" or delay is None or delay > budget:\n        return \"STOP\"\n    return \"WAIT \" + str(delay)\n",
+    "tests": [
+      [
+        [
+          "GET",
+          503,
+          3,
+          4
+        ],
+        "WAIT 3"
+      ],
+      [
+        [
+          "POST",
+          503,
+          3,
+          4
+        ],
+        "STOP"
+      ],
+      [
+        [
+          "GET",
+          429,
+          null,
+          2
+        ],
+        "WAIT 2"
+      ],
+      [
+        [
+          "GET",
+          429,
+          0,
+          1
+        ],
+        "WAIT 1"
+      ],
+      [
+        [
+          "POST",
+          429,
+          null,
+          8
+        ],
+        "STOP"
+      ],
+      [
+        [
+          "PUT",
+          503,
+          1,
+          9
+        ],
+        "STOP"
+      ],
+      [
+        [
+          "GET",
+          503,
+          9,
+          8
+        ],
+        "STOP"
+      ],
+      [
+        [
+          "GET",
+          404,
+          null,
+          5
+        ],
+        "STOP"
+      ],
+      [
+        [
+          "GET",
+          503,
+          0,
+          0
+        ],
+        "STOP"
+      ],
+      [
+        [
+          "get",
+          429,
+          2,
+          3
+        ],
+        "STOP"
+      ]
+    ],
+    "hint": "Does knowing how long a server wants you to wait tell you whether replaying a request can create a second reservation?",
+    "change": "Keep list inputs unchanged. For a dictionary with request, deduplicated and extra, request has the original shape. In addition to GET, permit uppercase POST only when deduplicated is the Boolean True, meaning this endpoint guarantees one effect for a repeat of this request. Add extra nonnegative integer seconds to every eligible delay before testing the budget. Preserve status rules and response strings. This function only chooses a wait and never sends a request.",
+    "upgrade": "from retrydesk_policy import backoff\n\ndef solve(x):\n    if isinstance(x, dict):\n        spread = x[\"extra\"]\n        method, code, retry_after, budget = x[\"request\"]\n        replayable = method == \"GET\" or (method == \"POST\" and x[\"deduplicated\"] is True)\n    else:\n        spread = 0\n        method, code, retry_after, budget = x\n        replayable = method == \"GET\"\n    delay = backoff(code, retry_after)\n    if not replayable or delay is None or delay + spread > budget:\n        return \"STOP\"\n    return \"WAIT \" + str(delay + spread)\n",
+    "later": [
+      [
+        {
+          "request": [
+            "POST",
+            503,
+            null,
+            3
+          ],
+          "deduplicated": true,
+          "extra": 1
+        },
+        "WAIT 3"
+      ],
+      [
+        {
+          "request": [
+            "POST",
+            503,
+            null,
+            3
+          ],
+          "deduplicated": false,
+          "extra": 0
+        },
+        "STOP"
+      ],
+      [
+        {
+          "request": [
+            "GET",
+            429,
+            5,
+            6
+          ],
+          "deduplicated": false,
+          "extra": 2
+        },
+        "STOP"
+      ],
+      [
+        {
+          "request": [
+            "GET",
+            429,
+            0,
+            3
+          ],
+          "deduplicated": false,
+          "extra": 2
+        },
+        "WAIT 3"
+      ],
+      [
+        {
+          "request": [
+            "PUT",
+            503,
+            5,
+            9
+          ],
+          "deduplicated": true,
+          "extra": 1
+        },
+        "STOP"
+      ],
+      [
+        {
+          "request": [
+            "POST",
+            502,
+            2,
+            3
+          ],
+          "deduplicated": true,
+          "extra": 1
+        },
+        "STOP"
+      ],
+      [
+        {
+          "request": [
+            "POST",
+            429,
+            0,
+            1
+          ],
+          "deduplicated": true,
+          "extra": 0
+        },
+        "WAIT 1"
+      ]
+    ],
+    "review": "What evidence must an upstream adapter provide before setting deduplicated to True for a booking request?",
+    "hazard": "A gateway could translate HTTP dates as raw seconds or treat a missing header as zero. Replay both header representations through the normalization layer and check the final wait against the same reference clock.",
+    "refs": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "https://www.rfc-editor.org/rfc/rfc6585.html"
+    ]
+  },
+  {
+    "s": 7,
+    "service": "depotrollup",
+    "title": "Bring quiet depots back into the report",
+    "incident": "After a query rewrite, South vanished from the shift report as soon as its final booking was cancelled. Finance needs one line per registered depot, and a replayed event must never inflate the count.",
+    "deadline": "Before the 15:00 capacity reconciliation",
+    "client": "Insert a dummy booking whenever a depot has nothing active so the existing report will show it.",
+    "peer": "Placeholder bookings contaminate downstream billing. The depot registry already contains every row the report needs.",
+    "why": "A left join keeps every depot even when its right-hand rows do not match. Put the active-status condition in the JOIN condition or prefilter the booking input. Filtering for active status afterward in WHERE would discard the null-extended rows. COUNT(DISTINCT booking_id) then ignores the missing ID and collapses duplicate deliveries per depot. In the Python model, the registry drives the loop and the helper supplies a grouped lookup. The absence of an active row means a count of zero.",
+    "er": "A unit with no pending transports still belongs on the shift report. Two printouts of the same request should count as one transport.",
+    "plan": [
+      "Drive the report from registered depots, match active bookings and count distinct IDs within each depot.",
+      "Start with active bookings and create one report row for each depot found there.",
+      "Use a left join, then require active status in WHERE before grouping by depot."
+    ],
+    "decision": "The registry preserves rows for empty depots. Matching the status before joining keeps missing matches visible. Deduplicating within each depot prevents repeated events from inflating utilization without combining unrelated bookings elsewhere.",
+    "contract": "Implement the report in Python over x = [depots, rows], where depots is a list of unique string IDs and rows are [depot, bookingID, status] strings from a snapshot. Return [depot, distinct active booking count] rows for every registered depot in Python string order, including zeros. Ignore unregistered depots and any status other than active. Count each booking ID at most once per depot, and return [] if the registry is empty.",
+    "helper": "def booking_index(rows):\n    \"\"\"Group active booking IDs for a left join. Ignore cancelled events.\"\"\"\n    index = {}\n    for depot, booking, status in rows:\n        if status == \"active\":\n            index.setdefault(depot, []).append(booking)\n    return index\n",
+    "starter": "from depotrollup_policy import booking_index\n\ndef solve(x):\n    depots, rows = x\n    active = booking_index(rows)\n    report = []\n    for depot in sorted(depots):\n        if depot in active:\n            count = len(set(active[depot]))\n            report.append([depot, count])\n    return report\n",
+    "fixed": "from depotrollup_policy import booking_index\n\ndef solve(x):\n    depots, rows = x\n    active = booking_index(rows)\n    report = []\n    for depot in sorted(depots):\n        count = len(set(active.get(depot, [])))\n        report.append([depot, count])\n    return report\n",
+    "tests": [
+      [
+        [
+          [
+            "E"
+          ],
+          [
+            [
+              "E",
+              "t",
+              "active"
+            ],
+            [
+              "E",
+              "t",
+              "active"
+            ]
+          ]
+        ],
+        [
+          [
+            "E",
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "N",
+            "S",
+            "W"
+          ],
+          [
+            [
+              "N",
+              "a",
+              "active"
+            ],
+            [
+              "N",
+              "b",
+              "active"
+            ],
+            [
+              "N",
+              "b",
+              "active"
+            ],
+            [
+              "W",
+              "a",
+              "active"
+            ],
+            [
+              "S",
+              "z",
+              "cancelled"
+            ],
+            [
+              "U",
+              "x",
+              "active"
+            ]
+          ]
+        ],
+        [
+          [
+            "N",
+            2
+          ],
+          [
+            "S",
+            0
+          ],
+          [
+            "W",
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "Q"
+          ],
+          []
+        ],
+        [
+          [
+            "Q",
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "A"
+          ],
+          [
+            [
+              "A",
+              "t",
+              "cancelled"
+            ]
+          ]
+        ],
+        [
+          [
+            "A",
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "N",
+            "E"
+          ],
+          [
+            [
+              "N",
+              "x",
+              "active"
+            ],
+            [
+              "E",
+              "x",
+              "active"
+            ]
+          ]
+        ],
+        [
+          [
+            "E",
+            1
+          ],
+          [
+            "N",
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "S"
+          ],
+          [
+            [
+              "N",
+              "x",
+              "active"
+            ]
+          ]
+        ],
+        [
+          [
+            "S",
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            [
+              "N",
+              "a",
+              "active"
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "A",
+            "B"
+          ],
+          [
+            [
+              "A",
+              "c",
+              "active"
+            ],
+            [
+              "A",
+              "a",
+              "active"
+            ],
+            [
+              "B",
+              "b",
+              "cancelled"
+            ]
+          ]
+        ],
+        [
+          [
+            "A",
+            2
+          ],
+          [
+            "B",
+            0
+          ]
+        ]
+      ]
+    ],
+    "hint": "Which collection determines whether a row should exist, and which collection determines the number printed in that row?",
+    "change": "Continue supporting list input. For a dictionary with snapshot and capacity, snapshot has the original shape and capacity maps depot IDs to nonnegative integer limits. Append a third field to each result row, equal to capacity minus active count. Keep negative values for overbooking, treat a capacity of zero as known, and return None for a missing capacity. Ignore capacity keys outside the registry.",
+    "upgrade": "from depotrollup_policy import booking_index\n\ndef solve(x):\n    if isinstance(x, dict):\n        report = solve(x[\"snapshot\"])\n        result = []\n        for depot, count in report:\n            capacity = x[\"capacity\"].get(depot)\n            remaining = None if capacity is None else capacity - count\n            result.append([depot, count, remaining])\n        return result\n    depots, rows = x\n    active = booking_index(rows)\n    report = []\n    for depot in sorted(depots):\n        count = len(set(active.get(depot, [])))\n        report.append([depot, count])\n    return report\n",
+    "later": [
+      [
+        {
+          "snapshot": [
+            [
+              "N",
+              "S",
+              "W"
+            ],
+            [
+              [
+                "N",
+                "a",
+                "active"
+              ],
+              [
+                "N",
+                "b",
+                "active"
+              ],
+              [
+                "N",
+                "b",
+                "active"
+              ],
+              [
+                "W",
+                "a",
+                "active"
+              ],
+              [
+                "S",
+                "z",
+                "cancelled"
+              ],
+              [
+                "U",
+                "x",
+                "active"
+              ]
+            ]
+          ],
+          "capacity": {
+            "N": 1,
+            "W": 3
+          }
+        },
+        [
+          [
+            "N",
+            2,
+            -1
+          ],
+          [
+            "S",
+            0,
+            null
+          ],
+          [
+            "W",
+            1,
+            2
+          ]
+        ]
+      ],
+      [
+        {
+          "snapshot": [
+            [],
+            []
+          ],
+          "capacity": {
+            "X": 1
+          }
+        },
+        []
+      ],
+      [
+        {
+          "snapshot": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "capacity": {
+            "A": 0
+          }
+        },
+        [
+          [
+            "A",
+            0,
+            0
+          ]
+        ]
+      ],
+      [
+        {
+          "snapshot": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "capacity": {}
+        },
+        [
+          [
+            "A",
+            0,
+            null
+          ]
+        ]
+      ],
+      [
+        {
+          "snapshot": [
+            [
+              "A"
+            ],
+            [
+              [
+                "A",
+                "x",
+                "active"
+              ],
+              [
+                "A",
+                "x",
+                "active"
+              ]
+            ]
+          ],
+          "capacity": {
+            "A": 1
+          }
+        },
+        [
+          [
+            "A",
+            1,
+            0
+          ]
+        ]
+      ],
+      [
+        {
+          "snapshot": [
+            [
+              "X"
+            ],
+            [
+              [
+                "X",
+                "A",
+                "active"
+              ]
+            ]
+          ],
+          "capacity": {
+            "X": 0
+          }
+        },
+        [
+          [
+            "X",
+            1,
+            -1
+          ]
+        ]
+      ]
+    ],
+    "review": "Why would COUNT(*) accidentally report one booking for an empty depot after a left join, and which fixture catches the mistake?",
+    "hazard": "A comparison with a remote dashboard can be misleading if the two snapshots were taken at different times. Run both reports at one fixed snapshot and compare registry IDs, active counts and overbooking flags.",
+    "refs": [
+      "https://www.sqlite.org/lang_select.html",
+      "https://www.sqlite.org/lang_aggfunc.html"
+    ]
+  },
+  {
+    "s": 8,
+    "service": "panelnav",
+    "title": "Stop keyboard browsing from opening every panel",
+    "incident": "A dispatcher presses Right twice to reach West. East closes immediately, then the Hub dashboard starts an expensive request even though the dispatcher never selected it. Screen-reader users report that focus and the announced selection change together.",
+    "deadline": "Before the 15:30 accessible dashboard pilot",
+    "client": "Keep arrow navigation instant, but load a depot only when I choose it.",
+    "peer": "We need one visible focus target, a distinct selected tab and a matching panel. Prefetching every depot would exceed the current request budget.",
+    "why": "Manual activation separates two pieces of state. Focus says which tab receives the next key. Selection says which tab owns the displayed panel. When East is selected, Right moves focus to Hub while East remains visible. Enter or Space then commits the focused choice. A browser implementation should move keyboard focus, keep aria-selected synchronized with the active panel and expose a clear focus indicator. This Python reducer lets you replay the event logic independently of the browser.",
+    "er": "Highlighting a unit in the handoff directory lets you browse choices. Opening a unit’s report is a separate action that should happen only after you choose it.",
+    "plan": [
+      "Keep navigation and activation separate. Load a panel only when the user commits a choice.",
+      "Select every focused tab and delay the panel request until arrow navigation pauses.",
+      "Remove the arrow-key handler and require one Tab stop for every depot in the horizontal strip."
+    ],
+    "decision": "Manual activation keeps keyboard exploration fast without requesting every panel. A timer could still load a depot while the user pauses to read. Removing arrow navigation would break the expected tab-list interaction.",
+    "contract": "Input x is [tabs, selected, keys] with unique tab ID strings and normalized key names. Initialize both focus and selection to selected if available, otherwise the first tab. ArrowLeft and ArrowRight wrap, Home and End focus the first and last tab respectively, Enter and Space commit focus as the selection, and every other key has no effect. Return [focus, selection] or [None, None] for no tabs.",
+    "helper": "def move(tabs, focus, key):\n    \"\"\"Move keyboard focus in a nonempty horizontal tab list.\"\"\"\n    if key == \"Home\":\n        return tabs[0]\n    if key == \"End\":\n        return tabs[-1]\n    step = {\"ArrowRight\": 1, \"ArrowLeft\": -1}.get(key, 0)\n    return tabs[(tabs.index(focus) + step) % len(tabs)]\n",
+    "starter": "from panelnav_policy import move\n\ndef solve(x):\n    tabs, selected, keys = x\n    if not tabs:\n        return [None, None]\n    focus = selected if selected in tabs else tabs[0]\n    selected = focus\n    for key in keys:\n        focus = move(tabs, focus, key)\n        selected = focus\n    return [focus, selected]\n",
+    "fixed": "from panelnav_policy import move\n\ndef solve(x):\n    tabs, selected, keys = x\n    if not tabs:\n        return [None, None]\n    focus = selected if selected in tabs else tabs[0]\n    selected = focus\n    for key in keys:\n        focus = move(tabs, focus, key)\n        if key in (\"Enter\", \"Space\"):\n            selected = focus\n    return [focus, selected]\n",
+    "tests": [
+      [
+        [
+          [
+            "east",
+            "hub",
+            "west"
+          ],
+          "east",
+          [
+            "ArrowRight",
+            "Enter"
+          ]
+        ],
+        [
+          "hub",
+          "hub"
+        ]
+      ],
+      [
+        [
+          [
+            "east",
+            "hub",
+            "west"
+          ],
+          "east",
+          [
+            "ArrowRight"
+          ]
+        ],
+        [
+          "hub",
+          "east"
+        ]
+      ],
+      [
+        [
+          [],
+          null,
+          [
+            "End"
+          ]
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      [
+        [
+          [
+            "east"
+          ],
+          "east",
+          [
+            "ArrowLeft"
+          ]
+        ],
+        [
+          "east",
+          "east"
+        ]
+      ],
+      [
+        [
+          [
+            "east",
+            "hub",
+            "west"
+          ],
+          "west",
+          [
+            "ArrowRight"
+          ]
+        ],
+        [
+          "east",
+          "west"
+        ]
+      ],
+      [
+        [
+          [
+            "east",
+            "hub",
+            "west"
+          ],
+          "unknown",
+          []
+        ],
+        [
+          "east",
+          "east"
+        ]
+      ],
+      [
+        [
+          [
+            "east",
+            "hub",
+            "west"
+          ],
+          "hub",
+          [
+            "Home",
+            "Space",
+            "End"
+          ]
+        ],
+        [
+          "west",
+          "east"
+        ]
+      ],
+      [
+        [
+          [
+            "east",
+            "hub",
+            "west"
+          ],
+          "east",
+          [
+            "ArrowLeft",
+            "Space"
+          ]
+        ],
+        [
+          "west",
+          "west"
+        ]
+      ],
+      [
+        [
+          [
+            "east",
+            "hub",
+            "west"
+          ],
+          "hub",
+          [
+            "End",
+            "Escape"
+          ]
+        ],
+        [
+          "west",
+          "hub"
+        ]
+      ],
+      [
+        [
+          [
+            "east",
+            "hub",
+            "west"
+          ],
+          "east",
+          [
+            "ArrowRight",
+            "ArrowLeft"
+          ]
+        ],
+        [
+          "east",
+          "east"
+        ]
+      ]
+    ],
+    "hint": "After pressing ArrowRight and pausing, which value identifies where the next key goes and which value should still identify the visible panel?",
+    "change": "Also accept a dictionary with state, the original input list, and hidden, a list of tab IDs unavailable during this session. Exclude hidden tabs before initialization and navigation. Keep visible tab order, ignore unknown or repeated hidden IDs and fall back to the first visible tab if the selection is hidden. Return [None, None] if all tabs are hidden. Preserve ordinary list behavior.",
+    "upgrade": "from panelnav_policy import move\n\ndef solve(x):\n    if isinstance(x, dict):\n        tabs, selected, keys = x[\"state\"]\n        hidden = set(x[\"hidden\"])\n        tabs = [name for name in tabs if name not in hidden]\n    else:\n        tabs, selected, keys = x\n    if not tabs:\n        return [None, None]\n    focus = selected if selected in tabs else tabs[0]\n    selected = focus\n    for key in keys:\n        focus = move(tabs, focus, key)\n        if key in (\"Enter\", \"Space\"):\n            selected = focus\n    return [focus, selected]\n",
+    "later": [
+      [
+        {
+          "state": [
+            [
+              "east",
+              "hub",
+              "west"
+            ],
+            "east",
+            [
+              "ArrowRight"
+            ]
+          ],
+          "hidden": [
+            "hub"
+          ]
+        },
+        [
+          "west",
+          "east"
+        ]
+      ],
+      [
+        {
+          "state": [
+            [
+              "east",
+              "hub",
+              "west"
+            ],
+            "west",
+            [
+              "ArrowLeft",
+              "Space"
+            ]
+          ],
+          "hidden": [
+            "hub"
+          ]
+        },
+        [
+          "east",
+          "east"
+        ]
+      ],
+      [
+        {
+          "state": [
+            [
+              "east",
+              "hub",
+              "west"
+            ],
+            "hub",
+            []
+          ],
+          "hidden": [
+            "hub",
+            "hub",
+            "ghost"
+          ]
+        },
+        [
+          "east",
+          "east"
+        ]
+      ],
+      [
+        {
+          "state": [
+            [
+              "east",
+              "hub",
+              "west"
+            ],
+            "east",
+            [
+              "Home"
+            ]
+          ],
+          "hidden": [
+            "east",
+            "hub",
+            "west"
+          ]
+        },
+        [
+          null,
+          null
+        ]
+      ],
+      [
+        {
+          "state": [
+            [
+              "east",
+              "hub",
+              "west"
+            ],
+            "east",
+            [
+              "ArrowLeft",
+              "Enter"
+            ]
+          ],
+          "hidden": [
+            "east"
+          ]
+        },
+        [
+          "west",
+          "west"
+        ]
+      ],
+      [
+        {
+          "state": [
+            [
+              "east",
+              "hub",
+              "west"
+            ],
+            "east",
+            [
+              "End",
+              "Space"
+            ]
+          ],
+          "hidden": []
+        },
+        [
+          "west",
+          "west"
+        ]
+      ]
+    ],
+    "review": "Which sequence would prove that a hidden tab cannot receive focus and that the current panel stays active until an explicit commit?",
+    "hazard": "Browser key events can encode the space key as a literal space. Check that the event adapter normalizes it to Space and verify focus, selection and panel changes with a keyboard and assistive technology.",
+    "refs": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+      "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/"
+    ]
+  }
+]

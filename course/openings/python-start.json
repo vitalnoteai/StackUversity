@@ -1,0 +1,324 @@
+{
+  "1": [
+    {
+      "key": 1,
+      "before": 1,
+      "line": "Your first Python program|about why funcs pyodide|Suppose 150 visits arrive in a spreadsheet every morning. Python can open it, count visits that have no assignment and produce a list for a coordinator. The same language can run an API or train an AI model. Today you’ll learn the last part of that workflow first. How do you make a result visible?|Imagine handing someone a printed checklist. The source code is the written checklist. The interpreter is the person carrying out each instruction. The finished report is the output. Editing the checklist does nothing until someone follows it again.|print(\"Shift ready\")|Use the built-in function that displays this message. When asked for output, type only what appears on the screen.|«print»(\"Unit %n ready\")⇒Unit %n ready|The operation is a lowercase name. Text between quotes appears on the screen without the surrounding punctuation.|py",
+      "teaching": {
+        "objective": "Make Python display a message and explain what made it appear.",
+        "foundation": "A program is a set of instructions written for a computer. Python is one language for writing those instructions. A separate program, called the Python interpreter, reads what you wrote and performs the work. StackUversity has an interpreter built in. You can start now without installing anything.",
+        "steps": [
+          "`print` is the exact lowercase name of a built-in function. A function is a reusable operation. This one displays information.",
+          "The parentheses tell Python to call the function. That means to perform the operation now. They enclose what you want it to use.",
+          "The two straight quotes tell Python that `Shift ready` is text. The space between the words belongs to that text. The quotes themselves are punctuation for Python.",
+          "When you run this line, look below the editor for the output. Change one word between the quotes and run it again. The earlier output does not change on its own."
+        ],
+        "trap": "If you see `NameError` after typing `Print`, Python looked for a different name. Capitalization matters. If your phone inserts curly quotation marks, replace them with straight ones using the code keyboard.",
+        "question": "Would changing the message to “12 rooms open” make Python count rooms?",
+        "explanation": "No. Quoted text prints the claim exactly as written. A real report needs a source of room statuses, a rule for what counts as open and a calculation. A program can run perfectly and still report the wrong fact.",
+        "phone": [
+          "Open Walkthrough and find the editable code box. The first example is already typed.",
+          "Tap Run code. The first run loads the interpreter once. Read the result beneath the editor.",
+          "Change the message to `Hello, Alex`, keeping both quotes. Run again. Reset restores the example."
+        ],
+        "desktop": [
+          "Open Walkthrough in your browser. Click in the code editor, the box containing your program. A blinking cursor marks where your typing will appear.",
+          "Select Run code. Check the text below, change one word inside the quotes and run again. After a short coding exercise you’ll open Python outside the browser."
+        ],
+        "output": "Shift ready"
+      }
+    },
+    {
+      "key": 2,
+      "before": 1,
+      "line": "Open Python on your device|windows getpython repl unix mac ps pyodide|You can run Python in a browser, open it interactively on your computer or have it run a saved file. All three can execute the same short statement. Check which environment is actually running before you troubleshoot the code. A working installation on your laptop does not change the interpreter in your phone browser.|A workstation can host a chart, a scheduling system and a messaging app. The keyboard is the same, but the active program determines what your keystrokes mean.|print(\"Python is running\")|Review this two-part terminal session. First leave the Python prompt, then check the installed version with the long flag in PowerShell.|# %w %n · at the Python prompt\\n«exit()¬quit()»\\n# Back in PowerShell\\npython «--version»|Identify which program is listening on each line. The first operation is a function call. The second is a shell option that begins with two hyphens.|shell",
+      "teaching": {
+        "objective": "Find a working interpreter and recognize when it is ready.",
+        "foundation": "An editor is where you type instructions. The interpreter is what runs Python. A terminal is a window where you can ask the operating system to start a program. A shell such as PowerShell reads those requests. One window can host the shell first and Python a moment later.",
+        "steps": [
+          "On a computer, a line such as `PS C:\\Users\\Alex>` means PowerShell is waiting for a command. At that prompt, `python --version` asks which Python the shell can find. The expected reply begins with `Python 3.`.",
+          "Starting `python` by itself enters an interactive session. Look for `>>>`. This is a prompt that Python supplies. Do not copy those characters into your program.",
+          "In StackUversity the editor already feeds Python. Use only the example line. On desktop, type the same line at the Python prompt and press Enter.",
+          "The message confirms that Python understood a statement. At a desktop Python prompt, `exit()` returns you to the shell. On your phone, simply close the lesson when finished."
+        ],
+        "trap": "If the shell says the command is missing, try `py --version` on Windows or `python3 --version` on macOS or Linux. If Python opens but cannot read a shell command, check whether you are at `>>>`. Leave that prompt before retrying a shell command.",
+        "question": "Your browser example works. Windows says it cannot find python. Which part has failed?",
+        "explanation": "The browser has its own interpreter. Windows is trying to locate a different program by name. Check the Windows installation and reopen your terminal. Rewriting the print statement will not change which executable Windows finds.",
+        "phone": [
+          "Tap Walkthrough and Run code. This launches Python inside the page. You do not need a terminal app.",
+          "The editor accepts Python statements. Keep commands like `python --version` out of it. The result appears below the Run code button."
+        ],
+        "desktop": [
+          "Windows · Open Start, search for PowerShell and open it. Enter `python --version`. If necessary try `py --version`. A Python 3 version means an interpreter is available.",
+          "If neither works, open the Python downloads link below, install the official Python install manager for Windows and reopen PowerShell. Run `python` and follow the manager’s runtime installation prompt if it appears. Verify the version again from the shell.",
+          "Start `python` or `py` and look for `>>>`. Type the example and press Enter. Leave Python with `exit()`.",
+          "Mac or Linux · Open Terminal and use `python3 --version` and `python3`. If missing, use the official macOS installer or the Python 3 package for your Linux distribution."
+        ],
+        "output": "Python is running"
+      }
+    },
+    {
+      "key": 3,
+      "before": 1,
+      "line": "Use the interactive prompt|repl shellpython funcs|A desktop Python prompt automatically shows the value of an expression such as `7 + 2`. A script calculates that same expression and discards the value unless you tell it to display or store it. StackUversity runs your code like a script. Each run starts a fresh Python session for this example.|Think of a live radio conversation versus a written report. You can ask a quick question on the radio and hear the answer. A report contains only what someone actually records.|7 + 2\\nprint(7 + 2)|Predict the only visible number when this runs as a script.|%m + 1\\nprint(%n + 2)⇒%n+2|Look for the line that explicitly sends its result to the screen.|py",
+      "teaching": {
+        "objective": "Tell the difference between a prompt, an instruction and a result.",
+        "foundation": "REPL means read, evaluate, print, loop. Python reads an instruction, evaluates it, displays a result when appropriate and waits for another instruction. This is useful when you want to test one small idea before putting it in a file.",
+        "steps": [
+          "The first line is an expression. That means Python can turn it into a value. In this script there is no instruction to keep or show the result.",
+          "The second line has an expression inside a call. Python evaluates the addition first, then passes its value to `print`. Only one line of output appears.",
+          "On desktop, type just `7 + 2` at `>>>`. You will see the value automatically. The prompt returns, ready for another instruction.",
+          "If you see `...` at an interactive prompt, Python expects more input. Look for an unfinished parenthesis, an open block or an incomplete line. Use Ctrl+C to cancel an incomplete entry."
+        ],
+        "trap": "Typing `>>> print(7)` produces a syntax error in a file. The three angle brackets belong to the interpreter display. Copy only the statement after them.",
+        "question": "What changes if the first line is also wrapped in print?",
+        "explanation": "This script will show two lines containing 9. A terminal can display an expression result automatically, while a script displays only the values you explicitly send to output.",
+        "phone": [
+          "Run both lines in Walkthrough. Count the lines in the output panel.",
+          "Remove the second line and run again. The success message without a value means nothing was printed. Reset the example afterward."
+        ],
+        "desktop": [
+          "Start Python from your shell. At `>>>` try `7 + 2` and then `print(7 + 2)`. Press Enter after each line.",
+          "Press the up-arrow key to recall the previous entry if your terminal supports history. Edit a number and run again. Use `exit()` to return to your shell."
+        ],
+        "output": "9"
+      }
+    },
+    {
+      "key": 4,
+      "before": 1,
+      "line": "Read Python’s basic rules|tokens pystyle funcs|Names are case-sensitive. A name can start with a letter or underscore and can contain digits after the first character. Some words such as `if` are reserved. Quotes and parentheses must match. A line starting at the left edge belongs to the outer level. Indented lines belong to a block introduced by a statement such as `if`. Four spaces are the usual convention.|A medication order has a recognizable structure. A small change in punctuation or units can change its interpretation. Python also uses exact structure, but it has no ability to infer what the writer intended.|# Simulated handoff\\nprint(\"Bay #4\")  # room label\\nprint(\"Ready\")|Predict the visible output, preserving the space and punctuation inside the quotes.|print(\"Bay #%n\")  # %w label⇒Bay #%n|A hash character inside quotes belongs to the text. Check where the closing quote is.|py",
+      "teaching": {
+        "objective": "Read a line of Python and separate the instructions from the text.",
+        "foundation": "Syntax is the set of rules that makes code readable to the interpreter. A name is a label for something Python can look up. A literal is a value written directly in code. A statement is an instruction. These three ideas let you decode most beginner programs one piece at a time.",
+        "steps": [
+          "The first `#` is outside a string. It begins a comment, so the interpreter ignores the rest of that line.",
+          "The next `#` is between quotes. It is part of the room label and survives in the output. The second comment begins only after the closing parenthesis.",
+          "Each call has a matching opening and closing parenthesis. The quotation marks enclose the text, not the function name.",
+          "Both instructions start at the same indentation and execute in order. Each print call ends its output with a new line by default."
+        ],
+        "trap": "An unexpected leading space on a top-level line can cause `IndentationError`. Align both statements at the left margin. Inside a block, line up statements that belong at the same level.",
+        "question": "What does `print(\"4 + 3\")` display, and why?",
+        "explanation": "It displays the characters `4 + 3`. Putting the expression between quotes tells Python to preserve the text. Remove the quotes to ask Python to calculate the sum.",
+        "phone": [
+          "Use Walkthrough. Type a second `#` inside the text, then add an extra comment after the closing parenthesis.",
+          "Run the script and compare what changed on screen. Use Reset if you lose a closing quote."
+        ],
+        "desktop": [
+          "Use the StackUversity editor or an interactive Python prompt. At a prompt, enter one complete line at a time.",
+          "Try `print('Ready')`. Matched single quotes also create a string. Mixing opening and closing quote types leaves it unfinished."
+        ],
+        "output": "Bay #4\nReady"
+      }
+    },
+    {
+      "key": 5,
+      "before": 1,
+      "line": "Calculate with expressions|start ops float|A calculation is evaluated according to precedence. Parentheses group work first, multiplication and division come before addition and subtraction, and operators of equal precedence such as addition and subtraction generally run left to right. With integer inputs, `7 / 2` produces `3.5`, while `7 // 2` gives 3 full groups and `7 % 2` gives 1 left over.|If two carts hold four kits each and three kits are loose, there are eleven kits. If each cart also holds three extra kits, there are fourteen. The same three numbers describe different situations.|print(2 * 4 + 3)\\nprint(2 * (4 + 3))|Predict the total for two boxes and one loose item.|print(2 * %n + 1)⇒~7;15;9;19;13;17;11~|Group the contents of the boxes before adding the loose item.|py",
+      "teaching": {
+        "objective": "Translate an everyday calculation into operations that run in the right order.",
+        "foundation": "An operator tells Python which operation to perform. Its operands are the values it uses. Addition uses `+`, subtraction `-`, multiplication `*` and division `/`. Python also provides `//` for floor division, `%` for the remainder and `**` for powers.",
+        "steps": [
+          "For the first line, multiply two carts by four kits. That creates an intermediate value of 8. Only then add the three loose kits.",
+          "In the second line, the inner parentheses make the addition happen first. Each cart now holds seven kits. Multiplication counts that group twice.",
+          "The outer parentheses belong to the print call. They pass one final number to the display function. The inner ones control the calculation."
+        ],
+        "trap": "Typing `2(4 + 3)` does not multiply as it can in algebra. Python interprets parentheses after a value as a call. Write the multiplication operator explicitly.",
+        "question": "You have 17 kits, with four kits per complete bag. How can you find both the number of full bags and the leftovers?",
+        "explanation": "`17 // 4` gives four complete bags. `17 % 4` gives one remaining kit. Check by reconstructing the input. Four bags times four kits plus one loose kit accounts for all 17.",
+        "phone": [
+          "Open Walkthrough and Run code. Try moving the parentheses to create two different totals.",
+          "Use the keyboard strip to insert operators. Change only one part at a time so you can explain the difference."
+        ],
+        "desktop": [
+          "Enter the two lines individually at the Python prompt. Compare the answers.",
+          "Try `print(17 // 4)` and `print(17 % 4)` to see the two parts of an integer division."
+        ],
+        "output": "11\n14"
+      }
+    },
+    {
+      "key": 6,
+      "before": 1,
+      "line": "Save and run a Python file|runfile vsinstall windows repl shell|The working directory is the folder your shell currently uses to find files. If you type `python handoff.py` there, Python looks for that filename in that folder. Save the editor changes first. If you move the file, either change folders or give the shell its path.|An unsaved draft is visible on your screen. A colleague opening the saved document sees the previous version. The same discrepancy explains many cases where editing code seems to have no effect.|print(\"Open rooms\")\\nprint(12 - 5)|In PowerShell, run the saved file from its folder using the python command. Enter just the missing part.|# Saved file is %w.py\\n«python¬py» «%w.py»|The command needs the interpreter name first and the complete saved filename next.|shell",
+      "teaching": {
+        "objective": "Turn two instructions into a reusable file named handoff.py.",
+        "foundation": "A script is a plain-text file containing instructions. Its `.py` extension tells people and tools to treat the file as Python source. The file stores the instructions between sessions. Running it asks an interpreter to execute the saved version. An editor like VS Code helps you write the file and choose which interpreter runs it.",
+        "steps": [
+          "Create a plain-text file named `handoff.py`. The name before the dot is yours to choose. Check that the editor did not append a hidden `.txt` extension.",
+          "Copy the two instructions exactly. The first line prints a label. The next line computes the difference and prints the number underneath it.",
+          "In a shell opened in the file’s folder, run `python handoff.py`. A window showing `>>>` is already running Python. Use `exit()` before entering a shell command.",
+          "Change the 5 to 8, save and run again. The second line now displays 4. If it still shows 7, check which file was saved and which one ran."
+        ],
+        "trap": "A “can’t open file” error happens before your script runs. In PowerShell use `Get-Location` to see your folder and `Get-ChildItem` to list its files. Fix the path or filename before editing program logic.",
+        "question": "You can see handoff.py in Downloads. The terminal is open in Documents. Can Python still run it?",
+        "explanation": "Yes. Open a terminal in Downloads or supply a full path. On Windows, put a path containing spaces in quotes. A filename by itself only works when Python can find it from the current directory.",
+        "phone": [
+          "Run both lines in Walkthrough. Edit the count and rerun. The page keeps this draft.",
+          "Use Save .py to download the text for later use on your computer. On an iPhone, open the download and use Save to Files if prompted. The browser runs your code even without a computer."
+        ],
+        "desktop": [
+          "Install VS Code from the official site. Open Extensions, find Python by Microsoft, and install it. Python itself must be installed separately.",
+          "Choose File, Open Folder and create or select a practice folder. Choose New File and save it as `handoff.py`. Paste the two lines and press Ctrl+S.",
+          "Press Ctrl+Shift+P and choose Python: Select Interpreter. Select your Python 3 installation. Use Run Python File in Terminal in the editor. Read the two output lines in the terminal panel.",
+          "For a manual run open Terminal, New Terminal in your practice folder. Enter `python handoff.py` or `py handoff.py` on Windows. On macOS or Linux use `python3 handoff.py`."
+        ],
+        "output": "Open rooms\n7"
+      }
+    },
+    {
+      "key": 7,
+      "before": 1,
+      "line": "Read the first error|pyerror tokens|Read the last line of the error message for the error type and description. Work upward to the last location in your code. Check that line and the one above it. Correct one suspected cause, rerun the same input and verify what changed. An error position marks where the interpreter noticed trouble, which may be after the mistake.|When a monitor reports a disconnected sensor, checking the connection comes before interpreting the displayed value. A software error also narrows which part of a process requires attention.|print(\"Starting\")\\nprint(6 / 2)|The original division used zero as its divisor. Fix it by splitting the count into two equal groups. Predict what the repaired expression displays.|# Previous error: ZeroDivisionError\\nprint(%m / «2¬2.0»)⇒%n.0|The operation must divide the items evenly into a pair of groups. Think about the type produced by ordinary division.|py",
+      "teaching": {
+        "objective": "Identify whether Python failed to read the code, failed while running it or ran the wrong calculation.",
+        "foundation": "A syntax error means the interpreter cannot understand the written structure. In a script Python checks the entire file’s syntax before executing it. A runtime exception is different. The script can start and then encounter an operation it cannot perform. A logic error is subtler. The program runs and produces an incorrect result.",
+        "steps": [
+          "Run this working version and record its two output lines. This is your baseline.",
+          "Change the divisor from 2 to 0. The first message prints, then `ZeroDivisionError` appears because the division cannot produce a valid result.",
+          "Restore the 2. Now delete the closing parenthesis on the second line. In a script, `SyntaxError` prevents either line from running.",
+          "Restore the parenthesis and change division to multiplication. The code runs. You still need an independent expected answer to recognize a logic error."
+        ],
+        "trap": "If you change several lines at once, a successful rerun tells you little about what fixed the failure. Undo the last change and isolate one cause. Never suppress an error solely to get a clean-looking screen.",
+        "question": "A script with `Print(\"Hi\")` has balanced punctuation. Why does it still fail?",
+        "explanation": "`Print` is a syntactically valid name, but the built-in function is lowercase. Without a separate definition of `Print`, Python raises `NameError` while looking it up. This is a runtime failure.",
+        "phone": [
+          "Run the working example. Change the divisor to zero and run again. Read the final error line.",
+          "Use Reset before trying the missing-parenthesis experiment. Restore the good version when you finish."
+        ],
+        "desktop": [
+          "Save the example in `handoff.py`. Run it in the integrated terminal. Make each proposed change separately and press Ctrl+S before rerunning.",
+          "Compare what printed before each failure. Keep the last error line and the referenced source line together while diagnosing it."
+        ],
+        "output": "Starting\n3.0"
+      }
+    },
+    {
+      "key": 8,
+      "before": 1,
+      "line": "Build a handoff display|funcs pyio ops|A print call can accept several values separated by commas. Python evaluates each value and inserts a space between them by default. Separate the label from the calculation so the interpreter treats one as text and the other as arithmetic. This is a small example of turning a real requirement into code.|Two charge boards can show the same census and different availability. An unoccupied room can still be unavailable. You must define the categories before the calculation can mean anything.|print(\"Staffed\", 12)\\nprint(\"Unavailable\", 5 + 2)\\nprint(\"Available\", 12 - (5 + 2))|Use ordinary subtraction to report the available count. All unavailable rooms are distinct.|print(\"Available\", %n+3 «-» (1 + 2))⇒Available %n|Count the unavailable group before combining it with the total. Include the label in a predicted output.|py",
+      "teaching": {
+        "objective": "Combine separate facts, a calculation and a readable result in one short report.",
+        "foundation": "Start by writing down what each quantity means. In a simulated unit there are 12 staffed rooms, five occupied rooms and two more blocked for cleaning. Assume the occupied and blocked counts do not overlap. Your output should answer one question. How many rooms can be assigned now?",
+        "steps": [
+          "The first line names the population you are counting. An unstaffed room never entered this number.",
+          "The second combines two separate reasons for being unavailable. Verify that the categories are disjoint before adding them.",
+          "The last line subtracts the combined count from 12. The commas separate arguments to print, so the output has labels without quotation marks.",
+          "Check the result independently. Available plus unavailable should equal staffed. Try zero blocked rooms, then enough blocked rooms to leave zero available."
+        ],
+        "trap": "If a room is both occupied and blocked, adding the two counts subtracts that room twice. You would need unique room IDs to remove overlap. Later lessons on sets provide that tool.",
+        "question": "You change the staffed count on the first line to 15. Why doesn’t the last line change?",
+        "explanation": "The two appearances of 12 are separate literals. One does not depend on the other. Naming the staffed count once and using its name everywhere makes that dependency explicit. That is the job of a variable.",
+        "phone": [
+          "Run the example in Walkthrough. Then replace the entire example with your own two-line version for a unit with 16 staffed rooms, 9 occupied and 3 blocked.",
+          "Predict the total in advance. Compare against a manual count and restore the example with Reset."
+        ],
+        "desktop": [
+          "Save this as `availability.py` in the same practice folder. Run it twice with different counts. Keep the old version nearby for comparison.",
+          "Write a second version from an empty file. Run it using the terminal rather than the editor button. Verify that the outputs agree."
+        ],
+        "output": "Staffed 12\nUnavailable 7\nAvailable 5"
+      }
+    },
+    {
+      "key": 9,
+      "before": 3,
+      "line": "Format a useful report|pyio strings float|A number remains a number until formatting. You can calculate with it first and choose a readable precision only for display. The printed label will follow the result even when the inputs change.|A count handed off as “4” invites a question. “4 of 12 rooms available” tells the next nurse both the quantity and its denominator.|total = 12\\nused = 8\\nprint(f\"{total - used} of {total} available\")|Show the count as part of a formatted message using the lowercase string prefix.|n = %n\\nprint(«f»\"{n} ready\")⇒%n ready|The prefix belongs directly before the first quotation mark.|py",
+      "teaching": {
+        "objective": "Combine words and changing values without losing their meaning.",
+        "foundation": "A display needs enough context to interpret a number. A bare 4 could mean rooms, hours or people. A formatted string starts with `f` before its quote. Text outside the braces stays fixed. Python evaluates what is inside each pair of braces when that line runs and inserts the result as text.",
+        "steps": [
+          "The first two lines assign numbers to names. Neither line prints anything.",
+          "The lowercase `f` makes Python look for expressions inside braces. It computes `12 - 8` before inserting the first value.",
+          "The second pair of braces looks up the total. Spaces outside the braces are preserved. Change `used` and run again."
+        ],
+        "trap": "Without the prefix, braces print exactly as written. Unmatched braces in a formatted string cause a syntax error.",
+        "question": "What would `f\"{used / total:.1%}\"` show?",
+        "explanation": "Division gives roughly 0.66667. The colon introduces a formatting rule. The percent format multiplies by 100 for display and keeps one decimal place, so you see 66.7%. The stored numbers are unchanged.",
+        "phone": [
+          "Change used in the example. Run both with and without the prefix."
+        ],
+        "desktop": [
+          "Save the example as `summary.py` in your practice folder.",
+          "Run `python summary.py`. Add another display line for the number already used and rerun."
+        ],
+        "output": "4 of 12 available"
+      }
+    },
+    {
+      "key": 10,
+      "before": 6,
+      "line": "Read and split an input line|funcs pytypes strings|A string’s `split` method scans from left to right. Tell it which separator to use and it collects the pieces into a list. You can now check or convert each field separately.|A shift note says “3,-1,2”. One line contains three changes. You need all three entries before you can reconcile the count.|line = \"3,-1,2\"\\nparts = line.split(\",\")\\nprint(parts)\\nprint(int(parts[1]))|Split a comma-separated string into fields, then count them.|line = \"~%n,2,%m;%n,2;%m,7,%n,5;%n,,%m;%n,2,%m;%m;%n,4,%m,7~\"\\nparts = line.«split»(\",\")\\nprint(len(parts))⇒~3;2;4;3;3;1;4~|Use the string method that cuts at a named separator. Count pieces, including empty ones.|py",
+      "teaching": {
+        "objective": "Turn a line of typed text into separate fields.",
+        "foundation": "Outside the lab, `input()` pauses a script until you type a line and press Enter. That line comes back as one string, even when every character looks numeric. The lab supplies a fixed line so you can replay the same experiment. A delimiter is the character that separates fields.",
+        "steps": [
+          "The outer quotes mark the entire input as text. The commas are still characters in that text.",
+          "The dot selects the string operation. The quoted comma is the separator. The new list contains three strings and keeps the minus sign.",
+          "Position one holds the second text field. Converting it to an integer gives a negative number you can use in a calculation."
+        ],
+        "trap": "If you remove empty fields before checking them, `3,,2` looks like two valid entries. A missing change could silently disappear.",
+        "question": "What exactly does `\"3,,-2\".split(\",\")` return?",
+        "explanation": "It returns `['3', '', '-2']`. The middle string has length zero. It needs a decision before conversion. For your project a missing field invalidates the line.",
+        "phone": [
+          "Run once, then put two commas together. Examine the list before the error."
+        ],
+        "desktop": [
+          "Save as `entry.py`. Replace the first line with `line = input()` and start `python entry.py` from the terminal.",
+          "Type `3,-1,2` when the program waits. Press Enter. Try another line by running the file again."
+        ],
+        "output": "['3', '-1', '2']\n-1"
+      }
+    },
+    {
+      "key": 11,
+      "before": 9,
+      "line": "Repeat a known number of times|control builtins|The stop value is excluded. Starting at zero makes the count match the length of a list and avoids stepping one position beyond its end.|A shift covers hours from 7 up to the 19 handoff. Counting hours that begin at 7 through 18 gives twelve, without counting the next shift’s first hour.|for i in range(1, 6, 2):\\n    print(i)|Generate consecutive positions starting at zero and count the resulting values.|print(len(«range»(%n)))⇒%n|The stop boundary is excluded. List positions begin at zero.|py",
+      "teaching": {
+        "objective": "Generate a sequence of positions without writing a list by hand.",
+        "foundation": "Use `range` when the number of turns is known in advance. It describes a sequence of whole numbers. A loop asks it for the next value on each turn. You can supply a starting point, a stopping boundary and a step size.",
+        "steps": [
+          "The first argument sets the initial value, 1. The middle value sets the stopping boundary, 6.",
+          "The indented instruction prints the current number. The step of 2 takes the sequence from 1 to 3 and then 5.",
+          "The next candidate would be 7. It fails the boundary test, so control moves beyond the loop."
+        ],
+        "trap": "`range(5, 0)` defaults to a positive step and produces nothing. A countdown needs a negative step.",
+        "question": "Which numbers would `range(4)` yield, and why?",
+        "explanation": "With only a stop supplied, Python starts at 0 and adds 1 each time. It yields 0, 1, 2 and 3. Four turns, with no index 4.",
+        "phone": [
+          "Try `range(4)` in place of the three arguments and compare line counts."
+        ],
+        "desktop": [
+          "At the Python prompt type `list(range(1, 6, 2))` to see every value at once.",
+          "In a file, replace the step with 1. Save and run to check your predicted number of turns."
+        ],
+        "output": "1\n3\n5"
+      }
+    },
+    {
+      "key": 12,
+      "before": 12,
+      "line": "Save a running log|files pathlib pyio|Append mode adds content at the end. Each write adds exactly the text you provide, so a newline must be included explicitly. Finishing the block closes the stream and flushes buffered text.|A new event belongs beneath the previous entry on a running log. Starting a new blank sheet on every event would hide the earlier work.|with open(\"practice-log.txt\", \"a\", encoding=\"utf-8\") as log:\\n    log.write(\"Ready¶n\")\\nwith open(\"practice-log.txt\", encoding=\"utf-8\") as log:\\n    print(log.read().strip())|Choose the single-letter mode that keeps old lines and adds a new one.|with open(\"%w.txt\", \"«a»\", encoding=\"utf-8\") as f:\\n    f.write(\"%n¶n\")|Choose the initial of the mode that writes at the end.|py",
+      "teaching": {
+        "objective": "Append a line to a practice file and read back what survived.",
+        "foundation": "A variable vanishes when a program exits. A text file can keep a record between runs on your computer. Opening a file gives you a stream, a connection to the stored bytes. A mode tells Python what you plan to do with them.",
+        "steps": [
+          "The first block opens a relative filename for appending and creates the file if absent.",
+          "The characters `\\n` in a quoted string represent one line break. The end of the indented block closes the file.",
+          "The second block opens it in the default read mode. The first run in a clean folder displays one entry. A second desktop run displays two."
+        ],
+        "trap": "Mode `w` replaces an existing file’s contents. Use a fresh practice file. The phone lab resets its temporary files on each run, so repeat the write inside one run there.",
+        "question": "Why might a local file appear in the wrong folder?",
+        "explanation": "A relative path starts at the program’s current working directory. Print `Path.cwd()` after importing Path from pathlib to find the folder the process used.",
+        "phone": [
+          "Duplicate the indented write line and run. Look for two entries in this single session."
+        ],
+        "desktop": [
+          "Create a new practice folder for this exercise. Save as `append.py` and run it twice in the same folder.",
+          "Open `practice-log.txt` in your editor. Check that both lines remain after the script exits."
+        ],
+        "output": "Ready"
+      }
+    }
+  ]
+}

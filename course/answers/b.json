@@ -1,0 +1,427 @@
+[
+  {
+    "id": "9-project-0",
+    "scope": "The browser runs a synchronous in-memory request handler, worker and test client while durable transactions, real authentication and HTTP transport remain outside this model.",
+    "walk": [
+      "Treat an intake ID as the identity of one operation. `Intake.post` checks a synthetic credential-present flag, validates the ID, then looks for the key in `records`. Status 201 means a new record and 200 means a replay. Both preserve the same operation.",
+      "The record itself contains the queued state, so a successful insertion cannot forget a separate queue update. `work` selects queued records in insertion order. Once a record is done, another pass skips it. This is a single-threaded model of a state transition.",
+      "Follow `A,A,B` through `replay`. The first A inserts, the second contributes one duplicate, and B inserts. `solve` returns `2/1`. Use `api.read('A')` on the returned handler before and after `api.work(1)` to inspect progress.",
+      "Pass `A,,B` to test validation or call `post` with a missing credential. The checks verify that rejected requests cannot enqueue work. Real concurrent requests need a shared uniqueness constraint and an atomic write."
+    ],
+    "source": "import re\n\ndef valid_id(text):\n    return bool(re.fullmatch(r\"[A-Z][A-Z0-9]{0,15}\", text))\n\nclass Intake:\n    def __init__(self):\n        self.records = {}\n\n    def post(self, key, credential_present):\n        if not credential_present:\n            return 401\n        if not valid_id(key):\n            return 422\n        if key in self.records:\n            return 200\n        self.records[key] = \"queued\"\n        return 201\n\n    def read(self, key):\n        return self.records.get(key, \"missing\")\n\n    def work(self, budget):\n        if budget < 0:\n            raise ValueError(\"negative worker budget\")\n        ready = [k for k, state in self.records.items() if state == \"queued\"]\n        for key in ready[:budget]:\n            self.records[key] = \"done\"\n        return min(len(ready), budget)\n\ndef replay(text):\n    keys = [part.strip() for part in text.split(\",\")]\n    if not all(valid_id(k) for k in keys):\n        raise ValueError(\"invalid event\")\n    api = Intake()\n    duplicates = 0\n    for key in keys:\n        code = api.post(key, True)\n        duplicates += int(code == 200)\n    return api, duplicates\n\ndef solve(line):\n    try:\n        api, duplicates = replay(line)\n    except ValueError:\n        return \"ERROR\"\n    return f\"{len(api.records)}/{duplicates}\"\n",
+    "checks": "assert solve(\"A,A,B\") == \"2/1\"\nassert solve(\"A,,B\") == \"ERROR\"\nclient = Intake()\nassert client.post(\"A\", False) == 401\nassert client.post(\"!\", True) == 422\nassert client.read(\"A\") == \"missing\"\nassert client.post(\"A\", True) == 201\nassert client.work(0) == 0 and client.work(1) == 1\nassert client.post(\"A\", True) == 200\nassert client.work(1) == 0 and client.read(\"A\") == \"done\"\n",
+    "assignment": "Add `STATUS budget key batch` with exactly three whitespace-separated arguments. Budget is 1 to 6 ASCII decimal digits including zero. Use the same ID rules for key and all comma-separated batch entries, with no internal spaces. Process at most budget unique events in first arrival order, then return `done`, `queued` or `missing` for key. Return `ERROR` for invalid STATUS requests. Keep every unprefixed result unchanged.",
+    "cases": [
+      [
+        "STATUS 1 A A,B,A",
+        "done"
+      ],
+      [
+        "STATUS 1 B A,A,B",
+        "queued"
+      ],
+      [
+        "STATUS 0 C A,B",
+        "missing"
+      ],
+      [
+        "STATUS 2 B A,A,B",
+        "done"
+      ],
+      [
+        "STATUS -1 B B",
+        "ERROR"
+      ],
+      [
+        "STATUS 1 A A,,B",
+        "ERROR"
+      ]
+    ],
+    "hint": "Which helper preserves arrival order without counting a duplicate as work? When should you look up the requested ID?",
+    "extension": "def solve(line):\n    parts = line.split()\n    if parts[:1] != [\"STATUS\"]:\n        return old_solve(line)\n    if len(parts) != 4 or not re.fullmatch(\"[0-9]{1,6}\",parts[1]) or not valid_id(parts[2]):\n        return \"ERROR\"\n    try:\n        api, _ = replay(parts[3])\n    except ValueError:\n        return \"ERROR\"\n    api.work(int(parts[1]))\n    return api.read(parts[2])\n",
+    "refs": [
+      "https://fastapi.tiangolo.com/tutorial/testing/",
+      "https://www.sqlite.org/lang_transaction.html",
+      "https://docs.python.org/3/library/re.html"
+    ]
+  },
+  {
+    "id": "10-project-0",
+    "scope": "One pure decision drives a text adapter and an HTML status page checked with Python’s HTML parser, without launching an external browser or a CI runner.",
+    "walk": [
+      "The acceptance rule has two parts. Every check must pass and the run must contain at least one check. `parse_run` validates two nonnegative integer fields and rejects impossible counts. The public adapter holds malformed runs instead of reporting success.",
+      "`gate` returns both a decision and a reason. In `3,4`, one check is outstanding and the run holds. In `0,0`, equality alone would incorrectly allow release, so the function handles an empty run first.",
+      "Review the refactor from independent page and command-line checks to a shared `gate`. The two adapters read different parts of one tuple. `StatusReader` collects visible text inside the status element so tests can detect disagreement without matching a whole page string.",
+      "Try `8,7` and compare the reason with `0,0`. The parser check confirms the intended status text. Browser focus, assistive technology announcements and rendering need separate verification."
+    ],
+    "source": "import re\nfrom html.parser import HTMLParser\n\ndef parse_run(text):\n    fields = [piece.strip() for piece in text.split(\",\")]\n    if len(fields) != 2 or not all(re.fullmatch(\"[0-9]{1,9}\", v) for v in fields):\n        raise ValueError(\"expected passed,total\")\n    passed, total = map(int, fields)\n    if passed > total:\n        raise ValueError(\"inconsistent counts\")\n    return passed, total\n\ndef gate(text):\n    try:\n        passed, total = parse_run(text)\n    except ValueError:\n        return \"HOLD\", \"Invalid test report\"\n    if total == 0:\n        return \"HOLD\", \"No checks ran\"\n    if passed < total:\n        return \"HOLD\", f\"Checks outstanding: {total - passed}\"\n    return \"SHIP\", \"Every check passed\"\n\ndef status_page(text):\n    decision, reason = gate(text)\n    return (f'<main><h1>Release</h1><p role=\"status\">{decision}</p>'\n            f'<p>{reason}</p></main>')\n\nclass StatusReader(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.active = False\n        self.text = \"\"\n\n    def handle_starttag(self, tag, attrs):\n        self.active = tag == \"p\" and dict(attrs).get(\"role\") == \"status\"\n\n    def handle_data(self, data):\n        if self.active:\n            self.text += data\n\n    def handle_endtag(self, tag):\n        if tag == \"p\":\n            self.active = False\n\ndef page_decision(text):\n    reader = StatusReader()\n    reader.feed(status_page(text))\n    reader.close()\n    return reader.text\n\ndef solve(line):\n    return gate(line)[0]\n",
+    "checks": "assert solve(\"1,1\") == \"SHIP\"\nassert solve(\"0,0\") == \"HOLD\"\nassert gate(\"8,7\") == (\"HOLD\", \"Invalid test report\")\nassert gate(\"0,0\")[1] == \"No checks ran\"\nassert solve(\"-1,3\") == solve(\"1,1,1\") == \"HOLD\"\nassert all(page_decision(t) == solve(t) for t in (\"1,1\",\"0,0\",\"9,10\",\"bad\"))\nassert \"<script>\" not in status_page(\"<script>,4\")\n",
+    "assignment": "Add `SUITES report|report|...` for one or more passed,total reports using parse_run. Return `SHIP` if all suites ship. Otherwise return `HOLD ` followed by the one-based indices of every held suite, in order, joined with commas and no extra spaces. Empty or malformed entries count as held. Bare `SUITES` counts as one empty entry. Preserve all unprefixed outputs.",
+    "cases": [
+      [
+        "SUITES 2,2|3,3",
+        "SHIP"
+      ],
+      [
+        "SUITES 0,0|3,3|2,3",
+        "HOLD 1,3"
+      ],
+      [
+        "SUITES 1,1||2,2",
+        "HOLD 2"
+      ],
+      [
+        "SUITES 8,7|bad",
+        "HOLD 1,2"
+      ],
+      [
+        "SUITES",
+        "HOLD 1"
+      ],
+      [
+        "SUITES 1,2|4,4|3,4|2,2",
+        "HOLD 1,3"
+      ]
+    ],
+    "hint": "Which function already decides whether one suite passes? How can the positions of empty entries be retained?",
+    "extension": "def solve(line):\n    if line != \"SUITES\" and not line.startswith(\"SUITES \"):\n        return old_solve(line)\n    suites = line[6:].strip().split(\"|\")\n    held = [str(i) for i, s in enumerate(suites,1) if gate(s)[0] != \"SHIP\"]\n    return \"HOLD \" + \",\".join(held) if held else \"SHIP\"\n",
+    "refs": [
+      "https://docs.python.org/3/library/unittest.html",
+      "https://docs.python.org/3/library/html.parser.html",
+      "https://playwright.dev/docs/writing-tests"
+    ]
+  },
+  {
+    "id": "11-project-0",
+    "scope": "This self-contained interpreter tokenizes, parses and evaluates bounded arithmetic expressions in the browser without executing user text as Python.",
+    "walk": [
+      "The grammar is `expression = term ('+' term)*`, `term = atom ('*' atom)*` and `atom = integer | '(' expression ')'`. Here a trailing star outside quotation marks means repeat zero or more times. In the program the literal star inside a token means multiplication.",
+      "`tokenize` advances from the current character rather than skipping unmatched text. Every number is a whole decimal token. Spaces may separate tokens but cannot join `1 2` into a number. The sentinel at the end makes missing operands detectable.",
+      "The parser builds nested tuples such as `('+', 2, ('*', 3, 4))`. Calling `term` from `expression` binds multiplication more tightly. `calculate` visits both children of each tuple before applying the operator, so `2+3*4` gives 14.",
+      "Try `2+`, `2 3` or `3*(4+2`. Each reaches a different error path. The 240-character limit and 18-digit literals keep the browser exercise bounded. Supporting much larger expressions would call for explicit size and depth management."
+    ],
+    "source": "import re\n\ndef tokenize(text):\n    if len(text) > 240:\n        raise ValueError(\"expression too long\")\n    result = []\n    i = 0\n    while i < len(text):\n        if text[i].isspace():\n            i += 1\n            continue\n        match = re.compile(r\"[0-9]+|[+*()]\").match(text, i)\n        if not match or len(match.group()) > 18:\n            raise ValueError(\"bad token\")\n        result.append(match.group())\n        i = match.end()\n    return result + [\"end\"]\n\nclass Parser:\n    def __init__(self, text):\n        self.tokens = tokenize(text)\n        self.pos = 0\n\n    def take(self, kind):\n        if self.tokens[self.pos] == kind:\n            self.pos += 1\n            return True\n        return False\n\n    def atom(self):\n        token = self.tokens[self.pos]\n        if token.isdecimal():\n            self.pos += 1\n            return int(token)\n        if self.take(\"(\"):\n            node = self.expression()\n            if not self.take(\")\"):\n                raise ValueError(\"missing closing parenthesis\")\n            return node\n        raise ValueError(\"expected number or opening parenthesis\")\n\n    def term(self):\n        node = self.atom()\n        while self.take(\"*\"):\n            node = (\"*\", node, self.atom())\n        return node\n\n    def expression(self):\n        node = self.term()\n        while self.take(\"+\"):\n            node = (\"+\", node, self.term())\n        return node\n\n    def parse(self):\n        tree = self.expression()\n        if not self.take(\"end\"):\n            raise ValueError(\"unexpected trailing token\")\n        return tree\n\ndef calculate(tree):\n    if isinstance(tree, int):\n        return tree\n    op, left, right = tree\n    a, b = calculate(left), calculate(right)\n    return a + b if op == \"+\" else a * b\n\ndef solve(line):\n    try:\n        return str(calculate(Parser(line).parse()))\n    except (ValueError, RecursionError):\n        return \"ERROR\"\n",
+    "checks": "assert solve(\"2+3*4\") == \"14\"\nassert solve(\"(2+3)*4\") == \"20\"\nassert Parser(\"3+4+5\").parse() == (\"+\", (\"+\", 3, 4), 5)\nassert solve(\" 0 * ( 3 + 9 ) \") == \"0\"\nassert solve(\"1 2\") == solve(\"2?3\") == \"ERROR\"\nassert all(solve(text) == \"ERROR\" for text in (\"\", \"()\", \"(1\", \"2)\", \"1**2\", \"3\"*19))\n",
+    "assignment": "Add `TREE expression` to display the parser’s structure as fully parenthesized infix text. Print every operation as `(left+right)` or `(left*right)` with no spaces. Use ordinary decimal integers without leading zeros. Parentheses that group only a number disappear. Use the existing grammar and limits, return `ERROR` for invalid or missing expressions and preserve unprefixed results.",
+    "cases": [
+      [
+        "TREE 2+3*4",
+        "(2+(3*4))"
+      ],
+      [
+        "TREE (2+3)*4",
+        "((2+3)*4)"
+      ],
+      [
+        "TREE 1+2+3",
+        "((1+2)+3)"
+      ],
+      [
+        "TREE ((007))",
+        "7"
+      ],
+      [
+        "TREE 2*",
+        "ERROR"
+      ],
+      [
+        "TREE 5*(2+1*3)",
+        "(5*(2+(1*3)))"
+      ]
+    ],
+    "hint": "Which nodes already carry precedence and grouping information? What should a leaf produce when the goal is text rather than arithmetic?",
+    "extension": "def format_tree(tree):\n    if isinstance(tree, int):\n        return str(tree)\n    op, left, right = tree\n    return \"(\" + format_tree(left) + op + format_tree(right) + \")\"\n\ndef solve(line):\n    if line != \"TREE\" and not line.startswith(\"TREE \"):\n        return old_solve(line)\n    try:\n        return format_tree(Parser(line[5:]).parse())\n    except (ValueError, RecursionError):\n        return \"ERROR\"\n",
+    "refs": [
+      "https://docs.python.org/3/library/re.html",
+      "https://docs.python.org/3/reference/expressions.html"
+    ]
+  },
+  {
+    "id": "11-cap-0",
+    "scope": "This browser model exercises ordered request replay, recovery from a serialized log, a keyboard-friendly HTML projection and synthetic load while external databases, parallel workers and real browser interaction remain outside the exercise.",
+    "walk": [
+      "A record ID identifies a bin. A delivery ID identifies one command affecting that bin. `operations` assigns sequence numbers by input position, so retrying an earlier delivery keeps its identity while a later intentional reopen gets a fresh number. `accept` validates duplicates before updating the log.",
+      "`drain` processes only the next sequence number. A later command arriving early waits for its predecessor. The active set makes redundant opens and closes harmless. History records only actual state transitions, so `OPEN:A OPEN:A CLOSE:A OPEN:A` leaves one active bin after three changes.",
+      "`snapshot` writes the ordered delivery data to a JSON string. `restore` replays it to reconstruct state without trusting a separately cached count. In `rehearse` two streams interleave, the board restarts halfway through, and every delivery is sent twice. Compare it with a straight run. This models reordering deterministically.",
+      "The board markup uses native buttons with descriptive labels, and `command` maps the same actions to the event language. Review the rule that mutating effects must occur in delivery order. The load check counts applied commands on a synthetic sequence and makes no timing claim."
+    ],
+    "source": "import json\nimport re\n\ndef command(action, key):\n    if action not in (\"OPEN\", \"CLOSE\") or not re.fullmatch(\"[A-Z][A-Z0-9]{0,15}\", key):\n        raise ValueError(\"invalid action or bin\")\n    return action + \":\" + key\n\ndef operations(text):\n    result = []\n    for seq, token in enumerate(text.split(), 1):\n        action, _, key = token.partition(\":\")\n        result.append((seq, command(action, key)))\n    return result\n\nclass Board:\n    def __init__(self):\n        self.log = {}\n        self.active = set()\n        self.history = []\n        self.applied = 0\n\n    def accept(self, seq, token):\n        if type(seq) is not int or seq < 1 or not isinstance(token, str):\n            raise ValueError(\"invalid delivery\")\n        action, _, key = token.partition(\":\")\n        command(action, key)\n        if seq in self.log:\n            if self.log[seq] != token:\n                raise ValueError(\"delivery conflict\")\n            return False\n        self.log[seq] = token\n        self.drain()\n        return True\n\n    def drain(self):\n        while self.applied + 1 in self.log:\n            seq = self.applied + 1\n            action, key = self.log[seq].split(\":\")\n            was_open = key in self.active\n            if action == \"OPEN\":\n                self.active.add(key)\n            else:\n                self.active.discard(key)\n            if was_open != (key in self.active):\n                self.history.append((seq, key, action))\n            self.applied = seq\n\n    def snapshot(self):\n        return json.dumps(sorted(self.log.items()))\n\n    def markup(self):\n        controls = \"\".join(f'<button value=\"CLOSE:{k}\">Close bin {k}</button>'\n                           for k in sorted(self.active))\n        return f'<main><h1>Active bins ({len(self.active)})</h1>{controls}</main>'\n\ndef restore(snapshot):\n    board = Board()\n    for seq, token in json.loads(snapshot):\n        board.accept(seq, token)\n    return board\n\ndef rehearse(text):\n    events = operations(text)\n    board = Board()\n    for seq, token in events[1::2]:\n        board.accept(seq, token)\n    board = restore(board.snapshot())\n    for seq, token in events[::2] + events:\n        board.accept(seq, token)\n    return board\n\ndef solve(line):\n    try:\n        return str(len(rehearse(line).active))\n    except ValueError:\n        return \"ERROR\"\n",
+    "checks": "assert solve(\"OPEN:A OPEN:A CLOSE:A\") == \"0\"\nassert solve(\"OPEN:A CLOSE:A OPEN:A\") == \"1\"\nassert solve(\"OPEN:A BAD:B\") == \"ERROR\"\nboard = Board()\nassert board.accept(2, \"CLOSE:A\") and board.applied == 0\nassert board.accept(1, \"OPEN:A\") and not board.active\nassert not board.accept(1, \"OPEN:A\")\nassert restore(board.snapshot()).history == board.history\ntry:\n    board.accept(1, \"OPEN:B\")\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"conflicting replay\")\nassert \"Close bin Q\" in rehearse(\"OPEN:Q\").markup()\nbulk = rehearse(\"OPEN:A CLOSE:A \" * 250)\nassert bulk.applied == len(bulk.history) == 500 and not bulk.active\n",
+    "assignment": "Add `TRACE key events` to inspect one bin. Use the existing ID rules and zero or more space-separated OPEN:id or CLOSE:id events after the key. Return actual state changes for the requested key as `position=ACTION` joined by commas, using one-based positions in the whole input event list. Ignore redundant changes. Return `NONE` when unchanged and `ERROR` for any malformed key or event. Keep all unprefixed answers.",
+    "cases": [
+      [
+        "TRACE A OPEN:A OPEN:A CLOSE:A",
+        "1=OPEN,3=CLOSE"
+      ],
+      [
+        "TRACE B OPEN:A OPEN:B CLOSE:A",
+        "2=OPEN"
+      ],
+      [
+        "TRACE A CLOSE:A",
+        "NONE"
+      ],
+      [
+        "TRACE A OPEN:A CLOSE:A OPEN:A",
+        "1=OPEN,2=CLOSE,3=OPEN"
+      ],
+      [
+        "TRACE A OPEN:A BAD:B",
+        "ERROR"
+      ],
+      [
+        "TRACE Z",
+        "NONE"
+      ]
+    ],
+    "hint": "Which fields in history distinguish a retry from a transition? Why would numbering a filtered event list change the answer?",
+    "extension": "def solve(line):\n    parts = line.split()\n    if parts[:1] != [\"TRACE\"]:\n        return old_solve(line)\n    if len(parts) < 2:\n        return \"ERROR\"\n    try:\n        command(\"OPEN\", parts[1])\n        board = rehearse(\" \".join(parts[2:]))\n    except ValueError:\n        return \"ERROR\"\n    return \",\".join(f\"{n}={a}\" for n,k,a in board.history if k == parts[1]) or \"NONE\"\n",
+    "refs": [
+      "https://docs.python.org/3/library/json.html",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+      "https://www.sqlite.org/lang_transaction.html"
+    ]
+  },
+  {
+    "id": "12-project-0",
+    "scope": "The local workbench makes and logs decisions for fictional roles using a bounded memory buffer, with real identity verification, storage controls and deletion guarantees outside its scope.",
+    "walk": [
+      "Write down the permitted pairs instead of guessing what an unfamiliar role should do. `PERMISSIONS.get` supplies an empty set for unknown roles. The parser requires two fields exactly. For `viewer write`, membership fails and the decision is DENY.",
+      "The data flow goes from untrusted text to token validation, a policy lookup and a minimal audit record. `safe_audit` emits a generated actor label, an approved action category and the result. It never copies the original input. A malformed command becomes an invalid event even if two of its words look legitimate.",
+      "The risk register lives beside the model. Unverified identity can produce a misleading role claim, accidental retention can expose input, and a short audit window can remove useful history. The checks cover input minimization and a chosen event-count limit. That limit is an exercise assumption, not a retention recommendation.",
+      "Call `review` three times with a two-event buffer and inspect the remaining entries. An absent role and a malformed line must fail closed. A real deployment would obtain the role from trusted identity data separately from the requested operation."
+    ],
+    "source": "from collections import deque\n\nPERMISSIONS = {\n    \"viewer\": frozenset({\"read\"}),\n    \"editor\": frozenset({\"read\", \"write\"}),\n}\nCATEGORIES = {\"read\", \"write\", \"delete\"}\nRISKS = (\n    (\"Unverified role\", \"Use fictional input here and external identity in service\"),\n    (\"Input copied into logs\", \"Only record approved action categories\"),\n    (\"History lost on eviction\", \"Track evictions and review the limit\"),\n)\n\ndef decide(role, action):\n    allowed = PERMISSIONS.get(role, frozenset())\n    return \"ALLOW\" if action in allowed else \"DENY\"\n\ndef safe_audit(role, action, result):\n    actor = \"demo-\" + role if role in PERMISSIONS else \"demo-unknown\"\n    category = action if action in CATEGORIES else \"other\"\n    return (actor, category, result)\n\nclass Workbench:\n    def __init__(self, capacity=5):\n        if capacity < 1:\n            raise ValueError(\"positive retention count required\")\n        self.events = deque(maxlen=capacity)\n        self.evicted = 0\n\n    def review(self, text):\n        fields = text.split()\n        if len(fields) == 2:\n            role, action = fields\n        else:\n            role, action = \"\", \"\"\n        result = decide(role, action)\n        if len(self.events) == self.events.maxlen:\n            self.evicted += 1\n        self.events.append(safe_audit(role, action, result))\n        return result\n\n    def summary(self):\n        allowed = sum(event[2] == \"ALLOW\" for event in self.events)\n        return allowed, len(self.events) - allowed, self.evicted\n\ndef solve(line):\n    return Workbench().review(line)\n",
+    "checks": "assert solve(\"editor write\") == \"ALLOW\"\nassert solve(\"viewer write\") == \"DENY\"\nassert solve(\"\") == solve(\"EDITOR read\") == \"DENY\"\ndesk = Workbench(2)\nassert desk.review(\"viewer read\") == \"ALLOW\"\nassert desk.review(\"guest mystery\") == \"DENY\"\nassert desk.review(\"editor write extra\") == \"DENY\"\nassert \"mystery\" not in repr(desk.events) and \"extra\" not in repr(desk.events)\nassert desk.events[-1] == (\"demo-unknown\",\"other\",\"DENY\")\nassert desk.summary() == (0,2,1)\n",
+    "assignment": "Add `AUDIT n request|request|...` with a single ASCII digit n from 1 through 9. Review each segment in order, including empty interior segments as denials. Report `allowed/denied/evicted` using retained counts for the first two numbers and all evictions for the third. A missing or blank entire request list, missing n or invalid n gives `ERROR`. Unprefixed inputs must keep their original decisions.",
+    "cases": [
+      [
+        "AUDIT 2 viewer read|editor write|guest read",
+        "1/1/1"
+      ],
+      [
+        "AUDIT 1 editor write|viewer write|editor read",
+        "1/0/2"
+      ],
+      [
+        "AUDIT 3 viewer read||editor write",
+        "2/1/0"
+      ],
+      [
+        "AUDIT 0 viewer read",
+        "ERROR"
+      ],
+      [
+        "AUDIT 2 guest delete|bad",
+        "0/2/0"
+      ],
+      [
+        "AUDIT 2",
+        "ERROR"
+      ]
+    ],
+    "hint": "Which object should survive across all requests in the same audit? How do retained decisions differ from the number ever processed?",
+    "extension": "def solve(line):\n    fields = line.split(maxsplit=2)\n    if fields[:1] != [\"AUDIT\"]:\n        return old_solve(line)\n    if len(fields) != 3 or len(fields[1]) != 1 or fields[1] not in \"123456789\":\n        return \"ERROR\"\n    desk = Workbench(int(fields[1]))\n    for item in fields[2].split(\"|\"):\n        desk.review(item)\n    return \"/\".join(map(str,desk.summary()))\n",
+    "refs": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+      "https://docs.python.org/3/library/collections.html"
+    ]
+  },
+  {
+    "id": "13-project-0",
+    "scope": "The browser runs a deterministic rollout controller with synthetic readiness samples, a release plan and recovery evidence, without deploying containers or provisioning infrastructure.",
+    "walk": [
+      "Start with the measured quantity. `shortfall` compares the desired replica count with the ready count and floors any surplus at zero. This describes the current snapshot. A temporary surplus may happen during a release, so a ready count above the target is accepted.",
+      "`plan` records the release revision, desired scale and ordered checks in plain data. `pipeline` halts on the first failed prerequisite. `drill` reads a fresh readiness observation each minute after those checks pass and stores a row with the selected revision, ready count and shortfall.",
+      "The controller uses a teaching policy. Two successive shortages during the candidate revision trigger rollback for the following sample. Only a later healthy observation confirms recovery. Trace `[2,1,3]` with target 3. The first two samples trigger a rollback and the third verifies the old version.",
+      "Use `3 1` to inspect the shortfall adapter. In a separate drill try `[2,3,2]` to verify that a healthy interval resets the streak. This local simulation makes no claim about actual restart timing or the default behavior of a cluster."
+    ],
+    "source": "import re\n\ndef counts(text):\n    fields = text.split()\n    if len(fields) != 2 or not all(re.fullmatch(\"[0-9]{1,7}\", n) for n in fields):\n        raise ValueError(\"two nonnegative replica counts required\")\n    return tuple(map(int, fields))\n\ndef shortfall(desired, ready):\n    if min(desired, ready) < 0:\n        raise ValueError(\"negative count\")\n    return max(0, desired - ready)\n\ndef plan(desired):\n    if desired < 0:\n        raise ValueError(\"negative target\")\n    return {\"service\": \"dispatch\", \"replicas\": desired,\n            \"stable\": \"v1\", \"candidate\": \"v2\",\n            \"checks\": [\"build\", \"unit\", \"readiness\"]}\n\ndef pipeline(spec, results):\n    for check in spec[\"checks\"]:\n        if results.get(check) is not True:\n            return check\n    return \"ready\"\n\ndef drill(desired, samples, checks):\n    spec = plan(desired)\n    gate = pipeline(spec, checks)\n    if gate != \"ready\":\n        return {\"status\": \"blocked\", \"reason\": gate, \"history\": []}\n    revision = spec[\"candidate\"]\n    streak, history = 0, []\n    status = \"observing\"\n    for minute, ready in enumerate(samples, 1):\n        gap = shortfall(desired, ready)\n        streak = streak + 1 if gap else 0\n        row = {\"minute\": minute, \"revision\": revision,\n               \"ready\": ready, \"gap\": gap, \"action\": \"observe\"}\n        if revision == spec[\"candidate\"] and streak >= 2:\n            row[\"action\"] = \"rollback\"\n            revision = spec[\"stable\"]\n            status = \"recovering\"\n        elif revision == spec[\"stable\"] and gap == 0:\n            row[\"action\"] = \"verify\"\n            status = \"recovered\"\n        history.append(row)\n        if status == \"recovered\":\n            break\n    return {\"status\": status, \"history\": history}\n\ndef solve(line):\n    try:\n        return str(shortfall(*counts(line)))\n    except ValueError:\n        return \"ERROR\"\n",
+    "checks": "assert solve(\"3 1\") == \"2\"\nassert solve(\"2 5\") == \"0\"\nassert solve(\"0 0\") == \"0\" and solve(\"-2 1\") == \"ERROR\"\nchecks = {\"build\": True, \"unit\": True, \"readiness\": True}\nassert drill(4,[4],{})[\"reason\"] == \"build\"\ntrial = drill(3,[2,1,3],checks)\nassert trial[\"status\"] == \"recovered\"\nassert [h[\"revision\"] for h in trial[\"history\"]] == [\"v2\",\"v2\",\"v1\"]\nassert drill(3,[2,3,2],checks)[\"status\"] == \"observing\"\nassert drill(3,[1,0],checks)[\"status\"] == \"recovering\"\n",
+    "assignment": "Add `DRILL target ready1 ready2 ...` with at least one ready observation. Each number must have 1 to 7 ASCII decimal digits. Assume all pipeline checks pass. Use the existing drill policy. Return `WATCH` if no rollback occurs, `ROLLBACK m` if rollback starts at one-based minute m without verified recovery, or `RECOVERED m n` when the first later healthy observation arrives at minute n. Validate the entire input, returning `ERROR` on any malformed field. Keep all original outputs.",
+    "cases": [
+      [
+        "DRILL 3 2 1 3",
+        "RECOVERED 2 3"
+      ],
+      [
+        "DRILL 3 2 3 2",
+        "WATCH"
+      ],
+      [
+        "DRILL 3 0 0 1",
+        "ROLLBACK 2"
+      ],
+      [
+        "DRILL 2 5 1 0 1 4",
+        "RECOVERED 3 5"
+      ],
+      [
+        "DRILL 2",
+        "ERROR"
+      ],
+      [
+        "DRILL 0 1 0",
+        "WATCH"
+      ],
+      [
+        "DRILL 3 1 1 3 -1",
+        "ERROR"
+      ]
+    ],
+    "hint": "Which event marks the decision to switch versions? Which later observation is allowed to confirm recovery?",
+    "extension": "def solve(line):\n    parts = line.split()\n    if parts[:1] != [\"DRILL\"]:\n        return old_solve(line)\n    if len(parts) < 3 or not all(re.fullmatch(\"[0-9]{1,7}\", n) for n in parts[1:]):\n        return \"ERROR\"\n    target, *samples = map(int, parts[1:])\n    results = {k:True for k in plan(target)[\"checks\"]}\n    rows = drill(target,samples,results)[\"history\"]\n    m = next((r[\"minute\"] for r in rows if r[\"action\"] == \"rollback\"), None)\n    if m is None:\n        return \"WATCH\"\n    if rows[-1][\"action\"] == \"verify\":\n        return f\"RECOVERED {m} {rows[-1]['minute']}\"\n    return f\"ROLLBACK {m}\"\n",
+    "refs": [
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://sre.google/workbook/canarying-releases/",
+      "https://sre.google/workbook/incident-response/"
+    ]
+  },
+  {
+    "id": "14-project-0",
+    "scope": "This deterministic model simulates a single fixed-term operation, delayed replica visibility and lost client replies in browser memory, without implementing real consensus, sockets or parallel processes.",
+    "walk": [
+      "`majority` compares reachable votes with the full configured membership. Doubling the votes avoids rounding mistakes. In a four-member cluster two votes produce WAIT and three produce COMMIT. An out-of-range count is an input error.",
+      "`run_cluster` handles one logical write across a schedule of attempts. Each pair gives the number reachable and whether the reply to the client is lost. The reachable nodes form a prefix of the member list. A successful first commit updates those nodes and schedules later propagation to the others. Replays do not repeat the logical write.",
+      "In `[(1, False), (2, True), (3, False)]` with three members, the first attempt stalls. The second commits but loses the reply. The last replica catches up one tick later, and a retry confirms completion. `stale_reads` counts lagging local snapshots at every tick after commit, including isolated nodes, as if inspected by an observer.",
+      "Each reachable contact costs one synthetic unit. `cost_per_success` is undefined when no reply confirms completion. Try a partition that lasts through the final tick. The result separates a server-side decision from the client’s knowledge. Elections, competing writes and persistence would need a richer protocol."
+    ],
+    "source": "import re\n\ndef number(text):\n    if not re.fullmatch(\"[0-9]{1,6}\", text):\n        raise ValueError(\"expected a decimal count\")\n    return int(text)\n\ndef majority(members, votes):\n    if members < 1 or not 0 <= votes <= members:\n        raise ValueError(\"invalid membership or reachability\")\n    return 2 * votes > members\n\ndef run_cluster(members, schedule):\n    if not 1 <= members <= 1000:\n        raise ValueError(\"simulation requires 1 to 1000 members\")\n    visible = set()\n    delayed = {}\n    commit_at = confirmed_at = None\n    cost, stale_reads, history = 0, 0, []\n    for tick, (votes, lost_reply) in enumerate(schedule, 1):\n        has_quorum = majority(members, votes)\n        online = set(range(votes))\n        for node, due in list(delayed.items()):\n            if due <= tick and node in online:\n                visible.add(node)\n                del delayed[node]\n        cost += votes\n        if has_quorum and commit_at is None:\n            commit_at = tick\n            visible.update(online)\n            for node in range(votes, members):\n                delayed[node] = tick + 1\n        stale = members - len(visible) if commit_at is not None else 0\n        stale_reads += stale\n        if has_quorum and not lost_reply:\n            confirmed_at = tick\n        history.append({\"tick\":tick, \"votes\":votes, \"stale\":stale,\n                        \"committed\":commit_at is not None,\n                        \"confirmed\":confirmed_at is not None})\n        if confirmed_at is not None:\n            break\n    return {\"committed\":commit_at, \"confirmed\":confirmed_at,\n            \"retries\":max(0, len(history)-1), \"stale_reads\":stale_reads,\n            \"contacts\":cost, \"cost_per_success\":cost if confirmed_at else None,\n            \"history\":history}\n\ndef solve(line):\n    fields = line.split()\n    if len(fields) != 2:\n        return \"ERROR\"\n    try:\n        n, votes = map(number, fields)\n        return \"COMMIT\" if majority(n, votes) else \"WAIT\"\n    except ValueError:\n        return \"ERROR\"\n",
+    "checks": "assert solve(\"4 2\") == \"WAIT\"\nassert solve(\"7 4\") == \"COMMIT\"\nassert solve(\"1 1\") == \"COMMIT\" and solve(\"1 0\") == \"WAIT\"\nassert solve(\"3 4\") == solve(\"0 0\") == \"ERROR\"\ntrial = run_cluster(3, [(1, False), (2, True), (3, False)])\nassert trial[\"committed\"] == 2 and trial[\"confirmed\"] == 3\nassert trial[\"retries\"] == 2 and trial[\"stale_reads\"] == 1\nassert trial[\"cost_per_success\"] == 6\nlost = run_cluster(5, [(3, True), (2, False)])\nassert lost[\"confirmed\"] is None and lost[\"committed\"] == 1\nassert lost[\"cost_per_success\"] is None and lost[\"stale_reads\"] == 4\n",
+    "assignment": "Add `ROUNDS members vote1 vote2 ...`. Require 1 to 1000 members and at least one vote count from zero through members. Each number uses 1 to 6 ASCII decimal digits. A single trailing `!` on a vote marks a lost client reply. Validate all fields even if confirmation would stop the simulation early. Return `commitTick/confirmationTick/retries` using one-based ticks and `-` for an absent tick. Count attempts after the first only through confirmation or schedule end. Return `ERROR` for invalid schedules and preserve all unprefixed outputs.",
+    "cases": [
+      [
+        "ROUNDS 3 1 2! 3",
+        "2/3/2"
+      ],
+      [
+        "ROUNDS 4 2 1 0",
+        "-/-/2"
+      ],
+      [
+        "ROUNDS 5 4! 2",
+        "1/-/1"
+      ],
+      [
+        "ROUNDS 1 1 1!",
+        "1/1/0"
+      ],
+      [
+        "ROUNDS 3 2 4",
+        "ERROR"
+      ],
+      [
+        "ROUNDS 3 2!!",
+        "ERROR"
+      ],
+      [
+        "ROUNDS 4 0 3 3",
+        "2/2/1"
+      ]
+    ],
+    "hint": "Which timestamp belongs to the server and which belongs to the client? How can all tokens be checked before an early exit?",
+    "extension": "def solve(line):\n    fields = line.split()\n    if fields[:1] != [\"ROUNDS\"]:\n        return old_solve(line)\n    if len(fields) < 3:\n        return \"ERROR\"\n    try:\n        members = number(fields[1])\n        schedule = []\n        for raw in fields[2:]:\n            lost = raw.endswith(\"!\")\n            votes = number(raw[:-1] if lost else raw)\n            majority(members,votes)\n            schedule.append((votes,lost))\n        report = run_cluster(members,schedule)\n    except ValueError:\n        return \"ERROR\"\n    return f\"{report['committed'] or '-'}/{report['confirmed'] or '-'}/{report['retries']}\"\n",
+    "refs": [
+      "https://raft.github.io/raft.pdf",
+      "https://etcd.io/docs/v3.6/op-guide/failures/",
+      "https://etcd.io/docs/v3.6/faq/"
+    ]
+  },
+  {
+    "id": "15-project-0",
+    "scope": "This browser implementation builds a fact table, a set of RDF-style triples and a matching count query in memory, with a SPARQL template provided for inspection rather than execution by an external engine.",
+    "walk": [
+      "A fact table keeps one row per observation. `ingest` numbers input positions so the latest room is determined by arrival order. It records malformed positions separately. The adapter refuses a partial answer when any item is malformed. `A:R A:R` is a repeated observation while `A:R A:S A:R` describes a genuine return.",
+      "`current` holds the latest room for each device. Assignment replaces the old value without changing the history. For `X:T X:Q Y:T Z:T T`, X has moved to Q, so only Y and Z count toward T. A query using all historical rows would overcount.",
+      "`make_graph` gives devices and rooms different identifiers even when they share the same label. Type triples declare the two classes used in the data and an `inRoom` edge relates each device to one current room. `sparql` produces the corresponding distinct-device query using validated identifiers.",
+      "Run `ingest` with a malformed token and inspect `rejected`. Then compare `count_room` with a direct count of current values. The agreement test checks projection consistency, but it cannot establish whether a late-arriving observation describes an older physical event."
+    ],
+    "source": "import re\n\nROOT = \"https://example.org/dispatch/\"\nTYPE = \"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\"\nLOCATION = ROOT + \"inRoom\"\n\ndef label(value):\n    return bool(re.fullmatch(\"[A-Z][A-Z0-9]{0,15}\", value))\n\ndef ingest(records):\n    rows, current, rejected = [], {}, []\n    repeats = 0\n    for position, token in enumerate(records, 1):\n        device, sep, room = token.partition(\":\")\n        if not sep or not label(device) or not label(room):\n            rejected.append(position)\n            continue\n        same_place = current.get(device) == room\n        repeats += int(same_place)\n        rows.append((position, device, room))\n        current[device] = room\n    return {\"facts\":rows, \"current\":current, \"repeated\":repeats,\n            \"rejected\":rejected}\n\ndef make_graph(current):\n    triples = set()\n    for device, room in current.items():\n        item = ROOT + \"device/\" + device\n        place = ROOT + \"room/\" + room\n        triples.add((item, TYPE, ROOT + \"Device\"))\n        triples.add((place, TYPE, ROOT + \"Room\"))\n        triples.add((item, LOCATION, place))\n    return triples\n\ndef sparql(room):\n    if not label(room):\n        raise ValueError(\"invalid room\")\n    target = ROOT + \"room/\" + room\n    return (\"SELECT (COUNT(DISTINCT ?d) AS ?total) WHERE { \"\n            f\"?d <{LOCATION}> <{target}> . \" + \"}\")\n\ndef count_room(graph, room):\n    target = ROOT + \"room/\" + room\n    return len({d for d,p,o in graph if p == LOCATION and o == target})\n\ndef solve(line):\n    fields = line.split()\n    if not fields or not label(fields[-1]):\n        return \"ERROR\"\n    data = ingest(fields[:-1])\n    if data[\"rejected\"]:\n        return \"ERROR\"\n    graph = make_graph(data[\"current\"])\n    return str(count_room(graph,fields[-1]))\n",
+    "checks": "assert solve(\"A:R B:R R\") == \"2\"\nassert solve(\"A:R A:S R\") == \"0\"\nassert solve(\"R\") == \"0\" and solve(\"A::R R\") == \"ERROR\"\ndata = ingest([\"A:R\", \"A:R\", \"bad\", \"A:S\", \"A:R\"])\nassert data[\"repeated\"] == 1 and data[\"rejected\"] == [3]\nassert data[\"facts\"][-1] == (5, \"A\", \"R\")\ng = make_graph({\"A\":\"A\",\"B\":\"A\"})\nassert len(g) == 5 and count_room(g,\"A\") == 2\nassert \"COUNT(DISTINCT ?d)\" in sparql(\"A\")\nassert count_room(make_graph(data[\"current\"]),\"R\") == list(data[\"current\"].values()).count(\"R\")\n",
+    "assignment": "Add `PATH device records...` with a valid device followed by zero or more device:room observations. Use the existing label rules. Return the requested device’s room sequence joined by `>` in arrival order. Collapse consecutive observations of the same room for that device, even when another device reported between them. Keep returns after a move. Return `NONE` for an unseen device and `ERROR` for any malformed token, including unrelated records. Preserve unprefixed outputs.",
+    "cases": [
+      [
+        "PATH A A:R B:S A:R A:S A:R",
+        "R>S>R"
+      ],
+      [
+        "PATH Z A:R",
+        "NONE"
+      ],
+      [
+        "PATH A A:R A:R A:R",
+        "R"
+      ],
+      [
+        "PATH A A:R B::S",
+        "ERROR"
+      ],
+      [
+        "PATH X",
+        "NONE"
+      ],
+      [
+        "PATH A B:Q A:T A:Q B:T",
+        "T>Q"
+      ]
+    ],
+    "hint": "Does the current snapshot still contain earlier locations? Which previous room matters when observations for multiple devices interleave?",
+    "extension": "def solve(line):\n    fields = line.split()\n    if fields[:1] != [\"PATH\"]:\n        return old_solve(line)\n    if len(fields) < 2 or not label(fields[1]):\n        return \"ERROR\"\n    data = ingest(fields[2:])\n    if data[\"rejected\"]:\n        return \"ERROR\"\n    rooms = []\n    for position, device, room in data[\"facts\"]:\n        if device == fields[1] and (not rooms or rooms[-1] != room):\n            rooms.append(room)\n    return \">\".join(rooms) if rooms else \"NONE\"\n",
+    "refs": [
+      "https://www.w3.org/TR/rdf11-concepts/",
+      "https://www.w3.org/TR/sparql11-query/",
+      "https://docs.python.org/3/library/stdtypes.html"
+    ]
+  },
+  {
+    "id": "16-project-0",
+    "scope": "The browser computes complete optimization traces, checks the derivative numerically and generates a labeled SVG convergence plot as text, with no external plotting library or notebook runtime.",
+    "walk": [
+      "For the loss `x*x` the slope is `2*x`. Gradient descent subtracts the learning rate times that slope from the old value. At a rate of 0.25 each step halves x, so a run starting at 8 reaches 4, 2 and 1 after three updates. Keep the unrounded values until the final format operation.",
+      "`trajectory` stores the starting point at index zero and one more value per update. `numerical_gradient` measures the slope from losses at equal distances on either side. Compare it with `gradient` at both positive and negative x. A tiny floating-point difference is expected.",
+      "`study(8, 6)` compares rates 0.1, 0.25 and 0.8. The last one crosses zero every step even while the loss falls. `convergence_svg` maps the losses to a shared vertical scale and the step number to horizontal position. Inspect its three labeled polylines or the original traces to compare progress.",
+      "Set the rate to 1 in a short trajectory. The sign alternates while the loss stays fixed. The analytic update explains this special case. A different objective would have different stability limits. The adapter rejects oversized runs and prints two decimals only at the end."
+    ],
+    "source": "import math\nimport re\n\ndef loss(x):\n    return x * x\n\ndef gradient(x):\n    return 2 * x\n\ndef numerical_gradient(x, h=0.0001):\n    if h <= 0:\n        raise ValueError(\"positive spacing required\")\n    return (loss(x+h) - loss(x-h)) / (2*h)\n\ndef trajectory(start, steps, rate=0.25):\n    if not 0 <= steps <= 10000 or not 0 < rate <= 1:\n        raise ValueError(\"invalid step budget or rate\")\n    if not math.isfinite(start) or abs(start) > 1000000:\n        raise ValueError(\"start outside study range\")\n    values = [float(start)]\n    for _ in range(steps):\n        x = values[-1]\n        values.append(x - rate * gradient(x))\n    return values\n\ndef study(start, steps):\n    return {r:trajectory(start,steps,r) for r in (0.1,0.25,0.8)}\n\ndef convergence_svg(start, steps):\n    paths = study(start, steps)\n    scale = loss(start) or 1\n    colors = (\"#184c90\", \"#b04625\", \"#146344\")\n    svg = ['<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 240\">',\n           '<title>Squared loss by update number</title>',\n           '<path d=\"M40 25V185H400\" fill=\"none\" stroke=\"black\"/>',\n           '<text x=\"40\" y=\"18\">Loss</text>',\n           f'<text x=\"300\" y=\"205\">Steps 0 to {steps}</text>']\n    for j, (rate, values) in enumerate(paths.items()):\n        points = []\n        for i, value in enumerate(values):\n            px = 40 + 360 * i / max(1, steps)\n            py = 185 - 155 * loss(value) / scale\n            points.append(f\"{px:.2f},{py:.2f}\")\n        coords = \" \".join(points)\n        color = colors[j]\n        svg.append(f'<polyline fill=\"none\" stroke=\"{color}\" points=\"{coords}\"/>')\n        svg.append(f'<text x=\"{40+j*125}\" y=\"229\" fill=\"{color}\">Rate {rate}</text>')\n    return \"\".join(svg) + \"</svg>\"\n\ndef decimal_value(text):\n    if not re.fullmatch(r\"[+-]?[0-9]{1,7}(?:[.][0-9]{1,8})?\", text):\n        raise ValueError(\"invalid decimal\")\n    return float(text)\n\ndef budget(text):\n    if not re.fullmatch(\"[0-9]{1,5}\", text) or int(text) > 10000:\n        raise ValueError(\"invalid step count\")\n    return int(text)\n\ndef solve(line):\n    try:\n        raw_start, raw_steps = line.split()\n        values = trajectory(decimal_value(raw_start), budget(raw_steps))\n        return f\"{values[-1]:.2f}\"\n    except ValueError:\n        return \"ERROR\"\n",
+    "checks": "assert solve(\"8 3\") == \"1.00\"\nassert solve(\"-2 1\") == \"-1.00\"\nassert solve(\"3.125 0\") == \"3.12\"\nassert solve(\"1 -1\") == solve(\"nan 2\") == \"ERROR\"\nassert all(math.isclose(gradient(x), numerical_gradient(x), abs_tol=1e-7)\n           for x in (-5, 0, 2, 11))\nassert trajectory(2, 3, 1) == [2.0,-2.0,2.0,-2.0]\ntrial = study(8, 6)\nassert all(loss(v[-1]) < loss(v[0]) for v in trial.values())\nassert trial[0.8][1] < 0 and trial[0.25][1] > 0\nassert convergence_svg(0, 3).count(\"<polyline\") == 3\n",
+    "assignment": "Add `TARGET start tolerance steps`. Use the original decimal syntax, absolute start at most 1000000, a nonnegative tolerance at most 1000000 and the original step budget of 0 to 10000. Run the original 0.25 update. Return the first step number as text when the unrounded absolute value of x is at most tolerance, checking step zero too. Return `MISS` if no step qualifies and `ERROR` for malformed or out-of-range inputs. Preserve every unprefixed output.",
+    "cases": [
+      [
+        "TARGET 8 1 3",
+        "3"
+      ],
+      [
+        "TARGET -4 1 1",
+        "MISS"
+      ],
+      [
+        "TARGET 0 0 0",
+        "0"
+      ],
+      [
+        "TARGET -0.5 0.5 10",
+        "0"
+      ],
+      [
+        "TARGET 1 0.001 8",
+        "MISS"
+      ],
+      [
+        "TARGET 8 -1 4",
+        "ERROR"
+      ],
+      [
+        "TARGET 2 0.25 5",
+        "3"
+      ]
+    ],
+    "hint": "Which entry of the trajectory represents zero updates? Could comparing a rounded display value stop the run too soon?",
+    "extension": "def solve(line):\n    fields = line.split()\n    if fields[:1] != [\"TARGET\"]:\n        return old_solve(line)\n    if len(fields) != 4:\n        return \"ERROR\"\n    try:\n        start, tol = map(decimal_value, fields[1:3])\n        if not 0 <= tol <= 1000000:\n            return \"ERROR\"\n        values = trajectory(start, budget(fields[3]))\n    except ValueError:\n        return \"ERROR\"\n    for i, value in enumerate(values):\n        if abs(value) <= tol:\n            return str(i)\n    return \"MISS\"\n",
+    "refs": [
+      "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent",
+      "https://docs.python.org/3/library/math.html",
+      "https://docs.python.org/3/library/stdtypes.html"
+    ]
+  }
+]

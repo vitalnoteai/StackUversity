@@ -1,0 +1,467 @@
+[
+  {
+    "id": "17-project-0",
+    "walk": [
+      "A whole unit goes into either training or evaluation. Splitting by unit before selecting the threshold keeps the test units from influencing that choice. Each tuple in arrivals holds the unit, its demand band, a queue length and the eventual delay flag.",
+      "fit examines every integer threshold in a fixed range. The key supplied to min compares error count first and threshold second, so ties always choose the lower threshold. The baseline predicts the majority training class everywhere.",
+      "Enter report to compare false positives, false negatives, precision and recall for two held-out units and their combined results. For 8 2 8, precision divides eight correct alerts by ten alerts, while recall divides them by sixteen actual delays.",
+      "Try 0 0 3 to inspect the empty-alert convention. Then read the graph returned by diagram. Load affects both the queue and delay, so a good prediction alone cannot tell us what an intervention on the queue would achieve."
+    ],
+    "scope": "This browser benchmark trains and evaluates a real threshold rule on synthetic units in memory, with no external data or deployed prediction service.",
+    "source": "def arrivals():\n    rows = []\n    for i, unit in enumerate(\"ABCDEF\"):\n        band = \"busy\" if i % 2 else \"quiet\"\n        for turn in range(12):\n            queue = (turn * 5 + i) % 9 + 2 * (i % 2)\n            delay = queue + (i % 2) + (turn % 4 == 0) >= 6\n            rows.append((unit, band, queue, int(delay)))\n    return rows\n\ndef fit(train):\n    if not train:\n        raise ValueError(\"No training units\")\n    def loss(t):\n        return sum((q >= t) != y for _, _, q, y in train)\n    threshold = min(range(12), key=lambda t: (loss(t), t))\n    majority = 2 * sum(row[3] for row in train) > len(train)\n    return threshold, majority\n\ndef counts(rows, predict):\n    tp = fp = fn = 0\n    for _, _, queue, actual in rows:\n        flag = predict(queue)\n        tp += int(flag and actual)\n        fp += int(flag and not actual)\n        fn += int(not flag and actual)\n    return tp, fp, fn\n\ndef scores(tp, fp, fn):\n    p = round(100 * tp / (tp + fp)) if tp + fp else 0\n    r = round(100 * tp / (tp + fn)) if tp + fn else 0\n    return f\"{p}/{r}\"\n\ndef benchmark():\n    rows = arrivals()\n    train = [r for r in rows if r[0] in \"ABCD\"]\n    test = [r for r in rows if r[0] in \"EF\"]\n    assert {r[0] for r in train}.isdisjoint(r[0] for r in test)\n    threshold, majority = fit(train)\n    log = [f\"holdout E F | threshold {threshold} | n={len(test)}\"]\n    models = [(\"constant\", lambda q: majority), (\"fitted\", lambda q: q >= threshold)]\n    for label, rule in models:\n        for band in (\"quiet\", \"busy\", \"all\"):\n            group = [r for r in test if band == \"all\" or r[1] == band]\n            tp, fp, fn = counts(group, rule)\n            log.append(f\"{label} {band} FP={fp} FN={fn} P/R={scores(tp, fp, fn)}\")\n    return \"\\n\".join(log)\n\ndef solve(line):\n    if line == \"report\":\n        return benchmark()\n    if line == \"diagram\":\n        return \"load -> queue -> delay\\nload -> delay\\nqueue -> alert\"\n    parts = line.split()\n    if len(parts) != 3 or any(not t.isdecimal() or len(t) > 9 for t in parts):\n        return \"INVALID\"\n    return scores(*map(int, parts))\n",
+    "checks": "assert solve(\"8 2 8\") == \"80/50\"\nassert solve(\"0 0 3\") == \"0/0\"\nassert solve(\"-1 3 2\") == \"INVALID\"\nassert counts([(\"Q\", \"quiet\", 0, 1)], lambda _: False) == (0, 0, 1)\nassert fit([(\"A\", \"quiet\", 3, 0), (\"A\", \"quiet\", 7, 1)]) == (4, False)\nassert len(benchmark().splitlines()) == 7\n",
+    "assignment": "Add the prefix f1 followed by TP FP FN using the same three nonnegative decimal counts of at most nine digits. Return the F1 percentage as a whole-number string with Python round, using 200*TP/(2*TP+FP+FN) and zero for a zero denominator. Return INVALID for malformed prefixed requests. Preserve every unprefixed result.",
+    "cases": [
+      [
+        "f1 8 2 8",
+        "62"
+      ],
+      [
+        "f1 4 0 0",
+        "100"
+      ],
+      [
+        "f1 0 0 0",
+        "0"
+      ],
+      [
+        "f1 2 1 1",
+        "67"
+      ],
+      [
+        "f1 1 -1 3",
+        "INVALID"
+      ],
+      [
+        "f1 3 2",
+        "INVALID"
+      ]
+    ],
+    "hint": "Can you compute F1 from the raw counts without reusing the rounded precision and recall? Which denominator can be zero?",
+    "extension": "def solve(line):\n    items = line.split()\n    if items[:1] != [\"f1\"]:\n        return old_solve(line)\n    if len(items) != 4 or any(not t.isdecimal() or len(t)>9 for t in items[1:]):\n        return \"INVALID\"\n    a,b,c = map(int,items[1:])\n    d = 2*a+b+c\n    return str(round(200*a/d)) if d else \"0\"\n",
+    "refs": [
+      "https://scikit-learn.org/stable/common_pitfalls.html",
+      "https://scikit-learn.org/stable/modules/model_evaluation.html",
+      "https://scikit-learn.org/stable/modules/cross_validation.html"
+    ]
+  },
+  {
+    "id": "18-project-0",
+    "walk": [
+      "The signal has eight samples. A pulse lifts one position and lowers its neighbor by the same amount. That creates a predictable pattern while leaving the average unchanged. A threshold on the average supplies a deliberately limited baseline.",
+      "train fits a hidden neuron followed by a probability output. Each list of weights ends with a bias, so appending 1 to the input makes the bias part of a dot product. For 4 2, each of two outputs learns four weights and one bias.",
+      "The variable error is the output derivative for binary cross-entropy with a sigmoid output. hidden_error sends it back through the old output weight and the derivative of tanh. Both gradients must refer to the same parameter values.",
+      "Run report for separate errors at low and high noise across three initializations. The evaluation examples never enter training. Run weights for a JSON snapshot of the first model. This experiment tests one fixed pulse location. Move the pulse two positions in the evaluation generator to investigate sensitivity to position."
+    ],
+    "scope": "The browser trains a small network and serializes its weights in memory using scalar Python arithmetic, without a tensor runtime or persistent model file.",
+    "source": "import json\nimport math\nfrom random import Random\n\ndef waves(seed, pairs):\n    rng = Random(seed)\n    rows = []\n    for noise in (0.1, 0.9):\n        for _ in range(pairs):\n            base = [rng.uniform(-noise, noise) for _ in range(8)]\n            for label in (0, 1):\n                x = base.copy()\n                x[3] += label\n                x[4] -= label\n                rows.append((x, label, noise))\n    return rows\n\ndef forward(model, x):\n    w, v = model\n    if len(w) != len(x) + 1:\n        raise ValueError(\"Input width mismatch\")\n    h = math.tanh(sum(a*b for a, b in zip(w, x + [1.])))\n    p = 1 / (1 + math.exp(-(v[0]*h + v[1])))\n    return h, p\n\ndef train(seed):\n    rng = Random(seed)\n    rows = waves(40, 16)\n    w = [rng.uniform(-.2, .2) for _ in range(9)]\n    v = [.4, 0.]\n    for epoch in range(14):\n        rng.shuffle(rows)\n        for x, y, noise in rows:\n            h, p = forward((w, v), x)\n            error = p - y\n            hidden_error = error * v[0] * (1 - h*h)\n            for j, value in enumerate(x + [1.]):\n                w[j] -= .06 * hidden_error * value\n            v[0] -= .06 * error * h\n            v[1] -= .06 * error\n    return w, v\n\ndef report():\n    held = waves(81, 12)\n    log = [\"seed noise network_errors mean_errors total\"]\n    for seed in (2, 7, 11):\n        model = train(seed)\n        for level in (0.1, 0.9):\n            rows = [(x, y) for x, y, n in held if n == level]\n            net = sum((forward(model,x)[1] >= .5) != y for x,y in rows)\n            base = sum((sum(x)/len(x) > 0) != y for x,y in rows)\n            log.append(f\"{seed} {level} {net} {base} {len(rows)}\")\n    return \"\\n\".join(log)\n\ndef solve(line):\n    if line == \"report\":\n        return report()\n    if line == \"weights\":\n        return json.dumps({\"widths\":[8,1,1],\"weights\":train(2)})\n    parts = line.split()\n    if len(parts) != 2 or any(not t.isdecimal() or len(t)>6 for t in parts):\n        return \"INVALID\"\n    inputs, outputs = map(int, parts)\n    if min(inputs, outputs) < 1:\n        return \"INVALID\"\n    return str((inputs + 1)*outputs)\n",
+    "checks": "assert solve(\"4 2\") == \"10\"\nassert solve(\"0 2\") == \"INVALID\"\nassert len(waves(3, 2)) == 8\nassert forward(([0.]*9,[0.,0.]), [0.]*8) == (0., .5)\nmodel = json.loads(solve(\"weights\"))[\"weights\"]\nassert list(map(len,model)) == [9,2]\nassert forward(model,[0.,0.,0.,1.,-1.,0.,0.,0.])[1] > .5\nassert len(report().splitlines()) == 7\n",
+    "assignment": "Add layers followed by 2 to 8 positive decimal widths, each at most six digits. Return the total parameter count as a string for the chain of dense layers connecting consecutive widths, including one bias per output per layer. Return INVALID for malformed prefixed requests. Keep every unprefixed result unchanged.",
+    "cases": [
+      [
+        "layers 8 1 1",
+        "11"
+      ],
+      [
+        "layers 4 3 2",
+        "23"
+      ],
+      [
+        "layers 2 2",
+        "6"
+      ],
+      [
+        "layers 1 1 1 1",
+        "6"
+      ],
+      [
+        "layers 2 0 1",
+        "INVALID"
+      ],
+      [
+        "layers 4",
+        "INVALID"
+      ]
+    ],
+    "hint": "Which pairs of neighboring widths form a layer? Is the intermediate width counted as both an output and the next input?",
+    "extension": "def solve(line):\n    a=line.split()\n    if a[:1]!=[\"layers\"]:\n        return old_solve(line)\n    if not 3<=len(a)<=9 or any(not v.isdecimal() or len(v)>6 or int(v)<1 for v in a[1:]):\n        return \"INVALID\"\n    dims=list(map(int,a[1:]))\n    return str(sum((m+1)*n for m,n in zip(dims,dims[1:])))\n",
+    "refs": [
+      "https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html",
+      "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html",
+      "https://docs.python.org/3/library/random.html",
+      "https://docs.python.org/3/library/json.html"
+    ]
+  },
+  {
+    "id": "19-project-0",
+    "walk": [
+      "Only lookup can read the manual. The gate checks the requested operation before considering evidence, so write 3 stays blocked. The number in lookup 3 tests the decision contract. For actual retrieval, run ask store cartons.",
+      "retrieve scores a passage by the number of distinct matching terms. Sorting by negative score and then ID makes ties deterministic. The adapted version maps a few explicitly chosen synonyms to the manual vocabulary. It uses a fixed dictionary and runs no generative model.",
+      "verify checks that the passage ID exists and that the answer exactly matches its text. This prevents invented quotations in this extractive design. It cannot establish whether the selected passage answers the question.",
+      "Enter report to compare the literal baseline and adapted retrieval on a separate query list. Read the ticks as simulated work units for term normalization, scanning and verification. Add a misleading word to a question and check whether the ranking still makes sense."
+    ],
+    "scope": "A deterministic in-process tool handler retrieves and verifies extracts from fictional manuals, with simulated timing and no network server or live language model.",
+    "source": "import re\n\nMANUAL = {\n    \"B1\": \"Store boxes on shelf three.\",\n    \"C2\": \"Charge scanners at dock two.\",\n    \"D3\": \"Place labels inside the lid.\"\n}\nALIASES = {\"cartons\":\"boxes\", \"recharge\":\"charge\", \"stickers\":\"labels\"}\nHELD = [(\"cartons\", \"B1\"), (\"recharge\", \"C2\"),\n        (\"stickers\", \"D3\"), (\"shelf\", \"B1\"), (\"weather\", None)]\n\ndef gate(tool, count):\n    if tool != \"lookup\":\n        return \"BLOCK\"\n    return \"ANSWER\" if count > 0 else \"ABSTAIN\"\n\ndef words(text):\n    return set(re.findall(\"[a-z]+\", text.lower()))\n\ndef retrieve(query, adapted):\n    terms = words(query)\n    if adapted:\n        terms = {ALIASES.get(w,w) for w in terms}\n    hits = []\n    for key, passage in MANUAL.items():\n        score = len(terms & words(passage))\n        if score:\n            hits.append((-score, key))\n    return [key for _, key in sorted(hits)]\n\ndef verify(key, quote):\n    return key in MANUAL and MANUAL[key] == quote\n\ndef handle(tool, query, adapted=True):\n    if tool != \"lookup\":\n        return \"BLOCK\", None, 1\n    if len(query)>250:\n        return \"INVALID\", None, 1\n    ids = retrieve(query, adapted)\n    ticks = 1 + len(MANUAL) + int(adapted)*len(words(query))\n    if not ids:\n        return \"ABSTAIN\", None, ticks\n    key = ids[0]\n    quote = MANUAL[key]\n    if not verify(key, quote):\n        return \"ABSTAIN\", None, ticks+1\n    return f\"[{key}] {quote}\", key, ticks+1\n\ndef report():\n    rows = [\"simulated | exact ID or abstention | total ticks\"]\n    for name, mode in [(\"literal\", False), (\"adapted\", True)]:\n        runs = [handle(\"lookup\", q, mode) for q,_ in HELD]\n        ok = sum(r[1]==goal for r,(_,goal) in zip(runs, HELD))\n        rows.append(f\"{name} {ok}/{len(HELD)} {sum(r[2] for r in runs)}\")\n    return \"\\n\".join(rows)\n\ndef solve(line):\n    if line == \"report\":\n        return report()\n    if line.startswith(\"ask \"):\n        return handle(\"lookup\",line[4:])[0]\n    a = line.split()\n    if not a or a[0] != \"lookup\":\n        return \"BLOCK\"\n    if len(a)!=2 or not a[1].isdecimal() or len(a[1])>9:\n        return \"INVALID\"\n    return gate(a[0],int(a[1]))\n",
+    "checks": "assert solve(\"lookup 0\") == \"ABSTAIN\"\nassert solve(\"write 3\") == \"BLOCK\"\nassert handle(\"edit\",\"labels\") == (\"BLOCK\",None,1)\nassert solve(\"ask cartons\") == \"[B1] Store boxes on shelf three.\"\nassert not verify(\"C2\",MANUAL[\"D3\"])\nassert not verify(\"X\",\"\")\nassert retrieve(\"labels shelf\",True) == [\"B1\",\"D3\"]\nassert \"adapted 5/5\" in report()\n",
+    "assignment": "Support find followed by a space and a free-text query of 1 to 250 characters after trimming. Use adapted retrieval. Return all matching IDs as a comma-separated string in descending match count then ascending ID order. Use ABSTAIN for zero matches and INVALID for missing or overlong queries. Preserve all unprefixed requests.",
+    "cases": [
+      [
+        "find shelf",
+        "B1"
+      ],
+      [
+        "find stickers boxes",
+        "B1,D3"
+      ],
+      [
+        "find labels lid boxes",
+        "D3,B1"
+      ],
+      [
+        "find dock recharge",
+        "C2"
+      ],
+      [
+        "find wind",
+        "ABSTAIN"
+      ],
+      [
+        "find",
+        "INVALID"
+      ]
+    ],
+    "hint": "Does the existing retrieval helper already produce sorted IDs? How do no matches and a missing query differ?",
+    "extension": "def solve(line):\n    if line!=\"find\" and not line.startswith(\"find \"):\n        return old_solve(line)\n    q=line[4:].strip()\n    if not 1<=len(q)<=250:\n        return \"INVALID\"\n    return \",\".join(retrieve(q,True)) or \"ABSTAIN\"\n",
+    "refs": [
+      "https://modelcontextprotocol.io/specification/latest/server/tools",
+      "https://docs.python.org/3/library/collections.html",
+      "https://docs.python.org/3/library/functions.html"
+    ]
+  },
+  {
+    "id": "20-project-0",
+    "walk": [
+      "The change request allows exactly one edit. A crate fits when its weight is at most the limit, including equality. The proposed patch also permits one extra unit. audit runs a separate table of expected outcomes against every revision and checks the allowed edit surface.",
+      "Run review to see which example falsifies each revision. Run diff to compare the proposal with the repair. The programs being compared are named local functions. Inspect the returned text without executing a patch supplied from outside.",
+      "The release gate requires successful checks, recorded approval and a matching revision. For 110 the first two facts hold but review belongs to another revision, so the change stays on hold. Try changing the simulated approval from repair to proposal and rerun the checks to see stale approval caught."
+    ],
+    "scope": "A disposable in-memory revision table supports a real regression test, textual diff and review gate without touching a repository, invoking an agent or merging changes.",
+    "source": "from difflib import unified_diff\n\nSPEC = \"Allow loads from zero through the stated limit, in load.py only.\"\nPOLICY = {\"read\": (\"load.py\",\"fixtures\"), \"write\": (\"load.py\",),\n          \"publish\": False, \"network\": False}\nFIXTURES = ((0,0,True),(1,3,True),(3,3,True),(4,3,False),(-1,3,False))\n\ndef original(weight, limit):\n    return 0 <= weight < limit\n\ndef proposal(weight, limit):\n    return 0 <= weight <= limit+1\n\ndef repair(weight, limit):\n    return 0 <= weight <= limit\n\nREVISIONS = {\n    \"base\": (original,\"return 0 <= weight < limit\"),\n    \"proposal\": (proposal,\"return 0 <= weight <= limit+1\"),\n    \"repair\": (repair,\"return 0 <= weight <= limit\")\n}\n\ndef change(before, after):\n    a = [REVISIONS[before][1] + \"\\n\"]\n    b = [REVISIONS[after][1] + \"\\n\"]\n    return \"\".join(unified_diff(a,b,fromfile=before,tofile=after))\n\ndef failures(fn):\n    return [(w,cap) for w,cap,want in FIXTURES if fn(w,cap) != want]\n\ndef gate(passed, reviewed, same):\n    return \"MERGE\" if passed and reviewed and same else \"HOLD\"\n\ndef audit(revision, touched, approved):\n    if revision not in REVISIONS or set(touched) != set(POLICY[\"write\"]):\n        return \"HOLD\", [\"scope\"]\n    fn, _ = REVISIONS[revision]\n    failed = failures(fn)\n    status = gate(not failed, approved in REVISIONS, approved==revision)\n    return status, failed\n\ndef report():\n    out = [SPEC, f\"policy {POLICY}\"]\n    for rev in REVISIONS:\n        status, bad = audit(rev,[\"load.py\"],\"repair\")\n        out.append(f\"{rev} fails {bad} -> {status}\")\n    return \"\\n\".join(out)\n\ndef solve(line):\n    if line == \"review\":\n        return report()\n    if line == \"diff\":\n        return change(\"base\",\"proposal\") + change(\"proposal\",\"repair\")\n    flags = line.strip()\n    if len(flags)!=3 or not set(flags)<=set(\"01\"):\n        return \"HOLD\"\n    return gate(*(f==\"1\" for f in flags))\n",
+    "checks": "assert solve(\"111\") == \"MERGE\"\nassert solve(\"110\") == \"HOLD\"\nassert failures(proposal) == [(4,3)]\nassert failures(repair) == []\nassert audit(\"repair\",[\"load.py\"],\"proposal\")[0] == \"HOLD\"\nassert audit(\"repair\",[\"load.py\",\"policy\"],\"repair\")[0] == \"HOLD\"\nassert audit(\"repair\",[\"load.py\"],\"repair\")[0] == \"MERGE\"\nassert \"+return 0 <= weight <= limit\" in solve(\"diff\")\n",
+    "assignment": "Accept why followed by one three-digit binary string. Return the first failed condition as TESTS, REVIEW or REVISION in that order, or MERGE when all three pass. Return INVALID for malformed prefixed requests. Preserve all unprefixed results.",
+    "cases": [
+      [
+        "why 111",
+        "MERGE"
+      ],
+      [
+        "why 011",
+        "TESTS"
+      ],
+      [
+        "why 101",
+        "REVIEW"
+      ],
+      [
+        "why 110",
+        "REVISION"
+      ],
+      [
+        "why 000",
+        "TESTS"
+      ],
+      [
+        "why 11",
+        "INVALID"
+      ]
+    ],
+    "hint": "What distinguishes a malformed flag from a valid failed check? How can flag order set the priority?",
+    "extension": "def solve(line):\n    parts=line.split()\n    if parts[:1]!=[\"why\"]:\n        return old_solve(line)\n    if len(parts)!=2 or len(parts[1])!=3 or not set(parts[1])<=set(\"01\"):\n        return \"INVALID\"\n    for state,label in zip(parts[1],(\"TESTS\",\"REVIEW\",\"REVISION\")):\n        if state==\"0\":\n            return label\n    return \"MERGE\"\n",
+    "refs": [
+      "https://docs.python.org/3/library/difflib.html",
+      "https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request",
+      "https://git-scm.com/docs/git-diff"
+    ]
+  },
+  {
+    "id": "20-cap-0",
+    "walk": [
+      "This platform ingests fictional warehouse events. Each event has a unique ID and a class. ingest ignores exact replays and rejects conflicting reuse of an ID. Each indexed event inherits its parent category, so a search for device also finds scanners.",
+      "A simple threshold classifier labels slow deliveries. fit chooses its threshold on training pairs only. The drill compares this rule with a constant prediction on different rows. A small synthetic test can catch a broken decision rule but gives little evidence of real-world accuracy.",
+      "Run drill to watch an outage. The service checks authorization first, then requires two agreeing replicas. With one surviving copy it defers. The drill restores a second copy from the saved snapshot and queries again. The response log counts every outcome.",
+      "The proposed patch permits one replica. Independent policy examples reject it, so the simulation returns to the previous quorum. Try 1 0 1 and 1 0 2. Only the second reaches the evidence check. The counters and restored IDs provide a record of the difference."
+    ],
+    "scope": "The browser builds and exercises a real in-memory event index, model and fault simulation, with no actual distributed durability, identity provider, deployment or external service.",
+    "source": "from collections import Counter\n\nPARENT = {\"scanner\":\"device\", \"printer\":\"device\", \"cart\":\"transport\"}\nTRAIN = [(1,0),(3,0),(4,0),(5,1),(7,1),(9,1)]\nHELD = [(2,0),(4,1),(6,1),(8,1)]\n\ndef fit(rows):\n    return min(range(11), key=lambda t: sum((x>=t)!=y for x,y in rows))\n\ndef compare():\n    threshold = fit(TRAIN)\n    constant = sum(y for _,y in TRAIN)*2 > len(TRAIN)\n    return {name:sum(fn(x)==y for x,y in HELD) for name,fn in\n            [(\"baseline\",lambda x:constant), (\"trained\",lambda x:x>=threshold)]}\n\ndef ingest(store, key, kind, delay):\n    if kind not in PARENT or not key or delay<0:\n        raise ValueError(\"Invalid event\")\n    record = (kind,delay)\n    if key in store and store[key]!=record:\n        raise ValueError(\"Conflicting event\")\n    fresh = key not in store\n    store[key] = record\n    return fresh\n\ndef index(store):\n    lookup = {}\n    for key,(kind,delay) in store.items():\n        for tag in (kind,PARENT[kind]):\n            lookup.setdefault(tag,[]).append(key)\n    return lookup\n\ndef gate(auth, evidence, live, quorum=2):\n    if not auth:\n        return \"DENY\"\n    if live<quorum:\n        return \"DEFER\"\n    return \"SERVE\" if evidence else \"ABSTAIN\"\n\ndef read(copies, auth, tag, counters):\n    live = [c for c in copies if c is not None] if auth else []\n    same = max(([b for b in live if b==a] for a in live),key=len,default=[])\n    ids = sorted(index(same[0]).get(tag,[])) if len(same)>=2 else []\n    status = gate(auth,len(ids),len(same))\n    counters[status] += 1\n    if status!=\"SERVE\":\n        return status\n    threshold = fit(TRAIN)\n    return status+\" \"+\" \".join(f\"{k} slow={int(same[0][k][1]>=threshold)}\" for k in ids)\n\ndef reviewed(q):\n    probes = [(0,1,3,\"DENY\"),(1,1,1,\"DEFER\"),(1,0,2,\"ABSTAIN\"),(1,1,2,\"SERVE\")]\n    return all(gate(a,n,r,q)==expected for a,n,r,expected in probes)\n\ndef drill():\n    db, log = {}, Counter()\n    ingest(db,\"K1\",\"scanner\",6)\n    ingest(db,\"K2\",\"cart\",2)\n    replay = ingest(db,\"K1\",\"scanner\",6)\n    snapshot = db.copy()\n    replicas = [db.copy() for _ in range(3)]\n    out = [f\"new replay={replay}\", f\"correct out of four {compare()}\"]\n    out.append(read(replicas,False,\"device\",log))\n    out.append(read(replicas,True,\"device\",log))\n    replicas[1:] = [None,None]\n    out.append(read(replicas,True,\"device\",log))\n    replicas[1] = snapshot.copy()\n    out.append(read(replicas,True,\"device\",log))\n    out.append(read(replicas,True,\"missing\",log))\n    quorum = 1 if reviewed(1) else 2\n    out.append(f\"reviewed quorum={quorum} outcomes={dict(log)}\")\n    return \"\\n\".join(out)\n\ndef solve(line):\n    if line==\"drill\":\n        return drill()\n    p = line.split()\n    if len(p)!=3 or p[0] not in (\"0\",\"1\") or not p[1].isdecimal() or len(p[1])>9:\n        return \"INVALID\"\n    if p[2] not in (\"0\",\"1\",\"2\",\"3\"):\n        return \"INVALID\"\n    return gate(int(p[0]),int(p[1]),int(p[2]))\n",
+    "checks": "assert solve(\"0 1 0\") == \"DENY\"\nassert solve(\"1 0 1\") == \"DEFER\"\nassert reviewed(2) and not reviewed(1)\nassert compare() == {\"baseline\":1,\"trained\":3}\nassert drill().count(\"SERVE K1 slow=1\") == 2\nassert read([{},{\"X\":(\"cart\",2)},None],True,\"cart\",Counter()) == \"DEFER\"\ndb = {}\nassert ingest(db,\"A\",\"printer\",1) and not ingest(db,\"A\",\"printer\",1)\ntry:\n    ingest(db,\"A\",\"printer\",2)\n    assert False\nexcept ValueError:\n    assert db[\"A\"] == (\"printer\",1)\n",
+    "assignment": "Add quorum followed by four space-separated decimal integers of at most nine digits each for authorization, evidence count, live replicas and total replicas. Require authorization 0 or 1, evidence 0 to 999999999, total 1 to 99 and live between zero and total. Use a strict majority of the total replicas and retain the original decision order. Return INVALID for malformed prefixed requests. Preserve every unprefixed output.",
+    "cases": [
+      [
+        "quorum 1 1 2 4",
+        "DEFER"
+      ],
+      [
+        "quorum 1 1 3 4",
+        "SERVE"
+      ],
+      [
+        "quorum 0 3 0 5",
+        "DENY"
+      ],
+      [
+        "quorum 1 0 3 5",
+        "ABSTAIN"
+      ],
+      [
+        "quorum 1 1 1 1",
+        "SERVE"
+      ],
+      [
+        "quorum 1 0 4 3",
+        "INVALID"
+      ]
+    ],
+    "hint": "How many votes are needed beyond half when the replica count is even? Which gate can already accept that threshold?",
+    "extension": "def solve(line):\n    p=line.split()\n    if p[:1]!=[\"quorum\"]:\n        return old_solve(line)\n    if len(p)!=5 or any(not q.isdecimal() or len(q)>9 for q in p[1:]):\n        return \"INVALID\"\n    a,n,r,total=map(int,p[1:])\n    if a>1 or n>999999999 or not 1<=total<=99 or r>total:\n        return \"INVALID\"\n    return gate(a,n,r,total//2+1)\n",
+    "refs": [
+      "https://docs.python.org/3/library/collections.html",
+      "https://scikit-learn.org/stable/common_pitfalls.html",
+      "https://docs.python.org/3/library/unittest.html"
+    ]
+  },
+  {
+    "id": "21-project-0",
+    "walk": [
+      "The protocol fixes the metric, workload count, resampling count and seeds before simulation. Each hardware block runs both scheduling rules on the same toy jobs. A seeded coin decides which runs first. The second run gets a small synthetic warm-cache advantage, making execution order consequential.",
+      "Enter trial to inspect the schedule and every paired completion time. completion adds each job's running completion time to the total. Shorter jobs first can reduce this total, even though the final job finishes at the same time on either schedule.",
+      "For 7:4,5:4, the paired reductions are three and one. reduction reports their mean. bootstrap resamples entire block differences so a fast machine's candidate run cannot be matched to a different machine's baseline.",
+      "Try 3:8 to see a regression. Compare repeated trial reports for exact replay. The percentile interval describes resampling uncertainty for the simulated blocks under an independence assumption. Repeating the same seed supplies no additional observations."
+    ],
+    "scope": "This in-browser simulation records a fixed protocol and deterministic replay with paired resampling, without creating an external timestamped registration or measuring physical hardware.",
+    "source": "from random import Random\nfrom statistics import mean\nimport re\n\nPROTOCOL = (\"total completion time reduction\", 10, 1000, 42, 91)\n\ndef parse_pairs(text):\n    fields = text.split(\",\")\n    if len(fields)>200 or any(not re.fullmatch(r\"-?[0-9]{1,9}:-?[0-9]{1,9}\",f) for f in fields):\n        raise ValueError(\"Expected integer pairs\")\n    return [tuple(map(int,f.split(\":\"))) for f in fields]\n\ndef reduction(pairs):\n    if not pairs:\n        raise ValueError(\"No blocks\")\n    return mean(a-b for a,b in pairs)\n\ndef completion(jobs):\n    elapsed = total = 0\n    for duration in jobs:\n        elapsed += duration\n        total += elapsed\n    return total\n\ndef simulate():\n    _,blocks,_,seed,_ = PROTOCOL\n    rng = Random(seed)\n    log = []\n    for block in range(blocks):\n        jobs = [rng.randint(1,8) for _ in range(5)]\n        speed_cost = rng.choice((1,2))\n        order = rng.choice((\"AB\",\"BA\"))\n        scores = {}\n        for position,key in enumerate(order):\n            queue = jobs if key==\"A\" else sorted(jobs)\n            scores[key] = completion(queue)*speed_cost - position\n        log.append((block,order,scores[\"A\"],scores[\"B\"]))\n    return log\n\ndef bootstrap(pairs):\n    if not pairs:\n        raise ValueError(\"No blocks\")\n    _,_,reps,_,seed = PROTOCOL\n    rng = Random(seed)\n    changes = [a-b for a,b in pairs]\n    draws = sorted(mean(rng.choices(changes,k=len(changes))) for _ in range(reps))\n    # Nearest-rank percentile endpoints for 1,000 replicates.\n    return draws[24],draws[974]\n\ndef report():\n    log = simulate()\n    pairs = [(a,b) for _,_,a,b in log]\n    lo,hi = bootstrap(pairs)\n    out = [str(PROTOCOL),\"block order baseline candidate\"]\n    out += [f\"{i} {order} {a} {b}\" for i,order,a,b in log]\n    out.append(f\"mean {reduction(pairs):.2f} | 95% interval [{lo:.2f}, {hi:.2f}]\")\n    return \"\\n\".join(out)\n\ndef solve(line):\n    if line==\"trial\":\n        return report()\n    try:\n        return f\"{reduction(parse_pairs(line)):.2f}\"\n    except ValueError:\n        return \"INVALID\"\n",
+    "checks": "assert solve(\"7:4,5:4\") == \"2.00\"\nassert solve(\"3:8\") == \"-5.00\"\nassert solve(\"1:2,\") == \"INVALID\"\nassert completion([4,1]) == 9 and completion([1,4]) == 6\nassert bootstrap([(5,6),(7,8)]) == (-1,-1)\nassert simulate() == simulate() and len(simulate()) == 10\nassert len(report().splitlines()) == 13\n",
+    "assignment": "Add the prefix wins followed by a space and 1 to 200 comma-separated baseline:candidate integer pairs using parse_pairs. Count candidate wins where its time is smaller, exact ties and losses. Return three integers in that order separated by slashes. Return INVALID on malformed prefixed input. Preserve all other outputs.",
+    "cases": [
+      [
+        "wins 4:2,3:3,1:4",
+        "1/1/1"
+      ],
+      [
+        "wins 1:5",
+        "0/0/1"
+      ],
+      [
+        "wins 6:2,8:3",
+        "2/0/0"
+      ],
+      [
+        "wins 4:4,1:1",
+        "0/2/0"
+      ],
+      [
+        "wins 1:2,",
+        "INVALID"
+      ],
+      [
+        "wins",
+        "INVALID"
+      ]
+    ],
+    "hint": "Which sign of baseline minus candidate indicates a win? How can you check that every block was counted exactly once?",
+    "extension": "def solve(line):\n    if line!=\"wins\" and not line.startswith(\"wins \"):\n        return old_solve(line)\n    try:\n        pairs=parse_pairs(line[5:])\n    except ValueError:\n        return \"INVALID\"\n    good=sum(a>b for a,b in pairs)\n    same=sum(a==b for a,b in pairs)\n    return f\"{good}/{same}/{len(pairs)-good-same}\"\n",
+    "refs": [
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html",
+      "https://docs.python.org/3/library/random.html",
+      "https://help.osf.io/article/330-registrations"
+    ]
+  },
+  {
+    "id": "22-project-0",
+    "walk": [
+      "The embedded observations are the 50 setosa rows and 50 versicolor rows from scikit-learn 1.8.0 load_iris, selected by name in original order. Each eight-digit record holds four two-digit measurements in tenths of a centimeter. For example, 51351402 decodes to 5.1, 3.5, 1.4 and 0.2 cm.",
+      "Run setosa or versicolor. zip(*rows) gathers one feature at a time. table divides each integer total by ten times the sample count, then calculates versicolor minus setosa before formatting. Run delta to inspect the signed differences.",
+      "Run audit to compare the computed measurements with the twelve entries transcribed from Fisher's Table II on page 181. It reports the largest absolute discrepancy using an absolute tolerance of 1e-10 cm and zero relative tolerance. Alter one measurement and check whether the comparison detects it.",
+      "Run accuracy for a separate modern benchmark. These five counts were independently checked with a linear SVC on all 150 Iris rows, including virginica, using C=1, random_state=42 and five unshuffled stratified folds without scaling. The browser replays the recorded counts and recomputes the pooled score. Only the two-species table is reconstructed here from individual observations."
+    ],
+    "scope": "The browser recomputes Table II from 100 embedded observations and pools recorded fold counts, while classifier fitting on all 150 rows took place separately with scikit-learn 1.8.0.",
+    "source": "from math import isclose\n\n# scikit-learn 1.8.0 load_iris, two named classes, in source order.\nFEATURES = (\"sepal length\",\"sepal width\",\"petal length\",\"petal width\")\nPACKED = {\n    \"setosa\": (\n        \"51351402 49301402 47321302 46311502 50361402 54391704 46341403 50341502 44291402 49311501 \"\n        \"54371502 48341602 48301401 43301101 58401202 57441504 54391304 51351403 57381703 51381503 \"\n        \"54341702 51371504 46361002 51331705 48341902 50301602 50341604 52351502 52341402 47321602 \"\n        \"48311602 54341504 52411501 55421402 49311502 50321202 55351302 49361401 44301302 51341502 \"\n        \"50351303 45231303 44321302 50351606 51381904 48301403 51381602 46321402 53371502 50331402 \"\n    ),\n    \"versicolor\": (\n        \"70324714 64324515 69314915 55234013 65284615 57284513 63334716 49243310 66294613 52273914 \"\n        \"50203510 59304215 60224010 61294714 56293613 67314414 56304515 58274110 62224515 56253911 \"\n        \"59324818 61284013 63254915 61284712 64294313 66304414 68284814 67305017 60294515 57263510 \"\n        \"55243811 55243710 58273912 60275116 54304515 60344516 67314715 63234413 56304113 55254013 \"\n        \"55264412 61304614 58264012 50233310 56274213 57304212 57294213 62294313 51253011 57284113 \"\n    ),\n}\n# Reference only. The calculation below uses the raw records.\nPAPER = {\n    \"setosa\": (5.006,3.428,1.462,0.246),\n    \"versicolor\": (5.936,2.770,4.260,1.326),\n    \"delta\": (0.930,-0.658,2.798,1.080)\n}\n# Recorded correct and total counts, all three classes, linear SVC.\nFOLDS = [[29,30],[30,30],[29,30],[29,30],[30,30]]\n\ndef decode(text):\n    rows = []\n    for token in text.split():\n        if len(token)!=8 or not token.isdecimal():\n            raise ValueError(\"Corrupted measurement row\")\n        rows.append([int(token[i:i+2]) for i in range(0,8,2)])\n    if len(rows)!=50:\n        raise ValueError(\"Expected 50 rows per group\")\n    return rows\n\ndef table():\n    result = {}\n    for label,text in PACKED.items():\n        rows = decode(text)\n        result[label] = [sum(col)/(10*len(rows)) for col in zip(*rows)]\n    result[\"delta\"] = [v-s for v,s in zip(result[\"versicolor\"],result[\"setosa\"])]\n    return result\n\ndef audit(observed):\n    errors = []\n    for key,expected in PAPER.items():\n        if key not in observed or len(observed[key])!=4:\n            return \"INVALID\"\n        for label,a,b in zip(FEATURES,observed[key],expected):\n            errors.append((abs(a-b),key,label,isclose(a,b,rel_tol=0,abs_tol=1e-10)))\n    gap,key,label,_ = max(errors)\n    status = \"PASS\" if all(row[3] for row in errors) else \"CHECK\"\n    return f\"{status} | sklearn 1.8.0 | n=50+50 | max {gap:.3g} cm {key} {label}\"\n\ndef pooled(folds):\n    if not folds or any(not 0<=ok<=n or n<=0 for ok,n in folds):\n        raise ValueError(\"Invalid folds\")\n    return sum(ok for ok,n in folds) / sum(n for ok,n in folds)\n\ndef solve(line):\n    query = line.strip()\n    if query==\"accuracy\":\n        return f\"{pooled(FOLDS):.3f}\"\n    observed = table()\n    if query==\"audit\":\n        return audit(observed)\n    if query not in observed:\n        return \"INVALID\"\n    return \" \".join(f\"{value:.3f}\" for value in observed[query])\n",
+    "checks": "assert solve(\"accuracy\") == \"0.980\"\nassert solve(\"delta\") == \"0.930 -0.658 2.798 1.080\"\nassert solve(\"audit\").startswith(\"PASS\")\nassert decode(PACKED[\"setosa\"])[0] == [51,35,14,2]\nassert sum(len(decode(text)) for text in PACKED.values()) == 100\nassert pooled([(1,1),(0,3)]) == .25\nchanged = table()\nchanged[\"setosa\"][2] += .002\nassert audit(changed).startswith(\"CHECK\")\nassert solve(\"virginica\") == \"INVALID\"\n",
+    "assignment": "Add omit followed by one digit 1 through 5. Drop that one recorded fold and return the remaining pooled accuracy to three places. Number folds from one and keep the original denominator of each retained fold. Use INVALID for malformed prefixed requests and preserve all unprefixed outputs.",
+    "cases": [
+      [
+        "omit 1",
+        "0.983"
+      ],
+      [
+        "omit 2",
+        "0.975"
+      ],
+      [
+        "omit 3",
+        "0.983"
+      ],
+      [
+        "omit 4",
+        "0.983"
+      ],
+      [
+        "omit 5",
+        "0.975"
+      ],
+      [
+        "omit 0",
+        "INVALID"
+      ],
+      [
+        "omit 6",
+        "INVALID"
+      ]
+    ],
+    "hint": "Which list index corresponds to fold one? Can you build a filtered list without changing FOLDS for later requests?",
+    "extension": "def solve(line):\n    p=line.split()\n    if p[:1]!=[\"omit\"]:\n        return old_solve(line)\n    if len(p)!=2 or p[1] not in (\"1\",\"2\",\"3\",\"4\",\"5\"):\n        return \"INVALID\"\n    kept=[row for i,row in enumerate(FOLDS,1) if i!=int(p[1])]\n    return f\"{pooled(kept):.3f}\"\n",
+    "refs": [
+      "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/j.1469-1809.1936.tb02137.x#page=4",
+      "https://scikit-learn.org/1.8/modules/generated/sklearn.datasets.load_iris.html",
+      "https://scikit-learn.org/1.8/modules/generated/sklearn.svm.SVC.html",
+      "https://scikit-learn.org/1.8/modules/cross_validation.html"
+    ]
+  },
+  {
+    "id": "23-project-0",
+    "walk": [
+      "The study asks whether requiring two requests before caching an item reduces misses when many items appear only once. Prior work on frequency-based admission, including TinyLFU, motivates this question. Our rule uses exact counts for one trace. It makes no claim to implement TinyLFU or establish a new discovery.",
+      "Run study to compare policies on identical request sequences. trace alternates eight requests for three popular keys with a scan of four one-use keys. In misses, move_to_end refreshes an accessed key and popitem(last=False) removes the least recently used entry.",
+      "Read the per-seed differences before the average. The extra columns remove recency updates or reduce capacity to two. A standard error describes variation across these generated traces and cannot account for the choice of workload. Run defense for a sample challenge and a narrower conclusion.",
+      "For A,B,B,C A, sets collapse repeated IDs and the difference keeps only unsupported claims. An ID match can confirm that a link exists. It cannot establish whether evidence is relevant, independent or persuasive."
+    ],
+    "scope": "This browser study runs matched simulations, sensitivity checks and an evidence audit, with a sample written defense in place of an independent review or formal research registration.",
+    "source": "from collections import OrderedDict\nfrom random import Random\nfrom statistics import mean, stdev\nfrom math import sqrt\nimport re\n\nPROTOCOL = (\"mean baseline misses minus candidate misses > 0\",\n            tuple(range(8)), 3, 2)\n\ndef trace(seed):\n    rng = Random(seed)\n    requests = []\n    for block in range(10):\n        requests += [rng.randrange(3) for _ in range(8)]\n        requests += list(range(10+4*block,14+4*block))\n    return requests\n\ndef misses(keys, capacity=3, admit=1, refresh=True):\n    if capacity<0 or admit<1:\n        raise ValueError(\"Invalid policy\")\n    counts = {}\n    cache = OrderedDict()\n    faults = 0\n    for k in keys:\n        counts[k] = counts.get(k,0)+1\n        if k in cache:\n            if refresh:\n                cache.move_to_end(k)\n            continue\n        faults += 1\n        if counts[k]>=admit and capacity:\n            cache[k] = True\n            if len(cache)>capacity:\n                cache.popitem(last=False)\n    return faults\n\ndef study():\n    question,seeds,capacity,admit = PROTOCOL\n    report = [question,\"seed baseline repeat no_refresh smaller_cache difference\"]\n    differences = []\n    for seed in seeds:\n        keys = trace(seed)\n        base = misses(keys,capacity)\n        candidate = misses(keys,capacity,admit)\n        fifo = misses(keys,capacity,admit,False)\n        smaller = misses(keys,capacity-1,admit)\n        differences.append(base-candidate)\n        report.append(f\"{seed} {base} {candidate} {fifo} {smaller} {base-candidate}\")\n    effect = mean(differences)\n    se = stdev(differences)/sqrt(len(differences))\n    report.append(f\"mean reduction {effect:.3f} | SE {se:.3f} | positive={effect>0}\")\n    report.append(\"Limited to synthetic scans. Exact frequency counters cost extra memory.\")\n    return \"\\n\".join(report)\n\ndef ids(text):\n    values = text.split(\",\")\n    if not all(re.fullmatch(\"[A-Za-z0-9_-]{1,40}\",v) for v in values):\n        raise ValueError(\"Invalid claim ID\")\n    return set(values)\n\ndef solve(line):\n    if line==\"study\":\n        return study()\n    if line==\"defense\":\n        return (\"Mock review. Could the working set size explain the result?\\n\"\n                \"Yes. Three slots can hold all popular keys after admission.\\n\"\n                \"Revision. Report the two-slot sensitivity and avoid a universal claim.\")\n    fields = line.split()\n    if len(fields)!=2:\n        return \"INVALID\"\n    try:\n        return str(len(ids(fields[0])-ids(fields[1])))\n    except ValueError:\n        return \"INVALID\"\n",
+    "checks": "assert solve(\"A,B,B,C A\") == \"2\"\nassert solve(\"A,,C A\") == \"INVALID\"\nassert misses([1,1,1],capacity=0) == 3\nassert misses([1,1,1],admit=2) == 2\nassert misses([1,2,1,3,1],2,1,True) < misses([1,2,1,3,1],2,1,False)\nassert len(trace(0)) == 120 and trace(0)==trace(0)\nassert \"positive=True\" in study()\n",
+    "assignment": "Add missing followed by the two original comma-separated ID lists separated by whitespace. Reuse ids for validation. Return distinct unsupported claim IDs in Python's default sorted order separated by commas, or NONE if all are supported. Return INVALID for malformed prefixed requests. Preserve all unprefixed results.",
+    "cases": [
+      [
+        "missing A,B A",
+        "B"
+      ],
+      [
+        "missing C,B,A A",
+        "B,C"
+      ],
+      [
+        "missing A,A X",
+        "A"
+      ],
+      [
+        "missing C,B B,C,D",
+        "NONE"
+      ],
+      [
+        "missing a,B,c X",
+        "B,a,c"
+      ],
+      [
+        "missing A,,C B",
+        "INVALID"
+      ]
+    ],
+    "hint": "How does a set difference handle duplicate claims? Which step makes the output deterministic regardless of set iteration order?",
+    "extension": "def solve(line):\n    parts=line.split()\n    if parts[:1]!=[\"missing\"]:\n        return old_solve(line)\n    if len(parts)!=3:\n        return \"INVALID\"\n    try:\n        return \",\".join(sorted(ids(parts[1])-ids(parts[2]))) or \"NONE\"\n    except ValueError:\n        return \"INVALID\"\n",
+    "refs": [
+      "https://arxiv.org/abs/1512.00727",
+      "https://docs.python.org/3/library/collections.html",
+      "https://docs.python.org/3/library/statistics.html",
+      "https://mitcommlab.mit.edu/eecs/commkit/thesis-proposal/"
+    ]
+  },
+  {
+    "id": "24-project-0",
+    "walk": [
+      "A useful portfolio connects a problem to reproducible evidence and a responsible role. In this example the evidence is a small measurement on synthetic fixtures. Run cases for three case studies on duplicate requests, broken references and wasted padding. None of their counts represent field performance.",
+      "The validator uses a set because manifest order has no meaning. Run problem owner evidence and then try problem owner owner. Repeating owner cannot fill the missing evidence field. Extra fields do not invalidate the required ones.",
+      "Run patch for the proposed change and its review note. The old validator trusts list length. The repaired validator checks the actual field names. Run guide for the tested quickstart, interview answer and decision log. Run page to inspect the generated HTML, where escape keeps text separate from markup."
+    ],
+    "scope": "The browser generates portfolio text, HTML source, a contribution diff and an interview rehearsal from runnable fixtures, without publishing a site or submitting a real contribution.",
+    "source": "from difflib import unified_diff\nfrom html import escape\n\nREQUIRED = {\"problem\",\"evidence\",\"owner\"}\n\ndef ready(fields):\n    return REQUIRED <= set(fields)\n\ndef deduplicate(requests):\n    return list(dict.fromkeys(requests))\n\ndef broken_links(claims, artifacts):\n    return sorted(set(claims)-set(artifacts))\n\ndef padding(lengths):\n    if any(n<0 for n in lengths):\n        raise ValueError(\"Negative length\")\n    return max(lengths,default=0)*len(lengths)-sum(lengths)\n\ndef examples():\n    requests = [\"A\",\"B\",\"A\",\"C\",\"A\"]\n    missing = broken_links([\"run1\",\"run2\",\"run3\"],[\"run1\",\"run3\"])\n    lengths = [2,2,6,6]\n    grouped = padding(lengths[:2])+padding(lengths[2:])\n    return [\n        (\"Duplicate jobs\",\"Queue maintainer\",\n         f\"{len(requests)} requests become {len(deduplicate(requests))} distinct jobs\",\n         \"Preserve arrival order. Reused identifiers could hide legitimate repeats.\"),\n        (\"Unlinked claims\",\"Research editor\",\n         f\"Missing references {', '.join(missing)}\",\n         \"Check IDs before review. A present file can still contain weak evidence.\"),\n        (\"Padded batches\",\"Runtime maintainer\",\n         f\"Unused slots fall from {padding(lengths)} to {grouped} after grouping\",\n         \"Group similar lengths. Waiting for a match can delay dispatch.\")\n    ]\n\ndef page():\n    parts = [\"<!doctype html><html lang='en'><title>Lab portfolio</title>\",\n             \"<main><h1>Measured on synthetic examples</h1>\"]\n    for title,owner,evidence,decision in examples():\n        parts.append(f\"<article><h2>{escape(title)}</h2>\")\n        for note in (owner,evidence,decision):\n            parts.append(f\"<p>{escape(note)}</p>\")\n        parts.append(\"</article>\")\n    return \"\".join(parts)+\"</main></html>\"\n\ndef patch():\n    old = [\"return len(fields) >= 3\\n\"]\n    new = [\"return REQUIRED <= set(fields)\\n\"]\n    delta = unified_diff(old,new,fromfile=\"manifest-old\",tofile=\"manifest-new\")\n    return \"\".join(delta)+\"Review. A repeated owner must leave the record in draft.\"\n\ndef solve(line):\n    if line==\"cases\":\n        return \"\\n\".join(\" | \".join(row) for row in examples())\n    if line==\"page\":\n        return page()\n    if line==\"patch\":\n        return patch()\n    if line==\"guide\":\n        return (\"Quickstart. Enter problem evidence owner and expect READY.\\n\"\n                \"Mock interviewer. Why count unused slots instead of speed?\\n\"\n                \"Maintainer. The fixture measures allocation, not execution time.\\n\"\n                \"Decision. Keep counts until a controlled timing study exists.\")\n    return \"READY\" if ready(line.split()) else \"DRAFT\"\n",
+    "checks": "assert solve(\"problem evidence owner\") == \"READY\"\nassert solve(\"problem owner owner\") == \"DRAFT\"\nassert solve(\"\") == \"DRAFT\"\nassert deduplicate([\"b\",\"a\",\"b\"]) == [\"b\",\"a\"]\nassert padding([]) == 0 and padding([2,2,6,6]) == 8\nassert broken_links([\"b\",\"a\",\"b\"],[]) == [\"a\",\"b\"]\nassert page().count(\"<article>\") == 3\nassert \"+return REQUIRED\" in patch()\n",
+    "assignment": "Add needs followed by zero or more whitespace-separated manifest fields. Return missing field names separated by one space in the order problem, evidence, owner. Ignore extra fields and duplicates. Match exact lowercase names. Return READY if none are missing. Preserve all unprefixed responses.",
+    "cases": [
+      [
+        "needs",
+        "problem evidence owner"
+      ],
+      [
+        "needs owner",
+        "problem evidence"
+      ],
+      [
+        "needs owner tests problem",
+        "evidence"
+      ],
+      [
+        "needs problem owner evidence",
+        "READY"
+      ],
+      [
+        "needs evidence evidence",
+        "problem owner"
+      ],
+      [
+        "needs Owner evidence problem",
+        "owner"
+      ]
+    ],
+    "hint": "Why would iterating over REQUIRED directly risk unpredictable order? Which container can preserve the requested display order?",
+    "extension": "def solve(line):\n    fields=line.split()\n    if fields[:1]!=[\"needs\"]:\n        return old_solve(line)\n    seen=set(fields[1:])\n    return \" \".join(k for k in (\"problem\",\"evidence\",\"owner\") if k not in seen) or \"READY\"\n",
+    "refs": [
+      "https://docs.github.com/en/account-and-profile/tutorials/using-your-github-profile-to-enhance-your-resume",
+      "https://docs.python.org/3/library/difflib.html",
+      "https://docs.python.org/3/library/html.html"
+    ]
+  },
+  {
+    "id": "24-cap-0",
+    "walk": [
+      "This release turns the earlier cache-admission study into a small comparison service. Run compare 3 4,4,7,9,4,7 to evaluate one request sequence. The two policies share an eviction rule but differ on when they admit a new key. A repeated item may incur an extra miss before the candidate caches it.",
+      "parse rejects out-of-range capacities and traces before running either policy. The API uses integer keys and bounded input. Run interface to inspect the accessible HTML result table and its captions. Run drill to inspect a simulated release, injected failing check and restoration of the prior version.",
+      "Enter dossier to read the controlled study, rerun instructions, risk assessment and unresolved reviewer question. A true independent reviewer would need to verify the experiment separately. The example intentionally leaves signoff outstanding.",
+      "The four flags are in priority order. For 1 0 0 1, the safety review is the earliest missing condition. A READY result describes only the supplied flags. It supplies no independent evidence of correctness, review or qualification."
+    ],
+    "scope": "This local edition provides a callable API, HTML result source, bounded simulation, audit checks and a rollback drill in memory, without installation, external publication or independent signoff.",
+    "source": "from collections import OrderedDict\nfrom html import escape\nfrom random import Random\nSTAGES = (\"REPRO\",\"SAFETY\",\"TESTS\",\"REVIEW\")\n\ndef parse(text):\n    if len(text)>550:\n        raise ValueError(\"Too long\")\n    parts = text.split()\n    if len(parts)!=2:\n        raise ValueError(\"Expected capacity and trace\")\n    cells = parts[1].split(\",\")\n    if not 1<=len(cells)<=128 or any(not s.isascii() or not s.isdigit() or len(s)>3\n                                  for s in [parts[0]]+cells):\n        raise ValueError(\"Invalid numbers\")\n    cap = int(parts[0])\n    if not 1<=cap<=16:\n        raise ValueError(\"Invalid capacity\")\n    return cap,list(map(int,cells))\n\ndef replay(keys,capacity,threshold):\n    cache, seen = OrderedDict(), {}\n    misses = 0\n    for key in keys:\n        seen[key] = seen.get(key,0)+1\n        if key in cache:\n            cache.move_to_end(key)\n        else:\n            misses += 1\n            if seen[key]>=threshold:\n                cache[key] = True\n                if len(cache)>capacity:\n                    cache.popitem(last=False)\n    return misses\n\ndef api(text):\n    cap,keys = parse(text)\n    a,b = (replay(keys,cap,t) for t in (1,2))\n    return {\"requests\":len(keys),\"baseline\":a,\"candidate\":b,\"saved\":a-b}\n\ndef interface(row):\n    out = [\"<main><h1>Cache comparison</h1><table><caption>Trace counts</caption>\"]\n    for name,count in row.items():\n        out.append(f\"<tr><th scope='row'>{escape(name)}</th><td>{int(count)}</td></tr>\")\n    return \"\".join(out)+\"</table></main>\"\n\ndef study():\n    results = []\n    for seed in range(8):\n        rng = Random(seed)\n        keys = []\n        for block in range(10):\n            keys.extend(rng.randrange(3) for _ in range(8))\n            keys.extend(range(10+4*block,14+4*block))\n        results.append(replay(keys,3,1)-replay(keys,3,2))\n    return results\n\ndef audit(flags):\n    return next((label for label,flag in zip(STAGES,flags) if flag==\"0\"),\"READY\")\n\ndef drill():\n    history = [1,2]\n    probe = [1,1,1]\n    before = replay(probe,1,history[-1])\n    if before>1:\n        history.pop()\n    after = replay(probe,1,history[-1])\n    return f\"probe misses {before} -> {after} | active threshold {history[-1]}\"\n\ndef solve(line):\n    if line.startswith(\"compare \"):\n        try:\n            return \" \".join(f\"{k}={v}\" for k,v in api(line[8:]).items())\n        except ValueError:\n            return \"INVALID\"\n    if line==\"interface\":\n        return interface(api(\"3 4,4,7,9,4,7\"))\n    if line==\"drill\":\n        return drill()\n    if line==\"dossier\":\n        return (\"Private draft v2. Rerun dossier, compare 1 1,1,1 and drill.\\n\"\n                f\"Scan trial. Misses saved in eight paired traces {study()}.\\n\"\n                \"Risk. Reject unbounded traces. Store no identities. Verify memory separately.\\n\"\n                \"Mock question. Does the policy win on every trace? No. Check repeated keys.\\n\"\n                \"Reviewer rerun and signoff pending. Retain v1 after a failed probe.\")\n    parts = line.split()\n    if len(parts)!=4 or any(v not in (\"0\",\"1\") for v in parts):\n        return \"INVALID\"\n    return audit(parts)\n",
+    "checks": "assert solve(\"1 0 0 1\") == \"SAFETY\"\nassert solve(\"1 1 1 1\") == \"READY\"\nassert solve(\"compare 1 1,1,1\") == \"requests=3 baseline=1 candidate=2 saved=-1\"\nassert solve(\"compare 0 4\") == \"INVALID\"\nassert solve(\"compare 1 4,,8\") == \"INVALID\"\nassert solve(\"compare 1 \"+\",\".join([\"1\"]*129)) == \"INVALID\"\nassert \"active threshold 1\" in drill()\nassert study() == [24,24,22,23,24,22,22,22]\nassert \"scope='row'\" in solve(\"interface\")\n",
+    "assignment": "Add blockers followed by the four original space-separated flags, each exactly 0 or 1. Return all missing stage names joined by commas in the original priority order or READY when complete. Return INVALID for a malformed prefixed request. Preserve all unprefixed responses.",
+    "cases": [
+      [
+        "blockers 0 1 0 1",
+        "REPRO,TESTS"
+      ],
+      [
+        "blockers 1 1 1 1",
+        "READY"
+      ],
+      [
+        "blockers 0 0 0 0",
+        "REPRO,SAFETY,TESTS,REVIEW"
+      ],
+      [
+        "blockers 1 0 0 1",
+        "SAFETY,TESTS"
+      ],
+      [
+        "blockers 1 1 1 0",
+        "REVIEW"
+      ],
+      [
+        "blockers 1 2 0 1",
+        "INVALID"
+      ]
+    ],
+    "hint": "Which check validates all four flags before interpretation? How can the existing stage order guide a complete list instead of stopping early?",
+    "extension": "def solve(line):\n    p=line.split()\n    if p[:1]!=[\"blockers\"]:\n        return old_solve(line)\n    if len(p)!=5 or any(v not in (\"0\",\"1\") for v in p[1:]):\n        return \"INVALID\"\n    return \",\".join(k for k,v in zip(STAGES,p[1:]) if v==\"0\") or \"READY\"\n",
+    "refs": [
+      "https://docs.python.org/3/library/collections.html",
+      "https://www.w3.org/WAI/tutorials/tables/one-header/",
+      "https://arxiv.org/abs/1512.00727"
+    ]
+  }
+]

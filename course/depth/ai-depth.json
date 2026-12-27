@@ -1,0 +1,519 @@
+{
+  "PyTorch tensors": {
+    "foundation": "A model needs to know which numbers describe one example and which belong to different examples. A tensor is a rectangular arrangement of numbers. Each direction you can move through it is an axis, numbered from zero. Give those axes a meaning before you calculate anything.",
+    "steps": [
+      "`import torch` makes PyTorch available. The call `torch.ones(3, 2)` creates three rows with two ones in each. Think of three ambulances reporting two equipment counts apiece.",
+      "`dim=1` selects the second axis, the columns. The sum travels across each row. Each ambulance therefore contributes one total, giving three values, all equal to two.",
+      "`.shape` asks for the dimensions of the result. It reports `torch.Size([3])` because one axis with three positions remains. Printing the tensor itself would show its values."
+    ],
+    "trap": "A plausible total can hide an axis mistake. Check with unequal sample data and label the intended result in words before inspecting its shape.",
+    "question": "If the three rows are [2, 1], [4, 3] and [0, 5], which operation gives the two fleet-wide equipment totals?",
+    "explanation": "Keep the equipment axis and combine the ambulances with `x.sum(dim=0)`. The first column adds to six, the second to nine. You should get a vector of length two."
+  },
+  "Neural layers": {
+    "foundation": "Suppose three measurements should produce two scores. A weight controls how strongly one measurement influences one score. A bias is the score’s starting offset when all inputs are zero. Training adjusts these numbers. A dense layer connects every input to every output.",
+    "steps": [
+      "`from torch import nn` imports the collection of building blocks for neural networks. `nn.Linear(3, 2)` constructs a layer and initializes its adjustable numbers. You have yet to pass it any examples.",
+      "Each of the two outputs needs three weights. PyTorch stores those weights in a table with two rows and three columns. The default layer also stores one bias per output, for eight adjustable numbers in total.",
+      "To calculate one score, multiply each input by its corresponding weight, add the three products, then add the bias. A second row of weights produces the other score."
+    ],
+    "trap": "The leading batch size counts examples. A larger batch reuses the same weights. Multiplying the parameter count by the batch size will overstate model size.",
+    "question": "What can go wrong if you stack ten of these layers without any nonlinear operation between them?",
+    "explanation": "Each layer only multiplies and adds. Substituting one formula into the next collapses the stack into a single affine map. A nonlinear operation such as ReLU, which clips negative values to zero, lets the relationship bend."
+  },
+  "Automatic differentiation": {
+    "foundation": "A model learns by measuring how sensitive its error is to a small change in each adjustable number. That sensitivity is a derivative. A gradient groups the derivatives for many numbers. Automatic differentiation tracks the operations used in the calculation so it can apply the chain rule backward.",
+    "steps": [
+      "`2.` is the floating-point number two. Setting `requires_grad=True` tells PyTorch to track operations involving this tensor. Here `x` is a starting value, called a leaf.",
+      "`x*x` has value four. The same input appears twice, so changing it affects both factors. Each use contributes a derivative of two at this point. `backward()` adds those contributions into `x.grad`.",
+      "`.item()` extracts one ordinary Python number. The printed derivative is four. The result of squaring and its derivative happen to coincide at this input."
+    ],
+    "trap": "If you repeat the calculation, gradients can add to the previous result. Clear the old gradient before each independent measurement.",
+    "question": "What changes if you start at negative three and square it? Which direction should a small correction move the input?",
+    "explanation": "The square equals nine. The derivative is twice the input, so it equals negative six. Subtracting a small positive multiple of that negative gradient moves the input up toward zero and lowers the square."
+  },
+  "Training loop": {
+    "foundation": "A batch contains examples `x` and the correct targets `y`. The model makes predictions. A loss function measures the cost of the disagreement. An optimizer is the object that changes model parameters using their gradients. Each component has a separate job, making the training process easier to debug.",
+    "steps": [
+      "`optimizer.zero_grad()` clears contributions from the previous update. The optimizer already needs to know which parameters it manages.",
+      "In `criterion(model(x), y)`, Python evaluates the inner call first. The model produces predictions. The chosen criterion compares them with the targets and ordinarily reduces the batch to one loss value.",
+      "`loss.backward()` computes gradients. `optimizer.step()` uses them to adjust the parameters. Plain gradient descent subtracts the learning rate times each gradient."
+    ],
+    "trap": "Clearing gradients between the backward pass and the update discards the signal you just computed. If the model never changes, compare one weight immediately before and after the update.",
+    "question": "A weight starts at 3. Its gradient is 4 and the learning rate is 0.1. What does plain gradient descent do? How could you tell if it helped?",
+    "explanation": "The update subtracts 0.4, leaving 2.6. Calculate the loss again on the same batch to check the immediate effect. Use separate validation data to test whether new examples benefit too."
+  },
+  "Attention weights": {
+    "foundation": "When a model reads “the crew moved the stretcher because it was blocking the door,” a token such as “it” needs context. Attention lets one position combine information from others. A query represents what it seeks, a key helps determine relevance, and a value carries information to combine.",
+    "steps": [
+      "`torch.zeros(2)` represents two equal scores after comparing a query with two keys. These raw scores are called logits. The demo begins after the comparisons.",
+      "`softmax` exponentiates both scores and divides each result by their sum. Both exponentials equal one, so each position receives half the weight. `dim=0` selects the sole axis.",
+      "The printed pair contains the weights. If the two supplied values were 2 and 10, the weighted output would be half of each added together, or 6."
+    ],
+    "trap": "A high attention weight alone does not establish that a passage is true or caused the final answer. Look at the values it carries and test changes to the input.",
+    "question": "If the scores change from [0, 0] to [100, 100], will one source dominate?",
+    "explanation": "The scores still match. Adding the same constant to every score multiplies every exponential by the same factor, which cancels during division. Stable implementations subtract the largest score first to avoid oversized intermediate numbers."
+  },
+  "Causal transformers": {
+    "foundation": "A language model usually predicts the next token, a piece of text. During training the computer already has the whole sequence. It needs a rule that hides later positions so today’s prediction uses only information that would be available when generating the sequence one token at a time.",
+    "steps": [
+      "`range(5)` supplies candidate positions zero through four. The letter `j` names the position currently being checked. The query in this example sits at position two.",
+      "Read the list comprehension from the loop outward. For each candidate, the condition `j <= 2` decides whether that position can contribute. The resulting list contains zero, one and two.",
+      "An attention implementation enforces this restriction before normalizing its scores, so excluded positions receive zero weight and the permitted weights still sum to one."
+    ],
+    "trap": "A mask cannot fix a training target aligned with the current token instead of the next one. Inspect a short sequence with each target written below its input.",
+    "question": "With the sequence “Crew arrived at noon,” which word is the target at “arrived” if each word is one token? Is “noon” visible?",
+    "explanation": "At position one, the model can see “Crew” and “arrived.” Its next target is “at.” Both “at” and “noon” are hidden from that position’s attention. Try changing “noon” and checking that the earlier prediction is unchanged in deterministic evaluation."
+  },
+  "Computer vision": {
+    "foundation": "An image can be represented by a grid of numbers. A convolutional layer learns a small grid of weights called a kernel. At each location it multiplies nearby pixel values by those weights and sums the products. Reusing the same weights lets a pattern detector respond in different parts of the image.",
+    "steps": [
+      "For a row eight pixels wide, label the columns zero through seven. A kernel three columns wide first covers columns zero, one and two.",
+      "Move the kernel one column at a time. The last complete window covers five, six and seven. Its starting column is `8 - 3`, which equals five.",
+      "The starting positions include both zero and five. Counting them gives `8 - 3 + 1`, or six outputs along the width. Repeat that reasoning independently for height."
+    ],
+    "trap": "The shortcut assumes no added border pixels, no gaps within the kernel and a one-pixel step. Check those settings before diagnosing a shape mismatch.",
+    "question": "If the same kernel moves two columns per step, which windows survive? What information gets lost?",
+    "explanation": "Legal starts are zero, two and four, giving three outputs. A start at six would run past the edge. The last pixel never contributes to a full window, and the layer samples fewer spatial locations."
+  },
+  "Reinforcement learning": {
+    "foundation": "An agent chooses an action in a simulated state and receives a reward. The return measures how much reward follows over time. An action value estimates that return. The central challenge is deciding whether an immediate gain justifies the conditions left for the next decision.",
+    "steps": [
+      "The assignment initializes an immediate reward of 2, a discount factor of 0.5 and an estimated future return of 8. The future estimate already summarizes later rewards.",
+      "Multiplication happens first. Discount the future estimate once to get 4, then add the immediate reward for a learning target of 6. The model can compare its earlier prediction with this target.",
+      "If the episode genuinely ends at this transition, there is no next decision. The target would then be the immediate reward alone."
+    ],
+    "trap": "A simulation may stop because it reached a time limit. Check whether the environment reports a true terminal state or a truncation before dropping the future term.",
+    "question": "One dispatch action pays 5 now and ends the episode. Another pays 1 now and leaves an estimated future return of 10. Which wins at discounts of 0.2 and 0.8?",
+    "explanation": "The first always scores 5. The second scores 3 at the lower discount and 9 at the higher one. The preferred action changes because the weighting of delayed consequences changes."
+  },
+  "Local LLM APIs": {
+    "foundation": "A large language model generates text from a sequence of tokens. A running program called a server can hold the model in memory and answer requests from another program, the client. The API is the agreement about where to send a request, which fields it needs and what comes back.",
+    "steps": [
+      "`# POST /api/chat` is a Python comment identifying the HTTP operation and route. It sends nothing. The next line creates a dictionary that a client can encode as JSON, a text format for structured data.",
+      "Replace `local` with an installed model’s actual name. `messages` is an ordered list. The role identifies the speaker, while the content carries that speaker’s words. Include the text to summarize along with the instruction.",
+      "`False` becomes `false` in JSON. This asks Ollama to collect the response before returning it. Check the HTTP status and response structure before reading `message.content`."
+    ],
+    "trap": "Printing the dictionary proves only that you prepared a request. To diagnose missing output, check whether a client actually sent it and whether the server responded.",
+    "question": "The server returns a clear answer, but a follow-up forgets which document you meant. What should you inspect?",
+    "explanation": "Inspect the outgoing message list. Include the earlier relevant text, the assistant’s response and the new question in order. A new request containing only “What about section two?” leaves the reference unresolved."
+  },
+  "Prompt contracts": {
+    "foundation": "Imagine passing a model’s answer to a program with exactly two available routes. A human understands synonyms, but the receiving program may require an exact spelling. A prompt contract specifies what the model should do and how the next component will decide whether it can use the reply.",
+    "steps": [
+      "The first line stores an instruction as text. A complete request also needs a record to classify and a clear definition of each label. The example assumes a reply has already been received.",
+      "Braces surround a set of allowed strings. The expression using `in` returns a Boolean, so `valid` tells the caller whether the whole reply equals one of the permitted labels.",
+      "An answer containing `OPEN` followed by a period fails this exact check. Decide explicitly whether whitespace or case changes are safe before normalizing any reply."
+    ],
+    "trap": "The wrong label can still pass the format check. Evaluate classification accuracy against independently labeled examples, and count invalid formats separately.",
+    "question": "A model returns 90 valid labels from 100 records. Of those 90, 81 match the reference. What performance should the team report?",
+    "explanation": "Report 90% valid responses, 90% accuracy among valid responses and 81% successful classifications over all requests. The last number reveals the operational cost of rejected outputs."
+  },
+  "Retrieval ranking": {
+    "foundation": "A search system can convert a question and each passage into lists of numbers called embeddings. A scoring function compares them. Retrieving the highest-ranked passages gives a model a small working set when the full archive would be too long to read for every question.",
+    "steps": [
+      "The dictionary maps passage identifiers to precomputed similarity scores. The numbers describe relative closeness according to one scoring function. They are not calibrated probabilities of correctness.",
+      "Iterating over a dictionary gives its keys. Passing `scores.get` as the key function tells `max` to look up each identifier’s score before comparing the candidates.",
+      "Passage a scores 0.8 and b scores 0.3. The function returns the winning identifier, `a`. A separate lookup retrieves its actual text and source."
+    ],
+    "trap": "Using `max(scores)` without the scoring function compares the identifiers alphabetically. A test where the best document has the alphabetically earliest name exposes the bug.",
+    "question": "A new search index returns distances of 0.8 for a and 0.3 for b. Does the current ranking still work?",
+    "explanation": "For an ordinary distance, smaller means closer. Select the minimum to retrieve b. Check the metric in the index configuration and add a known matching passage to a regression test before replacing the old index."
+  },
+  "Grounded responses": {
+    "foundation": "A grounded answer ties each factual assertion to evidence a reader can inspect. Two independent questions matter. Was the cited passage available for this request? Does its text actually support what the answer claims? A citation check can settle the first question while leaving the second open.",
+    "steps": [
+      "The variable `allowed` contains the identifiers of the two passages that were retrieved. The second set represents identifiers cited in a proposed response.",
+      "`issubset` checks whether every cited identifier appears in the available set. The identifier 1 passes. The identifier 3 has no matching passage, so the entire check returns `False`.",
+      "Route that result to a correction or abstention path. For valid identifiers, compare each claim with the cited text and check dates, exceptions and conflicts."
+    ],
+    "trap": "An empty set is a subset of every set. If a factual response must include evidence, check that citations exist as well as validating their membership.",
+    "question": "A manual says “Delivery was requested at 09:00.” The response says “Delivery arrived at 09:00” with the correct source ID. Can it pass?",
+    "explanation": "The identifier is legitimate, but the passage establishes a request time only. Replace the claim with the supported event or retrieve a separate arrival record. Record this as a support failure so it is visible in evaluation."
+  },
+  "Fine-tuning": {
+    "foundation": "A pretrained model already contains many learned numbers. If it repeatedly mishandles a specialized task, fine-tuning can adapt its behavior using examples of desired responses. A low-rank adapter, often called LoRA, keeps an existing weight matrix fixed and learns a smaller correction alongside it.",
+    "steps": [
+      "The original matrix contains eight rows and six columns, giving 48 entries. Updating the entire matrix would make all 48 adjustable.",
+      "With rank two, one factor has shape eight by two and the other two by six. Their product has shape eight by six, so it can be added to the original matrix after scaling.",
+      "Count the adjustable entries in each factor separately. Sixteen plus twelve gives 28. The frozen 48 entries still take up storage. This calculation counts only the newly trainable weights."
+    ],
+    "trap": "A model that reproduces its training examples may still fail on fresh cases. Split related records together before training and compare the adapted model with the unchanged baseline.",
+    "question": "If you increase the rank to four for this small matrix, do you still reduce the number of trainable entries?",
+    "explanation": "The factors now need 32 and 24 entries, for a total of 56. That exceeds 48. Compute the saving for the actual layer dimensions before deciding whether an adapter is worthwhile."
+  },
+  "Agent control loops": {
+    "foundation": "An agent connects a model’s proposed next step to software that can perform an action and report what happened. The controller owns the decision to continue. A budget can count calls, elapsed time or another limited resource. Define its unit before implementing the loop.",
+    "steps": [
+      "Before this fragment starts, `pending` must represent unfinished work and `budget` must contain the permitted number of calls. `and` means both conditions must hold every time the loop checks them.",
+      "`observe()` stands for an operation that examines the outcome. The controller needs to record whether the task is now complete. This short fragment only shows the budget update.",
+      "`budget -= 1` subtracts one after a successful return. If nothing clears `pending`, a positive integer budget still bounds the number of normal returns."
+    ],
+    "trap": "A hung operation never reaches the subtraction. Add a timeout around each call and decide how failed attempts consume the budget. Surface an unresolved result when work remains.",
+    "question": "A controller has three calls left. Its first action times out after the service may already have completed it. Should it immediately send the same request again?",
+    "explanation": "Check the operation’s recorded status or reuse a service-supported request identifier that prevents duplicate effects. If completion cannot be established safely, pause the action and report uncertainty. Remaining budget by itself does not justify repeating a potentially completed action."
+  },
+  "MCP tools": {
+    "foundation": "The Model Context Protocol gives an application a common way to discover and call tools provided by a server. After establishing a session and confirming the server supports tools, the client can ask what is available. The model may propose an action, while the application controls what actually runs.",
+    "steps": [
+      "The JSON object is a request. `jsonrpc` identifies the message format. `id` lets the client associate a later response with this request even when several operations overlap.",
+      "The method `tools/list` requests descriptions of available tools. Read each tool’s name, purpose and input schema, which describes argument names, types and required fields.",
+      "A later `tools/call` request uses its own ID and supplies the selected name and arguments in `params`. Check both protocol errors and the tool’s reported result before treating the operation as successful."
+    ],
+    "trap": "A schema can establish that a supplied ID is an integer. It cannot establish whether the current user may read that record. Enforce that permission in the service.",
+    "question": "A client has a cached tool definition requiring only a room ID. The current server also requires a facility ID. How should the client proceed?",
+    "explanation": "Refresh the tool list, inspect the current schema and obtain the missing value from an authorized source. Validate the revised request before making a new call. Guessing the facility could select an unrelated record."
+  },
+  "Evaluation suites": {
+    "foundation": "An evaluation suite is a set of examples, reference answers and scoring rules used to test a system repeatedly. Define the unit being scored first. A correct label, a complete summary and a successful tool action require different criteria. Here one case earns one point for an exact match.",
+    "steps": [
+      "`zip` pairs the first prediction with the first reference and then the second prediction with the second reference. Here the pairs are (1, 1) and (0, 1).",
+      "The equality comparison produces `True` followed by `False`. Summing those Boolean values counts the first as one and the second as zero.",
+      "The printed value is one correct prediction. To express accuracy, divide that count by the two evaluated examples, giving 50%."
+    ],
+    "trap": "By default, `zip` stops when the shorter input ends. A missing prediction can disappear from the score. Match records by ID and flag missing, duplicated or unexpected responses before scoring.",
+    "question": "An evaluator reports 100% accuracy on 80 returned predictions from a 100-case test. How should you present the result?",
+    "explanation": "Report 80% response coverage and 100% accuracy conditional on responding. If every case requires a correct answer, only 80% succeeded. Inspect the missing cases for systematic failures, such as a timeout on longer inputs."
+  },
+  "Guardrails": {
+    "foundation": "A guardrail is an explicit check between a proposal and its effects. A model can suggest an action in well-formed text even when the action is outside its assigned scope. A reliable application checks the identity, requested operation and target resource in trusted software before invoking a tool.",
+    "steps": [
+      "The example sets up a one-element set containing the exact operation `read_summary`. Any action that should run through this gate needs to match an entry.",
+      "Python compares the string `write` against the permitted set. Because it is absent, the comparison produces `False`.",
+      "The sample prints that decision. In an application, put the tool invocation inside the permitted branch. When permission is missing, stop the action and record a minimal reason for review."
+    ],
+    "trap": "A policy checked only in the interface can be missed by a background worker. Test both execution paths against the same central policy and confirm denied requests cause no changes.",
+    "question": "A model requests `read_summary` for a different organization. The operation name is allowed. What else must the service decide?",
+    "explanation": "Resolve the authenticated caller’s scope and verify access to that particular organization and record. Without a confirmed grant, decline the request. A matching operation name addresses only one dimension of the decision."
+  },
+  "Model deployment": {
+    "foundation": "Deployment makes a trained model available to real callers. To compare a candidate safely, a team can start with a small share of requests and keep the current release running. This limited rollout is called a canary. Decide in advance which results justify expansion or rollback.",
+    "steps": [
+      "Assume an earlier step assigns each eligible user a stable group number from zero through 99. Reusing a group keeps one person’s requests on a consistent version.",
+      "The conditional expression evaluates `bucket < 5` first. The five qualifying numbers are zero through four, which select `new`. All others select `old`.",
+      "The variable `route` now holds a label. The serving system still has to send the request to that version and record which version answered."
+    ],
+    "trap": "Five percent of groups need not generate five percent of traffic. One high-volume organization can dominate the sample. Measure actual requests, error rates, output quality and latency by version.",
+    "question": "A canary handles 2,000 requests with 40 errors. The old version handles 18,000 with 90 errors. Which looks riskier?",
+    "explanation": "The candidate fails on 2% of requests versus 0.5% for the previous release. Its observed rate is four times higher. Pause expansion, inspect comparable request groups and apply the agreed rollback rule."
+  },
+  "Inference monitoring": {
+    "foundation": "Inference is the work a trained model does to produce a response. A streaming application can show the first piece of text while later pieces are still being generated. Measure both how long a user waits for visible progress and how long the complete response takes.",
+    "steps": [
+      "The three assignments represent a request starting at second zero, its first output appearing at second two and the final output arriving at second nine. Use the same clock and units for all three timestamps.",
+      "Subtracting `started` from `first` gives two seconds to the first token. The example stops that measurement as soon as output begins.",
+      "Subtracting `first` from `last` gives seven additional seconds for the rest of the response. Total time is nine seconds. Record output length too when comparing generation speed."
+    ],
+    "trap": "An average can hide requests that wait unusually long. Report a high percentile, such as the 95th, and count requests that fail before producing even one token.",
+    "question": "The first token takes six seconds today instead of two. Generating the remaining text still takes seven seconds for comparable outputs. What should you inspect first?",
+    "explanation": "Investigate the four additional seconds before output begins. Compare queue wait, model loading and input processing time. The unchanged later interval gives little reason to blame generation of subsequent tokens first."
+  },
+  "Specifications for agents": {
+    "foundation": "A coding agent can edit many files faster than you can inspect them. Define the smallest observable change that would solve the problem. A specification names who needs it, what inputs are allowed, what must happen at each boundary and which existing behaviors must survive.",
+    "steps": [
+      "The comment sets an upper bound of three jobs. Here `admit` is assumed to receive the proposed total number of jobs, with a valid nonnegative integer as input. That assumption belongs in the assignment.",
+      "`assert admit(3)` runs the function at the largest accepted count. A false result raises an assertion error under ordinary Python test execution.",
+      "`assert not admit(4)` checks the first count above the limit. Together the assertions distinguish an inclusive boundary from one that rejects the last permitted job."
+    ],
+    "trap": "The agent might interpret its input as the count before adding a job. Write down exactly when the measurement happens. Make the agent run independent tests and identify every file it changed.",
+    "question": "A dispatcher already has two active jobs and receives two more together. Should the application reject both or accept one?",
+    "explanation": "The numerical limit cannot settle the question. Specify whether the batch is all-or-nothing or allows partial acceptance. Then test both the returned decision and the final active count. With partial acceptance, three jobs should be active and one new job deferred."
+  },
+  "Reviewing an agent diff": {
+    "foundation": "A diff shows which lines a proposed change removes and adds. The reviewer’s task is to connect those lines to behavior a user could observe. Start with the original requirement, then look for the smallest input on which the two versions make different decisions.",
+    "steps": [
+      "The old comparison accepts totals greater than or equal to the limit. The proposed version accepts only totals above it. Both lines are comments in the example, so you have to trace the expressions or put them in a test.",
+      "With a limit of five, try four, five and six. Both versions return false at four and true at six. At five, only the older expression returns true.",
+      "Determine which behavior the approved requirement calls for. Preserve that decision as a regression test that will fail if someone accidentally changes it later."
+    ],
+    "trap": "A test suite covering only typical totals can stay green through this change. Ask for the equality case and inspect callers that depend on it before approving.",
+    "question": "An agent changes “age greater than 10 minutes” to “age at least 11 minutes.” Do those rules agree?",
+    "explanation": "For whole-minute integers they agree. If the input can be 10.5 minutes, the first rule accepts it and the second rejects it. Verify the data type and rounding point, then include a fractional example if the interface permits one."
+  },
+  "Independent tests": {
+    "foundation": "A test needs a trusted way to decide the correct result. Derive that result from the requirement or a hand-worked example before reading the implementation. A good test can reject a plausible wrong solution even when its author sounds confident.",
+    "steps": [
+      "`import pytest` makes the testing framework available. The line beginning with the at sign attaches a list of input and expected-output pairs to the test function below it.",
+      "The names `x` and `want` correspond to the first and second entries of each pair. Pytest runs the same function once with zero and zero, then again with negative one and zero.",
+      "Each run calls `clamp` and compares its answer with the independently supplied expectation. The implementation must be imported or defined in the test environment."
+    ],
+    "trap": "Both examples expect zero, so a function that always returns zero passes. Add a positive case to check that permitted values survive unchanged.",
+    "question": "A proposed function returns the absolute value of every input. Would adding only the positive case catch it?",
+    "explanation": "The positive case would agree with both functions. The existing negative-one case catches the mistake because the absolute value is one while the specified floor gives zero. Keep both cases. They rule out different faulty implementations."
+  },
+  "Agent permissions": {
+    "foundation": "An instruction tells the agent what you want. A permission controls which operations the surrounding system will accept. For an automated review, begin by listing the actual resources the job needs, such as repository files, and the smallest operation it must perform on each.",
+    "steps": [
+      "The sample is a YAML configuration fragment. The `permissions` heading starts a mapping that controls the GitHub Actions token for the workflow or job where it appears.",
+      "The indented line selects repository `contents` and grants `read` access. The token can inspect repository contents without permission to rewrite them. When specific permissions are listed, other configurable permissions default to none.",
+      "Check the job’s effective permissions and what credentials its steps actually receive. This fragment alone does not define a complete workflow or constrain separate credentials."
+    ],
+    "trap": "A review script can still have unnecessary authority if an unrelated deployment secret is supplied to it. Keep privileged tasks separate and omit credentials the inspection does not require.",
+    "question": "The reviewer now needs to publish a report. Does that mean it needs write access to the source code?",
+    "explanation": "Determine the destination first. A workflow artifact may satisfy the requirement. If posting a comment is essential, authorize only the required destination and action in a separate controlled step. Keep the original code inspection read-only."
+  },
+  "Evidence before merge": {
+    "foundation": "A commit records a particular revision of a repository. Its full identifier lets a reviewer tie a test run to the precise change proposed for release. A branch name can move when someone pushes another change, even if the branch keeps its familiar name.",
+    "steps": [
+      "Start by obtaining `tests_ok` from the required independent checks. The Boolean should represent the checks that actually ran and satisfied your release policy.",
+      "The expression `tested_sha == proposed_sha` compares the identifiers of the tested revision and the proposed one. Set up both variables from trusted revision metadata before evaluating it.",
+      "The `and` operator requires both conditions. If tests failed, the result is already false. If they passed, an exact revision match is still necessary under this rule."
+    ],
+    "trap": "A check for a proposed branch alone may miss problems caused by combining it with recent changes to the destination. Verify which commit your integration system tests and where the release artifact came from.",
+    "question": "A candidate passed yesterday. Today the destination branch changes a shared dependency. Can the old passing run establish compatibility?",
+    "explanation": "No. The earlier run describes a different combination of code and dependencies. Build the proposed integration with the current destination, rerun the relevant checks and attach their results to the revision you intend to release."
+  },
+  "Reading a paper": {
+    "foundation": "A paper makes a claim about a population or process based on a study. Identify the unit being measured, the competing methods, the evaluation data and the metric. Write the claim in your own words, then reconstruct it from the table without relying on the abstract.",
+    "steps": [
+      "The dictionary stores a claim and two reported error percentages. The baseline represents the comparison method. The candidate is the proposed alternative. A smaller percentage means fewer errors.",
+      "Subtracting seven from nine gives a two-percentage-point reduction. Dividing that difference by the baseline of nine gives a relative reduction of about 22.2%. State which measure you are using.",
+      "Next, check the original table for denominators, uncertainty and whether both methods were scored on the same cases. The sample code reproduces the subtraction only."
+    ],
+    "trap": "A large relative improvement can result from a small absolute change. Keep the underlying counts beside the percentage so readers can judge its importance.",
+    "question": "Two studies report a drop from 9% to 7%. One evaluated 100 cases per method and the other 10,000. Do the results provide equally precise evidence?",
+    "explanation": "Under comparable independent sampling, the larger study usually estimates the rates more precisely. The changes correspond to two versus 200 fewer errors. Neither count reveals pairing, case mix or bias, so inspect those before drawing a general conclusion."
+  },
+  "Experimental controls": {
+    "foundation": "Suppose you compare two scheduling algorithms, but one runs during quiet nights while the other runs during busy days. A difference in speed could come from workload alone. A block groups runs sharing a condition that might affect the result. Comparing both algorithms inside each block makes that condition less likely to distort the comparison.",
+    "steps": [
+      "The list `blocks` contains day and night. The outer loop assigns each shift in turn to `b`. The inner loop assigns algorithm A and then B to `a`.",
+      "Each pair `(b, a)` describes one planned run. The printed list has four entries, covering both algorithms during each shift. This code constructs a plan. It does not execute the algorithms.",
+      "For a real comparison, replay matched inputs, randomize or balance run order within blocks and repeat runs where variability matters. Record enough information to reconstruct each pairing."
+    ],
+    "trap": "If A always runs first and warms a shared cache, B may appear faster. Check performance by run order and control cache state.",
+    "question": "What if only one algorithm can run on a given day?",
+    "explanation": "Create blocks of comparable days, randomly allocate algorithms within each block and analyze the day as the assigned unit. Thousands of requests on one day cannot substitute for independently assigned days."
+  },
+  "Paired estimates": {
+    "foundation": "When both systems face the same test cases, unusually difficult cases tend to affect both measurements. Taking the difference within each case helps remove that shared difficulty. Choose a consistent direction so a positive result always has a clear interpretation.",
+    "steps": [
+      "`from statistics import mean` imports the arithmetic average. The example compares the baseline time with the candidate time, measured in the same units on each run.",
+      "For the first case, seven minus four gives three units saved. The second gives six minus five, or one unit saved. The resulting list contains the two paired improvements.",
+      "The average is four divided by two, or two units saved per case. Keep the individual differences for uncertainty estimates and checks for unusually large changes."
+    ],
+    "trap": "Sorting each column independently can destroy pairing even if the difference between means stays the same. Join by a unique case identifier and verify that each pair is complete.",
+    "question": "Three matched cases improve by 8, 8 and negative 10 seconds. Is the average enough to support rollout?",
+    "explanation": "The mean is two seconds saved, yet the third case takes ten seconds longer. Investigate that case, report the spread and gather more independent matched observations. A small positive average can hide an important regression in a particular workload."
+  },
+  "Bootstrap uncertainty": {
+    "foundation": "A statistic such as the mean depends on which cases happened to enter your sample. The bootstrap approximates how much that statistic might vary by repeatedly drawing from the observed cases. The usual procedure assumes the units you draw can reasonably be treated as independent.",
+    "steps": [
+      "The original sample contains 2, 6 and 8. Its indices start at zero. A resample of the same size uses three index draws, with replacement, meaning a selected index can appear again.",
+      "The index list selects position one twice and position two once. The resulting values are 6, 6 and 8. The value at position zero does not appear in this resample.",
+      "This resample’s mean is 20 divided by three. Repeating the process many times yields a distribution of estimates. One interval method uses the middle 95% of those estimates."
+    ],
+    "trap": "A large number of resamples cannot correct a biased data collection process. If the original sample omits all weekend work, resampling it never creates a weekend observation.",
+    "question": "You have 200 requests from ten independent shifts. Requests on the same shift are highly correlated. What would you draw?",
+    "explanation": "Consider drawing whole shifts with replacement and keeping their requests together. Preserve matched outcomes for both systems. Ten independent groups still provide limited information, so assess sensitivity to individual shifts and report the limitation."
+  },
+  "Reproducibility": {
+    "foundation": "Many experiments depend on apparently random choices, such as which examples enter a training split. A pseudorandom generator computes a sequence from an internal state. A seed establishes a starting state. Reproducing the experiment also requires the same operations in the same order.",
+    "steps": [
+      "`import numpy as np` gives the library a short local name. `np.random.default_rng(21)` constructs a fresh generator initialized with the seed 21.",
+      "`rng.integers(10)` draws a value from zero through nine and advances the state. The number ten is excluded. The seed is an initialization choice, so it need not appear as a generated value.",
+      "Recreate the generator with the same seed and compatible software to replay that sequence. For an audit, retain the actual split identifiers, environment versions, data revision and executable commands."
+    ],
+    "trap": "Adding an unrelated random draw before assigning groups can change the split while the recorded seed stays the same. Use separate generators for separate tasks or persist the assignments.",
+    "question": "Two researchers obtain identical results with a single seed. Does that establish that the method is robust to randomness?",
+    "explanation": "It supports repeatability under that configuration. To examine robustness, prerecord several independent seeds, run both methods under matched conditions and report the variation across runs, including unsuccessful ones."
+  },
+  "Preregistration": {
+    "foundation": "Inspecting many outcomes and reporting only the favorable one can make chance variation look persuasive. Preregistration creates a timestamped plan before outcome inspection. Specify the primary metric, comparator, sample size or stopping rule, exclusions and how uncertainty will affect your decision.",
+    "steps": [
+      "The dictionary stores a minimum gain of three units. In an actual protocol, also record the unit of measurement and the direction in which improvement is defined.",
+      "The observed gain is two. The lookup retrieves three and the comparison asks whether two reaches or exceeds the planned margin. It returns `False`.",
+      "This calculation checks the point estimate against a practical target. Statistical uncertainty still needs its own analysis. A result can miss the target while remaining informative."
+    ],
+    "trap": "Changing the margin after seeing the data changes the hypothesis being evaluated. Keep the original result visible and mark any revised analysis as exploratory.",
+    "question": "The average misses its target, but one unexpected subgroup improves substantially. How should you proceed?",
+    "explanation": "Report the primary result as planned. Describe the subgroup finding with its size, uncertainty and how many subgroups you examined. Write a targeted follow-up hypothesis and evaluate it on fresh data before treating the pattern as confirmed."
+  },
+  "Define the target": {
+    "foundation": "A reproducible target lets two people decide whether their answers agree. Start with the exact table, the population it describes, the statistic in each cell and its units. A sepal is an outer flower part, while a petal is an inner one. Each specimen contributes a length and width for both parts. Mixing up two headers can create a convincing but false finding.",
+    "steps": [
+      "The line starting with `#` is a comment. It records centimeters as the unit, but Python will never convert units on its own.",
+      "`columns` is an ordered list. Position `0` names sepal length. Position `-1` starts from the end, at petal width. The spaces inside the quotes belong to each label.",
+      "Draw two rows, setosa and versicolor, under those four headings. Each cell will contain the sum of that measurement for one species divided by its specimen count."
+    ],
+    "trap": "Sorting the headings alone changes which number each heading describes. Match each input header to its position before computing anything.",
+    "question": "Another team gets 50.06 for setosa sepal length while your table says 5.006. How could both be right?",
+    "explanation": "Ask for their units. Ten millimeters make one centimeter, so 50.06 mm equals 5.006 cm. Confirm the conversion across the other columns before treating the difference as a measurement error."
+  },
+  "Dataset identity": {
+    "foundation": "A dataset has two identities. Its structure tells you how to read it, and its history tells you which observations and corrections it includes. A feature is a measured input, such as petal width. A label describes the specimen, here its species. Both must refer to the same flower at a given row number.",
+    "steps": [
+      "`from sklearn.datasets import load_iris` makes a loader available. Calling it with `()` reads the bundled data and returns a container named `d` here.",
+      "`d.data` holds a grid of numbers. Its `shape` is a pair, with 150 specimens first and four measurements second. `shape[0]` reads that specimen count.",
+      "`d.target` has one species code per row. Check `d.target_names` for the code order and `d.feature_names` for the measurement order and units."
+    ],
+    "trap": "Two historical values were corrected in scikit-learn’s copy. A shape check cannot detect that difference. Record the library version and compare suspect rows to the cited source.",
+    "question": "A colleague sorts the feature grid by petal width and leaves the labels alone. Would either shape check fail?",
+    "explanation": "Both counts stay at 150. Some measurements now point to the wrong species. Recover the original paired records, then apply the same list of row positions to both arrays whenever you reorder them."
+  },
+  "Filtering the cohort": {
+    "foundation": "A cohort is the subset of observations you intend to analyze together. The full Iris dataset includes three species. Fisher’s comparison here uses only two. You still need a separate calculation for each one. A selection rule tied to the species code keeps working even when the input order changes.",
+    "steps": [
+      "`return_X_y=True` asks for a pair of arrays. Python assigns the measurements to `X` and the matching codes to `y` in that order.",
+      "`y == 0` compares each code to zero. For example, codes `[1, 0, 2, 0]` produce `[False, True, False, True]`. Each flag belongs to one row.",
+      "`X[y == 0]` keeps the rows marked true and preserves every column. Setosa occupies 50 rows, so the resulting shape is `(50, 4)`."
+    ],
+    "trap": "Taking the first few rows and then filtering can exclude an entire species. Check both full group sizes before taking a small sample for inspection.",
+    "question": "With the four sample codes above, which original positions survive if you keep the first two setosa specimens? What if you limit the input first?",
+    "explanation": "Filtering first selects positions 1 and 3. Both survive the two-row limit. Limiting first leaves codes `[1, 0]`, so only position 1 qualifies. The same limit now describes a different group."
+  },
+  "Reconstructing the means": {
+    "foundation": "The mean answers a specific question. If you spread the total of one measurement evenly over all flowers in the group, what amount would each get? A measurement table has two directions, called axes. You must decide which direction should disappear when many numbers become one.",
+    "steps": [
+      "`np.array([[1,3],[3,5]])` builds two rows. Imagine two flowers with a length and a width each. The first column contains 1 and 3, the second contains 3 and 5.",
+      "`mean(axis=0)` combines rows at the same column position. The first result is `(1 + 3) / 2 = 2` and the second is `(3 + 5) / 2 = 4`.",
+      "The decimal points in `[2. 4.]` indicate floating-point values. With 50 setosa specimens the same operation leaves four numbers, which you can format to three decimal places for comparison."
+    ],
+    "trap": "This symmetric example hides a bug. Averaging across each row also gives 2 and 4. Check the direction using a nonsymmetric example.",
+    "question": "Replace the first row with `[1, 9]`. What output distinguishes a column average from a row average?",
+    "explanation": "The columns now average to 2 and 7. The two rows average to 5 and 4. Only the column result keeps both lengths together and both widths together."
+  },
+  "Quantifying agreement": {
+    "foundation": "A printed table usually drops digits. Two teams can start from identical measurements and report slightly different figures because one compares a rounded value to an unrounded calculation. A tolerance is the maximum discrepancy you will accept. Choose it from a documented rounding rule or measurement requirement before inspecting the errors.",
+    "steps": [
+      "`math.isclose` takes the candidate and reference as its first two arguments. Here their absolute difference is approximately `0.01`. Absolute means that the direction of the difference is ignored.",
+      "`abs_tol=0.02` allows a gap up to two hundredths in the same units. `rel_tol=0` turns off any extra allowance based on the size of the numbers.",
+      "The gap fits inside that limit, so `print` displays `True`. Repeat the comparison for every species and measurement, retaining each signed difference for diagnosis."
+    ],
+    "trap": "An average signed error can hide an overestimate canceled by an underestimate. Report the greatest absolute error and identify the corresponding cell.",
+    "question": "Suppose a source rounds measurements to the nearest 0.01 cm. Could a difference of 0.004 cm come entirely from that rounding? What about 0.007?",
+    "explanation": "The largest rounding shift is half a step, or 0.005 cm. A 0.004 gap fits. A 0.007 gap needs another explanation, such as different rows, units or an earlier rounding step."
+  },
+  "Independent rerun": {
+    "foundation": "Here the published result concerns a classifier, a program that learns to assign species from measurements. A linear support vector classifier learns straight boundaries between pairs of classes. Cross-validation rotates which specimens are held back for testing, so every specimen receives a prediction from a model that trained without it.",
+    "steps": [
+      "The first comment records a model choice. `kernel=\"linear\"` selects straight boundaries. `C=1` sets the tradeoff between keeping a wide separating margin and penalizing training mistakes. Comments alone do not fit a model.",
+      "The five groups, called folds, each hold 30 flowers with balanced species counts. Each run trains on the other 120. Preserve row order because it affects which flowers end up together.",
+      "`sum` adds the five correct counts to 147. Dividing by all 150 held-out predictions gives `0.98`. Three flowers were misclassified."
+    ],
+    "trap": "Multiplying a displayed `0.97` by 30 gives 29.1, an impossible count. Save original predictions or integer counts before rounding the rates.",
+    "question": "Two runs test 10 and 90 examples and classify 8 and 90 correctly. Is the overall accuracy 90%?",
+    "explanation": "A simple mean of the two rates gives 90%, weighting each run equally. For accuracy per specimen use `(8 + 90) / (10 + 90)`, which gives 98%. Equal fold sizes made both approaches agree above."
+  },
+  "A falsifiable proposal": {
+    "foundation": "A proposal turns a question into a test someone else could run. Replace “Can we make this faster?” with a prediction about a named workload and measurement. For example, preloading a lookup table might cut median response time by at least two milliseconds on repeated requests because it removes a disk read. Specify what happens if that prediction fails.",
+    "steps": [
+      "Supply `baseline` and `candidate` first. They represent the current and proposed systems measured on the same requests, using the same clock and units.",
+      "Latency measures elapsed time until a response. Subtract the candidate from the baseline so a reduction is positive. Going from 12 ms to 9 ms gives `3`.",
+      "`improvement >= 2` evaluates to `True` for 3, and also for exactly 2. The variable `supported` records whether this observed estimate reaches the chosen threshold."
+    ],
+    "trap": "A single favorable run could reflect a warm cache or lighter load. Plan repeated, balanced comparisons and a rule for uncertainty before collecting results.",
+    "question": "Your estimated saving is 3 ms, with a confidence interval from 0.5 to 5.5 ms. Have you established a saving of at least 2 ms?",
+    "explanation": "The estimate passes the code check. The interval still includes savings below 2 ms. Report that uncertainty and keep the stronger minimum-saving claim open."
+  },
+  "Research prototype": {
+    "foundation": "A prototype is the smallest working implementation that can test your proposed mechanism. Here a policy is a rule that turns one input case into an output. A runner provides the case and collects the result. Separating those jobs lets you exchange one rule for another while keeping the experiment fixed.",
+    "steps": [
+      "`def evaluate(policy, case)` defines a function with two local names. Python functions are values, so a caller can pass a function just as it passes a number.",
+      "In `evaluate(abs, -3)` the name `abs` refers to the built-in absolute value function. Leaving off parentheses passes the function itself to `policy`. The number `-3` becomes `case`.",
+      "Inside the runner, `policy(case)` now calls `abs(-3)`. The result `3` travels back through `return` to `print`. The runner never chose how to transform the input."
+    ],
+    "trap": "A policy that edits its input can silently change the next policy’s test. Compare the case before and after each run and supply fresh copies of mutable inputs.",
+    "question": "What happens if you call `evaluate(abs(-3), -3)` instead?",
+    "explanation": "Python evaluates `abs(-3)` first, handing the runner the number 3. The runner tries to call the number like a function and raises `TypeError`. Pass the rule itself so the runner controls when it runs."
+  },
+  "Experiment tracking": {
+    "foundation": "An experiment produces a chain of evidence. A run is one attempt under a specific configuration. A parameter is a choice you made before the run, a metric is a quantity you observed and an artifact is a saved output such as a plot or log. One stable identifier connects them so you can trace a surprising number back to its origin.",
+    "steps": [
+      "The outer brackets in `runs` create a list. The braces inside create a dictionary containing a single attempt’s named fields.",
+      "`\"id\": 1` identifies this attempt. `\"ok\": False` says it failed. The entry still exists, even if it has no meaningful score.",
+      "`len(runs)` counts entries in the list. With one failed attempt it returns 1. Record each new attempt when it starts, then update its status after it finishes."
+    ],
+    "trap": "A process crash may skip code that writes final scores. Reconcile started runs with completed ones and mark missing outcomes explicitly before calculating reliability.",
+    "question": "Eight attempts start. Six finish successfully, one times out and one crashes before writing a score. What should the results table show?",
+    "explanation": "Show eight attempts, six successes, one timeout and one crash. The completion rate is 6/8, or 75%. Report score summaries for the six successful runs with that denominator and explain which failures are excluded."
+  },
+  "Ablation studies": {
+    "foundation": "A system can beat a baseline for several reasons at once. To isolate one proposed cause, create a version with a particular component removed. This is an ablation. For example, replace a learned ranking step with the original ordering while retaining the same retrieved documents. Decide which metric would change if ranking actually helped.",
+    "steps": [
+      "`full, without = 82, 79` assigns two scores in order. Imagine that 82 of 100 queries were answered correctly with ranking and 79 without it.",
+      "`full - without` asks how much higher the score is with ranking present. The sign matters. A negative value would mean that removing the component helped on this test.",
+      "`print` displays `3`. For percentages, that is a three percentage point gap. A relative gain would divide the gap by 79 and yield about 3.8%."
+    ],
+    "trap": "A changed training budget could account for the gain. Hold the budget and evaluation examples fixed, then repeat across matched runs to measure variability.",
+    "question": "The gain is three points with document filtering enabled and zero when filtering is off. What does that suggest?",
+    "explanation": "Ranking’s contribution may depend on which documents reach it. Compare all four combinations of filtering and ranking on matched cases. Report both gaps and their uncertainty before claiming a general benefit."
+  },
+  "Writing the dissertation": {
+    "foundation": "A dissertation makes a chain of reasoning available for inspection. State the research question, explain why earlier work leaves it open, describe what you did and connect each conclusion to a specific result. A claim is a statement a reader could challenge. An artifact is an inspectable item, such as the table and script behind that statement.",
+    "steps": [
+      "`claims` is a set of distinct identifiers for the assertions in your draft. `C1` could refer to a faster median response and `C2` to lower memory use.",
+      "`linked` lists the assertions for which you have recorded an evidence location, such as a table number, script version and run identifier.",
+      "Set subtraction keeps members on the left that are absent from the right. `claims - linked` leaves `C2`, directing you to the unsupported memory statement."
+    ],
+    "trap": "A link to the correct experiment can still point to the wrong measurement. Check that the evidence matches the metric, units, population and comparison in each sentence.",
+    "question": "Both claims link to a plot of response times. The missing-link check now returns an empty set. Is the draft ready?",
+    "explanation": "The check confirms index coverage only. Response times cannot establish lower memory use. Link a separate memory measurement obtained under comparable conditions, narrow the claim or remove it."
+  },
+  "Defending limitations": {
+    "foundation": "A defense is a chance to explain why the evidence warrants your conclusion and where that reasoning could break. Scope means the conditions your claim covers. Someone may challenge whether a result observed at night holds on weekends, when staffing or workload could differ. Turn that challenge into a testable boundary.",
+    "steps": [
+      "`tested` is a set of settings where you collected evidence. The labels `day` and `night` describe times of day. Neither records which days of the week were sampled.",
+      "The set on the left lists the requested scope. Between sets, `<=` means every item on the left must also occur on the right. Equal sets qualify.",
+      "`day` is present. `weekend` is missing, so the whole expression is `False`. The result signals a gap in documented coverage. It does not establish that the method fails on weekends."
+    ],
+    "trap": "Labels can hide combinations. Record each setting as a pair when the claim depends on both shift and day type.",
+    "question": "You observed weekday nights and weekend days. Can you defend a claim about weekend nights because both words appear in your notes?",
+    "explanation": "Those observations cover two distinct pairs. Neither represents the requested combination. Restrict the conclusion to the observed pairs and test weekend nights separately using the same workload definition and outcome measure."
+  },
+  "Portfolio evidence": {
+    "foundation": "A reader assessing your work needs to know which decision you owned and whether it helped. Suppose you changed how a search service looks up records. A useful portfolio entry describes the workload, lists the old and new response times, explains the change and links to a command others can run on synthetic data.",
+    "steps": [
+      "`before, after = 20, 15` assigns the original and new measurements. Assume both are median response times in milliseconds collected under comparable conditions.",
+      "`before - after` gives 5 milliseconds saved per typical request. Lower time is desirable, so a positive difference represents an improvement.",
+      "Divide that saving by the original 20 to compare it with what users experienced previously. Multiplying by 100 expresses the fraction as a percentage. Python’s `/` prints `25.0` here. Add the percent symbol in your write-up."
+    ],
+    "trap": "A claim that requests are “25% faster” leaves the metric ambiguous. Say median latency fell from 20 to 15 ms, then document sample size and setup.",
+    "question": "A later change increases the time from 15 ms back to 20 ms. Is that a 25% increase?",
+    "explanation": "The new starting point is 15. The increase is `5 / 15`, or roughly 33.3%. Reversing a change swaps the reference value, so equal millisecond differences can yield unequal percentages."
+  },
+  "Open-source contribution": {
+    "foundation": "An open-source project lets people inspect and contribute changes under a license. A repository holds the files and their history. A branch gives your work its own name so a maintainer can review a focused change. Start with a local copy and read the project’s contribution instructions for the expected starting branch and tests.",
+    "steps": [
+      "Run `git status` inside the repository first. Confirm your starting branch and identify any existing edits so you can keep unrelated work separate.",
+      "`git switch -c docs/setup` creates a branch at the current commit and switches to it. The slash is part of the branch name. This command neither edits a document nor publishes anything.",
+      "Edit a tracked setup guide and save it. `git diff --stat` summarizes unstaged changes by file. Remove `--stat` to inspect the actual lines before selecting changes for your next commit."
+    ],
+    "trap": "A brand-new file may be untracked and absent from the summary. Check `git status` for its path before assuming the editor failed to save.",
+    "question": "After `git add README.md`, the original summary is empty. Did your edit disappear?",
+    "explanation": "Git copied the selected version to the staging area, the proposed contents of your next commit. Inspect `git diff --cached --stat` to compare those staged changes with the current commit."
+  },
+  "Technical writing": {
+    "foundation": "A quickstart is a small experiment a reader can repeat. Give it a clear starting state, one action and an observable result. People often encounter three different kinds of text on the same documentation page. They need to distinguish instructions for a person, commands for a shell and the output that confirms success.",
+    "steps": [
+      "The first comment tells the reader to open a terminal in the project’s top folder. This particular arithmetic command works anywhere, but commands that open project files can depend on that folder.",
+      "The shell starts `python`. The `-c` option tells Python to execute code passed as text. The outer quotes keep `print(2 + 3)` together as one argument.",
+      "Python adds the two integers, then `print` writes `5` and a newline. The expected output comment is a comparison the reader can make. It emits nothing itself."
+    ],
+    "trap": "A command may succeed on your machine only because of a local alias. Try it in a fresh terminal and document how to verify the interpreter name and version.",
+    "question": "A reader sees “command not found” instead of 5. Which part of the guide should you improve first?",
+    "explanation": "The shell could not locate the Python executable. Add an interpreter check and the appropriate launcher for the reader’s platform. Changing the arithmetic cannot fix a failure before Python starts."
+  },
+  "Technical interviews": {
+    "foundation": "The phrase “first duplicate” has two reasonable meanings. You might want the earliest value that eventually repeats or the first repeat encountered while scanning. Ask for an example before coding. The demonstration solves the second version. Its invariant, a fact that remains true before each step, is that the set contains every distinct value already visited.",
+    "steps": [
+      "`set()` starts an empty collection of unique values. The first `2` fails the membership check, so `seen.add(item)` records it.",
+      "The next item, `3`, is new as well. The set now contains 2 and 3. Membership checks take constant time on average for these integer keys.",
+      "The last `2` is already present, so `break` exits the loop immediately. This example stops silently. To report the repeat, print or return the item at that point."
+    ],
+    "trap": "Adding first makes even the first value appear repeated. Trace a one-item list and confirm it reaches the end without reporting a duplicate.",
+    "question": "For `[4, 8, 8, 4]`, which result should you defend, and what resources does the scan need?",
+    "explanation": "The first repeat encountered is 8. The earliest value that eventually repeats is 4. State the agreed definition. For n integers, one scan takes expected linear time and may store n distinct values when nothing repeats."
+  },
+  "Technical leadership": {
+    "foundation": "A release handoff transfers responsibility for a change. A named owner coordinates the next action. Verification gives that person evidence the change behaved as intended. A lead should define which checks count, where the evidence lives, who can pause the rollout and what happens if a check fails.",
+    "steps": [
+      "`item` is a dictionary. The key `\"owner\"` maps to the name `\"Alex\"`, and `\"verified\"` maps to the Boolean value `False`. The two fields answer separate questions.",
+      "`bool(item[\"owner\"])` converts the nonempty name to `True`. An empty string would produce `False` and Python would stop evaluating the `and` expression there.",
+      "Since the name is present, Python reads `item[\"verified\"]`. That value is false, so the printed decision is `False`. Alex can now identify the missing evidence and arrange the check."
+    ],
+    "trap": "Spaces alone form a nonempty string. Use `strip()` before testing a name, then confirm that the named person accepted ownership and can act.",
+    "question": "The checks passed on yesterday’s build, but someone pushed another change this morning. Can you carry the same flag forward?",
+    "explanation": "The old result covers a different version. Associate the evidence with the exact revision it tested, reset the flag for the new revision and have the owner confirm the relevant checks passed again."
+  }
+}

@@ -1,0 +1,47 @@
+// Executed in a fresh opaque-origin frame's worker, with networking disabled.
+// All five CPython runtime files are read by the host before the frame runs.
+self.onmessage = async ({ data }) => {
+  let output = "";
+  const record = (s) => {
+    if (output.length < 4000) output += (String(s) + "\n").slice(0, 4000);
+  };
+  try {
+    const [wasm, zip, lock, ontology] = data.bytes;
+    self.fetch = async (resource) => {
+      const path = String(resource);
+      if (path.endsWith("/pyodide.asm.wasm"))
+        return new Response(wasm, {
+          headers: { "Content-Type": "application/wasm" },
+        });
+      if (path.endsWith("/python_stdlib.zip")) return new Response(zip);
+      throw Error("This exercise runs offline.");
+    };
+    const base = "https://local.invalid/python/";
+    const py = await loadPyodide({
+      indexURL: base,
+      packageBaseUrl: base,
+      jsglobals: {},
+      lockFileContents: new TextDecoder().decode(lock),
+      stdout: record,
+      stderr: record,
+    });
+    if (ontology) {
+      py.unpackArchive(new Uint8Array(ontology), "zip", {
+        extractDir: "/semantic",
+      });
+      py.runPython("import sys\nsys.path.insert(0,'/semantic')");
+    }
+    py.runPython(data.program);
+    self.postMessage(
+      output.trimEnd().slice(0, 4000) ||
+        "Ran successfully. Use print() to show a value.",
+    );
+  } catch (e) {
+    self.postMessage(
+      (
+        output +
+        String(e.message || e).replace(/^[\s\S]*?(?=  File "<exec>")/, "")
+      ).slice(-3000),
+    );
+  }
+};

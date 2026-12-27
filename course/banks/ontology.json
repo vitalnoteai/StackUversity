@@ -1,0 +1,3034 @@
+[
+ {
+  "s": 7,
+  "key": "onto-identity",
+  "title": "Create a stable identifier across two stores",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/rdf11-concepts/",
+   "https://www.w3.org/TR/ld-bp/",
+   "https://docs.python.org/3/library/urllib.parse.html#urllib.parse.quote"
+  ],
+  "why": "Two stores both have a row 07. A join on that local number alone invents a relationship. An IRI gives the resource a name that is unambiguous within an agreed namespace. A label describes the resource and can change. Keep the source and the local key separate when building the name. Encode a slash inside a key so it stays inside its own segment.",
+  "er": "Two departments can both call a bay 07. A location label can change during a move without changing the identity of a tagged monitor.",
+  "demo": "from urllib.parse import quote\nprint(quote('A/B',safe=''))",
+  "steps": [
+   "Start with the permanent authority, then its identifier.",
+   "Use quote with an empty safe set to encode embedded slashes.",
+   "Keep leading zeroes. A display string is not a key."
+  ],
+  "trap": "Check whether the separator came from the template or was part of the key.",
+  "hint": "Check whether the separator came from the template or was part of the key.",
+  "task": "Given [source, local] using ASCII text, return urn:h: followed by the source, a colon and the percent-encoded local key. Source is already safe.",
+  "good": "def solve(x):\n    from urllib.parse import quote\n    return 'urn:h:'+x[0]+':'+quote(x[1],safe='')",
+  "bad": "def solve(x):\n    return 'urn:h:'+x[0]+':'+x[1]",
+  "tests": [
+   [
+    [
+     "a",
+     "07"
+    ],
+    "urn:h:a:07"
+   ],
+   [
+    [
+     "b",
+     "R/2"
+    ],
+    "urn:h:b:R%2F2"
+   ],
+   [
+    [
+     "a",
+     "R 2"
+    ],
+    "urn:h:a:R%202"
+   ],
+   [
+    [
+     "b",
+     "07"
+    ],
+    "urn:h:b:07"
+   ],
+   [
+    [
+     "a",
+     "x:y"
+    ],
+    "urn:h:a:x%3Ay"
+   ],
+   [
+    [
+     "a",
+     "X"
+    ],
+    "urn:h:a:X"
+   ],
+   [
+    [
+     "a",
+     "%2F"
+    ],
+    "urn:h:a:%252F"
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Export two source keys into the same graph. Demonstrate that two rooms with the same label remain separate.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 12,
+  "key": "onto-exposure",
+  "title": "Check what linked facts could disclose",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "RDFS"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/rdf11-concepts/",
+   "https://www.w3.org/TR/rdf-schema/",
+   "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset"
+  ],
+  "why": "Restricting a direct field can still leave a conclusion available through a join. Model a small disclosure rule before publishing an extract. Keep the released edges separate from the rules a reader already possesses. If two edges join on a room, a reader can infer the covering team for a device even when you removed the team column.",
+  "er": "A board lists an equipment tag and its room. A second rota lists who covers each room. Reading both can reveal who is assigned to that tag.",
+  "demo": "seen={'R','S'}\ncovered={'T','S'}\nprint(sorted(seen & covered))",
+  "steps": [
+   "Identify the join key in both sources.",
+   "Take the intersection to find links available on both sides.",
+   "Test against the permissions of the downstream reader."
+  ],
+  "trap": "One shared room is enough to form a link. Compare sets of names, not row positions.",
+  "hint": "One shared room is enough to form a link. Compare sets of names, not row positions.",
+  "task": "Given [roomsSeen, roomsWithKnownTeam] as lists of room codes, return sorted unique codes that disclose a team by joining the two lists.",
+  "good": "def solve(x):\n    return sorted(set(x[0])&set(x[1]))",
+  "bad": "def solve(x):\n    return sorted(set(x[0]))",
+  "tests": [
+   [
+    [
+     [
+      "R"
+     ],
+     [
+      "R"
+     ]
+    ],
+    [
+     "R"
+    ]
+   ],
+   [
+    [
+     [
+      "S"
+     ],
+     [
+      "R"
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [],
+     [
+      "R"
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "R",
+      "S"
+     ],
+     [
+      "S"
+     ]
+    ],
+    [
+     "S"
+    ]
+   ],
+   [
+    [
+     [
+      "S",
+      "R"
+     ],
+     [
+      "R",
+      "S"
+     ]
+    ],
+    [
+     "R",
+     "S"
+    ]
+   ],
+   [
+    [
+     [
+      "A",
+      "A"
+     ],
+     []
+    ],
+    []
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Show which inference still works after removing a direct property and propose a smaller export that answers the allowed question.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-cq",
+  "title": "Turn a competency question into acceptance cases",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "SPARQL"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/sparql11-query/",
+   "https://www.w3.org/TR/dw-bp/",
+   "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset"
+  ],
+  "why": "An ontology earns its complexity by answering an explicit question. Ask which devices are currently in room R, for whom and at what time. Write the expected set of device identifiers before choosing classes. Add negative cases, including an old assignment, and distinguish a wrong extra answer from an answer the system failed to find.",
+  "er": "At shift change, counting the right number of monitors is insufficient if one listed device has left and its replacement is missing.",
+  "demo": "want={'A','C'}\ngot={'A','B'}\nprint(sorted(want-got))",
+  "steps": [
+   "State the question in one sentence and mark the inputs.",
+   "Write down which individual resources should be returned.",
+   "Subtract in both directions. Matching counts can hide substitutions."
+  ],
+  "trap": "Trace a case with two lists of the same length and different members. Remove duplicates first.",
+  "hint": "Trace a case with two lists of the same length and different members. Remove duplicates first.",
+  "task": "Input is [expected, returned] lists of IDs. Return [sorted missing IDs, sorted unexpected IDs]. Treat repeated IDs as one answer.",
+  "good": "def solve(x):\n    a,b=map(set,x)\n    return [sorted(a-b),sorted(b-a)]",
+  "bad": "def solve(x):\n    a,b=map(set,x)\n    return [sorted(a-b),[]]",
+  "tests": [
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "A"
+     ]
+    ],
+    [
+     [],
+     []
+    ]
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ]
+    ],
+    [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ]
+    ]
+   ],
+   [
+    [
+     [
+      "T"
+     ],
+     []
+    ],
+    [
+     [
+      "T"
+     ],
+     []
+    ]
+   ],
+   [
+    [
+     [],
+     [
+      "B",
+      "A"
+     ]
+    ],
+    [
+     [],
+     [
+      "A",
+      "B"
+     ]
+    ]
+   ],
+   [
+    [
+     [
+      "R",
+      "R"
+     ],
+     [
+      "R"
+     ]
+    ],
+    [
+     [],
+     []
+    ]
+   ],
+   [
+    [
+     [
+      "A",
+      "C"
+     ],
+     [
+      "B",
+      "C"
+     ]
+    ],
+    [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ]
+    ]
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Write three competency questions about the device registry. Specify expected IDs, a near miss and an unanswered case for each.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-terms",
+  "title": "Distinguish a class, an instance and its label",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "Turtle",
+   "RDFS",
+   "RDFLib"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/rdf11-concepts/",
+   "https://www.w3.org/TR/turtle/",
+   "https://www.w3.org/TR/rdf-schema/",
+   "https://rdflib.readthedocs.io/en/stable/intro_to_creating_rdf/"
+  ],
+  "why": "RDF records a subject, predicate and object. A class describes a category. A resource can belong to that category, and a text label can describe the resource. An IRI referring to a resource and a string containing the same characters are different RDF terms. In Turtle, angle brackets mark IRIs, quotes mark text and a is shorthand for rdf:type.",
+  "er": "A stretcher is a kind of equipment. Stretcher 12 is one item. The tag reading ‘12’ is text attached to that item.",
+  "demo": "from rdflib import URIRef,Literal\nprint(URIRef('urn:a') == Literal('urn:a'))",
+  "steps": [
+   "Read the predicate first to tell a type assertion from a label.",
+   "Call Graph().parse(data=text, format='turtle') for inline Turtle.",
+   "Use graph.objects(subject,predicate) and check the kind of each returned term."
+  ],
+  "trap": "A literal may spell a valid IRI. Inspect the RDF term before converting it to text.",
+  "hint": "A literal may spell a valid IRI. Inspect the RDF term before converting it to text.",
+  "task": "Parse Turtle text x with RDFLib. Count distinct IRI objects on <urn:d> <urn:at> edges. Ignore literal values and all other edges.",
+  "good": "def solve(x):\n    from rdflib import Graph,URIRef\n    g=Graph().parse(data=x,format='turtle')\n    return sum(isinstance(t,URIRef) for t in g.objects(URIRef('urn:d'),URIRef('urn:at')))",
+  "bad": "def solve(x):\n    from rdflib import Graph,URIRef\n    g=Graph().parse(data=x,format='turtle')\n    return len(list(g.objects(URIRef('urn:d'),URIRef('urn:at'))))",
+  "tests": [
+   [
+    "<urn:d> <urn:at> <urn:r> .",
+    1
+   ],
+   [
+    "<urn:d> <urn:at> \"urn:r\" .",
+    0
+   ],
+   [
+    "<urn:m> <urn:at> <urn:r> .",
+    0
+   ],
+   [
+    "<urn:d> <urn:at> <urn:r>, \"R\" .",
+    1
+   ],
+   [
+    "<urn:d> <urn:at> <urn:r>, <urn:s> .",
+    2
+   ],
+   [
+    "<urn:d> <urn:at> 3 .",
+    0
+   ],
+   [
+    "<urn:d> a <urn:at> .",
+    0
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Create model.ttl with a class, an instance and a label. Compare a room IRI with a quoted room name using the graph parser.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-labels",
+  "title": "Design multilingual vocabulary labels with SKOS",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "SKOS"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/skos-reference/",
+   "https://www.w3.org/TR/rdf11-concepts/"
+  ],
+  "why": "A preferred label is a human-facing name for a concept in a particular language. Alternative labels support search without creating new concepts. SKOS permits at most one preferred label per language for the same resource. A graph is a set of statements, so repeating an identical statement is harmless. Two different preferred terms in one language need review.",
+  "er": "Two teams can use ‘trolley’ and ‘stretcher’ for the same inventory concept. Choose a preferred local display term and retain the other as a search synonym.",
+  "demo": "labels={('en','bay'),('en','bay'),('es','sala')}\nprint(len(labels))",
+  "steps": [
+   "Group assertions by concept and language.",
+   "Remove exact duplicate statements.",
+   "Separate an alternative spelling from a competing preferred name."
+  ],
+  "trap": "Different language tags identify different slots. Count distinct terms inside each slot.",
+  "hint": "Different language tags identify different slots. Count distinct terms inside each slot.",
+  "task": "For one concept x contains [language, text] preferred labels with normalized lower-case language codes. Return sorted language codes with more than one distinct preferred term.",
+  "good": "def solve(x):\n    groups={}\n    for lang,word in x: groups.setdefault(lang,set()).add(word)\n    return sorted(k for k,v in groups.items() if len(v)>1)",
+  "bad": "def solve(x):\n    return sorted({lang for lang,_ in x if sum(k==lang for k,v in x)>1})",
+  "tests": [
+   [
+    [
+     [
+      "en",
+      "Bay"
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "en",
+      "Bay"
+     ],
+     [
+      "en",
+      "Bay"
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "en",
+      "Bay"
+     ],
+     [
+      "en",
+      "Room"
+     ]
+    ],
+    [
+     "en"
+    ]
+   ],
+   [
+    [
+     [
+      "es",
+      "Sala"
+     ],
+     [
+      "en",
+      "Bay"
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "fr",
+      "A"
+     ],
+     [
+      "fr",
+      "A"
+     ],
+     [
+      "en",
+      "Z"
+     ]
+    ],
+    []
+   ],
+   [
+    [],
+    []
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Author preferred and alternative labels, inject a duplicate preference, then document how your terminology review resolves it.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-domain",
+  "title": "Separate inference from validation in RDFS",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "RDFS",
+   "OWL 2"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/rdf-schema/",
+   "https://www.w3.org/TR/owl2-primer/"
+  ],
+  "why": "A domain declaration tells a reasoner what kind of subject participates in a property. A range declaration types the object. They add conclusions, even when nobody explicitly wrote a type. Two domain declarations imply both types for a subject. Treating the declarations as choices can quietly create a contradiction once disjointness is introduced.",
+  "er": "If a transport form concerns an equipment item and an inventoried asset, the same object can acquire both classifications. A blank type field alone does not disprove either one.",
+  "demo": "domain={'Asset','Device'}\nknown={'Asset'}\nprint(sorted(domain-known))",
+  "steps": [
+   "Find the subject of an installedIn edge.",
+   "Apply every domain declaration to that subject.",
+   "Compare the inferred types against what is already asserted."
+  ],
+  "trap": "Apply all domains and check for an actual property assertion before adding any types.",
+  "hint": "Apply all domains and check for an actual property assertion before adding any types.",
+  "task": "Input is [hasEdge, assertedTypes, domains]. Return sorted new subject types implied by this one property, excluding existing types.",
+  "good": "def solve(x):\n    has,known,domains=x\n    return sorted(set(domains)-set(known)) if has else []",
+  "bad": "def solve(x):\n    has,known,domains=x\n    return sorted(set(domains[:1])-set(known)) if has else []",
+  "tests": [
+   [
+    [
+     true,
+     [],
+     [
+      "Device"
+     ]
+    ],
+    [
+     "Device"
+    ]
+   ],
+   [
+    [
+     true,
+     [],
+     [
+      "Item",
+      "Asset"
+     ]
+    ],
+    [
+     "Asset",
+     "Item"
+    ]
+   ],
+   [
+    [
+     false,
+     [],
+     [
+      "A",
+      "B"
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     true,
+     [
+      "Item"
+     ],
+     [
+      "Item",
+      "Asset"
+     ]
+    ],
+    [
+     "Asset"
+    ]
+   ],
+   [
+    [
+     true,
+     [],
+     []
+    ],
+    []
+   ],
+   [
+    [
+     true,
+     [
+      "A"
+     ],
+     [
+      "B",
+      "A"
+     ]
+    ],
+    [
+     "B"
+    ]
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Compare the asserted and inferred graphs. Explain why a second domain statement does not implement a union.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-open",
+  "title": "Represent an unknown result without inventing a negative",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "OWL 2"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/owl2-primer/",
+   "https://www.w3.org/TR/owl2-direct-semantics/"
+  ],
+  "why": "Under open-world reasoning a fact can be absent because the graph has incomplete information. A missing statement alone does not establish its negation. Keep explicit positive and negative evidence separate. When both occur, flag an inconsistency for review. This four-state evidence policy is an application convention. Inconsistent OWL ontologies require separate logical analysis.",
+  "er": "A missing observation in a handoff is different from a documented absence. Contradictory reports need reconciliation.",
+  "demo": "yes={'A'}\nno={'B'}\nprint('C' in yes or 'C' in no)",
+  "steps": [
+   "Look up an explicit assertion and an explicit negative assertion independently.",
+   "Test the conflict before the ordinary cases.",
+   "Reserve a separate response for missing evidence."
+  ],
+  "trap": "Use both evidence bits. Missing information and conflicting information have different causes.",
+  "hint": "Use both evidence bits. Missing information and conflicting information have different causes.",
+  "task": "Given [id, positiveIDs, negativeIDs], return conflict when present in both, yes for positive only, no for negative only, unknown otherwise.",
+  "good": "def solve(x):\n    k,p,n=x\n    return ('unknown','yes','no','conflict')[int(k in p)+2*int(k in n)]",
+  "bad": "def solve(x):\n    k,p,n=x\n    return 'yes' if k in p else 'no'",
+  "tests": [
+   [
+    [
+     "A",
+     [
+      "A"
+     ],
+     []
+    ],
+    "yes"
+   ],
+   [
+    [
+     "A",
+     [],
+     []
+    ],
+    "unknown"
+   ],
+   [
+    [
+     "B",
+     [],
+     [
+      "B"
+     ]
+    ],
+    "no"
+   ],
+   [
+    [
+     "B",
+     [
+      "B"
+     ],
+     [
+      "B"
+     ]
+    ],
+    "conflict"
+   ],
+   [
+    [
+     "X",
+     [
+      "A"
+     ],
+     [
+      "B"
+     ]
+    ],
+    "unknown"
+   ],
+   [
+    [
+     "X",
+     [
+      "X",
+      "B"
+     ],
+     [
+      "B"
+     ]
+    ],
+    "yes"
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Create a counterexample to a rule that converts every missing triple into a negative. Record how a consuming application should respond.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-disjoint",
+  "title": "Diagnose an impossible class and a contradictory instance",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "OWL 2"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/owl2-primer/",
+   "https://www.w3.org/TR/owl2-direct-semantics/",
+   "https://www.w3.org/TR/owl2-syntax/"
+  ],
+  "why": "Disjoint classes cannot have a common individual. A subclass constrained to belong to both can have no instances. The ontology may still have a model if the subclass is empty. Declaring an actual individual in that impossible subclass forces a contradiction. Check inferred types as well as asserted types before deciding which situation you have.",
+  "er": "A cabinet marked ‘empty’ and ‘occupied’ by definition cannot describe one cabinet at one instant. Merely writing an impossible category on an unused template causes a different problem.",
+  "demo": "classes={'Room','Device'}\nprint({'Device','Room'} <= classes)",
+  "steps": [
+   "Expand the class ancestry first.",
+   "Find a forbidden pair inside that closure.",
+   "Check whether any individual is known to occupy the class."
+  ],
+  "trap": "An impossible category can stay empty. Identify what forces an instance to exist.",
+  "hint": "An impossible category can stay empty. Identify what forces an instance to exist.",
+  "task": "For a named class x is [completeSupertypeList, disjointPairs, hasInstance]. Within this fragment return ok, empty if the class is necessarily empty, or inconsistent if a known instance violates disjointness.",
+  "good": "def solve(x):\n    types,pairs,used=x\n    clash=any(set(p)<=set(types) for p in pairs)\n    return ('inconsistent' if used else 'empty') if clash else 'ok'",
+  "bad": "def solve(x):\n    types,pairs,used=x\n    return 'inconsistent' if any(set(p)<=set(types) for p in pairs) else 'ok'",
+  "tests": [
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      [
+       "A",
+       "B"
+      ]
+     ],
+     true
+    ],
+    "ok"
+   ],
+   [
+    [
+     [
+      "B",
+      "A"
+     ],
+     [
+      [
+       "A",
+       "B"
+      ]
+     ],
+     false
+    ],
+    "empty"
+   ],
+   [
+    [
+     [
+      "A",
+      "B"
+     ],
+     [
+      [
+       "B",
+       "A"
+      ]
+     ],
+     true
+    ],
+    "inconsistent"
+   ],
+   [
+    [
+     [
+      "A",
+      "C"
+     ],
+     [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "A",
+       "C"
+      ]
+     ],
+     false
+    ],
+    "empty"
+   ],
+   [
+    [
+     [],
+     [],
+     false
+    ],
+    "ok"
+   ],
+   [
+    [
+     [
+      "X",
+      "Y"
+     ],
+     [
+      [
+       "A",
+       "B"
+      ]
+     ],
+     true
+    ],
+    "ok"
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Design a minimal disjointness failure. Remove one axiom at a time and show exactly when the inconsistency disappears.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-restriction",
+  "title": "Distinguish universal and existential restrictions",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "OWL 2"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/owl2-primer/",
+   "https://www.w3.org/TR/owl2-direct-semantics/"
+  ],
+  "why": "An existential restriction requires at least one matching filler. A universal restriction constrains every filler that exists. An object with no fillers satisfies a universal restriction in a completely specified interpretation. In an open graph an empty search alone cannot establish that the property has no fillers. Use an explicit completeness assumption for this exercise.",
+  "er": "A checklist saying every attached sensor is calibrated does not tell you whether a sensor was attached at all.",
+  "demo": "readings=[]\nprint([any(readings),all(readings)])",
+  "steps": [
+   "Fix the complete set of links for this model.",
+   "Mark each filler that belongs to the required class.",
+   "Evaluate some and only separately, including the empty set."
+  ],
+  "trap": "Check the empty interpretation and the case with one matching and one nonmatching filler.",
+  "hint": "Check the empty interpretation and the case with one matching and one nonmatching filler.",
+  "task": "x is a complete list of Boolean membership results, one per filler. Return [some, only] for this finite interpretation.",
+  "good": "def solve(x):\n    return [any(x),all(x)]",
+  "bad": "def solve(x):\n    return [any(x),any(x)]",
+  "tests": [
+   [
+    [
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   [
+    [],
+    [
+     false,
+     true
+    ]
+   ],
+   [
+    [
+     false
+    ],
+    [
+     false,
+     false
+    ]
+   ],
+   [
+    [
+     true,
+     false
+    ],
+    [
+     true,
+     false
+    ]
+   ],
+   [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   [
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ]
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Contrast an explicit zero-cardinality assertion with a graph that simply contains no observed fillers.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-cardinality",
+  "title": "Test cardinality under uncertain identity",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "OWL 2",
+   "SHACL"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/owl2-primer/",
+   "https://www.w3.org/TR/owl2-direct-semantics/",
+   "https://www.w3.org/TR/shacl/"
+  ],
+  "why": "OWL does not assume that different names always identify different resources. A functional property with two named fillers can imply equality. A contradiction follows in this small fragment only if two forced-equal fillers must also differ. SHACL maximum counts instead inspect the distinct RDF value nodes in a chosen graph. Decide which question you are asking before counting.",
+  "er": "Two transport records may use different tags for the same vehicle. A strict intake form can reject the extra entry before identity has been resolved.",
+  "demo": "ids={'A','B'}\nprint({'A','B'} <= ids)",
+  "steps": [
+   "Group the fillers for one subject and one functional property.",
+   "Search for an explicitly different pair inside that group.",
+   "Report the form violation separately from the logical conflict."
+  ],
+  "trap": "Different spellings alone do not prove different individuals. Look for an explicit pair.",
+  "hint": "Different spellings alone do not prove different individuals. Look for an explicit pair.",
+  "task": "Given [fillerNames, differentPairs] for one functional property, return [moreThanOneDistinctName, logicalConflict]. Assume no other axioms. Pairs contain distinct names.",
+  "good": "def solve(x):\n    names,pairs=x\n    s=set(names)\n    return [len(s)>1,any(set(p)<=s for p in pairs)]",
+  "bad": "def solve(x):\n    a=len(set(x[0]))>1\n    return [a,a]",
+  "tests": [
+   [
+    [
+     [
+      "R"
+     ],
+     []
+    ],
+    [
+     false,
+     false
+    ]
+   ],
+   [
+    [
+     [
+      "R",
+      "S"
+     ],
+     []
+    ],
+    [
+     true,
+     false
+    ]
+   ],
+   [
+    [
+     [
+      "R",
+      "S"
+     ],
+     [
+      [
+       "S",
+       "R"
+      ]
+     ]
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   [
+    [
+     [
+      "A",
+      "A"
+     ],
+     []
+    ],
+    [
+     false,
+     false
+    ]
+   ],
+   [
+    [
+     [
+      "A",
+      "B",
+      "C"
+     ],
+     [
+      [
+       "A",
+       "Z"
+      ]
+     ]
+    ],
+    [
+     true,
+     false
+    ]
+   ],
+   [
+    [
+     [],
+     []
+    ],
+    [
+     false,
+     false
+    ]
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Construct a graph where SHACL reports two values and a separate OWL interpretation remains possible. Add explicit inequality and re-evaluate.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-chain",
+  "title": "Infer a relationship across a property chain",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "OWL RL"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/owl2-syntax/",
+   "https://www.w3.org/TR/owl2-profiles/",
+   "https://owl-rl.readthedocs.io/en/latest/stubs/owlrl.DeductiveClosure.html"
+  ],
+  "why": "A property chain composes relationships in order. If a device is installed in a room and a team covers the room, Harbor can derive a team assignment for that device. In OWL the chain is sufficient evidence for the result. An asserted assignment alone does not reveal the intermediate room. Preserve multiple valid results.",
+  "er": "An equipment log and a staffing board share a room code. Both entries are needed to connect a specific pump with a team.",
+  "demo": "rooms={'A':'R'}\nteams={'R':['T','U']}\nprint(teams[rooms['A']])",
+  "steps": [
+   "Match the selected device to its rooms.",
+   "Join the room code with the subject of each coverage assertion.",
+   "Return the union of teams. Never reverse the rule to invent a room."
+  ],
+  "trap": "A dictionary with one value per room silently drops a second team.",
+  "hint": "A dictionary with one value per room silently drops a second team.",
+  "task": "Given [device, installedInPairs, coveredByPairs], return sorted distinct team IDs reachable by exactly these two steps.",
+  "good": "def solve(x):\n    d,a,b=x\n    rooms={v for k,v in a if k==d}\n    return sorted({v for k,v in b if k in rooms})",
+  "bad": "def solve(x):\n    d,a,b=x\n    rooms={v for k,v in a if k==d}\n    return sorted({v for k,v in dict(b).items() if k in rooms})",
+  "tests": [
+   [
+    [
+     "A",
+     [
+      [
+       "A",
+       "R"
+      ]
+     ],
+     [
+      [
+       "R",
+       "T"
+      ]
+     ]
+    ],
+    [
+     "T"
+    ]
+   ],
+   [
+    [
+     "A",
+     [
+      [
+       "A",
+       "R"
+      ]
+     ],
+     [
+      [
+       "R",
+       "T"
+      ],
+      [
+       "R",
+       "U"
+      ]
+     ]
+    ],
+    [
+     "T",
+     "U"
+    ]
+   ],
+   [
+    [
+     "B",
+     [
+      [
+       "A",
+       "R"
+      ]
+     ],
+     [
+      [
+       "R",
+       "T"
+      ]
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     "A",
+     [
+      [
+       "A",
+       "R"
+      ]
+     ],
+     [
+      [
+       "R",
+       "U"
+      ],
+      [
+       "R",
+       "T"
+      ]
+     ]
+    ],
+    [
+     "T",
+     "U"
+    ]
+   ],
+   [
+    [
+     "A",
+     [],
+     []
+    ],
+    []
+   ],
+   [
+    [
+     "A",
+     [
+      [
+       "A",
+       "R"
+      ],
+      [
+       "A",
+       "S"
+      ]
+     ],
+     [
+      [
+       "S",
+       "X"
+      ],
+      [
+       "R",
+       "T"
+      ]
+     ]
+    ],
+    [
+     "T",
+     "X"
+    ]
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Write the ordered chain with owl:propertyChainAxiom. Inject a second covering team and confirm both results are supported.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-sparql",
+  "title": "Write a SPARQL competency query",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "SPARQL",
+   "Turtle"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/sparql11-query/",
+   "https://rdflib.readthedocs.io/en/stable/intro_to_sparql/",
+   "https://www.w3.org/TR/turtle/"
+  ],
+  "why": "SPARQL variables bind to RDF terms. Reusing a variable forces two patterns to agree. Each compatible binding produces a result row, so a device with two independent supporting triples can appear twice. Project only the variable that identifies the requested answer, then use DISTINCT at that level. This query runs on RDFLib without an inference step.",
+  "er": "Two staff entries may confirm the same pump is in one room. The count should describe devices rather than signatures.",
+  "demo": "from rdflib import Graph\ng=Graph().parse(data='<urn:d> <urn:at> <urn:r> .',format='turtle')\nprint(bool(g.query('ASK { ?d <urn:at> <urn:r> }')))",
+  "steps": [
+   "Parse Turtle with Graph().parse(data=x, format='turtle').",
+   "Use g.query with SELECT DISTINCT ?d WHERE { ... }. Separate triple patterns with a dot.",
+   "Use len on the result to count matching devices."
+  ],
+  "trap": "Use the same device variable twice. Check what happens with two different tags on it.",
+  "hint": "Use the same device variable twice. Check what happens with two different tags on it.",
+  "task": "Turtle x contains urn:at and urn:tag statements. Use SPARQL to count distinct devices at urn:R with at least one tag. Return an integer.",
+  "good": "def solve(x):\n    from rdflib import Graph\n    g=Graph().parse(data=x,format='turtle')\n    return len(g.query('SELECT DISTINCT ?d WHERE { ?d <urn:at> <urn:R> . ?d <urn:tag> ?t }'))",
+  "bad": "def solve(x):\n    from rdflib import Graph\n    g=Graph().parse(data=x,format='turtle')\n    return len(g.query('SELECT ?d WHERE { ?d <urn:at> <urn:R> . ?d <urn:tag> ?t }'))",
+  "tests": [
+   [
+    "<urn:a> <urn:at> <urn:R> ; <urn:tag> 1 .",
+    1
+   ],
+   [
+    "<urn:a> <urn:at> <urn:R> ; <urn:tag> 1,2 .",
+    1
+   ],
+   [
+    "<urn:a> <urn:at> <urn:R> .",
+    0
+   ],
+   [
+    "<urn:b> <urn:at> <urn:R> ; <urn:tag> 2,3,4 .",
+    1
+   ],
+   [
+    "<urn:a> <urn:at> <urn:S> ; <urn:tag> 1 .",
+    0
+   ],
+   [
+    "<urn:a> <urn:at> <urn:R> ; <urn:tag> 1 . <urn:b> <urn:at> <urn:R> ; <urn:tag> 2 .",
+    2
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Save a SPARQL file. Show the bag of query results and compare it with the set of resources the competency question asks for.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-shapes",
+  "title": "Implement a targeted SHACL cardinality check",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "SHACL"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/shacl/",
+   "https://github.com/RDFLib/pySHACL/blob/master/README.md"
+  ],
+  "why": "SHACL selects focus nodes with targets, follows a property path and tests the resulting values. A node with no path values can still be a target. A minimum count of one and maximum count of one require exactly one distinct value. Check whether any nodes were selected before trusting a green report. This exercise implements one constraint to prepare for the full validator.",
+  "er": "An inventory audit starts from every assigned monitor. If you start from completed location forms, monitors without a form vanish from the audit.",
+  "demo": "targets={'A','B'}\nseen={'A'}\nprint(sorted(targets-seen))",
+  "steps": [
+   "Select target nodes from their explicit type.",
+   "Build a set of value nodes per target, including an empty set.",
+   "Report each target with too few or too many distinct values."
+  ],
+  "trap": "Which target would be absent from a table built only from edges?",
+  "hint": "Which target would be absent from a table built only from edges?",
+  "task": "Input is [targetIDs, [subject, room] pairs]. Return sorted unique target IDs violating exactly one room. Ignore non-targets.",
+  "good": "def solve(x):\n    targets,edges=x\n    return sorted(k for k in set(targets) if len({v for u,v in edges if u==k})!=1)",
+  "bad": "def solve(x):\n    targets,edges=x\n    return sorted(k for k in set(targets) if len({v for u,v in edges if u==k})>1)",
+  "tests": [
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      [
+       "A",
+       "R"
+      ]
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     []
+    ],
+    [
+     "A"
+    ]
+   ],
+   [
+    [
+     [
+      "B"
+     ],
+     [
+      [
+       "B",
+       "R"
+      ],
+      [
+       "B",
+       "S"
+      ]
+     ]
+    ],
+    [
+     "B"
+    ]
+   ],
+   [
+    [
+     [
+      "A",
+      "B"
+     ],
+     [
+      [
+       "A",
+       "R"
+      ]
+     ]
+    ],
+    [
+     "B"
+    ]
+   ],
+   [
+    [
+     [],
+     [
+      [
+       "A",
+       "R"
+      ]
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      [
+       "A",
+       "R"
+      ],
+      [
+       "A",
+       "R"
+      ]
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "B",
+      "A"
+     ],
+     []
+    ],
+    [
+     "A",
+     "B"
+    ]
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Create a SHACL shape and three invalid fixtures. Verify the focus node, property path and constraint component in each validation result.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-align",
+  "title": "Reconcile cross-ontology mappings",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "SKOS",
+   "OWL 2"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/skos-reference/",
+   "https://www.w3.org/TR/owl2-primer/"
+  ],
+  "why": "A mapping aligns concepts from different schemes. SKOS exactMatch is symmetric and transitive. closeMatch is symmetric but its links do not license transitive closure. Neither property makes two database rows the same individual. A mapping system must preserve relation strength and keep approximate matches out of identity joins.",
+  "er": "A catalog term for a transport stretcher may be close to a local trolley label. You cannot assume all related equipment is interchangeable by following similar terms.",
+  "demo": "edges=[('A','close','B'),('B','exact','C')]\nprint([v for u,r,v in edges if r=='exact'])",
+  "steps": [
+   "Retain only exact mapping edges.",
+   "Traverse in both directions until reaching a fixed point.",
+   "Remove the seed and record exclusions for manual review."
+  ],
+  "trap": "Stop at a close mapping even if the destination has an exact mapping of its own.",
+  "hint": "Stop at a close mapping even if the destination has an exact mapping of its own.",
+  "task": "Given [seed, triples] with each triple [left, 'exact' or 'close', right], return sorted other IDs connected to seed by exact mappings in either direction.",
+  "good": "def solve(x):\n    seed,edges=x\n    seen={seed}\n    for _ in edges:\n        for a,r,b in edges:\n            if r=='exact' and (a in seen or b in seen): seen.update([a,b])\n    return sorted(seen-{seed})",
+  "bad": "def solve(x):\n    seed,edges=x\n    seen={seed}\n    for _ in edges:\n        for a,r,b in edges:\n            if a in seen or b in seen: seen.update([a,b])\n    return sorted(seen-{seed})",
+  "tests": [
+   [
+    [
+     "A",
+     [
+      [
+       "A",
+       "exact",
+       "B"
+      ]
+     ]
+    ],
+    [
+     "B"
+    ]
+   ],
+   [
+    [
+     "A",
+     [
+      [
+       "A",
+       "close",
+       "B"
+      ]
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     "A",
+     []
+    ],
+    []
+   ],
+   [
+    [
+     "B",
+     [
+      [
+       "A",
+       "exact",
+       "B"
+      ],
+      [
+       "A",
+       "close",
+       "C"
+      ]
+     ]
+    ],
+    [
+     "A"
+    ]
+   ],
+   [
+    [
+     "B",
+     [
+      [
+       "C",
+       "exact",
+       "A"
+      ],
+      [
+       "A",
+       "exact",
+       "B"
+      ]
+     ]
+    ],
+    [
+     "A",
+     "C"
+    ]
+   ],
+   [
+    [
+     "Z",
+     [
+      [
+       "A",
+       "close",
+       "B"
+      ]
+     ]
+    ],
+    []
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Author two vocabulary mappings with evidence for their strength. Show a false join produced by treating a close match as identity.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 15,
+  "key": "onto-provenance",
+  "title": "Keep source lineage through a transformation",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "PROV-O",
+   "SPARQL"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/prov-o/",
+   "https://www.w3.org/TR/sparql11-query/"
+  ],
+  "why": "A data export, an activity that transforms it and the person or system responsible are different things. PROV-O represents them as entities, activities and agents. Trace an output back through wasGeneratedBy and then used. Track the versioned inputs to support an audit. Two runs by the same person may have consumed different exports.",
+  "er": "The person who signs the handoff is different from the observation and the activity that produced the summary. An audit needs the precise sources used in that summary.",
+  "demo": "run={'summary':'run3'}\nused={'run3':['v4','v5']}\nprint(used[run['summary']])",
+  "steps": [
+   "Start with the output identifier.",
+   "Follow wasGeneratedBy to the activity.",
+   "Collect inputs used by that activity. Keep their version identifiers."
+  ],
+  "trap": "Look for a second input on the same run. An association with the same agent does not prove a shared input.",
+  "hint": "Look for a second input on the same run. An association with the same agent does not prove a shared input.",
+  "task": "Given [output, [entity,run] pairs, [run,input] pairs], return sorted unique input IDs of the generating activity. Missing provenance yields an empty list.",
+  "good": "def solve(x):\n    k,a,b=x\n    runs={r for e,r in a if e==k}\n    return sorted({i for r,i in b if r in runs})",
+  "bad": "def solve(x):\n    k,a,b=x\n    runs={r for e,r in a if e==k}\n    return sorted({i for r,i in b if r in runs})[:1]",
+  "tests": [
+   [
+    [
+     "F",
+     [
+      [
+       "F",
+       "r"
+      ]
+     ],
+     [
+      [
+       "r",
+       "v1"
+      ]
+     ]
+    ],
+    [
+     "v1"
+    ]
+   ],
+   [
+    [
+     "F",
+     [
+      [
+       "F",
+       "r"
+      ]
+     ],
+     [
+      [
+       "r",
+       "v1"
+      ],
+      [
+       "r",
+       "v2"
+      ]
+     ]
+    ],
+    [
+     "v1",
+     "v2"
+    ]
+   ],
+   [
+    [
+     "X",
+     [],
+     []
+    ],
+    []
+   ],
+   [
+    [
+     "A",
+     [
+      [
+       "A",
+       "s"
+      ]
+     ],
+     [
+      [
+       "s",
+       "a"
+      ],
+      [
+       "s",
+       "b"
+      ]
+     ]
+    ],
+    [
+     "a",
+     "b"
+    ]
+   ],
+   [
+    [
+     "F",
+     [
+      [
+       "F",
+       "r"
+      ]
+     ],
+     [
+      [
+       "other",
+       "x"
+      ]
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     "F",
+     [],
+     [
+      [
+       "r",
+       "v2"
+      ]
+     ]
+    ],
+    []
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Attach a PROV-O history to a transformed graph. Trace a claim back to the exact entity versions and explain any missing link.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 16,
+  "key": "onto-paths",
+  "title": "Calculate a typed path with matrix multiplication",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "SPARQL"
+  ],
+  "refs": [
+   "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html",
+   "https://www.w3.org/TR/sparql11-query/"
+  ],
+  "why": "Index each row of the first matrix by device and its columns by room. The second matrix must put those same rooms on its rows and teams on its columns. A dot product counts matching two-hop paths. Two paths to one team give a count of two but still support just one distinct team. Preserve which information a later calculation needs.",
+  "er": "Two staffed rooms may connect to one team. An allocation model can need both route counts and the number of independent teams.",
+  "demo": "a=[1,1]\nb=[1,1]\nprint(sum(i*j for i,j in zip(a,b)))",
+  "steps": [
+   "Verify the room order is identical in both vectors.",
+   "Multiply corresponding entries and add them.",
+   "Compare the total path count with the Boolean reachability result."
+  ],
+  "trap": "Two different rooms may connect the same endpoints. Do not stop after the first match.",
+  "hint": "Two different rooms may connect the same endpoints. Do not stop after the first match.",
+  "task": "x is [oneDeviceRow, oneTeamColumn] of equal-length binary vectors ordered by room. Return the number of two-hop paths.",
+  "good": "def solve(x):\n    return sum(a*b for a,b in zip(*x))",
+  "bad": "def solve(x):\n    return int(any(a*b for a,b in zip(*x)))",
+  "tests": [
+   [
+    [
+     [
+      1
+     ],
+     [
+      1
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     [
+      1,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      1
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     [],
+     []
+    ],
+    0
+   ],
+   [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    0
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Calculate the path matrix by hand, reproduce it in Python and document what changes when you threshold all nonzero entries.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 17,
+  "key": "onto-leak",
+  "title": "Prevent ontology leakage across training and evaluation",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "SKOS"
+  ],
+  "refs": [
+   "https://scikit-learn.org/stable/common_pitfalls.html",
+   "https://www.w3.org/TR/skos-reference/"
+  ],
+  "why": "A model can seem to predict a new concept while retrieving a duplicate under a different code. Freeze the mapping version before evaluating. Use authoritative identity groups to keep variants of the same entity on one side of the split. A shared superclass alone is insufficient evidence that two examples are duplicates.",
+  "er": "Two extracts can assign different local codes to the same equipment tag. Putting one in each audit group inflates apparent independence.",
+  "demo": "groups={'old':'G','new':'G'}\nprint(groups['old']==groups['new'])",
+  "steps": [
+   "Use mappings available before the cutoff.",
+   "Collect identity groups seen during training.",
+   "Flag held-out records with an exposed group, even under a different alias."
+  ],
+  "trap": "Compare the group assigned to each record rather than the visible alias.",
+  "hint": "Compare the group assigned to each record rather than the visible alias.",
+  "task": "Each row is [alias, identityGroup, split]. Splits are train or test. Return sorted distinct test aliases whose group appears in train.",
+  "good": "def solve(x):\n    seen={g for a,g,s in x if s=='train'}\n    return sorted({a for a,g,s in x if s=='test' and g in seen})",
+  "bad": "def solve(x):\n    seen={a for a,g,s in x if s=='train'}\n    return sorted({a for a,g,s in x if s=='test' and a in seen})",
+  "tests": [
+   [
+    [
+     [
+      "A",
+      "1",
+      "train"
+     ],
+     [
+      "B",
+      "2",
+      "test"
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "A",
+      "1",
+      "train"
+     ],
+     [
+      "B",
+      "1",
+      "test"
+     ]
+    ],
+    [
+     "B"
+    ]
+   ],
+   [
+    [],
+    []
+   ],
+   [
+    [
+     [
+      "Z",
+      "1",
+      "test"
+     ],
+     [
+      "Q",
+      "1",
+      "train"
+     ]
+    ],
+    [
+     "Z"
+    ]
+   ],
+   [
+    [
+     [
+      "B",
+      "3",
+      "test"
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "R",
+      "G",
+      "train"
+     ],
+     [
+      "R",
+      "G",
+      "test"
+     ]
+    ],
+    [
+     "R"
+    ]
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Compare an alias-level split with an entity-held-out split. Report both scores and explain which claim each permits.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 18,
+  "key": "onto-messages",
+  "title": "Preserve relation types in graph message passing",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/rdf11-concepts/",
+   "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html"
+  ],
+  "why": "A graph model that ignores predicates can treat a physical assignment like a historical mention. Use a separate transformation for each relation before summing incoming features. A one-dimensional transformation is just multiplication. Choosing separate weights lets an ablation reveal how much the model uses the ontology.",
+  "er": "A current assignment and a previous assignment can name the same room. Both are facts, but their relevance to a handoff differs.",
+  "demo": "weights={'now':2,'old':-1}\nprint(sum(weights[k]*v for k,v in [('now',3),('old',2)]))",
+  "steps": [
+   "Read the relation type before using the feature.",
+   "Multiply by that relation’s weight.",
+   "Sum the messages for this target. Compare against a model using one shared weight."
+  ],
+  "trap": "Do two incoming messages with the same numeric value mean the same thing when their predicates differ?",
+  "hint": "Do two incoming messages with the same numeric value mean the same thing when their predicates differ?",
+  "task": "Input is a list of [predicate, integerFeature] messages. Weight current by 2, previous by -1 and all other predicates by 0. Return the sum.",
+  "good": "def solve(x):\n    return sum({'current':2,'previous':-1}.get(r,0)*v for r,v in x)",
+  "bad": "def solve(x):\n    return sum(2*v for r,v in x)",
+  "tests": [
+   [
+    [
+     [
+      "current",
+      2
+     ]
+    ],
+    4
+   ],
+   [
+    [
+     [
+      "previous",
+      2
+     ]
+    ],
+    -2
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     [
+      "mention",
+      3
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     [
+      "current",
+      -1
+     ]
+    ],
+    -2
+   ],
+   [
+    [
+     [
+      "current",
+      1
+     ],
+     [
+      "previous",
+      3
+     ]
+    ],
+    -1
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Compare typed and untyped aggregation on the same graph. Design a counterexample in which the two variants rank devices differently.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 19,
+  "key": "onto-ground",
+  "title": "Ground retrieval in an approved concept scheme",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "SKOS",
+   "SPARQL"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/skos-reference/",
+   "https://www.w3.org/TR/sparql11-query/"
+  ],
+  "why": "An exact mapping can expand retrieval, but expansion must respect the chosen scheme and the access boundary. Start with the requested concept and an approved set of equivalent search terms. Intersect the matching records with the permitted records before ranking. This avoids surfacing a forbidden record through a synonym.",
+  "er": "A directory can use a nickname to find an equipment manual. Knowing the nickname should never grant permission to read restricted notes.",
+  "demo": "matches={'book1','book2'}\nallowed={'book2'}\nprint(sorted(matches & allowed))",
+  "steps": [
+   "Resolve the question to a reviewed set of terms.",
+   "Filter on both term membership and permission.",
+   "Deduplicate document IDs before ranking."
+  ],
+  "trap": "Apply the permission decision to every matching record, including the exact requested term.",
+  "hint": "Apply the permission decision to every matching record, including the exact requested term.",
+  "task": "Given [approvedTerms, rows] with [docID, term, allowed] rows, return sorted distinct IDs of allowed rows with an approved term. Access decisions are consistent per document.",
+  "good": "def solve(x):\n    terms,rows=x\n    return sorted({d for d,t,a in rows if a and t in terms})",
+  "bad": "def solve(x):\n    terms,rows=x\n    return sorted({d for d,t,a in rows if t in terms})",
+  "tests": [
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      [
+       "d",
+       "A",
+       true
+      ]
+     ]
+    ],
+    [
+     "d"
+    ]
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      [
+       "d",
+       "A",
+       false
+      ]
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [],
+     []
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "A",
+      "B"
+     ],
+     [
+      [
+       "d",
+       "B",
+       false
+      ],
+      [
+       "e",
+       "A",
+       true
+      ]
+     ]
+    ],
+    [
+     "e"
+    ]
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      [
+       "b",
+       "B",
+       true
+      ]
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      [
+       "z",
+       "A",
+       true
+      ],
+      [
+       "a",
+       "A",
+       true
+      ]
+     ]
+    ],
+    [
+     "a",
+     "z"
+    ]
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Query the same graph under two access policies. Verify that expansion does not expose a restricted citation.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 19,
+  "key": "onto-explain",
+  "title": "Build an auditable evidence path for an AI answer",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "PROV-O",
+   "SPARQL"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/prov-o/",
+   "https://www.w3.org/TR/sparql11-query/"
+  ],
+  "why": "An inferred answer needs an explanation that a reviewer can follow. Preserve the identifiers of asserted edges behind a derived relationship. Reconstruct the exact path supporting the claim and exclude unrelated paths that merely reach the same team. More than one path may independently support an answer.",
+  "er": "A staffing summary can be checked by opening the exact room entry and roster entry that supported it. A different room with the same team is insufficient.",
+  "demo": "edges=[('fact1','R'),('fact2','S')]\nprint([f for f,r in edges if r=='R'])",
+  "steps": [
+   "Bind the requested source and target first.",
+   "Join on the same room identifier.",
+   "Return fact ID pairs for each valid path, preserving the order of reasoning."
+  ],
+  "trap": "A matching endpoint alone cannot justify a conclusion. Compare the intermediate identifiers.",
+  "hint": "A matching endpoint alone cannot justify a conclusion. Compare the intermediate identifiers.",
+  "task": "Input [locations, coverage] contains [factID, room] rows already filtered to one device and one team respectively. Return sorted [locationFactID, coverageFactID] pairs sharing a room. Fact IDs are unique.",
+  "good": "def solve(x):\n    a,b=x\n    return sorted([i,j] for i,r in a for j,t in b if r==t)",
+  "bad": "def solve(x):\n    a,b=x\n    return sorted([i,j] for i,r in a for j,t in b)",
+  "tests": [
+   [
+    [
+     [
+      [
+       "a",
+       "R"
+      ]
+     ],
+     [
+      [
+       "b",
+       "R"
+      ]
+     ]
+    ],
+    [
+     [
+      "a",
+      "b"
+     ]
+    ]
+   ],
+   [
+    [
+     [
+      [
+       "a",
+       "R"
+      ]
+     ],
+     [
+      [
+       "b",
+       "S"
+      ]
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     [],
+     []
+    ],
+    []
+   ],
+   [
+    [
+     [
+      [
+       "x",
+       "Q"
+      ],
+      [
+       "a",
+       "R"
+      ]
+     ],
+     [
+      [
+       "b",
+       "R"
+      ]
+     ]
+    ],
+    [
+     [
+      "a",
+      "b"
+     ]
+    ]
+   ],
+   [
+    [
+     [
+      [
+       "a",
+       "A"
+      ]
+     ],
+     []
+    ],
+    []
+   ],
+   [
+    [
+     [
+      [
+       "a",
+       "A"
+      ]
+     ],
+     [
+      [
+       "d",
+       "A"
+      ],
+      [
+       "b",
+       "A"
+      ]
+     ]
+    ],
+    [
+     [
+      "a",
+      "b"
+     ],
+     [
+      "a",
+      "d"
+     ]
+    ]
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Produce a citation trace from the assistant to the two asserted facts. Remove one supporting edge and verify the answer is withdrawn.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 19,
+  "key": "onto-abstain",
+  "title": "Choose when a graph-backed agent must abstain",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "OWL 2",
+   "SHACL",
+   "PROV-O"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/owl2-primer/",
+   "https://www.w3.org/TR/shacl/",
+   "https://www.w3.org/TR/prov-o/"
+  ],
+  "why": "A reasoner may derive several current teams. An agent required to return a single supported answer must handle missing, ambiguous or stale evidence explicitly. Set a release rule before testing. Deduplicate identical conclusions while preserving their sources for inspection. This policy does not change what the graph logically entails.",
+  "er": "Two independent people can confirm the same assignment. Two incompatible assignments require clarification before the dispatcher acts.",
+  "demo": "answers={'A','A'}\nprint(len(answers)==1)",
+  "steps": [
+   "Restrict evidence to the selected graph version.",
+   "Group the remaining conclusions by identity.",
+   "Return an answer only if the surviving set has one member."
+  ],
+  "trap": "Filter by the frozen version before counting distinct results.",
+  "hint": "Filter by the frozen version before counting distinct results.",
+  "task": "Input [version,rows] has [team, version] rows. Return the sole distinct team for that version. Return HOLD if there are zero or multiple teams.",
+  "good": "def solve(x):\n    v,rows=x\n    teams={t for t,k in rows if k==v}\n    return next(iter(teams)) if len(teams)==1 else 'HOLD'",
+  "bad": "def solve(x):\n    v,rows=x\n    teams={t for t,k in rows}\n    return next(iter(teams)) if len(teams)==1 else 'HOLD'",
+  "tests": [
+   [
+    [
+     1,
+     [
+      [
+       "A",
+       1
+      ]
+     ]
+    ],
+    "A"
+   ],
+   [
+    [
+     2,
+     [
+      [
+       "A",
+       1
+      ]
+     ]
+    ],
+    "HOLD"
+   ],
+   [
+    [
+     1,
+     []
+    ],
+    "HOLD"
+   ],
+   [
+    [
+     2,
+     [
+      [
+       "A",
+       1
+      ],
+      [
+       "B",
+       2
+      ]
+     ]
+    ],
+    "B"
+   ],
+   [
+    [
+     1,
+     [
+      [
+       "A",
+       1
+      ],
+      [
+       "B",
+       1
+      ]
+     ]
+    ],
+    "HOLD"
+   ],
+   [
+    [
+     2,
+     [
+      [
+       "S",
+       2
+      ],
+      [
+       "S",
+       2
+      ]
+     ]
+    ],
+    "S"
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Add conflicting evidence and a stale assertion. Test that the agent distinguishes a current supported claim from a reason to abstain.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 20,
+  "key": "onto-diff",
+  "title": "Review an agent’s proposed ontology change",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "OWL 2",
+   "OWL RL"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/owl2-primer/",
+   "https://www.w3.org/TR/owl2-profiles/",
+   "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset"
+  ],
+  "why": "An agent can edit one axiom and affect thousands of inferred answers. A text diff reveals the edit but cannot tell you which decisions changed. Fix a set of competency questions, classify both versions and compare the observable consequences. Require explicit approval for each added and removed consequence.",
+  "er": "A revised routing protocol can change eligibility without changing the wording of a single dispatch request. Compare decisions on the same cases.",
+  "demo": "before={'a','b'}\nafter={'b','c'}\nprint(sorted(before^after))",
+  "steps": [
+   "Compute removed and newly inferred facts separately.",
+   "Represent removals and additions with different signs.",
+   "Ignore only the changes explicitly approved in that direction."
+  ],
+  "trap": "A newly inferred result matters even if every previous result survives.",
+  "hint": "A newly inferred result matters even if every previous result survives.",
+  "task": "Given [oldFacts, newFacts, approvedSignedChanges], return sorted unapproved changes. Prefix added facts with + and removed facts with -. Facts are unique simple strings.",
+  "good": "def solve(x):\n    a,b,ok=map(set,x)\n    return sorted(({ '+'+k for k in b-a }|{ '-'+k for k in a-b })-ok)",
+  "bad": "def solve(x):\n    a,b,ok=map(set,x)\n    return sorted({ '-'+k for k in a-b }-ok)",
+  "tests": [
+   [
+    [
+     [
+      "A"
+     ],
+     [],
+     []
+    ],
+    [
+     "-A"
+    ]
+   ],
+   [
+    [
+     [],
+     [
+      "B"
+     ],
+     []
+    ],
+    [
+     "+B"
+    ]
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "A"
+     ],
+     []
+    ],
+    []
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ],
+     [
+      "-A"
+     ]
+    ],
+    [
+     "+B"
+    ]
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ],
+     [
+      "+B"
+     ]
+    ],
+    [
+     "-A"
+    ]
+   ],
+   [
+    [
+     [],
+     [
+      "X"
+     ],
+     [
+      "+X"
+     ]
+    ],
+    []
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Write an agent task for one axiom change. Reject an otherwise green change that expands entailment outside the approved scope.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 21,
+  "key": "onto-falsify",
+  "title": "Preregister positive and negative entailment tests",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "OWL 2"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/owl2-primer/",
+   "https://www.w3.org/TR/owl2-direct-semantics/",
+   "https://www.w3.org/TR/dw-bp/"
+  ],
+  "why": "A competency test needs a fixed input graph, entailment regime, query and expected result. A negative control asks whether a particular unsupported conclusion appears. Passing that control does not prove the conclusion false in the world. Keep the required and forbidden answer sets separate and freeze both before reading outcomes.",
+  "er": "An equipment audit includes a known valid assignment and a deliberately unrelated item. A report that returns everything passes the first check alone.",
+  "demo": "required={'ok'}\nforbidden={'extra'}\nseen={'ok','extra'}\nprint(bool(seen & forbidden))",
+  "steps": [
+   "Declare mandatory and forbidden entailments before evaluation.",
+   "Require all positive controls.",
+   "Reject any forbidden consequence. Leave unspecified outcomes unscored."
+  ],
+  "trap": "A model returning every possible answer can pass a positive-only test.",
+  "hint": "A model returning every possible answer can pass a positive-only test.",
+  "task": "Given [required, forbidden, observed] lists of facts, return True if all required facts occur and no forbidden facts occur. Other observations are allowed.",
+  "good": "def solve(x):\n    a,b,c=map(set,x)\n    return a<=c and not b&c",
+  "bad": "def solve(x):\n    a,b,c=map(set,x)\n    return a<=c",
+  "tests": [
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ],
+     [
+      "A"
+     ]
+    ],
+    true
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ],
+     [
+      "A",
+      "B"
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ],
+     []
+    ],
+    false
+   ],
+   [
+    [
+     [],
+     [
+      "X"
+     ],
+     [
+      "X"
+     ]
+    ],
+    false
+   ],
+   [
+    [
+     [],
+     [],
+     [
+      "U"
+     ]
+    ],
+    true
+   ],
+   [
+    [
+     [
+      "A",
+      "B"
+     ],
+     [],
+     [
+      "B"
+     ]
+    ],
+    false
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Register the graph revision, reasoner profile and success criterion. Include a negative control that would fail on indiscriminate expansion.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 22,
+  "key": "onto-isomorphic",
+  "title": "Reproduce a graph despite blank node renaming",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "Turtle"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/rdf11-concepts/",
+   "https://www.w3.org/TR/turtle/",
+   "https://rdflib.readthedocs.io/en/stable/apidocs/rdflib.compare/"
+  ],
+  "why": "Blank node identifiers are local labels. Two serializations can describe the same graph while assigning different labels to anonymous nodes and listing statements in a different order. Graph isomorphism looks for a one-to-one renaming of blank nodes preserving every triple. It does not permit arbitrary renaming of IRIs or prove logical equivalence under added rules.",
+  "er": "Two diagrams can call unnamed transfer points X and Y differently. If the connections are identical after relabeling, they show the same route. Splitting one point into two changes the route.",
+  "demo": "from rdflib import Graph\nfrom rdflib.compare import isomorphic\nprint(isomorphic(Graph(),Graph()))",
+  "steps": [
+   "Parse the two Turtle strings independently with Graph().parse(data=text, format='turtle').",
+   "Call rdflib.compare.isomorphic on those graphs.",
+   "Compare a shared blank node with two separate blank nodes."
+  ],
+  "trap": "Compare graph structure, including shared nodes. Avoid comparing serialized text or counts.",
+  "hint": "Compare graph structure, including shared nodes. Avoid comparing serialized text or counts.",
+  "task": "Input x is a pair of Turtle strings. Return a Boolean indicating RDF graph isomorphism using RDFLib. No inference is enabled.",
+  "good": "def solve(x):\n    from rdflib import Graph\n    from rdflib.compare import isomorphic\n    return isomorphic(*(Graph().parse(data=t,format='turtle') for t in x))",
+  "bad": "def solve(x):\n    return x[0]==x[1]",
+  "tests": [
+   [
+    [
+     "",
+     ""
+    ],
+    true
+   ],
+   [
+    [
+     "_:a <urn:p> 1 .",
+     "_:z <urn:p> 1 ."
+    ],
+    true
+   ],
+   [
+    [
+     "<urn:a> <urn:p> 1 .",
+     "<urn:b> <urn:p> 1 ."
+    ],
+    false
+   ],
+   [
+    [
+     "_:a <urn:p> 1,2 .",
+     "_:b <urn:p> 2,1 ."
+    ],
+    true
+   ],
+   [
+    [
+     "_:a <urn:p> 1,2 .",
+     "_:x <urn:p> 1 . _:y <urn:p> 2 ."
+    ],
+    false
+   ],
+   [
+    [
+     "<urn:a> <urn:p> 1 .",
+     "<urn:a> <urn:p> 2 ."
+    ],
+    false
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Serialize a graph twice, including anonymous restrictions. Verify isomorphism and then change one predicate to show that the test detects a real difference.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 23,
+  "key": "onto-ablation",
+  "title": "Measure the marginal value of an ontology",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering"
+  ],
+  "refs": [
+   "https://docs.python.org/3/library/statistics.html",
+   "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset"
+  ],
+  "why": "A graph-enhanced assistant may improve because it has more text, a better retriever or additional reasoning. Hold the cases, corpus, retrieval budget and model fixed. Compare each question with and without the ontology. Count paired improvements and regressions separately. A net improvement can conceal harm in a subgroup.",
+  "er": "Compare two dispatch rules on the same set of shifts. A faster average can still hide individual shifts where a team waited longer.",
+  "demo": "pairs=[[0,1],[1,1],[1,0]]\nprint(sum(after-before for before,after in pairs))",
+  "steps": [
+   "Pair outputs by question ID under the same frozen protocol.",
+   "Count discordant pairs by direction.",
+   "Report both directions before you discuss net change or uncertainty."
+  ],
+  "trap": "A case both systems answer correctly is neither a gain nor a loss.",
+  "hint": "A case both systems answer correctly is neither a gain nor a loss.",
+  "task": "x contains [baselineCorrect, ontologyCorrect] binary rows. Return [improved, worsened, netGain] as integer counts. Equal outcomes do not change either count.",
+  "good": "def solve(x):\n    up=sum(b>a for a,b in x)\n    down=sum(b<a for a,b in x)\n    return [up,down,up-down]",
+  "bad": "def solve(x):\n    up=sum(b>a for a,b in x)\n    return [up,0,up]",
+  "tests": [
+   [
+    [
+     [
+      0,
+      1
+     ]
+    ],
+    [
+     1,
+     0,
+     1
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      0
+     ]
+    ],
+    [
+     0,
+     1,
+     -1
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      1
+     ]
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    [
+     1,
+     1,
+     0
+    ]
+   ],
+   [
+    [],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    [
+     1,
+     2,
+     -1
+    ]
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Hold the corpus and model fixed, remove the ontology, measure paired errors and propose a plausible explanation that the comparison fails to rule out.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 23,
+  "key": "onto-justify",
+  "title": "Defend a claim with minimal sufficient evidence",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/owl2-direct-semantics/",
+   "https://www.w3.org/TR/owl2-syntax/",
+   "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset"
+  ],
+  "why": "A justification is a subset of axioms sufficient for an entailment and minimal under deletion. Several independent justifications can support the same claim. Keeping only the shortest loses other minimal paths. Here a trusted reasoner has already marked the sufficient subsets. Your job is to remove duplicates and any set containing a smaller sufficient set.",
+  "er": "An equipment assignment can be demonstrated by two independent records together or by a separate authoritative log. Adding irrelevant notes does not strengthen a minimal explanation.",
+  "demo": "a={'f1'}\nb={'f1','f2'}\nprint(a<b)",
+  "steps": [
+   "Convert the fact IDs in each candidate to a set.",
+   "Remove duplicates.",
+   "Eliminate each candidate containing a proper sufficient subset. Keep incomparable explanations."
+  ],
+  "trap": "Minimal by inclusion differs from minimum size. Look for a longer path that shares no facts with the short path.",
+  "hint": "Minimal by inclusion differs from minimum size. Look for a longer path that shares no facts with the short path.",
+  "task": "x contains lists of axiom IDs, each known to suffice. Return the number of distinct inclusion-minimal sufficient sets. An empty input has no candidates.",
+  "good": "def solve(x):\n    sets=set(map(frozenset,x))\n    return sum(not any(b<a for b in sets) for a in sets)",
+  "bad": "def solve(x):\n    sets=set(map(frozenset,x))\n    return sum(len(a)==min(map(len,sets)) for a in sets)",
+  "tests": [
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "A",
+      "B"
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "B",
+      "C"
+     ]
+    ],
+    2
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "A"
+     ],
+     [
+      "Z"
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     [],
+     [
+      "A"
+     ]
+    ],
+    1
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Defend one inferred claim by showing the removal test for every axiom in a proposed explanation. Present a distinct sufficient explanation if one exists.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ },
+ {
+  "s": 24,
+  "key": "onto-migration",
+  "title": "Release an ontology without silently breaking consumers",
+  "track": "Ontology engineering",
+  "tools": [
+   "Ontology engineering",
+   "OWL 2"
+  ],
+  "refs": [
+   "https://www.w3.org/TR/ld-bp/",
+   "https://www.w3.org/TR/dw-bp/",
+   "https://www.w3.org/TR/owl2-primer/"
+  ],
+  "why": "A term can be retired while old records still refer to it. Preserve the published identifier, document its status and define what a consumer may safely substitute. Give an ambiguous split to a reviewer. A migration script that simply chooses the first replacement can corrupt every downstream report while completing without an error.",
+  "er": "A retired location code may split into two bays. The old code alone cannot say which replacement a particular transfer belongs to.",
+  "demo": "targets={'R1','R2'}\nprint(len(targets)==1)",
+  "steps": [
+   "Read the versioned migration table.",
+   "Keep active identifiers unchanged.",
+   "Apply only a unique replacement and surface obsolete or ambiguous terms for review."
+  ],
+  "trap": "An empty list can mean retired without replacement. It differs from an identifier absent from the migration table.",
+  "hint": "An empty list can mean retired without replacement. It differs from an identifier absent from the migration table.",
+  "task": "x is [IDs, map] where each retired ID maps to a list of approved replacements. Keep unlisted IDs, apply unique replacements, and return HOLD for any empty or ambiguous replacement set. Return the resulting list in input order.",
+  "good": "def solve(x):\n    ids,m=x\n    ans=[]\n    for k in ids:\n        choices=set(m.get(k,[k]))\n        ans.append(next(iter(choices)) if len(choices)==1 else 'HOLD')\n    return ans",
+  "bad": "def solve(x):\n    ids,m=x\n    return [(m.get(k,[k]) or ['HOLD'])[0] for k in ids]",
+  "tests": [
+   [
+    [
+     [
+      "A"
+     ],
+     {}
+    ],
+    [
+     "A"
+    ]
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     {
+      "A": [
+       "C",
+       "D"
+      ]
+     }
+    ],
+    [
+     "HOLD"
+    ]
+   ],
+   [
+    [
+     [
+      "A"
+     ],
+     {
+      "A": []
+     }
+    ],
+    [
+     "HOLD"
+    ]
+   ],
+   [
+    [
+     [
+      "Z",
+      "A"
+     ],
+     {
+      "A": [
+       "D",
+       "C"
+      ]
+     }
+    ],
+    [
+     "Z",
+     "HOLD"
+    ]
+   ],
+   [
+    [
+     [
+      "X"
+     ],
+     {
+      "X": [
+       "Y"
+      ]
+     }
+    ],
+    [
+     "Y"
+    ]
+   ],
+   [
+    [
+     [],
+     {}
+    ],
+    []
+   ]
+  ],
+  "setup": "Use the Python editor in this step or open Studio and create a Python project. The first graph import loads RDFLib, OWL RL and pySHACL into the isolated runtime. Use data strings and synthetic identifiers. Network access is disabled.",
+  "field": [
+   "Prepare a versioned ontology, a change log, a rollback plan and a public-facing explanation of a breaking mapping decision.",
+   "Add a counterexample that differs in only one fact. Save the input, expected output and observed output.",
+   "Record the ontology version, the assumption that could break your claim and a test another engineer can repeat."
+  ]
+ }
+]

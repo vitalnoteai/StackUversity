@@ -1,0 +1,3231 @@
+[
+  {
+    "s": 17,
+    "service": "fleetprior",
+    "title": "Rescue a misleading late-load forecast",
+    "incident": "Harbor Systems sampled equal numbers of late and on-time departures in validation. East depot sees only 5% late departures, and most of its model alerts appear to be false. Dispatchers are holding trucks for unnecessary checks.",
+    "deadline": "Before the morning routing freeze",
+    "client": "Show the same precision we published for validation. The model has not changed.",
+    "peer": "Our pilot team deliberately oversampled late departures. A depot wants the share of its own alerts that are correct.",
+    "why": "Precision answers a conditional question. Of all the alerts, how many correspond to an actual delay? With 90% sensitivity and a 10% false-positive rate, a balanced sample gives 90% precision. In 1,000 departures with only 5% late, expect 45 correct alerts and 95 false ones. Weight each rate by its target class share before dividing. This estimate assumes the within-class alert rates carry over to the new depot.",
+    "er": "A shift assembled for an escalation drill contains many more urgent calls than a routine shift. The fraction of pages that need escalation can fall sharply on a routine shift even with the same paging rule.",
+    "plan": [
+      "Estimate local precision from local delay prevalence and both validation rates. Check those rates again on a labeled depot sample.",
+      "Publish the validation precision unchanged as long as the model version and score cutoff match.",
+      "Replace precision with the sensitivity from validation because the depot has very few late departures."
+    ],
+    "decision": "Local prevalence changes the mix of true and false alerts. Reweighting gives dispatch a conditional estimate now. A local validation sample is still needed to detect a change in either rate.",
+    "contract": "Input is [true positives, false positives, false negatives, true negatives, local percent late], with nonnegative integer counts and a percentage from 0 to 100. Estimate target precision under unchanged sensitivity and false-positive rate. Return integer basis points rounded half up using the helper, or \"UNKNOWN\" if either class is absent from validation or no target alerts are expected. All other input forms are outside this contract.",
+    "helper": "from fractions import Fraction\n\ndef rate(count, total):\n    if total == 0:\n        return None\n    return Fraction(count, total)\n\ndef bps(fraction):\n    if fraction is None:\n        return \"UNKNOWN\"\n    n = fraction * 10000\n    return (2*n.numerator+n.denominator)//(2*n.denominator)\n",
+    "starter": "from fleetprior_policy import rate, bps\n\ndef solve(x):\n    tp, fp, fn, tn, prevalence = x\n    hit = rate(tp, tp+fn)\n    false = rate(fp, fp+tn)\n    if hit is None or false is None:\n        return \"UNKNOWN\"\n    correct = tp\n    alerts = correct + fp\n    return bps(rate(correct, alerts))\n",
+    "fixed": "from fleetprior_policy import rate, bps\n\ndef solve(x):\n    tp, fp, fn, tn, prevalence = x\n    hit = rate(tp, tp+fn)\n    false = rate(fp, fp+tn)\n    if hit is None or false is None:\n        return \"UNKNOWN\"\n    correct = prevalence * hit\n    alerts = correct + (100-prevalence) * false\n    return bps(rate(correct, alerts))\n",
+    "tests": [
+      [
+        [
+          90,
+          10,
+          10,
+          90,
+          50
+        ],
+        9000
+      ],
+      [
+        [
+          90,
+          10,
+          10,
+          90,
+          5
+        ],
+        3214
+      ],
+      [
+        [
+          0,
+          0,
+          10,
+          5,
+          8
+        ],
+        "UNKNOWN"
+      ],
+      [
+        [
+          5,
+          0,
+          2,
+          20,
+          1
+        ],
+        10000
+      ],
+      [
+        [
+          1,
+          3,
+          1,
+          1,
+          80
+        ],
+        7273
+      ],
+      [
+        [
+          1,
+          1,
+          0,
+          2,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          10,
+          0,
+          7,
+          6
+        ],
+        "UNKNOWN"
+      ],
+      [
+        [
+          7,
+          1,
+          3,
+          1,
+          100
+        ],
+        10000
+      ],
+      [
+        [
+          1,
+          0,
+          0,
+          0,
+          92
+        ],
+        "UNKNOWN"
+      ],
+      [
+        [
+          1,
+          1,
+          0,
+          15999,
+          1
+        ],
+        9939
+      ],
+      [
+        [
+          0,
+          2,
+          3,
+          8,
+          100
+        ],
+        "UNKNOWN"
+      ]
+    ],
+    "hint": "How many expected alerts come from each class in the target population, and which rates must remain stable for your answer to hold?",
+    "change": "Preserve the original list format. A new object contains \"counts\" with the four validation counts and \"range\" as [low,high] with 0 ≤ low ≤ high ≤ 100. Return the two precision estimates in endpoint order, using the same missing-evidence rules independently at each endpoint. These endpoints describe sensitivity to the assumed rate. They have no stated confidence coverage.",
+    "upgrade": "from fleetprior_policy import rate, bps\n\ndef solve(x):\n    if isinstance(x, dict):\n        return [solve(x[\"counts\"]+[p]) for p in x[\"range\"]]\n    tp, fp, fn, tn, prevalence = x\n    hit = rate(tp, tp+fn)\n    false = rate(fp, fp+tn)\n    if hit is None or false is None:\n        return \"UNKNOWN\"\n    correct = prevalence * hit\n    alerts = correct + (100-prevalence) * false\n    return bps(rate(correct, alerts))\n",
+    "later": [
+      [
+        {
+          "counts": [
+            90,
+            10,
+            10,
+            90
+          ],
+          "range": [
+            1,
+            9
+          ]
+        },
+        [
+          833,
+          4709
+        ]
+      ],
+      [
+        {
+          "counts": [
+            4,
+            0,
+            3,
+            7
+          ],
+          "range": [
+            0,
+            100
+          ]
+        },
+        [
+          "UNKNOWN",
+          10000
+        ]
+      ],
+      [
+        {
+          "counts": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "range": [
+            0,
+            10
+          ]
+        },
+        [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      ],
+      [
+        {
+          "counts": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "range": [
+            20,
+            20
+          ]
+        },
+        [
+          2000,
+          2000
+        ]
+      ],
+      [
+        {
+          "counts": [
+            0,
+            4,
+            6,
+            1
+          ],
+          "range": [
+            1,
+            100
+          ]
+        },
+        [
+          0,
+          "UNKNOWN"
+        ]
+      ],
+      [
+        {
+          "counts": [
+            9,
+            3,
+            1,
+            6
+          ],
+          "range": [
+            15,
+            35
+          ]
+        },
+        [
+          3227,
+          5925
+        ]
+      ]
+    ],
+    "review": "If the fleet changes its departure cutoff, which two quantities would you remeasure before trusting the endpoint analysis?",
+    "hazard": "A newly introduced dock scanner can change the score distribution even among genuinely late loads. Compare alert rates within each labeled class by scanner generation.",
+    "refs": [
+      "https://scikit-learn.org/stable/modules/model_evaluation.html",
+      "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html"
+    ]
+  },
+  {
+    "s": 18,
+    "service": "dockcache",
+    "title": "Make cached attention agree with full decoding",
+    "incident": "After moving the dispatch summarizer to incremental decoding, East depot sees different priority scores for the same sequence. The uncached replay is consistent. The mismatch begins as soon as a cached prefix is present.",
+    "deadline": "Before expanding the cache rollout to two depots",
+    "client": "Disable caching permanently and accept the extra delay.",
+    "peer": "Full decoding meets our accuracy checks but misses the response budget. The mismatch depends on the shape of the attention matrix.",
+    "why": "In a cached decoder the query rows describe only the new suffix, while the key columns include older tokens. If five keys serve two new queries, the first query belongs to absolute position three and can see four keys. A triangular mask beginning at column zero excludes relevant history. Align the final query with the final key and normalize over visible positions only. Subtracting the largest visible score before exponentiation keeps very large logits stable.",
+    "er": "A night shift adds two notes to three earlier entries. The first night note can use all three previous notes and itself. It cannot use the next night note.",
+    "plan": [
+      "Hold expansion, compare full and cached outputs at several prefix lengths, align query positions and retest latency.",
+      "Keep a square upper-left mask for every shape so the query row number always equals its token position.",
+      "Allow every query to read every key in the current block. This fixes the single-query deployment trace."
+    ],
+    "decision": "A repair that handles both a one-token suffix and a longer suffix must preserve history while hiding later tokens. A full-decoding replay provides a useful reference for the same deterministic inputs.",
+    "contract": "Input is [scores,values]. Each of Q score rows contains K finite, already scaled logits and values has K finite scalars, with Q ≤ K. Each query represents one of the final Q tokens in order. Return the list of attention outputs, allowing all keys up to and including that query, using attend to round each result to five decimal places. Return [] for zero queries.",
+    "helper": "from math import exp, fsum\n\ndef attend(logits, values, indices):\n    positions = list(indices)\n    if not positions:\n        return None\n    peak = max(logits[i] for i in positions)\n    weights = [exp(logits[i]-peak) for i in positions]\n    numerator = fsum(w*values[i] for i,w in zip(positions,weights))\n    return round(numerator/fsum(weights), 5)\n",
+    "starter": "from dockcache_policy import attend\n\ndef solve(x):\n    scores, values = x\n    prefix = len(values) - len(scores)\n    replies = []\n    for row, logits in enumerate(scores):\n        end = row + 1\n        replies.append(attend(logits, values, range(end)))\n    return replies\n",
+    "fixed": "from dockcache_policy import attend\n\ndef solve(x):\n    scores, values = x\n    prefix = len(values) - len(scores)\n    replies = []\n    for row, logits in enumerate(scores):\n        end = prefix + row + 1\n        replies.append(attend(logits, values, range(end)))\n    return replies\n",
+    "tests": [
+      [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            1,
+            5
+          ]
+        ],
+        [
+          1.0,
+          3.0
+        ]
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            0,
+            6,
+            3
+          ]
+        ],
+        [
+          3.0
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            9
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          5.0
+        ]
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0,
+              20
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          [
+            2,
+            4,
+            88
+          ]
+        ],
+        [
+          3.0,
+          21.37921
+        ]
+      ],
+      [
+        [
+          [
+            [
+              5000,
+              5001
+            ]
+          ],
+          [
+            11,
+            51
+          ]
+        ],
+        [
+          40.24234
+        ]
+      ],
+      [
+        [
+          [
+            [
+              -2,
+              -2
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          [
+            8,
+            -1
+          ]
+        ],
+        [
+          8.0,
+          1.42047
+        ]
+      ],
+      [
+        [
+          [
+            [
+              2,
+              0,
+              -1,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            1,
+            4,
+            8,
+            5
+          ]
+        ],
+        [
+          1.63666,
+          4.5
+        ]
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        [
+          4.0
+        ]
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              0,
+              10000,
+              20000
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            2,
+            8,
+            5
+          ]
+        ],
+        [
+          8.0,
+          5.0
+        ]
+      ]
+    ],
+    "hint": "What absolute token position does local row zero refer to when the cache already holds three keys?",
+    "change": "Keep list inputs unchanged. Also accept {\"block\":[scores,values],\"window\":W} for a positive integer W. Within the causal prefix for each query, allow only its most recent W keys including the current token. Return results rounded in the same way, and allow W larger than the visible history.",
+    "upgrade": "from dockcache_policy import attend\n\ndef solve(x):\n    if isinstance(x, dict):\n        scores, values = x[\"block\"]\n        width = x[\"window\"]\n    else:\n        scores, values = x\n        width = len(values)\n    prefix = len(values) - len(scores)\n    replies = []\n    for row, logits in enumerate(scores):\n        end = prefix + row + 1\n        replies.append(attend(logits, values, range(max(0, end-width), end)))\n    return replies\n",
+    "later": [
+      [
+        {
+          "block": [
+            [
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              0,
+              6,
+              3
+            ]
+          ],
+          "window": 1
+        },
+        [
+          3.0
+        ]
+      ],
+      [
+        {
+          "block": [
+            [
+              [
+                0,
+                0,
+                20
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            [
+              2,
+              4,
+              88
+            ]
+          ],
+          "window": 2
+        },
+        [
+          3.0,
+          26.59108
+        ]
+      ],
+      [
+        {
+          "block": [
+            [
+              [
+                2,
+                0,
+                -1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              1,
+              4,
+              8,
+              5
+            ]
+          ],
+          "window": 60
+        },
+        [
+          1.63666,
+          4.5
+        ]
+      ],
+      [
+        {
+          "block": [
+            [],
+            []
+          ],
+          "window": 2
+        },
+        []
+      ],
+      [
+        {
+          "block": [
+            [
+              [
+                2,
+                0,
+                -1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              1,
+              4,
+              8,
+              5
+            ]
+          ],
+          "window": 1
+        },
+        [
+          8.0,
+          5.0
+        ]
+      ],
+      [
+        {
+          "block": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "window": 2
+        },
+        [
+          1.0,
+          3.0
+        ]
+      ],
+      [
+        {
+          "block": [
+            [
+              [
+                0,
+                10000,
+                20000
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              2,
+              8,
+              5
+            ]
+          ],
+          "window": 2
+        },
+        [
+          8.0,
+          6.5
+        ]
+      ]
+    ],
+    "review": "Which suffix length would expose a window implementation that clips at the final key for every query?",
+    "hazard": "A serving library can change its default non-square mask alignment. Pin a rectangular test with a three-token prefix and two suffix tokens in every backend acceptance run.",
+    "refs": [
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.attention.bias.causal_lower_right.html",
+      "https://arxiv.org/abs/1706.03762"
+    ]
+  },
+  {
+    "s": 19,
+    "service": "yardfusion",
+    "title": "Stop duplicate chunks from choosing the manual",
+    "incident": "A depot assistant recommends a long packing manual over the short exception notice that both search engines rank highly. The packing guide was recently split into many chunks. Search traffic and model versions stayed unchanged.",
+    "deadline": "Before indexing the winter operating manuals",
+    "client": "Give the assistant a much larger context window so it can read every chunk.",
+    "peer": "The evidence list is wrong before generation. Our lexical and vector search scores use different scales, and chunks from the same manual repeat.",
+    "why": "Reciprocal rank fusion rewards documents that several searches place near the top. Each search contributes 1 / (60 + one-based rank), so raw score scales never need to agree. Harbor wants one vote per document per search. Collapse repeated chunks in first-appearance order before assigning ranks. For [B,B,A], A gets rank 2, and B contributes once. Preserve independent support for B from another search.",
+    "er": "Five copied notes from one shift do not create five independent observations. An independently authored next-shift report can add evidence even if it names the same event.",
+    "plan": [
+      "Convert each ranked chunk list to distinct manuals in order, combine their rank evidence and inspect the resulting citations before rollout.",
+      "Increase the context window and let the generator decide whether the repeated high-scoring chunks represent independent evidence.",
+      "Deduplicate across all engines first, then rank manuals by the earliest hit in any engine."
+    ],
+    "decision": "Collapsing chunks per engine removes the length advantage while retaining cross-engine agreement. Ranking can improve which passages reach the model. It cannot establish whether a manual supports the generated claim, so a separate citation check remains necessary.",
+    "contract": "Input x is a list of ranked lists of uppercase document IDs, one per engine, with repeats and empty lists allowed. Deduplicate within each list before assigning consecutive ranks starting at 1. Sum 1/(60+rank) per document across engines and return all distinct IDs by decreasing score, breaking exact ties lexicographically. Use the exact helper arithmetic and return [] when no document remains.",
+    "helper": "from fractions import Fraction\n\ndef add_hit(scores, doc, position):\n    scores[doc] = scores.get(doc, 0) + Fraction(1, 60+position)\n\ndef order(scores):\n    return sorted(scores, key=lambda key: (-scores[key], key))\n",
+    "starter": "from yardfusion_policy import add_hit, order\n\ndef solve(x):\n    scores = {}\n    for ranking in x:\n        documents = ranking\n        for rank, doc in enumerate(documents, 1):\n            add_hit(scores, doc, rank)\n    return order(scores)\n",
+    "fixed": "from yardfusion_policy import add_hit, order\n\ndef solve(x):\n    scores = {}\n    for ranking in x:\n        documents = list(dict.fromkeys(ranking))\n        for rank, doc in enumerate(documents, 1):\n            add_hit(scores, doc, rank)\n    return order(scores)\n",
+    "tests": [
+      [
+        [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "A",
+            "C"
+          ]
+        ],
+        [
+          "A",
+          "B",
+          "C"
+        ]
+      ],
+      [
+        [
+          [
+            "B",
+            "B",
+            "A"
+          ],
+          [
+            "A"
+          ]
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "C",
+            "A",
+            "C",
+            "C"
+          ],
+          [
+            "A"
+          ]
+        ],
+        [
+          "A",
+          "C"
+        ]
+      ],
+      [
+        [
+          [
+            "Z",
+            "A"
+          ],
+          [
+            "A",
+            "Z"
+          ]
+        ],
+        [
+          "A",
+          "Z"
+        ]
+      ],
+      [
+        [
+          [
+            "C",
+            "B",
+            "B",
+            "B"
+          ],
+          [
+            "A",
+            "C"
+          ]
+        ],
+        [
+          "C",
+          "A",
+          "B"
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          [
+            "B"
+          ],
+          [
+            "B"
+          ]
+        ],
+        [
+          "B",
+          "A"
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [
+            "B",
+            "C",
+            "A"
+          ]
+        ],
+        [
+          "B",
+          "A",
+          "C"
+        ]
+      ],
+      [
+        [
+          [
+            "Z",
+            "Z",
+            "A"
+          ],
+          [
+            "A",
+            "Z"
+          ]
+        ],
+        [
+          "A",
+          "Z"
+        ]
+      ],
+      [
+        [
+          [
+            "D",
+            "C"
+          ],
+          [],
+          [
+            "A",
+            "B",
+            "D"
+          ]
+        ],
+        [
+          "D",
+          "A",
+          "B",
+          "C"
+        ]
+      ]
+    ],
+    "hint": "At what point are ranks assigned, and when does a second chunk carry genuinely independent evidence?",
+    "change": "Keep list inputs compatible. For {\"engines\":rankedLists,\"retired\":IDs}, completely exclude every retired ID from each ranking before computing its ranks and scores. IDs absent from the index have no effect. Return the same ordered list type, including [] when all candidates have been retired.",
+    "upgrade": "from yardfusion_policy import add_hit, order\n\ndef solve(x):\n    if isinstance(x, dict):\n        retired = set(x[\"retired\"])\n        x = [[doc for doc in ranking if doc not in retired]\n             for ranking in x[\"engines\"]]\n    scores = {}\n    for ranking in x:\n        documents = list(dict.fromkeys(ranking))\n        for rank, doc in enumerate(documents, 1):\n            add_hit(scores, doc, rank)\n    return order(scores)\n",
+    "later": [
+      [
+        {
+          "engines": [
+            [
+              "B",
+              "C",
+              "A"
+            ],
+            [
+              "A",
+              "C"
+            ]
+          ],
+          "retired": [
+            "B"
+          ]
+        },
+        [
+          "A",
+          "C"
+        ]
+      ],
+      [
+        {
+          "engines": [
+            [
+              "C",
+              "C",
+              "A"
+            ],
+            [
+              "C",
+              "B"
+            ]
+          ],
+          "retired": [
+            "C"
+          ]
+        },
+        [
+          "A",
+          "B"
+        ]
+      ],
+      [
+        {
+          "engines": [
+            [
+              "A",
+              "A",
+              "B"
+            ],
+            [
+              "B"
+            ]
+          ],
+          "retired": []
+        },
+        [
+          "B",
+          "A"
+        ]
+      ],
+      [
+        {
+          "engines": [
+            [],
+            []
+          ],
+          "retired": [
+            "Z"
+          ]
+        },
+        []
+      ],
+      [
+        {
+          "engines": [
+            [
+              "A"
+            ],
+            [
+              "B"
+            ]
+          ],
+          "retired": [
+            "A",
+            "B"
+          ]
+        },
+        []
+      ],
+      [
+        {
+          "engines": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "B",
+              "A"
+            ]
+          ],
+          "retired": [
+            "X",
+            "X"
+          ]
+        },
+        [
+          "A",
+          "B"
+        ]
+      ],
+      [
+        {
+          "engines": [
+            [
+              "Z",
+              "B"
+            ],
+            [
+              "A",
+              "Z"
+            ]
+          ],
+          "retired": [
+            "Z"
+          ]
+        },
+        [
+          "A",
+          "B"
+        ]
+      ]
+    ],
+    "review": "If the top result in just one search is retired, how would a regression case distinguish filtering before fusion from removing that manual after ranking?",
+    "hazard": "The indexing pipeline may assign new chunk IDs on a rebuild. Replay a labeled query set after indexing and verify that every chunk resolves to the intended canonical document revision.",
+    "refs": [
+      "https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion",
+      "https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking"
+    ]
+  },
+  {
+    "s": 20,
+    "service": "mergeproof",
+    "title": "Challenge a green agent patch",
+    "incident": "A coding agent replaced the empty-load check in a parcel counter. Its dashboard still shows green, but an independent reviewer reproduced an empty-load failure. The dashboard includes fault-injection results from two earlier revisions.",
+    "deadline": "Before the next merge queue cutoff",
+    "client": "The patch adds one line. Accept a successful test from any recent run and ship it.",
+    "peer": "The agent changed eligibility logic after the last run. We need current evidence that independent tests detect the seeded mistakes.",
+    "why": "A mutation test deliberately changes code and checks whether the test suite catches the change. A killed mutant triggered a test failure. A surviving mutant escaped the checks. Evidence belongs to the tested revision, so a kill on r1 cannot validate r2. Harbor treats a timeout as inconclusive even if a tool scores it as detection. A surviving required mutant demands review, since the mutation itself could be equivalent to the original.",
+    "er": "A sign-off for yesterday’s handoff template does not cover a changed field today. Repeat the missed-entry drill on the version staff will actually use.",
+    "plan": [
+      "Bind evidence to the exact candidate revision, require every designated mutant to be killed, and route missing or timed-out results to review.",
+      "Use the latest completed result for each mutant, even when the candidate was edited afterward.",
+      "Count all terminated runs as successful detections and use a single average to unblock this low-risk change."
+    ],
+    "decision": "A revision-specific gate avoids granting credit for older code. Explicitly retaining contradictory and inconclusive outcomes prevents a retry from concealing uncertainty. A reviewer still needs to decide whether the underlying requirements and mutants make sense.",
+    "contract": "Input is [candidateRevision, requiredMutantIDs, runs], with runs as [revision, mutantID, status] triples and all fields strings. Consider only the exact candidate revision and required IDs. Return \"REVISE\" if any qualifying outcome is \"survived\", otherwise \"READY\" only if the required list is nonempty and each required ID has at least one outcome and exclusively \"killed\" outcomes. All other situations, including a timeout or missing result, return \"HOLD\".",
+    "helper": "def verdict(required, records):\n    if not required:\n        return \"HOLD\"\n    evidence = {name: set() for name in required}\n    for name, outcome in records:\n        if name in evidence:\n            evidence[name].add(outcome)\n    if any(\"survived\" in values for values in evidence.values()):\n        return \"REVISE\"\n    if all(values == {\"killed\"} for values in evidence.values()):\n        return \"READY\"\n    return \"HOLD\"\n",
+    "starter": "from mergeproof_policy import verdict\n\ndef solve(x):\n    revision, required, runs = x\n    matching = [(name, status) for rev, name, status in runs\n                if rev]\n    return verdict(required, matching)\n",
+    "fixed": "from mergeproof_policy import verdict\n\ndef solve(x):\n    revision, required, runs = x\n    matching = [(name, status) for rev, name, status in runs\n                if rev == revision]\n    return verdict(required, matching)\n",
+    "tests": [
+      [
+        [
+          "r1",
+          [
+            "a"
+          ],
+          [
+            [
+              "r1",
+              "a",
+              "killed"
+            ]
+          ]
+        ],
+        "READY"
+      ],
+      [
+        [
+          "r2",
+          [
+            "a"
+          ],
+          [
+            [
+              "r1",
+              "a",
+              "killed"
+            ]
+          ]
+        ],
+        "HOLD"
+      ],
+      [
+        [
+          "r1",
+          [],
+          []
+        ],
+        "HOLD"
+      ],
+      [
+        [
+          "r3",
+          [
+            "a"
+          ],
+          [
+            [
+              "r3",
+              "a",
+              "killed"
+            ],
+            [
+              "r1",
+              "a",
+              "survived"
+            ]
+          ]
+        ],
+        "READY"
+      ],
+      [
+        [
+          "r3",
+          [
+            "a"
+          ],
+          [
+            [
+              "r3",
+              "a",
+              "timeout"
+            ]
+          ]
+        ],
+        "HOLD"
+      ],
+      [
+        [
+          "r3",
+          [
+            "a",
+            "b"
+          ],
+          [
+            [
+              "r2",
+              "b",
+              "killed"
+            ],
+            [
+              "r3",
+              "a",
+              "killed"
+            ]
+          ]
+        ],
+        "HOLD"
+      ],
+      [
+        [
+          "r2",
+          [
+            "a"
+          ],
+          [
+            [
+              "r2",
+              "a",
+              "survived"
+            ],
+            [
+              "r2",
+              "a",
+              "killed"
+            ]
+          ]
+        ],
+        "REVISE"
+      ],
+      [
+        [
+          "r4",
+          [
+            "b"
+          ],
+          [
+            [
+              "r4",
+              "a",
+              "survived"
+            ],
+            [
+              "r4",
+              "b",
+              "killed"
+            ]
+          ]
+        ],
+        "READY"
+      ],
+      [
+        [
+          "r4",
+          [
+            "b"
+          ],
+          [
+            [
+              "r2",
+              "b",
+              "timeout"
+            ],
+            [
+              "r4",
+              "b",
+              "killed"
+            ]
+          ]
+        ],
+        "READY"
+      ],
+      [
+        [
+          "r2",
+          [
+            "x",
+            "x"
+          ],
+          [
+            [
+              "r2",
+              "x",
+              "killed"
+            ],
+            [
+              "r2",
+              "x",
+              "killed"
+            ]
+          ]
+        ],
+        "READY"
+      ],
+      [
+        [
+          "r1",
+          [
+            "a"
+          ],
+          [
+            [
+              "r1",
+              "a",
+              "killed"
+            ],
+            [
+              "r1",
+              "a",
+              "timeout"
+            ]
+          ]
+        ],
+        "HOLD"
+      ]
+    ],
+    "hint": "Which field connects a run to the code under consideration, even if the mutation names were reused?",
+    "change": "Continue supporting old lists. A new object contains \"candidate\", \"required\", \"trusted\" (a list of reviewer IDs) and \"runs\" with four fields [revision,mutantID,status,reviewerID]. Evaluate only reports whose reviewer belongs to trusted, then apply the same revision and status rules. An empty trusted list yields \"HOLD\".",
+    "upgrade": "from mergeproof_policy import verdict\n\ndef solve(x):\n    if isinstance(x, dict):\n        trusted = set(x[\"trusted\"])\n        runs = [r[:3] for r in x[\"runs\"] if r[3] in trusted]\n        x = [x[\"candidate\"], x[\"required\"], runs]\n    revision, required, runs = x\n    matching = [(name, status) for rev, name, status in runs\n                if rev == revision]\n    return verdict(required, matching)\n",
+    "later": [
+      [
+        {
+          "candidate": "r2",
+          "required": [
+            "a"
+          ],
+          "trusted": [],
+          "runs": [
+            [
+              "r2",
+              "a",
+              "killed",
+              "ci"
+            ]
+          ]
+        },
+        "HOLD"
+      ],
+      [
+        {
+          "candidate": "r2",
+          "required": [
+            "a"
+          ],
+          "trusted": [
+            "ci"
+          ],
+          "runs": [
+            [
+              "r2",
+              "a",
+              "killed",
+              "ci"
+            ]
+          ]
+        },
+        "READY"
+      ],
+      [
+        {
+          "candidate": "r2",
+          "required": [
+            "a"
+          ],
+          "trusted": [
+            "ci"
+          ],
+          "runs": [
+            [
+              "r2",
+              "a",
+              "killed",
+              "agent"
+            ]
+          ]
+        },
+        "HOLD"
+      ],
+      [
+        {
+          "candidate": "r2",
+          "required": [
+            "a"
+          ],
+          "trusted": [
+            "ci"
+          ],
+          "runs": [
+            [
+              "r2",
+              "a",
+              "survived",
+              "ci"
+            ],
+            [
+              "r2",
+              "a",
+              "killed",
+              "agent"
+            ]
+          ]
+        },
+        "REVISE"
+      ],
+      [
+        {
+          "candidate": "r2",
+          "required": [
+            "a"
+          ],
+          "trusted": [
+            "ci"
+          ],
+          "runs": [
+            [
+              "r1",
+              "a",
+              "killed",
+              "ci"
+            ],
+            [
+              "r2",
+              "a",
+              "survived",
+              "agent"
+            ]
+          ]
+        },
+        "HOLD"
+      ],
+      [
+        {
+          "candidate": "r2",
+          "required": [
+            "a"
+          ],
+          "trusted": [
+            "ci",
+            "lab"
+          ],
+          "runs": [
+            [
+              "r2",
+              "a",
+              "killed",
+              "ci"
+            ],
+            [
+              "r2",
+              "a",
+              "timeout",
+              "lab"
+            ]
+          ]
+        },
+        "HOLD"
+      ]
+    ],
+    "review": "What evidence should a trusted retry supply before a prior timeout can be investigated or superseded without rewriting the audit record?",
+    "hazard": "The gate assumes reviewer IDs come from authenticated infrastructure. Trace one synthetic report back to its producer and verify that an untrusted job cannot supply its own trusted label.",
+    "refs": [
+      "https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/",
+      "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    ]
+  },
+  {
+    "s": 21,
+    "service": "shifttrial",
+    "title": "Count the experiments behind a headline",
+    "incident": "Harbor randomly assigned one of two matched dispatch windows at each depot to a pilot. A report claims that two identical improvements produce a one-sided probability of one third. An independent analyst counted four equally likely assignments and obtained one fourth.",
+    "deadline": "Before the pilot results are unblinded to the steering group",
+    "client": "The three distinct totals fit on one slide. Give each total an equal vote.",
+    "peer": "Each depot independently picked the treated window by a fair draw. Multiple assignments can generate the same total.",
+    "why": "Under the sharp null of no effect and the randomized paired design, swapping the labels within a pair reverses its signed difference. Two improvements of 2 produce totals −4, 0, 0, 4 across four assignments. The histogram stores three distinct totals but the middle one has weight two. Accumulating counts by sum avoids materializing every reassignment and preserves the randomization probabilities. A transfer of workload between windows would undermine the interpretation.",
+    "er": "Two shift swaps can cancel each other in the total hours report. The roster still records two different ways to reach that total.",
+    "plan": [
+      "Use the paired assignment distribution with multiplicities and the prespecified upper tail, then show the four assignments in the disputed example.",
+      "Collapse duplicate outcomes to one row each and divide by the number of unique totals.",
+      "Exchange the labels freely across all individual windows and calculate the probability of a pooled difference."
+    ],
+    "decision": "The original design randomized within each pair. Preserving those boundaries and the number of assignments behind each total gives a valid exact comparison under the stated null. Do not change the tail after seeing the pilot.",
+    "contract": "Input x is a list of up to 24 [baseline minutes,pilot minutes] pairs with integer times from 0 to 90. Sum baseline minus pilot across pairs. Under independent sign reversals return the exact probability of a total at least as large as observed, including ties, as [numerator,denominator] in lowest terms. Return None for no pairs.",
+    "helper": "from fractions import Fraction\n\ndef distribution(deltas):\n    # Count assignments, combining sums without losing their multiplicities.\n    states = {0: 1}\n    for d in deltas:\n        updated = {}\n        for total, count in states.items():\n            for outcome in (total-d, total+d):\n                updated[outcome] = updated.get(outcome, 0) + count\n        states = updated\n    return states\n\ndef probability(numerator, denominator):\n    ratio = Fraction(numerator, denominator)\n    return [ratio.numerator, ratio.denominator]\n",
+    "starter": "from shifttrial_policy import distribution, probability\n\ndef solve(x):\n    if not x:\n        return None\n    deltas = [baseline-pilot for baseline,pilot in x]\n    observed = sum(deltas)\n    counts = distribution(deltas)\n    extreme = sum(1 for total in counts if total >= observed)\n    return probability(extreme, len(counts))\n",
+    "fixed": "from shifttrial_policy import distribution, probability\n\ndef solve(x):\n    if not x:\n        return None\n    deltas = [baseline-pilot for baseline,pilot in x]\n    observed = sum(deltas)\n    counts = distribution(deltas)\n    extreme = sum(n for total,n in counts.items() if total >= observed)\n    return probability(extreme, sum(counts.values()))\n",
+    "tests": [
+      [
+        [],
+        null
+      ],
+      [
+        [
+          [
+            8,
+            6
+          ],
+          [
+            7,
+            5
+          ]
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            8,
+            5
+          ]
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            2,
+            6
+          ],
+          [
+            8,
+            9
+          ]
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            9,
+            6
+          ],
+          [
+            10,
+            7
+          ],
+          [
+            9,
+            6
+          ]
+        ],
+        [
+          1,
+          8
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            3
+          ],
+          [
+            9,
+            9
+          ]
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            7
+          ]
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            3
+          ],
+          [
+            9,
+            7
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        [
+          1,
+          8
+        ]
+      ],
+      [
+        [
+          [
+            6,
+            4
+          ],
+          [
+            9,
+            8
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      [
+        [
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            9
+          ]
+        ],
+        [
+          1,
+          262144
+        ]
+      ],
+      [
+        [
+          [
+            8,
+            6
+          ],
+          [
+            8,
+            6
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    ],
+    "hint": "How many different label assignments does the histogram key zero represent when both paired differences have the same magnitude?",
+    "change": "Preserve ordinary lists. A new request {\"pairs\":rows,\"tail\":name} selects \"less\" for total ≤ observed or \"absolute\" for absolute total ≥ absolute observed. These are the only new tail names. Keep the exact reduced fraction and missing-data rules. The tail must be decided in the study plan before observing the results.",
+    "upgrade": "from shifttrial_policy import distribution, probability\n\ndef solve(x):\n    tail = \"greater\"\n    if isinstance(x, dict):\n        tail, x = x[\"tail\"], x[\"pairs\"]\n    if not x:\n        return None\n    deltas = [baseline-pilot for baseline,pilot in x]\n    observed = sum(deltas)\n    counts = distribution(deltas)\n    def qualifying(total):\n        if tail == \"less\":\n            return total <= observed\n        if tail == \"absolute\":\n            return abs(total) >= abs(observed)\n        return total >= observed\n    extreme = sum(n for total,n in counts.items() if qualifying(total))\n    return probability(extreme, sum(counts.values()))\n",
+    "later": [
+      [
+        {
+          "pairs": [
+            [
+              8,
+              6
+            ],
+            [
+              7,
+              5
+            ]
+          ],
+          "tail": "less"
+        },
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        {
+          "pairs": [
+            [
+              8,
+              6
+            ],
+            [
+              7,
+              5
+            ]
+          ],
+          "tail": "absolute"
+        },
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "pairs": [],
+          "tail": "absolute"
+        },
+        null
+      ],
+      [
+        {
+          "pairs": [
+            [
+              2,
+              6
+            ],
+            [
+              8,
+              9
+            ]
+          ],
+          "tail": "less"
+        },
+        [
+          1,
+          4
+        ]
+      ],
+      [
+        {
+          "pairs": [
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              7
+            ]
+          ],
+          "tail": "absolute"
+        },
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        {
+          "pairs": [
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ],
+            [
+              12,
+              9
+            ]
+          ],
+          "tail": "absolute"
+        },
+        [
+          1,
+          131072
+        ]
+      ],
+      [
+        {
+          "pairs": [
+            [
+              6,
+              4
+            ],
+            [
+              9,
+              8
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "tail": "less"
+        },
+        [
+          7,
+          8
+        ]
+      ]
+    ],
+    "review": "If three pairs have zero difference, prove why retaining both sign choices for each zero leaves the reduced probability unchanged.",
+    "hazard": "A dispatch wave may spill into the next matched window. Compare assignment times with completion timestamps to test the assumption that one window cannot change the other.",
+    "refs": [
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html",
+      "https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm"
+    ]
+  },
+  {
+    "s": 22,
+    "service": "norrisfit",
+    "title": "Reproduce the NIST Norris benchmark",
+    "incident": "A depot forecasting library fails its calibration release test. The independent runner fits 35 rows while the published NIST Norris benchmark contains 36. The export job also retries deliveries, so accepting every repeated row is unsafe.",
+    "deadline": "Before approving a new regression library",
+    "client": "The two slopes agree to two decimals. Loosen the tolerance until the run is green.",
+    "peer": "We promised to recover both certified coefficients to nine decimal places. The loader must preserve each observation while suppressing duplicate delivery of the same record.",
+    "why": "The Norris archive records response first and predictor second. Distinct observations 24 and 25 share the predictor 0.3 but have different responses. A predictor is a measured quantity, not an identity. Use the archive row number to make ingestion idempotent, then fit the original paired observations. Ordinary least squares centers each column, divides their summed cross-product by the predictor’s sum of squared deviations, and recovers the intercept from the column means.",
+    "er": "Two transport requests can share the same estimated travel time. Retrying a request with the same ticket number should leave one entry, while two different tickets should both remain.",
+    "plan": [
+      "Preserve the downloaded archive order and row identifiers, deduplicate retries by identifier and compare both fitted coefficients to the fixed NIST targets.",
+      "Average responses at equal predictor values, then run unweighted least squares on the resulting distinct predictors.",
+      "Accept all rows as delivered, including retries, because ordinary least squares supports repeated observations."
+    ],
+    "decision": "Deduplicating by source ID preserves the original weights. On IDs 1–36 the reference yields intercept −0.262323074 and slope 1.002116818 at nine decimal places. The benchmark checks one numerical procedure. It does not establish predictive validity at a depot.",
+    "contract": "Input x contains one-based row IDs from the supplied NIST Norris table. Return \"INVALID\" if any ID is not an integer from 1 to 36, including Boolean values. Keep each distinct ID once, allowing different rows to share a predictor. Return [intercept,slope] rounded to nine decimals using coefficients, or None for fewer than two distinct predictor values.",
+    "helper": "from math import fsum\n\n# Public NIST StRD Norris data. Each row is [response y, predictor x].\nROWS = [[0.1, 0.2], [338.8, 337.4], [118.1, 118.2], [888, 884.6], [9.2, 10.1], [228.1, 226.5], [668.5, 666.3], [998.5, 996.3], [449.1, 448.6], [778.9, 777], [559.2, 558.2], [0.3, 0.4], [0.1, 0.6], [778.1, 775.5], [668.8, 666.9], [339.3, 338], [448.9, 447.5], [10.8, 11.6], [557.7, 556], [228.3, 228.1], [998, 995.8], [888.8, 887.6], [119.6, 120.2], [0.3, 0.3], [0.6, 0.3], [557.6, 556.8], [339.3, 339.1], [888, 887.2], [998.5, 999], [778.9, 779], [10.2, 11.1], [117.6, 118.3], [228.9, 229.2], [668.4, 669.1], [449.2, 448.9], [0.2, 0.5]]\n\ndef coefficients(pairs):\n    if len(pairs)<2:\n        return None\n    n = len(pairs)\n    mx = fsum(x for y,x in pairs)/n\n    my = fsum(y for y,x in pairs)/n\n    den = fsum((x-mx)**2 for y,x in pairs)\n    if den == 0:\n        return None\n    slope = fsum((x-mx)*(y-my) for y,x in pairs)/den\n    return [round(my-slope*mx,9), round(slope,9)]\n",
+    "starter": "from norrisfit_policy import ROWS, coefficients\n\ndef solve(x):\n    rows = {}\n    for index in x:\n        if type(index) is not int or not 1 <= index <= len(ROWS):\n            return \"INVALID\"\n        y, predictor = ROWS[index-1]\n        rows[predictor] = [y, predictor]\n    return coefficients(list(rows.values()))\n",
+    "fixed": "from norrisfit_policy import ROWS, coefficients\n\ndef solve(x):\n    rows = {}\n    for index in x:\n        if type(index) is not int or not 1 <= index <= len(ROWS):\n            return \"INVALID\"\n        y, predictor = ROWS[index-1]\n        rows[index] = [y, predictor]\n    return coefficients(list(rows.values()))\n",
+    "tests": [
+      [
+        [
+          1,
+          2
+        ],
+        [
+          -0.10088968,
+          1.004448399
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36
+        ],
+        [
+          -0.262323074,
+          1.002116818
+        ]
+      ],
+      [
+        [],
+        null
+      ],
+      [
+        [
+          25,
+          24,
+          23
+        ],
+        [
+          0.151876564,
+          0.993744787
+        ]
+      ],
+      [
+        [
+          24,
+          25
+        ],
+        null
+      ],
+      [
+        [
+          1,
+          4,
+          4,
+          2
+        ],
+        [
+          -0.033764504,
+          1.003928402
+        ]
+      ],
+      [
+        [
+          1,
+          25,
+          24
+        ],
+        [
+          -0.6,
+          3.5
+        ]
+      ],
+      [
+        [
+          36
+        ],
+        null
+      ],
+      [
+        [
+          2,
+          37
+        ],
+        "INVALID"
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        "INVALID"
+      ],
+      [
+        [
+          true,
+          3
+        ],
+        "INVALID"
+      ],
+      [
+        [
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        [
+          -0.183437923,
+          1.001971342
+        ]
+      ],
+      [
+        [
+          3,
+          2,
+          1
+        ],
+        [
+          -0.321801575,
+          1.004750778
+        ]
+      ],
+      [
+        [
+          24,
+          25,
+          26,
+          25
+        ],
+        [
+          0.149649596,
+          1.001168014
+        ]
+      ],
+      [
+        [
+          4,
+          8,
+          15,
+          16,
+          23,
+          35
+        ],
+        [
+          -0.713367926,
+          1.003699154
+        ]
+      ]
+    ],
+    "hint": "Which identifier stays stable across a retried delivery but differs between rows 24 and 25?",
+    "change": "Keep list inputs. For {\"audit\":IDs}, fit the baseline, returning its error or None if undefined. Otherwise remove each distinct ID in turn, dropping all retries of that ID, and return [count of undefined refits,most influential ID]. Influence is absolute change between the two already rounded slopes, itself rounded to nine decimal places. Break ties by smaller ID and use None for the ID if no refit is defined.",
+    "upgrade": "from norrisfit_policy import ROWS, coefficients\n\ndef solve(x):\n    if isinstance(x, dict):\n        ids = x[\"audit\"]\n        baseline = solve(ids)\n        if baseline is None or baseline == \"INVALID\":\n            return baseline\n        unique = sorted(set(ids))\n        missing, influence = 0, []\n        for drop in unique:\n            reduced = solve([i for i in unique if i != drop])\n            if reduced is None:\n                missing += 1\n            else:\n                magnitude = round(abs(reduced[1]-baseline[1]), 9)\n                influence.append((-magnitude,drop))\n        return [missing, min(influence)[1] if influence else None]\n    rows = {}\n    for index in x:\n        if type(index) is not int or not 1 <= index <= len(ROWS):\n            return \"INVALID\"\n        y, predictor = ROWS[index-1]\n        rows[index] = [y, predictor]\n    return coefficients(list(rows.values()))\n",
+    "later": [
+      [
+        {
+          "audit": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36
+          ]
+        },
+        [
+          0,
+          29
+        ]
+      ],
+      [
+        {
+          "audit": [
+            2,
+            1
+          ]
+        },
+        [
+          2,
+          null
+        ]
+      ],
+      [
+        {
+          "audit": [
+            2,
+            1,
+            1,
+            25,
+            24
+          ]
+        },
+        [
+          0,
+          2
+        ]
+      ],
+      [
+        {
+          "audit": [
+            1,
+            24,
+            25
+          ]
+        },
+        [
+          1,
+          24
+        ]
+      ],
+      [
+        {
+          "audit": [
+            25,
+            24
+          ]
+        },
+        null
+      ],
+      [
+        {
+          "audit": []
+        },
+        null
+      ],
+      [
+        {
+          "audit": [
+            37
+          ]
+        },
+        "INVALID"
+      ],
+      [
+        {
+          "audit": [
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11
+          ]
+        },
+        [
+          0,
+          13
+        ]
+      ],
+      [
+        {
+          "audit": [
+            1,
+            8,
+            16,
+            35
+          ]
+        },
+        [
+          0,
+          8
+        ]
+      ]
+    ],
+    "review": "Which differences should remain exactly zero if the same archived ID is delivered twice, and how could a joint audit reveal an influential observation?",
+    "hazard": "Generating fresh IDs after sorting would destroy provenance. Check the source order and the response–predictor pair for the first and last records before accepting future downloads.",
+    "refs": [
+      "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat",
+      "https://www.itl.nist.gov/div898/strd/lls/lls.shtml"
+    ]
+  },
+  {
+    "s": 23,
+    "service": "trialbalance",
+    "title": "Defend a claimed interaction under unequal replication",
+    "incident": "The team claims that routing model A and staging model B work especially well together. Harbor’s largest depot ran four times as many seeds as its neighbors. Another analyst says the apparent interaction disappears when each depot gets the influence promised by the research protocol.",
+    "deadline": "At tomorrow’s dissertation rehearsal",
+    "client": "Pool all runs to make the estimate look more precise. Each run took the same compute time.",
+    "peer": "The preregistered claim concerns an equally weighted set of depots. Extra random seeds estimate one depot more closely, but cannot turn it into four independent sites.",
+    "why": "A complete factorial block compares the same workload with neither component, each alone, and both together. On an additive scale, scores of 65, 70, 69 and 77 imply interaction 77 − 70 − 69 + 65 = 3. Repeated blocks estimate an effect for one depot. Averaging those estimates across depots targets the prespecified population. The decision flags a practical effect size. Statistical uncertainty and rival explanations still need an independent defense.",
+    "er": "A large regional department may submit four shift reports for every one sent by a smaller unit. To describe a typical department, average shifts within each unit before combining units.",
+    "plan": [
+      "Compute each matched interaction, average within each depot, then average depots equally. Compare a site-deletion analysis with the original claim.",
+      "Treat each additional seed as an independent depot and pool all contrasts to maximize the nominal sample count.",
+      "Remove the smallest depot before computing any contrast because its data contribute the least compute time."
+    ],
+    "decision": "An equal-depot analysis respects the target defined before seeing the results. A pooled analysis addresses a different question and can be reported separately. Neither the threshold label nor a deletion analysis substitutes for uncertainty estimates or evidence of novelty.",
+    "contract": "Each row of x is [depotID,baseline,A alone,B alone,both] from a complete matched run on integer scores where higher is better. Compute both − A alone − B alone + baseline, average runs within depot and then average depots equally using exact means. Return \"SUPPORT\" above 2, \"OPPOSE\" below −2 and \"UNRESOLVED\" otherwise, including either boundary. Return \"NO DATA\" for no runs.",
+    "helper": "from fractions import Fraction\n\ndef interaction(row):\n    depot, base, only_a, only_b, together = row\n    return together - only_a - only_b + base\n\ndef verdict(effect, margin):\n    if effect > margin:\n        return \"SUPPORT\"\n    if effect < -margin:\n        return \"OPPOSE\"\n    return \"UNRESOLVED\"\n\ndef mean(values):\n    return sum(values, Fraction(0))/len(values)\n",
+    "starter": "from trialbalance_policy import interaction, verdict, mean\n\ndef solve(x):\n    grouped = {}\n    for row in x:\n        depot = row[0]\n        grouped.setdefault(depot, []).append(interaction(row))\n    if not grouped:\n        return \"NO DATA\"\n    effects = [value for values in grouped.values() for value in values]\n    return verdict(mean(effects), 2)\n",
+    "fixed": "from trialbalance_policy import interaction, verdict, mean\n\ndef solve(x):\n    grouped = {}\n    for row in x:\n        depot = row[0]\n        grouped.setdefault(depot, []).append(interaction(row))\n    if not grouped:\n        return \"NO DATA\"\n    effects = [mean(values) for values in grouped.values()]\n    return verdict(mean(effects), 2)\n",
+    "tests": [
+      [
+        [
+          [
+            "A",
+            65,
+            70,
+            69,
+            78
+          ],
+          [
+            "B",
+            65,
+            70,
+            69,
+            70
+          ]
+        ],
+        "UNRESOLVED"
+      ],
+      [
+        [
+          [
+            "A",
+            65,
+            70,
+            69,
+            78
+          ],
+          [
+            "A",
+            65,
+            70,
+            69,
+            78
+          ],
+          [
+            "A",
+            65,
+            70,
+            69,
+            78
+          ],
+          [
+            "A",
+            65,
+            70,
+            69,
+            78
+          ],
+          [
+            "B",
+            65,
+            70,
+            69,
+            70
+          ]
+        ],
+        "UNRESOLVED"
+      ],
+      [
+        [],
+        "NO DATA"
+      ],
+      [
+        [
+          [
+            "A",
+            65,
+            70,
+            69,
+            78
+          ]
+        ],
+        "SUPPORT"
+      ],
+      [
+        [
+          [
+            "B",
+            65,
+            70,
+            69,
+            70
+          ],
+          [
+            "B",
+            65,
+            70,
+            69,
+            70
+          ],
+          [
+            "B",
+            65,
+            70,
+            69,
+            70
+          ],
+          [
+            "B",
+            65,
+            70,
+            69,
+            70
+          ],
+          [
+            "A",
+            65,
+            70,
+            69,
+            78
+          ]
+        ],
+        "UNRESOLVED"
+      ],
+      [
+        [
+          [
+            "C",
+            65,
+            70,
+            69,
+            76
+          ]
+        ],
+        "UNRESOLVED"
+      ],
+      [
+        [
+          [
+            "D",
+            65,
+            70,
+            69,
+            72
+          ]
+        ],
+        "UNRESOLVED"
+      ],
+      [
+        [
+          [
+            "E",
+            65,
+            70,
+            69,
+            83
+          ],
+          [
+            "F",
+            65,
+            70,
+            69,
+            62
+          ]
+        ],
+        "UNRESOLVED"
+      ],
+      [
+        [
+          [
+            "E",
+            65,
+            70,
+            69,
+            83
+          ],
+          [
+            "E",
+            65,
+            70,
+            69,
+            83
+          ],
+          [
+            "E",
+            65,
+            70,
+            69,
+            83
+          ],
+          [
+            "F",
+            65,
+            70,
+            69,
+            62
+          ]
+        ],
+        "UNRESOLVED"
+      ],
+      [
+        [
+          [
+            "E",
+            65,
+            70,
+            69,
+            83
+          ],
+          [
+            "F",
+            65,
+            70,
+            69,
+            62
+          ],
+          [
+            "F",
+            65,
+            70,
+            69,
+            62
+          ],
+          [
+            "F",
+            65,
+            70,
+            69,
+            62
+          ]
+        ],
+        "UNRESOLVED"
+      ],
+      [
+        [
+          [
+            "A",
+            42,
+            45,
+            44,
+            51
+          ],
+          [
+            "A",
+            67,
+            68,
+            72,
+            71
+          ],
+          [
+            "D",
+            65,
+            70,
+            69,
+            78
+          ]
+        ],
+        "SUPPORT"
+      ],
+      [
+        [
+          [
+            "A",
+            65,
+            70,
+            69,
+            78
+          ],
+          [
+            "B",
+            65,
+            70,
+            69,
+            70
+          ],
+          [
+            "E",
+            65,
+            70,
+            69,
+            83
+          ],
+          [
+            "G",
+            65,
+            70,
+            69,
+            74
+          ]
+        ],
+        "SUPPORT"
+      ],
+      [
+        [
+          [
+            "E",
+            65,
+            70,
+            69,
+            83
+          ],
+          [
+            "A",
+            65,
+            70,
+            69,
+            78
+          ],
+          [
+            "C",
+            65,
+            70,
+            69,
+            76
+          ],
+          [
+            "F",
+            65,
+            70,
+            69,
+            62
+          ]
+        ],
+        "UNRESOLVED"
+      ],
+      [
+        [
+          [
+            "A",
+            65,
+            70,
+            69,
+            78
+          ],
+          [
+            "A",
+            65,
+            70,
+            69,
+            78
+          ],
+          [
+            "C",
+            65,
+            70,
+            69,
+            76
+          ],
+          [
+            "E",
+            65,
+            70,
+            69,
+            83
+          ],
+          [
+            "E",
+            65,
+            70,
+            69,
+            83
+          ]
+        ],
+        "SUPPORT"
+      ],
+      [
+        [
+          [
+            "G",
+            65,
+            70,
+            69,
+            74
+          ],
+          [
+            "G",
+            65,
+            70,
+            69,
+            74
+          ],
+          [
+            "G",
+            65,
+            70,
+            69,
+            74
+          ],
+          [
+            "G",
+            65,
+            70,
+            69,
+            74
+          ]
+        ],
+        "UNRESOLVED"
+      ]
+    ],
+    "hint": "If one depot repeats its exact block several more times, should a claim about equally weighted depots change?",
+    "change": "Also accept {\"omit\":rows}. Return [original verdict, list of depot IDs whose complete removal changes that verdict]. Always remove all runs from a selected depot together. Treat loss of the last depot as \"NO DATA\", sort the IDs lexicographically, and preserve old list behavior.",
+    "upgrade": "from trialbalance_policy import interaction, verdict, mean\n\ndef solve(x):\n    if isinstance(x, dict):\n        rows = x[\"omit\"]\n        original = solve(rows)\n        changed = []\n        for depot in sorted({r[0] for r in rows}):\n            reduced = [r for r in rows if r[0] != depot]\n            if solve(reduced) != original:\n                changed.append(depot)\n        return [original, changed]\n    grouped = {}\n    for row in x:\n        depot = row[0]\n        grouped.setdefault(depot, []).append(interaction(row))\n    if not grouped:\n        return \"NO DATA\"\n    effects = [mean(values) for values in grouped.values()]\n    return verdict(mean(effects), 2)\n",
+    "later": [
+      [
+        {
+          "omit": [
+            [
+              "A",
+              65,
+              70,
+              69,
+              78
+            ],
+            [
+              "B",
+              65,
+              70,
+              69,
+              70
+            ]
+          ]
+        },
+        [
+          "UNRESOLVED",
+          [
+            "A",
+            "B"
+          ]
+        ]
+      ],
+      [
+        {
+          "omit": [
+            [
+              "A",
+              65,
+              70,
+              69,
+              78
+            ],
+            [
+              "A",
+              65,
+              70,
+              69,
+              78
+            ],
+            [
+              "A",
+              65,
+              70,
+              69,
+              78
+            ],
+            [
+              "A",
+              65,
+              70,
+              69,
+              78
+            ],
+            [
+              "B",
+              65,
+              70,
+              69,
+              70
+            ]
+          ]
+        },
+        [
+          "UNRESOLVED",
+          [
+            "A",
+            "B"
+          ]
+        ]
+      ],
+      [
+        {
+          "omit": []
+        },
+        [
+          "NO DATA",
+          []
+        ]
+      ],
+      [
+        {
+          "omit": [
+            [
+              "E",
+              65,
+              70,
+              69,
+              83
+            ],
+            [
+              "E",
+              65,
+              70,
+              69,
+              83
+            ]
+          ]
+        },
+        [
+          "SUPPORT",
+          [
+            "E"
+          ]
+        ]
+      ],
+      [
+        {
+          "omit": [
+            [
+              "F",
+              65,
+              70,
+              69,
+              62
+            ],
+            [
+              "E",
+              65,
+              70,
+              69,
+              83
+            ],
+            [
+              "G",
+              65,
+              70,
+              69,
+              74
+            ]
+          ]
+        },
+        [
+          "UNRESOLVED",
+          [
+            "E",
+            "F"
+          ]
+        ]
+      ],
+      [
+        {
+          "omit": [
+            [
+              "C",
+              65,
+              70,
+              69,
+              76
+            ],
+            [
+              "C",
+              65,
+              70,
+              69,
+              76
+            ],
+            [
+              "G",
+              65,
+              70,
+              69,
+              74
+            ]
+          ]
+        },
+        [
+          "UNRESOLVED",
+          []
+        ]
+      ],
+      [
+        {
+          "omit": [
+            [
+              "E",
+              65,
+              70,
+              69,
+              83
+            ],
+            [
+              "A",
+              65,
+              70,
+              69,
+              78
+            ],
+            [
+              "C",
+              65,
+              70,
+              69,
+              76
+            ],
+            [
+              "F",
+              65,
+              70,
+              69,
+              62
+            ]
+          ]
+        },
+        [
+          "UNRESOLVED",
+          [
+            "F"
+          ]
+        ]
+      ],
+      [
+        {
+          "omit": [
+            [
+              "A",
+              42,
+              45,
+              44,
+              51
+            ],
+            [
+              "A",
+              67,
+              68,
+              72,
+              71
+            ],
+            [
+              "D",
+              65,
+              70,
+              69,
+              78
+            ]
+          ]
+        },
+        [
+          "SUPPORT",
+          [
+            "D"
+          ]
+        ]
+      ]
+    ],
+    "review": "If a single depot drives the final label, what new experiment would distinguish a depot-specific workflow effect from a general interaction between the models?",
+    "hazard": "If a failed run was omitted after one component timed out, complete blocks may favor that component. Reconcile run IDs against the preregistered schedule and account for every missing outcome.",
+    "refs": [
+      "https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm",
+      "https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm"
+    ]
+  },
+  {
+    "s": 24,
+    "service": "wavecouncil",
+    "title": "Resolve a release dispute before the handoff",
+    "incident": "Two shift leads disagree about tonight’s release. Splitting the same traffic into two reporting windows changes the release verdict. The customer has an important cutoff, and the incident commander needs a repeatable decision before the current on-call engineer leaves.",
+    "deadline": "Before the 18:00 ownership transfer",
+    "client": "Dispatch needs the new scheduling feature tonight. Count each shift separately and take the majority decision.",
+    "peer": "The objective applies to total eligible requests over a fixed window. The next engineer must be able to reconstruct the decision from the original counts.",
+    "why": "At a 99.9% success objective, every 1,000 eligible requests allow one whole failure. Two half-windows of 500 contribute a combined allowance of one, although each alone rounds down to zero. Pool integer counts once rather than rounding per report. A budget is a policy limit on risk. A forecast of failures is uncertain, so a positive decision here authorizes only a monitored canary, never an unattended full rollout.",
+    "er": "The outgoing lead hands over the full shift census and unresolved incidents. A missing report cannot be treated as a shift with no issues, and a short window should not count as much as a busy one.",
+    "plan": [
+      "Reconcile reporting completeness, pool the raw eligible counts, then authorize only a budgeted canary with a named owner and rollback condition.",
+      "Let each shift vote using an independently rounded allowance, with the release manager breaking ties.",
+      "Release if the latest shift meets the objective, leaving earlier failures to the previous on-call team."
+    ],
+    "decision": "Pooling counts makes the decision invariant to splitting a window. Waiting on missing evidence can delay a release, but prevents the next lead from inheriting an approval they cannot justify. Preserve who owns the next check and what would stop the canary.",
+    "contract": "Input is [reports,predicted extra failures], where each report is [eligible request count,failure count or None] and all counts are nonnegative integers. Return \"HOLD\" for any missing failure count, no reports or zero total requests. Freeze the denominator for this assessment and subtract total failures from floor(total requests/1000). Return \"FREEZE\" for negative remaining allowance, \"DEFER\" when predicted extra failures exceed a nonnegative remainder and \"CANARY\" otherwise, including equality.",
+    "helper": "def allowance(requests):\n    # Harbor's service objective permits one failed request per thousand.\n    return requests // 1000\n\ndef response(remaining, predicted):\n    if remaining < 0:\n        return \"FREEZE\"\n    if predicted > remaining:\n        return \"DEFER\"\n    return \"CANARY\"\n",
+    "starter": "from wavecouncil_policy import allowance, response\n\ndef solve(x):\n    reports, predicted = x\n    if not reports or any(r[1] is None for r in reports):\n        return \"HOLD\"\n    volume = sum(requests for requests,errors in reports)\n    if not volume:\n        return \"HOLD\"\n    failed = sum(errors for requests,errors in reports)\n    budget = sum(allowance(n) for n,errors in reports)\n    return response(budget-failed, predicted)\n",
+    "fixed": "from wavecouncil_policy import allowance, response\n\ndef solve(x):\n    reports, predicted = x\n    if not reports or any(r[1] is None for r in reports):\n        return \"HOLD\"\n    volume = sum(requests for requests,errors in reports)\n    if not volume:\n        return \"HOLD\"\n    failed = sum(errors for requests,errors in reports)\n    budget = allowance(volume)\n    return response(budget-failed, predicted)\n",
+    "tests": [
+      [
+        [
+          [
+            [
+              2000,
+              1
+            ]
+          ],
+          1
+        ],
+        "CANARY"
+      ],
+      [
+        [
+          [
+            [
+              500,
+              0
+            ],
+            [
+              500,
+              0
+            ]
+          ],
+          1
+        ],
+        "CANARY"
+      ],
+      [
+        [
+          [],
+          1
+        ],
+        "HOLD"
+      ],
+      [
+        [
+          [
+            [
+              4000,
+              null
+            ]
+          ],
+          0
+        ],
+        "HOLD"
+      ],
+      [
+        [
+          [
+            [
+              450,
+              1
+            ],
+            [
+              550,
+              0
+            ]
+          ],
+          0
+        ],
+        "CANARY"
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          0
+        ],
+        "HOLD"
+      ],
+      [
+        [
+          [
+            [
+              1000,
+              0
+            ],
+            [
+              2000,
+              1
+            ]
+          ],
+          2
+        ],
+        "CANARY"
+      ],
+      [
+        [
+          [
+            [
+              1001,
+              2
+            ]
+          ],
+          0
+        ],
+        "FREEZE"
+      ],
+      [
+        [
+          [
+            [
+              1999,
+              1
+            ],
+            [
+              1001,
+              0
+            ]
+          ],
+          2
+        ],
+        "CANARY"
+      ],
+      [
+        [
+          [
+            [
+              1999,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          0
+        ],
+        "CANARY"
+      ],
+      [
+        [
+          [
+            [
+              5000,
+              4
+            ],
+            [
+              0,
+              null
+            ]
+          ],
+          0
+        ],
+        "HOLD"
+      ],
+      [
+        [
+          [
+            [
+              1000,
+              1
+            ]
+          ],
+          0
+        ],
+        "CANARY"
+      ],
+      [
+        [
+          [
+            [
+              5000,
+              3
+            ]
+          ],
+          3
+        ],
+        "DEFER"
+      ]
+    ],
+    "hint": "Would splitting a report into two nonoverlapping parts change the number of actual requests? At what level does the policy permit rounding?",
+    "change": "Accept {\"window\":[reports,predicted],\"owner\":name,\"backup\":name,\"rehearsed\":boolean} as well. Compute the usual verdict first. Replace only a \"CANARY\" verdict with \"HANDOFF\" unless both names are nonempty and distinct after stripping spaces and case folding, and the rollback has been rehearsed. All other verdicts stay unchanged.",
+    "upgrade": "from wavecouncil_policy import allowance, response\n\ndef solve(x):\n    if isinstance(x, dict):\n        verdict = solve(x[\"window\"])\n        owner, backup = [x[key].strip().casefold() for key in (\"owner\",\"backup\")]\n        ready = owner and backup and owner != backup and x[\"rehearsed\"]\n        if verdict == \"CANARY\" and not ready:\n            return \"HANDOFF\"\n        return verdict\n    reports, predicted = x\n    if not reports or any(r[1] is None for r in reports):\n        return \"HOLD\"\n    volume = sum(requests for requests,errors in reports)\n    if not volume:\n        return \"HOLD\"\n    failed = sum(errors for requests,errors in reports)\n    budget = allowance(volume)\n    return response(budget-failed, predicted)\n",
+    "later": [
+      [
+        {
+          "window": [
+            [
+              [
+                2000,
+                1
+              ]
+            ],
+            1
+          ],
+          "owner": "A",
+          "backup": "b",
+          "rehearsed": true
+        },
+        "CANARY"
+      ],
+      [
+        {
+          "window": [
+            [
+              [
+                500,
+                0
+              ],
+              [
+                500,
+                0
+              ]
+            ],
+            1
+          ],
+          "owner": " A",
+          "backup": "a ",
+          "rehearsed": true
+        },
+        "HANDOFF"
+      ],
+      [
+        {
+          "window": [
+            [
+              [
+                500,
+                0
+              ],
+              [
+                500,
+                0
+              ]
+            ],
+            1
+          ],
+          "owner": "a",
+          "backup": "B",
+          "rehearsed": false
+        },
+        "HANDOFF"
+      ],
+      [
+        {
+          "window": [
+            [
+              [
+                1001,
+                2
+              ]
+            ],
+            0
+          ],
+          "owner": "",
+          "backup": "",
+          "rehearsed": false
+        },
+        "FREEZE"
+      ],
+      [
+        {
+          "window": [
+            [],
+            1
+          ],
+          "owner": "X",
+          "backup": "X",
+          "rehearsed": false
+        },
+        "HOLD"
+      ],
+      [
+        {
+          "window": [
+            [
+              [
+                5000,
+                3
+              ]
+            ],
+            3
+          ],
+          "owner": "",
+          "backup": "",
+          "rehearsed": false
+        },
+        "DEFER"
+      ],
+      [
+        {
+          "window": [
+            [
+              [
+                1000,
+                1
+              ]
+            ],
+            0
+          ],
+          "owner": "  ",
+          "backup": "West",
+          "rehearsed": true
+        },
+        "HANDOFF"
+      ],
+      [
+        {
+          "window": [
+            [
+              [
+                450,
+                1
+              ],
+              [
+                550,
+                0
+              ]
+            ],
+            0
+          ],
+          "owner": "Dock",
+          "backup": " Dispatch ",
+          "rehearsed": true
+        },
+        "CANARY"
+      ]
+    ],
+    "review": "If the next lead is listed under two differently capitalized aliases, which controls should stop a canary, and what evidence should the handoff include?",
+    "hazard": "Overlapping report windows can double count traffic while appearing complete. Reconcile source interval boundaries and unique request counts before relying on the pooled total.",
+    "refs": [
+      "https://sre.google/workbook/error-budget-policy/",
+      "https://sre.google/workbook/alerting-on-slos/"
+    ]
+  }
+]

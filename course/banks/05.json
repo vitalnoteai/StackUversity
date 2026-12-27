@@ -1,0 +1,4444 @@
+[
+  {
+    "s": 5,
+    "key": "signed-reading",
+    "title": "Decode a signed byte",
+    "why": "A byte has eight bits and 256 possible patterns. The meaning comes from the format agreed by the writer and reader. Unsigned counts use all patterns for zero and positive values. In eight-bit two’s complement, the upper half of those patterns represents negative numbers. The top bit carries a weight of negative 128. This gives one more negative value than positive and makes the boundary important when interpreting binary records.",
+    "er": "A staffing board displays changes from the previous shift. Reading a negative change as an unsigned headcount would make a small reduction look like an enormous arrival.",
+    "demo": "raw = bytes([253])\ndelta = int.from_bytes(raw, \"big\", signed=True)\nprint(delta + 4)",
+    "steps": [
+      "`bytes` stores one pattern. The signed argument tells Python to interpret the high bit using two’s complement.",
+      "When the unsigned number is above 127, subtract one full cycle of 256. Apply the adjustment after decoding."
+    ],
+    "task": "Given an unsigned integer x from 0 through 255, return its signed eight-bit two’s complement value as an integer from −128 through 127.",
+    "bad": "def solve(x):\n    return x - 256 if 128 < x < 255 else x",
+    "good": "def solve(x):\n    return x if x < 128 else x - 256",
+    "tests": [
+      [
+        4,
+        4
+      ],
+      [
+        128,
+        -128
+      ],
+      [
+        255,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        127,
+        127
+      ],
+      [
+        201,
+        -55
+      ]
+    ],
+    "hint": "Which patterns lie exactly on the first and last values of the negative half?",
+    "trap": "The strict comparisons excluded both endpoints of the negative half. The high bit is set throughout the closed interval from 128 through 255.",
+    "field": [
+      "In a fresh Python terminal import `struct` and compare `struct.unpack(\"b\", bytes([254]))` with the unsigned format `\"B\"`.",
+      "Write a short script to encode every integer from −128 through 127 with signed format and unpack each using both interpretations.",
+      "Save a table of edge values and a count of matching signed round trips. Require 256 matches and explain the cost of omitting signedness from a file specification."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/stdtypes.html#int.from_bytes",
+      "https://docs.python.org/3/library/struct.html"
+    ]
+  },
+  {
+    "s": 5,
+    "key": "byte-order",
+    "title": "Read a two-byte record",
+    "why": "A byte can carry 256 different values. Two bytes specify a larger number by assigning one byte a weight of 256 and the other a weight of one. Byte order tells you which weight goes first. Big-endian formats put the more significant byte first. Little-endian formats put it last. When systems exchange binary records, an explicit format avoids relying on the processor’s native order. A symmetric pair can conceal a decoding error.",
+    "er": "Two supply coordinators record full cartons followed by single items. Reversing the two columns only becomes obvious when their counts differ.",
+    "demo": "pair = bytes([2, 9])\nnumber = int.from_bytes(pair, \"little\")\nprint(number)",
+    "steps": [
+      "The first byte in this example supplies the ones place. The little-endian option assigns the larger weight to the second byte.",
+      "Multiply that second byte by the number of patterns in one byte, then add the first."
+    ],
+    "task": "A file contract specifies big-endian unsigned words. Given x as a two-element list of integers in 0..255 in file order, return the decoded integer.",
+    "bad": "def solve(x):\n    a,b = x\n    return a + 256*b",
+    "good": "def solve(x):\n    a,b = x\n    return 256*a + b",
+    "tests": [
+      [
+        [
+          3,
+          3
+        ],
+        771
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        256
+      ],
+      [
+        [
+          255,
+          255
+        ],
+        65535
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          255,
+          1
+        ],
+        65281
+      ]
+    ],
+    "hint": "Would a pair of equal bytes reveal the order? What pair isolates the weight of the first position?",
+    "trap": "The flawed expression assigns the larger weight to the last byte. A big-endian field assigns it to the first byte. Equal byte pairs give identical answers under both interpretations.",
+    "field": [
+      "At the Python prompt run `import struct` and pack 259 using `struct.pack(\">H\", 259)`. Display the bytes using `.hex()`.",
+      "Unpack those bytes with both `\">H\"` and `\"<H\"`. Repeat for 257 and a number you choose.",
+      "Keep the three comparisons. Require three exact big-endian round trips and show one mismatch in the opposite order. Explain when a portable file format matters more than native layout."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/struct.html",
+      "https://docs.python.org/3/library/stdtypes.html#int.from_bytes"
+    ]
+  },
+  {
+    "s": 5,
+    "key": "aligned-fields",
+    "title": "Calculate alignment padding",
+    "why": "Many memory layouts require a field to start at a multiple of its alignment. Padding is unused space inserted before a field to satisfy that rule. The first valid offset is the smallest allowed multiple at or above the current position. This matters for estimating the space occupied by records. A particular compiler can also add padding at the end. This exercise calculates the start of a single field.",
+    "er": "A row of mobile supply stations has power at every fourth floor marking. A station already on a powered marking stays there.",
+    "demo": "offset = 13\nboundary = 4\npadding = (-offset) % boundary\nprint(offset + padding)",
+    "steps": [
+      "The remainder operator with a positive divisor always gives a value from zero up to one less than that divisor.",
+      "The negative offset finds the smallest forward adjustment that leaves no remainder. Add it to the original position."
+    ],
+    "task": "x is [offset, alignment]. Offset is an integer in 0..100000 and alignment is 2, 4, 8 or 16. Return the first aligned offset at or after offset, including the original offset when valid.",
+    "bad": "def solve(x):\n    p,a = x\n    return p + a - p % a",
+    "good": "def solve(x):\n    p,a = x\n    return p + (-p) % a",
+    "tests": [
+      [
+        [
+          3,
+          4
+        ],
+        4
+      ],
+      [
+        [
+          8,
+          8
+        ],
+        8
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        0
+      ],
+      [
+        [
+          9,
+          8
+        ],
+        16
+      ],
+      [
+        [
+          101,
+          16
+        ],
+        112
+      ],
+      [
+        [
+          14,
+          2
+        ],
+        14
+      ]
+    ],
+    "hint": "How many padding bytes are necessary if the current position is already an allowed start?",
+    "trap": "The flawed rule advances by a whole alignment unit whenever the remainder is zero. Exact multiples need zero padding.",
+    "field": [
+      "In a Python shell import `struct`. Use `struct.calcsize` with `\"@BI\"` and `\"=BI\"` to compare native and standardized layouts.",
+      "Reverse the field order and measure again. Compare lengths with the sum of field sizes in each mode. Python’s native format inserts interior padding when needed and does not automatically add tail padding.",
+      "Keep all four lengths. Require both standard layouts to occupy five bytes. Explain the observed native difference or lack of one and the portability tradeoff."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/struct.html"
+    ]
+  },
+  {
+    "s": 5,
+    "key": "memory-pages",
+    "title": "Count pages touched by a read",
+    "why": "Virtual memory divides a process’s address space into fixed-size regions called pages. Integer division turns a byte address into its page number. Two reads of equal length may touch different numbers of pages if one starts close to a boundary. Counting those pages helps estimate a working set. It cannot by itself predict how many page faults occur because some pages may already reside in memory.",
+    "er": "An ER clerk needs a sequence of numbered labels stored in books. Two labels can require opening two books if the first label is the last entry in a book.",
+    "demo": "start, size = 14, 5\nlast_byte = start + size - 1\nprint(last_byte // 8)",
+    "steps": [
+      "An eight-byte page holds addresses zero through seven, then eight through fifteen, continuing in that pattern.",
+      "The first byte already counts toward the length. Find the last included byte before asking which page contains it."
+    ],
+    "task": "Use 16-byte pages numbered from zero. Input x is [start, length] with integer values in 0..100000. Return how many distinct pages contain at least one of the length bytes starting at start. An empty read touches zero.",
+    "bad": "def solve(x):\n    start,n = x\n    return (n+15)//16",
+    "good": "def solve(x):\n    start,n = x\n    if n == 0: return 0\n    return (start+n-1)//16 - start//16 + 1",
+    "tests": [
+      [
+        [
+          0,
+          16
+        ],
+        1
+      ],
+      [
+        [
+          15,
+          2
+        ],
+        2
+      ],
+      [
+        [
+          31,
+          18
+        ],
+        3
+      ],
+      [
+        [
+          16,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          8,
+          8
+        ],
+        1
+      ],
+      [
+        [
+          9,
+          16
+        ],
+        2
+      ]
+    ],
+    "hint": "Which byte is the last included one? How would moving a two-byte read by one byte affect the answer?",
+    "trap": "The faulty calculation treats every read as page-aligned. The distance between the first and last occupied pages accounts for a partially used first page.",
+    "field": [
+      "In a Linux or WSL shell use `getconf PAGESIZE` and record the value. In a short Python file use it as your page size.",
+      "Calculate the page indices for a two-byte interval beginning one byte before a boundary and for one beginning exactly on the boundary. Compare with enumerating the two addresses.",
+      "Save both address pairs and indices. Require the boundary-crossing interval to occupy two pages and the aligned interval one. Explain why measurements of actual page faults could differ."
+    ],
+    "refs": [
+      "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf",
+      "https://docs.python.org/3/library/stdtypes.html#int.from_bytes"
+    ]
+  },
+  {
+    "s": 5,
+    "key": "round-robin",
+    "title": "Give each process a time slice",
+    "why": "A scheduler chooses which runnable process receives the CPU. Round robin gives the front job a bounded slice, moves unfinished work to the back and removes finished jobs. Short slices can improve response for a newly waiting process, while frequent switches cost time. Our model assumes every job is available at time zero, with one processor and zero switching cost. Completion order can change even though total work stays constant.",
+    "er": "A charge nurse cycles through supply stations, allowing each team a short turn to report outstanding equipment. A team with a long list rejoins the line.",
+    "demo": "from collections import deque\njobs = deque([5, 2])\nleft = jobs.popleft() - 3\nif left > 0: jobs.append(left)\nprint(sum(jobs))",
+    "steps": [
+      "A deque lets you remove work at the left and insert it at the right. This example models one turn.",
+      "Subtract the time slice from the front job, put back any unfinished work and count the remaining time across the queue."
+    ],
+    "task": "x is a list of 1..12 job lengths, each an integer in 1..20. Job IDs are zero-based list positions. Simulate round robin with a slice of two units and jobs initially queued in input order. Return the ID of the first job to finish.",
+    "bad": "def solve(x):\n    return x.index(min(x))",
+    "good": "def solve(x):\n    from collections import deque\n    q = deque(enumerate(x))\n    while q:\n        i,n = q.popleft()\n        if n <= 2: return i\n        q.append((i,n-2))",
+    "tests": [
+      [
+        [
+          1,
+          4
+        ],
+        0
+      ],
+      [
+        [
+          2,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          4,
+          3
+        ],
+        0
+      ],
+      [
+        [
+          5,
+          2,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          7
+        ],
+        0
+      ],
+      [
+        [
+          5,
+          8,
+          3
+        ],
+        2
+      ]
+    ],
+    "hint": "What happens when two different job lengths fit into the same numbered turn? Who gets that turn first?",
+    "trap": "The shortest job may be behind a slightly longer job that finishes during the same pass through the queue. Selecting only the minimum length loses turn order.",
+    "field": [
+      "Save a local Python script using collections.deque. Log job ID, start time and finish time for each turn on a workload of your choice with three distinct lengths.",
+      "Repeat using slices of one and four units. Count turns and the delay before each job first receives service.",
+      "Keep the two schedules. Require total simulated CPU time to equal the sum of job lengths in each. Discuss the change in first response and switching overhead."
+    ],
+    "refs": [
+      "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf",
+      "https://docs.python.org/3/library/collections.html#collections.deque"
+    ]
+  },
+  {
+    "s": 5,
+    "key": "condition-predicate",
+    "title": "Recheck a shared condition",
+    "why": "A worker waiting for work can sleep on a condition variable. A notification invites it to check shared state again. Between notification and reacquiring the lock, another worker may take the only available item. The decision to consume therefore depends on the current predicate, a true-or-false test of readiness. In this model we track observations after each wake-up. An actual implementation also protects the check and removal with the same lock.",
+    "er": "A runner hears that a stretcher has returned. Another team might collect it before the runner reaches storage, so the runner checks the actual rack.",
+    "demo": "observations = [0, 0, 2]\nfor stock in observations:\n    if stock > 0:\n        print(stock)\n        break",
+    "steps": [
+      "Each number is a new observation while the worker holds the lock. A zero means the worker still cannot proceed.",
+      "The first positive count triggers the print and stops the loop. The demo reports stock, while the challenge asks when it first suffices."
+    ],
+    "task": "x is [need, observations]. Need is a positive integer up to 20. Observations contains 0..20 nonnegative integer counts seen under a lock after successive wake-ups. Return the zero-based index of the first count at least need, or −1 if none qualifies.",
+    "bad": "def solve(x):\n    need,items = x\n    return next((i for i,n in enumerate(items) if n > 0), -1)",
+    "good": "def solve(x):\n    need,items = x\n    return next((i for i,n in enumerate(items) if n >= need), -1)",
+    "tests": [
+      [
+        [
+          1,
+          [
+            0,
+            1
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          2,
+          [
+            1,
+            0,
+            2
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          4,
+          [
+            3,
+            2
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          1,
+          []
+        ],
+        -1
+      ],
+      [
+        [
+          2,
+          [
+            5
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          3,
+          [
+            0,
+            1,
+            5
+          ]
+        ],
+        2
+      ]
+    ],
+    "hint": "Can a queue contain work yet still fail the condition for a worker reserving a batch?",
+    "trap": "The faulty predicate tests whether anything exists. The worker needs an entire batch, so it must test the full requirement after each wake-up.",
+    "field": [
+      "In a new Python script create `cv = threading.Condition()` after importing threading. In a `with cv:` block call `cv.wait_for(lambda: len(items) >= 2, timeout=0.01)` with an initial list containing one item.",
+      "Repeat with two items. Remove the required items only on success, inside the locked block. This short check exercises the predicate without trying to reproduce a scheduling race.",
+      "Save before and after list lengths and the two return values. Require the first attempt to leave stock unchanged and the second to remove exactly two. Explain the tradeoff between batch size and waiting time."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/threading.html#threading.Condition.wait_for"
+    ]
+  },
+  {
+    "s": 6,
+    "key": "stream-frame",
+    "title": "Recover messages across reads",
+    "why": "TCP delivers an ordered byte stream. The boundaries between reads can land anywhere in the original data. Framing is the convention that separates logical messages. A delimiter works if the contents cannot contain that delimiter unescaped. Retain a partial tail until another read completes it. A real receiver would also cap the size of an unfinished message to avoid unbounded buffering. Here we use short ASCII fragments.",
+    "er": "One long handoff arrives in separate radio bursts. A pause alone does not mean that the sender finished a message.",
+    "demo": "text = \"lo\" + \"ad#next\"\nmessage, marker, rest = text.partition(\"#\")\nprint(len(message), len(rest))",
+    "steps": [
+      "Concatenation preserves the order of the fragments. Partition splits at the first marker and returns the part before, the marker and the remainder.",
+      "Count only the letters on either side. A later read could still extend the unfinished remainder."
+    ],
+    "task": "x is a list of 0..20 ASCII fragments, each at most 20 letters or # characters. Empty fragments are allowed. Return the list of complete messages in arrival order. Each # ends one message including empty ones. Ignore an unterminated final tail.",
+    "bad": "def solve(x):\n    return [m for chunk in x for m in chunk.split(\"#\")[:-1]]",
+    "good": "def solve(x):\n    return \"\".join(x).split(\"#\")[:-1]",
+    "tests": [
+      [
+        [
+          "A#",
+          "B#"
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ],
+      [
+        [
+          "A",
+          "B#"
+        ],
+        [
+          "AB"
+        ]
+      ],
+      [
+        [
+          "lo",
+          "ad#x#y"
+        ],
+        [
+          "load",
+          "x"
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          "##"
+        ],
+        [
+          "",
+          ""
+        ]
+      ],
+      [
+        [
+          "ab",
+          "#",
+          "z"
+        ],
+        [
+          "ab"
+        ]
+      ]
+    ],
+    "hint": "Can you change only the boundaries of the reads while keeping the transmitted characters identical?",
+    "trap": "Splitting each read independently discards every unfinished suffix. Preserve that suffix across reads and drop only the final incomplete message.",
+    "field": [
+      "In a new local Python file create `a,b = socket.socketpair()` after importing socket. Send `b\"one#two#tail\"` through a using sendall, then close a.",
+      "Loop over b.recv with a buffer of three bytes until it returns empty bytes. Accumulate full messages and close b. Repeat using a one-byte buffer.",
+      "Keep both read traces. Require the same two complete messages and the same four-byte remainder for both. Explain the difference between smaller buffers and fewer read calls."
+    ],
+    "refs": [
+      "https://docs.python.org/3/howto/sockets.html",
+      "https://docs.python.org/3/library/stdtypes.html#bytes.partition",
+      "https://docs.python.org/3/library/socket.html#socket.socketpair"
+    ]
+  },
+  {
+    "s": 6,
+    "key": "prefix-route",
+    "title": "Choose the most specific route",
+    "why": "An IPv4 network prefix fixes the first part of a 32-bit address. A longer prefix describes a smaller destination range. When several eligible routes match, the longest matching prefix takes precedence before further decisions among equally specific alternatives. A default route has prefix length zero and covers every address. This practice table ignores route metrics and treats all listed routes as available. It makes no connections.",
+    "er": "An equipment delivery addressed to a hospital, wing and supply room follows the most specific matching instruction, even if the hospital-wide instruction appears first.",
+    "demo": "from ipaddress import ip_network\nblock = ip_network(\"192.0.2.64/27\")\nprint(block.num_addresses)",
+    "steps": [
+      "The suffix indicates how many of the 32 address bits stay fixed.",
+      "The remaining bits vary independently. Count all address patterns including the endpoints."
+    ],
+    "task": "x is [destination, prefixes]. Destination is a valid dotted IPv4 address. Prefixes is a list of 0..10 distinct canonical IPv4 network strings such as 192.0.2.0/24. Return the longest matching prefix length as an integer or −1 if none match. Include both endpoints. Use ipaddress.",
+    "bad": "def solve(x):\n    from ipaddress import ip_address,ip_network\n    a,r = x\n    return next((n.prefixlen for n in map(ip_network,r) if ip_address(a) in n), -1)",
+    "good": "def solve(x):\n    from ipaddress import ip_address,ip_network\n    a,r = x\n    return max((n.prefixlen for n in map(ip_network,r) if ip_address(a) in n),default=-1)",
+    "tests": [
+      [
+        [
+          "192.0.2.1",
+          [
+            "192.0.2.0/24"
+          ]
+        ],
+        24
+      ],
+      [
+        [
+          "192.0.2.140",
+          [
+            "192.0.2.0/24",
+            "192.0.2.128/25"
+          ]
+        ],
+        25
+      ],
+      [
+        [
+          "192.0.2.10",
+          [
+            "0.0.0.0/0",
+            "192.0.2.10/32"
+          ]
+        ],
+        32
+      ],
+      [
+        [
+          "203.0.113.1",
+          []
+        ],
+        -1
+      ],
+      [
+        [
+          "192.0.2.255",
+          [
+            "192.0.2.128/25",
+            "0.0.0.0/0"
+          ]
+        ],
+        25
+      ],
+      [
+        [
+          "203.0.113.17",
+          [
+            "192.0.2.0/24"
+          ]
+        ],
+        -1
+      ]
+    ],
+    "hint": "If you reverse the table, should the decision change? What if a default is listed first?",
+    "trap": "Stopping at the first match makes routing depend on table order. Compare the lengths of all matching ranges before deciding.",
+    "field": [
+      "Open a Python shell and use `from ipaddress import ip_network`. Create the documentation network 198.51.100.0/24 and split it with `list(block.subnets(new_prefix=26))` after assigning it to block.",
+      "Use the parent and four children as a local table. Compare membership for the two addresses immediately on either side of a child boundary. Do no live network operations.",
+      "Save two lookup traces in both table orders. Require a /26 choice in all four trials. Explain the tradeoff between a single broad route and several narrower rules."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/ipaddress.html",
+      "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.4.3"
+    ]
+  },
+  {
+    "s": 6,
+    "key": "query-component",
+    "title": "Encode query parameters exactly once",
+    "why": "A URL query often carries name and value pairs. Ampersands separate fields and an equals sign joins each name to its value. A literal delimiter inside data must survive that grammar. Form encoding represents a space with a plus and escapes a literal plus as a percent sequence. Encoding a value twice can change its meaning just as surely as omitting encoding. Path segments follow different conventions.",
+    "er": "The handoff label “A+B” names a single joint team. If a transporter reads the plus as a space, the resulting label may no longer identify that team.",
+    "demo": "from urllib.parse import urlencode\nquery = urlencode({\"unit\": \"West Desk\"})\nprint(query)",
+    "steps": [
+      "The dictionary provides one field name and one value. The encoder constructs the separator for the pair itself.",
+      "Check how the space within the value is represented by the default form encoding."
+    ],
+    "task": "x is a raw string of at most 30 ASCII letters, digits, spaces or characters from +&=%/. Return a form-encoded query with one field named label, even for an empty value. Use urllib.parse.urlencode defaults and no question mark.",
+    "bad": "def solve(x):\n    return \"label=\" + x.replace(\" \", \"+\")",
+    "good": "def solve(x):\n    from urllib.parse import urlencode\n    return urlencode({\"label\":x})",
+    "tests": [
+      [
+        "Bay 2",
+        "label=Bay+2"
+      ],
+      [
+        "A+B",
+        "label=A%2BB"
+      ],
+      [
+        "R&D",
+        "label=R%26D"
+      ],
+      [
+        "",
+        "label="
+      ],
+      [
+        "%20",
+        "label=%2520"
+      ],
+      [
+        "a/b=c",
+        "label=a%2Fb%3Dc"
+      ]
+    ],
+    "hint": "Which two different inputs would collapse into the same output if only spaces were replaced?",
+    "trap": "The bad encoder gives a literal plus and a space the same representation. Let a form encoder distinguish ordinary data from all reserved separators.",
+    "field": [
+      "In a browser console on a blank local practice page call `new URLSearchParams({label:\"A+B & C\"}).toString()`. Save the string locally.",
+      "Pass the string to a second URLSearchParams instance. Use get to recover label and repeat with a literal percent sequence and an empty label.",
+      "Record the three originals, encodings and decoded results. All should round trip. Explain why encoding a pre-encoded value again breaks this test."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/urllib.parse.html",
+      "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams"
+    ]
+  },
+  {
+    "s": 6,
+    "key": "http-preference",
+    "title": "Choose an acceptable response type",
+    "why": "A service may offer several representations of the same resource. An HTTP Accept entry can include a quality value that expresses preference. Zero rules a representation out and a missing quality usually means one. Our simplified decision uses integer thousandths for exact comparisons and only explicit media types. The service breaks ties in its configured order. A complete negotiator also handles ranges, wildcard types and more specific entries.",
+    "er": "Two desks can receive either paper or electronic supply lists. A stated inability to use a format is different from ranking it second.",
+    "demo": "offers = [(\"html\", 300), (\"csv\", 800)]\npreferred = max(offers, key=lambda item: item[1])\nprint(preferred[0])",
+    "steps": [
+      "Each pair stores a label and a numeric preference. The key function compares the second part of the pair.",
+      "The maximum operation returns a whole pair. The final index extracts its label."
+    ],
+    "task": "x is [jsonQuality, csvQuality], two integers in 0..1000. Return \"json\" or \"csv\" for the higher acceptable quality. Prefer \"json\" on a positive tie. A quality of zero is unacceptable. Return \"406\" if neither is allowed.",
+    "bad": "def solve(x):\n    a,b = x\n    if a == b: return \"406\"\n    return \"json\" if a>b else \"csv\"",
+    "good": "def solve(x):\n    a,b = x\n    if max(a,b)==0: return \"406\"\n    return \"json\" if a>=b else \"csv\"",
+    "tests": [
+      [
+        [
+          400,
+          900
+        ],
+        "csv"
+      ],
+      [
+        [
+          500,
+          500
+        ],
+        "json"
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        "json"
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        "406"
+      ],
+      [
+        [
+          800,
+          0
+        ],
+        "json"
+      ],
+      [
+        [
+          1000,
+          1000
+        ],
+        "json"
+      ]
+    ],
+    "hint": "How many different reasons can two quality values be equal? Which one actually means neither response is usable?",
+    "trap": "The faulty selection rejects all ties. Equal positive qualities still allow a response. Apply the server’s preferred order after excluding unacceptable formats.",
+    "field": [
+      "Start a Python shell and import `Request` from `urllib.request`. Construct `Request(\"http://127.0.0.1/\", headers={\"Accept\":\"application/json;q=0.6,text/csv;q=0.9\"})`. Read the stored preference using `.get_header(\"Accept\")` without sending anything.",
+      "Change one quality to tie the other and then set both to zero. For these three simple headers only, extract their two explicit weights and apply the policy.",
+      "Save three headers and expected decisions. Require a CSV selection, a JSON selection and a refusal respectively. Explain why the tie rule is a service decision."
+    ],
+    "refs": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "https://docs.python.org/3/library/urllib.request.html#urllib.request.Request"
+    ]
+  },
+  {
+    "s": 6,
+    "key": "freshness-window",
+    "title": "Estimate the remaining freshness window",
+    "why": "HTTP caches can reuse a fresh stored response without contacting its origin when other reuse rules permit it. Age includes time already accumulated before the response reached the current cache. A response is fresh only while current age is strictly below its freshness lifetime. Here the supplied initial age already includes transit adjustments. A stale response might still be reusable after validation. Separate freshness from whether data changed.",
+    "er": "A supply count issued fifteen minutes ago does not become newly measured just because another desk printed a copy.",
+    "demo": "lifetime = 40\narrival_age = 12\nlocal_wait = 9\nprint(lifetime > arrival_age + local_wait)",
+    "steps": [
+      "Start with the estimated age when the item arrived. Add the time that elapsed locally.",
+      "The greater-than comparison excludes equality. Determine which side of that boundary this example reaches."
+    ],
+    "task": "x is [lifetime, ageAtArrival, elapsed], whole seconds in 0..100000. For an otherwise reusable response, return the remaining fresh seconds as a nonnegative integer. Return zero once its lifetime is reached or passed.",
+    "bad": "def solve(x):\n    limit,age,t = x\n    return max(0,limit-t)",
+    "good": "def solve(x):\n    limit,age,t = x\n    return max(0,limit-age-t)",
+    "tests": [
+      [
+        [
+          30,
+          0,
+          10
+        ],
+        20
+      ],
+      [
+        [
+          30,
+          12,
+          10
+        ],
+        8
+      ],
+      [
+        [
+          10,
+          4,
+          6
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          4,
+          5,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          5,
+          2,
+          9
+        ],
+        0
+      ]
+    ],
+    "hint": "Would two copies that arrived simultaneously with different initial ages expire together?",
+    "trap": "Counting local time alone resets a response’s lifetime at each relay. The cache must preserve prior age and add local residence time.",
+    "field": [
+      "Open a local Python file. Model two caches in series with max-age 60 and a first cache storing the item for 25 seconds before forwarding it. Log arrival age separately at each cache.",
+      "Vary the second cache’s residence time through 34, 35 and 36 seconds. Compare the real timeline with a version that incorrectly resets age.",
+      "Save both traces. Require only the 34-second case to remain fresh in the cumulative model. Explain how a longer lifetime changes revalidation traffic and the risk of stale business information."
+    ],
+    "refs": [
+      "https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2"
+    ]
+  },
+  {
+    "s": 7,
+    "key": "null-count",
+    "title": "Distinguish a missing count from zero",
+    "why": "SQL uses NULL to mark an unknown or absent value. COUNT(*) counts rows. COUNT(column) counts rows with a non-null value in that column. Zero is a recorded value and belongs in that second count. These two totals answer different operational questions. Distinguishing them is particularly useful when auditing how many reports arrived versus how many included measurements. The totals cannot tell you why data was missing.",
+    "er": "Receiving four signed handoff sheets is different from receiving four completed supply counts. A written zero is a completed count.",
+    "demo": "entries = [0, None, 6, None]\nobserved = [v for v in entries if v is not None]\nprint(len(observed))",
+    "steps": [
+      "Python’s None stands in for a SQL NULL in this example. The identity comparison keeps every known value.",
+      "Walk across the list and mark every entry that would count as submitted data. Include a recorded zero."
+    ],
+    "task": "x is a list of at most 50 nonnegative integer counts or JSON nulls. Return [rows, recorded, missing], each an integer. Empty input is valid.",
+    "bad": "def solve(x):\n    n = sum(bool(v) for v in x)\n    return [len(x), n, len(x)-n]",
+    "good": "def solve(x):\n    n = sum(v is not None for v in x)\n    return [len(x), n, len(x)-n]",
+    "tests": [
+      [
+        [
+          1,
+          null,
+          3
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          null
+        ],
+        [
+          2,
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          3,
+          3,
+          0
+        ]
+      ],
+      [
+        [],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          null,
+          null
+        ],
+        [
+          2,
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          7,
+          0,
+          null,
+          4
+        ],
+        [
+          4,
+          3,
+          1
+        ]
+      ]
+    ],
+    "hint": "Which two different records both evaluate as false in Python? Does the data contract treat them the same way?",
+    "trap": "Truth testing drops both zero and missing data. The reporting rule checks for missingness alone. Count zero as a populated field.",
+    "field": [
+      "In a local PostgreSQL psql session run `SELECT count(*), count(n), avg(n) FROM (VALUES (0),(NULL),(6)) AS v(n);`.",
+      "Change the missing entry to a recorded zero. Compare the first and second counts and explain how the denominator in the average changed.",
+      "Save the results of both statements. Require an unchanged row count but one additional populated field. Explain when imputing zero would bias a report."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/functions-aggregate.html",
+      "https://www.postgresql.org/docs/current/app-psql.html"
+    ]
+  },
+  {
+    "s": 7,
+    "key": "outer-retention",
+    "title": "Keep empty groups in a report",
+    "why": "A left outer join retains every row from the left table even when the right side supplies no match. A condition in ON decides what counts as a match. A condition in WHERE filters the already joined rows. Placing a right-side status test in the wrong position can eliminate exactly the zero-count groups you hoped to inspect. Count a non-null matched key to avoid counting the padded empty row.",
+    "er": "An ER coordinator needs every supply station on the reconciliation sheet, including stations with zero outstanding deliveries. A report listing only open tickets hides those stations entirely.",
+    "demo": "rooms = [\"A\",\"B\"]\nopen_items = [\"B\",\"B\"]\ncounts = {r: open_items.count(r) for r in rooms}\nprint(counts[\"A\"])",
+    "steps": [
+      "The outer iteration comes from the complete list of rooms. Each room receives a key before its matches are counted.",
+      "Look only for entries sharing the selected room label. An empty set of matches still yields a numeric count."
+    ],
+    "task": "x is [rooms, tickets]. Rooms contains 0..20 distinct uppercase letter IDs in reporting order. Tickets contains up to 50 [room, open] pairs using listed IDs and a Boolean status. Return one integer count of open tickets per room in reporting order, retaining zeros.",
+    "bad": "def solve(x):\n    rooms,tickets = x\n    counts = [tickets.count([r,True]) for r in rooms]\n    return [n for n in counts if n]",
+    "good": "def solve(x):\n    rooms,tickets = x\n    return [tickets.count([r,True]) for r in rooms]",
+    "tests": [
+      [
+        [
+          [
+            "A"
+          ],
+          [
+            [
+              "A",
+              true
+            ]
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            "B"
+          ],
+          [
+            [
+              "B",
+              true
+            ]
+          ]
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            "D"
+          ],
+          [
+            [
+              "D",
+              false
+            ]
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "B",
+            "A"
+          ],
+          [
+            [
+              "B",
+              true
+            ],
+            [
+              "A",
+              true
+            ],
+            [
+              "B",
+              true
+            ]
+          ]
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            "B",
+            "C"
+          ],
+          []
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    ],
+    "hint": "Does the number of output positions always match the number of rooms? Which input makes that easiest to inspect?",
+    "trap": "Filtering the counts afterward removes zero-count rooms and shifts later positions. Preserve the full list of groups while restricting only the ticket matches.",
+    "field": [
+      "Open psql locally and run `SELECT r.id,count(t.room) FROM (VALUES (1),(2)) r(id) LEFT JOIN (VALUES (1,true),(2,false)) t(room,active) ON r.id=t.room AND t.active GROUP BY r.id ORDER BY r.id;`.",
+      "Move the active test out of ON and into a WHERE clause before GROUP BY. Compare the surviving rows.",
+      "Keep the two query results and a sentence explaining when the filtered report is appropriate. The all-room report must retain room 2 with a count of zero."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+      "https://www.postgresql.org/docs/current/tutorial-join.html",
+      "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    ]
+  },
+  {
+    "s": 7,
+    "key": "stable-cursor",
+    "title": "Page through tied timestamps",
+    "why": "A cursor is a small record of where a previous page ended. Sorting by timestamp alone leaves rows with equal times without a fixed order. Pair each timestamp with a unique ID to define a total order. A row comparison then finds exactly the rows after the last delivered pair. This works on an unchanged input. Concurrent edits to ordering fields can still move a row across the cursor.",
+    "er": "Several supply requests reach the desk in the same minute. Logging both the minute and the ticket number prevents a shift change from losing the last requests in a tie.",
+    "demo": "rows = [[8,4], [8,1], [9,2]]\nordered = sorted(rows)\nprint(ordered[1])",
+    "steps": [
+      "Lists of numbers compare from left to right. Equal first values make the second value decide.",
+      "Sort by time first and by identifier second. Select position one, which is the second pair."
+    ],
+    "task": "x is [rows, cursor]. Rows contains up to 40 distinct [time, id] integer pairs, with globally unique IDs. Cursor is another such pair and may be absent from rows. Return at most two rows in ascending pair order strictly after cursor. Return [] if exhausted.",
+    "bad": "def solve(x):\n    rows,c = x\n    return [r for r in sorted(rows) if r[0]>c[0]][:2]",
+    "good": "def solve(x):\n    rows,c = x\n    return [r for r in sorted(rows) if r>c][:2]",
+    "tests": [
+      [
+        [
+          [
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            4,
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            3,
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              6,
+              3
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              4
+            ]
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            4
+          ]
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            0,
+            0
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              1,
+              7
+            ]
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              3,
+              9
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              7
+            ]
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        [
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            9
+          ]
+        ]
+      ]
+    ],
+    "hint": "Which eligible rows share the cursor’s first value? Can you place a page break inside a tie?",
+    "trap": "Testing time alone discards every other row with the same timestamp. Reuse the complete sort key for the strict comparison.",
+    "field": [
+      "In psql use `SELECT * FROM (VALUES (5,3),(5,1),(5,2),(6,4)) v(t,id) ORDER BY t,id LIMIT 2;`. Record the last pair returned.",
+      "Add a row comparison `WHERE (t,id) > (5,2)` before ORDER BY to fetch the next page. Compare against a time-only condition.",
+      "Save both pages. Require four unique IDs without a duplicate or omission. Explain why a mutable timestamp could still disrupt an active reader."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/functions-comparisons.html#ROW-WISE-COMPARISON",
+      "https://www.postgresql.org/docs/current/queries-order.html",
+      "https://www.postgresql.org/docs/current/queries-limit.html"
+    ]
+  },
+  {
+    "s": 7,
+    "key": "window-balance",
+    "title": "Compute an ordered running balance",
+    "why": "A SQL window function computes across related rows while retaining the original row for display. A partition separates independent groups. An ordering and a frame specify which earlier rows contribute to the current result. A running total uses rows from the partition start through the current row. Order ties need a deterministic rule. These totals describe the supplied history and say nothing about rows omitted before the calculation.",
+    "er": "Two teams update separate supply bins through the day. Each handoff must see the balance for its own bin after that event, keeping both histories visible.",
+    "demo": "amounts = [4, -1, 2]\ntotal = 0\nfor n in amounts:\n    total += n\nprint(total)",
+    "steps": [
+      "Start a single balance at zero. Each pass adds a signed change to the balance from the previous turn.",
+      "Trace the balance after each event. Only the final balance is printed in this small example."
+    ],
+    "task": "x is a list of up to 40 [unit, delta] events already in unique time order. Unit is a single uppercase letter. Delta is a signed integer. Each unit starts at zero. Return a list giving the updated balance for the unit of each event, including negative balances.",
+    "bad": "def solve(x):\n    total = 0\n    out = []\n    for unit,v in x:\n        total += v\n        out.append(total)\n    return out",
+    "good": "def solve(x):\n    d,out = {},[]\n    for unit,v in x:\n        d[unit] = d.get(unit,0)+v\n        out.append(d[unit])\n    return out",
+    "tests": [
+      [
+        [
+          [
+            "A",
+            5
+          ],
+          [
+            "A",
+            -2
+          ]
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            4
+          ],
+          [
+            "B",
+            3
+          ]
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            "C",
+            1
+          ],
+          [
+            "D",
+            2
+          ],
+          [
+            "C",
+            4
+          ]
+        ],
+        [
+          1,
+          2,
+          5
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          [
+            "X",
+            -2
+          ]
+        ],
+        [
+          -2
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            0
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "A",
+            0
+          ]
+        ],
+        [
+          0,
+          4,
+          0
+        ]
+      ]
+    ],
+    "hint": "If one unit changes its count, should that affect the first observed balance of another unit?",
+    "trap": "The single accumulator merges unrelated partitions. Keep one balance per unit and preserve the original order when recording each update.",
+    "field": [
+      "In psql run `SELECT seq,unit,sum(n) OVER (PARTITION BY unit ORDER BY seq ROWS UNBOUNDED PRECEDING) FROM (VALUES (1,'A',4),(2,'B',5),(3,'A',-2)) v(seq,unit,n) ORDER BY seq;`.",
+      "Remove PARTITION BY unit and compare both traces. Then change the event order and identify which balances move.",
+      "Save the output with one row per event. The original final A balance must equal two independent of B. Explain why a grouped sum cannot retain this row-level history."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/tutorial-window.html",
+      "https://www.postgresql.org/docs/current/queries-order.html"
+    ]
+  },
+  {
+    "s": 7,
+    "key": "versioned-upsert",
+    "title": "Ignore stale updates during replay",
+    "why": "An upsert attempts an insert and takes an alternative action when a uniqueness rule conflicts. A version check can keep a delayed event from overwriting a newer value. The incoming version must be compared with the stored version in the same write operation. The result depends on versions reflecting a trustworthy order. Conflicting data at one version requires an explicit policy. Our exercise rejects any equal version after the first.",
+    "er": "A runner brings an older printed shift roster after the coordinator has posted a corrected one. The revision number decides which copy belongs on the wall.",
+    "demo": "stored = [7,\"north\"]\nincoming = [5,\"south\"]\nif incoming[0] > stored[0]: stored = incoming\nprint(stored[1])",
+    "steps": [
+      "Each pair contains a revision and its associated label. The condition compares just the revisions.",
+      "Update the entire stored pair only if the incoming revision is newer. Read the label that survives."
+    ],
+    "task": "x is a nonempty list of at most 40 [version, label] events for one record, in arrival order. Version is a nonnegative integer and label is a nonempty string. Return the label from the highest version. On equal versions keep the earliest arrival.",
+    "bad": "def solve(x):\n    v,label = x[0]\n    for n,t in x[1:]:\n        if n >= v: v,label = n,t\n    return label",
+    "good": "def solve(x):\n    v,label = x[0]\n    for n,t in x[1:]:\n        if n > v: v,label = n,t\n    return label",
+    "tests": [
+      [
+        [
+          [
+            1,
+            "A"
+          ],
+          [
+            2,
+            "B"
+          ]
+        ],
+        "B"
+      ],
+      [
+        [
+          [
+            2,
+            "A"
+          ],
+          [
+            2,
+            "B"
+          ]
+        ],
+        "A"
+      ],
+      [
+        [
+          [
+            3,
+            "Z"
+          ],
+          [
+            1,
+            "Q"
+          ],
+          [
+            3,
+            "X"
+          ]
+        ],
+        "Z"
+      ],
+      [
+        [
+          [
+            0,
+            "single"
+          ]
+        ],
+        "single"
+      ],
+      [
+        [
+          [
+            5,
+            "A"
+          ],
+          [
+            3,
+            "B"
+          ]
+        ],
+        "A"
+      ],
+      [
+        [
+          [
+            1,
+            "X"
+          ],
+          [
+            4,
+            "Y"
+          ],
+          [
+            4,
+            "Z"
+          ]
+        ],
+        "Y"
+      ]
+    ],
+    "hint": "Could two different labels arrive under the same revision? Which event is supposed to win?",
+    "trap": "The non-strict comparison lets a duplicate version replace already accepted content. Equal versions must leave the original record intact under this policy.",
+    "field": [
+      "In a fresh psql session run `CREATE TEMP TABLE roster(id int PRIMARY KEY,v int,label text);` and `INSERT INTO roster VALUES (1,4,'A');`.",
+      "Try `INSERT INTO roster VALUES (1,3,'B') ON CONFLICT (id) DO UPDATE SET v=excluded.v,label=excluded.label WHERE excluded.v > roster.v;` with incoming versions 3, 4 and 5 separately.",
+      "Capture the row after each statement using SELECT. Require only version 5 to change the label. Explain what would be lost by silently ignoring two different values at one version."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/sql-insert.html",
+      "https://www.postgresql.org/docs/current/transaction-iso.html"
+    ]
+  },
+  {
+    "s": 7,
+    "key": "recursive-links",
+    "title": "Trace reachable records without looping",
+    "why": "A recursive common table expression builds a result from a starting set and a rule that discovers more rows. For reachability the rule follows each known location’s outgoing links. A cycle can bring you back to a location already seen. Deduplicating on location alone prevents repeated processing. Adding a changing field such as path depth to that identity may defeat termination, even if the location list is finite.",
+    "er": "A clerk traces which stations can receive a transferred supply crate. A link back to the original station should not make the clerk start another round forever.",
+    "demo": "visited = {\"A\",\"B\"}\nnext_stops = {\"B\",\"C\",\"D\"}\nnew = next_stops - visited\nprint(len(new))",
+    "steps": [
+      "A set stores distinct labels. Subtracting visited removes every already known destination from the next group.",
+      "Count the remaining labels once, regardless of how many routes could have led there."
+    ],
+    "task": "x is [start, edges]. Start and every endpoint are single uppercase letters. Edges contains up to 50 directed [from, to] pairs, with repeats and loops allowed. Return the number of distinct reachable letters, including start, following any number of forward edges.",
+    "bad": "def solve(x):\n    start,edges = x\n    return len({start} | {v for u,v in edges if u==start})",
+    "good": "def solve(x):\n    start,edges = x\n    seen = {start}\n    queue = [start]\n    while queue:\n        node = queue.pop()\n        for a,b in edges:\n            if a==node and b not in seen:\n                seen.add(b)\n                queue.append(b)\n    return len(seen)",
+    "tests": [
+      [
+        [
+          "A",
+          [
+            [
+              "A",
+              "B"
+            ]
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          "A",
+          [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          "C",
+          [
+            [
+              "C",
+              "D"
+            ],
+            [
+              "D",
+              "A"
+            ],
+            [
+              "A",
+              "C"
+            ]
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          "A",
+          []
+        ],
+        1
+      ],
+      [
+        [
+          "B",
+          [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "B",
+              "B"
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          "A",
+          [
+            [
+              "C",
+              "D"
+            ],
+            [
+              "B",
+              "C"
+            ],
+            [
+              "A",
+              "B"
+            ]
+          ]
+        ],
+        4
+      ]
+    ],
+    "hint": "What is the shortest route for which the first set of neighbors is incomplete? What prevents a cycle from reopening an old task?",
+    "trap": "The flawed version follows only one hop. Keep newly discovered endpoints available for expansion and mark each destination the first time it is found.",
+    "field": [
+      "In psql run `WITH RECURSIVE edge(a,b) AS (VALUES (1,2),(2,3),(3,1)), reach(v) AS (VALUES (1) UNION SELECT b FROM edge JOIN reach ON a=v) SELECT v FROM reach ORDER BY v;`.",
+      "Add an edge from 3 to 4 and an unrelated edge from 9 to 8. Keep UNION and a single location column in the recursive result.",
+      "Retain both sorted results. Require exactly 1 through 4 in the second run. Explain the extra storage required for deduplication and why a changing depth field would alter identity."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/queries-with.html"
+    ]
+  },
+  {
+    "s": 7,
+    "key": "interval-overlap",
+    "title": "Check shared time windows",
+    "why": "A half-open interval includes its start and excludes its end. Adjacent bookings can then use the same resource without overlapping at a shared handoff instant. The common part of two intervals starts at the later start and ends at the earlier end. If that end is earlier than the start, there is no shared time. This simple arithmetic assumes both intervals use the same clock and units.",
+    "er": "An equipment cart reserved until 10 can be assigned to a second team beginning at 10. A minute of overlap would require finding another cart.",
+    "demo": "left = max(3, 5)\nright = min(8, 13)\nprint(max(0, right-left))",
+    "steps": [
+      "The larger start is the first possible shared instant. The smaller end is when at least one booking has ended.",
+      "Measure the distance between those bounds. The outer maximum prevents a negative duration."
+    ],
+    "task": "x is [a,b,c,d], integer minutes in 0..1440 with a < b and c < d. Return a Boolean indicating whether intervals [a,b) and [c,d) share any positive duration. Endpoint contact alone is allowed and must return false.",
+    "bad": "def solve(x):\n    a,b,c,d = x\n    return max(a,c) <= min(b,d)",
+    "good": "def solve(x):\n    a,b,c,d = x\n    return max(a,c) < min(b,d)",
+    "tests": [
+      [
+        [
+          1,
+          4,
+          3,
+          6
+        ],
+        true
+      ],
+      [
+        [
+          1,
+          3,
+          3,
+          7
+        ],
+        false
+      ],
+      [
+        [
+          4,
+          8,
+          2,
+          4
+        ],
+        false
+      ],
+      [
+        [
+          1,
+          2,
+          5,
+          9
+        ],
+        false
+      ],
+      [
+        [
+          3,
+          8,
+          3,
+          8
+        ],
+        true
+      ],
+      [
+        [
+          0,
+          12,
+          3,
+          4
+        ],
+        true
+      ]
+    ],
+    "hint": "If your calculated common start and end are equal, how long could the two teams actually use the cart together?",
+    "trap": "The inclusive comparison marks a zero-length intersection as a collision. Half-open reservations conflict only when the shared duration is positive.",
+    "field": [
+      "Open psql. Test `SELECT int4range(1,5,'[)') && int4range(5,9,'[)');` to examine overlap between adjacent integer intervals.",
+      "Move the second start to four. Then keep five but make the first range inclusive on both ends. Compare all three outcomes.",
+      "Save the query results. Require both modified pairs to overlap. Explain why specifying bounds explicitly matters when two systems exchange bookings."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/rangetypes.html"
+    ]
+  },
+  {
+    "s": 8,
+    "key": "grid-fit",
+    "title": "Budget space for a responsive grid",
+    "why": "A responsive grid fits columns into the available content width. Every column needs a minimum amount of room, and every gap consumes extra room between neighboring columns. There is one fewer gap than there are columns. You can derive the fit threshold by counting tracks and gaps separately. This model assumes fixed minimums and an already measured content box. Padding, borders and unusually long content may require additional handling in an actual layout.",
+    "er": "Supply cabinets take up space along a wall. Each neighboring pair needs a shared clearance, while the two outside ends meet the wall directly.",
+    "demo": "tracks = 3\nminimum, gap = 80, 12\nprint(tracks*minimum + (tracks-1)*gap)",
+    "steps": [
+      "The first product measures the width of the cabinets or columns.",
+      "Mark the positions between adjacent tracks. Multiply the number of those positions by the specified gap."
+    ],
+    "task": "x is [width, minimum, gap], all integers. Width and gap are in 0..3000 and minimum in 1..3000. Return the greatest number of full columns that fit, or zero if even one minimum column is too wide. No leading or trailing gap.",
+    "bad": "def solve(x):\n    w,m,g = x\n    return w // (m+g)",
+    "good": "def solve(x):\n    w,m,g = x\n    return (w+g) // (m+g)",
+    "tests": [
+      [
+        [
+          400,
+          100,
+          0
+        ],
+        4
+      ],
+      [
+        [
+          210,
+          100,
+          10
+        ],
+        2
+      ],
+      [
+        [
+          100,
+          100,
+          20
+        ],
+        1
+      ],
+      [
+        [
+          80,
+          90,
+          5
+        ],
+        0
+      ],
+      [
+        [
+          320,
+          100,
+          10
+        ],
+        3
+      ],
+      [
+        [
+          225,
+          100,
+          10
+        ],
+        2
+      ]
+    ],
+    "hint": "How many gaps exist in a one-column grid? Which widths just barely admit one more column?",
+    "trap": "The faulty budget reserves a gap after the final column. Credit that unused space once when computing how many full tracks fit.",
+    "field": [
+      "In VS Code create an HTML file with three short spans in a div. Give the div `display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:10px; width:209px`. Open the file in a browser.",
+      "Use developer tools to change width from 209 to 210, then to 320 CSS pixels. Inspect the computed tracks and check for horizontal overflow.",
+      "Record track counts of one, two and three. Explain the visual tradeoff between wider cards and showing more columns without reducing readable text."
+    ],
+    "refs": [
+      "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/grid-template-columns",
+      "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/gap"
+    ]
+  },
+  {
+    "s": 8,
+    "key": "tab-focus",
+    "title": "Move keyboard focus in a tab list",
+    "why": "A tab interface should let keyboard users move between related views without traversing every panel. In a horizontal tab list, Left and Right usually move focus one position and wrap around at the ends. Home and End can provide direct jumps. In manual activation mode, moving focus does not replace the visible panel until the user confirms. Our model tracks focus only and assumes a left-to-right list with every tab enabled.",
+    "er": "A coordinator moves a highlight between several unit boards before opening one. A focused board can be different from the one currently displayed.",
+    "demo": "focus, count = 3, 4\nfocus = (focus + 1) % count\nprint(focus)",
+    "steps": [
+      "The index begins at zero. Add one to move toward the next tab.",
+      "Taking the remainder by the tab count maps a position just beyond the final tab back into range."
+    ],
+    "task": "x is [n, start, keys]. There are 1..12 tabs. Start is a valid zero-based index. Keys is a string of up to 50 characters from L, R, H and E. Left and Right wrap. Home jumps to zero and End to the last index. Return the final focus index.",
+    "bad": "def solve(x):\n    n,i,keys = x\n    for k in keys:\n        if k==\"H\": i=0\n        elif k==\"E\": i=n-1\n        else: i=max(0,min(n-1,i+(1 if k==\"R\" else -1)))\n    return i",
+    "good": "def solve(x):\n    n,i,keys = x\n    for k in keys:\n        if k==\"H\": i=0\n        elif k==\"E\": i=n-1\n        else: i=(i+(1 if k==\"R\" else -1))%n\n    return i",
+    "tests": [
+      [
+        [
+          4,
+          1,
+          "R"
+        ],
+        2
+      ],
+      [
+        [
+          4,
+          0,
+          "L"
+        ],
+        3
+      ],
+      [
+        [
+          3,
+          2,
+          "R"
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          "LLR"
+        ],
+        0
+      ],
+      [
+        [
+          5,
+          3,
+          "HL"
+        ],
+        4
+      ],
+      [
+        [
+          6,
+          5,
+          "EH"
+        ],
+        0
+      ],
+      [
+        [
+          7,
+          4,
+          ""
+        ],
+        4
+      ]
+    ],
+    "hint": "What does a keyboard user expect after pressing Left on the first tab? Does keeping an index in range always meet that expectation?",
+    "trap": "Clamping the index traps focus at an endpoint. Wrapping carries it to the far end. Treat direct jumps separately from relative movement.",
+    "field": [
+      "Open the manual activation example linked by the W3C tabs pattern in a browser. Navigate to its first tab using Tab only. Follow the visible focus ring.",
+      "Press Left from the first tab. Then move Right and use Enter or Space to activate a different tab. Check which panel was visible before activation.",
+      "Save a keyboard trace showing focused and selected tabs separately. Require endpoint wrapping and a visible focus indicator. Explain when manual activation helps a slow-loading panel."
+    ],
+    "refs": [
+      "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/"
+    ]
+  },
+  {
+    "s": 8,
+    "key": "text-contrast",
+    "title": "Audit a contrast threshold",
+    "why": "Relative luminance describes how light a color appears on a normalized scale. The WCAG contrast ratio compares the lighter and darker values after adding a small offset to each. For ordinary text under the Level AA minimum criterion, the usual threshold is 4.5 to 1. Test the full ratio before rounding it for display. Different text sizes and special cases can have different requirements. Passing one ratio says little about the rest of a page.",
+    "er": "A busy shift board can become hard to read under glare. Two labels with different hues might have almost identical brightness.",
+    "demo": "light, dark = 0.75, 0.15\nratio = (light+0.05)/(dark+0.05)\nprint(round(ratio, 2))",
+    "steps": [
+      "Use the lighter value as the numerator and add the same offset to both values before division.",
+      "The rounded ratio is suitable for display. A compliance decision should use the original ratio."
+    ],
+    "task": "x contains two integer luminances from 0 through 1000, scaled by 1000 and in either order. Return true if the ordinary text contrast is at least 4.5, otherwise false. Use an offset of 50 in these units. Test before rounding.",
+    "bad": "def solve(x):\n    a,b = sorted(x)\n    return round((b+50)/(a+50),1) >= 4.5",
+    "good": "def solve(x):\n    a,b = sorted(x)\n    return 2*(b+50) >= 9*(a+50)",
+    "tests": [
+      [
+        [
+          1000,
+          0
+        ],
+        true
+      ],
+      [
+        [
+          0,
+          174
+        ],
+        false
+      ],
+      [
+        [
+          849,
+          150
+        ],
+        false
+      ],
+      [
+        [
+          175,
+          0
+        ],
+        true
+      ],
+      [
+        [
+          400,
+          400
+        ],
+        false
+      ],
+      [
+        [
+          50,
+          400
+        ],
+        true
+      ]
+    ],
+    "hint": "What happens when a failing value would display as 4.5 after rounding to one decimal place?",
+    "trap": "The flawed comparison rounds too early, promoting near misses to passes. Compare the precise ratio against the threshold first.",
+    "field": [
+      "Create a local HTML paragraph at 16px on a white background with CSS color `#777777`. Open the text color picker in browser developer tools and inspect its contrast against the background.",
+      "Change the foreground to `#767676`. Repeat the measurement while keeping the font size and background fixed.",
+      "Record both colors and ratios. The first falls below 4.5 and the second exceeds it. Explain why this check alone cannot certify the accessibility of the whole interface."
+    ],
+    "refs": [
+      "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio"
+    ]
+  },
+  {
+    "s": 8,
+    "key": "form-constraints",
+    "title": "Separate required and valid fields",
+    "why": "A text field can be optional yet still constrain the format of any supplied value. HTML’s required attribute governs empty input. The pattern attribute tests a nonempty value against the entire specified pattern. The two constraints produce different failure reasons. Decide which issue the user can correct before writing an error message. Browser validation improves feedback. Any service receiving the data still needs to check the same contract independently.",
+    "er": "A courier can omit an optional locker code. If they supply one, the desk still expects the complete code, including leading zeroes.",
+    "demo": "import re\ncode = \"007\"\nprint(bool(re.fullmatch(\"[0-9]{3}\", code)))",
+    "steps": [
+      "The character class denotes a single ASCII digit. The brace count requires exactly three repetitions.",
+      "A full match must consume the entire string. Keep the code as text so initial zeroes remain significant."
+    ],
+    "task": "x is [required, value]. Required is Boolean and value is a string of at most 20 characters. A provided value must consist of exactly four ASCII digits. Return \"missing\" for a required empty string, \"format\" for any nonempty invalid value and \"ok\" otherwise. Do not trim spaces.",
+    "bad": "def solve(x):\n    import re\n    must,s = x\n    return \"ok\" if re.fullmatch(\"[0-9]{4}\",s) else \"format\"",
+    "good": "def solve(x):\n    import re\n    must,s = x\n    if s==\"\": return \"missing\" if must else \"ok\"\n    return \"ok\" if re.fullmatch(\"[0-9]{4}\",s) else \"format\"",
+    "tests": [
+      [
+        [
+          true,
+          "0019"
+        ],
+        "ok"
+      ],
+      [
+        [
+          false,
+          ""
+        ],
+        "ok"
+      ],
+      [
+        [
+          true,
+          ""
+        ],
+        "missing"
+      ],
+      [
+        [
+          false,
+          "31"
+        ],
+        "format"
+      ],
+      [
+        [
+          false,
+          " 009"
+        ],
+        "format"
+      ],
+      [
+        [
+          true,
+          "abcd"
+        ],
+        "format"
+      ]
+    ],
+    "hint": "What cases remain after checking only the required empty string? Can the same absent value mean two different things?",
+    "trap": "The flawed classifier applies the four-digit pattern even when the field has been omitted. Resolve absence first and validate the shape only for supplied values.",
+    "field": [
+      "Save an HTML file with `<label>Locker <input id=\"box\" pattern=\"[0-9]{4}\"></label>`. Open it and inspect `document.querySelector(\"#box\").validity` in the console.",
+      "Check the empty value, a three-digit value and 0001. Add the required attribute using the Elements panel and repeat. Compare valueMissing with patternMismatch.",
+      "Keep six rows with the two flags and overall validity. Only the empty value should change when required is added. Explain why a separate server-side validation rule remains useful."
+    ],
+    "refs": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/pattern",
+      "https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/validity"
+    ]
+  },
+  {
+    "s": 8,
+    "key": "event-path",
+    "title": "Route a nested click to one action",
+    "why": "Browsers deliver many events first to the target and then to ancestors during bubbling. Delegation places one handler on a shared container instead of one on every child. The event target might be a decorative span inside a button, while the current target identifies the container running the handler. Walk toward that container to find the nearest relevant action. Limit the search so the handler cannot select an unrelated outer region.",
+    "er": "A message originates at an individual workstation and is forwarded through a team desk. The person receiving it needs the closest responsible team inside the current unit.",
+    "demo": "path = [\"icon\", \"label\", \"button\", \"section\"]\nposition = path.index(\"button\")\nprint(position)",
+    "steps": [
+      "The path begins at the element clicked and proceeds outward through its ancestors.",
+      "The first matching element determines the nearest button. Python reports its position from zero."
+    ],
+    "task": "x is a list of 1..20 strings in target-to-root order. Each entry is plain, edit, save or root. There is exactly one root marking the listener boundary, possibly before other entries. Return the first \"edit\" or \"save\" before root, or \"none\" if absent.",
+    "bad": "def solve(x):\n    return next((s for s in x if s in (\"edit\",\"save\")), \"none\")",
+    "good": "def solve(x):\n    for s in x:\n        if s==\"root\": break\n        if s in (\"edit\",\"save\"): return s\n    return \"none\"",
+    "tests": [
+      [
+        [
+          "plain",
+          "edit",
+          "root"
+        ],
+        "edit"
+      ],
+      [
+        [
+          "plain",
+          "root",
+          "save"
+        ],
+        "none"
+      ],
+      [
+        [
+          "root",
+          "edit"
+        ],
+        "none"
+      ],
+      [
+        [
+          "save",
+          "edit",
+          "root"
+        ],
+        "save"
+      ],
+      [
+        [
+          "root"
+        ],
+        "none"
+      ],
+      [
+        [
+          "plain",
+          "plain",
+          "root",
+          "edit"
+        ],
+        "none"
+      ]
+    ],
+    "hint": "Where should an ancestor search end? Can a matching action outside that region belong to this handler?",
+    "trap": "The faulty search considers the whole path. Stop at the listener boundary so an outer action cannot claim an unrelated click.",
+    "field": [
+      "Create a local HTML file with a div containing a button and a span inside that button. Register one click listener on the div. Log `event.target.tagName` and `event.currentTarget.tagName` within the listener.",
+      "Click the span, then the button padding. Use `event.target.closest(\"button\")` plus a containment check to route both clicks to the same button. Click the empty container too.",
+      "Save three traces. Require two button actions and no action for empty space. Explain why delegating dynamic children reduces registrations while requiring careful boundary checks."
+    ],
+    "refs": [
+      "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget"
+    ]
+  },
+  {
+    "s": 8,
+    "key": "latest-response",
+    "title": "Keep stale responses off the screen",
+    "why": "A search request can finish after a newer search. Completion order depends on delays, not user intent. One strategy assigns increasing IDs when starting requests. A successful reply updates the view only if it belongs to the latest request. Ignore outdated completions even if they arrive last. This policy protects what appears on screen. A real application may additionally cancel work to reduce wasted resources and handle errors separately.",
+    "er": "A coordinator revises a staffing question while the first desk is still checking. The older answer remains a response to the earlier question even when it arrives last.",
+    "demo": "current = 4\nscreen = \"waiting\"\nfor request in [4, 3]:\n    if request == current: screen = str(request)\nprint(screen)",
+    "steps": [
+      "Read the list as completion order. The current identifier records what the user most recently asked for.",
+      "Check authorization to update the display on each turn. An ignored response should leave the displayed value unchanged."
+    ],
+    "task": "x is [latest, replies]. Latest is a positive integer. Replies is an arrival-ordered list of up to 20 [id, text] pairs with unique positive IDs no greater than latest and nonempty strings. Return the text associated with latest or \"waiting\" if it has not yet arrived.",
+    "bad": "def solve(x):\n    latest,items = x\n    return items[-1][1] if items else \"waiting\"",
+    "good": "def solve(x):\n    latest,items = x\n    return next((text for i,text in items if i==latest),\"waiting\")",
+    "tests": [
+      [
+        [
+          2,
+          [
+            [
+              1,
+              "a"
+            ],
+            [
+              2,
+              "b"
+            ]
+          ]
+        ],
+        "b"
+      ],
+      [
+        [
+          2,
+          [
+            [
+              2,
+              "b"
+            ],
+            [
+              1,
+              "a"
+            ]
+          ]
+        ],
+        "b"
+      ],
+      [
+        [
+          5,
+          [
+            [
+              4,
+              "stale"
+            ]
+          ]
+        ],
+        "waiting"
+      ],
+      [
+        [
+          1,
+          []
+        ],
+        "waiting"
+      ],
+      [
+        [
+          7,
+          [
+            [
+              7,
+              "new"
+            ]
+          ]
+        ],
+        "new"
+      ],
+      [
+        [
+          8,
+          [
+            [
+              7,
+              "x"
+            ],
+            [
+              6,
+              "y"
+            ]
+          ]
+        ],
+        "waiting"
+      ]
+    ],
+    "hint": "Do you know which request was started last, or only which reply arrived last? What if the newest request is still pending?",
+    "trap": "The faulty function makes the last arrival authoritative. Track user intent independently of completion order and leave the pending state intact if its reply is absent.",
+    "field": [
+      "Open a local JavaScript file in a browser. Use two setTimeout callbacks to model searches A and B. Start A first with a 100 ms delay, then B with a 10 ms delay. Log completion order and displayed text.",
+      "Repeat with a request ID checked inside each callback. Swap delays and verify the same final view in both guarded runs. No live endpoint is necessary.",
+      "Keep both logs and the final text. Require the guarded display to finish on B in each run. Explain the difference between ignoring a result and actually canceling the work."
+    ],
+    "refs": [
+      "https://react.dev/reference/react/useEffect",
+      "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    ]
+  },
+  {
+    "s": 8,
+    "key": "queued-updates",
+    "title": "Apply queued React updates in order",
+    "why": "React gives each render its own snapshot of state. During an event, repeated setters using a captured value may request identical replacements. An updater function instead receives the pending value produced by the preceding update. A queue can contain both replacements and updater functions, so the order matters. Use pure updater functions that return the next state without side effects. This exercise models a single queue, leaving rendering and scheduling to React.",
+    "er": "At shift change, a recorded stocktake replaces the earlier balance. Deliveries logged after that count should increase the replacement value, even when the reports arrive in one batch.",
+    "demo": "current = 2\nfor update in [lambda n:n+1, lambda n:n*2]:\n    current = update(current)\nprint(current)",
+    "steps": [
+      "Each lambda takes the pending count and returns a new number. The loop applies the first function to the initial value.",
+      "The next update receives the preceding result. Trace the expression twice, once in each possible order."
+    ],
+    "task": "x is [start, actions]. Start is an integer. Each of up to 20 actions is [\"set\",n] or [\"add\",n] with integer n. Replacements discard the previous pending value. Additions use the most recent pending value. Return the final integer.",
+    "bad": "def solve(x):\n    start,ops=x\n    value=start\n    for op,n in ops:\n        value=n if op==\"set\" else start+n\n    return value",
+    "good": "def solve(x):\n    value,ops=x\n    for op,n in ops:\n        value=n if op==\"set\" else value+n\n    return value",
+    "tests": [
+      [
+        [
+          4,
+          [
+            [
+              "add",
+              2
+            ]
+          ]
+        ],
+        6
+      ],
+      [
+        [
+          2,
+          [
+            [
+              "add",
+              1
+            ],
+            [
+              "add",
+              1
+            ]
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          5,
+          [
+            [
+              "set",
+              10
+            ],
+            [
+              "add",
+              1
+            ]
+          ]
+        ],
+        11
+      ],
+      [
+        [
+          3,
+          []
+        ],
+        3
+      ],
+      [
+        [
+          2,
+          [
+            [
+              "add",
+              8
+            ],
+            [
+              "set",
+              1
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          [
+            [
+              "add",
+              3
+            ],
+            [
+              "add",
+              -1
+            ]
+          ]
+        ],
+        2
+      ]
+    ],
+    "hint": "Which value does the second addition read? Has a replacement already changed the running state?",
+    "trap": "The implementation repeatedly uses the starting count. Each relative update has to consume the current pending state, including changes from earlier replacements.",
+    "field": [
+      "In the existing local React practice app, open a counter component and start the development server with `npm run dev`. Add a click handler that calls `setN(n + 1)` twice. Observe the count after one click.",
+      "Reset the counter and replace both calls with `setN(v => v + 1)`. Then try replacing the first update with `setN(10)` while retaining the second updater.",
+      "Capture the three changes. From an initial zero require final values one, two and eleven. Explain when an intentional replacement is clearer than a relative update."
+    ],
+    "refs": [
+      "https://react.dev/learn/queueing-a-series-of-state-updates",
+      "https://react.dev/learn/extracting-state-logic-into-a-reducer"
+    ]
+  },
+  {
+    "s": 8,
+    "key": "typed-view-state",
+    "title": "Render only valid view states",
+    "why": "Separate loading, success and failure flags can accidentally describe impossible combinations. A discriminated union groups a distinct tag with the data available in that state. TypeScript checks the tag to narrow the possible fields before you access them. A completed request with zero records is a meaningful success. Treating an empty list as a failed or pending request prevents users from distinguishing missing data from a completed search.",
+    "er": "A unit board can be refreshing, unavailable or up to date. An up-to-date board showing zero pending deliveries is useful information in its own right.",
+    "demo": "state = {\"kind\":\"ready\",\"rows\":[]}\nif state[\"kind\"] == \"ready\":\n    print(len(state[\"rows\"]))",
+    "steps": [
+      "Check the kind field before reaching for the rows collection.",
+      "The collection’s size describes the result of a finished request. It does not indicate whether the request finished."
+    ],
+    "task": "x is one object with kind equal to loading, failed or ready. A ready object also has rows, a list of up to 20 strings. Return \"loading\" for loading, \"retry\" for failed, \"empty\" for a ready empty result, or \"show\" for a nonempty result.",
+    "bad": "def solve(x):\n    return \"show\" if x.get(\"rows\") else \"loading\"",
+    "good": "def solve(x):\n    if x[\"kind\"]==\"loading\": return \"loading\"\n    if x[\"kind\"]==\"failed\": return \"retry\"\n    return \"show\" if x[\"rows\"] else \"empty\"",
+    "tests": [
+      [
+        {
+          "kind": "loading"
+        },
+        "loading"
+      ],
+      [
+        {
+          "kind": "ready",
+          "rows": []
+        },
+        "empty"
+      ],
+      [
+        {
+          "kind": "failed"
+        },
+        "retry"
+      ],
+      [
+        {
+          "kind": "ready",
+          "rows": [
+            "A"
+          ]
+        },
+        "show"
+      ],
+      [
+        {
+          "kind": "ready",
+          "rows": [
+            "B",
+            "C"
+          ]
+        },
+        "show"
+      ],
+      [
+        {
+          "kind": "ready",
+          "rows": [
+            ""
+          ]
+        },
+        "show"
+      ]
+    ],
+    "hint": "Is the empty successful response distinguishable from a request that is still in flight? Which input field represents completion?",
+    "trap": "A truthiness check on rows collapses failure and empty success into loading. Inspect the tag first, then branch on collection length within a completed result.",
+    "field": [
+      "In your TypeScript practice folder define a union in view.ts with three literal kind values. Include `rows: string[]` only in the ready variant. Run `npx tsc --strict --noEmit view.ts`.",
+      "Try reading rows before checking the tag. Move that access inside the narrowed ready branch. Verify the empty and nonempty results produce distinct labels.",
+      "Keep the initial type diagnostic, clean second run and a four-row behavior table. Explain why incoming JSON still requires runtime validation."
+    ],
+    "refs": [
+      "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+    ]
+  },
+  {
+    "s": 9,
+    "key": "patch-presence",
+    "title": "Apply partial updates without losing values",
+    "why": "A partial update changes only the fields the caller actually supplied. An omitted field means keep the stored value. An explicit zero can be a deliberate change, as can an empty label if the contract permits it. Data models with defaults can conceal whether a value came from the caller. FastAPI’s model export can preserve this distinction by excluding unset fields. This lesson handles a flat record and leaves nested merge rules for a separate contract.",
+    "er": "An equipment update leaves the cart location blank on an unchanged-fields list while explicitly setting spare batteries to zero. The two omissions would mean different things if zero were discarded.",
+    "demo": "stored = {\"qty\":5, \"unit\":\"N\"}\npatch = {\"qty\":2}\nmerged = {**stored, **patch}\nprint(merged[\"unit\"])",
+    "steps": [
+      "Each double star expands a dictionary into the new dictionary. Later assignments win when they reuse an existing key.",
+      "Check which stored key the patch omits. That key keeps its original value."
+    ],
+    "task": "x is [stored, patch]. Stored has exactly qty, a nonnegative integer, and unit, a string. Patch contains any subset of the same fields with the same types, including zero and empty strings. Return a new merged object without changing the inputs.",
+    "bad": "def solve(x):\n    record,patch = x\n    return {k:patch.get(k) or v for k,v in record.items()}",
+    "good": "def solve(x):\n    record,patch = x\n    return {**record,**patch}",
+    "tests": [
+      [
+        [
+          {
+            "qty": 5,
+            "unit": "B"
+          },
+          {
+            "qty": 3
+          }
+        ],
+        {
+          "qty": 3,
+          "unit": "B"
+        }
+      ],
+      [
+        [
+          {
+            "qty": 1,
+            "unit": "A"
+          },
+          {
+            "qty": 0
+          }
+        ],
+        {
+          "qty": 0,
+          "unit": "A"
+        }
+      ],
+      [
+        [
+          {
+            "qty": 2,
+            "unit": "C"
+          },
+          {
+            "unit": ""
+          }
+        ],
+        {
+          "qty": 2,
+          "unit": ""
+        }
+      ],
+      [
+        [
+          {
+            "qty": 9,
+            "unit": "K"
+          },
+          {}
+        ],
+        {
+          "qty": 9,
+          "unit": "K"
+        }
+      ],
+      [
+        [
+          {
+            "qty": 0,
+            "unit": ""
+          },
+          {
+            "qty": 7,
+            "unit": "D"
+          }
+        ],
+        {
+          "qty": 7,
+          "unit": "D"
+        }
+      ],
+      [
+        [
+          {
+            "qty": 9,
+            "unit": "T"
+          },
+          {
+            "qty": 0,
+            "unit": "V"
+          }
+        ],
+        {
+          "qty": 0,
+          "unit": "V"
+        }
+      ]
+    ],
+    "hint": "How do you distinguish an omitted key from an explicitly provided value that behaves as false?",
+    "trap": "The fallback expression substitutes an old value whenever a new value is falsey. Merge according to supplied keys so that a valid zero or empty string survives.",
+    "field": [
+      "Activate your FastAPI practice environment and open Python. Define a Pydantic BaseModel subclass with `qty: int = 0` and `unit: str = \"\"`. Instantiate it once with no arguments and once with an explicit zero quantity.",
+      "Compare `model_dump()` with `model_dump(exclude_unset=True)` on both instances. Repeat with an explicit empty unit.",
+      "Record three exported partial updates. Require the omitted and explicit defaults to remain distinct. Explain why nested data would need an additional merge policy."
+    ],
+    "refs": [
+      "https://fastapi.tiangolo.com/tutorial/body-updates/"
+    ]
+  },
+  {
+    "s": 9,
+    "key": "conditional-write",
+    "title": "Reject a stale edit with If-Match",
+    "why": "When two clients edit the same resource, one can accidentally overwrite the other’s newer work. An entity tag identifies a representation. A client can send its previous tag with an If-Match condition to request a write only against that version. Strong comparison requires matching opaque tag values and rules out weak tags. A real server must bind the comparison and update atomically. This exercise assumes an existing resource and a fresh write attempt.",
+    "er": "Two supervisors edit copies of the same room board. Before replacing it, the desk checks the revision printed on the supervisor’s copy against the posted revision.",
+    "demo": "current = \"board-8\"\nsubmitted = \"board-7\"\nprint(submitted == current)",
+    "steps": [
+      "The strings act as opaque revision names. Nothing about their relative sort order determines whether the request is valid.",
+      "Check exact equality instead of converting the suffixes to numbers. The full challenge also distinguishes weak tags."
+    ],
+    "task": "x is [current, supplied] with single nonempty strings representing the opaque names of strong entity tags. A W/ prefix marks a weak tag instead. No lists, quotes or wildcards occur. Return integer 200 for an accepted strong match, otherwise 412. Preserve case and require both tags to be strong.",
+    "bad": "def solve(x):\n    a,b = x\n    return 200 if a.removeprefix(\"W/\")==b.removeprefix(\"W/\") else 412",
+    "good": "def solve(x):\n    a,b = x\n    return 200 if a==b and not a.startswith(\"W/\") else 412",
+    "tests": [
+      [
+        [
+          "a",
+          "a"
+        ],
+        200
+      ],
+      [
+        [
+          "W/a",
+          "a"
+        ],
+        412
+      ],
+      [
+        [
+          "a",
+          "W/a"
+        ],
+        412
+      ],
+      [
+        [
+          "A",
+          "a"
+        ],
+        412
+      ],
+      [
+        [
+          "W/a",
+          "W/a"
+        ],
+        412
+      ],
+      [
+        [
+          "v2",
+          "v9"
+        ],
+        412
+      ]
+    ],
+    "hint": "Would two weak tags with the same letters give the caller a strong guarantee? Which part of the input signals that limitation?",
+    "trap": "Removing the weakness marker makes several distinct preconditions appear valid. Strong comparison rejects either weak tag before comparing opaque values.",
+    "field": [
+      "In the existing local FastAPI app add a test-only PUT route using `request.headers.get(\"if-match\")` and a fixed strong ETag such as `\"v1\"` with the quotation marks included in the actual HTTP value. Use FastAPI’s TestClient locally.",
+      "Submit a matching tag, a stale tag and a weak tag. Return 412 for precondition failures. Keep the fixture in memory and reset it between independent runs.",
+      "Keep three status codes and an update counter. Only the strong match should increment it. Explain why a database-backed service needs an atomic conditional update as well."
+    ],
+    "refs": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1",
+      "https://fastapi.tiangolo.com/tutorial/testing/"
+    ]
+  },
+  {
+    "s": 9,
+    "key": "batch-alignment",
+    "title": "Reassemble batched lookups in order",
+    "why": "Resolving one data request at a time can produce many small database calls. A batch loader combines several requested keys into one operation and maps the results back to the original positions. A database can return rows out of order or omit keys it cannot find. Duplicate requests still need individual answers. Build an index for the returned rows, then reconstruct the requested sequence. Never mix results across callers with different permissions.",
+    "er": "Three stations request stock information, two about the same item. A single inventory check can serve both stations, but each station still needs a correctly labeled answer.",
+    "demo": "returned = {\"B\":3, \"A\":9}\nkeys = [\"A\",\"B\",\"A\"]\nprint([returned[k] for k in keys])",
+    "steps": [
+      "The return dictionary is indexed by item ID. Its insertion order need not match the request list.",
+      "Iterate over the original keys. Every occurrence determines a position, including repeated keys."
+    ],
+    "task": "x is [keys, rows]. Keys is a list of up to 30 single uppercase letter strings with repetitions allowed. Rows contains up to 26 unique [key, integerValue] pairs in arbitrary order. Return one result per requested key in the same order. Use Python None for missing values. Ignore unrequested rows.",
+    "bad": "def solve(x):\n    keys,rows = x\n    index = dict(rows)\n    return [index[k] for k in keys if k in index]",
+    "good": "def solve(x):\n    keys,rows = x\n    index = dict(rows)\n    return [index.get(k) for k in keys]",
+    "tests": [
+      [
+        [
+          [
+            "B",
+            "A"
+          ],
+          [
+            [
+              "A",
+              2
+            ],
+            [
+              "B",
+              9
+            ]
+          ]
+        ],
+        [
+          9,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            "X",
+            "B"
+          ],
+          [
+            [
+              "B",
+              4
+            ]
+          ]
+        ],
+        [
+          null,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            "A"
+          ],
+          []
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            "A"
+          ],
+          [
+            [
+              "A",
+              0
+            ]
+          ]
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            [
+              "Z",
+              8
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "B",
+            "Q",
+            "R"
+          ],
+          [
+            [
+              "R",
+              2
+            ],
+            [
+              "B",
+              1
+            ]
+          ]
+        ],
+        [
+          1,
+          null,
+          2
+        ]
+      ]
+    ],
+    "hint": "How many result positions must survive if the first requested record cannot be found? Which later answer would shift?",
+    "trap": "The comprehension filters away missing rows. That moves every later result into another caller’s position. Preserve a placeholder at each missing index.",
+    "field": [
+      "Create a JavaScript file in your local Node project. Write an asynchronous batch function over a Map of fictional unit counts. Log the number of data lookups and the returned positions. Run with `node batch.js`.",
+      "Replace the mock’s original rows with reversed ones and omit a middle key. Call the batch function with four keys including one repeat. Choose null as the missing result.",
+      "Save the mock and both outputs. Require four correctly aligned results from one batch operation. Explain where request-scoped caching is important for permission isolation."
+    ],
+    "refs": [
+      "https://github.com/graphql/dataloader",
+      "https://graphql.org/learn/performance/"
+    ]
+  },
+  {
+    "s": 9,
+    "key": "deadline-chain",
+    "title": "Propagate a deadline across services",
+    "why": "A timeout describes how long to wait. A deadline describes when the entire operation must finish. Several services can accidentally multiply a caller’s wait by starting fresh per-call timeouts. Each downstream service needs the smaller of its own cap and the remaining caller budget. For local measurements use an elapsed-time clock that does not jump with wall-clock changes. The simulation ignores transport overhead unless it appears in elapsed time.",
+    "er": "A repair crew promised a ten-minute response cannot grant a supplier another full ten minutes after already spending six locating the broken cart.",
+    "demo": "budget, spent = 90, 34\ncap = 50\nprint(min(cap, budget-spent))",
+    "steps": [
+      "The budget and spent time are in the same units. Subtract past work only once.",
+      "The downstream call must honor both its local cap and the caller’s available time. Compare both bounds."
+    ],
+    "task": "x is [budget, elapsed, cap] in integer milliseconds from 0 through 100000. Return the nonnegative allowance for one downstream call. Honor the remaining original budget and the local cap. An exhausted caller budget permits zero.",
+    "bad": "def solve(x):\n    budget,elapsed,cap = x\n    return min(budget,cap)",
+    "good": "def solve(x):\n    budget,elapsed,cap = x\n    return max(0,min(budget-elapsed,cap))",
+    "tests": [
+      [
+        [
+          50,
+          10,
+          20
+        ],
+        20
+      ],
+      [
+        [
+          50,
+          40,
+          30
+        ],
+        10
+      ],
+      [
+        [
+          50,
+          50,
+          40
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          8,
+          2
+        ],
+        0
+      ],
+      [
+        [
+          9,
+          2,
+          7
+        ],
+        7
+      ],
+      [
+        [
+          2,
+          6,
+          3
+        ],
+        0
+      ]
+    ],
+    "hint": "What should a callee receive if the caller has already used its whole budget? Can a large local cap restore spent time?",
+    "trap": "The faulty rule forgets time already spent upstream. Deduct elapsed work, limit the result by the local cap, and refuse to allocate negative time.",
+    "field": [
+      "In a local Python script import time. Read `time.monotonic_ns()` before and after a brief `time.sleep(0.02)`. Convert the elapsed nanoseconds to milliseconds.",
+      "Pass the measured elapsed time to a downstream budget calculator with an overall 50 ms limit. Repeat with a synthetic 60 ms delay. Avoid assuming the sleep takes exactly 20 ms.",
+      "Keep measured elapsed time and allowances. Require no negative allowance and zero for the exhausted case. Explain how reserving time for sending the final response changes the calculation."
+    ],
+    "refs": [
+      "https://grpc.io/docs/guides/deadlines/",
+      "https://docs.python.org/3/library/time.html#time.monotonic"
+    ]
+  },
+  {
+    "s": 9,
+    "key": "throttle-burst",
+    "title": "Model a refillable token bucket",
+    "why": "A token bucket limits average work while allowing a short burst. The bucket holds a capped number of tokens. Each new interval replenishes some tokens and each accepted request spends one. Denied requests consume none. A long idle period can fill the bucket, but it cannot buy unlimited future work. This deterministic simulation uses whole seconds and a single owner. A shared service would need to coordinate updates across workers.",
+    "er": "A supply desk starts with a fixed stack of issue slips. One new slip arrives each minute, but the holder can only fit the original stack size.",
+    "demo": "capacity, left = 4, 1\nidle = 5\nrefilled = min(capacity, left+idle)\nprint(refilled-1)",
+    "steps": [
+      "Each second of idle time generates one token. The minimum operation discards overflow above capacity.",
+      "The demo services one request after the refill. Determine how many tokens remain after that debit."
+    ],
+    "task": "x is [capacity, arrivals]. Capacity is 1..10. Arrivals is a nondecreasing list of up to 30 integer seconds in 0..100. Start full at time zero. Refill by one per elapsed second up to capacity. Spend one for each accepted request. Return a Boolean list indicating acceptance in arrival order.",
+    "bad": "def solve(x):\n    cap,times = x\n    left,last,out = cap,0,[]\n    for t in times:\n        left += t-last\n        last=t\n        out.append(left>0)\n        if left: left-=1\n    return out",
+    "good": "def solve(x):\n    cap,times = x\n    left,last,out = cap,0,[]\n    for t in times:\n        left = min(cap,left+t-last)\n        last=t\n        out.append(left>0)\n        if left: left-=1\n    return out",
+    "tests": [
+      [
+        [
+          2,
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            5,
+            5
+          ]
+        ],
+        [
+          true,
+          false
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            0,
+            8,
+            8,
+            8
+          ]
+        ],
+        [
+          true,
+          true,
+          true,
+          false
+        ]
+      ],
+      [
+        [
+          1,
+          []
+        ],
+        []
+      ],
+      [
+        [
+          1,
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      [
+        [
+          3,
+          [
+            10,
+            10,
+            10,
+            10
+          ]
+        ],
+        [
+          true,
+          true,
+          true,
+          false
+        ]
+      ]
+    ],
+    "hint": "What should happen if a full bucket sits idle for an hour and then receives a burst at one instant?",
+    "trap": "Unbounded refill accumulates capacity beyond the permitted burst. Enforce the bucket limit before spending the next token.",
+    "field": [
+      "In a local Node file create a limiter with an injected clock and a two-token capacity. Use `node --test limiter.test.js` to replay timestamps without a network service.",
+      "Test three simultaneous requests, then a long idle gap and three more simultaneous requests. Repeat with capacity three, resetting the state first.",
+      "Save the two traces. Require at most two acceptances per burst with capacity two and three with capacity three. Explain why this simulation alone cannot guarantee a global rate across independent workers."
+    ],
+    "refs": [
+      "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html",
+      "https://nodejs.org/api/test.html"
+    ]
+  },
+  {
+    "s": 9,
+    "key": "outbox-delivery",
+    "title": "Separate durable events from delivery attempts",
+    "why": "A transactional outbox stores a business change and its outgoing event inside one database transaction. A relay later publishes committed events. If publication succeeds but recording that success fails, the relay can publish again. A recipient can track processed event IDs and apply each effect once. A repeated payload does not establish a repeated event. Durable tracking and atomic effects matter after a restart. Our exercise models the consumer side.",
+    "er": "A supply delivery is recorded once on a manifest. Two copies of its receipt should not double the inventory, while two separate deliveries with equal quantities both count.",
+    "demo": "seen = {\"shipmentA\"}\nqueue = [\"shipmentB\",\"shipmentA\"]\nprint([k for k in queue if k not in seen])",
+    "steps": [
+      "The set records IDs already acknowledged before this batch. Each candidate ID is checked against that set.",
+      "Identify which candidates are new. The implementation exercise additionally tracks repeats inside the same batch."
+    ],
+    "task": "x is a list of up to 50 [id, amount] deliveries. ID is a nonempty string and amount a signed integer. Repetitions of the same ID always have identical amounts. Starting at zero, return the balance after applying each distinct event ID exactly once.",
+    "bad": "def solve(x):\n    return sum({amount for key,amount in x})",
+    "good": "def solve(x):\n    return sum(dict(x).values())",
+    "tests": [
+      [
+        [
+          [
+            "a",
+            2
+          ],
+          [
+            "a",
+            2
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            "a",
+            3
+          ],
+          [
+            "b",
+            3
+          ]
+        ],
+        6
+      ],
+      [
+        [
+          [
+            "a",
+            -1
+          ],
+          [
+            "b",
+            -1
+          ],
+          [
+            "b",
+            -1
+          ]
+        ],
+        -2
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          [
+            "x",
+            4
+          ],
+          [
+            "z",
+            -3
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            "m",
+            5
+          ],
+          [
+            "n",
+            5
+          ],
+          [
+            "p",
+            5
+          ]
+        ],
+        15
+      ]
+    ],
+    "hint": "Can two independent deliveries have exactly the same amount? Which field defines identity in this contract?",
+    "trap": "The faulty set deduplicates quantities. Identical quantities attached to different event IDs still represent different changes. Deduplicate on the event key.",
+    "field": [
+      "In a fresh local PostgreSQL session create temporary tables for shipments and outgoing events with an event ID primary key. Begin a transaction, insert into both and roll it back. Query both tables.",
+      "Repeat with a commit. Model the receiver with a third temporary table keyed by event ID. Replay a single outgoing event twice using `ON CONFLICT DO NOTHING` on that key.",
+      "Save the before and after row counts. Require zero rows after rollback and one receipt after duplicate delivery. Explain why the relay can still send two messages."
+    ],
+    "refs": [
+      "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+      "https://www.postgresql.org/docs/current/sql-insert.html",
+      "https://www.postgresql.org/docs/current/transaction-iso.html"
+    ]
+  },
+  {
+    "s": 9,
+    "key": "stream-drain",
+    "title": "Pause a producer under backpressure",
+    "why": "When a producer supplies data faster than a destination accepts it, buffered work accumulates. In Node.js a writable stream can accept a chunk and still return false from write to tell the producer to pause. Resume after the drain event. Replaying the accepted chunk would duplicate data. This exercise models a byte threshold without actual I/O. The real high-water mark is a signal to slow down rather than a strict memory ceiling.",
+    "er": "A transport desk accepts a final slip and raises a full sign. The runner waits before handing over the next slip instead of resubmitting the accepted one.",
+    "demo": "limit = 6\nbuffered = 4\naccepted = 3\nprint(buffered + accepted >= limit)",
+    "steps": [
+      "Add the accepted bytes to the bytes already queued. Crossing a threshold does not undo acceptance.",
+      "The Boolean describes whether to pause before the next write. It says nothing about whether earlier bytes have reached a file."
+    ],
+    "task": "x is [threshold, chunks]. Threshold is an integer in 1..100. Chunks contains up to 30 positive byte counts. Assume no bytes drain during the burst. Return the number of accepted chunks up to and including the first write reaching or exceeding threshold. Return the total count if never reached.",
+    "bad": "def solve(x):\n    limit,chunks=x\n    n=0\n    for i,k in enumerate(chunks):\n        n+=k\n        if n>=limit: return i\n    return len(chunks)",
+    "good": "def solve(x):\n    limit,chunks=x\n    n=0\n    for i,k in enumerate(chunks):\n        n+=k\n        if n>=limit: return i+1\n    return len(chunks)",
+    "tests": [
+      [
+        [
+          8,
+          [
+            2,
+            2
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          4,
+          [
+            4,
+            1
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          5,
+          [
+            3,
+            4
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          1,
+          []
+        ],
+        0
+      ],
+      [
+        [
+          3,
+          [
+            1,
+            1
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          3,
+          [
+            7
+          ]
+        ],
+        1
+      ]
+    ],
+    "hint": "If the very first write triggers the pause signal, how many chunks have been accepted already?",
+    "trap": "The code returns the zero-based index, excluding the triggering write. Count that write as accepted and pause only the next one.",
+    "field": [
+      "In a local Node file construct a Writable from `node:stream` with highWaterMark 4 and a write callback that calls its completion callback after 10 ms. Log each chunk as it enters the underlying writer.",
+      "Send small Buffer chunks until write returns false. Register a one-time drain callback and send the next chunk there before ending the stream. Record each submitted value once.",
+      "Keep the write and drain log. Require the output sequence to match the submitted sequence with no repeats. Explain the memory tradeoff when increasing the buffer threshold."
+    ],
+    "refs": [
+      "https://nodejs.org/en/learn/modules/backpressuring-in-streams",
+      "https://nodejs.org/api/stream.html#event-drain"
+    ]
+  },
+  {
+    "s": 9,
+    "key": "response-envelope",
+    "title": "Publish only the agreed API fields",
+    "why": "An API response model states which fields a client can expect. A database record can contain internal routing notes, temporary flags and fields added after the original release. Selecting an explicit list of allowed fields creates a stable boundary even when storage changes. A framework can validate and filter outgoing objects against that contract. The application still needs separate authorization and a suitable policy for every field it includes.",
+    "er": "A public equipment board lists the cart ID and availability. The repair team’s private scratch notes remain on a separate worksheet even after a new notes column appears.",
+    "demo": "record = {\"id\":6, \"name\":\"R\", \"draft\":True}\nvisible = (\"id\",\"name\")\nprint(len({k:record[k] for k in visible}))",
+    "steps": [
+      "The tuple gives the names of the fields permitted in this output.",
+      "Each permitted key creates one entry in the result. Count those entries after selecting from the record."
+    ],
+    "task": "x is a flat JSON object containing id as an integer and status as a string, with any other fields allowed. Return a new object with exactly id and status. Preserve both values including zero or an empty string. Leave x untouched.",
+    "bad": "def solve(x):\n    return {k:v for k,v in x.items() if k!=\"notes\"}",
+    "good": "def solve(x):\n    return {k:x[k] for k in (\"id\",\"status\")}",
+    "tests": [
+      [
+        {
+          "id": 2,
+          "status": "ready"
+        },
+        {
+          "id": 2,
+          "status": "ready"
+        }
+      ],
+      [
+        {
+          "id": 1,
+          "status": "held",
+          "draft": true
+        },
+        {
+          "id": 1,
+          "status": "held"
+        }
+      ],
+      [
+        {
+          "id": 7,
+          "status": "out",
+          "internal": 8
+        },
+        {
+          "id": 7,
+          "status": "out"
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "status": "",
+          "notes": "test"
+        },
+        {
+          "id": 0,
+          "status": ""
+        }
+      ],
+      [
+        {
+          "id": 3,
+          "status": "ok",
+          "notes": "a",
+          "flag": 1
+        },
+        {
+          "id": 3,
+          "status": "ok"
+        }
+      ],
+      [
+        {
+          "id": 9,
+          "status": "busy"
+        },
+        {
+          "id": 9,
+          "status": "busy"
+        }
+      ]
+    ],
+    "hint": "What happens the first time someone adds a field that the old filter has never heard of?",
+    "trap": "Removing a single known field lets future internal fields pass through. Construct the result from the public contract and test its full key set.",
+    "field": [
+      "In the local FastAPI practice app declare a BaseModel with id and status only. Register it as the response_model on a GET route that returns a synthetic dictionary containing an extra draft flag.",
+      "Call the route through TestClient and assert that the returned keys equal the two-field set. Add an unrelated field to the source record without editing the schema.",
+      "Keep both JSON responses. Require the same two keys each time and no draft flag. Explain when adding a new response field requires client coordination."
+    ],
+    "refs": [
+      "https://fastapi.tiangolo.com/tutorial/response-model/",
+      "https://fastapi.tiangolo.com/tutorial/testing/"
+    ]
+  },
+  {
+    "s": 10,
+    "key": "trace-matrix",
+    "title": "Find missing verification evidence",
+    "why": "A requirements verification matrix links each promised behavior to evidence that someone tested or otherwise verified it. Unique identifiers let you follow the same requirement through edits. A passing example attached to one requirement cannot establish a different one. A matrix exposes gaps but cannot establish the quality of each test. In this exercise every listed check is mandatory and an absent check means missing evidence.",
+    "er": "A training coordinator signs off separate equipment checks. A pass in one bay cannot satisfy an unrecorded check in another bay even if both appear on one checklist.",
+    "demo": "required = {\"R1\",\"R2\",\"R3\"}\ncovered = {\"R2\",\"R4\"}\nprint(sorted(required-covered))",
+    "steps": [
+      "Set subtraction leaves obligations whose names do not appear in the evidence set.",
+      "The extra R4 evidence establishes nothing about the requested identifiers. Sort the unverified identifiers for a repeatable result."
+    ],
+    "task": "x is [requirements, checks]. Requirements is a list of at most 20 distinct nonempty ASCII strings. Checks contains up to 50 [requirement, passed] pairs with Boolean outcomes, possibly for other requirements. Return the sorted list of required IDs with no checks or any failing check.",
+    "bad": "def solve(x):\n    req,checks=x\n    passed={k for k,ok in checks if ok}\n    return sorted(set(req)-passed)",
+    "good": "def solve(x):\n    req,checks=x\n    passed={k for k,ok in checks if ok}\n    failed={k for k,ok in checks if not ok}\n    return sorted((set(req)-passed) | (set(req)&failed))",
+    "tests": [
+      [
+        [
+          [
+            "A",
+            "B"
+          ],
+          [
+            [
+              "A",
+              true
+            ]
+          ]
+        ],
+        [
+          "B"
+        ]
+      ],
+      [
+        [
+          [
+            "A"
+          ],
+          [
+            [
+              "A",
+              true
+            ],
+            [
+              "A",
+              false
+            ]
+          ]
+        ],
+        [
+          "A"
+        ]
+      ],
+      [
+        [
+          [
+            "Z",
+            "C"
+          ],
+          [
+            [
+              "Z",
+              false
+            ],
+            [
+              "Z",
+              true
+            ]
+          ]
+        ],
+        [
+          "C",
+          "Z"
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            [
+              "A",
+              false
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "D"
+          ],
+          [
+            [
+              "D",
+              true
+            ],
+            [
+              "D",
+              true
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "A",
+            "B"
+          ],
+          [
+            [
+              "A",
+              false
+            ],
+            [
+              "X",
+              false
+            ]
+          ]
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ]
+    ],
+    "hint": "If one requirement has three tests and one fails, can the two successes close the requirement? Which IDs actually belong to the release?",
+    "trap": "The flawed logic treats any pass as complete verification. Require a nonempty set of results with every required check passing and ignore unrelated evidence.",
+    "field": [
+      "Open the release exercise in VS Code. Add three measurable requirements to REQUIREMENTS.md and link each to a named test in test_gate.py. Run `python -m pytest -v`.",
+      "Attach a deliberate failure to a second assertion of one requirement. Leave a different requirement without evidence. Check whether your reporting captures both gaps.",
+      "Save the matrix and test output. Both affected IDs must remain open. Explain why a passing but poorly designed test can still produce false confidence."
+    ],
+    "refs": [
+      "https://www.nasa.gov/reference/appendix-d-requirements-verification-matrix/",
+      "https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/",
+      "https://docs.pytest.org/en/stable/how-to/assert.html"
+    ]
+  },
+  {
+    "s": 10,
+    "key": "mutation-score",
+    "title": "Find a surviving mutant",
+    "why": "Mutation testing changes a small piece of implementation logic and checks whether the tests notice. A mutant survives when every test still passes. That can expose weak assertions or an untested boundary. Some changes preserve behavior for all valid inputs, so interpreting survivors still takes judgment. Here the baseline checks whether a queue has space. One altered comparison admits an extra job exactly at capacity.",
+    "er": "A checklist drill deliberately swaps “fewer than five carts” for “five or fewer.” A practice run with two carts cannot reveal the wording error.",
+    "demo": "cases = [2,4,6]\noriginal = [v < 4 for v in cases]\nmutant = [v <= 4 for v in cases]\nprint(original == mutant)",
+    "steps": [
+      "Each comprehension constructs an outcome vector for the same inputs. Only the comparison operator changes.",
+      "Two lists compare equal only if their lengths and every corresponding outcome match. Trace the boundary input carefully."
+    ],
+    "task": "x is [limit, cases] where limit is in 1..50 and cases is a list of at most 50 nonnegative integer loads. Compare the rule load < limit with the mutant load <= limit. Return the zero-based index of the first case that distinguishes them or −1 if none does.",
+    "bad": "def solve(x):\n    limit,loads=x\n    for i,n in enumerate(loads):\n        if n>=limit: return i\n    return -1",
+    "good": "def solve(x):\n    limit,loads=x\n    for i,n in enumerate(loads):\n        if (n<limit)!=(n<=limit): return i\n    return -1",
+    "tests": [
+      [
+        [
+          5,
+          [
+            1,
+            5
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          5,
+          [
+            6,
+            5
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          3,
+          [
+            7,
+            4
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          1,
+          []
+        ],
+        -1
+      ],
+      [
+        [
+          4,
+          [
+            4,
+            4
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          4,
+          [
+            1,
+            3
+          ]
+        ],
+        -1
+      ]
+    ],
+    "hint": "Does rejecting an oversized load actually distinguish the two implementations? Compare both decisions on the same input.",
+    "trap": "The flawed detector reports any baseline rejection as a difference. Both implementations reject loads above the cap. A distinguishing test must cause opposite outcomes.",
+    "field": [
+      "In an isolated copy of your local Python project choose one numeric comparison. Run a passing pytest test below the threshold. Change a strict comparison to an inclusive one and run the test again.",
+      "Add a test for the disputed value using an expectation from the written requirement. Run both implementations against the expanded suite. Restore the correct version.",
+      "Retain the tiny diff and test logs. The suite should now pass the original and reject the mutation. Explain how equivalent mutations complicate interpretation."
+    ],
+    "refs": [
+      "https://pitest.org/quickstart/basic_concepts/",
+      "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+      "https://git-scm.com/docs/git-diff"
+    ]
+  },
+  {
+    "s": 10,
+    "key": "property-counterexample",
+    "title": "Test a behavioral property",
+    "why": "A property is a relationship that should hold for every valid input. For example, normalizing a label twice should have the same effect as normalizing it once. This property is called idempotence. A failure supplies a counterexample you can save as a regression test. Passing a finite sample does not prove that the property holds universally. You also need other properties because a function that always returns an empty string is idempotent too.",
+    "er": "A supply clerk standardizes a room label before filing it. A second pass through the same rule should leave an already standardized label unchanged.",
+    "demo": "def clean(s): return s.strip().lower()\nlabel = \"  SOUTH  \"\nprint(clean(clean(label)) == clean(label))",
+    "steps": [
+      "The first pass removes boundary whitespace and lowercases letters. The second pass sees that already transformed text.",
+      "The equality check compares two results on the same original input. No specific target label is hardcoded."
+    ],
+    "task": "x is a list of up to 30 strings containing ASCII letters and spaces, each length 0..40. A candidate normalizer replaces every nonoverlapping pair of spaces with one space in a single pass, exactly as Python str.replace does. Return the first index where a second pass changes the first result, or −1.",
+    "bad": "def solve(x):\n    for i,s in enumerate(x):\n        if s.replace(\"  \",\" \")!=s: return i\n    return -1",
+    "good": "def solve(x):\n    for i,s in enumerate(x):\n        once=s.replace(\"  \",\" \")\n        if once.replace(\"  \",\" \")!=once: return i\n    return -1",
+    "tests": [
+      [
+        [
+          "R",
+          "   "
+        ],
+        1
+      ],
+      [
+        [
+          "A  B"
+        ],
+        -1
+      ],
+      [
+        [
+          "  ",
+          "    "
+        ],
+        1
+      ],
+      [
+        [],
+        -1
+      ],
+      [
+        [
+          "A",
+          "B"
+        ],
+        -1
+      ],
+      [
+        [
+          "X     Z"
+        ],
+        0
+      ]
+    ],
+    "hint": "Can a useful normalizer change the original label and still be idempotent? Which two passes does the property compare?",
+    "trap": "The incorrect test compares the input with its first normalized value. A real normalizer can change the input. Idempotence compares the first output with the next output.",
+    "field": [
+      "In your practice virtual environment install Hypothesis with `python -m pip install hypothesis`. Open test_clean.py and generate short strings with `st.text(alphabet=\" A\",max_size=20)` using the documented given decorator.",
+      "Test the single-pass replacement against the idempotence property with pytest. Keep a failing example. Then implement a complete normalization and add a second check that preserves non-space characters.",
+      "Save the minimized failure and green test run. Both properties must hold on the saved example. Explain why the first property alone lets a constant function pass."
+    ],
+    "refs": [
+      "https://hypothesis.readthedocs.io/en/latest/quickstart.html",
+      "https://docs.pytest.org/en/stable/how-to/assert.html"
+    ]
+  },
+  {
+    "s": 10,
+    "key": "compatibility-change",
+    "title": "Choose a semantic version bump",
+    "why": "A version communicates the expected compatibility of a release to downstream users. In Semantic Versioning, a public incompatible change requires a major increment after stability. Backward-compatible features require a minor increment. Compatible fixes require a patch increment. Lower fields reset when a higher field increases. A release with multiple changes uses the strongest required increment. The convention depends on documenting the public contract and classifying changes accurately.",
+    "er": "A revised supply catalog may fix a spelling error, add an optional field or change every existing identifier. Only the last requires all receiving desks to coordinate a migration.",
+    "demo": "version = [3,7,9]\nversion[1] += 1\nversion[2] = 0\nprint(version)",
+    "steps": [
+      "Position one holds the minor version. A feature increments that position while leaving the major version in place.",
+      "A fresh minor series begins with a reset patch position. Trace both assignments in order."
+    ],
+    "task": "x is [version, changes]. Version is [major, minor, patch] with major at least one and minor and patch nonnegative integers. Changes is a nonempty list of up to 20 values from \"fix\", \"feature\", \"breaking\". Return the three integers for one release using the strongest change, resetting lower fields.",
+    "bad": "def solve(x):\n    (a,b,c),changes=x\n    if changes[0]==\"breaking\": return [a+1,0,0]\n    if changes[0]==\"feature\": return [a,b+1,0]\n    return [a,b,c+1]",
+    "good": "def solve(x):\n    (a,b,c),changes=x\n    if \"breaking\" in changes: return [a+1,0,0]\n    if \"feature\" in changes: return [a,b+1,0]\n    return [a,b,c+1]",
+    "tests": [
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            "fix"
+          ]
+        ],
+        [
+          1,
+          2,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            "fix",
+            "feature"
+          ]
+        ],
+        [
+          1,
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            "feature",
+            "breaking"
+          ]
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            2,
+            1,
+            6
+          ],
+          [
+            "breaking",
+            "fix"
+          ]
+        ],
+        [
+          3,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            "feature",
+            "fix"
+          ]
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            8,
+            1
+          ],
+          [
+            "fix",
+            "breaking"
+          ]
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ]
+    ],
+    "hint": "Does shuffling a changelog change the public impact of a release? Which change demands the most coordination?",
+    "trap": "The first item need not be the strongest change. Examine the whole release and apply a single bump from the highest-impact category.",
+    "field": [
+      "In a local repository make three tiny example interface edits on paper in CHANGELOG.md. Include a compatible fix, a new optional operation and removal of a documented argument. Use `git diff` on the tracked file.",
+      "Write a caller test for the removed argument. Compare behavior before and after the proposed change in a scratch copy. Consider retaining the argument for one deprecation cycle.",
+      "Save the failing call, proposed version and migration note. Require the same version for every ordering of the three changes. Explain the maintenance cost of a compatibility period."
+    ],
+    "refs": [
+      "https://semver.org/",
+      "https://git-scm.com/docs/git-diff",
+      "https://docs.pytest.org/en/stable/how-to/assert.html"
+    ]
+  },
+  {
+    "s": 10,
+    "key": "build-layers",
+    "title": "Schedule independent build steps",
+    "why": "A build pipeline has prerequisites. Model each task as a vertex and each dependency as a directed edge. Tasks with no unfinished prerequisites can run together. Completing one batch may unlock others. If unfinished tasks remain but none can start, a cycle blocks progress. Counting batches estimates the minimum number of rounds only when every task takes one time unit and unlimited workers are available. It does not estimate real build duration.",
+    "er": "A shift can check radios and print forms simultaneously. A final dispatch drill must wait until both are ready, so one long checklist overstates the required rounds.",
+    "demo": "deps = {\"test\":[\"build\"], \"build\":[], \"lint\":[]}\nready = [k for k,v in deps.items() if not v]\nprint(sorted(ready))",
+    "steps": [
+      "The dictionary associates each task with the tasks that must finish first. An empty list permits an immediate start.",
+      "The comprehension selects the first wave only. Sorting the result makes its display independent of declaration order."
+    ],
+    "task": "x is an object mapping 0..20 distinct task names to lists of prerequisite names, all present in x. Duplicates and self-dependencies are allowed. Each round executes every currently ready task simultaneously. Return the total number of rounds, zero for no work, or −1 if any work is cyclic.",
+    "bad": "def solve(x):\n    ready=[k for k,v in x.items() if not v]\n    if not ready and x: return -1\n    return len(x)",
+    "good": "def solve(x):\n    done=set()\n    rounds=0\n    while len(done)<len(x):\n        ready={k for k,v in x.items() if set(v)<=done}-done\n        if not ready: return -1\n        done.update(ready)\n        rounds+=1\n    return rounds",
+    "tests": [
+      [
+        {
+          "a": [],
+          "b": [
+            "a"
+          ]
+        },
+        2
+      ],
+      [
+        {
+          "a": [],
+          "b": []
+        },
+        1
+      ],
+      [
+        {
+          "a": [],
+          "b": [
+            "c"
+          ],
+          "c": [
+            "b"
+          ]
+        },
+        -1
+      ],
+      [
+        {},
+        0
+      ],
+      [
+        {
+          "a": [
+            "a"
+          ]
+        },
+        -1
+      ],
+      [
+        {
+          "a": [],
+          "b": [
+            "a"
+          ],
+          "c": [
+            "a"
+          ],
+          "d": [
+            "b",
+            "c"
+          ]
+        },
+        3
+      ]
+    ],
+    "hint": "What happens to several independent tasks in one round? Can a graph have a valid starting task and a cycle elsewhere?",
+    "trap": "Counting all tasks assumes serial execution. Checking only the initial ready set also misses downstream cycles. Remove one complete ready batch each round and detect stalled progress.",
+    "field": [
+      "Use Python’s `graphlib.TopologicalSorter` in a local file. Call prepare, get_ready and done on a four-task diamond with one build, two independent checks and one release.",
+      "Print each batch before marking its tasks done. Add a dependency from build back to release and catch CycleError. Use no remote CI runner.",
+      "Keep the original three batches and the cycle diagnostic. Explain how a single available worker would change duration without changing prerequisite order."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/graphlib.html#graphlib.TopologicalSorter"
+    ]
+  },
+  {
+    "s": 10,
+    "key": "tail-percentile",
+    "title": "Check a release latency budget",
+    "why": "A median describes the middle observation. A high percentile exposes a slow tail that the middle can miss. Several conventions exist for finite samples. A nearest-rank percentile selects the first sorted observation whose cumulative share reaches the requested percentage. That definition avoids interpolation, so the value is an observed latency. Always document the convention and number of samples. Very small samples give unstable answers for rare delays.",
+    "er": "The median turnaround for an equipment request can look excellent while a few requests wait far longer. The desk wants a specific upper-tail target in addition to the typical wait.",
+    "demo": "samples = sorted([12,8,30,15])\nrank = (75*len(samples)+99)//100\nprint(samples[rank-1])",
+    "steps": [
+      "The integer expression rounds a percentage rank upward when a fraction remains. Ranking starts at one.",
+      "Python list positions start at zero. Convert the rank before selecting the sorted measurement."
+    ],
+    "task": "x is [p, latencies]. Integer p is 1..100 and latencies is a nonempty list of at most 200 nonnegative integer milliseconds. Return the nearest-rank percentile as an integer using the one-based ceiling of p times count divided by 100.",
+    "bad": "def solve(x):\n    p,values=x\n    rank=max(1,p*len(values)//100)\n    return sorted(values)[rank-1]",
+    "good": "def solve(x):\n    p,values=x\n    rank=(p*len(values)+99)//100\n    return sorted(values)[rank-1]",
+    "tests": [
+      [
+        [
+          50,
+          [
+            4,
+            1,
+            2,
+            3
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          95,
+          [
+            1,
+            2,
+            40
+          ]
+        ],
+        40
+      ],
+      [
+        [
+          50,
+          [
+            5,
+            9,
+            3
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          1,
+          [
+            9
+          ]
+        ],
+        9
+      ],
+      [
+        [
+          100,
+          [
+            8,
+            4,
+            7
+          ]
+        ],
+        8
+      ],
+      [
+        [
+          75,
+          [
+            3,
+            8,
+            1,
+            2,
+            5
+          ]
+        ],
+        5
+      ]
+    ],
+    "hint": "When the desired rank falls between observations, which one first reaches the requested cumulative share?",
+    "trap": "Floor division rounds a fractional rank downward. That can hide the slowest event in a small sample. Round the rank upward before converting to an index.",
+    "field": [
+      "In a local Python file record at least 20 timings of sorting an identical synthetic list with `timeit.repeat` and number=1. Repeat the test with one deliberately larger input and label that run.",
+      "Compare the median with the nearest-rank 95th and 100th percentiles. For a library cross-check, NumPy’s percentile method named inverted_cdf uses the same rank convention.",
+      "Retain raw timings, sorted ranks and the Python version. Require nondecreasing p50, p95 and p100 under the stated rule. Explain why one slow sample might affect only the maximum."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/timeit.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.percentile.html"
+    ]
+  },
+  {
+    "s": 10,
+    "key": "regression-bisect",
+    "title": "Localize a regression by bisection",
+    "why": "A regression is a behavior that worked before a change and now fails. If the history has one transition from passing to failing, testing a midpoint discards approximately half the remaining candidates. This makes a long investigation practical. A flaky test or behavior that breaks and later recovers can violate the assumption. Verify the final suspected change and its parent separately before describing a cause. Version-control history can also contain merges, unlike this straight-line model.",
+    "er": "A unit knows an inventory report was correct last Monday and wrong by Friday. Checking Wednesday helps identify which half of the paper trail deserves closer attention.",
+    "demo": "low, high = 2, 10\nmid = (low+high)//2\nfailed = True\nif failed: high = mid\nprint(high-low)",
+    "steps": [
+      "The lower endpoint is already known good and the upper endpoint is already known bad. Integer division chooses a midpoint.",
+      "When the midpoint fails it becomes the new bad endpoint. Count the remaining distance, preserving the midpoint as a candidate."
+    ],
+    "task": "x is a nonempty list of up to 100 Boolean test failures. All false entries precede all true entries. Either group may be empty. Return the index of the first failure or −1 if every test passes. Implement by binary search in logarithmically many probes.",
+    "bad": "def solve(x):\n    lo,hi=0,len(x)-1\n    while lo<hi:\n        m=(lo+hi)//2\n        if x[m]: hi=m\n        else: lo=m+1\n    return lo",
+    "good": "def solve(x):\n    lo,hi=0,len(x)\n    while lo<hi:\n        m=(lo+hi)//2\n        if x[m]: hi=m\n        else: lo=m+1\n    return lo if lo<len(x) else -1",
+    "tests": [
+      [
+        [
+          false,
+          true,
+          true
+        ],
+        1
+      ],
+      [
+        [
+          false
+        ],
+        -1
+      ],
+      [
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        -1
+      ],
+      [
+        [
+          true
+        ],
+        0
+      ],
+      [
+        [
+          true,
+          true,
+          true
+        ],
+        0
+      ],
+      [
+        [
+          false,
+          false,
+          false,
+          true
+        ],
+        3
+      ]
+    ],
+    "hint": "Is there necessarily a failing revision in the list? What would the last candidate mean if the entire list is good?",
+    "trap": "The faulty search assumes the final element is bad and returns an index even on a clean history. Represent the no-failure position separately or verify the candidate before returning it.",
+    "field": [
+      "In a new local throwaway Git repository commit four small revisions of a deterministic check. Let the first two print PASS and the last two print FAIL. Start with a clean working tree and run `git bisect start HEAD HEAD~3`.",
+      "Run the check at each proposed revision and mark it with `git bisect good` or `git bisect bad`. Inspect `git bisect log` and end with `git bisect reset`.",
+      "Keep the log and the first failing commit ID. Verify that revision three fails and revision two passes. Explain why a test with random failures could point to the wrong commit."
+    ],
+    "refs": [
+      "https://git-scm.com/docs/git-bisect",
+      "https://git-scm.com/docs/git-init",
+      "https://git-scm.com/docs/git-commit"
+    ]
+  },
+  {
+    "s": 11,
+    "key": "combined-state",
+    "title": "Combine two finite-state rules",
+    "why": "A finite-state machine stores a limited summary of the input seen so far. If two decisions each need only a few states, a pair of those states can track both decisions while reading each symbol once. This construction is useful when a message must satisfy multiple independent rules. The number of possible pairs is the product of the two state counts, although some pairs may never occur.",
+    "er": "A dispatch board tracks whether the last message was a pickup and whether an even number of carts has moved. A single colored marker cannot always preserve both facts.",
+    "demo": "odd = False\nends_b = False\nfor ch in \"BAA\":\n    if ch == \"A\": odd = not odd\n    ends_b = ch == \"B\"\nprint(odd, ends_b)",
+    "steps": [
+      "The first Boolean flips each time an A arrives. It records parity, which distinguishes even and odd counts.",
+      "The other Boolean is overwritten on every symbol to track the current ending. Trace both columns together for all three steps."
+    ],
+    "task": "x is a string of at most 80 characters over A and B, including the empty string. Return true exactly when the string contains an even number of As, including zero, and ends with B. Use a single pass with constant extra storage.",
+    "bad": "def solve(x):\n    odd = False\n    seen_b = False\n    for ch in x:\n        if ch==\"A\": odd=not odd\n        if ch==\"B\": seen_b=True\n    return seen_b and not odd",
+    "good": "def solve(x):\n    odd = False\n    ends_b = False\n    for ch in x:\n        if ch==\"A\": odd=not odd\n        ends_b=ch==\"B\"\n    return ends_b and not odd",
+    "tests": [
+      [
+        "AAB",
+        true
+      ],
+      [
+        "BAA",
+        false
+      ],
+      [
+        "ABA",
+        false
+      ],
+      [
+        "",
+        false
+      ],
+      [
+        "B",
+        true
+      ],
+      [
+        "AB",
+        false
+      ],
+      [
+        "BBAAAA",
+        false
+      ]
+    ],
+    "hint": "Does a B in the middle satisfy the ending condition? Can you change the final letter while keeping the A count even?",
+    "trap": "The flawed Boolean remembers whether B appeared anywhere. The final-symbol property needs a fresh value after every character. The parity property needs its history.",
+    "field": [
+      "Create a Python test file with `itertools.product`. Enumerate all words over A and B of lengths zero through five, converting each tuple to a string.",
+      "Compare your streaming recognizer to the direct specification using count and endswith. Record every discrepancy with the state trace.",
+      "Keep the test script and a summary. Require agreement on all 63 words. Explain what this finite check misses and how induction over the two state components could strengthen it."
+    ],
+    "refs": [
+      "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/resources/introduction-finite-automata-regular-expressions/",
+      "https://docs.python.org/3/library/itertools.html#itertools.product"
+    ]
+  },
+  {
+    "s": 11,
+    "key": "nesting-stack",
+    "title": "Check ordered delimiter nesting",
+    "why": "A balanced message can contain nested pairs of delimiters. Counting open and close symbols is insufficient because their order determines which closer belongs to which opener. A stack stores the most recent unmatched opener at its top. A closer consumes that opener only if the types match. This gives a simple model of a pushdown automaton. Unlike a fixed list of states, its memory can grow with nesting depth.",
+    "er": "A nurse inventories a large supply case containing smaller sealed kits. The innermost opened kit must be closed before the surrounding case can be resealed.",
+    "demo": "stack = []\nfor token in \"([\": stack.append(token)\nlast = stack.pop()\nprint(last, len(stack))",
+    "steps": [
+      "Append places each opening symbol at the top of a list used as a stack.",
+      "Pop removes the last symbol that entered. Read the removed symbol and the size of the remaining stack separately."
+    ],
+    "task": "x is a string of at most 80 parentheses and square brackets. Return true for a correctly nested sequence, including the empty string. Each closer must match the latest unmatched opener. All openers must be closed.",
+    "bad": "def solve(x):\n    return x.count(\"(\")==x.count(\")\") and x.count(\"[\")==x.count(\"]\")",
+    "good": "def solve(x):\n    stack=[]\n    pairs={\")\":\"(\",\"]\":\"[\"}\n    for ch in x:\n        if ch in \"([\": stack.append(ch)\n        elif not stack or stack.pop()!=pairs[ch]: return False\n    return not stack",
+    "tests": [
+      [
+        "([])",
+        true
+      ],
+      [
+        "([)]",
+        false
+      ],
+      [
+        ")(",
+        false
+      ],
+      [
+        "",
+        true
+      ],
+      [
+        "(()",
+        false
+      ],
+      [
+        "[]()",
+        true
+      ],
+      [
+        "][",
+        false
+      ]
+    ],
+    "hint": "Can you keep all four symbol totals unchanged while moving one closer to an impossible position?",
+    "trap": "Equal totals do not capture nesting. Check the current top on every closing symbol, reject a closer with no opener and verify the stack is empty at the end.",
+    "field": [
+      "Create a standalone Python test with an optional trace that logs symbol, stack before and stack after. Feed it two balanced examples and one with crossed delimiters.",
+      "Add a missing closer and a closer at position zero. Compare your failure position with a hand trace. Keep invalid strings as data, never as code.",
+      "Save traces for the three failures. Require immediate rejection for a crossed pair and an unexpected closer, but only an end-of-input failure for missing closure. Explain the memory cost of deeper nesting."
+    ],
+    "refs": [
+      "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/resources/mit18_404f20_lec4-1/",
+      "https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl02.html"
+    ]
+  },
+  {
+    "s": 11,
+    "key": "bounded-machine",
+    "title": "Distinguish loops from an exhausted budget",
+    "why": "Observing a computation for a fixed time can reveal a halt without proving that every unfinished run will continue forever. A deterministic machine with a finite state list permits a stronger test. If its complete state repeats, all future transitions must repeat as well. This reasoning depends on the state really being complete. A repeated program line alone is weak evidence when hidden memory, user input or counters can change.",
+    "er": "An automated cart follows a fixed sign at every junction. Returning to the same junction guarantees a loop only if the signs and relevant cart state cannot change.",
+    "demo": "links = [1,2,1]\nnode = 0\nfor step in range(3):\n    node = links[node]\nprint(node)",
+    "steps": [
+      "Each array position describes a state and holds the destination of its one transition. Start at state zero.",
+      "Follow exactly three edges, checking whether a complete state has appeared before. The printed value is a state number."
+    ],
+    "task": "x is [links, budget]. Links has 1..30 integers, each −1 for halt or a valid zero-based state index. Budget is 0..40. Start at index 0. Inspect the initial state and every state reached by at most budget transitions. Return \"halt\" on reaching −1, \"loop\" on revisiting an index, otherwise \"unknown\". An edge to −1 costs one transition.",
+    "bad": "def solve(x):\n    links,budget = x\n    node=0\n    for _ in range(budget):\n        node=links[node]\n        if node==-1: return \"halt\"\n    return \"loop\"",
+    "good": "def solve(x):\n    links,budget = x\n    seen=set()\n    node=0\n    for step in range(budget+1):\n        if node==-1: return \"halt\"\n        if node in seen: return \"loop\"\n        if step==budget: break\n        seen.add(node)\n        node=links[node]\n    return \"unknown\"",
+    "tests": [
+      [
+        [
+          [
+            -1
+          ],
+          1
+        ],
+        "halt"
+      ],
+      [
+        [
+          [
+            1,
+            -1
+          ],
+          1
+        ],
+        "unknown"
+      ],
+      [
+        [
+          [
+            0
+          ],
+          0
+        ],
+        "unknown"
+      ],
+      [
+        [
+          [
+            0
+          ],
+          1
+        ],
+        "loop"
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            1
+          ],
+          3
+        ],
+        "loop"
+      ],
+      [
+        [
+          [
+            1,
+            -1
+          ],
+          2
+        ],
+        "halt"
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            -1
+          ],
+          2
+        ],
+        "unknown"
+      ]
+    ],
+    "hint": "What did you actually observe at the last permitted state? Can the next unobserved transition still lead to a halt?",
+    "trap": "The faulty simulator equates exhausted time with a proven cycle. Only a repeated full state establishes this loop. A budget ending earlier yields an inconclusive result.",
+    "field": [
+      "In VS Code create a Python simulator for a finite transition table. Log the initial state and each visited index with a step number. Use a breakpoint before reading the next edge.",
+      "Run a path with four states followed by halt, once with a budget of three and once with four. Then redirect the final edge back to the second state.",
+      "Keep the traces labeled unknown, halt and loop. Explain why an interpreter with mutable unbounded memory could revisit an instruction without repeating its complete state."
+    ],
+    "refs": [
+      "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/resources/lecture-8-undecidability/",
+      "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/resources/introduction-finite-automata-regular-expressions/"
+    ]
+  },
+  {
+    "s": 11,
+    "key": "lexer-priority",
+    "title": "Choose the longest operator",
+    "why": "A lexer groups source characters into tokens. If both a single character and a longer sequence form a valid operator, consuming the shorter option too early can change the entire program. A longest-match rule prefers the longest token starting at the current position. After consuming it, scanning continues at the first unused character. The exact set of legal tokens belongs to the language specification. Our tiny language deliberately omits numbers and names.",
+    "er": "An ER logistics operator uses one mark for acknowledgment and two adjacent marks for completed delivery. Reading the first mark too early destroys the longer code.",
+    "demo": "source = \"=>=\"\nfirst = \"=>\" if source.startswith(\"=>\") else \"=\"\nrest = source[len(first):]\nprint(first, rest)",
+    "steps": [
+      "Startswith checks a candidate token without consuming it. The longer candidate gets first consideration.",
+      "Slice from the length of the chosen token. The remaining characters may start an entirely different token."
+    ],
+    "task": "x contains up to 50 characters drawn only from < and =. Valid tokens are <=, ==, < and =. Starting at the left, consume the longest possible token at each position. Return an ordered list of strings. Empty input returns [].",
+    "bad": "def solve(x):\n    return list(x)",
+    "good": "def solve(x):\n    out=[]\n    i=0\n    while i<len(x):\n        pair=x[i:i+2]\n        token=pair if pair in (\"<=\",\"==\") else x[i]\n        out.append(token)\n        i+=len(token)\n    return out",
+    "tests": [
+      [
+        "<<",
+        [
+          "<",
+          "<"
+        ]
+      ],
+      [
+        "<=",
+        [
+          "<="
+        ]
+      ],
+      [
+        "===",
+        [
+          "==",
+          "="
+        ]
+      ],
+      [
+        "",
+        []
+      ],
+      [
+        "=<",
+        [
+          "=",
+          "<"
+        ]
+      ],
+      [
+        "<===",
+        [
+          "<=",
+          "=="
+        ]
+      ],
+      [
+        "<<=",
+        [
+          "<",
+          "<="
+        ]
+      ]
+    ],
+    "hint": "Can two adjacent characters represent one operation? Where should the next scan start once a pair has been consumed?",
+    "trap": "Treating each character as a token splits multi-character operators. Inspect the longest permitted prefix at each position and advance by its exact length.",
+    "field": [
+      "Open a local Python shell. Use `tokenize.generate_tokens(io.StringIO(\"a <= b == c\").readline)` after importing tokenize and io. Print only operator tokens with their start and end positions.",
+      "Compare the observed token boundaries with a hand trace. Change the source to two separate assignments on adjacent lines and inspect their single-character operators.",
+      "Keep both token lists. Require one token for each complete comparison operator and separate single-character assignments. Explain why tokenization alone cannot prove the expression is valid."
+    ],
+    "refs": [
+      "https://docs.python.org/3/reference/lexical_analysis.html",
+      "https://docs.python.org/3/library/tokenize.html",
+      "https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl01.html"
+    ]
+  },
+  {
+    "s": 11,
+    "key": "left-association",
+    "title": "Preserve associativity when parsing",
+    "why": "Operator precedence chooses which kinds of operations bind more tightly. Associativity determines how repeated operators at the same precedence group together. Ordinary subtraction groups from the left in Python. A recursive parser that consumes the entire remaining expression as the right operand instead creates a right-grouped tree. That produces different values even when all symbols and numbers were tokenized correctly. Parentheses can override the default grouping.",
+    "er": "A coordinator starts with a count of carts and subtracts two separate transfers in order. Treating the second transfer as a correction to the first changes the final inventory.",
+    "demo": "items = [18, 4, 3]\nleft = items[0] - items[1]\nright = items[1] - items[2]\nprint(left-items[2] == items[0]-right)",
+    "steps": [
+      "The left branch subtracts the second quantity from the first before consuming the third quantity.",
+      "The other branch combines the last two first. Trace each grouping separately before comparing."
+    ],
+    "task": "x is a list of 1..40 integers representing operands separated by subtraction signs, without parentheses. Return the integer result of applying subtraction from left to right. One operand returns itself. Do not evaluate source strings.",
+    "bad": "def solve(x):\n    acc=x[-1]\n    for n in reversed(x[:-1]): acc=n-acc\n    return acc",
+    "good": "def solve(x):\n    acc=x[0]\n    for n in x[1:]: acc-=n\n    return acc",
+    "tests": [
+      [
+        [
+          9,
+          4
+        ],
+        5
+      ],
+      [
+        [
+          12,
+          5,
+          1
+        ],
+        6
+      ],
+      [
+        [
+          4,
+          3,
+          2
+        ],
+        -1
+      ],
+      [
+        [
+          6
+        ],
+        6
+      ],
+      [
+        [
+          5,
+          2,
+          0
+        ],
+        3
+      ],
+      [
+        [
+          20,
+          3,
+          -2,
+          1
+        ],
+        18
+      ]
+    ],
+    "hint": "Can you tell which grouping was used with only two operands? What is the shortest expression whose two groupings disagree?",
+    "trap": "The incorrect traversal builds the subtraction chain from the right. Start with the first operand and apply each remaining subtraction to the running left result.",
+    "field": [
+      "In a Python shell import ast and print `ast.dump(ast.parse(\"9-5-2\", mode=\"eval\"), indent=2)`. Find the nested BinOp under the root.",
+      "Repeat with `9-(5-2)` as the expression. Compare which child contains the nested operation and calculate both results by hand.",
+      "Retain the two trees and the two different values. Require the unparenthesized version to group on the left. Explain why subtraction exposes a grouping error that small integer addition can conceal."
+    ],
+    "refs": [
+      "https://docs.python.org/3/reference/expressions.html#operator-precedence",
+      "https://docs.python.org/3/library/ast.html",
+      "https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl02.html"
+    ]
+  },
+  {
+    "s": 11,
+    "key": "scope-resolution",
+    "title": "Resolve a name through nested scopes",
+    "why": "A scope is a region in which a name can refer to a particular binding. Under lexical scoping, nested definitions can refer to bindings in enclosing source regions. An inner binding with the same name shadows an outer one. A binding whose value is zero still counts. The model here uses a stack of completed dictionaries. Real languages add rules for declarations, lifetimes, globals and references made before assignment.",
+    "er": "A unit-specific supply location overrides the hospital-wide default for that unit. A missing unit entry allows the coordinator to consult the broader directory.",
+    "demo": "outer = {\"code\":5}\ninner = {\"code\":0}\nvalue = inner[\"code\"] if \"code\" in inner else outer[\"code\"]\nprint(value)",
+    "steps": [
+      "The membership check tests whether the name is present. It does not test the truth value of the associated number.",
+      "When the inner mapping contains the name, stop searching before consulting the outer mapping."
+    ],
+    "task": "x is [scopes, key]. Scopes is a list of at most 12 dictionaries from outermost to innermost, mapping nonempty string names to integers. Return the first binding found when searching the innermost scope then its enclosing scopes, or None if absent. Zero is valid.",
+    "bad": "def solve(x):\n    scopes,key=x\n    for d in scopes:\n        if key in d: return d[key]\n    return None",
+    "good": "def solve(x):\n    scopes,key=x\n    for d in reversed(scopes):\n        if key in d: return d[key]\n    return None",
+    "tests": [
+      [
+        [
+          [
+            {
+              "a": 1
+            }
+          ],
+          "a"
+        ],
+        1
+      ],
+      [
+        [
+          [
+            {
+              "a": 1
+            },
+            {
+              "a": 2
+            }
+          ],
+          "a"
+        ],
+        2
+      ],
+      [
+        [
+          [
+            {
+              "b": 9
+            },
+            {},
+            {
+              "b": 0
+            }
+          ],
+          "b"
+        ],
+        0
+      ],
+      [
+        [
+          [],
+          "a"
+        ],
+        null
+      ],
+      [
+        [
+          [
+            {
+              "a": 4
+            },
+            {}
+          ],
+          "a"
+        ],
+        4
+      ],
+      [
+        [
+          [
+            {
+              "x": 3
+            },
+            {
+              "z": 2
+            }
+          ],
+          "y"
+        ],
+        null
+      ],
+      [
+        [
+          [
+            {
+              "a": -1
+            },
+            {
+              "a": 0
+            },
+            {
+              "a": 5
+            }
+          ],
+          "a"
+        ],
+        5
+      ]
+    ],
+    "hint": "If two scopes define the same name, which binding is closest to the place that uses it? Is a zero-valued binding present?",
+    "trap": "The search begins at the global end and returns a shadowed binding. Search from the nearest scope outward and decide by membership.",
+    "field": [
+      "In a local Python file write an outer function with `code = 8` and a nested function returning code. Print its result. Add `code = 0` inside the nested function before its return and run again.",
+      "Use the VS Code debugger to inspect local variables in the inner function. Remove the shadowing assignment and inspect the captured name in the second run.",
+      "Record both results and the source change. Require local zero to win when present and the enclosing value otherwise. Explain when explicit function parameters improve readability over captured names."
+    ],
+    "refs": [
+      "https://docs.python.org/3/reference/executionmodel.html",
+      "https://docs.python.org/3/library/symtable.html"
+    ]
+  },
+  {
+    "s": 11,
+    "key": "stack-evaluation",
+    "title": "Evaluate a postfix expression",
+    "why": "A stack machine can evaluate arithmetic without parentheses once the order of operations is encoded in the instruction stream. In postfix notation an operator follows both operands. The last value pushed is the right operand. Popping in the wrong order can pass every addition test and still fail on subtraction. A complete evaluator also checks that an operation has enough inputs and that one final value remains. Here the supplied expressions are valid.",
+    "er": "Two labeled supply notes are stacked in arrival order. The note retrieved first was placed last. Reconstruct the original order before calculating the difference between the notes.",
+    "demo": "stack = [15, 6]\nright = stack.pop()\nleft = stack.pop()\nstack.append(left - right)\nprint(stack[0])",
+    "steps": [
+      "The last item in the list leaves first. Name each removed value according to its original operand position.",
+      "The result replaces both consumed operands. Read the single remaining value after the push."
+    ],
+    "task": "x is a valid postfix expression of 1..40 tokens, each an integer or one of the strings \"+\" and \"-\". Each operator consumes the previous two stack values as left and right operands. Exactly one value remains. Return that integer without evaluating source text.",
+    "bad": "def solve(x):\n    stack=[]\n    for token in x:\n        if isinstance(token,int): stack.append(token)\n        else:\n            a,b=stack.pop(),stack.pop()\n            stack.append(a+b if token==\"+\" else a-b)\n    return stack[0]",
+    "good": "def solve(x):\n    stack=[]\n    for token in x:\n        if isinstance(token,int): stack.append(token)\n        else:\n            b,a=stack.pop(),stack.pop()\n            stack.append(a+b if token==\"+\" else a-b)\n    return stack[0]",
+    "tests": [
+      [
+        [
+          3,
+          4,
+          "+"
+        ],
+        7
+      ],
+      [
+        [
+          9,
+          4,
+          "-"
+        ],
+        5
+      ],
+      [
+        [
+          7,
+          1,
+          3,
+          "+",
+          "-"
+        ],
+        3
+      ],
+      [
+        [
+          8
+        ],
+        8
+      ],
+      [
+        [
+          5,
+          5,
+          "-"
+        ],
+        0
+      ],
+      [
+        [
+          2,
+          7,
+          "-",
+          3,
+          "+"
+        ],
+        -2
+      ]
+    ],
+    "hint": "What expression would make the order of the two pops visible? Does addition alone distinguish them?",
+    "trap": "The faulty evaluator treats the first value popped as the left operand. Restore the original order before applying a noncommutative operation.",
+    "field": [
+      "In a local Python shell define a two-argument function returning `a-b` and inspect it with `dis.dis` after importing dis. Use variable arguments so the calculation is not folded into a constant.",
+      "Write out the stack just after loading both operands and just after the subtraction. Repeat for `b-a` and inspect the input order. Exact instruction names vary by Python version.",
+      "Save the disassembly with the Python version and verify both values using unequal operands. Explain why two equal operands would conceal the error."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/dis.html",
+      "https://docs.python.org/3/reference/expressions.html#operator-precedence"
+    ]
+  },
+  {
+    "s": 11,
+    "key": "constant-fold",
+    "title": "Fold constants without losing structure",
+    "why": "A compiler can sometimes compute part of an expression before the program runs. This is called constant folding. A subtree made only of known integer additions has the same result on every execution, so the compiler can replace that subtree with its value. A variable may change between runs and must remain symbolic. This transformation preserves a small pure language. Operations with side effects or exceptions need stronger checks before being moved.",
+    "er": "A shift report always includes two fixed storage areas plus a changing cart count. The fixed areas can be totaled in advance, but the cart count must be read each shift.",
+    "demo": "tree = [4, [2, 3]]\ninside = sum(tree[1])\nprint([tree[0], inside])",
+    "steps": [
+      "The nested pair describes a smaller addition inside a larger one. Both elements of that inner pair are known integers.",
+      "The example replaces only the inner pair with its total. Consider what a second pass could do to the resulting tree."
+    ],
+    "task": "x is a tree with depth at most eight. A leaf is an integer constant or a nonempty variable name string. Each two-element list means addition. Recursively replace any pair of folded integers by their sum. Preserve names, operand order and other pairs as lists. Return the folded tree.",
+    "bad": "def solve(x):\n    if not isinstance(x,list): return x\n    if all(isinstance(n,int) for n in x): return sum(x)\n    return x",
+    "good": "def solve(x):\n    def fold(node):\n        if not isinstance(node,list): return node\n        a,b=map(fold,node)\n        if isinstance(a,int) and isinstance(b,int): return a+b\n        return [a,b]\n    return fold(x)",
+    "tests": [
+      [
+        [
+          2,
+          3
+        ],
+        5
+      ],
+      [
+        [
+          "x",
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          "x",
+          3
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        6
+      ],
+      [
+        "x",
+        "x"
+      ],
+      [
+        -2,
+        -2
+      ],
+      [
+        [
+          [
+            8,
+            -4
+          ],
+          [
+            "a",
+            2
+          ]
+        ],
+        [
+          4,
+          [
+            "a",
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          1,
+          "x"
+        ],
+        [
+          1,
+          "x"
+        ]
+      ]
+    ],
+    "hint": "What happens when a child becomes a constant only after its own children have been processed?",
+    "trap": "Testing only the outer pair misses constant subtrees. Process both children first. Reconsider the parent once their simpler representations are known.",
+    "field": [
+      "Open a Python shell and define two functions returning `x + (2 + 3)` and `x + 5`. Inspect both with dis.dis. Look for constant loads and runtime operations.",
+      "Compare a third function with `(x + 2) + 3` using ordinary integer inputs only. Inspect the instruction counts separately from the resulting values.",
+      "Save the Python version, disassemblies and outputs for −1, 0 and 7. Require equal integer results. Explain why the optimizer may avoid reassociating an unknown object’s overloaded addition."
+    ],
+    "refs": [
+      "https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl04.html",
+      "https://docs.python.org/3/library/dis.html",
+      "https://docs.python.org/3/library/ast.html"
+    ]
+  },
+  {
+    "s": 11,
+    "key": "halving-cost",
+    "title": "Count halving passes precisely",
+    "why": "Complexity classes describe how work grows as an input changes. Repeatedly halving a positive number of remaining candidates gives logarithmic growth in the number of rounds. Rounding upward matters in the exact count because an unpaired item can survive to the next round. A count of rounds and a count of every operation performed in those rounds are different quantities. Here we measure rounds only, using integers so threshold cases stay exact.",
+    "er": "An equipment audit compares two storage lists at a time. An unpaired list advances to the next round even though nobody compared it during the current round.",
+    "demo": "active = 9\nfor _ in range(2):\n    active = (active + 1) // 2\nprint(active)",
+    "steps": [
+      "Each pair produces one survivor. Adding one before integer division preserves any unpaired item.",
+      "Run the same recurrence twice. The number printed counts survivors, while the implementation challenge asks for rounds."
+    ],
+    "task": "x is a positive integer up to 1000000000. Every parallel round reduces n remaining items to ceil(n/2) using integer arithmetic. Return the number of rounds until one remains, with zero rounds for one item.",
+    "bad": "def solve(x):\n    n=x\n    passes=0\n    while n>1:\n        n//=2\n        passes+=1\n    return passes",
+    "good": "def solve(x):\n    n=x\n    passes=0\n    while n>1:\n        n=(n+1)//2\n        passes+=1\n    return passes",
+    "tests": [
+      [
+        8,
+        3
+      ],
+      [
+        9,
+        4
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        16,
+        4
+      ],
+      [
+        17,
+        5
+      ],
+      [
+        1000000000,
+        30
+      ]
+    ],
+    "hint": "What happens to a single unpaired item? Compare an exact power of two with the next larger number.",
+    "trap": "The floor-based update removes an unmatched item early. Round upward at each step. The exact count increases just above powers of two.",
+    "field": [
+      "In a Python script print the observed round count for the inputs one below, at and one above each power of two from 4 to 1024. Record the active count after each pass.",
+      "Cross-check your results with `(n-1).bit_length()`. Also count the pairs compared in every round and sum those comparisons.",
+      "Keep the table. Require each round count to agree with the independent check and each total comparison count to equal n minus one. Explain why total work can grow faster than parallel depth."
+    ],
+    "refs": [
+      "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/resources/lecture-12-time-complexity/",
+      "https://docs.python.org/3/library/stdtypes.html#int.from_bytes"
+    ]
+  }
+]

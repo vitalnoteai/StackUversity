@@ -1,0 +1,346 @@
+[
+ {
+  "s": 2,
+  "key": "status-columns",
+  "title": "Read a Git working tree",
+  "refs": [
+   "https://git-scm.com/docs/git-status",
+   "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+  ],
+  "why": "Short Git status uses two columns before a filename. For ordinary tracked files, the first compares the staged snapshot with the last commit. The second compares the working file with the staged snapshot. A space means no difference in that position. A file can have staged and unstaged edits at the same time. Use this distinction to prevent an unfinished edit from entering a commit or an intended fix from being left out.",
+  "er": "One handoff version has been signed while a newer change remains on a private worksheet. Check which copy will actually be transmitted.",
+  "demo": "rows = [\"M  a.py\", \" M b.py\"]\nprint(rows[0][0] == rows[1][0])",
+  "steps": [
+   "Each string starts with two meaningful positions. Do not strip leading spaces.",
+   "Read the first character from each string before comparing them."
+  ],
+  "task": "x is a list of two-character Git status codes from \"M \", \" M\", \"MM\", \"A \", \"AM\", \"D \" or \"??\". Return the number of paths with a staged change. Treat untracked paths as unstaged.",
+  "bad": "def solve(x):\n    return sum(code[1] == \"M\" for code in x)",
+  "good": "def solve(x):\n    return sum(code[0] in \"MAD\" for code in x)",
+  "tests": [
+   [
+    [
+     "MM"
+    ],
+    1
+   ],
+   [
+    [
+     " M"
+    ],
+    0
+   ],
+   [
+    [
+     "M ",
+     "??"
+    ],
+    1
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     "A ",
+     "D "
+    ],
+    2
+   ],
+   [
+    [
+     "AM",
+     "MM",
+     "??"
+    ],
+    2
+   ]
+  ],
+  "hint": "Which column describes what the next commit would contain?",
+  "trap": "Reading the working-tree column answers a different question. Untracked rows have a special marker and do not count.",
+  "field": [
+   "Use an empty local Git repository. Write a practice file, stage it and edit it again before committing. Run `git status --short`.",
+   "Compare `git diff` with `git diff --staged`. Predict which contents would enter the commit without changing the index.",
+   "Save a redacted status row and identify the two versions by a line of synthetic content. Explain why stripping whitespace from the row is unsafe."
+  ]
+ },
+ {
+  "s": 2,
+  "key": "safe-paths",
+  "title": "Resolve a project-relative path",
+  "refs": [
+   "https://docs.python.org/3/library/pathlib.html",
+   "https://ubuntu.com/server/docs/tutorial/cli-in-depth/"
+  ],
+  "why": "A relative path is interpreted from a working directory. A dot stays in place and a pair of dots step up one level. In a virtual project tree you can track positions with a stack of folder names. A move beyond the root should be detected at the moment it occurs. This exercise models plain text paths only. A real filesystem also has symbolic links, permissions and platform-specific rules.",
+  "er": "An equipment runner can move back from a supply closet to its unit. Once at the top of a site map a further step upward leaves the site.",
+  "demo": "parts = [\"team\",\"logs\"]\nparts.pop()\nparts.append(\"notes\")\nprint(\"/\".join(parts))",
+  "steps": [
+   "Removing the last component moves one level toward the root.",
+   "Append a new child and use the separator only when rendering the result."
+  ],
+  "task": "x is a relative slash-separated path of letters, dots and empty components. Ignore empty parts and \".\". For \"..\" remove one saved component or return \"OUT\" immediately if there is none. Return the normalized relative path or \".\" for the root. No links or real filesystem.",
+  "bad": "def solve(x):\n    stack=[]\n    for p in x.split(\"/\"):\n        if p in (\"\",\".\"): continue\n        if p==\"..\":\n            if stack: stack.pop()\n        else: stack.append(p)\n    return \"/\".join(stack) or \".\"",
+  "good": "def solve(x):\n    stack=[]\n    for p in x.split(\"/\"):\n        if p in (\"\",\".\"): continue\n        if p==\"..\":\n            if not stack: return \"OUT\"\n            stack.pop()\n        else: stack.append(p)\n    return \"/\".join(stack) or \".\"",
+  "tests": [
+   [
+    "a/../b",
+    "b"
+   ],
+   [
+    "../b",
+    "OUT"
+   ],
+   [
+    "a/b/../../..",
+    "OUT"
+   ],
+   [
+    "",
+    "."
+   ],
+   [
+    "a//./b",
+    "a/b"
+   ],
+   [
+    "a/..",
+    "."
+   ],
+   [
+    "a/../../c",
+    "OUT"
+   ]
+  ],
+  "hint": "What happens if the traversal starts at the root and its very first component is a parent?",
+  "trap": "Ignoring an impossible upward move hides an out-of-bounds request. Detect the empty stack before removal.",
+  "field": [
+   "Use Bash in a new local practice directory. Create `mkdir -p team/logs team/notes`. Enter team/logs, then run `cd ../notes` and `pwd`.",
+   "Compare the printed path with `python -c \"from pathlib import Path; print(Path.cwd())\"`. Draw a case where a symbolic link would need extra care.",
+   "Save the working paths and explain the difference between the string model and the filesystem."
+  ]
+ },
+ {
+  "s": 2,
+  "key": "version-order",
+  "title": "Compare package releases numerically",
+  "refs": [
+   "https://packaging.python.org/en/latest/specifications/version-specifiers/",
+   "https://pip.pypa.io/en/stable/reference/requirements-file-format/"
+  ],
+  "why": "Release numbers are structured fields. Alphabetical comparison can put version 10 before 2 because it examines characters from left to right. Split a simple dotted release into numeric components and compare the first pair that differs. A real package manager must also handle prereleases, local labels and other conventions. This small exercise deliberately accepts only three numeric components. Delegate the complete specification to packaging tools in production.",
+  "er": "A running sequence of supply orders numbered 8, 9 and 10 should follow their numeric sequence even when the record names are text.",
+  "demo": "s = \"3.10.4\"\nparts = tuple(int(t) for t in s.split(\".\"))\nprint(parts[1] > 9)",
+  "steps": [
+   "Split a version at dots before converting each part.",
+   "Index one selects the middle numeric component."
+  ],
+  "task": "x is [installed, minimum]. Each version contains exactly three nonnegative decimal integer fields separated by dots. Return a Boolean indicating whether installed is at least minimum using numeric release order.",
+  "bad": "def solve(x):\n    return x[0] >= x[1]",
+  "good": "def solve(x):\n    def fields(v): return tuple(map(int,v.split(\".\")))\n    return fields(x[0]) >= fields(x[1])",
+  "tests": [
+   [
+    [
+     "1.5.0",
+     "1.4.0"
+    ],
+    true
+   ],
+   [
+    [
+     "1.10.0",
+     "1.9.0"
+    ],
+    true
+   ],
+   [
+    [
+     "2.9.0",
+     "2.10.0"
+    ],
+    false
+   ],
+   [
+    [
+     "0.0.1",
+     "0.0.1"
+    ],
+    true
+   ],
+   [
+    [
+     "10.0.0",
+     "9.0.0"
+    ],
+    true
+   ],
+   [
+    [
+     "1.0.0",
+     "2.0.0"
+    ],
+    false
+   ]
+  ],
+  "hint": "Which character would a text comparison inspect first when the numbers have different widths?",
+  "trap": "Text ordering treats each digit independently. Compare numeric fields in order, then stop at the first difference.",
+  "field": [
+   "In a disposable virtual environment run `python -m pip install packaging`. Compare your results to packaging.version.Version on your three-field examples.",
+   "Try an additional prerelease such as 2.0rc1 with Version. Record why the simplified parser has no safe interpretation of it.",
+   "Save the versions and comparison outcomes with the environment details. Explain where the custom contract ends."
+  ]
+ },
+ {
+  "s": 2,
+  "key": "exit-status",
+  "title": "Find the first failed build step",
+  "refs": [
+   "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+   "https://ubuntu.com/server/docs/tutorial/cli-in-depth/"
+  ],
+  "why": "A process can write a friendly message and still fail. A shell also receives an exit status, conventionally zero for success and nonzero for failure. A pipeline must decide which steps may proceed after a failure and how it will preserve the original diagnosis. Stopping at the first required failure gives downstream work a clear prerequisite. Cleanup may still need to run separately.",
+  "er": "A closing checklist has several required checks. A later successful count cannot erase the first unresolved discrepancy.",
+  "demo": "codes = [0,2,0]\nprint(all(code == 0 for code in codes))",
+  "steps": [
+   "The generator creates one Boolean per status.",
+   "All requires every status to represent success, even when the final status is zero."
+  ],
+  "task": "x is an ordered list of integer process exit statuses. Return the first nonzero status. Return 0 for an empty list or complete success. Any nonzero code indicates failure.",
+  "bad": "def solve(x):\n    return x[-1] if x else 0",
+  "good": "def solve(x):\n    return next((n for n in x if n != 0),0)",
+  "tests": [
+   [
+    [
+     0
+    ],
+    0
+   ],
+   [
+    [
+     1,
+     0
+    ],
+    1
+   ],
+   [
+    [
+     3,
+     4
+    ],
+    3
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     0,
+     0,
+     2
+    ],
+    2
+   ],
+   [
+    [
+     0,
+     7,
+     0,
+     0
+    ],
+    7
+   ]
+  ],
+  "hint": "Does a later successful command change what happened during an earlier stage?",
+  "trap": "The last status can hide an earlier failure. Search in execution order and preserve the first nonzero result.",
+  "field": [
+   "In Bash run `python -c \"raise SystemExit(3)\"` then immediately `echo $?`. In PowerShell use `$LASTEXITCODE`. Repeat with zero.",
+   "Chain two harmless local scripts with a success condition and log which ones run after each status.",
+   "Record the traces and show where cleanup belongs when the main task fails."
+  ]
+ },
+ {
+  "s": 2,
+  "key": "bisect-changes",
+  "title": "Find the earliest broken revision",
+  "refs": [
+   "https://git-scm.com/docs/git-bisect",
+   "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+  ],
+  "why": "When commits form a known sequence of working versions followed by failing versions, a test at the midpoint can discard part of the search interval. Finding a failure is only half the task. You must still rule out an earlier failure. Keep the left boundary inclusive and represent the past-the-end position separately. The method depends on a stable test and a single transition.",
+  "er": "Equipment checks show a seal becoming loose between inspections. Finding a later failed check narrows the window but leaves earlier checks to investigate.",
+  "demo": "from bisect import bisect_left\nversions = [0,0,1,1,1]\nprint(bisect_left(versions,1))",
+  "steps": [
+   "The status list has all good entries before all failures.",
+   "The insertion point on the left of the matching run is the first failing position."
+  ],
+  "task": "x is a list of zeroes followed by ones, either part possibly empty. Return the zero-based position of the first one or len(x) if there is no failure. Aim for logarithmic search.",
+  "bad": "def solve(x):\n    lo,hi=0,len(x)\n    while lo<hi:\n        m=(lo+hi)//2\n        if x[m]: return m\n        lo=m+1\n    return lo",
+  "good": "def solve(x):\n    lo,hi=0,len(x)\n    while lo<hi:\n        m=(lo+hi)//2\n        if x[m]: hi=m\n        else: lo=m+1\n    return lo",
+  "tests": [
+   [
+    [
+     0,
+     1
+    ],
+    1
+   ],
+   [
+    [
+     1,
+     1,
+     1
+    ],
+    0
+   ],
+   [
+    [
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    1
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     0,
+     0
+    ],
+    2
+   ],
+   [
+    [
+     0,
+     0,
+     1
+    ],
+    2
+   ],
+   [
+    [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    2
+   ]
+  ],
+  "hint": "If a midpoint fails, what do you know about the revision just before it?",
+  "trap": "Returning on the first matching midpoint can miss an earlier failure. Keep the failing midpoint as an upper bound and continue searching left.",
+  "field": [
+   "In a disposable local Git repo prepare four tiny commits, the first two passing a fixed test and the last two failing it. Check for a clean working tree.",
+   "Run `git bisect start HEAD HEAD~3` using the first known good commit in place of HEAD~3 if needed. Mark each checked revision good or bad. Save `git bisect log` and leave with `git bisect reset`.",
+   "Record the first failing commit and demonstrate the test on its parent. Explain how a flaky test could invalidate the result."
+  ]
+ }
+]

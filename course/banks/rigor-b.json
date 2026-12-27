@@ -1,0 +1,5197 @@
+[
+  {
+    "s": 6,
+    "track": "transport",
+    "key": "transport-datagram-budget",
+    "title": "Budget payload within one datagram",
+    "why": "A packet has a size limit on each network link, called its maximum transmission unit or MTU. An IPv4 datagram spends some of that space on its own header. UDP, a transport that preserves message boundaries, needs another eight bytes. Use the smallest MTU on a known path to size independent messages that must fit without fragmentation. This calculation assumes fixed headers and no extra tunnel or application overhead.",
+    "er": "An ER supply tote has a weight limit. Subtract both the reusable liner and the shipping sleeve before filling it with labels.",
+    "demo": "limit = 900\nheaders = 20 + 8\nprint(limit - headers)",
+    "steps": [
+      "Add the header lengths in bytes before subtracting from the link limit.",
+      "The remaining space is the largest payload that could fit without splitting the packet."
+    ],
+    "task": "Given x = [mtus, sizes], mtus is a nonempty list of integer IPv4 link limits from 68 to 65535 bytes. sizes lists payload lengths from 0 to 65507 bytes, all integers. Return the zero-based indices of oversized messages in input order. Each message adds exactly 20 IPv4 bytes and 8 UDP bytes. Equality fits. An empty list of sizes gives [].",
+    "bad": "def solve(x):\n    mtus, sizes = x\n    limit = max(mtus) - 28\n    return [i for i, n in enumerate(sizes) if n > limit]",
+    "good": "def solve(x):\n    mtus, sizes = x\n    limit = min(mtus) - 28\n    return [i for i, n in enumerate(sizes) if n > limit]",
+    "tests": [
+      [
+        [
+          [
+            1500
+          ],
+          [
+            1472,
+            1473
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            1500,
+            1200
+          ],
+          [
+            1172,
+            1173
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            100,
+            90
+          ],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            68,
+            100
+          ],
+          [
+            0,
+            40,
+            41,
+            41
+          ]
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            65535
+          ],
+          [
+            65507
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            900,
+            850,
+            920
+          ],
+          [
+            900,
+            825,
+            800
+          ]
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "hint": "Which link could reject a message accepted by the first link? What does exact equality mean?",
+    "trap": "The widest link can hide a smaller limit downstream. Use the smallest link limit, then remove both headers once.",
+    "tools": [
+      "text2pcap",
+      "Wireshark"
+    ],
+    "setup": "Install Wireshark with its command-line tools. In a new folder save the plain text line `0000 41 42 43 44` as box.txt. The first number is a hexadecimal offset and each pair after it is one byte.",
+    "field": [
+      "1. Run `text2pcap -u 4100,4200 box.txt box.pcapng` and open the resulting file in Wireshark. Expand IPv4 and UDP to read their lengths.",
+      "2. Set an imaginary path limit of 68 bytes. Replace the four payload pairs with 40 pairs of 41, regenerate under a new name, then repeat with 41 pairs.",
+      "3. Keep the three IPv4 total lengths and corresponding UDP lengths. Check that the last two IP totals are 68 and 69 bytes. Explain why smaller messages can increase header cost."
+    ],
+    "refs": [
+      "https://www.rfc-editor.org/rfc/rfc768.html",
+      "https://www.wireshark.org/docs/man-pages/text2pcap.html",
+      "https://www.wireshark.org/docs/wsug_html_chunked/ChIOImportSection.html"
+    ]
+  },
+  {
+    "s": 6,
+    "track": "transport",
+    "key": "transport-distance-vector",
+    "title": "Recompute a route from neighbor costs",
+    "why": "A distance vector is a neighbor’s report of how far destinations are from it. A router must add the cost of reaching that neighbor before comparing offers. In RIP, a routing protocol for small networks, the metric 16 marks an unreachable destination. Recomputing from a complete snapshot helps explain how a detour wins after a link change. A single snapshot cannot tell you whether the neighbors have converged on consistent routes.",
+    "er": "An ER stockroom can send carts through two corridors. A short last stretch can still lose when the trip to that corridor is long.",
+    "demo": "offers = [[4, 1], [1, 3]]\ncosts = [link + rest for link, rest in offers]\nprint(min(costs))",
+    "steps": [
+      "Unpack each pair into the cost to a neighbor and the remaining distance.",
+      "Compare complete paths. A low second entry alone says little about the first leg."
+    ],
+    "task": "x lists [link, advertised] integer pairs for neighbors in priority order. Link costs are 1 to 15, advertised metrics are 1 to 16. Return [neighborIndex, totalCost] using the smallest sum below 16 and the earliest zero-based index on ties. Return [-1, 16] if none qualify, including no neighbors.",
+    "bad": "def solve(x):\n    best = [-1, 16]\n    for i, (link, advertised) in enumerate(x):\n        total = link + advertised\n        if total <= best[1]:\n            best = [i, total]\n    return best",
+    "good": "def solve(x):\n    best = [-1, 16]\n    for i, (link, advertised) in enumerate(x):\n        total = link + advertised\n        if total < best[1]:\n            best = [i, total]\n    return best",
+    "tests": [
+      [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            5
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      [
+        [],
+        [
+          -1,
+          16
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            15
+          ]
+        ],
+        [
+          -1,
+          16
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            16
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ]
+    ],
+    "hint": "What does 16 mean before any candidate has won? Should a later equal offer replace a usable one?",
+    "trap": "Accepting equality treats infinity as a valid offer and changes the winner on ties. Replace the current choice only for a strictly lower metric.",
+    "tools": [
+      "LibreOffice Calc",
+      "Graphviz"
+    ],
+    "setup": "Install Graphviz locally. Save `digraph G { A -> B [label=2] B -> D [label=3] A -> C [label=1] C -> D [label=3] }` as routes.dot and render with `dot -Tsvg routes.dot -o routes.svg`.",
+    "field": [
+      "1. In Calc enter the two paths in B then C order with columns for link and advertised cost. Use `=MIN(16;A1+B1)` and fill down.",
+      "2. Change C’s report to 4 and then 16. Mark the preferred path on a copy of the diagram for each snapshot, honoring row priority.",
+      "3. Save the sheet and diagrams. Verify the three next hops are C, B, B. Describe how a stale advertisement could delay switching."
+    ],
+    "refs": [
+      "https://www.rfc-editor.org/rfc/rfc2453.html",
+      "https://help.libreoffice.org/latest/en-US/text/scalc/01/04060106.html"
+    ]
+  },
+  {
+    "s": 6,
+    "track": "transport",
+    "key": "transport-ack-frontier",
+    "title": "Track cumulative TCP acknowledgments",
+    "why": "TCP numbers bytes so that receivers can tell when a segment arrived out of order. A cumulative acknowledgment identifies the next byte still needed after a continuous prefix of received data. Later bytes may already be buffered while this number stands still. Tracking that frontier helps interpret repeated acknowledgments in traces. This simplified receiver has unlimited buffering and uses offsets within a short transfer, avoiding sequence wraparound and connection setup.",
+    "er": "ER dispatch files numbered stock slips in sequence. A later bundle waits in a tray until a missing slip fills the gap.",
+    "demo": "edge = 6\nstart, size = 4, 5\nif start <= edge:\n    edge = max(edge, start + size)\nprint(edge)",
+    "steps": [
+      "The right end of a segment is the first offset beyond its last byte.",
+      "A segment touching or overlapping the known prefix may extend it. Taking the larger endpoint avoids moving backward."
+    ],
+    "task": "x lists [start, size] segments in arrival order, with integer byte offsets 0 to 10000 and sizes 1 to 10000. Each covers start through start + size - 1. Return the first missing offset from zero after buffering every segment, as an integer. Overlap and repeats count once. Return 0 for no segments.",
+    "bad": "def solve(x):\n    edge = 0\n    for start, size in x:\n        if start > edge:\n            break\n        edge = max(edge, start + size)\n    return edge",
+    "good": "def solve(x):\n    edge = 0\n    for start, size in sorted(x):\n        if start > edge:\n            break\n        edge = max(edge, start + size)\n    return edge",
+    "tests": [
+      [
+        [
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        5
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        8
+      ],
+      [
+        [
+          [
+            1,
+            4
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            6
+          ]
+        ],
+        9
+      ]
+    ],
+    "hint": "After a gap closes, where are the segments that arrived early? Could a duplicate shorten the known prefix?",
+    "trap": "The arrival-order walk stops too early at a gap. Sorting buffered segments by offset before the scan lets any earlier missing bytes bridge that gap.",
+    "tools": [
+      "text2pcap",
+      "TShark"
+    ],
+    "setup": "Use the Wireshark command-line tools locally. Save `0000 41 42 43` and `0000 44 45` on separate lines in segments.txt. Each reset to offset zero starts a new packet.",
+    "field": [
+      "1. Run `text2pcap -T 4100,4200 segments.txt flow.pcapng`. Inspect with `tshark -r flow.pcapng -T fields -e tcp.seq -e tcp.len -e tcp.nxtseq`.",
+      "2. Subtract the first sequence number to obtain offsets. On paper, deliver the second payload first and record the missing offset before and after delivering the first. The synthetic file contains no receiving peer.",
+      "3. Save the decoded fields and both predicted offsets. Check that the frontier stalls at 0 then reaches 5. Explain how buffering saves repeat work at the cost of memory."
+    ],
+    "refs": [
+      "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "https://www.wireshark.org/docs/man-pages/text2pcap.html",
+      "https://www.wireshark.org/docs/dfref/t/tcp.html"
+    ]
+  },
+  {
+    "s": 6,
+    "track": "transport",
+    "key": "transport-flight-credit",
+    "title": "Limit new bytes in flight",
+    "why": "A sender can have bytes traveling while it waits for acknowledgments. The receiver advertises how much it can accept, while the congestion window limits pressure on the path. Both limits apply to the same outstanding bytes. Before sending more, debit those bytes from the tighter limit. This tells you which window is binding. The result is an upper bound on fresh data, since pacing and application availability can further constrain a sender.",
+    "er": "An ER delivery cart has a load limit and the receiving shelf has a space limit. Boxes already on the way count against both.",
+    "demo": "windows = [180, 130]\noutstanding = 50\nprint(max(0, min(windows) - outstanding))",
+    "steps": [
+      "The inner minimum selects the more restrictive window in bytes.",
+      "Subtract outstanding bytes once. A shrinking window could leave no room for new data."
+    ],
+    "task": "x = [receiver, congestion, flight, queued] contains integer byte counts from 0 to 100000000. Return the maximum integer number of queued fresh bytes sendable now without exceeding either window. Existing flight may already exceed one limit, in which case send zero. Ignore retransmissions, pacing and segment granularity.",
+    "bad": "def solve(x):\n    receiver, congestion, flight, queued = x\n    room = receiver - flight\n    return min(queued, max(0, room))",
+    "good": "def solve(x):\n    receiver, congestion, flight, queued = x\n    room = min(receiver, congestion) - flight\n    return min(queued, max(0, room))",
+    "tests": [
+      [
+        [
+          10,
+          20,
+          3,
+          18
+        ],
+        7
+      ],
+      [
+        [
+          20,
+          10,
+          3,
+          18
+        ],
+        7
+      ],
+      [
+        [
+          8,
+          8,
+          8,
+          9
+        ],
+        0
+      ],
+      [
+        [
+          50,
+          4,
+          7,
+          2
+        ],
+        0
+      ],
+      [
+        [
+          6,
+          2,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          9,
+          0,
+          0,
+          7
+        ],
+        0
+      ]
+    ],
+    "hint": "If the receiver doubles its limit while the path stays congested, can the sender always transmit twice as much?",
+    "trap": "Looking only at receiver space can overrun the congestion window. Apply both constraints before accounting for flight and the remaining queue.",
+    "tools": [
+      "LibreOffice Calc",
+      "TShark"
+    ],
+    "setup": "Create a one-packet synthetic file by running `text2pcap -T 4100,4200 one.txt sample.pcapng` on a text file containing `0000 41 42`. Install the Wireshark command-line tools for both programs.",
+    "field": [
+      "1. Run `tshark -r sample.pcapng -T fields -e tcp.window_size_value -e tcp.len`. Enter the raw unscaled window in Calc as a hypothetical peer limit. Supply a separate invented congestion limit, flight count and queue.",
+      "2. Hold flight at zero and queue at 100000 bytes. Change congestion from zero to one byte above the peer limit. Label the values that came from the model.",
+      "3. Keep the command output and sheet. Confirm credit rises from zero to the peer limit. Explain why a packet field alone cannot establish the sender’s congestion state."
+    ],
+    "refs": [
+      "https://www.rfc-editor.org/rfc/rfc5681.html",
+      "https://www.rfc-editor.org/rfc/rfc6349.html",
+      "https://www.wireshark.org/docs/dfref/t/tcp.html"
+    ]
+  },
+  {
+    "s": 6,
+    "track": "transport",
+    "key": "transport-rto-estimator",
+    "title": "Update a TCP retransmission timer",
+    "why": "Round-trip time measures how long a request and reply take together. A retransmission timer needs room for both typical delay and variation. TCP smooths its estimate across measurements and tracks how far fresh samples depart from the previous estimate. Using the old estimate keeps a surprising sample from partly explaining away its own error. This update assumes an unambiguous measurement after initialization and excludes timeout backoff and implementation-specific timer caps.",
+    "er": "An ER supply desk predicts courier turnaround. It records how late a run was against the original estimate before revising the next estimate.",
+    "demo": "old, observed = 640, 800\nerror = abs(observed - old)\nsmoothed = (7 * old + observed) / 8\nprint([error, smoothed])",
+    "steps": [
+      "Compute the magnitude of the prediction error before moving the estimate.",
+      "Seven shares of the old delay and one of the sample make a weighted mean that moves partway toward the sample."
+    ],
+    "task": "x = [mean, variation, sample, tick] in integer milliseconds. mean, sample and clock tick are 1 to 10000, variation is 0 to 10000. Return [newMean, newVariation, timer] with newMean = (7*mean + sample)/8 and newVariation = (3*variation + abs(mean - sample))/4. Timer is newMean plus the greater of tick and four new variations, with a minimum of 1000. Keep exact numeric results.",
+    "bad": "def solve(x):\n    mean, variation, sample, tick = x\n    updated = (7 * mean + sample) / 8\n    spread = (3 * variation + abs(updated - sample)) / 4\n    return [updated, spread, max(1000, updated + max(tick, 4 * spread))]",
+    "good": "def solve(x):\n    mean, variation, sample, tick = x\n    updated = (7 * mean + sample) / 8\n    spread = (3 * variation + abs(mean - sample)) / 4\n    return [updated, spread, max(1000, updated + max(tick, 4 * spread))]",
+    "tests": [
+      [
+        [
+          400,
+          50,
+          400,
+          1
+        ],
+        [
+          400,
+          37.5,
+          1000
+        ]
+      ],
+      [
+        [
+          800,
+          80,
+          1200,
+          10
+        ],
+        [
+          850,
+          160,
+          1490
+        ]
+      ],
+      [
+        [
+          2000,
+          0,
+          2000,
+          50
+        ],
+        [
+          2000,
+          0,
+          2050
+        ]
+      ],
+      [
+        [
+          1000,
+          40,
+          200,
+          2
+        ],
+        [
+          900,
+          230,
+          1820
+        ]
+      ],
+      [
+        [
+          101,
+          1,
+          102,
+          2
+        ],
+        [
+          101.125,
+          1,
+          1000
+        ]
+      ],
+      [
+        [
+          1200,
+          0,
+          1208,
+          50
+        ],
+        [
+          1201,
+          2,
+          1251
+        ]
+      ]
+    ],
+    "hint": "Which prediction was in force when the sample arrived? Could a timer floor conceal a wrong internal estimate?",
+    "trap": "Computing deviation from the updated mean understates the surprise. Measure against the previous mean and preserve the new spread even when the minimum timer applies.",
+    "tools": [
+      "LibreOffice Calc",
+      "Node.js"
+    ],
+    "setup": "Run `node` locally and try `Math.abs(700-900)` to check one deviation. In a Calc sheet use columns for previous mean, previous spread, sample and tick. Add three result columns.",
+    "field": [
+      "1. Seed mean at 800, spread at 100 and tick at 1. Feed samples 800, 1600 and 800, linking each row to the previous result. Use ABS and MAX in the timer formulas.",
+      "2. Duplicate the sheet and change the deviation formula to use the newly smoothed mean. Check both second rows independently with Node arithmetic.",
+      "3. Save both traces. The correct second spread must be 256.25 ms. Explain the tradeoff between waiting longer to detect loss and retransmitting too soon."
+    ],
+    "refs": [
+      "https://www.rfc-editor.org/rfc/rfc6298.html",
+      "https://www.rfc-editor.org/rfc/rfc9293.html"
+    ]
+  },
+  {
+    "s": 7,
+    "track": "storage",
+    "key": "storage-covering",
+    "title": "Check whether an index covers a query",
+    "why": "A database index holds selected column values in an order designed for lookup. A covering index has enough information to answer a particular query without fetching the original row in engines such as SQLite. Check every column the query needs, including those used to filter and sort. A small change to the requested output can change coverage. This simplified test ignores implicit keys, expressions and the optimizer’s decision about which plan costs less.",
+    "er": "An ER supply drawer index lists bin and quantity. Looking up the supplier still requires opening the full stock record.",
+    "demo": "index = {\"bin\", \"count\"}\nneeded = {\"count\", \"zone\"}\nprint(sorted(needed - index))",
+    "steps": [
+      "Braces create a set of unique column names.",
+      "Set subtraction keeps names needed by the query that the index cannot supply."
+    ],
+    "task": "x = [index, output, filters, ordering]. All four lists contain case-sensitive lowercase ASCII column names, possibly empty or repeated. The index list includes every stored column, including implicit ones. Return the sorted list of distinct names needed by output, filters or ordering but absent from the index. Return [] if covered.",
+    "bad": "def solve(x):\n    index, output, filters, ordering = x\n    needed = set(output + filters)\n    return sorted(needed - set(index))",
+    "good": "def solve(x):\n    index, output, filters, ordering = x\n    needed = set(output + filters + ordering)\n    return sorted(needed - set(index))",
+    "tests": [
+      [
+        [
+          [
+            "a"
+          ],
+          [
+            "a"
+          ],
+          [],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "a"
+          ],
+          [
+            "a"
+          ],
+          [],
+          [
+            "b"
+          ]
+        ],
+        [
+          "b"
+        ]
+      ],
+      [
+        [
+          [],
+          [],
+          [],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [],
+          [
+            "b",
+            "b"
+          ],
+          [
+            "z"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        [
+          "a",
+          "b",
+          "z"
+        ]
+      ],
+      [
+        [
+          [
+            "x",
+            "y"
+          ],
+          [],
+          [
+            "z"
+          ],
+          [
+            "x"
+          ]
+        ],
+        [
+          "z"
+        ]
+      ],
+      [
+        [
+          [
+            "x"
+          ],
+          [],
+          [],
+          [
+            "x",
+            "y",
+            "y"
+          ]
+        ],
+        [
+          "y"
+        ]
+      ]
+    ],
+    "hint": "What data must be available to put two matching rows in order? Which repeated requests can share one value?",
+    "trap": "The check ignores the sort key. Include columns from every listed operation before removing those stored in the index.",
+    "tools": [
+      "SQLite",
+      "SQLite CLI"
+    ],
+    "setup": "Run `sqlite3 :memory:`. Enter `CREATE TABLE bins(zone TEXT, qty INT, note TEXT);` and `CREATE INDEX zq ON bins(zone,qty);` then turn plan tracing on with `.eqp on` on its own line.",
+    "field": [
+      "1. Execute `SELECT qty FROM bins INDEXED BY zq WHERE zone='A';` in the SQLite shell and read the plan.",
+      "2. Add `note` to the selected columns. Then add a second index with note as its third column and explicitly use that index for the wider query.",
+      "3. Save the three plan lines. Identify the two covering searches and explain why a forced index tests feasibility while leaving the optimizer’s normal choice open. Discuss the extra write cost."
+    ],
+    "refs": [
+      "https://www.sqlite.org/eqp.html",
+      "https://www.sqlite.org/queryplanner.html"
+    ]
+  },
+  {
+    "s": 7,
+    "track": "storage",
+    "key": "storage-plan-loops",
+    "title": "Recover total work from plan loops",
+    "why": "A query plan breaks a statement into operations called nodes. A nested loop may run an inner node once per outer row. PostgreSQL reports actual rows as a per-execution average alongside the number of loops. Multiplication recovers the approximate output volume from one node and helps locate amplified work. Reported averages can be rounded, and adding parent and child rows can count the same records twice. Compare individual nodes on a common basis.",
+    "er": "An ER supply team reports three label checks per cart. Multiply by carts processed to estimate total checks for that station.",
+    "demo": "per_visit = [6, 2]\nloops = [1, 5]\nprint([r * n for r, n in zip(per_visit, loops)])",
+    "steps": [
+      "zip pairs the measurements for the same operation.",
+      "A node with fewer rows each time can produce more rows overall when executed repeatedly."
+    ],
+    "task": "x lists [rowsPerLoop, loops] pairs of nonnegative integers up to 1000000. Treat averages as exact. Return [zeroBasedIndex, totalRows] for the node emitting the most rows across its loops. Choose the first node in a tie, even when all totals are zero. Return [-1, 0] for no nodes.",
+    "bad": "def solve(x):\n    best = [-1, 0]\n    for i, (rows, loops) in enumerate(x):\n        total = rows\n        if i == 0 or total > best[1]:\n            best = [i, total]\n    return best",
+    "good": "def solve(x):\n    best = [-1, 0]\n    for i, (rows, loops) in enumerate(x):\n        total = rows * loops\n        if i == 0 or total > best[1]:\n            best = [i, total]\n    return best",
+    "tests": [
+      [
+        [
+          [
+            8,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      [
+        [
+          [
+            7,
+            1
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        [
+          1,
+          9
+        ]
+      ],
+      [
+        [],
+        [
+          -1,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            9
+          ]
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            3
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        [
+          0,
+          12
+        ]
+      ]
+    ],
+    "hint": "Which quantity changes when the same small lookup runs a thousand times? How should a never-executed node contribute?",
+    "trap": "Comparing averages hides repeated executions. Form each total with its own loop count before ranking nodes.",
+    "tools": [
+      "PostgreSQL",
+      "psql"
+    ],
+    "setup": "Connect to a local practice database with `psql -d postgres`. A correlated subquery reads the outer value i in `SELECT i,(SELECT count(*) FROM generate_series(1,i)) FROM generate_series(1,4) AS t(i);`.",
+    "field": [
+      "1. Prefix the query with `EXPLAIN (ANALYZE, TIMING OFF)` to execute this read-only statement and display actual loops.",
+      "2. Change 4 to 8. Find the aggregate under the subplan and compare its rows per loop and loop count across the runs.",
+      "3. Keep both plans and label the aggregate’s total outputs, four and eight. Compare them with the growing input series. Explain when repeated lookups can outweigh a more expensive one-time computation."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/using-explain.html",
+      "https://www.postgresql.org/docs/current/transaction-iso.html"
+    ]
+  },
+  {
+    "s": 7,
+    "track": "storage",
+    "key": "storage-read-view",
+    "title": "Select a visible row version",
+    "why": "Multiversion concurrency control, or MVCC, lets readers see a stable view while writers create new versions. A snapshot defines which changes are visible to a read. In a simplified timeline, a version appears at its creation commit and disappears at its replacement or deletion commit. Use this model to reason about overlapping transactions. Real PostgreSQL snapshots also track active transactions, so transaction identifiers alone cannot serve as a timeline of commits.",
+    "er": "An ER stock audit freezes the cart list at noon. A cart replaced at exactly noon appears only under its new tag.",
+    "demo": "born, gone = 4, 8\nsnapshot = 7\nprint(born <= snapshot < gone)",
+    "steps": [
+      "The chained comparison checks both ends of the lifetime.",
+      "Creation takes effect immediately. At deletion the version has already left the view."
+    ],
+    "task": "x = [snapshot, versions]. Snapshot is a nonnegative integer commit time. Each version is [born, gone, label], with integer born >= 0, integer gone > born or -1 for no end, and a nonempty string label. Lifetimes do not overlap and can appear in any order. Return the label visible at born <= snapshot < gone, treating -1 as infinity. Return an empty string if none.",
+    "bad": "def solve(x):\n    point, versions = x\n    for born, gone, label in versions:\n        if born <= point and (gone == -1 or point <= gone):\n            return label\n    return \"\"",
+    "good": "def solve(x):\n    point, versions = x\n    for born, gone, label in versions:\n        if born <= point and (gone == -1 or point < gone):\n            return label\n    return \"\"",
+    "tests": [
+      [
+        [
+          3,
+          [
+            [
+              2,
+              4,
+              "a"
+            ]
+          ]
+        ],
+        "a"
+      ],
+      [
+        [
+          4,
+          [
+            [
+              2,
+              4,
+              "a"
+            ],
+            [
+              4,
+              -1,
+              "b"
+            ]
+          ]
+        ],
+        "b"
+      ],
+      [
+        [
+          1,
+          []
+        ],
+        ""
+      ],
+      [
+        [
+          5,
+          [
+            [
+              0,
+              5,
+              "x"
+            ]
+          ]
+        ],
+        ""
+      ],
+      [
+        [
+          10,
+          [
+            [
+              8,
+              -1,
+              "b"
+            ],
+            [
+              2,
+              4,
+              "a"
+            ]
+          ]
+        ],
+        "b"
+      ],
+      [
+        [
+          2,
+          [
+            [
+              0,
+              2,
+              "x"
+            ],
+            [
+              3,
+              9,
+              "y"
+            ]
+          ]
+        ],
+        ""
+      ]
+    ],
+    "hint": "Can both versions own the same replacement boundary? Which one was committed for that instant?",
+    "trap": "An inclusive deletion boundary returns an expired version. End the old lifetime just before its replacement becomes visible.",
+    "tools": [
+      "PostgreSQL",
+      "psql"
+    ],
+    "setup": "Open two psql sessions to the same fresh local practice database. In A run `CREATE TABLE view_demo(q int); INSERT INTO view_demo VALUES(2);` with default autocommit.",
+    "field": [
+      "1. In A run `BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT * FROM view_demo;`. In B run `UPDATE view_demo SET q=9;` and let it commit.",
+      "2. Query again in A before and after `COMMIT;`. Repeat the experiment using READ COMMITTED and change 9 to 12 in B.",
+      "3. Save both transcripts. A’s second reads should be 2 and 12 respectively. Explain how a stable view affects freshness. Close both transactions and drop only the practice table."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/transaction-iso.html",
+      "https://www.postgresql.org/docs/current/mvcc-intro.html"
+    ]
+  },
+  {
+    "s": 7,
+    "track": "storage",
+    "key": "storage-checkpoint",
+    "title": "Find a reader-safe checkpoint",
+    "why": "With write-ahead logging, SQLite appends changed pages to a log before copying changes into the main database. A checkpoint performs that copy. Each reader keeps a fixed end mark identifying its last visible commit. Moving past the oldest reader can overwrite a page that reader still needs. Estimate how much log work can safely advance when diagnosing growth. This model counts frame positions and ignores page reuse, lock contention and filesystem delays.",
+    "er": "The ER supply office keeps dated revisions. It can merge revisions into the master binder only through the oldest edition still needed by a shift.",
+    "demo": "readers = [18, 12, 17]\ncopied = 9\nprint(min(readers) - copied)",
+    "steps": [
+      "The smallest end mark gives the earliest snapshot still in use.",
+      "Subtract progress already made to count newly eligible positions."
+    ],
+    "task": "x = [copied, committed, readers]. The first two nonnegative integers satisfy copied <= committed. Readers lists integer end marks from copied through committed, possibly repeated. Return [additional, blocked] frame counts. Advance through the oldest mark inclusive or through committed if no readers remain. Blocked counts committed frames still beyond that point.",
+    "bad": "def solve(x):\n    copied, committed, readers = x\n    edge = max(readers, default=committed)\n    return [edge - copied, committed - edge]",
+    "good": "def solve(x):\n    copied, committed, readers = x\n    edge = min(readers, default=committed)\n    return [edge - copied, committed - edge]",
+    "tests": [
+      [
+        [
+          1,
+          9,
+          [
+            5
+          ]
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      [
+        [
+          1,
+          9,
+          [
+            3,
+            8
+          ]
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          []
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          10,
+          [
+            10,
+            5
+          ]
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      [
+        [
+          2,
+          8,
+          []
+        ],
+        [
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          [
+            3,
+            3,
+            4
+          ]
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    ],
+    "hint": "Which active reader still needs the earliest database image? What advances when the final reader leaves?",
+    "trap": "The newest reader permits work that could break an older snapshot. Use the earliest active end mark and fall back to the committed tip only without readers.",
+    "tools": [
+      "SQLite",
+      "SQLite CLI"
+    ],
+    "setup": "Open two shells with `sqlite3 demo-wal.db` in a fresh local folder. In A enter `PRAGMA journal_mode=WAL; CREATE TABLE n(v); INSERT INTO n VALUES(1); PRAGMA wal_checkpoint(TRUNCATE);` before B starts reading.",
+    "field": [
+      "1. In B run `BEGIN; SELECT * FROM n;`. Keep B open. In A run `UPDATE n SET v=2; PRAGMA wal_checkpoint(PASSIVE);`.",
+      "2. Record the log and checkpointed frame counts from the second and third columns. End B’s read with `COMMIT;` then repeat the passive checkpoint in A.",
+      "3. Keep both triples. Check for outstanding frames while B reads and equal log and checkpoint counts afterward. Explain how a long report can increase log storage."
+    ],
+    "refs": [
+      "https://www.sqlite.org/wal.html",
+      "https://www.sqlite.org/pragma.html"
+    ]
+  },
+  {
+    "s": 7,
+    "track": "storage",
+    "key": "storage-committed-prefix",
+    "title": "Recover the last complete log prefix",
+    "why": "A crash can leave intact pages from a transaction whose commit never reached storage. In SQLite’s write-ahead log, a frame holds a page image. A commit marker closes a transaction. Recovery must establish the valid log prefix and the final complete commit within it before choosing the latest version of each page. This exercise supplies validity flags so you can reason about atomicity without parsing binary files. It omits file truncation and concurrent writers.",
+    "er": "ER dispatch saves carton lists in batches. After an interruption, it uses only legible pages through the last signed batch ending.",
+    "demo": "marks = [0, 1, 0, 0]\nends = [i + 1 for i, mark in enumerate(marks) if mark]\nprint(max(ends, default=0))",
+    "steps": [
+      "enumerate supplies a position and a marker. Adding one converts the position to an inclusive prefix length.",
+      "Trailing pages may be readable even though the final transaction has no completion marker."
+    ],
+    "task": "x = [base, frames]. Base lists 1 to 20 integer page values. Each frame is [index, value, valid, commit] with a valid zero-based page index, integer replacement value and two integer flags 0 or 1. Stop before the first invalid frame. Apply all prior frames through the last valid commit inclusive in order, later writes winning. Return the resulting list, unchanged if no commit survives.",
+    "bad": "def solve(x):\n    base, frames = x\n    end = 0\n    for i, (_, _, valid, commit) in enumerate(frames):\n        if not valid:\n            break\n        if valid:\n            end = i + 1\n    pages = base[:]\n    for index, value, _, _ in frames[:end]:\n        pages[index] = value\n    return pages",
+    "good": "def solve(x):\n    base, frames = x\n    end = 0\n    for i, (_, _, valid, commit) in enumerate(frames):\n        if not valid: break\n        if commit: end = i + 1\n    pages = base[:]\n    for index, value, _, _ in frames[:end]:\n        pages[index] = value\n    return pages",
+    "tests": [
+      [
+        [
+          [
+            2
+          ],
+          [
+            [
+              0,
+              7,
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        [
+          [
+            2
+          ],
+          [
+            [
+              0,
+              7,
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          2
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2
+          ],
+          []
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            5
+          ],
+          [
+            [
+              0,
+              7,
+              1,
+              1
+            ],
+            [
+              0,
+              8,
+              1,
+              0
+            ],
+            [
+              1,
+              4,
+              0,
+              1
+            ],
+            [
+              1,
+              3,
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          7,
+          5
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            [
+              0,
+              9,
+              1,
+              0
+            ],
+            [
+              1,
+              2,
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          9,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            8
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              2,
+              1,
+              1
+            ],
+            [
+              0,
+              3,
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          2
+        ]
+      ]
+    ],
+    "hint": "How far can a valid but unfinished batch influence the returned pages? Can a later marker rescue a broken prefix?",
+    "trap": "The flawed scan advances the recovery boundary on every valid frame. Advance only on a commit within the unbroken valid prefix. Replay through that boundary.",
+    "tools": [
+      "SQLite",
+      "SQLite CLI"
+    ],
+    "setup": "Start `sqlite3 replay-demo.db` in an empty practice directory. Enter `PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE bins(n); INSERT INTO bins VALUES(1);` and check that WAL mode is reported.",
+    "field": [
+      "1. Run `BEGIN; UPDATE bins SET n=4; COMMIT; BEGIN; UPDATE bins SET n=8; SELECT * FROM bins;`. Observe the private change.",
+      "2. Exit using `.quit` with the final transaction open. Reopen the database and run `SELECT * FROM bins; PRAGMA integrity_check;`. This tests orderly connection closure. Do not corrupt files or interrupt a real database.",
+      "3. Save the private and reopened results, 8 and 4, plus the integrity result `ok`. Explain why this exercise covers rollback visibility but cannot establish power-loss durability, and discuss the cost of synchronization."
+    ],
+    "refs": [
+      "https://www.sqlite.org/fileformat2.html",
+      "https://www.sqlite.org/wal.html",
+      "https://www.postgresql.org/docs/current/wal-intro.html"
+    ]
+  },
+  {
+    "s": 8,
+    "track": "mobile",
+    "key": "mobile-navigation-path",
+    "title": "Model an app’s back stack",
+    "why": "A mobile app keeps a history of destinations called a back stack. Pushing a detail screen adds an entry. Popping removes the current entry and reveals the preceding screen. A notification can replace the path to give someone a predictable way back to the list. Decide how the root behaves explicitly because system Back and in-app navigation can differ. This exercise models a single stack and leaves tab histories and operating system exits out.",
+    "er": "An ER supply clerk follows a binder index to a shelf and then to a bin. Replacing that route with a direct link changes where the next back step leads.",
+    "demo": "path = [\"home\", \"aisle\"]\npath.append(\"bin\")\npath.pop()\nprint(path)",
+    "steps": [
+      "append adds a destination at the visible end of the path.",
+      "pop removes exactly the last entry, preserving the route that led to it."
+    ],
+    "task": "x lists strings. Start with ['home']. 'open:A' pushes A, 'link:A' replaces the path with ['home', A], and 'back' pops one entry only above home. A stands for any single uppercase ASCII letter. Keep duplicate pushes. Return the final path from root to current screen. Empty input stays at home.",
+    "bad": "def solve(x):\n    path = [\"home\"]\n    for e in x:\n        if e == \"back\":\n            if len(path) > 1:\n                path.pop()\n        elif e.startswith(\"link:\"):\n            path.append(e[-1])\n        else:\n            path.append(e[-1])\n    return path",
+    "good": "def solve(x):\n    path = [\"home\"]\n    for e in x:\n        if e == \"back\":\n            if len(path) > 1:\n                path.pop()\n        elif e.startswith(\"link:\"):\n            path = [\"home\", e[-1]]\n        else:\n            path.append(e[-1])\n    return path",
+    "tests": [
+      [
+        [
+          "open:A",
+          "back"
+        ],
+        [
+          "home"
+        ]
+      ],
+      [
+        [
+          "open:A",
+          "link:B"
+        ],
+        [
+          "home",
+          "B"
+        ]
+      ],
+      [
+        [],
+        [
+          "home"
+        ]
+      ],
+      [
+        [
+          "link:X",
+          "link:Y",
+          "back"
+        ],
+        [
+          "home"
+        ]
+      ],
+      [
+        [
+          "back",
+          "open:A",
+          "open:A"
+        ],
+        [
+          "home",
+          "A",
+          "A"
+        ]
+      ],
+      [
+        [
+          "open:A",
+          "open:B",
+          "link:A",
+          "back"
+        ],
+        [
+          "home"
+        ]
+      ]
+    ],
+    "hint": "Which destinations should Back expose after a direct link? Does an ordinary push erase any history?",
+    "trap": "Appending every link preserves screens from the old route. Rebuild the path for a direct link and preserve the existing stack for ordinary navigation.",
+    "tools": [
+      "Xcode",
+      "SwiftUI",
+      "Flutter"
+    ],
+    "setup": "On a Mac create an iOS App in Xcode. In ContentView add `@State private var path: [String] = []` and bind `NavigationStack(path: $path)` to it. On any desktop with Flutter, run `flutter create path_lab` and use the Navigator recipe in the references instead.",
+    "field": [
+      "1. Place `NavigationLink(\"A\", value: \"A\")` at the root and attach `.navigationDestination(for: String.self)` to its content. Show the value and a button setting `path = [\"B\"]` in the destination.",
+      "2. In iOS Simulator visit A then B and use the navigation bar back button. In Flutter use `Navigator.push` for A and `pushAndRemoveUntil` for B with `(route) => route.isFirst`, then pop.",
+      "3. Retain a screen sequence showing home, A, B, home. Compare with pushing B normally, which should return to A. Explain when clearing an unfinished task would be disruptive."
+    ],
+    "refs": [
+      "https://developer.apple.com/documentation/swiftui/navigationstack",
+      "https://docs.flutter.dev/cookbook/navigation/navigation-basics",
+      "https://developer.android.com/guide/navigation/backstack"
+    ]
+  },
+  {
+    "s": 8,
+    "track": "mobile",
+    "key": "mobile-restored-state",
+    "title": "Restore small UI state after recreation",
+    "why": "A mobile screen can be recreated while the user still considers the task open. Ordinary memory tied to that screen can disappear. Save a small value such as a selected bin ID through the platform’s state restoration mechanism, then rebuild details from durable data. Separate a temporary draft from a committed change. Restoration is useful after configuration changes but cannot guarantee survival after an explicit dismissal or fresh launch.",
+    "er": "An ER shift desk keeps a bookmark in a supply binder. Reopening to that page restores the place without changing the official inventory.",
+    "demo": "ui = {\"bin\": \"B\", \"expanded\": True}\nsaved = {\"bin\": ui[\"bin\"]}\nprint(saved.get(\"expanded\", False))",
+    "steps": [
+      "Only the selected identifier enters the saved dictionary.",
+      "get falls back to its second argument for keys omitted from the saved state."
+    ],
+    "task": "x is a list containing only 'select:A' for any one uppercase ASCII letter, 'expand', 'rotate', 'new' or 'collapse'. Start at ['', False]. Selection changes only the ID. Expand and collapse set the flag true and false respectively. Rotation clears only the flag. A fresh 'new' task clears both. Return [selectedID, expanded] as string and Boolean after all events, including no events.",
+    "bad": "def solve(x):\n    selected, expanded = \"\", False\n    for e in x:\n        if e.startswith(\"select:\"):\n            selected = e[-1]\n        elif e in (\"new\", \"rotate\"):\n            selected, expanded = \"\", False\n        else:\n            expanded = e == \"expand\"\n    return [selected, expanded]",
+    "good": "def solve(x):\n    selected, expanded = \"\", False\n    for e in x:\n        if e.startswith(\"select:\"):\n            selected = e[-1]\n        elif e == \"new\":\n            selected, expanded = \"\", False\n        else:\n            expanded = e == \"expand\"\n    return [selected, expanded]",
+    "tests": [
+      [
+        [
+          "select:A",
+          "expand"
+        ],
+        [
+          "A",
+          true
+        ]
+      ],
+      [
+        [
+          "select:B",
+          "rotate"
+        ],
+        [
+          "B",
+          false
+        ]
+      ],
+      [
+        [],
+        [
+          "",
+          false
+        ]
+      ],
+      [
+        [
+          "select:C",
+          "expand",
+          "rotate",
+          "expand"
+        ],
+        [
+          "C",
+          true
+        ]
+      ],
+      [
+        [
+          "select:A",
+          "new"
+        ],
+        [
+          "",
+          false
+        ]
+      ],
+      [
+        [
+          "select:X",
+          "select:Y",
+          "rotate",
+          "collapse"
+        ],
+        [
+          "Y",
+          false
+        ]
+      ]
+    ],
+    "hint": "What remains part of the same task after rotation? Which event explicitly abandons the task?",
+    "trap": "Treating rotation as a new task discards the saved identifier. Preserve the ID through recreation and initialize the temporary flag separately.",
+    "tools": [
+      "Android Studio",
+      "Jetpack Compose",
+      "Android Emulator"
+    ],
+    "setup": "In the free Android Studio on Windows, Linux or macOS create an Empty Activity with Kotlin and a virtual device in Device Manager. In the generated composable declare `val bin = rememberSaveable { mutableStateOf(\"\") }` and `val open = remember { mutableStateOf(false) }`. Use the IDE to import missing names.",
+    "field": [
+      "1. Add a Compose Button whose onClick sets `bin.value = \"B\"` and `open.value = true`. Display both values in its Text. Run it in the emulator.",
+      "2. Tap and rotate the emulator with default activity recreation enabled. Replace rememberSaveable with remember for bin, restart and repeat.",
+      "3. Save the two before-and-after pairs. Only the saveable ID should survive recreation. Explain why a large inventory should live in persistent storage outside the saved-state bundle."
+    ],
+    "refs": [
+      "https://developer.android.com/guide/components/activities/activity-lifecycle",
+      "https://developer.android.com/develop/ui/compose/state-saving",
+      "https://docs.flutter.dev/platform-integration/android/restore-state-android"
+    ]
+  },
+  {
+    "s": 8,
+    "track": "mobile",
+    "key": "mobile-touch-targets",
+    "title": "Audit platform touch targets",
+    "why": "A control’s touch target is the region that accepts a tap. Its icon can be smaller than that region. Platform conventions differ, and design measurements use logical units so a higher display density does not shrink the intended control. Flutter’s accessibility checks provide separate size guidelines for Android and iOS. Audit both dimensions of the interactive bounds. A passing size alone says nothing about labels, overlapping hit areas or actual ease of use.",
+    "er": "An ER stock kiosk can display a narrow arrow inside a generous button. The full button must respond when a gloved hand taps beside the arrow.",
+    "demo": "width, height = 50, 42\nminimum = 44\nprint([max(0, minimum - d) for d in (width, height)])",
+    "steps": [
+      "Compute the shortfall separately along each axis.",
+      "Clamp surplus space to zero. Extra width cannot compensate for insufficient height."
+    ],
+    "task": "x = [platform, bounds]. Platform is 'ios' or 'android'. Bounds lists [width, height] pairs in nonnegative integer logical units for tappable nodes. Use minimums of 44 for iOS and 48 for Android on each axis in this audit. Return [index, extraWidth, extraHeight] for each undersized node, in zero-based input order. Count no negative deficits and omit passing nodes. Empty input bounds yield [].",
+    "bad": "def solve(x):\n    platform, bounds = x\n    limit = 44 if platform == \"ios\" else 48\n    return [[i, max(0, limit-w), max(0, limit-h)] for i, (w, h) in enumerate(bounds) if max(w, h) < limit]",
+    "good": "def solve(x):\n    platform, bounds = x\n    limit = 44 if platform == \"ios\" else 48\n    return [[i, max(0, limit-w), max(0, limit-h)] for i, (w, h) in enumerate(bounds) if min(w, h) < limit]",
+    "tests": [
+      [
+        [
+          "ios",
+          [
+            [
+              40,
+              40
+            ]
+          ]
+        ],
+        [
+          [
+            0,
+            4,
+            4
+          ]
+        ]
+      ],
+      [
+        [
+          "android",
+          [
+            [
+              48,
+              44
+            ]
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            4
+          ]
+        ]
+      ],
+      [
+        [
+          "ios",
+          []
+        ],
+        []
+      ],
+      [
+        [
+          "ios",
+          [
+            [
+              10,
+              56
+            ],
+            [
+              44,
+              44
+            ]
+          ]
+        ],
+        [
+          [
+            0,
+            34,
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          "android",
+          [
+            [
+              0,
+              0
+            ],
+            [
+              48,
+              48
+            ]
+          ]
+        ],
+        [
+          [
+            0,
+            48,
+            48
+          ]
+        ]
+      ],
+      [
+        [
+          "android",
+          [
+            [
+              39,
+              50
+            ],
+            [
+              60,
+              45
+            ]
+          ]
+        ],
+        [
+          [
+            0,
+            9,
+            0
+          ],
+          [
+            1,
+            0,
+            3
+          ]
+        ]
+      ]
+    ],
+    "hint": "Can a tall, thin control pass by making one side very large? Which rectangle actually responds to a tap?",
+    "trap": "The larger dimension can hide a deficient side. Check both dimensions and preserve zero on any side that already meets the guideline.",
+    "tools": [
+      "Flutter",
+      "Flutter Test"
+    ],
+    "setup": "Run `flutter create touch_lab` and open its test/widget_test.dart. Adapt the accessibility guideline example in the Flutter reference. Use `await tester.pumpWidget(...)` to mount a MaterialApp containing a centered, labeled GestureDetector with `behavior: HitTestBehavior.opaque` and a 46 by 46 SizedBox.",
+    "field": [
+      "1. Enable semantics with `tester.ensureSemantics()` and dispose the returned handle at teardown. Give the detector a non-null onTap and test both `iOSTapTargetGuideline` and `androidTapTargetGuideline` using `meetsGuideline`.",
+      "2. Run `flutter test test/widget_test.dart`. Repeat at 48 by 48, then make just the height 43. Check the reported target bounds if a parent adds padding.",
+      "3. Save the dimensions and test outcomes. Expect iOS only at 46, both at 48, neither at height 43. Explain how padding changes density and target separation."
+    ],
+    "refs": [
+      "https://docs.flutter.dev/ui/accessibility/accessibility-testing",
+      "https://developer.android.com/develop/ui/compose/accessibility/api-defaults",
+      "https://developer.apple.com/design/human-interface-guidelines/accessibility"
+    ]
+  },
+  {
+    "s": 8,
+    "track": "mobile",
+    "key": "mobile-frame-deadlines",
+    "title": "Diagnose a missed refresh deadline",
+    "why": "A display refreshing at a fixed frequency provides a limited interval for each new frame. In a pipelined renderer, interface work builds a scene and raster work turns it into pixels. Different frames can occupy those stages concurrently. Comparing each stage against the interval helps decide where to investigate slow scrolling. The model flags budget overruns. Scheduling, warm-up, queueing and variable refresh can still change what actually reaches the display.",
+    "er": "An ER supply conveyor has separate packing and labeling stations. Each station must finish within the interval between totes to sustain the line.",
+    "demo": "hz = 80\ntimes = [10000, 14000]\nprint([t * hz > 1000000 for t in times])",
+    "steps": [
+      "Each duration is in microseconds, with one million per second.",
+      "Multiplying by refresh frequency compares against one second without rounding the interval."
+    ],
+    "task": "x = [hz, frames]. hz is an integer from 1 to 240. Each frame is [ui, raster] in nonnegative integer microseconds. A stage overruns only if its duration exceeds 1000000/hz. Return [uiOnly, rasterOnly, both] counts. Exclude frames with neither overrun and return all zeros for no frames. Do not round the interval.",
+    "bad": "def solve(x):\n    hz, frames = x\n    counts = [0, 0, 0]\n    for ui, raster in frames:\n        code = int(ui * hz > 1000000) + 2 * int(raster * hz >= 1000000)\n        if code:\n            counts[code - 1] += 1\n    return counts",
+    "good": "def solve(x):\n    hz, frames = x\n    counts = [0, 0, 0]\n    for ui, raster in frames:\n        code = int(ui * hz > 1000000) + 2 * int(raster * hz > 1000000)\n        if code:\n            counts[code - 1] += 1\n    return counts",
+    "tests": [
+      [
+        [
+          60,
+          [
+            [
+              17000,
+              1000
+            ],
+            [
+              10000,
+              5000
+            ]
+          ]
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          100,
+          [
+            [
+              9000,
+              10000
+            ]
+          ]
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          120,
+          []
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          50,
+          [
+            [
+              20001,
+              20000
+            ]
+          ]
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          120,
+          [
+            [
+              8334,
+              8334
+            ],
+            [
+              8333,
+              8334
+            ]
+          ]
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          100,
+          [
+            [
+              10000,
+              10000
+            ],
+            [
+              20000,
+              10000
+            ]
+          ]
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ]
+    ],
+    "hint": "Which interval is still on time? Can rounding a fractional duration to whole milliseconds change a classification?",
+    "trap": "The raster comparison counts exact equality as a miss while the UI comparison allows it. Apply the same strict deadline rule to both stages.",
+    "tools": [
+      "Flutter",
+      "Flutter DevTools",
+      "Android Studio"
+    ],
+    "setup": "In a local Flutter Material project, replace the scaffold body with `ListView.builder(itemCount: 500, itemBuilder: (_, i) => ListTile(title: Text('Bin $i')))`. Run `flutter run --profile` on a connected practice phone and open the printed DevTools link. With only the Android Emulator use a debug run and label timings exploratory.",
+    "field": [
+      "1. In Performance record a warm scroll and inspect the UI and raster bars of five frames. Note the display refresh setting used for the comparison.",
+      "2. Wrap the list in an `Opacity(opacity: 0.6, child: ...)` widget and repeat a similar scroll. Check both stages individually without assuming which will change.",
+      "3. Keep both traces with five classifications each and identify the slowest stage in each run. Explain the visual cost of removing the effect and why emulator timings cannot predict phone performance."
+    ],
+    "refs": [
+      "https://docs.flutter.dev/tools/devtools/performance",
+      "https://docs.flutter.dev/testing/build-modes",
+      "https://developer.android.com/develop/ui/compose/performance/bestpractices"
+    ]
+  },
+  {
+    "s": 8,
+    "track": "mobile",
+    "key": "mobile-offline-conflicts",
+    "title": "Reconcile edits after reconnecting",
+    "why": "An offline-first app reads from local storage even when a service is unavailable. A repository coordinates local edits and remote updates behind one interface. Keeping the last shared value lets you distinguish a one-sided change from competing edits. Merge each independent field against that baseline and preserve disagreement for review. This approach fits independent values such as bin labels. Related fields may need an atomic decision to preserve business rules.",
+    "er": "Two ER stockrooms edit copies of one shelf map during a network outage. The original copy reveals which labels changed in one room and which need a joint decision.",
+    "demo": "base, local, remote = \"A\", \"A\", \"C\"\nchanged_here = local != base\nprint(local if changed_here else remote)",
+    "steps": [
+      "Compare the local value with the last shared value.",
+      "When the local copy has no edits it can safely accept a changed remote field."
+    ],
+    "task": "x = [base, local, remote], three equally long lists of strings representing independent fields in matching positions. For each index accept an agreed value, or the only side that changed from base. If both differ from base and each other, keep local provisionally and flag that index. Return [mergedValues, conflictIndices] with zero-based indices in ascending order. Empty lists are valid.",
+    "bad": "def solve(x):\n    base, local, remote = x\n    merged, conflicts = [], []\n    for i, (b, l, r) in enumerate(zip(base, local, remote)):\n        merged.append(r if l == b else l)\n        if l != b and r != b:\n            conflicts.append(i)\n    return [merged, conflicts]",
+    "good": "def solve(x):\n    base, local, remote = x\n    merged, conflicts = [], []\n    for i, (b, l, r) in enumerate(zip(base, local, remote)):\n        merged.append(r if l == b else l)\n        if l != b and r != b and l != r:\n            conflicts.append(i)\n    return [merged, conflicts]",
+    "tests": [
+      [
+        [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "a"
+          ]
+        ],
+        [
+          [
+            "b"
+          ],
+          []
+        ]
+      ],
+      [
+        [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "b"
+          ]
+        ],
+        [
+          [
+            "b"
+          ],
+          []
+        ]
+      ],
+      [
+        [
+          [],
+          [],
+          []
+        ],
+        [
+          [],
+          []
+        ]
+      ],
+      [
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ],
+          [
+            "c",
+            "e"
+          ]
+        ],
+        [
+          [
+            "c",
+            "d"
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "x"
+          ],
+          [
+            "x"
+          ],
+          [
+            "y"
+          ]
+        ],
+        [
+          [
+            "y"
+          ],
+          []
+        ]
+      ],
+      [
+        [
+          [
+            "a",
+            ""
+          ],
+          [
+            "b",
+            "x"
+          ],
+          [
+            "c",
+            "x"
+          ]
+        ],
+        [
+          [
+            "b",
+            "x"
+          ],
+          [
+            0
+          ]
+        ]
+      ]
+    ],
+    "hint": "If two devices independently choose the same new label, what would a person still need to decide?",
+    "trap": "The detector raises a conflict for every double edit. Compare the final values as well so identical edits converge without manual review.",
+    "tools": [
+      "Flutter",
+      "Dart",
+      "Flutter Test"
+    ],
+    "setup": "From `flutter create sync_lab` open lib and add a Dart repository class owning three lists for saved, edited and fetched labels. Use an in-memory fake remote source with an online flag. A test can import `package:sync_lab/repository.dart` if you name the file repository.dart.",
+    "field": [
+      "1. In test/sync_test.dart create a Flutter test that edits one label while offline. Read through the repository and verify the local update is visible before enabling the fake service.",
+      "2. Reconnect with a conflicting remote label and an unrelated remote-only edit. Test that conflict details retain both alternatives. Repeat with the same edit on both sides.",
+      "3. Save `flutter test test/sync_test.dart` output and an example conflict record. Require one conflict in the first run and zero in the second. Explain what storage must be durable to survive process loss."
+    ],
+    "refs": [
+      "https://developer.android.com/topic/architecture/data-layer/offline-first",
+      "https://docs.flutter.dev/app-architecture/design-patterns/offline-first",
+      "https://docs.flutter.dev/testing/overview"
+    ]
+  },
+  {
+    "s": 8,
+    "track": "graphics",
+    "key": "graphics-pivot",
+    "title": "Scale geometry around a fixed pivot",
+    "why": "A transform changes where a point appears. Scaling ordinarily stretches coordinates about the origin, so an object far from the origin can drift as it grows. To keep an anchor fixed, measure each point relative to that anchor, scale the displacement, then return to the original coordinate system. This is useful for zooming a floor plan around a pointer. Independent horizontal and vertical factors may distort shapes even when the anchor stays fixed.",
+    "er": "An ER supply map expands around a selected doorway. The doorway stays under the cursor while distances to the surrounding shelves change.",
+    "demo": "point, anchor = 17, 5\ndelta = point - anchor\nprint(anchor + 3 * delta)",
+    "steps": [
+      "The displacement has a sign and tells you which side of the anchor holds the point.",
+      "Stretch the displacement and convert back to map coordinates."
+    ],
+    "task": "x = [[a,b], [sx,sy], points]. Coordinates and scale factors are integers from -1000 to 1000. Each point is [u,v]. Return the transformed points in order after scaling horizontal and vertical displacement from pivot [a,b] by sx and sy respectively, keeping that pivot fixed. Negative factors reflect, zero collapses the axis and an empty list stays empty.",
+    "bad": "def solve(x):\n    (a, b), (sx, sy), points = x\n    return [[u*sx, b + (v-b)*sy] for u, v in points]",
+    "good": "def solve(x):\n    (a, b), (sx, sy), points = x\n    return [[a + (u-a)*sx, b + (v-b)*sy] for u, v in points]",
+    "tests": [
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            2,
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            2,
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            5,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            [
+              0,
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            -4,
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            5,
+            5
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            7,
+            3
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            8,
+            4
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            [
+              9,
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            8,
+            6
+          ]
+        ]
+      ]
+    ],
+    "hint": "What happens when the point itself is the pivot? Does that hold on both axes?",
+    "trap": "The horizontal term scales a global coordinate about zero. Work with each signed displacement and restore the pivot on both axes.",
+    "tools": [
+      "Canvas 2D",
+      "Chrome DevTools"
+    ],
+    "setup": "Save `<canvas width=\"400\" height=\"300\"></canvas>` as map.html and open it locally in Chrome. In DevTools Console type `const ctx=document.querySelector('canvas').getContext('2d')`. The method getTransform returns the current transformation matrix.",
+    "field": [
+      "1. Call `ctx.translate(80,60); ctx.scale(2,3); ctx.translate(-80,-60); ctx.fillRect(80,60,20,10)`. Inspect `ctx.getTransform().transformPoint(new DOMPoint(80,60))`.",
+      "2. Reload, redefine ctx and omit the final translation. Compare the two transformed corners and draw a reference mark after `ctx.resetTransform()`.",
+      "3. Save both coordinates and screenshots. The complete transform should anchor at (80,60) with a 40 by 30 rectangle. Explain when unequal scales would misrepresent a map."
+    ],
+    "refs": [
+      "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Transformations",
+      "https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getTransform"
+    ]
+  },
+  {
+    "s": 8,
+    "track": "graphics",
+    "key": "graphics-winding",
+    "title": "Classify triangle winding before culling",
+    "why": "Three vertices visited in order trace a clockwise or counterclockwise turn, called winding. The signed area of the triangle reveals the direction and becomes zero when the points lie on one line. A renderer can skip triangles facing away from the camera, a process called back-face culling. Determine winding after projection into the chosen coordinate system. A reflection or a downward-pointing vertical axis can reverse the sign convention.",
+    "er": "Trace three ER storage bays in order on a map. Looking at the same route through the back of the sheet reverses the turn.",
+    "demo": "u, v = [4, 1], [1, 3]\ntwice_area = u[0] * v[1] - u[1] * v[0]\nprint(twice_area)",
+    "steps": [
+      "The vectors are two edges starting at the same point.",
+      "Subtracting the cross-products gives a signed area measure. A zero value means the edges span no area."
+    ],
+    "task": "x is three ordered [x,y] points with integer coordinates from -10000 to 10000. With x right and y up compute D = (Bx-Ax)*(Cy-Ay) - (By-Ay)*(Cx-Ax). Return 'ccw' for positive D, 'cw' for negative D or 'flat' for zero including repeated points.",
+    "bad": "def solve(x):\n    (a, b), (c, d), (e, f) = x\n    area = (c-a)*(f-b) - (d-b)*(e-a)\n    return \"ccw\" if area >= 0 else \"cw\" if area < 0 else \"flat\"",
+    "good": "def solve(x):\n    (a, b), (c, d), (e, f) = x\n    area = (c-a)*(f-b) - (d-b)*(e-a)\n    return \"ccw\" if area > 0 else \"cw\" if area < 0 else \"flat\"",
+    "tests": [
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "ccw"
+      ],
+      [
+        [
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "flat"
+      ],
+      [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "cw"
+      ],
+      [
+        [
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "flat"
+      ],
+      [
+        [
+          [
+            -3,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "cw"
+      ],
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "flat"
+      ]
+    ],
+    "hint": "Does a line enclose any surface? What if two corners coincide?",
+    "trap": "The non-strict condition assigns a front face to zero-area geometry. Separate a zero determinant from both orientations.",
+    "tools": [
+      "WebGL 2",
+      "Chrome DevTools"
+    ],
+    "setup": "On a blank local HTML page open the browser’s developer console. Type `const c=document.body.appendChild(document.createElement('canvas')), g=c.getContext('webgl2',{antialias:false}), p=g.createProgram()` in a fresh tab. Compile each shader with `function add(t,s){let h=g.createShader(t);g.shaderSource(h,'#version 300 es\\n'+s);g.compileShader(h);g.attachShader(p,h)}`. After both add calls run `g.linkProgram(p);g.useProgram(p)` and inspect `g.getProgramInfoLog(p)` if linking fails.",
+    "field": [
+      "1. Run `add(g.VERTEX_SHADER,'void main(){vec2 a[3]=vec2[3](vec2(-.8,-.8),vec2(.8,-.8),vec2(0,.8));gl_Position=vec4(a[gl_VertexID],0,1);}')` and `add(g.FRAGMENT_SHADER,'precision mediump float;out vec4 o;void main(){o=vec4(1,0,0,1);}')`. Link and use p as above.",
+      "2. Define `function paint(mode){g.frontFace(mode);g.enable(g.CULL_FACE);g.cullFace(g.BACK);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLES,0,3)}`. Call `paint(g.CCW)` then `paint(g.CW)` separately.",
+      "3. Save both views. The red triangle should appear only for CCW. Explain why changing the declared front can hide a mirrored mesh and when culling saves work."
+    ],
+    "refs": [
+      "https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/frontFace",
+      "https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/cullFace",
+      "https://registry.khronos.org/webgl/specs/latest/1.0/"
+    ]
+  },
+  {
+    "s": 8,
+    "track": "graphics",
+    "key": "graphics-sample-coverage",
+    "title": "Rasterize a triangle with edge tests",
+    "why": "Rasterization converts continuous geometry into discrete pixel samples. For a convex triangle, a point strictly inside lies on the interior side of all three directed edges. An edge function gives a signed measure of which side a point occupies. Testing pixel centers makes the sampling rule explicit. This exercise excludes all boundary samples for clarity. A production rasterizer needs a consistent ownership rule along shared edges to prevent cracks or double coverage.",
+    "er": "An ER storage plan assigns shelf squares to a triangular loading zone using each square’s center. Centers on the taped boundary require a separate agreement.",
+    "demo": "point = [1, 1]\nedges = [point[0], point[1], 4 - sum(point)]\nprint(all(e > 0 for e in edges))",
+    "steps": [
+      "These expressions describe the sides x = 0, y = 0 and x + y = 4.",
+      "Every signed distance measure must point inward. A positive total cannot compensate for an outside edge."
+    ],
+    "task": "x = [triangle, pixels]. Triangle contains three strictly counterclockwise integer [x,y] vertices, with y up. Pixels lists integer [i,j] lower-left corners. All coordinates are from -1000 to 1000. Return input indices whose centers (i+0.5,j+0.5) are strictly inside, in zero-based order. For every directed edge A to B including the closing edge require (Bx-Ax)*(Py-Ay) - (By-Ay)*(Px-Ax) > 0. Retain duplicate samples by index.",
+    "bad": "def solve(x):\n    tri, pixels = x\n    edges = list(zip(tri, tri[1:] + tri[:1]))\n    result = []\n    for i, (u, v) in enumerate(pixels):\n        px, py = u + 0.5, v + 0.5\n        if all((c-a)*(py-b) - (d-b)*(px-a) >= 0 for (a,b),(c,d) in edges):\n            result.append(i)\n    return result",
+    "good": "def solve(x):\n    tri, pixels = x\n    edges = list(zip(tri, tri[1:] + tri[:1]))\n    result = []\n    for i, (u, v) in enumerate(pixels):\n        px, py = u + 0.5, v + 0.5\n        if all((c-a)*(py-b) - (d-b)*(px-a) > 0 for (a,b),(c,d) in edges):\n            result.append(i)\n    return result",
+    "tests": [
+      [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              -1
+            ],
+            [
+              -1,
+              1
+            ]
+          ],
+          [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        []
+      ]
+    ],
+    "hint": "Which edge value places a center exactly on an edge? Who would own that sample if the adjacent triangle used the same rule?",
+    "trap": "Including zero lets both adjacent faces claim a boundary center. This exercise requires strict interior membership on every edge.",
+    "tools": [
+      "Canvas 2D",
+      "Chrome DevTools"
+    ],
+    "setup": "Load a local file containing `<canvas width=\"100\" height=\"100\"></canvas>`. In the console set `const ctx=document.querySelector('canvas').getContext('2d'), t=new Path2D(); t.moveTo(0,0); t.lineTo(4,0); t.lineTo(0,4); t.closePath()`. Canvas y increases downward, so compare geometric membership independently of winding.",
+    "field": [
+      "1. Use `ctx.isPointInPath(t,x+.5,y+.5)` in a nested JavaScript loop for integer x and y from 0 through 3. Log each corner and the membership result.",
+      "2. Mark centers with x+y equal to 3 as a separate boundary class. Compare browser path membership there with the strict rule, then test only the remaining samples.",
+      "3. Save the grid and report six strictly inside, four boundary and six outside centers. Explain why excluding both sides of a shared edge would leave gaps."
+    ],
+    "refs": [
+      "https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/isPointInPath",
+      "https://learn.microsoft.com/en-us/windows/win32/direct3d11/d3d10-graphics-programming-guide-rasterizer-stage-rules",
+      "https://registry.khronos.org/webgl/specs/latest/1.0/"
+    ]
+  },
+  {
+    "s": 8,
+    "track": "graphics",
+    "key": "graphics-depth-buffer",
+    "title": "Resolve overlapping fragments by depth",
+    "why": "A fragment is a candidate contribution to a pixel. With depth testing enabled, the renderer compares its depth with a stored value. A passing opaque fragment can replace both the color and depth, allowing closer surfaces to hide farther ones. WebGL offers several comparisons. A strict less-than test makes the first equal-depth fragment win. This model assumes depth writes are enabled, with no transparency, precision loss or multisampling.",
+    "er": "On an ER wayfinding display, only the closest shelf marker stays visible at a given point. A second marker at the same distance must wait its turn.",
+    "demo": "depth = 100\nfor candidate in [76, 90, 31]:\n    if candidate < depth:\n        depth = candidate\nprint(depth)",
+    "steps": [
+      "Initialize the depth to the far limit and inspect fragments in draw order.",
+      "Only candidates that pass the current comparison replace the stored depth."
+    ],
+    "task": "x = [width, fragments] with integer width 1 to 30. Each fragment is [column, depth, color]. Column is a valid zero-based pixel index, depth an integer from 0 to 1000 and color a nonempty string. Initialize every depth to 1000 and every color to ''. Visit fragments in order. Only strictly smaller depths replace both stored values at that column. Return the final color list including untouched columns.",
+    "bad": "def solve(x):\n    width, fragments = x\n    z, colors = [1000]*width, [\"\"]*width\n    for i, depth, color in fragments:\n        if depth <= z[i]:\n            z[i], colors[i] = depth, color\n    return colors",
+    "good": "def solve(x):\n    width, fragments = x\n    z, colors = [1000]*width, [\"\"]*width\n    for i, depth, color in fragments:\n        if depth < z[i]:\n            z[i], colors[i] = depth, color\n    return colors",
+    "tests": [
+      [
+        [
+          1,
+          [
+            [
+              0,
+              2,
+              "A"
+            ],
+            [
+              0,
+              1,
+              "B"
+            ]
+          ]
+        ],
+        [
+          "B"
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            [
+              0,
+              2,
+              "A"
+            ],
+            [
+              0,
+              2,
+              "B"
+            ]
+          ]
+        ],
+        [
+          "A"
+        ]
+      ],
+      [
+        [
+          2,
+          []
+        ],
+        [
+          "",
+          ""
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            [
+              1,
+              1000,
+              "A"
+            ]
+          ]
+        ],
+        [
+          "",
+          ""
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            [
+              1,
+              1,
+              "x"
+            ],
+            [
+              0,
+              0,
+              "y"
+            ],
+            [
+              1,
+              8,
+              "z"
+            ]
+          ]
+        ],
+        [
+          "y",
+          "x"
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            [
+              0,
+              0,
+              "x"
+            ],
+            [
+              0,
+              0,
+              "y"
+            ]
+          ]
+        ],
+        [
+          "x"
+        ]
+      ]
+    ],
+    "hint": "Can a fragment exactly at the clear depth pass? What should survive two equal-depth draws?",
+    "trap": "The comparison accepts equal depths, allowing later fragments to win ties and the far endpoint to overwrite the background. Use a strict depth test.",
+    "tools": [
+      "WebGL 2",
+      "Chrome DevTools"
+    ],
+    "setup": "On a blank local HTML page open the browser’s developer console. Type `const c=document.body.appendChild(document.createElement('canvas')), g=c.getContext('webgl2',{antialias:false}), p=g.createProgram()` in a fresh tab. Compile each shader with `function add(t,s){let h=g.createShader(t);g.shaderSource(h,'#version 300 es\\n'+s);g.compileShader(h);g.attachShader(p,h)}`. After both add calls run `g.linkProgram(p);g.useProgram(p)` and inspect `g.getProgramInfoLog(p)` if linking fails.",
+    "field": [
+      "1. Run `add(g.VERTEX_SHADER,'void main(){gl_Position=vec4(0,0,0,1);gl_PointSize=16.;}')` and `add(g.FRAGMENT_SHADER,'precision mediump float;uniform vec4 color;out vec4 o;void main(){o=color;}')`. Link and use p, then enable depth with `g.enable(g.DEPTH_TEST)`.",
+      "2. Define `function draw(mode){g.depthFunc(mode);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);for(let r of [1,0]){g.uniform4f(g.getUniformLocation(p,\"color\"),r,0,1-r,1);g.drawArrays(g.POINTS,0,1)}}`. Run `draw(g.LESS)` and `draw(g.LEQUAL)` separately.",
+      "3. Save both center colors. Check red wins under LESS and blue under LEQUAL. Explain when permitting an equal-depth overlay is intentional and why it introduces draw-order dependence."
+    ],
+    "refs": [
+      "https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/depthFunc",
+      "https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/clearDepth",
+      "https://registry.khronos.org/webgl/specs/latest/1.0/"
+    ]
+  },
+  {
+    "s": 8,
+    "track": "graphics",
+    "key": "graphics-pointer-picking",
+    "title": "Map a pointer to a WebGL pixel",
+    "why": "Picking identifies what lies beneath a pointer. A browser reports CSS positions measured from the upper left, while WebGL reads pixels from the lower left of its drawing buffer. The displayed rectangle and the buffer can have different resolutions. Scale into buffer cells, then reverse the row index to read the correct color. This mapping assumes a borderless, unrotated canvas and a valid drawing buffer at the instant of reading.",
+    "er": "An ER wall display numbers map rows from the top. A technician reading the underlying panel starts from the bottom, so both must agree on the row conversion.",
+    "demo": "height, top_row = 12, 3\nlast = height - 1\nprint(last - top_row)",
+    "steps": [
+      "A buffer with height rows uses indices from zero through height minus one.",
+      "Reflection exchanges the top and bottom rows without adding another row."
+    ],
+    "task": "x = [cssWidth, cssHeight, bufferWidth, bufferHeight, u, v]. The four sizes are integers 1 to 10000. Pointer offsets u and v are integers from -20000 to 20000 relative to the top left in CSS pixels. Both 0 <= u < cssWidth and 0 <= v < cssHeight must hold. Return [] if either bound fails. Otherwise return [column, bottomRow] by flooring each scaled offset, then reflecting the row about the last buffer index.",
+    "bad": "def solve(x):\n    w, h, bw, bh, u, v = x\n    if not (0 <= u < w and 0 <= v < h):\n        return []\n    return [u * bw // w, v * bh // h]",
+    "good": "def solve(x):\n    w, h, bw, bh, u, v = x\n    if not (0 <= u < w and 0 <= v < h):\n        return []\n    return [u * bw // w, bh - 1 - v * bh // h]",
+    "tests": [
+      [
+        [
+          8,
+          8,
+          16,
+          16,
+          8,
+          1
+        ],
+        []
+      ],
+      [
+        [
+          8,
+          8,
+          16,
+          16,
+          0,
+          0
+        ],
+        [
+          0,
+          15
+        ]
+      ],
+      [
+        [
+          3,
+          3,
+          3,
+          3,
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          8,
+          8,
+          16,
+          16,
+          7,
+          7
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      [
+        [
+          4,
+          3,
+          9,
+          6,
+          -1,
+          1
+        ],
+        []
+      ],
+      [
+        [
+          3,
+          4,
+          5,
+          7,
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    ],
+    "hint": "Which buffer row corresponds to the top of the display? Does flipping before rounding preserve exact row boundaries?",
+    "trap": "The vertical coordinate is still top-based. Find the CSS cell in buffer coordinates first and subtract that row from the last valid index.",
+    "tools": [
+      "WebGL",
+      "Chrome DevTools"
+    ],
+    "setup": "Open a local page containing `<canvas width=\"200\" height=\"100\" style=\"width:400px;height:200px\"></canvas>`. In Console define `const c=document.querySelector('canvas'),g=c.getContext('webgl',{preserveDrawingBuffer:true}),out=new Uint8Array(4)`. Enable preservation for this small inspection exercise only.",
+    "field": [
+      "1. Paint a red lower half using `g.enable(g.SCISSOR_TEST);g.scissor(0,0,200,50);g.clearColor(1,0,0,1);g.clear(g.COLOR_BUFFER_BIT)`. Obtain the visible rectangle with `c.getBoundingClientRect()`.",
+      "2. In a click listener subtract rect.left and rect.top from clientX and clientY. Map to buffer cells, then call `g.readPixels(x,y,1,1,g.RGBA,g.UNSIGNED_BYTE,out)` and log a copy with `Array.from(out)`. Halve the CSS dimensions and repeat using a fresh rectangle.",
+      "3. Keep four sample readings, above and below the middle at each scale. Require red 255 below and 0 above. Explain the synchronization cost of reading pixels on every pointer movement."
+    ],
+    "refs": [
+      "https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/readPixels",
+      "https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/scissor",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect"
+    ]
+  },
+  {
+    "s": 10,
+    "track": "hci",
+    "key": "hci-observation-codes",
+    "title": "Separate observations from interpretations",
+    "why": "A research observation describes what happened during a task. An interpretation explains what someone thinks caused it. Coding assigns short labels to notes so a team can compare patterns across sessions. Repeated actions in one session can reveal persistence, but they do not establish how many separate sessions showed the behavior. Count independent session labels for each observed pattern. A frequent code does not establish cause, severity or prevalence in the wider population.",
+    "er": "An ER stock clerk opens the same drawer three times. The observation is three openings in one shift. A confusing label is one possible explanation.",
+    "demo": "notes = [(\"S1\", \"retry\"), (\"S1\", \"retry\"), (\"S2\", \"pause\")]\nsessions = {s for s, code in notes if code == \"retry\"}\nprint(len(sessions))",
+    "steps": [
+      "The condition selects one code and the braces collect distinct session identifiers.",
+      "Multiple matching notes can represent a single session. Decide which unit the count describes."
+    ],
+    "task": "x lists [session, kind, code] notes. Session and code are nonempty strings using only uppercase ASCII letters and digits. Kind is 'seen' or 'inferred'. Return [[code, count], ...] sorted lexicographically by code, counting distinct sessions with a 'seen' note for that code. Omit codes never observed. Empty input returns [].",
+    "bad": "def solve(x):\n    groups = {}\n    for session, kind, code in x:\n        if kind in (\"seen\", \"inferred\"):\n            groups.setdefault(code, set()).add(session)\n    return [[k, len(groups[k])] for k in sorted(groups)]",
+    "good": "def solve(x):\n    groups = {}\n    for session, kind, code in x:\n        if kind == \"seen\":\n            groups.setdefault(code, set()).add(session)\n    return [[k, len(groups[k])] for k in sorted(groups)]",
+    "tests": [
+      [
+        [
+          [
+            "A",
+            "seen",
+            "X"
+          ],
+          [
+            "A",
+            "seen",
+            "X"
+          ]
+        ],
+        [
+          [
+            "X",
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            "inferred",
+            "X"
+          ]
+        ],
+        []
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          [
+            "A",
+            "seen",
+            "Y"
+          ],
+          [
+            "B",
+            "inferred",
+            "Y"
+          ]
+        ],
+        [
+          [
+            "Y",
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            "seen",
+            "Z"
+          ],
+          [
+            "A",
+            "seen",
+            "A"
+          ],
+          [
+            "B",
+            "seen",
+            "A"
+          ]
+        ],
+        [
+          [
+            "A",
+            2
+          ],
+          [
+            "Z",
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "A",
+            "seen",
+            "X"
+          ],
+          [
+            "A",
+            "inferred",
+            "Y"
+          ]
+        ],
+        [
+          [
+            "X",
+            1
+          ]
+        ]
+      ]
+    ],
+    "hint": "Which notes describe actions a second observer could verify? Can repetition in one session increase the number of sessions?",
+    "trap": "The flawed filter gives inferred explanations the same evidential status as observed behavior. Establish which notes qualify before grouping by session.",
+    "tools": [
+      "LibreOffice Writer",
+      "LibreOffice Calc"
+    ],
+    "setup": "Open a new Writer document. Draft three fictional dispatch sessions with two observations apiece. Use neutral descriptions such as “opened the bin list twice” and place interpretations in a different column.",
+    "field": [
+      "1. Write one inclusion rule and one exclusion rule for a retry code. Transfer the session, note type and assigned code into Calc.",
+      "2. Add a duplicate retry within one session and a guessed retry in another. Filter for observations only and collapse duplicate session and code pairs using a pivot table.",
+      "3. Keep the coding rules, notes and table. Both additions must leave the distinct-session count unchanged. Explain which detail about persistence the count loses."
+    ],
+    "refs": [
+      "https://www.gov.uk/service-manual/user-research/analyse-a-research-session",
+      "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing"
+    ]
+  },
+  {
+    "s": 10,
+    "track": "hci",
+    "key": "hci-dialog-commit",
+    "title": "Prototype a reversible dialog",
+    "why": "A prototype lets you try an interaction before connecting real storage. For a dialog that edits a setting, distinguish the committed value from a temporary draft. Opening copies the current value, saving commits the draft, and canceling discards it. Users should be able to explore a choice and reliably retreat. This model assumes a single editor. If another window can change the setting, saving may also require conflict detection.",
+    "er": "An ER stock clerk pencils a proposed shelf code onto a removable note. Canceling removes the note and leaves the printed shelf code untouched.",
+    "demo": "current = \"west\"\ndraft = \"east\"\naction = \"cancel\"\nprint(draft if action == \"save\" else current)",
+    "steps": [
+      "The two variables hold different versions of the setting.",
+      "The conditional expression chooses which version becomes visible after the dialog closes."
+    ],
+    "task": "x = [initial, events]. Initial is a single uppercase ASCII letter. Events are 'open', 'save', 'cancel', 'esc' or 'set:A' for any single uppercase letter A. Begin closed. Opening copies committed text to draft. While open, set edits draft, save commits and closes, cancel or esc discards and closes. Ignore open while open and all other events while closed. Return [committed, draft] using '' for a closed draft.",
+    "bad": "def solve(x):\n    value, events = x\n    draft = \"\"\n    for e in events:\n        if e == \"open\" and not draft:\n            draft = value\n        elif draft and e.startswith(\"set:\"):\n            draft = e[-1]\n        elif draft and e in (\"save\", \"cancel\", \"esc\"):\n            value, draft = (draft if e != \"cancel\" else value), \"\"\n    return [value, draft]",
+    "good": "def solve(x):\n    value, events = x\n    draft = \"\"\n    for e in events:\n        if e == \"open\" and not draft:\n            draft = value\n        elif draft and e.startswith(\"set:\"):\n            draft = e[-1]\n        elif draft and e in (\"save\", \"cancel\", \"esc\"):\n            value, draft = (draft if e == \"save\" else value), \"\"\n    return [value, draft]",
+    "tests": [
+      [
+        [
+          "A",
+          [
+            "open",
+            "set:B",
+            "save"
+          ]
+        ],
+        [
+          "B",
+          ""
+        ]
+      ],
+      [
+        [
+          "A",
+          [
+            "open",
+            "set:B",
+            "esc"
+          ]
+        ],
+        [
+          "A",
+          ""
+        ]
+      ],
+      [
+        [
+          "B",
+          []
+        ],
+        [
+          "B",
+          ""
+        ]
+      ],
+      [
+        [
+          "Y",
+          [
+            "open",
+            "set:X",
+            "esc",
+            "open"
+          ]
+        ],
+        [
+          "Y",
+          "Y"
+        ]
+      ],
+      [
+        [
+          "A",
+          [
+            "set:C",
+            "open",
+            "set:B",
+            "open"
+          ]
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ],
+      [
+        [
+          "A",
+          [
+            "open",
+            "set:B",
+            "cancel",
+            "open",
+            "set:C",
+            "esc"
+          ]
+        ],
+        [
+          "A",
+          ""
+        ]
+      ]
+    ],
+    "hint": "Do all ways of closing a dialog imply permission to commit? What should reopening show after a keyboard dismissal?",
+    "trap": "Closing with Escape accidentally commits the draft. Restrict the commit to explicit Save and restore from committed state at the next opening.",
+    "tools": [
+      "HTML",
+      "Chrome DevTools"
+    ],
+    "setup": "Save `<button id=\"edit\">Edit</button><dialog aria-label=\"Bin\"><form method=\"dialog\"><label>Bin<input></label><button value=\"save\">Save</button><button value=\"cancel\">Cancel</button></form></dialog>` in a local file. Open it and select the dialog in Elements. In Console type `const d=$0, box=d.querySelector('input'); let bin='A'`.",
+    "field": [
+      "1. Wire `document.querySelector('#edit').onclick=()=>{box.value=bin;d.returnValue='';d.showModal()}` and `d.onclose=()=>{if(d.returnValue==='save')bin=box.value}`.",
+      "2. Save B once, enter C and press Escape. Reopen with the keyboard, repeat with Cancel and inspect `document.activeElement` after closing.",
+      "3. Keep the event order, visible values and focus destination. Verify B survives both dismissals and focus returns to Edit. Explain how a stale returnValue could commit unintended edits."
+    ],
+    "refs": [
+      "https://www.gov.uk/service-manual/design/making-prototypes",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog",
+      "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
+    ]
+  },
+  {
+    "s": 10,
+    "track": "hci",
+    "key": "hci-focus-obscured",
+    "title": "Find focus hidden by sticky panels",
+    "why": "Keyboard users follow the control that currently has focus. A sticky header or footer can cover a focused control even after the browser scrolls it into the viewport. Measure how much of the control lies inside the unobstructed strip between the panels. A wholly hidden component is a distinct problem from a partially hidden one. This geometry check assumes opaque, full-width overlays and cannot establish overall accessibility or visibility of the focus indicator.",
+    "er": "An ER stock board has fixed strips above and below a rolling list. A highlighted line behind either strip cannot guide the next action.",
+    "demo": "top, bottom = 8, 24\nvisible_start, visible_end = 16, 70\nprint(max(0, min(bottom, visible_end) - max(top, visible_start)))",
+    "steps": [
+      "The later starting edge and earlier ending edge bound the shared strip.",
+      "If these edges cross, clamp the visible height to zero rather than reporting negative pixels."
+    ],
+    "task": "x = [height, header, footer, controls]. Height is a positive integer. Header and footer are nonnegative integer heights totaling at most height. Each control is [top,bottom] in integer viewport coordinates with top < bottom, possibly outside the screen. The clear interval is [header,height-footer). Return a list of 'hidden', 'partial' or 'full' in order for zero visible height, some visible height, or the entire control visible. Empty controls give [].",
+    "bad": "def solve(x):\n    h, head, foot, controls = x\n    result = []\n    for a, b in controls:\n        seen = max(0, min(b, h) - max(a, head))\n        result.append(\"hidden\" if not seen else \"full\" if seen == b-a else \"partial\")\n    return result",
+    "good": "def solve(x):\n    h, head, foot, controls = x\n    result = []\n    for a, b in controls:\n        seen = max(0, min(b, h-foot) - max(a, head))\n        result.append(\"hidden\" if not seen else \"full\" if seen == b-a else \"partial\")\n    return result",
+    "tests": [
+      [
+        [
+          100,
+          10,
+          10,
+          [
+            [
+              0,
+              10
+            ],
+            [
+              4,
+              13
+            ],
+            [
+              10,
+              80
+            ]
+          ]
+        ],
+        [
+          "hidden",
+          "partial",
+          "full"
+        ]
+      ],
+      [
+        [
+          100,
+          0,
+          20,
+          [
+            [
+              80,
+              90
+            ]
+          ]
+        ],
+        [
+          "hidden"
+        ]
+      ],
+      [
+        [
+          90,
+          0,
+          0,
+          []
+        ],
+        []
+      ],
+      [
+        [
+          60,
+          8,
+          12,
+          [
+            [
+              45,
+              52
+            ],
+            [
+              48,
+              60
+            ]
+          ]
+        ],
+        [
+          "partial",
+          "hidden"
+        ]
+      ],
+      [
+        [
+          10,
+          0,
+          0,
+          [
+            [
+              -1,
+              1
+            ],
+            [
+              10,
+              15
+            ]
+          ]
+        ],
+        [
+          "partial",
+          "hidden"
+        ]
+      ],
+      [
+        [
+          8,
+          4,
+          4,
+          [
+            [
+              0,
+              8
+            ]
+          ]
+        ],
+        [
+          "hidden"
+        ]
+      ]
+    ],
+    "hint": "Where is the last unobstructed pixel? Does touching the edge alone give any visible area?",
+    "trap": "The calculation treats the bottom of the screen as clear even when a fixed footer covers it. Intersect with the strip left by both overlays.",
+    "tools": [
+      "CSS",
+      "Chrome DevTools"
+    ],
+    "setup": "Create a local page with a sequence of buttons spaced vertically by `display:block; margin-block:60px` and a footer styled `position:fixed; inset:auto 0 0; height:100px; background:white`. Add enough buttons to force scrolling. Use Device Mode at 320 by 500 CSS pixels.",
+    "field": [
+      "1. Tab through the page and inspect `document.activeElement.getBoundingClientRect()` in Console for a control near the bottom. Compare its top and bottom with the footer edge at 400.",
+      "2. Set `html { scroll-padding-bottom:110px }` and add matching document bottom padding. Reload and repeat with Tab and Shift+Tab. Adjust the spacing if needed to reproduce an overlap.",
+      "3. Save one obscured rectangle and the corrected traversal. Require no fully hidden button in either direction. Explain why a visible sliver can still make the interface difficult to use."
+    ],
+    "refs": [
+      "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+      "https://www.w3.org/WAI/WCAG22/Techniques/css/C43",
+      "https://developer.chrome.com/docs/devtools/accessibility/reference"
+    ]
+  },
+  {
+    "s": 10,
+    "track": "hci",
+    "key": "hci-unaided-completion",
+    "title": "Measure unaided task completion",
+    "why": "A usability task needs a clear end state and a consistent rule for help. When a moderator hints at a control, the session can still teach you something about the interface, but the attempt no longer demonstrates unaided success under this protocol. Keep abandoned attempts in the denominator to avoid overstating completion. This rehearsal separates assisted and independent outcomes. It does not estimate real-world usability from a handful of synthetic trials.",
+    "er": "An ER supply desk tests a new map. Finding a bin after a supervisor points to the correct aisle goes into a different column from finding it alone.",
+    "demo": "attempts = [[\"hint\", \"done\"], [\"done\"]]\nprint(sum(\"hint\" not in row for row in attempts))",
+    "steps": [
+      "A membership check identifies whether a completed trial included any help.",
+      "Summing true conditions counts qualifying attempts. More complicated logs also require a stopping rule."
+    ],
+    "task": "x lists attempts, each an ordered list of 'step', 'hint', 'done' or 'quit'. Stop each trial at its first done or quit. Count done as assisted only if a prior hint occurred, otherwise unaided. Quit or no terminal event, including an empty trial, counts as incomplete. Return [unaided, assisted, incomplete] integer counts. No attempts gives [0,0,0].",
+    "bad": "def solve(x):\n    totals = [0, 0, 0]\n    for row in x:\n        outcome, helped = 2, \"hint\" in row\n        for event in row:\n            if event in (\"done\", \"quit\"):\n                outcome = int(helped) if event == \"done\" else 2\n                break\n            helped = helped or event == \"hint\"\n        totals[outcome] += 1\n    return totals",
+    "good": "def solve(x):\n    totals = [0, 0, 0]\n    for row in x:\n        outcome, helped = 2, False\n        for event in row:\n            if event in (\"done\", \"quit\"):\n                outcome = int(helped) if event == \"done\" else 2\n                break\n            helped = helped or event == \"hint\"\n        totals[outcome] += 1\n    return totals",
+    "tests": [
+      [
+        [
+          [
+            "hint",
+            "done"
+          ],
+          [
+            "step",
+            "done"
+          ]
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            "done",
+            "hint"
+          ]
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      [
+        [],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            "done",
+            "quit",
+            "hint"
+          ],
+          [
+            "quit",
+            "done"
+          ]
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            "step"
+          ],
+          [
+            "hint",
+            "quit"
+          ]
+        ],
+        [
+          0,
+          0,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            "step",
+            "done",
+            "hint"
+          ],
+          [
+            "hint",
+            "done",
+            "hint"
+          ]
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "hint": "When does an attempt stop contributing evidence? Should a debrief message change the outcome already recorded?",
+    "trap": "Searching the whole log turns a later debrief hint into assistance during the task. Evaluate events in order and stop at the first terminal event.",
+    "tools": [
+      "LibreOffice Writer",
+      "LibreOffice Calc"
+    ],
+    "setup": "In Writer state a neutral fictional task such as “Find which shelf has six blue totes.” Define the shelf ID that counts as success and script one permitted hint. Make a Calc sheet with trial, ordered events, outcome and elapsed seconds.",
+    "field": [
+      "1. Rehearse four synthetic trials including unaided completion, completion after a hint, abandonment and a timeout. Record every attempt using only invented values.",
+      "2. Append a hint after the first completion and repeat the coding. Use `COUNTIF` on the outcome column and divide unaided count by the total number of trials.",
+      "3. Save the script, sheet and result. Unaided completion stays at 25% after the added event. Explain why a short median time among finishers could conceal abandonment."
+    ],
+    "refs": [
+      "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing",
+      "https://www.gov.uk/service-manual/measuring-success/usability-benchmarking-a-website-or-whole-service",
+      "https://www.gov.uk/service-manual/measuring-success/measuring-the-success-of-your-service"
+    ]
+  },
+  {
+    "s": 10,
+    "track": "hci",
+    "key": "hci-order-effects",
+    "title": "Balance prototype order in an experiment",
+    "why": "Testing multiple prototypes in one session lets you compare the same task across designs, but practice or fatigue can favor a particular position. Counterbalancing distributes each design across positions. A Latin square uses each design once in every row and column. Checking position counts detects a broken schedule before recruiting anyone. Equal position counts alone do not guarantee that each design follows every other design equally often or remove all carryover effects.",
+    "er": "An ER supply crew practices three cart layouts. Rotating which layout comes last helps separate familiarity with the task from the layout itself.",
+    "demo": "orders = [\"AB\", \"BA\"]\nfirst = [row[0] for row in orders]\nprint(first.count(\"A\"))",
+    "steps": [
+      "Index zero selects the first design from each independent session.",
+      "Compare the first-position count with the corresponding count in the second position."
+    ],
+    "task": "x lists session order strings. Each is a permutation of 'ABC'. Return a 3 by 3 list of integer counts with rows for designs A, B, C in that order and columns for first, second, third positions. Repeated orders are valid. No sessions yields nine zeros. Do not sort the order within a session.",
+    "bad": "def solve(x):\n    counts = [[0, 0, 0] for _ in \"ABC\"]\n    for order in x:\n        for pos, name in enumerate(sorted(order)):\n            counts[\"ABC\".index(name)][pos] += 1\n    return counts",
+    "good": "def solve(x):\n    counts = [[0, 0, 0] for _ in \"ABC\"]\n    for order in x:\n        for pos, name in enumerate(order):\n            counts[\"ABC\".index(name)][pos] += 1\n    return counts",
+    "tests": [
+      [
+        [
+          "ABC"
+        ],
+        [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          "ABC",
+          "BCA",
+          "CAB"
+        ],
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      [
+        [],
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          "CBA"
+        ],
+        [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          "ABC",
+          "ABC"
+        ],
+        [
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          "ACB",
+          "BAC"
+        ],
+        [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ]
+      ]
+    ],
+    "hint": "What information disappears if every session is rearranged before counting? What should each row sum to?",
+    "trap": "Sorting the order destroys the position assignment. Keep each session intact while assigning counts to the correct design row.",
+    "tools": [
+      "LibreOffice Calc",
+      "LibreOffice Writer"
+    ],
+    "setup": "Open Calc and enter ABC, BCA and CAB as separate rows with one letter per cell, starting in A1. In another region use `=COUNTIF(A$1:A$3;\"A\")` and copy across the three columns. Repeat for B and C.",
+    "field": [
+      "1. Verify all nine counts, then count immediate transitions such as A followed by B within rows. Never connect the end of one session to the next.",
+      "2. Add the reverse of every order and extend the counts to six rows. Recheck both design positions and all six possible directed transitions.",
+      "3. Save the two matrices and write a short protocol in Writer. Require two appearances per position and two of each directed transition after expansion. Explain the cost of doubling the session count and why practice can still matter."
+    ],
+    "refs": [
+      "https://www.itl.nist.gov/div898/handbook/pri/section3/pri3321.htm",
+      "https://csci.viu.ca/~carruths/Courses/CSCI310/Readings/ExperimentalDesignHCI.pdf",
+      "https://www.gov.uk/service-manual/measuring-success/usability-benchmarking-a-website-or-whole-service"
+    ]
+  },
+  {
+    "s": 10,
+    "track": "architecture",
+    "key": "architecture-domain-owners",
+    "title": "Map write ownership across domains",
+    "why": "A bounded context is the part of a system where one model and its vocabulary have a defined meaning. Shipping and inventory can each describe a box while owning different facts about it. A context map records how those parts interact. Under a single-writer design, other contexts request changes through the owner. Checking proposed writes catches accidental coupling. It cannot prove that the chosen domain boundaries match the organization’s real work.",
+    "er": "The ER supply desk owns bin counts while dispatch owns cart routes. Dispatch can request a stock correction without editing the shelf ledger directly.",
+    "demo": "owner = {\"count\": \"stock\", \"route\": \"dispatch\"}\nwriter = \"stock\"\nprint([key for key in owner if owner[key] != writer])",
+    "steps": [
+      "A dictionary associates each fact with a designated writer.",
+      "Compare the current service with the owner for each proposed change."
+    ],
+    "task": "x = [owners, actions]. Owners is a dictionary of fact names to service names. Actions lists [service, verb, fact], where verb is 'read' or 'write'. All names are nonempty lowercase ASCII words. Return ascending zero-based indices of writes by a nonowner or writes to an unregistered fact. Reads are always allowed by this design check. Empty actions give [].",
+    "bad": "def solve(x):\n    owners, actions = x\n    return [i for i, (s, verb, fact) in enumerate(actions)\n            if verb == \"write\" and fact in owners and owners[fact] != s]",
+    "good": "def solve(x):\n    owners, actions = x\n    return [i for i, (s, verb, fact) in enumerate(actions)\n            if verb == \"write\" and owners.get(fact) != s]",
+    "tests": [
+      [
+        [
+          {
+            "bin": "stock"
+          },
+          [
+            [
+              "pack",
+              "write",
+              "bin"
+            ]
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          {},
+          [
+            [
+              "pack",
+              "write",
+              "bin"
+            ]
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          {},
+          []
+        ],
+        []
+      ],
+      [
+        [
+          {
+            "x": "a"
+          },
+          [
+            [
+              "a",
+              "write",
+              "x"
+            ],
+            [
+              "a",
+              "write",
+              "y"
+            ]
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          {},
+          [
+            [
+              "a",
+              "read",
+              "x"
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          {
+            "x": "a"
+          },
+          [
+            [
+              "b",
+              "write",
+              "x"
+            ],
+            [
+              "b",
+              "write",
+              "y"
+            ]
+          ]
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "hint": "What grants a service ownership? Is a missing owner the same thing as an unrestricted write?",
+    "trap": "Checking only registered facts lets unassigned writes through. A write needs positive evidence of matching ownership.",
+    "tools": [
+      "Graphviz",
+      "LibreOffice Calc"
+    ],
+    "setup": "Create a DOT text file called context.dot containing `digraph G { Stock -> Count [label=write] Dispatch -> Route [label=write] Dispatch -> Count [label=read] }`. Run `dot -Tsvg context.dot -o context.svg` and open the result locally.",
+    "field": [
+      "1. In Calc make a fact-to-owner table and a second table listing each edge from the diagram. Identify every direct writer.",
+      "2. Add a dispatch write to Count and an unassigned write to Delay. Redraw the first as a request to Stock and document an explicit owner for Delay.",
+      "3. Save both diagrams and the ownership table. Require exactly one writer per fact after the change. Explain how routing changes through one owner affects coupling and availability."
+    ],
+    "refs": [
+      "https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis",
+      "https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-domain-driven-design",
+      "https://graphviz.org/doc/info/lang.html"
+    ]
+  },
+  {
+    "s": 10,
+    "track": "architecture",
+    "key": "architecture-legacy-adapter",
+    "title": "Translate units at a domain boundary",
+    "why": "An adapter converts an outside representation into a local one. When two systems use different meanings or units, isolating the translation prevents legacy assumptions spreading into the new model. A carton count and a piece count can describe the same stock, but conversion requires an explicit pack size. Preserve uncertainty if that size is missing. A successful conversion establishes consistent units, while availability and reservation policy remain the responsibility of the receiving domain.",
+    "er": "An ER stock desk receives some deliveries in sealed packs and others as individual folders. The ledger needs a known pack size before recording individual units.",
+    "demo": "cartons, pieces_per_carton = 7, 6\nloose = 5\nprint(cartons * pieces_per_carton + loose)",
+    "steps": [
+      "Multiply only quantities expressed in cartons by their pack size.",
+      "Once both measurements use the same unit they can be added without ambiguity."
+    ],
+    "task": "x = [packs, rows]. Packs maps nonempty uppercase ASCII item codes to positive integer pack sizes. Each row is [code, unit, count] with the same code syntax, unit 'piece' or 'pack', and integer count >= 0. Return a list of piece counts in row order. A pack row without a known size gives 'unknown' even for count zero. Piece rows need no size. Preserve duplicates and empty input.",
+    "bad": "def solve(x):\n    packs, rows = x\n    result = []\n    for code, unit, count in rows:\n        if unit == \"piece\":\n            result.append(count)\n        else:\n            result.append(count * packs[code] if code in packs else count)\n    return result",
+    "good": "def solve(x):\n    packs, rows = x\n    result = []\n    for code, unit, count in rows:\n        if unit == \"piece\":\n            result.append(count)\n        else:\n            result.append(count * packs[code] if code in packs else \"unknown\")\n    return result",
+    "tests": [
+      [
+        [
+          {
+            "A": 4
+          },
+          [
+            [
+              "A",
+              "pack",
+              2
+            ],
+            [
+              "A",
+              "piece",
+              2
+            ]
+          ]
+        ],
+        [
+          8,
+          2
+        ]
+      ],
+      [
+        [
+          {},
+          [
+            [
+              "A",
+              "pack",
+              4
+            ]
+          ]
+        ],
+        [
+          "unknown"
+        ]
+      ],
+      [
+        [
+          {},
+          []
+        ],
+        []
+      ],
+      [
+        [
+          {},
+          [
+            [
+              "Z",
+              "pack",
+              0
+            ]
+          ]
+        ],
+        [
+          "unknown"
+        ]
+      ],
+      [
+        [
+          {},
+          [
+            [
+              "A",
+              "piece",
+              4
+            ]
+          ]
+        ],
+        [
+          4
+        ]
+      ],
+      [
+        [
+          {
+            "X": 1
+          },
+          [
+            [
+              "X",
+              "pack",
+              9
+            ],
+            [
+              "Y",
+              "pack",
+              9
+            ]
+          ]
+        ],
+        [
+          9,
+          "unknown"
+        ]
+      ]
+    ],
+    "hint": "What does a default multiplier of one assume about an unknown carton? When is no conversion required?",
+    "trap": "The fallback silently turns unknown packs into individual pieces. Keep unmapped pack entries visible for reconciliation.",
+    "tools": [
+      "SQLite",
+      "SQLite CLI"
+    ],
+    "setup": "Start `sqlite3 :memory:` and enter `CREATE TABLE packs(code TEXT PRIMARY KEY, n INT); INSERT INTO packs VALUES('A',6); CREATE TABLE receipt(code,unit,qty); INSERT INTO receipt VALUES('A','pack',2),('B','pack',2),('B','piece',3);`.",
+    "field": [
+      "1. Create a view with `CREATE VIEW translated AS SELECT code, CASE WHEN unit='piece' THEN qty ELSE qty*n END AS pieces FROM receipt LEFT JOIN packs USING(code);`. Display it with `.nullvalue UNKNOWN` and `SELECT * FROM translated;` on separate lines.",
+      "2. Insert a B pack size of 4. Rerun the view and compare the B piece row with its pack row.",
+      "3. Keep both three-row results. Check only the unknown value changes to 8. Explain why a mutable pack table could rewrite history and when to version mappings."
+    ],
+    "refs": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer",
+      "https://www.sqlite.org/lang_createtable.html"
+    ]
+  },
+  {
+    "s": 10,
+    "track": "architecture",
+    "key": "architecture-entry-points",
+    "title": "Resolve a plugin without discovery-order bias",
+    "why": "A plugin adds a capability through an interface defined by a host. Python packages can advertise these capabilities as entry points, metadata consisting of a group, name and implementation reference. Discovery lets a host examine candidates before loading code. If two packages claim the same role, relying on enumeration order can make behavior depend on installation details. A deterministic policy must handle ambiguity explicitly. Metadata matching alone cannot establish runtime compatibility.",
+    "er": "Two ER supply vendors offer a printer module named Labels. The desk checks the connector family and flags competing matches before installing either.",
+    "demo": "offers = [[\"print\", \"pdf\"], [\"ship\", \"pdf\"]]\nprint(sum(group == \"print\" and name == \"pdf\" for group, name in offers))",
+    "steps": [
+      "Each pair contains an interface group and a public name.",
+      "A matching name identifies a candidate only within the requested group."
+    ],
+    "task": "x = [group, name, entries]. Each entry is [group, name, provider]. All fields are nonempty case-sensitive strings of ASCII letters. Match both group and name exactly. Return the sole distinct matching provider, 'missing' if none or 'ambiguous' if more than one. Providers never use the two reserved result words. Repeated identical entries count once.",
+    "bad": "def solve(x):\n    group, name, entries = x\n    providers = {p for g, n, p in entries if n == name}\n    if len(providers) == 1:\n        return next(iter(providers))\n    return \"ambiguous\" if providers else \"missing\"",
+    "good": "def solve(x):\n    group, name, entries = x\n    providers = {p for g, n, p in entries if g == group and n == name}\n    if len(providers) == 1:\n        return next(iter(providers))\n    return \"ambiguous\" if providers else \"missing\"",
+    "tests": [
+      [
+        [
+          "p",
+          "A",
+          [
+            [
+              "p",
+              "A",
+              "East"
+            ]
+          ]
+        ],
+        "East"
+      ],
+      [
+        [
+          "p",
+          "A",
+          [
+            [
+              "s",
+              "A",
+              "West"
+            ]
+          ]
+        ],
+        "missing"
+      ],
+      [
+        [
+          "p",
+          "A",
+          []
+        ],
+        "missing"
+      ],
+      [
+        [
+          "p",
+          "A",
+          [
+            [
+              "p",
+              "A",
+              "East"
+            ],
+            [
+              "s",
+              "A",
+              "West"
+            ]
+          ]
+        ],
+        "East"
+      ],
+      [
+        [
+          "p",
+          "A",
+          [
+            [
+              "p",
+              "A",
+              "East"
+            ],
+            [
+              "p",
+              "A",
+              "West"
+            ]
+          ]
+        ],
+        "ambiguous"
+      ],
+      [
+        [
+          "p",
+          "A",
+          [
+            [
+              "P",
+              "A",
+              "West"
+            ],
+            [
+              "P",
+              "A",
+              "West"
+            ]
+          ]
+        ],
+        "missing"
+      ]
+    ],
+    "hint": "Which namespace owns the public name? Would reversing installation order change an ambiguous result?",
+    "trap": "Matching on name alone draws unrelated interfaces into the candidate set. Scope by group first, then check provider uniqueness.",
+    "tools": [
+      "Python",
+      "importlib.metadata"
+    ],
+    "setup": "In an empty folder create two subfolders east-1.dist-info and west-1.dist-info. Give each a METADATA file with separate `Name: east` and `Version: 1` lines, using west for the second package. Add entry_points.txt in each with `[bins.export]` on line one and `csv = east:write` or `csv = west:write` on line two.",
+    "field": [
+      "1. Run `python -m idlelib` locally or open a Python shell. Enter `from importlib.metadata import distributions` then `print([(e.group,e.name,e.value) for d in distributions(path=['.']) for e in d.entry_points])`. Inspect metadata only.",
+      "2. Change the west group to `[bins.preview]` and rerun discovery in a fresh shell. Compare candidates for bins.export and csv.",
+      "3. Retain both lists. Expect two export claims initially and one afterward. Explain the operational difference between rejecting duplicates and allowing a configured preference."
+    ],
+    "refs": [
+      "https://packaging.python.org/en/latest/guides/creating-and-discovering-plugins/",
+      "https://docs.python.org/3/library/importlib.metadata.html",
+      "https://packaging.python.org/en/latest/specifications/entry-points/"
+    ]
+  },
+  {
+    "s": 10,
+    "track": "architecture",
+    "key": "architecture-reserved-tags",
+    "title": "Protect retired protocol field numbers",
+    "why": "Protocol Buffers encode a field’s number on the wire, so its number carries meaning across versions. Removing a field from a schema does not erase old messages. Reusing its number for another purpose can make previously stored data appear to mean something new. Reserve retired numbers and compare changes against history before accepting a schema. This one-way audit catches reuse and missing reservations. Full compatibility also depends on types, names and client behavior.",
+    "er": "An ER warehouse retires an old shelf number. Reusing it for a different item would cause archived pick slips to point at the wrong cartons.",
+    "demo": "retired = {3, 8}\nactive = {1, 8, 12}\nprint(sorted(retired & active))",
+    "steps": [
+      "The ampersand intersects two sets of numbers.",
+      "A retired number that is active again deserves investigation even when its old field name is gone."
+    ],
+    "task": "x = [old, new, reserved]. Old and new list [number, name] pairs with unique numbers and unique lowercase ASCII names per list. Reserved lists unique numbers disjoint from new. All numbers are integers 1 to 1000. Treat any changed name at the same number as reuse under this strict policy. Return [reusedNumbers, missingReservations] sorted ascending. Missing means an old number absent from both new and reserved. Empty lists are valid.",
+    "bad": "def solve(x):\n    old, new, reserved = x\n    prior, now = dict(old), dict(new)\n    reused = [k for k in prior if k in now and now[k] != prior[k]]\n    missing = set(prior) - set(now)\n    return [sorted(reused), sorted(missing)]",
+    "good": "def solve(x):\n    old, new, reserved = x\n    prior, now = dict(old), dict(new)\n    reused = [k for k in prior if k in now and now[k] != prior[k]]\n    missing = set(prior) - set(now) - set(reserved)\n    return [sorted(reused), sorted(missing)]",
+    "tests": [
+      [
+        [
+          [
+            [
+              1,
+              "a"
+            ]
+          ],
+          [
+            [
+              1,
+              "b"
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            1
+          ],
+          []
+        ]
+      ],
+      [
+        [
+          [
+            [
+              1,
+              "a"
+            ]
+          ],
+          [],
+          [
+            1
+          ]
+        ],
+        [
+          [],
+          []
+        ]
+      ],
+      [
+        [
+          [],
+          [],
+          []
+        ],
+        [
+          [],
+          []
+        ]
+      ],
+      [
+        [
+          [
+            [
+              3,
+              "a"
+            ],
+            [
+              1,
+              "b"
+            ]
+          ],
+          [],
+          [
+            3
+          ]
+        ],
+        [
+          [],
+          [
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              7,
+              "x"
+            ]
+          ],
+          [
+            [
+              9,
+              "x"
+            ]
+          ],
+          []
+        ],
+        [
+          [],
+          [
+            7
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              4,
+              "b"
+            ],
+            [
+              1,
+              "a"
+            ]
+          ],
+          [
+            [
+              1,
+              "c"
+            ]
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          [
+            1
+          ],
+          []
+        ]
+      ]
+    ],
+    "hint": "Which old numbers are already protected? Does a new field using an old number count as removal or reuse?",
+    "trap": "Every removed number is reported, including protected ones. Subtract reserved numbers from the set of omissions and report active reuse separately.",
+    "tools": [
+      "Protocol Buffers",
+      "protoc"
+    ],
+    "setup": "Install the free Protocol Buffers compiler and run `protoc --version`. Save `syntax = \"proto3\"; message Box { string bin = 1; int32 count = 2; }` as box.proto in an empty directory.",
+    "field": [
+      "1. Compile `protoc --proto_path=. --descriptor_set_out=v1.pb box.proto`. Replace the count field with `reserved 2;` and compile again to v2.pb.",
+      "2. Add `string route = 2;` alongside the reservation. Read the compiler error, change the number to 3 and compile to v3.pb.",
+      "3. Keep the three schemas and diagnostic. Require the attempted reuse to fail and the field at 3 to compile. Explain why deleting the reservation can make an unsafe change compile."
+    ],
+    "refs": [
+      "https://protobuf.dev/programming-guides/proto3/",
+      "https://google.aip.dev/180",
+      "https://protobuf.dev/installation/"
+    ]
+  },
+  {
+    "s": 10,
+    "track": "architecture",
+    "key": "architecture-decision-regret",
+    "title": "Stress-test an architecture decision",
+    "why": "An architecture decision record explains a choice, its constraints and the consequences a team accepts. When future workloads are uncertain, compare feasible options under several plausible scenarios. Regret is the extra cost an option incurs relative to the cheapest feasible alternative in the same scenario. Minimizing the largest regret limits the worst missed opportunity. This rule gives every scenario influence and can overlook likelihood, so document why those scenarios belong in the decision.",
+    "er": "The ER supply team compares storage layouts for quiet and busy shifts. Each layout is judged against the best choice for that particular shift.",
+    "demo": "costs = [[8, 15], [12, 10]]\nbest = [min(col) for col in zip(*costs)]\nprint([c-b for c,b in zip(costs[0], best)])",
+    "steps": [
+      "The star passes rows separately into zip, producing one column per workload.",
+      "Subtract the lowest cost in each workload from the corresponding cost of the first layout."
+    ],
+    "task": "x is a nonempty list of feasible options, each a nonempty equal-length list of nonnegative integer scenario costs. For each column find its minimum. Each row’s worst regret is the largest difference between a cell and that column’s minimum. Return [zeroBasedRowIndex, worstRegret] for the smallest worst regret, ties to the earliest row. A single option has zero regret.",
+    "bad": "def solve(x):\n    best = [min(map(min, x)) for col in zip(*x)]\n    losses = [max(c-b for c,b in zip(row, best)) for row in x]\n    loss = min(losses)\n    return [losses.index(loss), loss]",
+    "good": "def solve(x):\n    best = [min(col) for col in zip(*x)]\n    losses = [max(c-b for c,b in zip(row, best)) for row in x]\n    loss = min(losses)\n    return [losses.index(loss), loss]",
+    "tests": [
+      [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            2,
+            101
+          ],
+          [
+            5,
+            100
+          ]
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            0
+          ]
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            17,
+            50
+          ]
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            8
+          ],
+          [
+            4
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            8,
+            22
+          ],
+          [
+            6,
+            7,
+            20
+          ],
+          [
+            4,
+            10,
+            25
+          ]
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    ],
+    "hint": "What comparison is fair for an unusually expensive workload? Which baseline would make a single candidate regret its own cost?",
+    "trap": "A single global minimum compares unrelated workloads. Use each scenario’s own cheapest option as its baseline, then compare worst excesses.",
+    "tools": [
+      "LibreOffice Calc",
+      "LibreOffice Writer"
+    ],
+    "setup": "In Calc name two rows Embedded and Service. Give them costs [4,12,30] and [8,10,21] for low, normal and peak load. Put costs in B2:D3 and use `=B2-MIN(B$2:B$3)` in B5, filling across and down.",
+    "field": [
+      "1. Compute each row’s maximum excess with MAX. Record the choice, units and main assumptions in a one-page architecture decision record in Writer.",
+      "2. Reduce the embedded peak estimate from 30 to 23 and check whether the preferred architecture changes. Note a constraint, such as offline availability, that could rule out either model independently of cost.",
+      "3. Keep both matrices and the decision record. Verify the preferred option changes from Service to Embedded. Explain why an expected-cost rule could differ and give a concrete trigger for reopening the decision."
+    ],
+    "refs": [
+      "https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record",
+      "https://help.libreoffice.org/latest/en-US/text/scalc/01/04060106.html"
+    ]
+  },
+  {
+    "s": 13,
+    "track": "release",
+    "key": "release-counter-resets",
+    "title": "Interpret a restarting counter",
+    "why": "A counter records a running total such as completed jobs. A process restart can reset it to zero, so subtracting the first reading from the last can hide real work. Treat a decrease as a reset under a documented assumption and include the new reading as work since that reset. Samples cannot reveal work lost between the last observation and restart. This calculation also skips the time extrapolation used by Prometheus increase.",
+    "er": "The ER label printer resets its page counter after a restart. The new reading counts fresh labels even though it is below the earlier reading.",
+    "demo": "before, after = 18, 4\ndelta = after - before if after >= before else after\nprint(delta)",
+    "steps": [
+      "Compare consecutive readings to decide which baseline still applies.",
+      "A smaller reading suggests a restart in this counter model. The new baseline is then zero."
+    ],
+    "task": "x is an ordered list of nonnegative integer counter readings for one process identity. Return [observedIncrease, resets] as integers. For each adjacent pair add the difference if nondecreasing. On a strict drop count one reset and add the new reading. The first reading is only a baseline. Fewer than two samples gives [0,0].",
+    "bad": "def solve(x):\n    total, resets = 0, 0\n    for a, b in zip(x, x[1:]):\n        resets += int(b < a)\n        total += b-a if b >= a else 0\n    return [total, resets]",
+    "good": "def solve(x):\n    total, resets = 0, 0\n    for a, b in zip(x, x[1:]):\n        resets += int(b < a)\n        total += b-a if b >= a else b\n    return [total, resets]",
+    "tests": [
+      [
+        [
+          2,
+          5,
+          5,
+          9
+        ],
+        [
+          7,
+          0
+        ]
+      ],
+      [
+        [
+          8,
+          2,
+          5
+        ],
+        [
+          5,
+          1
+        ]
+      ],
+      [
+        [],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          12,
+          7,
+          1
+        ],
+        [
+          8,
+          2
+        ]
+      ],
+      [
+        [
+          8,
+          0,
+          4
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      [
+        [
+          2,
+          2,
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    ],
+    "hint": "If the process restarts and completes three jobs before the next scrape, where should those three jobs appear?",
+    "trap": "Discarding a negative difference also discards work after a restart. Restart the baseline at zero and retain the new count.",
+    "tools": [
+      "Prometheus",
+      "promtool"
+    ],
+    "setup": "Use promtool from the free Prometheus distribution and run `promtool --version`. In a scratch folder save this one-line YAML document as counter.yml `tests: [{interval: 1m, input_series: [{series: jobs_total, values: '8 2 5'}], promql_expr_test: [{expr: 'resets(jobs_total[3m])', eval_time: 2m, exp_samples: [{labels: '{}', value: 1}]}]}]`.",
+    "field": [
+      "1. Run `promtool test rules counter.yml` locally. This evaluates synthetic samples without running a monitoring server.",
+      "2. Change the last reading to 1 and run again before updating the expected reset count. Then use 8, 8 and 9 as space-separated samples and predict the result.",
+      "3. Save the fixture and three reset counts, 1, 2 and 0. Explain why extrapolated increase over a time window can differ from adding observed increments."
+    ],
+    "refs": [
+      "https://prometheus.io/docs/prometheus/latest/querying/functions/",
+      "https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/",
+      "https://prometheus.io/docs/concepts/metric_types/"
+    ]
+  },
+  {
+    "s": 13,
+    "track": "release",
+    "key": "release-trace-overlap",
+    "title": "Measure time outside child spans",
+    "why": "A trace connects timed operations for one request. Each operation is a span, and a parent can launch several child spans concurrently. To find elapsed time outside its children, subtract the duration covered by at least one child. Summing all child durations double-counts parallel work. The remainder can include waiting or missing instrumentation as well as computation. Use it to guide investigation without assuming that it measures CPU time.",
+    "er": "Two ER stock assistants check shelves simultaneously during one handoff. Their overlapping minutes count once when estimating how much of the handoff remained uncovered.",
+    "demo": "a = set(range(1, 6))\nb = set(range(4, 8))\nprint(len(a | b))",
+    "steps": [
+      "Each integer represents a one-millisecond slice ending just before the next integer.",
+      "Union includes each occupied slice once, even when both tasks were running."
+    ],
+    "task": "x = [duration, children]. Parent duration is an integer from 0 to 1000 milliseconds. Each child is [start,end] in integer milliseconds from -1000 to 2000 with start <= end. Intervals are start-inclusive and end-exclusive. Return integer milliseconds in [0,duration) covered by no child. Clip out-of-parent times, ignore zero lengths and count overlaps only once.",
+    "bad": "def solve(x):\n    duration, children = x\n    occupied = set()\n    for a, b in children:\n        occupied.update(range(a, b))\n    return duration - len(occupied)",
+    "good": "def solve(x):\n    duration, children = x\n    occupied = set()\n    for a, b in children:\n        occupied.update(range(max(0,a), min(b,duration)))\n    return duration - len(occupied)",
+    "tests": [
+      [
+        [
+          10,
+          [
+            [
+              1,
+              6
+            ],
+            [
+              4,
+              8
+            ]
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          10,
+          [
+            [
+              -3,
+              2
+            ]
+          ]
+        ],
+        8
+      ],
+      [
+        [
+          0,
+          []
+        ],
+        0
+      ],
+      [
+        [
+          5,
+          [
+            [
+              7,
+              10
+            ]
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          8,
+          [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          5,
+          [
+            [
+              -1,
+              6
+            ]
+          ]
+        ],
+        0
+      ]
+    ],
+    "hint": "What time interval belongs to this request? Could a clock offset place an entire child beyond that interval?",
+    "trap": "Unioning raw intervals includes time the parent never owned. Clip to the parent before counting distinct covered milliseconds.",
+    "tools": [
+      "Node.js",
+      "Performance API"
+    ],
+    "setup": "Start a local Node.js REPL and enter `const {performance:p}=require('node:perf_hooks')`. Use `p.measure('pack',{start:0,end:20})` for a synthetic parent. Numbers are milliseconds on one timeline.",
+    "field": [
+      "1. Add child measures named stock and labels with intervals [2,12) and [8,15). Inspect `p.getEntriesByType('measure').map(e=>[e.name,e.startTime,e.duration])`.",
+      "2. Reconstruct the union of the child intervals. Clear measures with `p.clearMeasures()` and repeat with labels at [12,19), keeping its duration unchanged.",
+      "3. Keep both timing tables. Check uncovered time is 7 then 3 ms. Explain why the measured sum of child durations stays constant even when uncovered time falls."
+    ],
+    "refs": [
+      "https://opentelemetry.io/docs/concepts/signals/traces/",
+      "https://nodejs.org/api/perf_hooks.html"
+    ]
+  },
+  {
+    "s": 13,
+    "track": "release",
+    "key": "release-pending-alert",
+    "title": "Test a sustained alert condition",
+    "why": "An alert expression can become true briefly without indicating a lasting incident. A pending interval lets a monitoring rule wait until a particular condition remains true through successive evaluations. The first positive evaluation starts the clock. A false result cancels the pending interval. Test the exact transition into firing to avoid a one-evaluation error. This simplified rule follows one label set and assumes no missing evaluations or additional hold after recovery.",
+    "er": "An ER delivery board flags an unattended tote only after it has remained there for five minutes. A new tote starts a fresh timer.",
+    "demo": "first_seen = 12\nevaluation = 15\nrequired = 4\nprint(evaluation - first_seen >= required)",
+    "steps": [
+      "A positive evaluation at the start contributes zero elapsed minutes.",
+      "Compare elapsed time, rather than the count of observations, with the required duration."
+    ],
+    "task": "x = [hold, samples]. Hold is a nonnegative integer in minutes. Samples lists 0 or 1 at successive integer minutes starting at minute 0. Each 1 begins or continues a positive run, and 0 clears it. Return all minute indices with a positive condition lasting at least hold minutes since the first 1 of its run. Include continued firing minutes. A zero hold fires immediately. Empty input gives [].",
+    "bad": "def solve(x):\n    hold, samples = x\n    start, firing = None, []\n    for i, active in enumerate(samples):\n        if not active:\n            start = None\n        elif start is None:\n            start = i\n        if start is not None and i-start+1 >= hold:\n            firing.append(i)\n    return firing",
+    "good": "def solve(x):\n    hold, samples = x\n    start, firing = None, []\n    for i, active in enumerate(samples):\n        if not active:\n            start = None\n        elif start is None:\n            start = i\n        if start is not None and i-start >= hold:\n            firing.append(i)\n    return firing",
+    "tests": [
+      [
+        [
+          0,
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          2
+        ]
+      ],
+      [
+        [
+          3,
+          []
+        ],
+        []
+      ],
+      [
+        [
+          1,
+          [
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        ],
+        [
+          4
+        ]
+      ],
+      [
+        [
+          4,
+          [
+            1,
+            1
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          2,
+          [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          5,
+          6
+        ]
+      ]
+    ],
+    "hint": "How much time has elapsed at the instant a signal first turns positive? What restarts that clock?",
+    "trap": "The rule counts observations as elapsed time, firing one evaluation early. Use the difference between the current and first positive timestamps.",
+    "tools": [
+      "Prometheus",
+      "promtool"
+    ],
+    "setup": "In a new directory save `groups: [{name: local, rules: [{alert: Backlog, expr: 'queue_depth > 5', for: 2m}]}]` as rules.yml. Save `rule_files: [rules.yml]` as the first line of test.yml and `evaluation_interval: 1m` as the second.",
+    "field": [
+      "1. Add `tests: [{interval: 1m, input_series: [{series: queue_depth, values: '6 6 6'}], alert_rule_test: [{eval_time: 1m, alertname: Backlog, exp_alerts: []}, {eval_time: 2m, alertname: Backlog, exp_alerts: [{}]}]}]` on a third line. Run `promtool check rules rules.yml` then `promtool test rules test.yml`.",
+      "2. Change the middle reading to 5. Confirm the previous expectation fails, then correct the 2m expectation to an empty list.",
+      "3. Retain both fixtures and test output. Require a firing alert at 2m only in the uninterrupted case. Explain how a longer hold reduces noise while delaying detection."
+    ],
+    "refs": [
+      "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/",
+      "https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/",
+      "https://prometheus.io/docs/prometheus/latest/command-line/promtool/"
+    ]
+  },
+  {
+    "s": 13,
+    "track": "release",
+    "key": "release-canary-gate",
+    "title": "Compare canary risk with a live baseline",
+    "why": "A canary release routes a small share of traffic to a candidate version while a control group keeps the previous version. Comparing error rates over the same period can reveal a regression hidden in the fleet average. A minimum sample rule delays a decision when either group has little data. This exercise uses a predetermined absolute difference threshold. Real rollouts also need representative traffic, uncertainty analysis and a rollback plan.",
+    "er": "An ER supply office trials a new label printer on one cart in ten. Comparing jam rates per printed label makes the smaller trial comparable with the main printer.",
+    "demo": "candidate = 3 / 150\ncontrol = 8 / 800\nprint(round(100 * (candidate - control), 3))",
+    "steps": [
+      "Normalize each group by its own traffic before comparing observations.",
+      "Multiplying the rate difference by 100 expresses an absolute change in percentage points."
+    ],
+    "task": "x = [canaryErrors, canaryTotal, controlErrors, controlTotal, minimum, limitBp]. All are nonnegative integers. Errors cannot exceed their own total, minimum >= 1 and limitBp <= 10000. Return 'hold' if either total is below minimum. Otherwise return 'rollback' if canary error rate minus control error rate is strictly greater than limitBp/10000, else 'advance'. Compare exactly without rounding. One basis point is 0.0001 of a rate.",
+    "bad": "def solve(x):\n    ce, cn, be, bn, minimum, limit = x\n    if min(cn, bn) < minimum:\n        return \"hold\"\n    excess = 10000 * (ce * bn - be * cn)\n    return \"rollback\" if excess >= limit * cn * bn else \"advance\"",
+    "good": "def solve(x):\n    ce, cn, be, bn, minimum, limit = x\n    if min(cn, bn) < minimum:\n        return \"hold\"\n    excess = 10000 * (ce * bn - be * cn)\n    return \"rollback\" if excess > limit * cn * bn else \"advance\"",
+    "tests": [
+      [
+        [
+          4,
+          100,
+          1,
+          100,
+          50,
+          100
+        ],
+        "rollback"
+      ],
+      [
+        [
+          2,
+          100,
+          1,
+          100,
+          50,
+          100
+        ],
+        "advance"
+      ],
+      [
+        [
+          0,
+          0,
+          1,
+          5,
+          5,
+          0
+        ],
+        "hold"
+      ],
+      [
+        [
+          0,
+          100,
+          0,
+          500,
+          100,
+          0
+        ],
+        "advance"
+      ],
+      [
+        [
+          1,
+          50,
+          50,
+          100,
+          50,
+          10
+        ],
+        "advance"
+      ],
+      [
+        [
+          3,
+          200,
+          5,
+          1000,
+          200,
+          100
+        ],
+        "advance"
+      ]
+    ],
+    "hint": "Can a decision be made for an empty cohort? How does the policy treat an exact threshold tie?",
+    "trap": "The non-strict comparison stops releases exactly at the permitted margin. Apply the strict excess test after screening both sample sizes.",
+    "tools": [
+      "SQLite",
+      "SQLite CLI"
+    ],
+    "setup": "Use `sqlite3 :memory:` and enter `CREATE TABLE cohort(build TEXT,errors INT,n INT); INSERT INTO cohort VALUES('new',3,100),('old',9,900);`. Compute rates with `SELECT build,10000.0*errors/n FROM cohort;` to avoid integer division.",
+    "field": [
+      "1. Use a minimum of 100 requests and a margin of 100 basis points. Compare separate build rates, then compute `SELECT 10000.0*sum(errors)/sum(n) FROM cohort;`.",
+      "2. Set candidate errors to 2 and recheck the margin. Then reduce candidate volume to 99 while keeping errors at 2. Apply the sample gate before comparing rates.",
+      "3. Save the three results and actions. Require rollback, advance and hold in that order. Explain how one pooled error rate could hide a problem in a small cohort."
+    ],
+    "refs": [
+      "https://sre.google/workbook/canarying-releases/",
+      "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "https://www.sqlite.org/lang_select.html"
+    ]
+  },
+  {
+    "s": 13,
+    "track": "release",
+    "key": "release-incident-recovery",
+    "title": "Separate mitigation from verified recovery",
+    "why": "Mitigation is an action intended to reduce impact. Recovery needs evidence that the affected service has actually returned to acceptable behavior. A response team can define a verification window after each intervention and restart it if symptoms return or telemetry disappears. Record the time recovery became defensible separately from the start of improvement. A short clean window cannot establish a root cause or rule out future recurrence.",
+    "er": "An ER stock conveyor is restarted at midday. Dispatch waits for several consecutive successful cart transfers before declaring the backlog route available again.",
+    "demo": "window = [\"ok\", \"gap\", \"ok\"]\nneeded = 3\nprint(window.count(\"ok\") == needed)",
+    "steps": [
+      "Count only readings that explicitly confirm healthy operation.",
+      "An unknown interval cannot supply affirmative evidence for a continuous clean window."
+    ],
+    "task": "x = [needed, timeline]. Needed is an integer 1 to 30. Each minute from zero has one event 'mitigate', 'ok', 'bad' or 'gap'. Before the first mitigation ignore all health readings. Afterward require needed consecutive ok minutes. Another mitigation, a gap or a bad reading resets the streak. Return [latestMitigation, firstOkOfStreak, verificationMinute] for the first qualifying streak. Return [] if none.",
+    "bad": "def solve(x):\n    needed, timeline = x\n    change, streak = -1, 0\n    for i, event in enumerate(timeline):\n        if event == \"mitigate\":\n            change = i\n        streak = streak + 1 if change >= 0 and event in (\"ok\",\"gap\") else 0\n        if streak == needed:\n            return [change, i-needed+1, i]\n    return []",
+    "good": "def solve(x):\n    needed, timeline = x\n    change, streak = -1, 0\n    for i, event in enumerate(timeline):\n        if event == \"mitigate\":\n            change = i\n        streak = streak + 1 if change >= 0 and event == \"ok\" else 0\n        if streak == needed:\n            return [change, i-needed+1, i]\n    return []",
+    "tests": [
+      [
+        [
+          2,
+          [
+            "mitigate",
+            "ok",
+            "ok"
+          ]
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            "mitigate",
+            "ok",
+            "gap"
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          1,
+          [
+            "ok",
+            "bad"
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          1,
+          [
+            "ok",
+            "mitigate",
+            "gap",
+            "ok"
+          ]
+        ],
+        [
+          1,
+          3,
+          3
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            "mitigate",
+            "ok",
+            "mitigate",
+            "ok",
+            "ok"
+          ]
+        ],
+        [
+          2,
+          3,
+          4
+        ]
+      ],
+      [
+        [
+          3,
+          [
+            "mitigate",
+            "ok",
+            "gap",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        ],
+        [
+          0,
+          3,
+          5
+        ]
+      ]
+    ],
+    "hint": "Which reading actually confirms recovery? Can a period with no telemetry serve as evidence of good service?",
+    "trap": "The implementation treats missing telemetry as healthy. A gap breaks the evidence chain and requires a fresh uninterrupted verification window.",
+    "tools": [
+      "SQLite",
+      "LibreOffice Writer"
+    ],
+    "setup": "Open `sqlite3 :memory:` and enter `CREATE TABLE log(m INTEGER PRIMARY KEY,e TEXT); INSERT INTO log VALUES(0,'mitigate'),(1,'ok'),(2,'gap'),(3,'ok'),(4,'ok'),(5,'ok');`. Write a short incident timeline in Writer using these fictional events.",
+    "field": [
+      "1. Run `SELECT m,e,sum(e='ok') OVER (ORDER BY m ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS healthy FROM log;`. Mark the earliest complete three-minute recovery window after mitigation.",
+      "2. Change minute 2 to ok and rerun. In a second rehearsal add another mitigation at minute 3 instead and determine whether enough new observations remain.",
+      "3. Save the query output and incident note separating action, first improvement and verified recovery. Verify the original recovery minute is 5 and the gap-free case reaches 3. Explain why mitigation success does not prove causation."
+    ],
+    "refs": [
+      "https://sre.google/sre-book/managing-incidents/",
+      "https://sre.google/workbook/incident-response/",
+      "https://www.sqlite.org/windowfunctions.html"
+    ]
+  },
+  {
+    "s": 14,
+    "track": "replication",
+    "key": "replication-lamport",
+    "title": "Advance a logical clock on receipt",
+    "why": "Machine clocks can disagree, yet a received message must follow the event that sent it. A logical clock is a counter that advances at each event. On receipt it moves past both the local counter and the sender’s timestamp. This preserves the order of causally connected events across machines. A smaller timestamp alone cannot prove one event caused another, since independent machines also advance their counters without exchanging messages.",
+    "er": "An ER dispatch desk numbers its handoff notes. On receiving an already numbered stockroom note, it issues a new number beyond both desks’ last numbers.",
+    "demo": "local, received = 4, 9\nlocal = max(local, received) + 1\nprint(local)",
+    "steps": [
+      "The larger value is the newest counter the receiver knows about.",
+      "Moving beyond it gives receipt a distinct later timestamp, even if the local counter was behind."
+    ],
+    "task": "x = [start, events] with nonnegative integer start. Events lists integers where -1 means a local event and any nonnegative number is an incoming timestamp. Local events add one. A receipt sets the clock to one more than the maximum of current and incoming. Return the integer timestamp after each event in order. Empty events give [].",
+    "bad": "def solve(x):\n    clock, events = x\n    stamps = []\n    for incoming in events:\n        clock = max(clock + 1, incoming)\n        stamps.append(clock)\n    return stamps",
+    "good": "def solve(x):\n    clock, events = x\n    stamps = []\n    for incoming in events:\n        clock = max(clock, incoming) + 1\n        stamps.append(clock)\n    return stamps",
+    "tests": [
+      [
+        [
+          3,
+          [
+            -1,
+            2
+          ]
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            5
+          ]
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        [
+          4,
+          []
+        ],
+        []
+      ],
+      [
+        [
+          2,
+          [
+            2,
+            4,
+            -1
+          ]
+        ],
+        [
+          3,
+          5,
+          6
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          9,
+          [
+            12,
+            1,
+            19
+          ]
+        ],
+        [
+          13,
+          14,
+          20
+        ]
+      ]
+    ],
+    "hint": "Could a receipt have the same timestamp as its send? What if the receiver was already ahead?",
+    "trap": "Advancing only the local counter can leave a receipt tied with its send. Take the later of the two known times before advancing.",
+    "tools": [
+      "Graphviz",
+      "LibreOffice Calc"
+    ],
+    "setup": "Put `digraph G { A1 -> A2 -> A3 B1 -> B2 A2 -> B1 B2 -> A3 }` in clocks.dot. Run `dot -Tsvg clocks.dot -o clocks.svg` locally. Same-letter edges indicate local order and other edges represent messages.",
+    "field": [
+      "1. In Calc start both clocks at zero, add one at each local event and use MAX at receives. Annotate the graph with all five resulting timestamps.",
+      "2. Insert three local B events before B1, leaving the message edges unchanged. Recompute the affected events and check both message directions.",
+      "3. Keep both diagrams. Every arrow must point to a strictly higher timestamp and A3 should move from 5 to 6. Explain why timestamps cannot establish causation for unconnected events."
+    ],
+    "refs": [
+      "https://lamport.azurewebsites.net/pubs/time-clocks.pdf",
+      "https://graphviz.org/doc/info/lang.html"
+    ]
+  },
+  {
+    "s": 14,
+    "track": "replication",
+    "key": "replication-vector-order",
+    "title": "Distinguish concurrent replica versions",
+    "why": "A version vector records how many updates from each writer a replica has observed. One vector dominates another if it has seen at least as much from every writer and more from at least one. When both versions contain updates missing from the other, they are concurrent. Detecting this relation helps decide when to reconcile rather than discard. The test assumes stable writer identities, complete histories and the same component order.",
+    "er": "Two ER supply desks file deliveries by dock. A ledger ahead at dock A and behind at dock B cannot replace the other ledger wholesale.",
+    "demo": "a, b = [6, 1], [4, 3]\npairs = list(zip(a, b))\nprint([any(u < v for u,v in pairs), any(u > v for u,v in pairs)])",
+    "steps": [
+      "Pair components by writer so each comparison concerns the same history.",
+      "Look for evidence that each side has observations missing from the other."
+    ],
+    "task": "x = [a,b] with equally long lists of nonnegative integer writer counts, including zero-length vectors. Return 'equal' for identical vectors, 'before' if a is componentwise <= b and differs, 'after' for the reverse and 'concurrent' if some component is smaller and another larger. All results refer to a relative to b.",
+    "bad": "def solve(x):\n    a, b = x\n    less = any(u < v for u,v in zip(a,b))\n    more = any(u > v for u,v in zip(a,b))\n    if less and more and sum(a) == sum(b):\n        return \"concurrent\"\n    return \"before\" if less else \"after\" if more else \"equal\"",
+    "good": "def solve(x):\n    a, b = x\n    less = any(u < v for u,v in zip(a,b))\n    more = any(u > v for u,v in zip(a,b))\n    if less and more:\n        return \"concurrent\"\n    return \"before\" if less else \"after\" if more else \"equal\"",
+    "tests": [
+      [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "before"
+      ],
+      [
+        [
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "concurrent"
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        "equal"
+      ],
+      [
+        [
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            4,
+            2
+          ]
+        ],
+        "concurrent"
+      ],
+      [
+        [
+          [
+            3,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "after"
+      ],
+      [
+        [
+          [
+            0,
+            8
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "concurrent"
+      ]
+    ],
+    "hint": "Does having more updates overall mean every writer’s updates are present? Can two writers each be ahead?",
+    "trap": "Requiring equal totals discards genuine concurrent versions with unequal update counts. Opposing component comparisons are sufficient.",
+    "tools": [
+      "SQLite",
+      "SQLite CLI"
+    ],
+    "setup": "Run `sqlite3 :memory:` and enter `CREATE TABLE versions(writer TEXT PRIMARY KEY,a INT,b INT); INSERT INTO versions VALUES('dock1',6,4),('dock2',1,3);`. One row pairs matching writer positions.",
+    "field": [
+      "1. Run `SELECT max(a<b),max(a>b),sum(a),sum(b) FROM versions;`. Translate the first two flags into a causal relation.",
+      "2. Increase a at dock1 to 12 while leaving dock2 untouched. Next increase a at dock2 to 3. Recheck the flags after each edit.",
+      "3. Save the three results. Expect concurrent, concurrent and after. Explain why picking the larger total could discard a change and what retaining more writer metadata costs."
+    ],
+    "refs": [
+      "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+      "https://docs.riak.com/riak/kv/latest/learn/concepts/causal-context/index.html",
+      "https://www.sqlite.org/lang_select.html"
+    ]
+  },
+  {
+    "s": 14,
+    "track": "replication",
+    "key": "replication-partition-votes",
+    "title": "Find the writable side of a partition",
+    "why": "A network partition separates members into groups that cannot exchange messages. In a fixed voting configuration, a majority is measured against the full electorate. A learner can hold replicated data without having a vote. Counting every machine in an island can falsely predict progress. Identify which island could elect a leader under ideal conditions. Having enough votes is necessary, while log freshness, timeouts and failures can still delay real progress.",
+    "er": "An ER supply committee splits across two storerooms with a broken intercom. Observers can hold copies of the agenda without voting on the next dispatch.",
+    "demo": "voters = {\"A\", \"B\", \"C\"}\nisland = {\"B\", \"C\", \"observer\"}\nprint(len(voters & island) * 2 > len(voters))",
+    "steps": [
+      "Set intersection retains actual voters on the island.",
+      "Doubling that count and comparing with the full electorate distinguishes a strict majority from a tie."
+    ],
+    "task": "x = [voters, islands]. Voters is a nonempty list of distinct nonempty ASCII names. Islands lists nonempty lists of distinct names with no member repeated across islands. Any names outside voters are nonvoting learners. Absent voters are offline. Assume perfect communication within each island and none between islands. Return the zero-based index with strictly more than half of all configured voters or -1 if none, including no islands.",
+    "bad": "def solve(x):\n    voters, islands = x\n    for i, island in enumerate(islands):\n        present = len(island)\n        if 2 * present > len(voters):\n            return i\n    return -1",
+    "good": "def solve(x):\n    voters, islands = x\n    for i, island in enumerate(islands):\n        present = len(set(voters).intersection(island))\n        if 2 * present > len(voters):\n            return i\n    return -1",
+    "tests": [
+      [
+        [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            [
+              "a"
+            ],
+            [
+              "b",
+              "c"
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            [
+              "a",
+              "z"
+            ],
+            [
+              "b",
+              "c"
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            "a"
+          ],
+          []
+        ],
+        -1
+      ],
+      [
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            [
+              "b",
+              "x"
+            ]
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c",
+              "d"
+            ]
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            [
+              "x",
+              "y"
+            ]
+          ]
+        ],
+        -1
+      ]
+    ],
+    "hint": "Does a replicated copy always carry a vote? Does losing contact with a voter change the configured electorate?",
+    "trap": "Using raw island size counts learners as voters. Intersect each island with the configured electorate before checking the majority.",
+    "tools": [
+      "Graphviz",
+      "SQLite"
+    ],
+    "setup": "Use `sqlite3 :memory:` and create `CREATE TABLE member(id TEXT PRIMARY KEY, voter INT, island TEXT); INSERT INTO member VALUES('A',1,'X'),('B',1,'Y'),('C',1,'Y'),('L',0,'X');`. Draw the split using `graph G { A -- L B -- C }` in split.dot and `dot -Tsvg split.dot -o split.svg`.",
+    "field": [
+      "1. Compare island sizes with `SELECT island,count(*),sum(voter) FROM member GROUP BY island;`. Use the full voter count as the denominator.",
+      "2. Set the island of C to NULL to model an outage. Exclude NULL from island candidates while retaining C in the configured electorate. Recompute the groups.",
+      "3. Keep both vote tables and the split diagram. Require Y to qualify first and neither side afterward. Explain the availability cost of refusing writes without a majority."
+    ],
+    "refs": [
+      "https://etcd.io/docs/v3.6/op-guide/failures/",
+      "https://etcd.io/docs/v3.6/faq/",
+      "https://graphviz.org/doc/info/lang.html"
+    ]
+  },
+  {
+    "s": 14,
+    "track": "replication",
+    "key": "replication-grow-counter",
+    "title": "Merge a replicated grow-only counter",
+    "why": "A conflict-free replicated data type defines a merge rule that converges even when state messages arrive repeatedly or out of order. A grow-only counter gives each writer its own increasing component. Merging keeps the largest observed value per writer, and summing the merged components yields the total. This prevents duplicate deliveries from inflating counts. The design depends on stable identities and cannot represent corrections that decrease an existing writer’s contribution.",
+    "er": "Each ER supply dock reports its running delivery total. Repeated copies of the same dock report must not count the same boxes twice.",
+    "demo": "left, right = [3, 8], [5, 4]\nmerged = [max(a,b) for a,b in zip(left,right)]\nprint(sum(merged))",
+    "steps": [
+      "Align the two reports by writer and retain the larger component for each writer.",
+      "Only after merging are the distinct writers’ totals safe to add."
+    ],
+    "task": "x = [width, states] where integer width is 1 to 20. Each state is a list of exactly width nonnegative integer cumulative counts for the same ordered writers. Start at zeros. Merge all reports using coordinatewise maximum, ignoring order and duplicate delivery. Return [mergedList, totalSum] including the zero state when no reports arrive.",
+    "bad": "def solve(x):\n    width, states = x\n    merged = [0] * width\n    for state in states:\n        merged = [a+b for a,b in zip(merged,state)]\n    return [merged, sum(merged)]",
+    "good": "def solve(x):\n    width, states = x\n    merged = [0] * width\n    for state in states:\n        merged = [max(a,b) for a,b in zip(merged,state)]\n    return [merged, sum(merged)]",
+    "tests": [
+      [
+        [
+          2,
+          [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            3,
+            5
+          ],
+          8
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            [
+              4
+            ],
+            [
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            4
+          ],
+          4
+        ]
+      ],
+      [
+        [
+          3,
+          []
+        ],
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          0
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            [
+              3,
+              2
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            3,
+            4
+          ],
+          7
+        ]
+      ],
+      [
+        [
+          3,
+          [
+            [
+              0,
+              2,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            0,
+            2,
+            0
+          ],
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            [
+              8,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            8,
+            1
+          ],
+          9
+        ]
+      ]
+    ],
+    "hint": "Should receiving a complete state twice change the total? Which part of a report belongs to exactly one writer?",
+    "trap": "Adding cumulative reports counts history repeatedly. Merge each writer’s component by maximum before summing across writers.",
+    "tools": [
+      "SQLite",
+      "SQLite CLI"
+    ],
+    "setup": "Start `sqlite3 :memory:`. Run `CREATE TABLE tally(writer TEXT PRIMARY KEY,n INTEGER);`. Use `INSERT INTO tally VALUES('A',3),('B',1) ON CONFLICT(writer) DO UPDATE SET n=max(tally.n,excluded.n);` as your first state merge.",
+    "field": [
+      "1. Repeat the upsert for A=1 and B=5. Check `SELECT * FROM tally ORDER BY writer;` and `SELECT sum(n) FROM tally;`.",
+      "2. Replay the second state twice. In a fresh in-memory shell reverse the delivery order, including the duplicate. Compare component values as well as totals.",
+      "3. Save both transcripts. Require A=3, B=5 and total 8 regardless of replay. Explain why reusing a retired writer identity after its local counter resets loses increments."
+    ],
+    "refs": [
+      "https://pekko.apache.org/docs/pekko/current/typed/distributed-data.html",
+      "https://docs.riak.com/riak/kv/latest/learn/concepts/crdts/index.html",
+      "https://www.sqlite.org/lang_upsert.html"
+    ]
+  },
+  {
+    "s": 14,
+    "track": "replication",
+    "key": "replication-raft-commit",
+    "title": "Advance the Raft commit index safely",
+    "why": "Raft organizes a replicated log into leadership periods called terms. A leader records the highest matching log position for each voter. To advance by counting replicas directly, the leader needs a majority matching an entry from its current term. Earlier entries become committed as part of that prefix. A majority holding an older entry alone is insufficient for this rule. This exercise assumes a stable membership and a legitimate leader with accurate match information.",
+    "er": "An ER supply coordinator approves a numbered packet under the current shift’s sign-off rule. Confirming the final sheet also confirms the ordered sheets attached before it.",
+    "demo": "matched = [7, 5, 4]\nposition = 5\nprint(sum(m >= position for m in matched))",
+    "steps": [
+      "A matching log prefix includes every earlier position up to its endpoint.",
+      "Count voters whose confirmed prefixes contain the candidate position. The term restriction is a separate check."
+    ],
+    "task": "x = [term, terms, committed, matches]. Term is a positive integer. Terms lists nondecreasing positive entry terms <= term for log positions 1 through n, possibly empty. Committed is an integer from 0 to n. Matches is a nonempty list of integer matched prefix lengths 0 through n, one per voter including the leader at n. Return the largest position above committed with current term and strictly more than half of matches at least that position. Otherwise return committed unchanged.",
+    "bad": "def solve(x):\n    term, terms, committed, matches = x\n    for i in range(len(terms), committed, -1):\n        votes = sum(m >= i for m in matches)\n        if 2 * votes > len(matches):\n            return i\n    return committed",
+    "good": "def solve(x):\n    term, terms, committed, matches = x\n    for i in range(len(terms), committed, -1):\n        votes = sum(m >= i for m in matches)\n        if terms[i-1] == term and 2 * votes > len(matches):\n            return i\n    return committed",
+    "tests": [
+      [
+        [
+          3,
+          [
+            1,
+            2,
+            3
+          ],
+          0,
+          [
+            3,
+            3,
+            1
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          3,
+          [
+            1,
+            2,
+            3
+          ],
+          0,
+          [
+            3,
+            2,
+            2
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          [],
+          0,
+          [
+            0
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          4,
+          [
+            1,
+            2,
+            2
+          ],
+          1,
+          [
+            3,
+            3,
+            2
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          2,
+          [
+            1,
+            2,
+            2
+          ],
+          1,
+          [
+            3,
+            2,
+            2,
+            1
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          5,
+          [
+            3,
+            4,
+            5
+          ],
+          1,
+          [
+            3,
+            2,
+            2,
+            2,
+            1
+          ]
+        ],
+        1
+      ]
+    ],
+    "hint": "Can an old entry become committed indirectly? Which entry must the leader count directly to establish a new committed prefix?",
+    "trap": "The majority check alone can advance on an older-term entry. Count replicas only to advance directly on a current-term entry and let earlier positions follow as its prefix.",
+    "tools": [
+      "SQLite",
+      "LibreOffice Calc"
+    ],
+    "setup": "In `sqlite3 :memory:` create `CREATE TABLE entries(i INT,t INT); INSERT INTO entries VALUES(1,1),(2,2),(3,3); CREATE TABLE replicas(id TEXT,m INT); INSERT INTO replicas VALUES('A',3),('B',2),('C',2);`. Set current term to 3 and existing commit index to 1 in Calc.",
+    "field": [
+      "1. Run `SELECT i,t,(SELECT count(*) FROM replicas WHERE m>=i) AS votes FROM entries ORDER BY i;`. Copy rows into Calc and mark positions with term 3 and at least two votes.",
+      "2. Advance B to 3 using `UPDATE replicas SET m=3 WHERE id='B';` and rerun. Identify direct and indirect commitments in the new prefix.",
+      "3. Retain both tables. Require the commit index to stay at 1 initially and reach 3 after B advances. Explain why waiting for a current-term entry may delay progress immediately after an election."
+    ],
+    "refs": [
+      "https://raft.github.io/raft.pdf",
+      "https://raft.github.io/",
+      "https://www.sqlite.org/lang_select.html"
+    ]
+  }
+]

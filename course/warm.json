@@ -1,0 +1,901 @@
+[
+ {
+  "key": "lab1",
+  "title": "Write your first line",
+  "base": "Your first Python program",
+  "task": "Start in the empty editor. Make Python display the exact words Shift started on one line. Try a different word first. Observe how a program can run but still fail the requirement, then fix the message.",
+  "hint": "Check the function name, paired parentheses and straight quotes. The capital S and the space are part of the message.",
+  "starter": "",
+  "tests": [
+   [
+    {},
+    "Shift started"
+   ]
+  ],
+  "needs": []
+ },
+ {
+  "key": "lab3",
+  "title": "Show two lines in order",
+  "base": "Use the interactive prompt",
+  "task": "On one run display Ready on the first line and Report sent on the second. Supply both instructions. The lab executes a script, so an expression on a line by itself is silent.",
+  "hint": "A normal display call ends its line. How many separate messages must appear?",
+  "starter": "",
+  "tests": [
+   [
+    {},
+    "Ready\nReport sent"
+   ]
+  ],
+  "needs": []
+ },
+ {
+  "key": "lab4",
+  "title": "Repair the handoff label",
+  "base": "Read Python’s basic rules",
+  "task": "Fix the two mistakes. Display Room #7 followed by an exclamation point on the same line. Keep the final comment outside the message.",
+  "hint": "Look at the exact case of the operation and where the quoted text ends.",
+  "starter": "Print(\"Room #7!)  # first label",
+  "tests": [
+   [
+    {},
+    "Room #7!"
+   ]
+  ],
+  "needs": []
+ },
+ {
+  "key": "lab5",
+  "title": "Place the parentheses",
+  "base": "Calculate with expressions",
+  "task": "A cart holds two trays. Each tray has three packs and one spare. Use arithmetic with parentheses and display the total number of packs and spares.",
+  "hint": "Calculate the contents of a single tray before counting both trays.",
+  "starter": "",
+  "tests": [
+   [
+    {},
+    "8"
+   ]
+  ],
+  "needs": [
+   "BinOp"
+  ]
+ },
+ {
+  "key": "lab7",
+  "title": "Get both lines to run",
+  "base": "Read the first error",
+  "task": "The script should display Start and then the result of dividing 12 by 3. Repair the parse error and the arithmetic fault. Keep division in the expression.",
+  "hint": "Start with the first missing delimiter. A divisor must be nonzero.",
+  "starter": "print(\"Start\"\nprint(12 / 0)",
+  "tests": [
+   [
+    {},
+    "Start\n4.0"
+   ]
+  ],
+  "needs": [
+   "Div"
+  ]
+ },
+ {
+  "key": "lab8",
+  "title": "Assemble a board from memory",
+  "base": "Build a handoff display",
+  "task": "Make a two-line display. Show Unit West first. Then use a calculation to show the number of available spaces from 18 staffed, 9 occupied and 2 temporarily blocked. Second line should contain just the number.",
+  "hint": "Start by separating the label from the arithmetic. Both unavailable groups need to come out of the total.",
+  "starter": "",
+  "tests": [
+   [
+    {},
+    "Unit West\n7"
+   ]
+  ],
+  "needs": [
+   "BinOp"
+  ]
+ },
+ {
+  "key": "lab9",
+  "title": "Work with changing inputs",
+  "base": "Values & variables",
+  "task": "The lab assigns an integer to rooms before every run. Two more spaces open, then one closes. Assign the resulting count to a name and print the number. Do not hardcode the initial count.",
+  "hint": "The box above the editor supplies the initial name. Which value should be on the right of your assignment?",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "rooms": 4
+    },
+    "5"
+   ],
+   [
+    {
+     "rooms": 0
+    },
+    "1"
+   ],
+   [
+    {
+     "rooms": 13
+    },
+    "14"
+   ],
+   [
+    {
+     "rooms": 99
+    },
+    "100"
+   ]
+  ],
+  "needs": [
+   "Assign"
+  ]
+ },
+ {
+  "key": "lab10",
+  "title": "Make text usable",
+  "base": "Numbers & text",
+  "task": "A text count arrives in the variable raw. Convert it to a whole number, add three and display the answer. Leading zeroes are valid.",
+  "hint": "Which built-in conversion should run before addition?",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "raw": "2"
+    },
+    "5"
+   ],
+   [
+    {
+     "raw": "009"
+    },
+    "12"
+   ],
+   [
+    {
+     "raw": "0"
+    },
+    "3"
+   ],
+   [
+    {
+     "raw": "50"
+    },
+    "53"
+   ],
+   [
+    {
+     "raw": "-3"
+    },
+    "0"
+   ]
+  ],
+  "needs": []
+ },
+ {
+  "key": "lab11",
+  "title": "Print a changing label",
+  "base": "Format a useful report",
+  "task": "Use a formatted string with the provided integer n. Print the word Open followed by one space and the value of n.",
+  "hint": "A formatted string needs a prefix before the quote and braces around the changing name.",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "n": 3
+    },
+    "Open 3"
+   ],
+   [
+    {
+     "n": 0
+    },
+    "Open 0"
+   ],
+   [
+    {
+     "n": 21
+    },
+    "Open 21"
+   ],
+   [
+    {
+     "n": 100
+    },
+    "Open 100"
+   ]
+  ],
+  "needs": [
+   "JoinedStr"
+  ]
+ },
+ {
+  "key": "lab12",
+  "title": "Test an exact threshold",
+  "base": "Booleans",
+  "task": "Use the supplied integer capacity. Print a Python Boolean indicating whether there are at least five spaces.",
+  "hint": "Try the value exactly equal to five. Should it qualify?",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "capacity": 5
+    },
+    "True"
+   ],
+   [
+    {
+     "capacity": 4
+    },
+    "False"
+   ],
+   [
+    {
+     "capacity": 6
+    },
+    "True"
+   ],
+   [
+    {
+     "capacity": 0
+    },
+    "False"
+   ],
+   [
+    {
+     "capacity": 25
+    },
+    "True"
+   ]
+  ],
+  "needs": [
+   "Compare"
+  ]
+ },
+ {
+  "key": "lab13",
+  "title": "Write a routing decision",
+  "base": "Branching",
+  "task": "Given the integer waiting, use an if statement. Display Standby when waiting is zero and Queue when it is positive. Inputs are nonnegative.",
+  "hint": "What belongs on each side of the branch? Check the indentation under both labels.",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "waiting": 1
+    },
+    "Queue"
+   ],
+   [
+    {
+     "waiting": 0
+    },
+    "Standby"
+   ],
+   [
+    {
+     "waiting": 19
+    },
+    "Queue"
+   ],
+   [
+    {
+     "waiting": 2
+    },
+    "Queue"
+   ]
+  ],
+  "needs": [
+   "If"
+  ]
+ },
+ {
+  "key": "lab14",
+  "title": "Read both ends of a list",
+  "base": "Lists & positions",
+  "task": "The list ids is always nonempty. Print its last entry, followed by its first entry on the next line. The list may contain only one item.",
+  "hint": "Think of the start as offset zero and count backward from the end for the other lookup.",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "ids": [
+      "E",
+      "R",
+      "C"
+     ]
+    },
+    "C\nE"
+   ],
+   [
+    {
+     "ids": [
+      "X"
+     ]
+    },
+    "X\nX"
+   ],
+   [
+    {
+     "ids": [
+      "04",
+      "2"
+     ]
+    },
+    "2\n04"
+   ],
+   [
+    {
+     "ids": [
+      2,
+      7,
+      8,
+      9
+     ]
+    },
+    "9\n2"
+   ]
+  ],
+  "needs": [
+   "Subscript"
+  ]
+ },
+ {
+  "key": "lab15",
+  "title": "Split a supply record",
+  "base": "Read and split an input line",
+  "task": "The string row contains three comma-separated integer fields. Display the sum of the first and third as a number. Ignore the middle one.",
+  "hint": "Separate the fields before converting them. Check the zero-based positions.",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "row": "2,8,3"
+    },
+    "5"
+   ],
+   [
+    {
+     "row": "10,40,-1"
+    },
+    "9"
+   ],
+   [
+    {
+     "row": "0,5,0"
+    },
+    "0"
+   ],
+   [
+    {
+     "row": "3,3,3"
+    },
+    "6"
+   ]
+  ],
+  "needs": []
+ },
+ {
+  "key": "lab16",
+  "title": "Look up a missing unit",
+  "base": "Dictionaries",
+  "task": "The dictionary census maps unit codes to numbers. Print the count for ER. If the ER key is absent, display Unknown. Preserve a real zero.",
+  "hint": "Missing and zero are different. Which lookup accepts a fallback only when the key is missing?",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "census": {
+      "ER": 3
+     }
+    },
+    "3"
+   ],
+   [
+    {
+     "census": {
+      "ER": 0
+     }
+    },
+    "0"
+   ],
+   [
+    {
+     "census": {}
+    },
+    "Unknown"
+   ],
+   [
+    {
+     "census": {
+      "ICU": 4
+     }
+    },
+    "Unknown"
+   ],
+   [
+    {
+     "census": {
+      "ER": 8,
+      "ICU": 2
+     }
+    },
+    "8"
+   ]
+  ],
+  "needs": []
+ },
+ {
+  "key": "lab17",
+  "title": "Write a callable function",
+  "base": "Reusable functions",
+  "task": "Define remaining(limit, used) to return the difference, even if it is negative. Below the definition, call it on the supplied limit and used and display the returned value.",
+  "hint": "The definition has a local job. Printing is the caller’s job. Check which line must be outside the definition.",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "limit": 8,
+     "used": 2
+    },
+    "6"
+   ],
+   [
+    {
+     "limit": 5,
+     "used": 5
+    },
+    "0"
+   ],
+   [
+    {
+     "limit": 0,
+     "used": 1
+    },
+    "-1"
+   ],
+   [
+    {
+     "limit": 10,
+     "used": 15
+    },
+    "-5"
+   ]
+  ],
+  "needs": [
+   "FunctionDef",
+   "Return"
+  ]
+ },
+ {
+  "key": "lab18",
+  "title": "Accumulate a filtered count",
+  "base": "For loops",
+  "task": "Use a for loop to add only strictly positive integers from changes. Display the resulting sum once, even for an empty list.",
+  "hint": "Initialize your total before iteration. Where should the final display happen?",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "changes": [
+      4,
+      -1,
+      2
+     ]
+    },
+    "6"
+   ],
+   [
+    {
+     "changes": []
+    },
+    "0"
+   ],
+   [
+    {
+     "changes": [
+      -1,
+      -2
+     ]
+    },
+    "0"
+   ],
+   [
+    {
+     "changes": [
+      0,
+      7,
+      1
+     ]
+    },
+    "8"
+   ],
+   [
+    {
+     "changes": [
+      10
+     ]
+    },
+    "10"
+   ]
+  ],
+  "needs": [
+   "For"
+  ]
+ },
+ {
+  "key": "lab19",
+  "title": "Sum a sequence",
+  "base": "Repeat a known number of times",
+  "task": "Use range and the provided positive integer n. Display the sum from 1 through n, including n.",
+  "hint": "What is the first integer beyond the value you must include?",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "n": 3
+    },
+    "6"
+   ],
+   [
+    {
+     "n": 1
+    },
+    "1"
+   ],
+   [
+    {
+     "n": 7
+    },
+    "28"
+   ],
+   [
+    {
+     "n": 12
+    },
+    "78"
+   ]
+  ],
+  "needs": []
+ },
+ {
+  "key": "lab20",
+  "title": "Drain the work queue",
+  "base": "While loops",
+  "task": "Each pass of a while loop handles up to two pending items. Start with the supplied nonnegative integer pending and display the number of passes required to finish.",
+  "hint": "An odd remainder still needs its own turn. Which value changes the loop condition?",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "pending": 4
+    },
+    "2"
+   ],
+   [
+    {
+     "pending": 1
+    },
+    "1"
+   ],
+   [
+    {
+     "pending": 7
+    },
+    "4"
+   ],
+   [
+    {
+     "pending": 0
+    },
+    "0"
+   ],
+   [
+    {
+     "pending": 18
+    },
+    "9"
+   ]
+  ],
+  "needs": [
+   "While"
+  ]
+ },
+ {
+  "key": "lab21",
+  "title": "Count distinct contacts",
+  "base": "Tuples & sets",
+  "task": "Use the supplied list of ID strings calls. Display how many different IDs appear more than once by comparing two collections of unique values. Count each repeating ID only once.",
+  "hint": "Keep one collection for IDs encountered so far. Which IDs also belong in the second collection?",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "calls": [
+      "A",
+      "B",
+      "A"
+     ]
+    },
+    "1"
+   ],
+   [
+    {
+     "calls": []
+    },
+    "0"
+   ],
+   [
+    {
+     "calls": [
+      "X",
+      "X",
+      "X"
+     ]
+    },
+    "1"
+   ],
+   [
+    {
+     "calls": [
+      "A",
+      "B",
+      "B",
+      "A"
+     ]
+    },
+    "2"
+   ],
+   [
+    {
+     "calls": [
+      "u",
+      "v"
+     ]
+    },
+    "0"
+   ]
+  ],
+  "needs": []
+ },
+ {
+  "key": "lab22",
+  "title": "Read a practice file",
+  "base": "Reading files",
+  "task": "The lab creates roster.txt before each run. Use a with block to read it as UTF-8 text. Display the number of nonblank lines, ignoring lines containing only whitespace.",
+  "hint": "Try stripping a line before you decide to count it. Empty files must still yield one printed number.",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "file_contents": "A\nB\n"
+    },
+    "2"
+   ],
+   [
+    {
+     "file_contents": "\n  \nC\n"
+    },
+    "1"
+   ],
+   [
+    {
+     "file_contents": ""
+    },
+    "0"
+   ],
+   [
+    {
+     "file_contents": "A\n  B\n\nC"
+    },
+    "3"
+   ]
+  ],
+  "needs": [
+   "With"
+  ]
+ },
+ {
+  "key": "lab23",
+  "title": "Append the next record",
+  "base": "Save a running log",
+  "task": "The lab seeds roster.txt. Append the text Ready and one newline, preserving every earlier entry. Reopen it and display the total line count. The grader checks the actual file contents too.",
+  "hint": "Make sure the write adds one complete line at the end. Close the writing block before reading.",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "file_contents": "A\n"
+    },
+    "2"
+   ],
+   [
+    {
+     "file_contents": "A\nB\n"
+    },
+    "3"
+   ],
+   [
+    {
+     "file_contents": ""
+    },
+    "1"
+   ],
+   [
+    {
+     "file_contents": "C\nC\nD\n"
+    },
+    "4"
+   ]
+  ],
+  "needs": [
+   "With"
+  ]
+ },
+ {
+  "key": "lab24",
+  "title": "Recover from a bad entry",
+  "base": "Handling errors",
+  "task": "Try to convert the supplied string raw to an integer and display twice its value. Handle ValueError and display REVIEW when conversion fails.",
+  "hint": "Protect the conversion itself and keep a successful result separate from the error message.",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "raw": "7"
+    },
+    "14"
+   ],
+   [
+    {
+     "raw": "?"
+    },
+    "REVIEW"
+   ],
+   [
+    {
+     "raw": "-1"
+    },
+    "-2"
+   ],
+   [
+    {
+     "raw": "0"
+    },
+    "0"
+   ],
+   [
+    {
+     "raw": ""
+    },
+    "REVIEW"
+   ]
+  ],
+  "needs": [
+   "Try"
+  ]
+ },
+ {
+  "key": "lab25",
+  "title": "Give objects independent state",
+  "base": "Classes & instances",
+  "task": "Define a Unit class with an initializer receiving a count. Store it in the count attribute. Create two instances from the supplied integers a and b. Increment the first object’s count by 1 and print both counts separated by one space.",
+  "hint": "Check the object named by each assignment. Does the initializer store the count on this instance?",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "a": 2,
+     "b": 4
+    },
+    "3 4"
+   ],
+   [
+    {
+     "a": 0,
+     "b": 0
+    },
+    "1 0"
+   ],
+   [
+    {
+     "a": 10,
+     "b": 7
+    },
+    "11 7"
+   ]
+  ],
+  "needs": [
+   "ClassDef"
+  ]
+ },
+ {
+  "key": "lab26",
+  "title": "Import a rounding rule",
+  "base": "Modules",
+  "task": "The nonnegative integer items must fit in boxes of four. Use the math module and its ceiling function to display the number of boxes needed. The last one may be partly filled.",
+  "hint": "Divide items by the box size. Which integer is at least as large as the result? The module calls that function ceil.",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "items": 8
+    },
+    "2"
+   ],
+   [
+    {
+     "items": 9
+    },
+    "3"
+   ],
+   [
+    {
+     "items": 0
+    },
+    "0"
+   ],
+   [
+    {
+     "items": 1
+    },
+    "1"
+   ],
+   [
+    {
+     "items": 7
+    },
+    "2"
+   ]
+  ],
+  "needs": []
+ },
+ {
+  "key": "lab27",
+  "title": "State a return contract",
+  "base": "Type hints",
+  "task": "Write size(labels) with labels annotated as list[str] and a return annotation of int. Return the number of items. Call it on the supplied labels and display the result.",
+  "hint": "Put one annotation after the parameter name and another after the arrow, before the final colon.",
+  "starter": "",
+  "tests": [
+   [
+    {
+     "labels": [
+      "A",
+      "B"
+     ]
+    },
+    "2"
+   ],
+   [
+    {
+     "labels": []
+    },
+    "0"
+   ],
+   [
+    {
+     "labels": [
+      "X",
+      "X",
+      "Y"
+     ]
+    },
+    "3"
+   ],
+   [
+    {
+     "labels": [
+      "OK"
+     ]
+    },
+    "1"
+   ]
+  ],
+  "needs": [
+   "FunctionDef",
+   "Return"
+  ]
+ }
+]

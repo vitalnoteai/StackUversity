@@ -1,0 +1,79 @@
+{
+  "Logic gates": {
+    "foundation": "Logic combines small true-or-false tests into a decision. For Boolean inputs, `and` requires both sides, `or` accepts either side including both, and `not` reverses the answer. A truth table lists every possible combination of the inputs and the result. For two independent Boolean inputs you need four rows.",
+    "steps": [
+      "Start inside the parentheses. False or True succeeds because at least one alternative is true.",
+      "Substitute that result into the remaining expression. True and True succeeds. Python displays True.",
+      "Change the first input to False. The overall answer is now False regardless of the group. Python can skip evaluating that group altogether. This behavior is called short-circuiting."
+    ],
+    "trap": "Python gives and higher priority than or. Rewrite the rule with parentheses so another reader can tell which checks are mandatory and which are alternatives.",
+    "question": "How do you require sign-off plus either a paper record or a digital one?",
+    "explanation": "Write `signed and (paper or digital)`. Without the parentheses, a digital record alone could satisfy the final or. Test the row where only digital is true to expose the difference."
+  },
+  "Logical implication": {
+    "foundation": "An implication states a promise. Whenever P happens, Q must also happen. To test the promise, look for a violation. The only violation is P true and Q false. When P is false, this rule imposes no requirement on Q. That does not tell us what caused Q.",
+    "steps": [
+      "In the example admitted is true and assigned is false. Label these the condition and the promised consequence.",
+      "Negating admitted gives False. Joining that with assigned using or leaves False. The observed row violates the promise.",
+      "Try both values false. Negating admitted now yields True. This row cannot break the rule because it never triggered its condition."
+    ],
+    "trap": "A promise in one direction does not establish its reverse. Someone can receive an assignment for another reason. Write and test the reverse rule separately if you need it.",
+    "question": "Would an assignment made before admission contradict “every admitted person has an assignment”?",
+    "explanation": "No. A row with an assignment and no admission does not trigger that condition. A separate policy might forbid that row, but the original sentence alone permits it."
+  },
+  "Set operations": {
+    "foundation": "A set describes membership. Intersection keeps only shared elements. Union keeps everything found on either side. Difference keeps what appears in the first set and is absent from the second. Write the two lists of distinct IDs before choosing the operation that matches your question.",
+    "steps": [
+      "The first set contains 1 and 2. The second contains 2 and 3. An element must pass both membership checks to enter the intersection.",
+      "The ampersand asks for that intersection. Only 2 appears in both. The printed braces tell you the result is itself a set.",
+      "Try subtracting the second set from the first. Only 1 survives. Reverse the subtraction and only 3 survives. Direction matters for difference."
+    ],
+    "trap": "The word `and` performs a truth test on the containers and can return an entire operand. It does not compare the memberships one at a time.",
+    "question": "You have IDs scheduled and IDs completed. Which expression lists unfinished scheduled work?",
+    "explanation": "Subtract completed from scheduled. A completed ID with no schedule is excluded because it was never on the first list. Reverse the subtraction to investigate unexpected completions."
+  },
+  "Counterexamples": {
+    "foundation": "A universal claim uses words such as every, always or never. A single permitted case that violates it is a counterexample. Write down the domain, the set of inputs the claim covers. An example outside that domain cannot disprove the claim. Try boundaries, empty collections and repeated values early.",
+    "steps": [
+      "Read the expression as “for each x in the list, ask whether x is strictly positive.” The generator supplies one answer at a time.",
+      "The first test succeeds for 2. The next fails for 0 because strict positivity excludes equality. One failure is enough for all to return False.",
+      "Try replacing zero with one. The resulting True confirms the property of that particular list. A statement about every possible list would need a separate argument."
+    ],
+    "trap": "An empty iterable makes `all` return True because it contains no counterexample. Require a nonempty list separately if the task needs at least one measurement.",
+    "question": "Does -1 refute “every whole number from 0 through 10 is positive”?",
+    "explanation": "The number -1 is outside the stated range, so it is irrelevant to the claim. Zero is inside the range and fails the predicate. It is a valid counterexample."
+  },
+  "Inductive proof": {
+    "foundation": "Induction proves a rule for all integers in a sequence. First show the starting case. Next assume the rule is correct at an arbitrary step k and show that this forces it to hold at k plus one. Together these facts rule out a first failure anywhere later in the sequence.",
+    "steps": [
+      "Claim that the sum from 1 through k is `k*(k+1)/2`. At k equal to 1 both sides equal 1. That is the base case.",
+      "Assume the expression gives the sum through k. The next sum adds exactly k plus one. Factor the common term to obtain `(k+1)*(k+2)/2`.",
+      "This is the same formula with k replaced everywhere by k plus one. The product of consecutive integers is even, so integer division by two is exact in the Python version."
+    ],
+    "trap": "Checking k equal to 5 gives evidence for one case. The algebraic step has to work for any allowed k and cannot assume the very next result it is meant to establish.",
+    "question": "If the formula holds through 10, which new term connects that sum to the sum through 11?",
+    "explanation": "The old sum is 55. Add 11 once to obtain 66, matching 11 times 12 divided by 2. This illustrates the general transition without replacing its proof."
+  },
+  "Counting choices": {
+    "foundation": "Before counting, decide whether order matters and whether you may choose the same item again. A combination picks a group without caring about order. A permutation assigns ordered roles. A pair of distinct people has one grouping but two possible arrangements into two different roles.",
+    "steps": [
+      "The call to range supplies four distinct labels, 0 through 3. The example asks for pairs without replacement.",
+      "Choose the first label in four ways and a different second label in three. This counts twelve ordered pairs. Each unordered pair appears twice, so six groups remain.",
+      "The combinations function yields each group once. Converting to a list stores the groups and len counts them. Print the groups themselves to inspect what was included."
+    ],
+    "trap": "Producing an enormous list just to count it can exhaust memory. For larger inputs use `math.comb(n, k)` when the assumptions match. It calculates the count directly.",
+    "question": "How many ways can four people supply one lead and one backup, with different people in each role?",
+    "explanation": "There are twelve. Four choices for lead leave three for backup. Exchanging the people changes the assignment, so this time you keep both orders."
+  },
+  "Graph degree": {
+    "foundation": "A graph represents things as vertices and relationships as edges. Here an edge is an unordered pair of endpoints. A vertex’s degree counts the edge ends incident to it. This is useful for identifying very connected locations and auditing whether a connection table is internally consistent.",
+    "steps": [
+      "Draw A, B and C as points. Connect A to B and A to C. Two edges touch A and one touches each of B and C.",
+      "Adding the degrees gives four. There are two stored edges and each contributes two ends, which explains the factor of two in the code.",
+      "Add a connection between B and C. Each now has degree two. The sum grows by two even though only one new edge was inserted."
+    ],
+    "trap": "Counting edges and counting vertices answer different questions. A location with no edges contributes zero degree. It will be missing from a list derived only from endpoints.",
+    "question": "Could a complete undirected degree list contain exactly three odd entries?",
+    "explanation": "No. Every edge contributes two ends, so the sum must be even. Adding three odd numbers and any number of even numbers produces an odd sum. At least one record or assumption must be wrong."
+  }
+}

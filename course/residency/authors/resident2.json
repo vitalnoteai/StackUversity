@@ -1,0 +1,3582 @@
+[
+ {
+  "s": 9,
+  "service": "dockcache",
+  "title": "Stop stale dock assignments at the gateway",
+  "incident": "The north depot saw an old bay assignment five seconds after our edge cache received it. The response had already spent 26 seconds upstream under a 30-second freshness limit, and a truck went to the wrong gate.",
+  "deadline": "Before the 06:30 truck release",
+  "client": "Disable cached responses for every depot until this stops.",
+  "peer": "The origin cannot handle a full bypass at shift change. It already sends an entity tag on many responses.",
+  "why": "HTTP freshness is a budget shared by every cache in the path. The corrected initial age accounts for the response’s history when it arrives. Add its local residence time. A response arriving at age 26 has just four seconds left under a 30-second limit. At age 30 the budget is spent. A validator allows the origin to confirm whether the stored response is still usable.",
+  "er": "During shift change, a transport request waiting 26 minutes at the old desk has still waited 26 minutes when the next nurse takes it.",
+  "plan": [
+   "Use the remaining freshness budget, then validate tagged entries and fetch untagged ones.",
+   "Start the full lifetime when each depot receives its copy and recheck only after local expiry.",
+   "Bypass the cache on every request and provision more capacity after the next traffic peak."
+  ],
+  "decision": "Retaining the original age prevents each hop from extending the deadline. Conditional validation avoids resending an unchanged representation where the origin can confirm it.",
+  "contract": "Input x is [corrected initial age, seconds held locally, freshness limit, hasTag]. Times are nonnegative integer seconds and hasTag is Boolean. Return \"SERVE\" only while current age is strictly below the limit. Otherwise return \"VALIDATE\" if tagged or \"FETCH\" if untagged.",
+  "helper": "def validation_action(has_tag):\n    # A saved entity tag lets the origin confirm an unchanged representation.\n    return \"VALIDATE\" if has_tag else \"FETCH\"\n",
+  "starter": "from dockcache_policy import validation_action\n\n\ndef solve(x):\n    initial, held, limit, has_tag = x\n    current_age = held\n    if current_age < limit:\n        return \"SERVE\"\n    return validation_action(has_tag)\n",
+  "fixed": "from dockcache_policy import validation_action\n\n\ndef solve(x):\n    initial, held, limit, has_tag = x\n    current_age = initial + held\n    if current_age < limit:\n        return \"SERVE\"\n    return validation_action(has_tag)\n",
+  "tests": [
+   [
+    [
+     0,
+     5,
+     30,
+     true
+    ],
+    "SERVE"
+   ],
+   [
+    [
+     26,
+     5,
+     30,
+     true
+    ],
+    "VALIDATE"
+   ],
+   [
+    [
+     6,
+     4,
+     10,
+     false
+    ],
+    "FETCH"
+   ],
+   [
+    [
+     0,
+     0,
+     0,
+     false
+    ],
+    "FETCH"
+   ],
+   [
+    [
+     8,
+     1,
+     10,
+     true
+    ],
+    "SERVE"
+   ],
+   [
+    [
+     30,
+     0,
+     30,
+     true
+    ],
+    "VALIDATE"
+   ],
+   [
+    [
+     4,
+     30,
+     30,
+     false
+    ],
+    "FETCH"
+   ],
+   [
+    [
+     11,
+     3,
+     12,
+     false
+    ],
+    "FETCH"
+   ],
+   [
+    [
+     0,
+     2,
+     3,
+     false
+    ],
+    "SERVE"
+   ],
+   [
+    [
+     9,
+     0,
+     10,
+     true
+    ],
+    "SERVE"
+   ]
+  ],
+  "hint": "How much of the lifetime was already used when this cache saw the response?",
+  "change": "Also accept an object with keys entry and noCache. The entry is the original four-item list. A true noCache represents an unqualified no-cache response directive and requires validation when tagged or a full fetch otherwise, even for a fresh entry. False keeps the original rule.",
+  "upgrade": "from dockcache_policy import validation_action\n\n\ndef solve(x):\n    if isinstance(x, dict):\n        entry = x[\"entry\"]\n        if x[\"noCache\"]:\n            return validation_action(entry[3])\n        x = entry\n    initial, held, limit, has_tag = x\n    current_age = initial + held\n    if current_age < limit:\n        return \"SERVE\"\n    return validation_action(has_tag)\n",
+  "later": [
+   [
+    {
+     "entry": [
+      1,
+      2,
+      30,
+      true
+     ],
+     "noCache": true
+    },
+    "VALIDATE"
+   ],
+   [
+    {
+     "entry": [
+      0,
+      0,
+      30,
+      false
+     ],
+     "noCache": true
+    },
+    "FETCH"
+   ],
+   [
+    {
+     "entry": [
+      0,
+      3,
+      30,
+      false
+     ],
+     "noCache": false
+    },
+    "SERVE"
+   ],
+   [
+    {
+     "entry": [
+      17,
+      3,
+      20,
+      true
+     ],
+     "noCache": false
+    },
+    "VALIDATE"
+   ],
+   [
+    {
+     "entry": [
+      4,
+      8,
+      12,
+      false
+     ],
+     "noCache": true
+    },
+    "FETCH"
+   ],
+   [
+    {
+     "entry": [
+      7,
+      0,
+      10,
+      true
+     ],
+     "noCache": false
+    },
+    "SERVE"
+   ]
+  ],
+  "review": "Which tagged and untagged cases would catch someone treating no-cache as permission to return a fresh stored response?",
+  "hazard": "An intermediary can reset the age input. Replay a synthetic response through two gateways and compare the age and action at each hop.",
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2.3",
+   "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.4"
+  ]
+ },
+ {
+  "s": 10,
+  "service": "bayinvoice",
+  "title": "Keep a refactor from changing the invoice",
+  "incident": "Harbor split long loading sessions into scanner intervals. One 26-minute booking now costs 250 cents when recorded in one interval but 125 cents when recorded as 10 and 16 minutes. Two depots stopped approving the nightly report.",
+  "deadline": "Before the 20:00 invoice comparison",
+  "client": "Round the whole shift once so every scanner agrees.",
+  "peer": "Each booking has its own allowance. Intervals from different bookings can arrive interleaved, and the public charge function has other callers.",
+  "why": "A refactor should preserve behavior that customers depend on. Here charge is nonlinear because it applies free time and rounds up a partial block. For one booking, two eight-minute intervals total 16 minutes, or one paid block after the allowance. Charging the pieces separately grants two allowances. A useful invariant is that splitting one interval cannot change the total for that booking.",
+  "er": "A transport delay still belongs to one trip when the crew changes shifts. Two different trips each have their own start time and waiting allowance.",
+  "plan": [
+   "Accumulate duration by booking before calling the existing tariff and test split versus unsplit records.",
+   "Accumulate the entire shift before applying one allowance and one rounded tariff.",
+   "Apply the tariff to intervals, then group the resulting amounts by booking for display."
+  ],
+  "decision": "Grouping raw durations preserves the agreed billing unit, keeps the shared tariff untouched and handles interleaved scanner reports. A test with two booking IDs catches an accidental shift-wide discount.",
+  "contract": "Input x contains [booking ID, minutes] pairs, with nonempty string IDs and nonnegative integer minutes. Sum all intervals for each ID, even nonadjacent ones. Each booking gets 10 free minutes, then costs 125 cents per started 15-minute block. Return the combined integer cents, or 0 for an empty list.",
+  "helper": "FREE_MINUTES = 10\nBLOCK_MINUTES = 15\nCENTS_PER_BLOCK = 125\n\n\ndef charge(minutes):\n    billable = max(0, minutes - FREE_MINUTES)\n    blocks = (billable + BLOCK_MINUTES - 1) // BLOCK_MINUTES\n    return blocks * CENTS_PER_BLOCK\n",
+  "starter": "from bayinvoice_policy import charge\n\n\ndef solve(x):\n    return sum(charge(minutes) for booking, minutes in x)\n",
+  "fixed": "from bayinvoice_policy import charge\n\n\ndef solve(x):\n    totals = {}\n    for booking, minutes in x:\n        totals[booking] = totals.get(booking, 0) + minutes\n    return sum(charge(minutes) for minutes in totals.values())\n",
+  "tests": [
+   [
+    [
+     [
+      "a",
+      26
+     ]
+    ],
+    250
+   ],
+   [
+    [
+     [
+      "a",
+      10
+     ],
+     [
+      "a",
+      16
+     ]
+    ],
+    250
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     [
+      "a",
+      8
+     ],
+     [
+      "a",
+      8
+     ]
+    ],
+    125
+   ],
+   [
+    [
+     [
+      "a",
+      8
+     ],
+     [
+      "b",
+      8
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     [
+      "a",
+      11
+     ],
+     [
+      "b",
+      11
+     ]
+    ],
+    250
+   ],
+   [
+    [
+     [
+      "a",
+      25
+     ],
+     [
+      "b",
+      10
+     ],
+     [
+      "a",
+      1
+     ]
+    ],
+    250
+   ],
+   [
+    [
+     [
+      "b",
+      0
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     [
+      "a",
+      15
+     ],
+     [
+      "b",
+      5
+     ],
+     [
+      "a",
+      15
+     ],
+     [
+      "b",
+      6
+     ]
+    ],
+    375
+   ],
+   [
+    [
+     [
+      "a",
+      10
+     ],
+     [
+      "a",
+      15
+     ]
+    ],
+    125
+   ]
+  ],
+  "hint": "Does it matter whether rounding happens before or after combining intervals for one ID?",
+  "change": "For an object with keys rows and waive, rows uses the existing format and waive lists booking IDs whose entire charge is credited. Return [original cents, credited cents, net cents]. Repeated waivers count once and unknown IDs have no effect. Keep returning a single integer for list inputs.",
+  "upgrade": "from bayinvoice_policy import charge\n\n\ndef solve(x):\n    if isinstance(x, dict):\n        waived = set(x[\"waive\"])\n        original = solve(x[\"rows\"])\n        credited = solve([r for r in x[\"rows\"] if r[0] in waived])\n        return [original, credited, original - credited]\n    totals = {}\n    for booking, minutes in x:\n        totals[booking] = totals.get(booking, 0) + minutes\n    return sum(charge(minutes) for minutes in totals.values())\n",
+  "later": [
+   [
+    {
+     "rows": [],
+     "waive": []
+    },
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    {
+     "rows": [
+      [
+       "a",
+       16
+      ]
+     ],
+     "waive": [
+      "z"
+     ]
+    },
+    [
+     125,
+     0,
+     125
+    ]
+   ],
+   [
+    {
+     "rows": [
+      [
+       "a",
+       10
+      ],
+      [
+       "b",
+       11
+      ],
+      [
+       "a",
+       16
+      ]
+     ],
+     "waive": [
+      "a",
+      "a"
+     ]
+    },
+    [
+     375,
+     250,
+     125
+    ]
+   ],
+   [
+    {
+     "rows": [
+      [
+       "z",
+       9
+      ],
+      [
+       "z",
+       1
+      ]
+     ],
+     "waive": [
+      "z"
+     ]
+    },
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    {
+     "rows": [
+      [
+       "b",
+       11
+      ],
+      [
+       "a",
+       41
+      ]
+     ],
+     "waive": [
+      "b",
+      "a"
+     ]
+    },
+    [
+     500,
+     500,
+     0
+    ]
+   ],
+   [
+    {
+     "rows": [
+      [
+       "a",
+       26
+      ]
+     ],
+     "waive": []
+    },
+    [
+     250,
+     0,
+     250
+    ]
+   ]
+  ],
+  "review": "How would you show that splitting a waived booking never changes either the original charge or the credited amount?",
+  "hazard": "The grouping key assumes booking IDs are unique across the feed. Check for ID reuse between regions before combining multiple depots in one batch.",
+  "refs": [
+   "https://docs.python.org/3/library/unittest.html#distinguishing-test-iterations-using-subtests",
+   "https://docs.python.org/3/library/collections.html#collections.defaultdict"
+  ]
+ },
+ {
+  "s": 11,
+  "service": "gateexpr",
+  "title": "Repair the routing rules interpreter",
+  "incident": "The new rules engine rejects a shipment when the resolved condition is 1|0&0. The direct booking flag is true, but the interpreter lets a later failure on the alternate path cancel it. The route is unnecessarily reassigned.",
+  "deadline": "Before compiling the 11:00 route list",
+  "client": "Put all the OR checks first so a direct booking always wins.",
+  "peer": "The published grammar groups AND operations more tightly than OR. Existing rules also rely on rejecting incomplete expressions.",
+  "why": "A grammar tells the interpreter which operands belong together. In this language, & joins conditions within one route option and | separates options. The expression 0&0|1&1 has two options. Their values are 0 and 1, so the final result is 1. A single left-to-right accumulator loses these boundaries. Validate the whole string before accepting any option, since a later syntax error still matters.",
+  "er": "A handoff can be accepted by a designated lead or by a substitute with a matching assignment. The extra condition belongs only to the substitute route.",
+  "plan": [
+   "Validate all tokens and combine complete conjunctions into alternatives using the published precedence.",
+   "Return as soon as the first true alternative appears, before checking the rest for syntax errors.",
+   "Reorder all operators by frequency so that the common route is evaluated first."
+  ],
+  "decision": "Preserving operand groups keeps old expressions meaningful and allows malformed tails to be rejected consistently. Rearranging individual operators changes the program the customer wrote.",
+  "contract": "Input x is a string of 0 or 1 flags alternating with single & or | operators, beginning and ending with a flag. AND (&) binds more tightly than OR (|). Return the integer 0 or 1, or \"INVALID\" for any other string, including empty input, spaces and incomplete expressions. Use the supplied token validator and do not evaluate text as Python.",
+  "helper": "def bits(text):\n    # Each flag value is one character. Operators are infix.\n    if not text or len(text) % 2 == 0:\n        return None\n    if any(c not in \"01\" for c in text[::2]):\n        return None\n    if any(c not in \"&|\" for c in text[1::2]):\n        return None\n    return [int(v) for v in text[::2]]\n",
+  "starter": "from gateexpr_policy import bits\n\n\ndef solve(x):\n    values = bits(x)\n    if values is None:\n        return \"INVALID\"\n    value = values[0]\n    for op, bit in zip(x[1::2], values[1:]):\n        value = value & bit if op == \"&\" else value | bit\n    return value\n",
+  "fixed": "from gateexpr_policy import bits\n\n\ndef solve(x):\n    values = bits(x)\n    if values is None:\n        return \"INVALID\"\n    terms = [values[0]]\n    for op, bit in zip(x[1::2], values[1:]):\n        if op == \"&\":\n            terms[-1] &= bit\n        else:\n            terms.append(bit)\n    return max(terms)\n",
+  "tests": [
+   [
+    "1&0",
+    0
+   ],
+   [
+    "1|0&0",
+    1
+   ],
+   [
+    "0",
+    0
+   ],
+   [
+    "1|1&0",
+    1
+   ],
+   [
+    "0&1|1&0",
+    0
+   ],
+   [
+    "0|1|0&0",
+    1
+   ],
+   [
+    "1|",
+    "INVALID"
+   ],
+   [
+    "0 1",
+    "INVALID"
+   ],
+   [
+    "",
+    "INVALID"
+   ],
+   [
+    "1|2",
+    "INVALID"
+   ],
+   [
+    "1|0&1&0",
+    1
+   ],
+   [
+    "0&0|1&1",
+    1
+   ],
+   [
+    "1||0",
+    "INVALID"
+   ]
+  ],
+  "hint": "Which earlier result must stay available when a later option contains a failing AND?",
+  "change": "Also accept an object with a single rule key whose string follows the original grammar except that each flag may have one leading ! to invert that flag. Reject repeated !, dangling ! and other bad syntax as \"INVALID\". Keep the original string API strict, so !0 as a bare string remains invalid.",
+  "upgrade": "from gateexpr_policy import bits\n\n\ndef solve(x):\n    if isinstance(x, dict):\n        text = x[\"rule\"]\n        normalized = []\n        invert = False\n        for char in text:\n            if invert:\n                if char not in \"01\":\n                    return \"INVALID\"\n                normalized.append(\"0\" if char == \"1\" else \"1\")\n                invert = False\n            elif char == \"!\":\n                invert = True\n            else:\n                normalized.append(char)\n        if invert:\n            return \"INVALID\"\n        x = \"\".join(normalized)\n    values = bits(x)\n    if values is None:\n        return \"INVALID\"\n    terms = [values[0]]\n    for op, bit in zip(x[1::2], values[1:]):\n        if op == \"&\":\n            terms[-1] &= bit\n        else:\n            terms.append(bit)\n    return max(terms)\n",
+  "later": [
+   [
+    {
+     "rule": "!0"
+    },
+    1
+   ],
+   [
+    {
+     "rule": "!1"
+    },
+    0
+   ],
+   [
+    {
+     "rule": "1|!0&0"
+    },
+    1
+   ],
+   [
+    {
+     "rule": "!!1"
+    },
+    "INVALID"
+   ],
+   [
+    {
+     "rule": "0&!"
+    },
+    "INVALID"
+   ],
+   [
+    {
+     "rule": "!0&!1|1"
+    },
+    1
+   ],
+   [
+    {
+     "rule": "!0!0"
+    },
+    "INVALID"
+   ],
+   [
+    {
+     "rule": "0|1&0"
+    },
+    0
+   ]
+  ],
+  "review": "How will the parser reject a dangling negation after a true alternative without changing the return type for valid rules?",
+  "hazard": "Another rule editor might serialize these operators with opposite precedence. Run the same mixed-operator fixtures through its preview and the service before publishing the new grammar.",
+  "refs": [
+   "https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/grammars/",
+   "https://docs.python.org/3/reference/expressions.html#operator-precedence"
+  ]
+ },
+ {
+  "s": 12,
+  "service": "yardview",
+  "title": "Constrain each depot’s dispatch view",
+  "incident": "An internal preview of the north depot board included a south depot load. A planner thought the late arrival belonged to the north queue. The quality team paused the dashboard pilot until the view respects depot scope.",
+  "deadline": "Before reopening the pilot at 15:00",
+  "client": "Keep the combined feed and hide the other rows in the page layout.",
+  "peer": "The same service supplies a downloadable report. Its caller must receive only the allowed rows and fields.",
+  "why": "Two separate decisions shape this response. Depot membership determines which rows are visible. The role determines which fields may appear in those rows. A viewer scoped to N can see the status of a north load without receiving its bay or internal notes. Projecting an explicit list of fields also keeps new internal columns out of older views by default. This lab uses a trusted, already verified identity context.",
+  "er": "The oncoming unit coordinator receives only that unit’s worklist. A transport board can show the task state while a separate planning role sees the assigned bay.",
+  "plan": [
+   "Apply depot scope and a role-specific field allowlist in the shared service before returning any row.",
+   "Return all depots but hide out-of-scope rows with the dashboard filter.",
+   "Filter rows by depot and remove only the current note column for all roles."
+  ],
+  "decision": "The shared service protects both the screen and the report. Unknown roles get an empty result. Keeping output fields explicit prevents future internal columns from appearing without review.",
+  "contract": "Input is [role, depot, rows] using trusted role and depot strings and complete fictional rows with depot, load, status, bay and note. Return only exact depot matches in input order, with only load and status for \"viewer\" or load, status and bay for \"planner\". Unknown roles or no matches return []. Preserve repeated rows.",
+  "helper": "def visible_fields(role):\n    return {\n        \"viewer\": (\"load\", \"status\"),\n        \"planner\": (\"load\", \"status\", \"bay\"),\n    }.get(role, ())\n\n\ndef project(row, fields):\n    return {key: row[key] for key in fields}\n",
+  "starter": "from yardview_policy import visible_fields, project\n\n\ndef solve(x):\n    role, depot, rows = x\n    fields = visible_fields(role)\n    if not fields:\n        return []\n    return [project(row, fields) for row in rows]\n",
+  "fixed": "from yardview_policy import visible_fields, project\n\n\ndef solve(x):\n    role, depot, rows = x\n    fields = visible_fields(role)\n    if not fields:\n        return []\n    return [project(row, fields) for row in rows if row[\"depot\"] == depot]\n",
+  "tests": [
+   [
+    [
+     "viewer",
+     "N",
+     [
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      }
+     ]
+    ],
+    [
+     {
+      "load": "T1",
+      "status": "ready"
+     }
+    ]
+   ],
+   [
+    [
+     "viewer",
+     "N",
+     [
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      },
+      {
+       "depot": "S",
+       "load": "T2",
+       "status": "late",
+       "bay": 4,
+       "note": "dock crew"
+      }
+     ]
+    ],
+    [
+     {
+      "load": "T1",
+      "status": "ready"
+     }
+    ]
+   ],
+   [
+    [
+     "planner",
+     "S",
+     [
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      },
+      {
+       "depot": "S",
+       "load": "T2",
+       "status": "late",
+       "bay": 4,
+       "note": "dock crew"
+      },
+      {
+       "depot": "N",
+       "load": "T3",
+       "status": "late",
+       "bay": 1,
+       "note": "review"
+      }
+     ]
+    ],
+    [
+     {
+      "load": "T2",
+      "status": "late",
+      "bay": 4
+     }
+    ]
+   ],
+   [
+    [
+     "planner",
+     "N",
+     [
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      },
+      {
+       "depot": "N",
+       "load": "T3",
+       "status": "late",
+       "bay": 1,
+       "note": "review"
+      }
+     ]
+    ],
+    [
+     {
+      "load": "T1",
+      "status": "ready",
+      "bay": 2
+     },
+     {
+      "load": "T3",
+      "status": "late",
+      "bay": 1
+     }
+    ]
+   ],
+   [
+    [
+     "manager",
+     "N",
+     [
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      },
+      {
+       "depot": "S",
+       "load": "T2",
+       "status": "late",
+       "bay": 4,
+       "note": "dock crew"
+      }
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     "planner",
+     "S",
+     []
+    ],
+    []
+   ],
+   [
+    [
+     "viewer",
+     "W",
+     [
+      {
+       "depot": "S",
+       "load": "T2",
+       "status": "late",
+       "bay": 4,
+       "note": "dock crew"
+      }
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     "viewer",
+     "N",
+     [
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      },
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      }
+     ]
+    ],
+    [
+     {
+      "load": "T1",
+      "status": "ready"
+     },
+     {
+      "load": "T1",
+      "status": "ready"
+     }
+    ]
+   ],
+   [
+    [
+     "viewer",
+     "n",
+     [
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      }
+     ]
+    ],
+    []
+   ],
+   [
+    [
+     "planner",
+     "N",
+     [
+      {
+       "depot": "S",
+       "load": "T2",
+       "status": "late",
+       "bay": 4,
+       "note": "dock crew"
+      },
+      {
+       "depot": "N",
+       "load": "T3",
+       "status": "late",
+       "bay": 1,
+       "note": "review"
+      },
+      {
+       "depot": "S",
+       "load": "T2",
+       "status": "late",
+       "bay": 4,
+       "note": "dock crew"
+      },
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      }
+     ]
+    ],
+    [
+     {
+      "load": "T3",
+      "status": "late",
+      "bay": 1
+     },
+     {
+      "load": "T1",
+      "status": "ready",
+      "bay": 2
+     }
+    ]
+   ]
+  ],
+  "hint": "When a role is allowed to read a particular field, what else must be true about its row?",
+  "change": "Also accept an object with role, depot, rows and mode. Mode \"screen\" keeps the existing behavior. Mode \"export\" permits the same scoped rows for known roles but only the viewer fields, even for a planner. Unknown modes or roles give []. Preserve the three-element input behavior.",
+  "upgrade": "from yardview_policy import visible_fields, project\n\n\ndef solve(x):\n    if isinstance(x, dict):\n        role = x[\"role\"]\n        mode = x[\"mode\"]\n        if not visible_fields(role) or mode not in (\"screen\", \"export\"):\n            return []\n        x = [\"viewer\" if mode == \"export\" else role, x[\"depot\"], x[\"rows\"]]\n    role, depot, rows = x\n    fields = visible_fields(role)\n    if not fields:\n        return []\n    return [project(row, fields) for row in rows if row[\"depot\"] == depot]\n",
+  "later": [
+   [
+    {
+     "role": "planner",
+     "depot": "N",
+     "rows": [
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      },
+      {
+       "depot": "S",
+       "load": "T2",
+       "status": "late",
+       "bay": 4,
+       "note": "dock crew"
+      },
+      {
+       "depot": "N",
+       "load": "T3",
+       "status": "late",
+       "bay": 1,
+       "note": "review"
+      }
+     ],
+     "mode": "export"
+    },
+    [
+     {
+      "load": "T1",
+      "status": "ready"
+     },
+     {
+      "load": "T3",
+      "status": "late"
+     }
+    ]
+   ],
+   [
+    {
+     "role": "viewer",
+     "depot": "S",
+     "rows": [
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      },
+      {
+       "depot": "S",
+       "load": "T2",
+       "status": "late",
+       "bay": 4,
+       "note": "dock crew"
+      }
+     ],
+     "mode": "export"
+    },
+    [
+     {
+      "load": "T2",
+      "status": "late"
+     }
+    ]
+   ],
+   [
+    {
+     "role": "operator",
+     "depot": "S",
+     "rows": [
+      {
+       "depot": "S",
+       "load": "T2",
+       "status": "late",
+       "bay": 4,
+       "note": "dock crew"
+      }
+     ],
+     "mode": "export"
+    },
+    []
+   ],
+   [
+    {
+     "role": "planner",
+     "depot": "S",
+     "rows": [
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      },
+      {
+       "depot": "S",
+       "load": "T2",
+       "status": "late",
+       "bay": 4,
+       "note": "dock crew"
+      }
+     ],
+     "mode": "screen"
+    },
+    [
+     {
+      "load": "T2",
+      "status": "late",
+      "bay": 4
+     }
+    ]
+   ],
+   [
+    {
+     "role": "viewer",
+     "depot": "N",
+     "rows": [
+      {
+       "depot": "N",
+       "load": "T1",
+       "status": "ready",
+       "bay": 2,
+       "note": "hold at shed"
+      }
+     ],
+     "mode": "batch"
+    },
+    []
+   ],
+   [
+    {
+     "role": "viewer",
+     "depot": "S",
+     "rows": [],
+     "mode": "screen"
+    },
+    []
+   ]
+  ],
+  "review": "How did you verify that an unknown role requesting an export cannot be accidentally promoted to viewer?",
+  "hazard": "An upstream response cache must distinguish role, depot and mode. Alternate synthetic screen and export requests across depots and compare the returned field sets and load IDs.",
+  "refs": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+   "https://csrc.nist.gov/pubs/sp/800/162/upd2/final"
+  ]
+ },
+ {
+  "s": 13,
+  "service": "waveguard",
+  "title": "Stop a rollout crossing a telemetry gap",
+  "incident": "The rollout board advanced a candidate after two clean minutes, a minute with no requests, and one clean minute. Operators assumed it had three continuous minutes of useful measurements. A shipment feed had stopped sending traffic during the gap.",
+  "deadline": "Before the 09:00 canary review",
+  "client": "Count every healthy minute so a brief traffic dip cannot delay release.",
+  "peer": "The rollout contract requires sustained evidence. An unrelated restart must not make two bad samples look consecutive either.",
+  "why": "A canary receives a limited portion of real traffic so the team can inspect a change before committing to a wider rollout. This model replays fictional measurements using a local policy. One counter tracks an uninterrupted healthy streak and another tracks an unhealthy streak. A minute with four failures in 200 requests sits exactly at the allowed rate. A minute with zero requests offers no evidence of health. Stopping at the first decision avoids using future measurements to justify an earlier release.",
+  "er": "Three successive checks on the same piece of equipment establish a continuous run. A blank entry on the handoff sheet interrupts that evidence even if the next check is fine.",
+  "plan": [
+   "Replay minute by minute, clear broken streaks and stop at the first policy decision.",
+   "Count good and bad minutes independently over the whole run, skipping low volume periods.",
+   "Sum requests and errors across the whole rollout and decide once from the final average."
+  ],
+  "decision": "The agreed streak policy can hold a low-traffic release longer. Preserving consecutive evidence prevents a candidate from borrowing success across a gap or triggering a rollback from separated failures.",
+  "contract": "Input is a chronological list of [errors, requests] per minute, with integers 0 ≤ errors ≤ requests. Under 100 requests is unknown, otherwise over 2% errors is bad and at most 2% is good. Each streak must be consecutive, and unknown breaks both. Return [\"ADVANCE\", minute] at the first three-good streak or [\"REVERT\", minute] at the first two-bad streak using one-based end minutes, otherwise [\"HOLD\", 0] even for empty input.",
+  "helper": "def probe(pair):\n    # Local rehearsal policy: wait for enough requests to judge this minute.\n    errors, requests = pair\n    if requests < 100:\n        return \"unknown\"\n    return \"bad\" if errors * 100 > requests * 2 else \"good\"\n",
+  "starter": "from waveguard_policy import probe\n\n\ndef solve(x):\n    good = bad = 0\n    for minute, sample in enumerate(x, 1):\n        state = probe(sample)\n        good = good + 1 if state == \"good\" else good\n        bad = bad + 1 if state == \"bad\" else bad\n        if bad == 2:\n            return [\"REVERT\", minute]\n        if good == 3:\n            return [\"ADVANCE\", minute]\n    return [\"HOLD\", 0]\n",
+  "fixed": "from waveguard_policy import probe\n\n\ndef solve(x):\n    good = bad = 0\n    for minute, sample in enumerate(x, 1):\n        state = probe(sample)\n        good = good + 1 if state == \"good\" else 0\n        bad = bad + 1 if state == \"bad\" else 0\n        if bad == 2:\n            return [\"REVERT\", minute]\n        if good == 3:\n            return [\"ADVANCE\", minute]\n    return [\"HOLD\", 0]\n",
+  "tests": [
+   [
+    [
+     [
+      1,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      1,
+      100
+     ]
+    ],
+    [
+     "ADVANCE",
+     3
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      100
+     ]
+    ],
+    [
+     "HOLD",
+     0
+    ]
+   ],
+   [
+    [
+     [
+      3,
+      100
+     ],
+     [
+      3,
+      100
+     ]
+    ],
+    [
+     "REVERT",
+     2
+    ]
+   ],
+   [
+    [
+     [
+      3,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      3,
+      100
+     ]
+    ],
+    [
+     "HOLD",
+     0
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      3,
+      100
+     ],
+     [
+      1,
+      100
+     ]
+    ],
+    [
+     "HOLD",
+     0
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      4,
+      200
+     ],
+     [
+      3,
+      100
+     ],
+     [
+      3,
+      100
+     ]
+    ],
+    [
+     "ADVANCE",
+     3
+    ]
+   ],
+   [
+    [
+     [
+      4,
+      200
+     ],
+     [
+      4,
+      200
+     ],
+     [
+      4,
+      200
+     ]
+    ],
+    [
+     "ADVANCE",
+     3
+    ]
+   ],
+   [
+    [],
+    [
+     "HOLD",
+     0
+    ]
+   ],
+   [
+    [
+     [
+      3,
+      100
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      3,
+      100
+     ]
+    ],
+    [
+     "HOLD",
+     0
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      100
+     ],
+     [
+      1,
+      99
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      1,
+      100
+     ]
+    ],
+    [
+     "ADVANCE",
+     5
+    ]
+   ],
+   [
+    [
+     [
+      3,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      3,
+      100
+     ],
+     [
+      3,
+      100
+     ]
+    ],
+    [
+     "REVERT",
+     5
+    ]
+   ],
+   [
+    [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      3,
+      100
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      100
+     ]
+    ],
+    [
+     "HOLD",
+     0
+    ]
+   ]
+  ],
+  "hint": "After a low-volume minute, how long has the uninterrupted evidence really lasted?",
+  "change": "For an object with candidate and timeline, candidate is a nonempty revision string and timeline rows are [revision, errors, requests]. A different revision consumes a minute and clears both streaks without counting toward either one. Use the actual timeline minute in the result. Continue to support the original lists.",
+  "upgrade": "from waveguard_policy import probe\n\n\ndef solve(x):\n    revision = None\n    if isinstance(x, dict):\n        revision = x[\"candidate\"]\n        x = x[\"timeline\"]\n    good = bad = 0\n    for minute, sample in enumerate(x, 1):\n        if revision is not None:\n            if sample[0] != revision:\n                good = bad = 0\n                continue\n            sample = sample[1:]\n        state = probe(sample)\n        good = good + 1 if state == \"good\" else 0\n        bad = bad + 1 if state == \"bad\" else 0\n        if bad == 2:\n            return [\"REVERT\", minute]\n        if good == 3:\n            return [\"ADVANCE\", minute]\n    return [\"HOLD\", 0]\n",
+  "later": [
+   [
+    {
+     "candidate": "new",
+     "timeline": [
+      [
+       "new",
+       1,
+       100
+      ],
+      [
+       "new",
+       1,
+       100
+      ],
+      [
+       "old",
+       1,
+       100
+      ],
+      [
+       "new",
+       1,
+       100
+      ]
+     ]
+    },
+    [
+     "HOLD",
+     0
+    ]
+   ],
+   [
+    {
+     "candidate": "new",
+     "timeline": [
+      [
+       "new",
+       3,
+       100
+      ],
+      [
+       "old",
+       3,
+       100
+      ],
+      [
+       "old",
+       3,
+       100
+      ],
+      [
+       "new",
+       3,
+       100
+      ]
+     ]
+    },
+    [
+     "HOLD",
+     0
+    ]
+   ],
+   [
+    {
+     "candidate": "new",
+     "timeline": [
+      [
+       "old",
+       1,
+       100
+      ],
+      [
+       "new",
+       1,
+       100
+      ],
+      [
+       "new",
+       1,
+       100
+      ],
+      [
+       "new",
+       1,
+       100
+      ]
+     ]
+    },
+    [
+     "ADVANCE",
+     4
+    ]
+   ],
+   [
+    {
+     "candidate": "new",
+     "timeline": [
+      [
+       "old",
+       3,
+       100
+      ],
+      [
+       "new",
+       3,
+       100
+      ],
+      [
+       "new",
+       3,
+       100
+      ]
+     ]
+    },
+    [
+     "REVERT",
+     3
+    ]
+   ],
+   [
+    {
+     "candidate": "new",
+     "timeline": [
+      [
+       "old",
+       1,
+       100
+      ],
+      [
+       "old",
+       1,
+       100
+      ],
+      [
+       "old",
+       1,
+       100
+      ],
+      [
+       "new",
+       1,
+       100
+      ],
+      [
+       "new",
+       1,
+       100
+      ],
+      [
+       "new",
+       0,
+       0
+      ],
+      [
+       "new",
+       1,
+       100
+      ],
+      [
+       "new",
+       1,
+       100
+      ],
+      [
+       "new",
+       1,
+       100
+      ]
+     ]
+    },
+    [
+     "ADVANCE",
+     9
+    ]
+   ],
+   [
+    {
+     "candidate": "new",
+     "timeline": [
+      [
+       "new",
+       1,
+       100
+      ],
+      [
+       "new",
+       4,
+       200
+      ],
+      [
+       "new",
+       1,
+       100
+      ]
+     ]
+    },
+    [
+     "ADVANCE",
+     3
+    ]
+   ],
+   [
+    {
+     "candidate": "new",
+     "timeline": []
+    },
+    [
+     "HOLD",
+     0
+    ]
+   ]
+  ],
+  "review": "Why would prefiltering the timeline to the requested revision report a release too early, and which trace catches it?",
+  "hazard": "If an exporter silently omits missing minutes, two data points can appear adjacent even when they were collected far apart. Compare timestamps against a minute grid and insert explicit unknown samples before replay.",
+  "refs": [
+   "https://sre.google/workbook/canarying-releases/",
+   "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+  ]
+ },
+ {
+  "s": 14,
+  "service": "loadfork",
+  "title": "Keep both sides of a depot split",
+  "incident": "Two disconnected depots updated the same loading instruction. One version recorded clock [1,0] and the other [0,2]. The sync screen retained only the version with the larger counter sum, hiding a route correction.",
+  "deadline": "Before reconnecting the overnight replicas",
+  "client": "Choose the highest total so the board always shows one clear result.",
+  "peer": "The total counts events but does not tell us whether one editor saw the other edit. We need every surviving alternative for reconciliation.",
+  "why": "A version vector records how much work from each replica a version has observed. A later version supersedes another only if every coordinate is at least as high and at least one is higher. The clocks [2,0] and [0,1] leave each other’s updates unseen. A merged clock [2,2] incorporates both. Retaining the undominated versions gives the same conflict set for every arrival order, provided replica positions are consistent.",
+  "er": "Two charge nurses can update their own copies of the staffing board during downtime. A longer note on one copy cannot prove that the other nurse’s correction was included.",
+  "plan": [
+   "Keep all causally maximal versions, coalesce duplicate deliveries and expose unresolved alternatives.",
+   "Keep the version with the highest counter sum, using the label to break ties.",
+   "Merge clock coordinates and display the payload from the last arriving editor as the merged version."
+  ],
+  "decision": "An explicit conflict requires reconciliation but preserves both authors’ work. Combining clocks without combining their payloads would incorrectly claim that both changes were incorporated.",
+  "contract": "Input is a list of [version ID, clock] rows for one object. IDs are nonempty strings, clocks are equally sized nonempty lists of nonnegative integers in fixed replica order, and repeated IDs always repeat the same clock. A dominates B when A is at least B in each coordinate and larger in at least one. Return the lexicographically sorted distinct IDs not dominated by any row, retaining different IDs with equal clocks, or [] when empty.",
+  "helper": "def dominates(a, b):\n    # This lab uses fixed-length vectors in the same replica order.\n    return all(left >= right for left, right in zip(a, b)) and a != b\n",
+  "starter": "from loadfork_policy import dominates\n\n\ndef solve(x):\n    frontier = {}\n    for name, clock in x:\n        if any(dominates(old, clock) for old in frontier.values()):\n            continue\n        frontier = {k: old for k, old in frontier.items()\n                    if sum(old) >= sum(clock)}\n        frontier[name] = clock\n    return sorted(frontier)\n",
+  "fixed": "from loadfork_policy import dominates\n\n\ndef solve(x):\n    frontier = {}\n    for name, clock in x:\n        if any(dominates(old, clock) for old in frontier.values()):\n            continue\n        frontier = {k: old for k, old in frontier.items()\n                    if not dominates(clock, old)}\n        frontier[name] = clock\n    return sorted(frontier)\n",
+  "tests": [
+   [
+    [
+     [
+      "A",
+      [
+       1,
+       0
+      ]
+     ],
+     [
+      "C",
+      [
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     "C"
+    ]
+   ],
+   [
+    [
+     [
+      "A",
+      [
+       1,
+       0
+      ]
+     ],
+     [
+      "B",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    [
+     "A",
+     "B"
+    ]
+   ],
+   [
+    [],
+    []
+   ],
+   [
+    [
+     [
+      "B",
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      "A",
+      [
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     "A",
+     "B"
+    ]
+   ],
+   [
+    [
+     [
+      "A",
+      [
+       1,
+       0
+      ]
+     ],
+     [
+      "B",
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      "D",
+      [
+       2,
+       2
+      ]
+     ]
+    ],
+    [
+     "D"
+    ]
+   ],
+   [
+    [
+     [
+      "B",
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      "C",
+      [
+       2,
+       0
+      ]
+     ],
+     [
+      "F",
+      [
+       3,
+       0
+      ]
+     ]
+    ],
+    [
+     "B",
+     "F"
+    ]
+   ],
+   [
+    [
+     [
+      "C",
+      [
+       2,
+       0
+      ]
+     ],
+     [
+      "E",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "H",
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    [
+     "C",
+     "H"
+    ]
+   ],
+   [
+    [
+     [
+      "D",
+      [
+       2,
+       2
+      ]
+     ],
+     [
+      "D",
+      [
+       2,
+       2
+      ]
+     ],
+     [
+      "E",
+      [
+       1,
+       1
+      ]
+     ]
+    ],
+    [
+     "D"
+    ]
+   ],
+   [
+    [
+     [
+      "A",
+      [
+       1,
+       0
+      ]
+     ],
+     [
+      "B",
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      "F",
+      [
+       3,
+       0
+      ]
+     ],
+     [
+      "G",
+      [
+       0,
+       3
+      ]
+     ]
+    ],
+    [
+     "F",
+     "G"
+    ]
+   ],
+   [
+    [
+     [
+      "X",
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "Y",
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     "X",
+     "Y"
+    ]
+   ],
+   [
+    [
+     [
+      "B",
+      [
+       1,
+       0,
+       0
+      ]
+     ],
+     [
+      "A",
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ],
+    [
+     "A",
+     "B"
+    ]
+   ],
+   [
+    [
+     [
+      "A",
+      [
+       1,
+       0
+      ]
+     ],
+     [
+      "E",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "B",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    [
+     "B",
+     "E"
+    ]
+   ]
+  ],
+  "hint": "Can a larger sum conceal a smaller counter for one of the other depots?",
+  "change": "For an object containing history and deletions, history has the original rows and deletions lists IDs marking removals. Compute the original survivor list first. Return [\"MISSING\", []] when empty, [\"CONFLICT\", survivors] when multiple IDs remain even if any are deletions, [\"REMOVED\", []] for a lone deletion, otherwise [\"READY\", survivors]. Ignore deletion IDs outside the survivor list. Keep the list input unchanged.",
+  "upgrade": "from loadfork_policy import dominates\n\n\ndef solve(x):\n    if isinstance(x, dict):\n        live = solve(x[\"history\"])\n        if not live:\n            return [\"MISSING\", []]\n        if len(live) > 1:\n            return [\"CONFLICT\", live]\n        if live[0] in x[\"deletions\"]:\n            return [\"REMOVED\", []]\n        return [\"READY\", live]\n    frontier = {}\n    for name, clock in x:\n        if any(dominates(old, clock) for old in frontier.values()):\n            continue\n        frontier = {k: old for k, old in frontier.items()\n                    if not dominates(clock, old)}\n        frontier[name] = clock\n    return sorted(frontier)\n",
+  "later": [
+   [
+    {
+     "history": [],
+     "deletions": []
+    },
+    [
+     "MISSING",
+     []
+    ]
+   ],
+   [
+    {
+     "history": [
+      [
+       "A",
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       "B",
+       [
+        0,
+        2
+       ]
+      ]
+     ],
+     "deletions": [
+      "B"
+     ]
+    },
+    [
+     "CONFLICT",
+     [
+      "A",
+      "B"
+     ]
+    ]
+   ],
+   [
+    {
+     "history": [
+      [
+       "A",
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       "D",
+       [
+        2,
+        2
+       ]
+      ]
+     ],
+     "deletions": [
+      "D"
+     ]
+    },
+    [
+     "REMOVED",
+     []
+    ]
+   ],
+   [
+    {
+     "history": [
+      [
+       "B",
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       "D",
+       [
+        2,
+        2
+       ]
+      ]
+     ],
+     "deletions": [
+      "B"
+     ]
+    },
+    [
+     "READY",
+     [
+      "D"
+     ]
+    ]
+   ],
+   [
+    {
+     "history": [
+      [
+       "F",
+       [
+        3,
+        0
+       ]
+      ],
+      [
+       "G",
+       [
+        0,
+        3
+       ]
+      ]
+     ],
+     "deletions": [
+      "F",
+      "G"
+     ]
+    },
+    [
+     "CONFLICT",
+     [
+      "F",
+      "G"
+     ]
+    ]
+   ],
+   [
+    {
+     "history": [
+      [
+       "A",
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       "A",
+       [
+        1,
+        0
+       ]
+      ]
+     ],
+     "deletions": [
+      "Z"
+     ]
+    },
+    [
+     "READY",
+     [
+      "A"
+     ]
+    ]
+   ]
+  ],
+  "review": "Can the same concurrent update and deletion exchanged in opposite orders ever yield a different survivor set?",
+  "hazard": "The clock depends on a stable mapping between vector positions and replicas. Include a replica-order version in the transport envelope and reject incompatible mappings before comparison.",
+  "refs": [
+   "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+   "https://docs.riak.com/riak/kv/latest/learn/concepts/causal-context/index.html"
+  ]
+ },
+ {
+  "s": 15,
+  "service": "bayhistory",
+  "title": "Rebuild a forecast from the facts known then",
+  "incident": "A depot report for minute 8 changed after a late correction was loaded at minute 11. The original forecaster had seen eight bays, but the recreated report showed ten. The analytics team could no longer explain the decision.",
+  "deadline": "Before the afternoon reproducibility audit",
+  "client": "Use the latest corrected history in every report so totals agree with today’s dashboard.",
+  "peer": "To replay a past decision we need to retain what was available at the recorded cutoff, even when later information is more accurate.",
+  "why": "Two clocks matter in a historical join. Effective time says when a fact applies in the world. Recorded time says when the database knew it. A correction effective at minute 5 but entered at minute 11 cannot help a decision made at minute 8. First filter on both clocks. Then select the newest applicable fact using a deterministic tie break, so a different input order produces the same report.",
+  "er": "A delayed bed-board correction can describe a room that was open before handoff. When auditing the original assignment, use the information visible to the coordinator at that moment.",
+  "plan": [
+   "Filter by depot and both time bounds, then rank eligible rows by the documented revision order.",
+   "Keep the latest correction to every fact before applying the requested knowledge cutoff.",
+   "Select only by recording time so the last update always becomes the state of the depot."
+  ],
+  "decision": "Filtering before ranking prevents future information from replacing the version a planner actually saw. Retaining the chosen revision ID lets a reviewer reconstruct why a late correction changed the answer.",
+  "contract": "Input is [depot, at, cutoff, rows], with each row [depot, effective, recorded, revision, bays]. Depot names are strings and all other values are nonnegative integers with unique revision IDs. Keep exact depot matches with effective ≤ at and recorded ≤ cutoff, then select the lexicographically greatest (effective, recorded, revision). Return [revision, bays] or null (Python None) when no row is eligible, preserving a legitimate zero count.",
+  "helper": "def revision_key(row):\n    # Prefer effective time, then newer recording, then the larger revision ID.\n    depot, effective, recorded, revision, bays = row\n    return effective, recorded, revision\n",
+  "starter": "from bayhistory_policy import revision_key\n\n\ndef solve(x):\n    depot, at, cutoff, rows = x\n    eligible = [row for row in rows\n                if row[0] == depot and row[1] <= at]\n    if not eligible:\n        return None\n    selected = max(eligible, key=revision_key)\n    return [selected[3], selected[4]]\n",
+  "fixed": "from bayhistory_policy import revision_key\n\n\ndef solve(x):\n    depot, at, cutoff, rows = x\n    eligible = [row for row in rows\n                if row[0] == depot and row[1] <= at and row[2] <= cutoff]\n    if not eligible:\n        return None\n    selected = max(eligible, key=revision_key)\n    return [selected[3], selected[4]]\n",
+  "tests": [
+   [
+    [
+     "N",
+     8,
+     11,
+     [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ]
+    ],
+    [
+     2,
+     10
+    ]
+   ],
+   [
+    [
+     "N",
+     8,
+     8,
+     [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ]
+    ],
+    [
+     1,
+     8
+    ]
+   ],
+   [
+    [
+     "N",
+     4,
+     100,
+     [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ]
+    ],
+    null
+   ],
+   [
+    [
+     "N",
+     5,
+     5,
+     [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ]
+    ],
+    null
+   ],
+   [
+    [
+     "N",
+     9,
+     9,
+     [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     12
+    ]
+   ],
+   [
+    [
+     "N",
+     9,
+     12,
+     [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ]
+    ],
+    [
+     5,
+     7
+    ]
+   ],
+   [
+    [
+     "N",
+     14,
+     11,
+     [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     12
+    ]
+   ],
+   [
+    [
+     "N",
+     15,
+     8,
+     [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ]
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   [
+    [
+     "W",
+     10,
+     14,
+     [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ]
+    ],
+    null
+   ],
+   [
+    [
+     "S",
+     7,
+     6,
+     [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ]
+    ],
+    null
+   ],
+   [
+    [
+     "S",
+     6,
+     7,
+     [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ]
+    ],
+    [
+     8,
+     18
+    ]
+   ],
+   [
+    [
+     "S",
+     9,
+     9,
+     []
+    ],
+    null
+   ],
+   [
+    [
+     "N",
+     11,
+     12,
+     [
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ]
+     ]
+    ],
+    [
+     5,
+     7
+    ]
+   ]
+  ],
+  "hint": "Which timestamp tells you whether a correction could have been read at the moment of the decision?",
+  "change": "Also accept an object with depot, at, rows, before and after. Use the same effective time for both snapshots and cutoffs before ≤ after. Return [earlier result, later result, change in bays] using the original result format, with the signed change computed as later minus earlier or null when either snapshot is missing. Preserve list inputs.",
+  "upgrade": "from bayhistory_policy import revision_key\n\n\ndef solve(x):\n    if isinstance(x, dict):\n        earlier = solve([x[\"depot\"], x[\"at\"], x[\"before\"], x[\"rows\"]])\n        later = solve([x[\"depot\"], x[\"at\"], x[\"after\"], x[\"rows\"]])\n        delta = None\n        if earlier is not None and later is not None:\n            delta = later[1] - earlier[1]\n        return [earlier, later, delta]\n    depot, at, cutoff, rows = x\n    eligible = [row for row in rows\n                if row[0] == depot and row[1] <= at and row[2] <= cutoff]\n    if not eligible:\n        return None\n    selected = max(eligible, key=revision_key)\n    return [selected[3], selected[4]]\n",
+  "later": [
+   [
+    {
+     "depot": "N",
+     "at": 8,
+     "rows": [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ],
+     "before": 8,
+     "after": 11
+    },
+    [
+     [
+      1,
+      8
+     ],
+     [
+      2,
+      10
+     ],
+     2
+    ]
+   ],
+   [
+    {
+     "depot": "N",
+     "at": 9,
+     "rows": [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ],
+     "before": 9,
+     "after": 12
+    },
+    [
+     [
+      4,
+      12
+     ],
+     [
+      5,
+      7
+     ],
+     -5
+    ]
+   ],
+   [
+    {
+     "depot": "N",
+     "at": 5,
+     "rows": [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ],
+     "before": 5,
+     "after": 6
+    },
+    [
+     null,
+     [
+      1,
+      8
+     ],
+     null
+    ]
+   ],
+   [
+    {
+     "depot": "N",
+     "at": 15,
+     "rows": [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ],
+     "before": 8,
+     "after": 15
+    },
+    [
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     0
+    ]
+   ],
+   [
+    {
+     "depot": "W",
+     "at": 10,
+     "rows": [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ],
+     "before": 8,
+     "after": 15
+    },
+    [
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    {
+     "depot": "S",
+     "at": 6,
+     "rows": [
+      [
+       "N",
+       5,
+       6,
+       1,
+       8
+      ],
+      [
+       "N",
+       9,
+       9,
+       4,
+       12
+      ],
+      [
+       "S",
+       6,
+       7,
+       8,
+       18
+      ],
+      [
+       "N",
+       5,
+       11,
+       2,
+       10
+      ],
+      [
+       "N",
+       9,
+       12,
+       3,
+       9
+      ],
+      [
+       "N",
+       9,
+       12,
+       5,
+       7
+      ],
+      [
+       "N",
+       15,
+       8,
+       6,
+       0
+      ]
+     ],
+     "before": 7,
+     "after": 7
+    },
+    [
+     [
+      8,
+      18
+     ],
+     [
+      8,
+      18
+     ],
+     0
+    ]
+   ]
+  ],
+  "review": "Can you demonstrate that appending a correction with recorded time past the earlier cutoff leaves the earlier snapshot unchanged?",
+  "hazard": "A warehouse backfill can overwrite the recorded time with the effective time. Compare a late synthetic correction with the append-only ingestion log and require the earlier snapshot to remain stable.",
+  "refs": [
+   "https://docs.oracle.com/en/database/oracle/oracle-database/19/vldbg/control-validity-visibility-data.html",
+   "https://docs.python.org/3/library/functions.html#max"
+  ]
+ },
+ {
+  "s": 16,
+  "service": "dockfit",
+  "title": "Separate dock setup time from unloading time",
+  "incident": "A training report says each crate adds 3.71 minutes when the measured handling times for one, two and three crates are six, eight and ten minutes. The team is pricing setup time into every extra crate. The estimator must separate fixed time from the change per crate.",
+  "deadline": "Before tomorrow’s staffing model comparison",
+  "client": "Keep the line through zero so anyone can calculate the duration from one rate.",
+  "peer": "The gate requires a fixed four-minute check-in in this sample. The model needs a free intercept and a rule for data with no variation.",
+  "why": "Ordinary least squares minimizes the sum of squared vertical errors. With an intercept, its fitted line passes through the sample means. Subtract each mean before multiplying the deviations together. Divide that sum of cross-products by the sum of squared input deviations to obtain the slope. The mean output minus slope times mean input gives the intercept. For six, eight and ten minutes at one, two and three crates, this separates two minutes per crate from four minutes of setup.",
+  "er": "A shift report includes a fixed huddle plus time for each handoff. Dividing the whole shift report by the number of cases overstates the time needed for one additional handoff.",
+  "plan": [
+   "Estimate slope from centered inputs and outputs, recover the intercept and flag samples without input variation.",
+   "Use a through-zero slope and adjust only the intercept until the average residual is zero.",
+   "Average each duration divided by its crate count and use the smallest observed duration as setup time."
+  ],
+  "decision": "Centering removes constant offsets before estimating the marginal rate. Without a spread of crate counts, the samples cannot distinguish a fixed cost from the per-crate contribution. The unpenalized fit therefore reports no identifiable line.",
+  "contract": "Input is a list of [crate count, minutes] observations, both small nonnegative integers. Fit ordinary least squares with a free intercept, weighting every row equally including duplicates. Return [slope, intercept], rounding each once with Python round(value, 4) after fitting. Return None on an empty list or zero variation in crate count.",
+  "helper": "def mean(values):\n    return sum(values) / len(values)\n\n\ndef report(slope, intercept):\n    return [round(slope, 4), round(intercept, 4)]\n",
+  "starter": "from dockfit_policy import mean, report\n\n\ndef solve(x):\n    if not x:\n        return None\n    avg_x = mean([a for a, b in x])\n    avg_y = mean([b for a, b in x])\n    spread = sum((a - avg_x) ** 2 for a, b in x)\n    if spread == 0:\n        return None\n    cross = sum(a * b for a, b in x)\n    slope = cross / sum(a * a for a, b in x)\n    return report(slope, avg_y - slope * avg_x)\n",
+  "fixed": "from dockfit_policy import mean, report\n\n\ndef solve(x):\n    if not x:\n        return None\n    avg_x = mean([a for a, b in x])\n    avg_y = mean([b for a, b in x])\n    spread = sum((a - avg_x) ** 2 for a, b in x)\n    if spread == 0:\n        return None\n    cross = sum((a - avg_x) * (b - avg_y) for a, b in x)\n    slope = cross / spread\n    return report(slope, avg_y - slope * avg_x)\n",
+  "tests": [
+   [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    [
+     2.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      6
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      3,
+      10
+     ]
+    ],
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   [
+    [],
+    null
+   ],
+   [
+    [
+     [
+      1,
+      2
+     ]
+    ],
+    null
+   ],
+   [
+    [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      9
+     ]
+    ],
+    null
+   ],
+   [
+    [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    [
+     0.0,
+     3.0
+    ]
+   ],
+   [
+    [
+     [
+      0,
+      9
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    [
+     -2.0,
+     9.0
+    ]
+   ],
+   [
+    [
+     [
+      0,
+      0
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    [
+     0.25,
+     0.0
+    ]
+   ],
+   [
+    [
+     [
+      3,
+      10
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      2,
+      8
+     ]
+    ],
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      4,
+      11
+     ]
+    ],
+    [
+     2.2857,
+     2.0
+    ]
+   ],
+   [
+    [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    [
+     2.0,
+     3.0
+    ]
+   ]
+  ],
+  "hint": "If the same fixed delay is added to every measured duration, should the fitted slope change?",
+  "change": "For an object containing rows and nonnegative integer alpha, minimize the sum of squared errors plus alpha times slope squared. Leave the intercept unpenalized. Add alpha to the centered input sum of squares in the slope denominator, and compute the intercept from that new slope. Keep the rounding rule and original list behavior. An empty sample or zero denominator gives None. Constant input with positive alpha gives zero slope and the mean duration.",
+  "upgrade": "from dockfit_policy import mean, report\n\n\ndef solve(x):\n    alpha = 0\n    if isinstance(x, dict):\n        alpha = x[\"alpha\"]\n        x = x[\"rows\"]\n    if not x:\n        return None\n    avg_x = mean([a for a, b in x])\n    avg_y = mean([b for a, b in x])\n    spread = sum((a - avg_x) ** 2 for a, b in x)\n    if spread + alpha == 0:\n        return None\n    cross = sum((a - avg_x) * (b - avg_y) for a, b in x)\n    slope = cross / (spread + alpha)\n    return report(slope, avg_y - slope * avg_x)\n",
+  "later": [
+   [
+    {
+     "rows": [
+      [
+       1,
+       6
+      ],
+      [
+       2,
+       8
+      ],
+      [
+       3,
+       10
+      ]
+     ],
+     "alpha": 2
+    },
+    [
+     1.0,
+     6.0
+    ]
+   ],
+   [
+    {
+     "rows": [
+      [
+       1,
+       6
+      ],
+      [
+       2,
+       8
+      ],
+      [
+       3,
+       10
+      ]
+     ],
+     "alpha": 0
+    },
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   [
+    {
+     "rows": [],
+     "alpha": 4
+    },
+    null
+   ],
+   [
+    {
+     "rows": [
+      [
+       2,
+       5
+      ],
+      [
+       2,
+       7
+      ]
+     ],
+     "alpha": 3
+    },
+    [
+     0.0,
+     6.0
+    ]
+   ],
+   [
+    {
+     "rows": [
+      [
+       2,
+       1
+      ]
+     ],
+     "alpha": 0
+    },
+    null
+   ],
+   [
+    {
+     "rows": [
+      [
+       2,
+       1
+      ]
+     ],
+     "alpha": 1
+    },
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   [
+    {
+     "rows": [
+      [
+       0,
+       9
+      ],
+      [
+       3,
+       3
+      ]
+     ],
+     "alpha": 3
+    },
+    [
+     -1.2,
+     7.8
+    ]
+   ],
+   [
+    {
+     "rows": [
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       4,
+       11
+      ]
+     ],
+     "alpha": 1
+    },
+    [
+     1.8824,
+     2.9412
+    ]
+   ]
+  ],
+  "review": "How would you distinguish a correctly regularized slope from an implementation that also shrinks the fitted setup time?",
+  "hazard": "A downstream estimator may measure pallets instead of crates. Refit using a known unit conversion and verify that the predictions still agree after scaling the penalty consistently.",
+  "refs": [
+   "https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm",
+   "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html",
+   "https://docs.python.org/3/library/statistics.html#statistics.linear_regression"
+  ]
+ }
+]

@@ -1,0 +1,1988 @@
+{
+ "links": [
+  {
+   "id": "1-project-0",
+   "key": "capacity",
+   "needs": [
+    "changes"
+   ],
+   "instructions": "Feed the shift’s signed change list into your ledger. It already arrives as comma-separated text. The connection is filled in for this first project. Your ledger result becomes the number of places available for dispatch.",
+   "starter": "def connect(state):\n    return state['changes']\n",
+   "cases": [
+    [
+     "4,-1,2",
+     "5"
+    ],
+    [
+     "1,-1",
+     "0"
+    ],
+    [
+     "3,-2",
+     "1"
+    ],
+    [
+     "2,-1",
+     "1"
+    ],
+    [
+     "6,-2",
+     "4"
+    ],
+    [
+     "2",
+     "2"
+    ],
+    [
+     "6,-3",
+     "3"
+    ],
+    [
+     "5,-3",
+     "2"
+    ],
+    [
+     "5,-2",
+     "3"
+    ],
+    [
+     "3,-1,1",
+     "3"
+    ],
+    [
+     "8",
+     "8"
+    ],
+    [
+     "2,2",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "2-project-0",
+   "key": "files",
+   "needs": [
+    "capacity"
+   ],
+   "instructions": "Choose which source files need tests. Always include ledger.py. Include queue.py when the ledger reports fewer than three places. Return the comma-separated names in that order. Your count becomes part of the release gate.",
+   "starter": "def connect(state):\n    places = int(state['capacity'])\n    return 'ledger.py'  # Include the second path on short shifts.\n",
+   "cases": [
+    [
+     "ledger.py",
+     "1"
+    ],
+    [
+     "ledger.py,queue.py",
+     "2"
+    ],
+    [
+     "ledger.py,queue.py",
+     "2"
+    ],
+    [
+     "ledger.py,queue.py",
+     "2"
+    ],
+    [
+     "ledger.py",
+     "1"
+    ],
+    [
+     "ledger.py,queue.py",
+     "2"
+    ],
+    [
+     "ledger.py",
+     "1"
+    ],
+    [
+     "ledger.py,queue.py",
+     "2"
+    ],
+    [
+     "ledger.py",
+     "1"
+    ],
+    [
+     "ledger.py",
+     "1"
+    ],
+    [
+     "ledger.py",
+     "1"
+    ],
+    [
+     "ledger.py",
+     "1"
+    ]
+   ]
+  },
+  {
+   "id": "3-project-0",
+   "key": "coverage",
+   "needs": [
+    "capacity",
+    "trunk",
+    "local"
+   ],
+   "instructions": "The full route map needs two crews. Return the trunk map when capacity is at least two and the local map otherwise. Coverage is reported as vertices/edges.",
+   "starter": "def connect(state):\n    places = int(state['capacity'])\n    return state['local']\n",
+   "cases": [
+    [
+     "A-B,B-C,C-D,A-C",
+     "4/4"
+    ],
+    [
+     "A-B,B-D",
+     "3/2"
+    ],
+    [
+     "A-B,B-D",
+     "3/2"
+    ],
+    [
+     "A-B,C-D",
+     "4/2"
+    ],
+    [
+     "A-B,B-C,C-D,A-C",
+     "4/4"
+    ],
+    [
+     "A-B,B-C,C-D,A-C",
+     "4/4"
+    ],
+    [
+     "A-B,B-C,C-D,A-C",
+     "4/4"
+    ],
+    [
+     "A-B,B-C,C-D",
+     "4/3"
+    ],
+    [
+     "A-B,B-C,C-D,A-C",
+     "4/4"
+    ],
+    [
+     "A-B,B-C,C-D,A-C",
+     "4/4"
+    ],
+    [
+     "A-B,B-C,C-D,A-C",
+     "4/4"
+    ],
+    [
+     "A-B,B-C,C-D,A-C",
+     "4/4"
+    ]
+   ]
+  },
+  {
+   "id": "4-project-0",
+   "key": "hops",
+   "needs": [
+    "coverage",
+    "trunk",
+    "local"
+   ],
+   "instructions": "Only the trunk map covers four vertices. Select it when the vertex count from coverage is 4, otherwise use the local map. Append a space and A:D to request a route. A disconnected destination must stay unreachable.",
+   "starter": "def connect(state):\n    vertices = int(state['coverage'].split('/')[0])\n    return state['local'] + ' A:D'\n",
+   "cases": [
+    [
+     "A-B,B-C,C-D,A-C A:D",
+     "2"
+    ],
+    [
+     "A-B,B-D A:D",
+     "2"
+    ],
+    [
+     "A-B,B-D A:D",
+     "2"
+    ],
+    [
+     "A-B,B-C,C-D,A-C A:D",
+     "2"
+    ],
+    [
+     "A-B,B-C,C-D,A-C A:D",
+     "2"
+    ],
+    [
+     "A-B,B-C,C-D,A-C A:D",
+     "2"
+    ],
+    [
+     "A-B,B-C,C-D,A-C A:D",
+     "2"
+    ],
+    [
+     "A-B,B-C,C-D A:D",
+     "3"
+    ],
+    [
+     "A-B,B-C,C-D,A-C A:D",
+     "2"
+    ],
+    [
+     "A-B,B-C,C-D,A-C A:D",
+     "2"
+    ],
+    [
+     "A-B,B-C,C-D,A-C A:D",
+     "2"
+    ],
+    [
+     "A-B,B-C,C-D,A-C A:D",
+     "2"
+    ]
+   ]
+  },
+  {
+   "id": "4-cap-0",
+   "key": "dispatch",
+   "needs": [
+    "capacity",
+    "hops",
+    "events"
+   ],
+   "instructions": "Admit arrivals only when A can reach D. Send capacity, one space and the event stream. If hops is negative, use zero capacity. Preserve the arrival order. Your simulator returns active/waiting.",
+   "starter": "def connect(state):\n    places = state['capacity']\n    return places + ' ' + state['events']\n",
+   "cases": [
+    [
+     "5 +A +B +C +D",
+     "4/0"
+    ],
+    [
+     "0 +A +B +C +D",
+     "0/4"
+    ],
+    [
+     "1 +A +B +C +D",
+     "1/3"
+    ],
+    [
+     "1 +A +B +C +D",
+     "1/3"
+    ],
+    [
+     "4 +A +B +C +D",
+     "4/0"
+    ],
+    [
+     "2 +A +B +C +D",
+     "2/2"
+    ],
+    [
+     "3 +A +B +C +D",
+     "3/1"
+    ],
+    [
+     "2 +A +B +C +D",
+     "2/2"
+    ],
+    [
+     "3 +A +B -A",
+     "1/0"
+    ],
+    [
+     "3 +A +B +C +D",
+     "3/1"
+    ],
+    [
+     "8 +A +B +C +D",
+     "4/0"
+    ],
+    [
+     "4 +A +B +C +D",
+     "4/0"
+    ]
+   ]
+  },
+  {
+   "id": "5-project-0",
+   "key": "signals",
+   "needs": [
+    "dispatch"
+   ],
+   "instructions": "Encode one low bit for each active assignment in the dispatch result. For three active crews the mask is binary 111, decimal 7. Return the decimal mask as text. Zero active crews gives 0.",
+   "starter": "def connect(state):\n    active = int(state['dispatch'].split('/')[0])\n    return str(active)  # Convert the count into a bit mask.\n",
+   "cases": [
+    [
+     "15",
+     "4"
+    ],
+    [
+     "0",
+     "0"
+    ],
+    [
+     "1",
+     "1"
+    ],
+    [
+     "1",
+     "1"
+    ],
+    [
+     "15",
+     "4"
+    ],
+    [
+     "3",
+     "2"
+    ],
+    [
+     "7",
+     "3"
+    ],
+    [
+     "3",
+     "2"
+    ],
+    [
+     "1",
+     "1"
+    ],
+    [
+     "7",
+     "3"
+    ],
+    [
+     "15",
+     "4"
+    ],
+    [
+     "15",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "6-project-0",
+   "key": "transport",
+   "needs": [
+    "signals",
+    "outage"
+   ],
+   "instructions": "Send status 503 if the event counter found no signals or outage is yes. Otherwise send 200. The resulting client decision determines which arrivals enter the warehouse.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "200",
+     "OK"
+    ],
+    [
+     "503",
+     "RETRY"
+    ],
+    [
+     "200",
+     "OK"
+    ],
+    [
+     "200",
+     "OK"
+    ],
+    [
+     "503",
+     "RETRY"
+    ],
+    [
+     "200",
+     "OK"
+    ],
+    [
+     "200",
+     "OK"
+    ],
+    [
+     "200",
+     "OK"
+    ],
+    [
+     "200",
+     "OK"
+    ],
+    [
+     "200",
+     "OK"
+    ],
+    [
+     "200",
+     "OK"
+    ],
+    [
+     "200",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "id": "7-project-0",
+   "key": "arrivals",
+   "needs": [
+    "transport",
+    "visits"
+   ],
+   "instructions": "Load visits on OK. Otherwise quarantine the batch by using the sentinel Z as the only row. Append a space and A to count accepted rows for depot A.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "A,A,B A",
+     "2"
+    ],
+    [
+     "Z A",
+     "0"
+    ],
+    [
+     "A A",
+     "1"
+    ],
+    [
+     "A,A,B A",
+     "2"
+    ],
+    [
+     "Z A",
+     "0"
+    ],
+    [
+     "A,A,A,B A",
+     "3"
+    ],
+    [
+     "A,A,B A",
+     "2"
+    ],
+    [
+     "A,A,B A",
+     "2"
+    ],
+    [
+     "A,B A",
+     "1"
+    ],
+    [
+     "A,A,B A",
+     "2"
+    ],
+    [
+     "A,A,A A",
+     "3"
+    ],
+    [
+     "A,A,A,A A",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "8-project-0",
+   "key": "board",
+   "needs": [
+    "arrivals"
+   ],
+   "instructions": "Use one open status per accepted depot A arrival, followed by one held status for the supervisor. Send a comma-separated list without spaces. Even an empty batch has a held row.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "open,open,held",
+     "2"
+    ],
+    [
+     "held",
+     "0"
+    ],
+    [
+     "open,held",
+     "1"
+    ],
+    [
+     "open,open,held",
+     "2"
+    ],
+    [
+     "held",
+     "0"
+    ],
+    [
+     "open,open,open,held",
+     "3"
+    ],
+    [
+     "open,open,held",
+     "2"
+    ],
+    [
+     "open,open,held",
+     "2"
+    ],
+    [
+     "open,held",
+     "1"
+    ],
+    [
+     "open,open,held",
+     "2"
+    ],
+    [
+     "open,open,open,held",
+     "3"
+    ],
+    [
+     "open,open,open,open,held",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "9-project-0",
+   "key": "intake",
+   "needs": [
+    "board"
+   ],
+   "instructions": "The queue board reports an open count. Build one request ID per open row from the start of ABCD, then replay the first ID once. Return comma-separated IDs. If no row is open, send only H for a heartbeat.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "A,B,A",
+     "2/1"
+    ],
+    [
+     "H",
+     "1/0"
+    ],
+    [
+     "A,A",
+     "1/1"
+    ],
+    [
+     "A,B,A",
+     "2/1"
+    ],
+    [
+     "H",
+     "1/0"
+    ],
+    [
+     "A,B,C,A",
+     "3/1"
+    ],
+    [
+     "A,B,A",
+     "2/1"
+    ],
+    [
+     "A,B,A",
+     "2/1"
+    ],
+    [
+     "A,A",
+     "1/1"
+    ],
+    [
+     "A,B,A",
+     "2/1"
+    ],
+    [
+     "A,B,C,A",
+     "3/1"
+    ],
+    [
+     "A,B,C,D,A",
+     "4/1"
+    ]
+   ]
+  },
+  {
+   "id": "10-project-0",
+   "key": "gate",
+   "needs": [
+    "files",
+    "transport",
+    "intake"
+   ],
+   "instructions": "Budget one check per changed Python file and one per distinct request. The intake reply is unique/duplicates. All checks pass on OK. Otherwise exactly one fails. Return passed,total.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "3,3",
+     "SHIP"
+    ],
+    [
+     "2,3",
+     "HOLD"
+    ],
+    [
+     "3,3",
+     "SHIP"
+    ],
+    [
+     "4,4",
+     "SHIP"
+    ],
+    [
+     "1,2",
+     "HOLD"
+    ],
+    [
+     "5,5",
+     "SHIP"
+    ],
+    [
+     "3,3",
+     "SHIP"
+    ],
+    [
+     "4,4",
+     "SHIP"
+    ],
+    [
+     "2,2",
+     "SHIP"
+    ],
+    [
+     "3,3",
+     "SHIP"
+    ],
+    [
+     "4,4",
+     "SHIP"
+    ],
+    [
+     "5,5",
+     "SHIP"
+    ]
+   ]
+  },
+  {
+   "id": "11-project-0",
+   "key": "weight",
+   "needs": [
+    "gate",
+    "board",
+    "capacity"
+   ],
+   "instructions": "Gate the priority rule with the release decision. On SHIP, return a tiny language expression in the exact form open*2+capacity with both names replaced by decimal counts. Otherwise return the expression 0.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "2*2+5",
+     "9"
+    ],
+    [
+     "0",
+     "0"
+    ],
+    [
+     "1*2+1",
+     "3"
+    ],
+    [
+     "2*2+1",
+     "5"
+    ],
+    [
+     "0",
+     "0"
+    ],
+    [
+     "3*2+2",
+     "8"
+    ],
+    [
+     "2*2+3",
+     "7"
+    ],
+    [
+     "2*2+2",
+     "6"
+    ],
+    [
+     "1*2+3",
+     "5"
+    ],
+    [
+     "2*2+3",
+     "7"
+    ],
+    [
+     "3*2+8",
+     "14"
+    ],
+    [
+     "4*2+4",
+     "12"
+    ]
+   ]
+  },
+  {
+   "id": "11-cap-0",
+   "key": "console",
+   "needs": [
+    "weight",
+    "board",
+    "intake"
+   ],
+   "instructions": "A positive priority opens one bin per visible job using A, B, C, D in that order. Append one extra OPEN:A when intake reports a duplicate. Separate commands with a single space. At zero priority send OPEN:A CLOSE:A to exercise safe cancellation.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "OPEN:A OPEN:B OPEN:A",
+     "2"
+    ],
+    [
+     "OPEN:A CLOSE:A",
+     "0"
+    ],
+    [
+     "OPEN:A OPEN:A",
+     "1"
+    ],
+    [
+     "OPEN:A OPEN:B OPEN:A",
+     "2"
+    ],
+    [
+     "OPEN:A CLOSE:A",
+     "0"
+    ],
+    [
+     "OPEN:A OPEN:B OPEN:C OPEN:A",
+     "3"
+    ],
+    [
+     "OPEN:A OPEN:B OPEN:A",
+     "2"
+    ],
+    [
+     "OPEN:A OPEN:B OPEN:A",
+     "2"
+    ],
+    [
+     "OPEN:A OPEN:A",
+     "1"
+    ],
+    [
+     "OPEN:A OPEN:B OPEN:A",
+     "2"
+    ],
+    [
+     "OPEN:A OPEN:B OPEN:C OPEN:A",
+     "3"
+    ],
+    [
+     "OPEN:A OPEN:B OPEN:C OPEN:D OPEN:A",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "12-project-0",
+   "key": "access",
+   "needs": [
+    "role",
+    "console"
+   ],
+   "instructions": "Request a write when the console has open bins and a read otherwise. Send the shift role, a space and the action. Unauthorized changes must stay denied.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "editor write",
+     "ALLOW"
+    ],
+    [
+     "guest read",
+     "DENY"
+    ],
+    [
+     "editor write",
+     "ALLOW"
+    ],
+    [
+     "viewer write",
+     "DENY"
+    ],
+    [
+     "guest read",
+     "DENY"
+    ],
+    [
+     "viewer write",
+     "DENY"
+    ],
+    [
+     "editor write",
+     "ALLOW"
+    ],
+    [
+     "editor write",
+     "ALLOW"
+    ],
+    [
+     "editor write",
+     "ALLOW"
+    ],
+    [
+     "editor write",
+     "ALLOW"
+    ],
+    [
+     "editor write",
+     "ALLOW"
+    ],
+    [
+     "editor write",
+     "ALLOW"
+    ]
+   ]
+  },
+  {
+   "id": "13-project-0",
+   "key": "shortfall",
+   "needs": [
+    "access",
+    "console",
+    "ready"
+   ],
+   "instructions": "Set the desired replica count to at least one, otherwise the open bin count. Count ready replicas only on ALLOW. Send the target and the effective ready count separated by one space.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "2 3",
+     "0"
+    ],
+    [
+     "1 0",
+     "1"
+    ],
+    [
+     "1 3",
+     "0"
+    ],
+    [
+     "2 0",
+     "2"
+    ],
+    [
+     "1 0",
+     "1"
+    ],
+    [
+     "3 0",
+     "3"
+    ],
+    [
+     "2 3",
+     "0"
+    ],
+    [
+     "2 3",
+     "0"
+    ],
+    [
+     "1 3",
+     "0"
+    ],
+    [
+     "2 3",
+     "0"
+    ],
+    [
+     "3 1",
+     "2"
+    ],
+    [
+     "4 3",
+     "1"
+    ]
+   ]
+  },
+  {
+   "id": "14-project-0",
+   "key": "commit",
+   "needs": [
+    "shortfall",
+    "access"
+   ],
+   "instructions": "A three-member cluster loses one vote for each missing replica. Never go below zero votes. Denied access means zero votes. Send 3, a space, and the available votes.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "3 3",
+     "COMMIT"
+    ],
+    [
+     "3 0",
+     "WAIT"
+    ],
+    [
+     "3 3",
+     "COMMIT"
+    ],
+    [
+     "3 0",
+     "WAIT"
+    ],
+    [
+     "3 0",
+     "WAIT"
+    ],
+    [
+     "3 0",
+     "WAIT"
+    ],
+    [
+     "3 3",
+     "COMMIT"
+    ],
+    [
+     "3 3",
+     "COMMIT"
+    ],
+    [
+     "3 3",
+     "COMMIT"
+    ],
+    [
+     "3 3",
+     "COMMIT"
+    ],
+    [
+     "3 1",
+     "WAIT"
+    ],
+    [
+     "3 2",
+     "COMMIT"
+    ]
+   ]
+  },
+  {
+   "id": "15-project-0",
+   "key": "devices",
+   "needs": [
+    "commit",
+    "readings"
+   ],
+   "instructions": "Publish the device assignments in readings on COMMIT. Otherwise use one unconfirmed assignment A:Q. Append a space and R to count the devices whose last known assignment is R.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "A:R B:R R",
+     "2"
+    ],
+    [
+     "A:Q R",
+     "0"
+    ],
+    [
+     "A:R A:S B:R R",
+     "1"
+    ],
+    [
+     "A:Q R",
+     "0"
+    ],
+    [
+     "A:Q R",
+     "0"
+    ],
+    [
+     "A:Q R",
+     "0"
+    ],
+    [
+     "A:R B:R C:R R",
+     "3"
+    ],
+    [
+     "A:R B:R R",
+     "2"
+    ],
+    [
+     "A:R B:R R",
+     "2"
+    ],
+    [
+     "A:R B:R R",
+     "2"
+    ],
+    [
+     "A:Q R",
+     "0"
+    ],
+    [
+     "A:R B:R R",
+     "2"
+    ]
+   ]
+  },
+  {
+   "id": "16-project-0",
+   "key": "residual",
+   "needs": [
+    "devices",
+    "iterations"
+   ],
+   "instructions": "Use eight units of initial error per device in R. Send the integer initial error, one space and the shift’s iterations. This is a synthetic cost model for the optimization exercise.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "16 2",
+     "4.00"
+    ],
+    [
+     "0 2",
+     "0.00"
+    ],
+    [
+     "8 2",
+     "2.00"
+    ],
+    [
+     "0 2",
+     "0.00"
+    ],
+    [
+     "0 2",
+     "0.00"
+    ],
+    [
+     "0 2",
+     "0.00"
+    ],
+    [
+     "24 1",
+     "12.00"
+    ],
+    [
+     "16 2",
+     "4.00"
+    ],
+    [
+     "16 2",
+     "4.00"
+    ],
+    [
+     "16 2",
+     "4.00"
+    ],
+    [
+     "0 2",
+     "0.00"
+    ],
+    [
+     "16 0",
+     "16.00"
+    ]
+   ]
+  },
+  {
+   "id": "17-project-0",
+   "key": "quality",
+   "needs": [
+    "residual",
+    "devices",
+    "calibrated",
+    "stressed"
+   ],
+   "instructions": "Select the stored confusion counts from calibrated if there is at least one device and the remaining error is at most 4. Otherwise use stressed. Both contain true positives, false positives and false negatives. The benchmark returns integer precision/recall percentages.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "9 1 1",
+     "90/90"
+    ],
+    [
+     "5 5 5",
+     "50/50"
+    ],
+    [
+     "9 1 1",
+     "90/90"
+    ],
+    [
+     "5 5 5",
+     "50/50"
+    ],
+    [
+     "5 5 5",
+     "50/50"
+    ],
+    [
+     "5 5 5",
+     "50/50"
+    ],
+    [
+     "5 5 5",
+     "50/50"
+    ],
+    [
+     "9 1 1",
+     "90/90"
+    ],
+    [
+     "9 1 1",
+     "90/90"
+    ],
+    [
+     "9 1 1",
+     "90/90"
+    ],
+    [
+     "5 5 5",
+     "50/50"
+    ],
+    [
+     "5 5 5",
+     "50/50"
+    ]
+   ]
+  },
+  {
+   "id": "18-project-0",
+   "key": "parameters",
+   "needs": [
+    "quality"
+   ],
+   "instructions": "Use the screened recall percentage, the second number in precision/recall. For this experiment, below 70 selects a wider 8-input candidate. Otherwise use 4 inputs. Return widths for one output, such as 4 1. This selects candidates for testing and makes no claim about which is better.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "4 1",
+     "5"
+    ],
+    [
+     "8 1",
+     "9"
+    ],
+    [
+     "4 1",
+     "5"
+    ],
+    [
+     "8 1",
+     "9"
+    ],
+    [
+     "8 1",
+     "9"
+    ],
+    [
+     "8 1",
+     "9"
+    ],
+    [
+     "8 1",
+     "9"
+    ],
+    [
+     "4 1",
+     "5"
+    ],
+    [
+     "4 1",
+     "5"
+    ],
+    [
+     "4 1",
+     "5"
+    ],
+    [
+     "8 1",
+     "9"
+    ],
+    [
+     "8 1",
+     "9"
+    ]
+   ]
+  },
+  {
+   "id": "19-project-0",
+   "key": "assistant",
+   "needs": [
+    "parameters",
+    "budget",
+    "devices",
+    "access"
+   ],
+   "instructions": "Build a read-only lookup request. Use the device count as evidence only when access is ALLOW and the candidate’s parameter count fits the budget. Otherwise use zero evidence. Send lookup, a space and the count.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "lookup 2",
+     "ANSWER"
+    ],
+    [
+     "lookup 0",
+     "ABSTAIN"
+    ],
+    [
+     "lookup 1",
+     "ANSWER"
+    ],
+    [
+     "lookup 0",
+     "ABSTAIN"
+    ],
+    [
+     "lookup 0",
+     "ABSTAIN"
+    ],
+    [
+     "lookup 0",
+     "ABSTAIN"
+    ],
+    [
+     "lookup 3",
+     "ANSWER"
+    ],
+    [
+     "lookup 2",
+     "ANSWER"
+    ],
+    [
+     "lookup 2",
+     "ANSWER"
+    ],
+    [
+     "lookup 2",
+     "ANSWER"
+    ],
+    [
+     "lookup 0",
+     "ABSTAIN"
+    ],
+    [
+     "lookup 0",
+     "ABSTAIN"
+    ]
+   ]
+  },
+  {
+   "id": "20-project-0",
+   "key": "merge",
+   "needs": [
+    "gate",
+    "assistant",
+    "reviewed",
+    "revision"
+   ],
+   "instructions": "Construct the three binary merge checks in order. Tests require SHIP. Review requires both a recorded review flag of 1 and a supported ANSWER. The last bit is the supplied revision flag. Concatenate the digits.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "111",
+     "MERGE"
+    ],
+    [
+     "001",
+     "HOLD"
+    ],
+    [
+     "111",
+     "MERGE"
+    ],
+    [
+     "101",
+     "HOLD"
+    ],
+    [
+     "001",
+     "HOLD"
+    ],
+    [
+     "101",
+     "HOLD"
+    ],
+    [
+     "111",
+     "MERGE"
+    ],
+    [
+     "110",
+     "HOLD"
+    ],
+    [
+     "101",
+     "HOLD"
+    ],
+    [
+     "111",
+     "MERGE"
+    ],
+    [
+     "101",
+     "HOLD"
+    ],
+    [
+     "101",
+     "HOLD"
+    ]
+   ]
+  },
+  {
+   "id": "20-cap-0",
+   "key": "evidence",
+   "needs": [
+    "access",
+    "assistant",
+    "devices",
+    "commit",
+    "merge"
+   ],
+   "instructions": "Send three integers separated by spaces. Authorization is 1 only for ALLOW. Use the device count only for ANSWER, otherwise zero. Use 3 live replicas when the cluster reports COMMIT and the change reports MERGE, otherwise 1.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "1 2 3",
+     "SERVE"
+    ],
+    [
+     "0 0 1",
+     "DENY"
+    ],
+    [
+     "1 1 3",
+     "SERVE"
+    ],
+    [
+     "0 0 1",
+     "DENY"
+    ],
+    [
+     "0 0 1",
+     "DENY"
+    ],
+    [
+     "0 0 1",
+     "DENY"
+    ],
+    [
+     "1 3 3",
+     "SERVE"
+    ],
+    [
+     "1 2 1",
+     "DEFER"
+    ],
+    [
+     "1 2 1",
+     "DEFER"
+    ],
+    [
+     "1 2 3",
+     "SERVE"
+    ],
+    [
+     "1 0 1",
+     "DEFER"
+    ],
+    [
+     "1 0 1",
+     "DEFER"
+    ]
+   ]
+  },
+  {
+   "id": "21-project-0",
+   "key": "gain",
+   "needs": [
+    "evidence",
+    "candidate",
+    "control"
+   ],
+   "instructions": "Run the paired experiment only on the served path. On SERVE return candidate, the matched baseline:proposal pairs. Otherwise return control, the no-change pairs. This separates a routing check from a claim about a model.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "7:4,5:4",
+     "2.00"
+    ],
+    [
+     "5:5,7:7",
+     "0.00"
+    ],
+    [
+     "7:4,5:4",
+     "2.00"
+    ],
+    [
+     "5:5,7:7",
+     "0.00"
+    ],
+    [
+     "5:5,7:7",
+     "0.00"
+    ],
+    [
+     "5:5,7:7",
+     "0.00"
+    ],
+    [
+     "7:4,5:4",
+     "2.00"
+    ],
+    [
+     "5:5,7:7",
+     "0.00"
+    ],
+    [
+     "5:5,7:7",
+     "0.00"
+    ],
+    [
+     "4:5,8:9",
+     "-1.00"
+    ],
+    [
+     "5:5,7:7",
+     "0.00"
+    ],
+    [
+     "5:5,7:7",
+     "0.00"
+    ]
+   ]
+  },
+  {
+   "id": "22-project-0",
+   "key": "replica",
+   "needs": [
+    "gain"
+   ],
+   "instructions": "Use the independent reproduction project as a calibration check. A positive gain requests the pooled accuracy with accuracy. Otherwise request the contrast of species means with delta. These historical results check your calculations and do not validate Harbor.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "accuracy",
+     "0.980"
+    ],
+    [
+     "delta",
+     "0.930 -0.658 2.798 1.080"
+    ],
+    [
+     "accuracy",
+     "0.980"
+    ],
+    [
+     "delta",
+     "0.930 -0.658 2.798 1.080"
+    ],
+    [
+     "delta",
+     "0.930 -0.658 2.798 1.080"
+    ],
+    [
+     "delta",
+     "0.930 -0.658 2.798 1.080"
+    ],
+    [
+     "accuracy",
+     "0.980"
+    ],
+    [
+     "delta",
+     "0.930 -0.658 2.798 1.080"
+    ],
+    [
+     "delta",
+     "0.930 -0.658 2.798 1.080"
+    ],
+    [
+     "delta",
+     "0.930 -0.658 2.798 1.080"
+    ],
+    [
+     "delta",
+     "0.930 -0.658 2.798 1.080"
+    ],
+    [
+     "delta",
+     "0.930 -0.658 2.798 1.080"
+    ]
+   ]
+  },
+  {
+   "id": "23-project-0",
+   "key": "missing",
+   "needs": [
+    "replica",
+    "gain",
+    "verified"
+   ],
+   "instructions": "Audit evidence IDs for a release claim. Always require P,R,T and always supply P for protocol. Include R only for the exact pooled accuracy 0.980. Include T only for positive gain with verified equal to 1. Return the required IDs, one space, then the supplied IDs in that order.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "P,R,T P,R,T",
+     "0"
+    ],
+    [
+     "P,R,T P",
+     "2"
+    ],
+    [
+     "P,R,T P,R",
+     "1"
+    ],
+    [
+     "P,R,T P",
+     "2"
+    ],
+    [
+     "P,R,T P",
+     "2"
+    ],
+    [
+     "P,R,T P",
+     "2"
+    ],
+    [
+     "P,R,T P,R,T",
+     "0"
+    ],
+    [
+     "P,R,T P",
+     "2"
+    ],
+    [
+     "P,R,T P",
+     "2"
+    ],
+    [
+     "P,R,T P",
+     "2"
+    ],
+    [
+     "P,R,T P",
+     "2"
+    ],
+    [
+     "P,R,T P",
+     "2"
+    ]
+   ]
+  },
+  {
+   "id": "24-project-0",
+   "key": "manifest",
+   "needs": [
+    "missing",
+    "owner"
+   ],
+   "instructions": "Start the handoff manifest with problem. Append evidence only if there are zero missing claim IDs. Append owner only when the supplied owner flag is 1. Separate the fields with spaces in that order.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "problem evidence owner",
+     "READY"
+    ],
+    [
+     "problem owner",
+     "DRAFT"
+    ],
+    [
+     "problem owner",
+     "DRAFT"
+    ],
+    [
+     "problem owner",
+     "DRAFT"
+    ],
+    [
+     "problem owner",
+     "DRAFT"
+    ],
+    [
+     "problem owner",
+     "DRAFT"
+    ],
+    [
+     "problem evidence",
+     "DRAFT"
+    ],
+    [
+     "problem owner",
+     "DRAFT"
+    ],
+    [
+     "problem owner",
+     "DRAFT"
+    ],
+    [
+     "problem owner",
+     "DRAFT"
+    ],
+    [
+     "problem owner",
+     "DRAFT"
+    ],
+    [
+     "problem owner",
+     "DRAFT"
+    ]
+   ]
+  },
+  {
+   "id": "24-cap-0",
+   "key": "release",
+   "needs": [
+    "missing",
+    "evidence",
+    "gate",
+    "manifest",
+    "reviewed"
+   ],
+   "instructions": "Compute the final four flags in order. Reproduction needs zero missing claim IDs. Safety requires SERVE. Tests require SHIP. Review needs both a READY manifest and a review flag of 1. Send four binary digits separated by spaces. A hold is a valid result when evidence is insufficient.",
+   "starter": "def connect(state):\n    return ''  # Replace with the input line for solve\n",
+   "cases": [
+    [
+     "1 1 1 1",
+     "READY"
+    ],
+    [
+     "0 0 0 0",
+     "REPRO"
+    ],
+    [
+     "0 1 1 0",
+     "REPRO"
+    ],
+    [
+     "0 0 1 0",
+     "REPRO"
+    ],
+    [
+     "0 0 0 0",
+     "REPRO"
+    ],
+    [
+     "0 0 1 0",
+     "REPRO"
+    ],
+    [
+     "1 1 1 0",
+     "REVIEW"
+    ],
+    [
+     "0 0 1 0",
+     "REPRO"
+    ],
+    [
+     "0 0 1 0",
+     "REPRO"
+    ],
+    [
+     "0 1 1 0",
+     "REPRO"
+    ],
+    [
+     "0 0 1 0",
+     "REPRO"
+    ],
+    [
+     "0 0 1 0",
+     "REPRO"
+    ]
+   ]
+  }
+ ],
+ "shifts": [
+  {
+   "name": "Morning handoff",
+   "state": {
+    "changes": "4,-1,2",
+    "trunk": "A-B,B-C,C-D,A-C",
+    "local": "A-B,B-D",
+    "events": "+A +B +C +D",
+    "outage": "no",
+    "visits": "A,A,B",
+    "role": "editor",
+    "ready": "3",
+    "readings": "A:R B:R",
+    "iterations": "2",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "8",
+    "revision": "1",
+    "reviewed": "1",
+    "candidate": "7:4,5:4",
+    "control": "5:5,7:7",
+    "verified": "1",
+    "owner": "1"
+   }
+  },
+  {
+   "name": "No crew available",
+   "state": {
+    "changes": "1,-1",
+    "trunk": "A-B,B-C,C-D,A-C",
+    "local": "A-B,B-D",
+    "events": "+A +B +C +D",
+    "outage": "no",
+    "visits": "A,A,B",
+    "role": "guest",
+    "ready": "0",
+    "readings": "A:R B:R",
+    "iterations": "2",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "8",
+    "revision": "1",
+    "reviewed": "1",
+    "candidate": "7:4,5:4",
+    "control": "5:5,7:7",
+    "verified": "0",
+    "owner": "1"
+   }
+  },
+  {
+   "name": "One remaining place",
+   "state": {
+    "changes": "3,-2",
+    "trunk": "A-B,B-C,C-D,A-C",
+    "local": "A-B,B-D",
+    "events": "+A +B +C +D",
+    "outage": "no",
+    "visits": "A",
+    "role": "editor",
+    "ready": "3",
+    "readings": "A:R A:S B:R",
+    "iterations": "2",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "8",
+    "revision": "1",
+    "reviewed": "1",
+    "candidate": "7:4,5:4",
+    "control": "5:5,7:7",
+    "verified": "0",
+    "owner": "1"
+   }
+  },
+  {
+   "name": "Disconnected depot",
+   "state": {
+    "changes": "2,-1",
+    "trunk": "A-B,B-C,C-D,A-C",
+    "local": "A-B,C-D",
+    "events": "+A +B +C +D",
+    "outage": "no",
+    "visits": "A,A,B",
+    "role": "viewer",
+    "ready": "0",
+    "readings": "A:R B:R",
+    "iterations": "2",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "8",
+    "revision": "1",
+    "reviewed": "1",
+    "candidate": "7:4,5:4",
+    "control": "5:5,7:7",
+    "verified": "1",
+    "owner": "1"
+   }
+  },
+  {
+   "name": "Interrupted upload",
+   "state": {
+    "changes": "6,-2",
+    "trunk": "A-B,B-C,C-D,A-C",
+    "local": "A-B,B-D",
+    "events": "+A +B +C +D",
+    "outage": "yes",
+    "visits": "A,A,B",
+    "role": "guest",
+    "ready": "0",
+    "readings": "A:R B:R",
+    "iterations": "2",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "8",
+    "revision": "1",
+    "reviewed": "1",
+    "candidate": "7:4,5:4",
+    "control": "5:5,7:7",
+    "verified": "1",
+    "owner": "1"
+   }
+  },
+  {
+   "name": "Read-only shift",
+   "state": {
+    "changes": "2",
+    "trunk": "A-B,B-C,C-D,A-C",
+    "local": "A-B,B-D",
+    "events": "+A +B +C +D",
+    "outage": "no",
+    "visits": "A,A,A,B",
+    "role": "viewer",
+    "ready": "0",
+    "readings": "A:R B:R",
+    "iterations": "2",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "8",
+    "revision": "1",
+    "reviewed": "1",
+    "candidate": "7:4,5:4",
+    "control": "5:5,7:7",
+    "verified": "1",
+    "owner": "1"
+   }
+  },
+  {
+   "name": "Large model under budget",
+   "state": {
+    "changes": "6,-3",
+    "trunk": "A-B,B-C,C-D,A-C",
+    "local": "A-B,B-D",
+    "events": "+A +B +C +D",
+    "outage": "no",
+    "visits": "A,A,B",
+    "role": "editor",
+    "ready": "3",
+    "readings": "A:R B:R C:R",
+    "iterations": "1",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "12",
+    "revision": "1",
+    "reviewed": "1",
+    "candidate": "7:4,5:4",
+    "control": "5:5,7:7",
+    "verified": "1",
+    "owner": "0"
+   }
+  },
+  {
+   "name": "Old revision",
+   "state": {
+    "changes": "5,-3",
+    "trunk": "A-B,B-C,C-D",
+    "local": "A-B,B-D",
+    "events": "+A +B +C +D",
+    "outage": "no",
+    "visits": "A,A,B",
+    "role": "editor",
+    "ready": "3",
+    "readings": "A:R B:R",
+    "iterations": "2",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "8",
+    "revision": "0",
+    "reviewed": "1",
+    "candidate": "7:4,5:4",
+    "control": "5:5,7:7",
+    "verified": "1",
+    "owner": "1"
+   }
+  },
+  {
+   "name": "Missing approval",
+   "state": {
+    "changes": "5,-2",
+    "trunk": "A-B,B-C,C-D,A-C",
+    "local": "A-B,B-D",
+    "events": "+A +B -A",
+    "outage": "no",
+    "visits": "A,B",
+    "role": "editor",
+    "ready": "3",
+    "readings": "A:R B:R",
+    "iterations": "2",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "8",
+    "revision": "1",
+    "reviewed": "0",
+    "candidate": "7:4,5:4",
+    "control": "5:5,7:7",
+    "verified": "1",
+    "owner": "1"
+   }
+  },
+  {
+   "name": "Inconclusive trial",
+   "state": {
+    "changes": "3,-1,1",
+    "trunk": "A-B,B-C,C-D,A-C",
+    "local": "A-B,B-D",
+    "events": "+A +B +C +D",
+    "outage": "no",
+    "visits": "A,A,B",
+    "role": "editor",
+    "ready": "3",
+    "readings": "A:R B:R",
+    "iterations": "2",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "8",
+    "revision": "1",
+    "reviewed": "1",
+    "candidate": "4:5,8:9",
+    "control": "5:5,7:7",
+    "verified": "1",
+    "owner": "1"
+   }
+  },
+  {
+   "name": "Insufficient votes",
+   "state": {
+    "changes": "8",
+    "trunk": "A-B,B-C,C-D,A-C",
+    "local": "A-B,B-D",
+    "events": "+A +B +C +D",
+    "outage": "no",
+    "visits": "A,A,A",
+    "role": "editor",
+    "ready": "1",
+    "readings": "A:S B:R",
+    "iterations": "2",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "8",
+    "revision": "1",
+    "reviewed": "1",
+    "candidate": "7:4,5:4",
+    "control": "5:5,7:7",
+    "verified": "1",
+    "owner": "1"
+   }
+  },
+  {
+   "name": "Large model held",
+   "state": {
+    "changes": "2,2",
+    "trunk": "A-B,B-C,C-D,A-C",
+    "local": "A-B,B-D",
+    "events": "+A +B +C +D",
+    "outage": "no",
+    "visits": "A,A,A,A",
+    "role": "editor",
+    "ready": "3",
+    "readings": "A:R B:R",
+    "iterations": "0",
+    "calibrated": "9 1 1",
+    "stressed": "5 5 5",
+    "budget": "5",
+    "revision": "1",
+    "reviewed": "1",
+    "candidate": "7:4,5:4",
+    "control": "5:5,7:7",
+    "verified": "1",
+    "owner": "1"
+   }
+  }
+ ]
+}

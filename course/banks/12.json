@@ -1,0 +1,5432 @@
+[
+  {
+    "s": 12,
+    "key": "tenant-boundary",
+    "title": "Keep one workspace out of another",
+    "why": "A tenant is a group whose data must remain separate from other groups using the same service. A role describes what a person can do. A resource belongs to a particular tenant. A role check alone can give a valid user authority beyond their workspace. Compare trusted group membership with the resource owner on every request. This exercise assumes identity was already verified. Names supplied by a browser are insufficient evidence of membership.",
+    "er": "An ER stock coordinator can manage that department’s bins. An identical job title in another facility does not authorize changing its inventory.",
+    "demo": "badge = \"east\"\ncart = \"west\"\nallowed_role = True\nprint(allowed_role and badge == cart)",
+    "steps": [
+      "The first two strings label the assignment and the item separately. The Boolean records the role decision.",
+      "Compare the labels before combining the results. The word and requires each test to succeed."
+    ],
+    "task": "x is [role, assigned, owner]. Role is a string. Each group is a nonempty string or null. Return a Boolean allowing edits only for role \"editor\" with a known assignment equal to the known owner. Comparisons are case-sensitive.",
+    "bad": "def solve(x):\n    role, assigned, owner = x\n    return role == \"editor\" and (assigned is None or assigned == owner)",
+    "good": "def solve(x):\n    role, assigned, owner = x\n    return role == \"editor\" and assigned is not None and assigned == owner",
+    "tests": [
+      [
+        [
+          "editor",
+          "A",
+          "A"
+        ],
+        true
+      ],
+      [
+        [
+          "editor",
+          null,
+          null
+        ],
+        false
+      ],
+      [
+        [
+          "viewer",
+          "B",
+          "B"
+        ],
+        false
+      ],
+      [
+        [
+          "editor",
+          "A",
+          "B"
+        ],
+        false
+      ],
+      [
+        [
+          "editor",
+          "C",
+          "C"
+        ],
+        true
+      ],
+      [
+        [
+          "lead",
+          null,
+          null
+        ],
+        false
+      ],
+      [
+        [
+          "editor",
+          null,
+          "A"
+        ],
+        false
+      ]
+    ],
+    "hint": "Can a missing assignment stand in for a real group membership? What if the owner is also unknown?",
+    "trap": "Treating a missing assignment as a wildcard grants access to a known or unknown owner. Reject an unknown assignment before checking that it matches the resource owner.",
+    "field": [
+      "Open VS Code, create test_scope.py and import your policy function. Parametrize a pytest test over a fictional editor and two workspaces.",
+      "Add cases for a missing owner, missing membership and a resource moved to the other workspace. Run `python -m pytest -q`.",
+      "Keep the policy table and test report. Require zero grants on missing or mismatched scope and at least one valid grant. Explain the cost of refreshing membership on every request."
+    ],
+    "refs": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "https://docs.pytest.org/en/stable/how-to/parametrize.html"
+    ]
+  },
+  {
+    "s": 12,
+    "key": "explicit-deny",
+    "title": "Resolve conflicting permissions",
+    "why": "Multiple policy statements can apply to the same operation. An explicit denial is a deliberate prohibition. An implicit denial occurs when no matching permission exists. In this simplified permissions model, an explicit denial takes precedence even when another matching statement allows the action. Processing must yield the same result regardless of statement order. Real cloud decisions also depend on identity, resource, conditions and policy types. This exercise starts after matching those details.",
+    "er": "A general restock order authorizes a cart refill. A hold on that particular cart must still stop the refill, whichever notice was read first.",
+    "demo": "signals = [\"permit\", \"pause\"]\nready = \"permit\" in signals\nprint(ready and \"pause\" not in signals)",
+    "steps": [
+      "The first membership check records whether any signal permits proceeding.",
+      "The last line requires both an affirmative signal and the absence of a hold. Inspect the whole list before deciding."
+    ],
+    "task": "x is a possibly empty list of strings \"allow\", \"deny\" or \"skip\", already filtered for one operation. Return true only when there is at least one allow and no deny. Ignore skip. Duplicates may occur.",
+    "bad": "def solve(x):\n    for rule in x:\n        if rule != \"skip\": return rule == \"allow\"\n    return False",
+    "good": "def solve(x):\n    return \"allow\" in x and \"deny\" not in x",
+    "tests": [
+      [
+        [
+          "allow"
+        ],
+        true
+      ],
+      [
+        [
+          "allow",
+          "deny"
+        ],
+        false
+      ],
+      [
+        [],
+        false
+      ],
+      [
+        [
+          "deny",
+          "allow"
+        ],
+        false
+      ],
+      [
+        [
+          "skip",
+          "allow",
+          "skip",
+          "deny"
+        ],
+        false
+      ],
+      [
+        [
+          "skip",
+          "allow"
+        ],
+        true
+      ],
+      [
+        [
+          "skip"
+        ],
+        false
+      ]
+    ],
+    "hint": "If you reorder the same rules, should the decision change? Which later evidence could reverse an early grant?",
+    "trap": "Returning on the first applicable rule lets list order control the grant. Preserve denial precedence after considering all matching rules.",
+    "field": [
+      "In a local Python file import permutations from itertools. Run your decision function for each ordering of three fictional rules representing an allow, a denial and an irrelevant rule.",
+      "Remove the denial and repeat the sweep. Count the distinct decisions in each experiment and inspect any disagreement.",
+      "Keep both decision tables. All six original orderings must deny and both remaining orderings must allow. Explain what a simplified rule list omits about cloud permissions."
+    ],
+    "refs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    ]
+  },
+  {
+    "s": 12,
+    "key": "audit-projection",
+    "title": "Keep private content out of audit logs",
+    "why": "An audit log helps reconstruct important actions. Copying the whole incoming object into a log can transfer private content into a second storage system with different readers and retention rules. An allowlist explicitly names the fields permitted in each record. Construct a fresh event from those fields so future additions stay out by default. Even approved fields need controlled values because a free-text entry could carry information the log was never designed to retain.",
+    "er": "A charge nurse’s equipment handoff board needs cart identifiers and readiness states. Copying every line of an incident report would expose unrelated details.",
+    "demo": "raw = {\"event\":\"move\",\"memo\":\"draft\"}\nkeep = [\"event\"]\nout = {k:raw[k] for k in keep if k in raw}\nprint(len(out))",
+    "steps": [
+      "The dictionary comprehension loops over the approved names. The if condition skips names missing from the source.",
+      "Count the pairs that survive the projection. A source field does not qualify simply because it exists."
+    ],
+    "task": "x is a dictionary of string keys and string values. Return a new dictionary containing only the keys \"action\" and \"result\" if present, preserving their exact values including empty strings. Unknown keys must never appear. Do not mutate x.",
+    "bad": "def solve(x):\n    return {k:v for k,v in x.items() if k != \"token\"}",
+    "good": "def solve(x):\n    return {k:x[k] for k in (\"action\",\"result\") if k in x}",
+    "tests": [
+      [
+        {
+          "action": "read",
+          "token": "fake"
+        },
+        {
+          "action": "read"
+        }
+      ],
+      [
+        {
+          "action": "move",
+          "notes": "draft"
+        },
+        {
+          "action": "move"
+        }
+      ],
+      [
+        {},
+        {}
+      ],
+      [
+        {
+          "result": "",
+          "owner": "west"
+        },
+        {
+          "result": ""
+        }
+      ],
+      [
+        {
+          "memo": "sample"
+        },
+        {}
+      ],
+      [
+        {
+          "result": "yes",
+          "action": "add"
+        },
+        {
+          "result": "yes",
+          "action": "add"
+        }
+      ]
+    ],
+    "hint": "Can a field added next month pass through without a policy change? Is absence different from an empty value?",
+    "trap": "The faulty filter removed one forbidden name and copied everything else. Start with the approved schema so a new field requires deliberate review before inclusion.",
+    "field": [
+      "In a new Python file configure a local logging.StreamHandler backed by io.StringIO. Send a projected synthetic event through it and inspect the captured text.",
+      "Add a newly named field carrying a fictional marker and repeat the logging call. Check the actual serialized output for that marker.",
+      "Retain the test and sanitized output. Require the marker to be absent and the action to survive. Explain which diagnostic details are lost by limiting the schema."
+    ],
+    "refs": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+      "https://docs.python.org/3/library/logging.html"
+    ]
+  },
+  {
+    "s": 12,
+    "key": "rotation-window",
+    "title": "Find gaps in a rotation schedule",
+    "why": "Credential rotation replaces an old credential with a new one. A service can lose access when the old one expires before the replacement is usable. Model each lifetime as a half-open interval. Its first minute is valid and the end minute is already expired. Adjacent intervals can therefore cover a handoff without a gap. Time coverage alone cannot guarantee that a running service has loaded the replacement or that clocks agree.",
+    "er": "Two ER desk coverage assignments meet at noon. Counting the outgoing assignment through the entire noon minute would hide a late arrival.",
+    "demo": "start, end = 4, 9\nminutes = [3, 4, 8, 9]\nprint(sum(start <= m < end for m in minutes))",
+    "steps": [
+      "A chained comparison checks both boundaries for each minute in the list.",
+      "The generator yields Booleans. Sum counts each true result as one. Examine the exact ending minute carefully."
+    ],
+    "task": "x is [minute, windows]. The minute is a nonnegative integer. Windows is a possibly empty list of [start,end] nonnegative integer pairs with start strictly below end. Return how many windows include that minute, counting overlaps and duplicates. Each window includes start and excludes end.",
+    "bad": "def solve(x):\n    minute, windows = x\n    return sum(a <= minute <= b for a,b in windows)",
+    "good": "def solve(x):\n    minute, windows = x\n    return sum(a <= minute < b for a,b in windows)",
+    "tests": [
+      [
+        [
+          1,
+          [
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          3,
+          [
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          4,
+          [
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              9
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          5,
+          [
+            [
+              1,
+              8
+            ],
+            [
+              3,
+              9
+            ]
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          0,
+          []
+        ],
+        0
+      ],
+      [
+        [
+          7,
+          [
+            [
+              2,
+              7
+            ],
+            [
+              2,
+              7
+            ]
+          ]
+        ],
+        0
+      ]
+    ],
+    "hint": "At the instant the old window ends, which credential should count? Can two adjacent windows legitimately overlap?",
+    "trap": "Including the expiration minute extends each lifetime by one minute. Treat the end as the first invalid instant when counting active windows.",
+    "field": [
+      "Use Python’s datetime and timedelta in VS Code to create two fictional UTC schedule intervals. Generate a row for each minute across their handoff. Use no credentials.",
+      "Delay the second start by two minutes, then rerun with a two-minute overlap. Compare zero-coverage rows against double-coverage rows.",
+      "Save both timelines with UTC labels. Identify exactly two gap minutes in the delayed run and two overlaps in the early run. Explain availability versus the cost of leaving two credentials active."
+    ],
+    "refs": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+      "https://docs.python.org/3/library/datetime.html"
+    ]
+  },
+  {
+    "s": 12,
+    "key": "purpose-limits",
+    "title": "Match a data request to its purpose",
+    "why": "A purpose defines why information is requested. A data view can expose a limited set of columns appropriate to that purpose while keeping other fields out of the result. Here a fictional operations policy allows a request only when all requested columns are within the approved purpose. Legal rules such as HIPAA’s minimum necessary standard have specific applicability and exceptions. This logistics exercise illustrates a design technique and cannot determine legal compliance.",
+    "er": "The supply desk needs shelf locations and quantities. An equipment audit may need asset tags. A request combining both needs its own review.",
+    "demo": "approved = {\"zone\", \"stock\"}\nrequested = {\"stock\", \"cost\"}\nprint(len(requested - approved))",
+    "steps": [
+      "Curly braces create sets of distinct field names. Subtraction keeps names in the request absent from the approved set.",
+      "Count those names. A shared field does not cancel a separate unsupported field."
+    ],
+    "task": "x is [purpose, fields], a string and a list of string names. \"stock\" permits \"zone\" and \"count\". \"audit\" permits \"zone\" and \"tag\". Return a Boolean accepting a nonempty list only if every field is permitted for that purpose. Deny unknown purposes. Duplicates are harmless.",
+    "bad": "def solve(x):\n    purpose, fields = x\n    allowed = {\"stock\":{\"zone\",\"count\"}, \"audit\":{\"zone\",\"tag\"}}\n    return any(f in allowed.get(purpose,set()) for f in fields)",
+    "good": "def solve(x):\n    purpose, fields = x\n    allowed = {\"stock\":{\"zone\",\"count\"}, \"audit\":{\"zone\",\"tag\"}}\n    return bool(fields) and set(fields) <= allowed.get(purpose,set())",
+    "tests": [
+      [
+        [
+          "stock",
+          [
+            "count"
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          "stock",
+          [
+            "count",
+            "tag"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          "audit",
+          [
+            "zone",
+            "count"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          "other",
+          [
+            "zone"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          "audit",
+          []
+        ],
+        false
+      ],
+      [
+        [
+          "stock",
+          [
+            "zone",
+            "zone"
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          "audit",
+          [
+            "tag"
+          ]
+        ],
+        true
+      ]
+    ],
+    "hint": "What should one forbidden field do to an otherwise valid request? What does your rule do with no requested columns?",
+    "trap": "A single allowed column triggered approval of an entire mixed request. Require a nonempty set with every requested name authorized.",
+    "field": [
+      "Open psql in a local practice database. Run `CREATE TEMP TABLE kit(zone text, count int, tag text)` followed by `CREATE TEMP VIEW stock AS SELECT zone, count FROM kit`. End both statements with semicolons.",
+      "Insert a fictional row into kit, add a new memo column to the base table and inspect `SELECT * FROM stock;`. Check the view definition separately from user permissions.",
+      "Save the view definition and result headings. Only zone and count should appear. Explain why access to the base table would need independent controls."
+    ],
+    "refs": [
+      "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html",
+      "https://www.postgresql.org/docs/current/sql-createview.html"
+    ]
+  },
+  {
+    "s": 13,
+    "key": "rollout-headroom",
+    "title": "Round a deployment surge safely",
+    "why": "During a rolling update old and new copies of a service can coexist. Kubernetes uses a surge limit to constrain how many extra replicas the rollout may request. When configured as a percentage, this amount rounds upward to whole replicas. Even a small service can therefore need one extra slot. This arithmetic models the configured surge allowance. Terminating pods can still consume resources beyond that allowance, so actual cluster capacity needs separate observation.",
+    "er": "Swapping ER workstations in stages requires room for replacement devices while some older ones are still present. A fractional spare device still requires a full space.",
+    "demo": "import math\nfraction = 7 * 35 / 100\nprint(math.ceil(fraction))",
+    "steps": [
+      "Multiply the number of running copies by the percentage and divide by one hundred.",
+      "Ceil chooses the smallest integer at least as large as its argument. Consider whether a fractional part remains."
+    ],
+    "task": "x is [desired, percent] with desired an integer from 1 to 10000 and percent an integer from 0 to 100. Return the total desired replicas plus the percentage surge allowance rounded upward to a whole replica. Ignore terminating pods.",
+    "bad": "def solve(x):\n    n, p = x\n    return n + n * p // 100",
+    "good": "def solve(x):\n    n, p = x\n    return n + (n * p + 99) // 100",
+    "tests": [
+      [
+        [
+          4,
+          25
+        ],
+        5
+      ],
+      [
+        [
+          3,
+          25
+        ],
+        4
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        2
+      ],
+      [
+        [
+          8,
+          0
+        ],
+        8
+      ],
+      [
+        [
+          7,
+          50
+        ],
+        11
+      ],
+      [
+        [
+          2,
+          100
+        ],
+        4
+      ]
+    ],
+    "hint": "A tiny positive allowance on one replica is a fraction of a slot. Which rounding direction keeps that allowance usable?",
+    "trap": "Floor division discarded a fractional slot. Round the additional replicas upward before adding the original workload.",
+    "field": [
+      "In a local shell with kubectl run `kubectl create deployment lab --image=nginx:alpine --replicas=3 --dry-run=client -o yaml > lab.yaml`. This creates a local manifest.",
+      "Open lab.yaml in VS Code. Set a RollingUpdate strategy with maxSurge of 25%. Compare the planned surge for three and four desired copies using your calculator. Do not apply the manifest.",
+      "Save the YAML and both planned totals. Both plans should add one replica. Explain why actual memory use may exceed the simple plan."
+    ],
+    "refs": [
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_create/kubectl_create_deployment/"
+    ]
+  },
+  {
+    "s": 13,
+    "key": "node-fit",
+    "title": "Test CPU and memory on the same node",
+    "why": "A scheduler must find one node that satisfies all requested resources for a pod. Spare CPU on one machine cannot combine with spare memory on another to fit one indivisible placement. Express CPU in millicores and memory in MiB so the comparison uses consistent units. This simplified placement test assumes remaining capacity already accounts for reservations and existing requests. An actual scheduler also evaluates constraints such as affinity and eligible node labels.",
+    "er": "An ER equipment cart must fit through a single doorway in both width and height. Combining the widest and tallest measurements from different doors is misleading.",
+    "demo": "slots = [[6,1],[3,5]]\nprint(sum(c >= 4 and m >= 2 for c,m in slots))",
+    "steps": [
+      "The loop unpacks each candidate into two dimensions. The two comparisons apply to that same candidate.",
+      "Sum treats each successful pair of comparisons as one eligible placement. Examine where each resource is available."
+    ],
+    "task": "x is [cpu, mem, nodes]. Requested cpu and mem are positive integers in millicores and MiB. Nodes is a possibly empty list of [cpuFree,memFree] nonnegative integer pairs in the same units. Return the zero-based index of the first node meeting both requests, or -1 when none fits.",
+    "bad": "def solve(x):\n    cpu, mem, nodes = x\n    for i,(a,b) in enumerate(nodes):\n        if a >= cpu or b >= mem: return i\n    return -1",
+    "good": "def solve(x):\n    cpu, mem, nodes = x\n    for i,(a,b) in enumerate(nodes):\n        if a >= cpu and b >= mem: return i\n    return -1",
+    "tests": [
+      [
+        [
+          50,
+          64,
+          [
+            [
+              50,
+              64
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          100,
+          128,
+          [
+            [
+              200,
+              64
+            ],
+            [
+              50,
+              256
+            ]
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          10,
+          20,
+          []
+        ],
+        -1
+      ],
+      [
+        [
+          20,
+          25,
+          [
+            [
+              1,
+              30
+            ],
+            [
+              100,
+              50
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          2,
+          3,
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          4,
+          4,
+          [
+            [
+              3,
+              2
+            ]
+          ]
+        ],
+        -1
+      ]
+    ],
+    "hint": "Can one resource being plentiful compensate for an insufficient amount of another? Which index should win a tie?",
+    "trap": "Accepting either comparison admits nodes that lack a required resource. Evaluate both quantities for each node before returning its index.",
+    "field": [
+      "In VS Code open a local pod manifest or create a practice YAML fragment with one container requesting `250m` CPU and `128Mi` memory. Write a two-node capacity table beside it.",
+      "Give one node 500m and 64Mi, the other 100m and 256Mi. Then change the second node to exactly 250m. Test both configurations in Python.",
+      "Retain the manifest and placement report. Require the first scenario to be unschedulable and the second to choose node two. Describe one scheduling consideration outside this model."
+    ],
+    "refs": [
+      "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_create/kubectl_create_deployment/"
+    ]
+  },
+  {
+    "s": 13,
+    "key": "replacement-plan",
+    "title": "Find replacements in a Terraform plan",
+    "why": "Infrastructure tooling can replace a resource by creating a new instance and deleting the old one. Terraform’s machine-readable plan represents these actions in order. A review gate looking only for a standalone deletion can overlook a replacement. Count every change that includes a deletion so a reviewer can examine availability and recovery needs. This policy is a local training rule. A review flag identifies risk but does not measure impact or authorize execution.",
+    "er": "Exchanging a cart for a newer one still removes the original from service, regardless of whether its replacement arrived first.",
+    "demo": "actions = [\"create\",\"delete\"]\nprint(actions.index(\"create\") < actions.index(\"delete\"))",
+    "steps": [
+      "Each index call finds the first position of a named action in the list.",
+      "Compare the two positions numerically to infer which event happens earlier. The sequence contains both actions."
+    ],
+    "task": "x is a possibly empty list of action lists, one per change. Each inner list contains one or two strings chosen from \"create\", \"delete\", \"update\", \"no-op\" and \"read\". Return the integer number of changes containing \"delete\" anywhere. Count each change at most once.",
+    "bad": "def solve(x):\n    return sum(a == [\"delete\"] for a in x)",
+    "good": "def solve(x):\n    return sum(\"delete\" in a for a in x)",
+    "tests": [
+      [
+        [
+          [
+            "delete"
+          ],
+          [
+            "update"
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            "create",
+            "delete"
+          ]
+        ],
+        1
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          [
+            "delete",
+            "create"
+          ],
+          [
+            "delete"
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            "no-op"
+          ],
+          [
+            "read"
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            "create"
+          ],
+          [
+            "delete",
+            "create"
+          ],
+          [
+            "create",
+            "delete"
+          ]
+        ],
+        2
+      ]
+    ],
+    "hint": "Can a list document a deletion alongside another operation? Which orderings would you test?",
+    "trap": "Comparing the whole action array to a single-item deletion misses both forms of replacement. Search each array for the deletion operation.",
+    "field": [
+      "In a clean VS Code folder create an invented plan.json with a resource_changes array. Give each object a change field containing an actions array using Terraform’s documented format.",
+      "Use Python’s json module to extract those lists. Include create-then-delete, delete-then-create, update and an isolated delete. Evaluate your review gate without applying anything.",
+      "Keep the fictional fixture and output. Require three flagged changes. Explain why plan files from real systems can contain sensitive information and should stay out of the exercise."
+    ],
+    "refs": [
+      "https://developer.hashicorp.com/terraform/internals/json-format",
+      "https://developer.hashicorp.com/terraform/cli/commands/show"
+    ]
+  },
+  {
+    "s": 13,
+    "key": "build-dependencies",
+    "title": "Trace every prerequisite of a release",
+    "why": "An automated build usually has jobs that must finish before another can start. A direct dependency is named by the job itself. A transitive dependency is reached through other jobs. To estimate the work needed for a release, walk backward through all prerequisites and count each distinct job once. This assumes an acyclic workflow and successful required jobs. Optional jobs and custom conditions can change what a real workflow runs.",
+    "er": "Before opening an ER desk, its workstation must pass a check. The check requires power and networking. Those earlier steps matter even when the opening checklist only names the workstation check.",
+    "demo": "needs = {\"ship\":[\"test\"], \"test\":[\"build\"]}\nfirst = needs[\"ship\"][0]\nprint(needs[first][0])",
+    "steps": [
+      "The first lookup follows the direct prerequisite of ship and selects the first entry.",
+      "Use that result as the next dictionary key. A second lookup goes one step farther back through the workflow."
+    ],
+    "task": "x is [target, needs]. The target is a string. The dictionary maps job names to lists of prerequisite names in a finite acyclic graph. A name absent from the dictionary has no prerequisites. Return the count of all distinct direct and indirect prerequisites of target. Exclude target itself.",
+    "bad": "def solve(x):\n    target, needs = x\n    return len(set(needs.get(target, [])))",
+    "good": "def solve(x):\n    target, needs = x\n    seen = set()\n    stack = list(needs.get(target, []))\n    while stack:\n        job = stack.pop()\n        if job in seen: continue\n        seen.add(job)\n        stack.extend(needs.get(job, []))\n    return len(seen)",
+    "tests": [
+      [
+        [
+          "a",
+          {
+            "a": [
+              "x",
+              "y"
+            ]
+          }
+        ],
+        2
+      ],
+      [
+        [
+          "a",
+          {
+            "a": [
+              "b"
+            ],
+            "b": [
+              "c"
+            ]
+          }
+        ],
+        2
+      ],
+      [
+        [
+          "done",
+          {}
+        ],
+        0
+      ],
+      [
+        [
+          "r",
+          {
+            "r": [
+              "a",
+              "b"
+            ],
+            "a": [
+              "c"
+            ],
+            "b": [
+              "c"
+            ]
+          }
+        ],
+        3
+      ],
+      [
+        [
+          "x",
+          {
+            "x": [
+              "a",
+              "a"
+            ]
+          }
+        ],
+        1
+      ],
+      [
+        [
+          "z",
+          {
+            "z": [
+              "a"
+            ],
+            "a": [
+              "b"
+            ],
+            "b": [
+              "c"
+            ]
+          }
+        ],
+        3
+      ]
+    ],
+    "hint": "Which prerequisite is invisible if you inspect only the final job? Could two branches share that same earlier job?",
+    "trap": "The flawed count stops after one lookup. Continue through every discovered job, using a set to avoid counting a shared ancestor more than once.",
+    "field": [
+      "In VS Code draft a local GitHub Actions job dependency map with build, lint, test and publish. Make lint and test both depend on build. Use needs to connect publish to both.",
+      "Copy the mapping into a Python script and call `graphlib.TopologicalSorter(needs).static_order()` inside list. Then introduce a separate practice copy with a dependency cycle.",
+      "Save the working order and the cycle diagnostic. Each job must follow all its prerequisites. Explain why two valid schedules could order lint and test differently."
+    ],
+    "refs": [
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://docs.python.org/3/library/graphlib.html"
+    ]
+  },
+  {
+    "s": 13,
+    "key": "slo-burn",
+    "title": "Measure how fast a service spends its error budget",
+    "why": "A service objective often allows a small fraction of eligible operations to fail. Burn rate compares the observed failure fraction with the allowed fraction. A value above one means the observed window spends the budget faster than the target pace. A short spike alone does not establish sustained harm. Real alert policies use additional windows and traffic checks. Express both quantities in the same units before dividing to keep small percentages meaningful.",
+    "er": "A transport desk permits a small fraction of late pickups each month. Today’s lateness rate can consume that allowance disproportionately even early in the month.",
+    "demo": "allowed = 0.02\nobserved = 3 / 100\nprint(observed / allowed)",
+    "steps": [
+      "Both quantities are fractions between zero and one. The count of missed requests must first be divided by total requests.",
+      "Divide the observed fraction by the target allowance. Decide whether the observation is above or below the target pace."
+    ],
+    "task": "x is [total, errors, permitted_bp]. Total and errors are integers with 0 <= errors <= total <= 1000000. The positive integer allowance is 1 to 10000 basis points, where 10000 means the whole traffic volume. Return burn rate rounded with Python round(value, 3). For no traffic return null.",
+    "bad": "def solve(x):\n    total, errors, bp = x\n    if total == 0: return None\n    return round(errors * 100 / (total * bp), 3)",
+    "good": "def solve(x):\n    total, errors, bp = x\n    if total == 0: return None\n    return round(errors * 10000 / (total * bp), 3)",
+    "tests": [
+      [
+        [
+          100,
+          0,
+          25
+        ],
+        0
+      ],
+      [
+        [
+          1000,
+          1,
+          10
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          100
+        ],
+        null
+      ],
+      [
+        [
+          200,
+          4,
+          100
+        ],
+        2
+      ],
+      [
+        [
+          300,
+          1,
+          20
+        ],
+        1.667
+      ],
+      [
+        [
+          100,
+          10,
+          10000
+        ],
+        0.1
+      ],
+      [
+        [
+          8,
+          0,
+          5
+        ],
+        0
+      ]
+    ],
+    "hint": "How many basis points describe the whole population? When does a missing denominator mean you lack evidence?",
+    "trap": "The faulty calculation treats basis points as percentages. Convert both rates to fractions of the same whole and keep an empty observation window distinct from perfect performance.",
+    "field": [
+      "Create a spreadsheet with synthetic minute, requests and failures columns. Add a fourth column that calculates a burn rate for a 99.9% success target. Leave no-traffic cells blank.",
+      "Compare two rows with 1000 requests and three failures, then 9000 requests and zero failures. Derive a combined rate from totals and compare it with the mean of the two individual rates.",
+      "Save the sheet with formulas. The combined rate must be 0.3. Explain how uneven traffic and short bursts affect an alert threshold."
+    ],
+    "refs": [
+      "https://sre.google/workbook/alerting-on-slos/",
+      "https://sre.google/workbook/implementing-slos/"
+    ]
+  },
+  {
+    "s": 14,
+    "key": "queue-pressure",
+    "title": "Track overload in a bounded work queue",
+    "why": "A fixed-size queue limits how much unfinished work can accumulate. When arrivals exceed available space, excess jobs need a clear policy such as refusal or deferral. Later capacity cannot recover jobs that were already refused. Simulating arrivals in their actual order exposes bursts that averages conceal. Here each time step first finishes old work and then admits new jobs. A real queue also needs a defined policy for fairness, time limits and retries.",
+    "er": "A staging area holds only three cleaned carts. A fourth delivery must be redirected even if a cart will be collected a minute later.",
+    "demo": "waiting = 4\nfinished = 2\narrivals = 5\nprint(max(0, waiting - finished) + arrivals)",
+    "steps": [
+      "Subtract departures from the earlier backlog and clamp the result at zero so unused service capacity cannot be banked.",
+      "Add the next burst to the remaining backlog. This number represents demand before applying the space limit."
+    ],
+    "task": "x is [capacity, steps]. Capacity is a nonnegative integer. Steps is a possibly empty ordered list of [service, arrivals] pairs of nonnegative integers. Begin empty. Each step processes up to service old jobs, admits arrivals up to capacity and discards overflow. Return [final_waiting, total_discarded].",
+    "bad": "def solve(x):\n    cap, steps = x\n    q = lost = 0\n    for served, new in steps:\n        q = max(0, q + new - served)\n        lost += max(0, q - cap)\n        q = min(q, cap)\n    return [q, lost]",
+    "good": "def solve(x):\n    cap, steps = x\n    q = lost = 0\n    for served, new in steps:\n        q = max(0, q - served) + new\n        lost += max(0, q - cap)\n        q = min(q, cap)\n    return [q, lost]",
+    "tests": [
+      [
+        [
+          3,
+          [
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            [
+              4,
+              2
+            ]
+          ]
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            [
+              0,
+              4
+            ]
+          ]
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      [
+        [
+          4,
+          []
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              5,
+              6
+            ]
+          ]
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    ],
+    "hint": "Can a worker finish a job that has not arrived yet? When should idle capacity expire?",
+    "trap": "The flawed loop applies a previous service slot to new work. Finish existing work first, discard unused slots and then evaluate admissions.",
+    "field": [
+      "In a local Python script create `queue.Queue(maxsize=3)`. Simulate each step using get_nowait before put_nowait, catching Empty and Full explicitly in a single thread.",
+      "Compare one burst of six jobs followed by three service slots with two bursts of three separated by those slots. Count rejected jobs in both runs.",
+      "Keep both traces. Verify that accepted plus rejected equals arrivals and waiting never exceeds three. Explain the difference between limiting memory and reducing latency."
+    ],
+    "refs": [
+      "https://sre.google/sre-book/handling-overload/",
+      "https://docs.python.org/3/library/queue.html"
+    ]
+  },
+  {
+    "s": 14,
+    "key": "retry-deadline",
+    "title": "Respect a shared request deadline",
+    "why": "A timeout limits one operation. A deadline limits how long an entire request can spend, including previous attempts and the pauses between them. Resetting the budget each time can make a service keep working after its caller has already stopped waiting. A deterministic trace with known costs lets you test the accounting. Real clients need a monotonic clock and a plan for uncertain execution times, cancellation and the safety of repeated requests.",
+    "er": "A courier has one departure deadline. Time spent waiting for a replacement cart still consumes that window even if the next pickup itself is quick.",
+    "demo": "budget = 25\nattempt = 8\npause = 6\nprint(budget - attempt - pause)",
+    "steps": [
+      "Begin with the caller’s complete budget. Subtract the cost of the first attempt.",
+      "The pause is another use of the same budget. Calculate what remains before starting any other work."
+    ],
+    "task": "x is [budget, attempts]. Budget is a nonnegative integer. Attempts is an ordered list of [wait,cost] integer pairs with wait >= 0 and cost > 0, in milliseconds. Charge the wait before each attempt. Return the integer number of consecutive attempts that fit completely. Equality fits. Stop at the first one that would exceed the budget.",
+    "bad": "def solve(x):\n    remaining, attempts = x\n    count = 0\n    for wait, cost in attempts:\n        if cost > remaining: break\n        remaining -= cost\n        count += 1\n    return count",
+    "good": "def solve(x):\n    remaining, attempts = x\n    count = 0\n    for wait, cost in attempts:\n        if wait + cost > remaining: break\n        remaining -= wait + cost\n        count += 1\n    return count",
+    "tests": [
+      [
+        [
+          10,
+          [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          10,
+          [
+            [
+              0,
+              6
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          []
+        ],
+        0
+      ],
+      [
+        [
+          5,
+          [
+            [
+              5,
+              1
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          6,
+          [
+            [
+              0,
+              7
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          7,
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          5,
+          [
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        1
+      ]
+    ],
+    "hint": "Which costs occur before the request starts running? What if a smaller attempt is listed after the first overrun?",
+    "trap": "The buggy implementation ignores each preceding wait. Account for pauses and work cumulatively, ending the sequence at the first overrun.",
+    "field": [
+      "In VS Code create a Python function that accepts a simulated clock value, a fixed deadline and estimated next work. Use a list of integer times instead of sleeping or contacting any service.",
+      "Advance the clock through a failed attempt and a retry delay. Compare a shared deadline with a fresh timeout for each attempt. Try an exact-deadline completion.",
+      "Save the clock trace and both outcomes. Demonstrate one retry allowed by fresh timeouts but rejected by the total budget. Explain why an estimate alone cannot stop already running work."
+    ],
+    "refs": [
+      "https://grpc.io/docs/guides/deadlines/",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+    ]
+  },
+  {
+    "s": 14,
+    "key": "conditional-update",
+    "title": "Reject a stale update atomically",
+    "why": "Two clients can read the same value and independently propose different edits. If both blindly replace the value, the later write loses the earlier one. Optimistic concurrency associates a version with each read and requires the same version at commit time. The check and write must form a single atomic operation, meaning no competing update can slip between them. This serial simulation illustrates the decision rule. A real shared store must enforce atomicity.",
+    "er": "Two staff members photograph the same whiteboard. After one updates it, the other should reconcile the newer board before copying an older plan back.",
+    "demo": "version = 8\nproposal = 8\nif proposal == version:\n    version += 1\nprint(proposal == version)",
+    "steps": [
+      "The proposal records the version observed before the edit. A matching version permits a change.",
+      "The successful change advances the stored version. Compare the original proposal with the version now recorded."
+    ],
+    "task": "x is [version, proposals]. Version is a nonnegative integer. Proposals is an ordered list of nonnegative integer expected versions. Accept a proposal exactly when its expectation equals the current version, then increment that version by one. A rejection changes nothing. Return [accepted_count, final_version].",
+    "bad": "def solve(x):\n    version, proposals = x\n    accepted = 0\n    for seen in proposals:\n        if seen <= version:\n            version += 1\n            accepted += 1\n    return [accepted, version]",
+    "good": "def solve(x):\n    version, proposals = x\n    accepted = 0\n    for seen in proposals:\n        if seen == version:\n            version += 1\n            accepted += 1\n    return [accepted, version]",
+    "tests": [
+      [
+        [
+          1,
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          3,
+          []
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      [
+        [
+          4,
+          [
+            2,
+            4
+          ]
+        ],
+        [
+          1,
+          5
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          5,
+          [
+            4,
+            4,
+            4
+          ]
+        ],
+        [
+          0,
+          5
+        ]
+      ]
+    ],
+    "hint": "What evidence tells you the record has not changed since the writer read it? Can a lower version supply that evidence?",
+    "trap": "A lower expectation proves an earlier read. Accepting old versions allows a stale writer to overwrite a newer decision. Require an exact match before committing.",
+    "field": [
+      "Use two redis-cli terminals connected only to a disposable local Redis store. In terminal A run `SET lab:rev 1` and `WATCH lab:rev`, then `GET lab:rev`.",
+      "In terminal B run `INCR lab:rev`. In A issue MULTI, INCR lab:rev and EXEC on separate lines. Read the key again, then repeat without the intervening edit.",
+      "Save the command sequence. The conflicted transaction must abort while the uncontested one advances the key. Explain when frequent conflict would make retries costly."
+    ],
+    "refs": [
+      "https://redis.io/docs/latest/develop/using-commands/transactions/",
+      "https://kubernetes.io/docs/reference/using-api/api-concepts/"
+    ]
+  },
+  {
+    "s": 14,
+    "key": "fresh-replica",
+    "title": "Route reads after a recent write",
+    "why": "Replicas can answer reads quickly while trailing the primary store. A client that just saved a new version may otherwise read an older one and appear to lose its change. A client can carry a minimum version it has observed. Route the next read only to a replica known to have reached at least that point. This model assumes comparable monotonically increasing versions from a single history. Independent histories need stronger consistency mechanisms.",
+    "er": "After a desk posts roster revision seven, a nearby board showing revision five is unsuitable for confirming that update, even if it is easier to reach.",
+    "demo": "revisions = [4,9,7]\ncutoff = 6\nprint([v for v in revisions if v >= cutoff])",
+    "steps": [
+      "The list comprehension inspects each revision in its original order.",
+      "Keep only versions meeting the minimum acceptable revision. The expression filters without sorting."
+    ],
+    "task": "x is [minimum, replicas]. Minimum is a nonnegative integer. Replicas is a list of [applied_version,latency_ms] nonnegative integer pairs. Return the zero-based index of the lowest-latency replica whose version is at least minimum. Break ties by earlier index. Return -1 if none qualify.",
+    "bad": "def solve(x):\n    minimum, replicas = x\n    pairs = [(t,i) for i,(v,t) in enumerate(replicas)]\n    return min(pairs)[1] if pairs else -1",
+    "good": "def solve(x):\n    minimum, replicas = x\n    pairs = [(t,i) for i,(v,t) in enumerate(replicas) if v >= minimum]\n    return min(pairs)[1] if pairs else -1",
+    "tests": [
+      [
+        [
+          2,
+          [
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              9
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          3,
+          [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              8
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          5,
+          []
+        ],
+        -1
+      ],
+      [
+        [
+          6,
+          [
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              7
+            ]
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          1,
+          [
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          5,
+          [
+            [
+              1,
+              1
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              2
+            ]
+          ]
+        ],
+        2
+      ]
+    ],
+    "hint": "Should the quickest response win before you know whether it is current? How do you break equal latency ties?",
+    "trap": "Choosing directly by latency can reward an outdated replica. Restrict candidates to acceptable versions first, then compare their response times.",
+    "field": [
+      "Open a local PostgreSQL training session. Create a temporary table with id, applied_version and latency_ms integers. Insert three replicas with the quickest one behind the most recent write.",
+      "Write a SELECT using a minimum version and an ordering by latency then ID. Request a newer version than any row contains and verify the result is empty.",
+      "Save the query and both results. Demonstrate that the fast stale row is excluded. Explain when you might wait, defer or pay for a primary read."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/warm-standby.html",
+      "https://docs.python.org/3/library/stdtypes.html"
+    ]
+  },
+  {
+    "s": 14,
+    "key": "circuit-open",
+    "title": "Trip a circuit on consecutive failures",
+    "why": "A circuit breaker temporarily stops sending work to a dependency that appears unhealthy. One possible threshold uses consecutive failures so an isolated error does not immediately stop traffic. After tripping, a real breaker may wait, allow a limited probe and reopen or close depending on recovery. Here the analysis ends at the first trip. That boundary makes it possible to distinguish failure bursts from the same number of failures scattered across successful operations.",
+    "er": "A desk pauses use of a label printer after repeated jams in a row. A successful print between jams changes the evidence about a sustained fault.",
+    "demo": "run = 0\nfor ok in [False,True,False]:\n    run = 0 if ok else run + 1\nprint(run)",
+    "steps": [
+      "The loop receives one Boolean outcome at a time. A successful result restarts the failure counter.",
+      "Walk through the sequence in order. Focus on the length of the final uninterrupted failure run."
+    ],
+    "task": "x is [limit, outcomes]. Limit is a positive integer and outcomes is an ordered list of Booleans where true means success. Return the zero-based index where the first uninterrupted run of limit failures ends, or -1 if none occurs. Count from the beginning and stop at the first trip.",
+    "bad": "def solve(x):\n    limit, outcomes = x\n    run = 0\n    for i,ok in enumerate(outcomes):\n        if not ok: run += 1\n        if run >= limit: return i\n    return -1",
+    "good": "def solve(x):\n    limit, outcomes = x\n    run = 0\n    for i,ok in enumerate(outcomes):\n        run = 0 if ok else run + 1\n        if run >= limit: return i\n    return -1",
+    "tests": [
+      [
+        [
+          2,
+          [
+            false,
+            false,
+            true
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          2,
+          [
+            false,
+            true,
+            false
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          1,
+          [
+            true,
+            false
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          3,
+          []
+        ],
+        -1
+      ],
+      [
+        [
+          2,
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          3,
+          [
+            false,
+            false,
+            true,
+            false
+          ]
+        ],
+        -1
+      ]
+    ],
+    "hint": "Which event interrupts a run? Could two sequences with the same number of failures trip at different times?",
+    "trap": "The counter kept a lifetime total. Resetting it after each success distinguishes an uninterrupted failure streak from isolated incidents.",
+    "field": [
+      "In a local pytest file write two synthetic dependency traces with equal failure totals and different ordering. Verify the first trip time for each trace.",
+      "Extend the simulator with a fixed two-tick wait and one recovery probe. Instrument how many requests actually reach a fake dependency while the circuit is open.",
+      "Keep the annotated timeline. Require zero forwarded calls during the wait and exactly one probe afterward. Explain how a longer wait affects recovery speed and overload risk."
+    ],
+    "refs": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+      "https://docs.pytest.org/en/stable/how-to/parametrize.html"
+    ]
+  },
+  {
+    "s": 14,
+    "key": "scale-stability",
+    "title": "Stabilize a scale-down decision",
+    "why": "A system that instantly removes workers whenever demand dips can start and stop capacity repeatedly. A stabilization window retains recent recommendations so a brief decrease does not immediately shrink the service. For this exercise a rising recommendation applies at once. A falling recommendation cannot remove workers below the highest recent target, and a past peak alone cannot trigger growth. This is a discrete model of one control rule. A full autoscaler also handles rate limits and missing metrics.",
+    "er": "A coordinator keeps extra intake desks staffed through a brief lull after a rush. The relief plan changes only once the peak has aged out.",
+    "demo": "requests = [11,5,3,4]\nrecent = requests[-2:]\nprint(max(recent))",
+    "steps": [
+      "The negative slice begins two entries from the end of the ordered history.",
+      "The maximum ignores older entries outside the retained slice. Identify which values remain eligible."
+    ],
+    "task": "x is [current, window, targets]. Current and window are positive integers. Targets is a nonempty list of positive integer recommendations oldest first. If the newest is at least current, return the newest. Otherwise return the smaller of current and the maximum of the last window recommendations, including newest. Use the whole list if shorter than window.",
+    "bad": "def solve(x):\n    current, window, targets = x\n    return targets[-1]",
+    "good": "def solve(x):\n    current, window, targets = x\n    if targets[-1] >= current: return targets[-1]\n    return min(current,max(targets[-window:]))",
+    "tests": [
+      [
+        [
+          3,
+          2,
+          [
+            1,
+            5
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          8,
+          3,
+          [
+            8,
+            2,
+            3
+          ]
+        ],
+        8
+      ],
+      [
+        [
+          5,
+          1,
+          [
+            5,
+            2
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          7,
+          3,
+          [
+            9,
+            4
+          ]
+        ],
+        7
+      ],
+      [
+        [
+          8,
+          2,
+          [
+            10,
+            7,
+            3
+          ]
+        ],
+        7
+      ],
+      [
+        [
+          2,
+          4,
+          [
+            8,
+            3
+          ]
+        ],
+        3
+      ]
+    ],
+    "hint": "Which older recommendations are still inside the window? Should a previous peak create new workers during a current decline?",
+    "trap": "Taking only the newest recommendation ignores recent peaks and can remove capacity prematurely. Apply the window to reductions without using it to force new growth.",
+    "field": [
+      "Create a local CSV with six equally spaced replica recommendations including one temporary dip. In a spreadsheet compare the current target with a rolling maximum over three rows.",
+      "Use a synthetic starting replica count. Simulate both immediate scaling and stabilized scale-down. Count changes and sum replica counts across the six intervals.",
+      "Retain both histories. Verify a peak expires after leaving the three-sample window. Explain the extra replica-time cost versus fewer scaling operations."
+    ],
+    "refs": [
+      "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost-optimization.html"
+    ]
+  },
+  {
+    "s": 15,
+    "key": "dependency-batches",
+    "title": "Schedule the earliest parallel task batches",
+    "why": "A pipeline step can start only after all of its required parent tasks finish successfully. Independent tasks can run at the same time if enough workers are available. Under a one-tick duration assumption, each task starts one tick after its latest parent. The longest dependency chain then determines the minimum total time. This is a lower bound for a real pipeline because workers, data transfer, retries and task durations can change the schedule.",
+    "er": "A handoff sheet needs both a stock count and a room count. Two staff members can gather them simultaneously, but the summary waits for the slower count.",
+    "demo": "finished = {\"scan\":1,\"clean\":3}\nparents = [\"scan\",\"clean\"]\nprint(max(finished[p] for p in parents) + 1)",
+    "steps": [
+      "The dictionary records the finish time of each parent. Look up both values before scheduling the dependent task.",
+      "The slower prerequisite controls the earliest start. Add the one tick required by the dependent task itself."
+    ],
+    "task": "x is a list of prerequisite lists. Task i depends only on indices from 0 through i-1 and there are no duplicates. All tasks take exactly one tick, unlimited workers are available and independent tasks start at tick zero. Return the integer number of ticks until all tasks finish. An empty pipeline takes zero.",
+    "bad": "def solve(x):\n    finish = []\n    for parents in x:\n        finish.append(1 + min((finish[j] for j in parents), default=0))\n    return max(finish, default=0)",
+    "good": "def solve(x):\n    finish = []\n    for parents in x:\n        finish.append(1 + max((finish[j] for j in parents), default=0))\n    return max(finish, default=0)",
+    "tests": [
+      [
+        [
+          [],
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        3
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          [],
+          [],
+          [
+            0,
+            1
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          [],
+          [],
+          [
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        4
+      ]
+    ],
+    "hint": "If two needed inputs finish at different times, which completion makes the step runnable? What is the finish time of an independent task?",
+    "trap": "The earliest parent completion releases only one input. A correct schedule waits for the latest required finish and then spends one tick on the dependent task.",
+    "field": [
+      "In Python create a graphlib.TopologicalSorter using job names and dependencies. After prepare, repeatedly call get_ready and then mark every returned job done as one batch.",
+      "Add a slow branch modeled by one extra intermediate task before the final join. Compare the number of batches with your solver’s prediction.",
+      "Keep both task batches and resulting counts. Confirm no job begins in its parent’s batch. Explain why two workers could take longer than this estimate."
+    ],
+    "refs": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+      "https://docs.python.org/3/library/graphlib.html"
+    ]
+  },
+  {
+    "s": 15,
+    "key": "latest-dimension",
+    "title": "Preserve a historical assignment",
+    "why": "A warehouse dimension stores descriptions such as the room assigned to a device. When assignments change, keeping only the current room can mislabel past events. A type-two slowly changing dimension preserves successive versions along with their effective dates. For a historical report, choose the version in effect when the event happened. This assumes one unambiguous history for the device. Corrections entered late may require revisiting earlier reports.",
+    "er": "The location of a portable workstation at the time of an inventory scan belongs on that scan. Moving it later should leave the older observation intact.",
+    "demo": "starts = [1,4,10]\nevent = 6\nprint(max(t for t in starts if t <= event))",
+    "steps": [
+      "The comprehension includes only changes already effective when the event occurred.",
+      "The latest of those start times identifies the applicable historical version. Check both sides of the event time."
+    ],
+    "task": "x is [event, history]. Event is a nonnegative integer time. History is an unsorted list of [start, room] records for one device. Starts are unique nonnegative integers and room names are nonempty strings. Each version becomes effective exactly at its start until superseded. Return the applicable room string or null if none had started.",
+    "bad": "def solve(x):\n    event, history = x\n    possible = [(t,r) for t,r in history if t < event]\n    return max(possible)[1] if possible else None",
+    "good": "def solve(x):\n    event, history = x\n    possible = [(t,r) for t,r in history if t <= event]\n    return max(possible)[1] if possible else None",
+    "tests": [
+      [
+        [
+          7,
+          [
+            [
+              2,
+              "a"
+            ],
+            [
+              6,
+              "b"
+            ]
+          ]
+        ],
+        "b"
+      ],
+      [
+        [
+          6,
+          [
+            [
+              2,
+              "a"
+            ],
+            [
+              6,
+              "b"
+            ]
+          ]
+        ],
+        "b"
+      ],
+      [
+        [
+          1,
+          [
+            [
+              2,
+              "a"
+            ]
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          0,
+          [
+            [
+              0,
+              "c"
+            ]
+          ]
+        ],
+        "c"
+      ],
+      [
+        [
+          3,
+          []
+        ],
+        null
+      ],
+      [
+        [
+          8,
+          [
+            [
+              9,
+              "d"
+            ],
+            [
+              7,
+              "c"
+            ],
+            [
+              3,
+              "a"
+            ]
+          ]
+        ],
+        "c"
+      ]
+    ],
+    "hint": "Which room is authoritative at the exact instant a change takes effect? Can arrival order stand in for event time?",
+    "trap": "A strict comparison excludes the new version at its first valid instant. Include that boundary and choose the latest valid start, independent of list order.",
+    "field": [
+      "In a local PostgreSQL practice database create a temporary history table with integer start_min and text room. Insert three versions out of chronological order.",
+      "Use a query filtering by event time, ordering by descending start_min and limiting the result to one row. Run it before, at and after the second change.",
+      "Retain the three query results and the expected timeline. The exact boundary must use the new location. Explain when historical accuracy is worth extra storage."
+    ],
+    "refs": [
+      "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
+      "https://www.postgresql.org/docs/current/tutorial-join.html"
+    ]
+  },
+  {
+    "s": 15,
+    "key": "join-fanout",
+    "title": "Prevent totals from multiplying across a join",
+    "why": "A join connects matching rows. If one shipment has three scan events, its shipment-level quantity appears on three joined rows. Summing that column directly counts the same shipment repeatedly. The grain of a table is what a single row represents. Preserve the grain of the measure by selecting eligible shipment identifiers once before totaling quantities. Deduplicating quantities instead can erase different shipments that happen to contain the same number of items.",
+    "er": "Signing for the same supply crate at three handoff points produces three records. The number of boxes inside that crate stays fixed.",
+    "demo": "scans = [\"u\",\"v\",\"u\",\"u\"]\nprint(len(scans) - len(set(scans)))",
+    "steps": [
+      "The original list records each handoff. Converting it to a set retains one occurrence of each shipment name.",
+      "Subtract the number of distinct names from the number of observations to identify surplus joined rows."
+    ],
+    "task": "x is [units, scans]. Units maps unique string shipment IDs to nonnegative integer quantities. Scans is a list of string IDs with possible repetitions and unknown IDs. Return the sum of quantities for shipments with at least one scan, counting each known shipment at most once. Missing shipments contribute zero.",
+    "bad": "def solve(x):\n    units, scans = x\n    return sum(units.get(s,0) for s in scans)",
+    "good": "def solve(x):\n    units, scans = x\n    return sum(units.get(s,0) for s in set(scans))",
+    "tests": [
+      [
+        [
+          {
+            "A": 4,
+            "B": 4
+          },
+          [
+            "A",
+            "B"
+          ]
+        ],
+        8
+      ],
+      [
+        [
+          {
+            "A": 4
+          },
+          [
+            "A",
+            "A"
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          {
+            "A": 3
+          },
+          [
+            "X",
+            "A",
+            "X"
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          {},
+          []
+        ],
+        0
+      ],
+      [
+        [
+          {
+            "A": 1,
+            "B": 2
+          },
+          [
+            "B",
+            "B",
+            "A"
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          {
+            "A": 0
+          },
+          [
+            "A",
+            "A"
+          ]
+        ],
+        0
+      ]
+    ],
+    "hint": "What is unique about a shipment? Could two different shipments legitimately have the same quantity?",
+    "trap": "Adding once per scan multiplies quantities for repeated events. Count each shipment ID once. Equal quantities on different IDs must both survive.",
+    "field": [
+      "Open a local SQL shell. Make temporary shipments and scans tables. Insert two shipments of four units each and three scans, two for the first shipment.",
+      "Compare a plain inner join followed by SUM with a query using EXISTS to select eligible shipments. Try SUM(DISTINCT quantity) as a third experiment.",
+      "Save the three totals. Only the correct shipment-level query should produce eight. Explain why correcting duplication at the wrong grain can understate demand."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/tutorial-join.html",
+      "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"
+    ]
+  },
+  {
+    "s": 15,
+    "key": "late-events",
+    "title": "Decide when a stream window is closed",
+    "why": "An event timestamp tells when something happened. Its arrival time tells when a system saw it. A watermark estimates how far event-time processing has progressed. A window may remain open for a grace period so delayed events can revise a result. Our practice system explicitly closes the window when the watermark reaches the end plus the grace period. Actual streaming frameworks configure triggers, allowed lateness and pane behavior separately, so define these boundaries before implementing a policy.",
+    "er": "A desk can accept late inventory slips for the previous shift until a reconciliation cutoff. The slip’s original shift still determines which total would change.",
+    "demo": "minute = 17\nwidth = 6\nstart = (minute // width) * width\nprint(start + width)",
+    "steps": [
+      "Floor division identifies the zero-based interval containing the minute. Multiplication returns its starting boundary.",
+      "Add the interval width to reach its exclusive ending boundary. Remember which interval owns an event exactly at that boundary."
+    ],
+    "task": "x is [width, grace, events]. Width is a positive integer and grace a nonnegative integer. Events is a list of [event_minute, watermark] nonnegative integer pairs. Windows of width begin at zero and include start but exclude end. Count events whose watermark is at least their own window end plus grace. Count duplicate deliveries separately.",
+    "bad": "def solve(x):\n    width, grace, events = x\n    return sum(w >= t + width + grace for t,w in events)",
+    "good": "def solve(x):\n    width, grace, events = x\n    return sum(w >= (t // width + 1)*width + grace for t,w in events)",
+    "tests": [
+      [
+        [
+          5,
+          1,
+          [
+            [
+              0,
+              6
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          5,
+          1,
+          [
+            [
+              4,
+              6
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          5,
+          0,
+          [
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              10
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          4,
+          2,
+          [
+            [
+              1,
+              6
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              4,
+              6
+            ]
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          10,
+          2,
+          []
+        ],
+        0
+      ],
+      [
+        [
+          3,
+          1,
+          [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        ],
+        2
+      ]
+    ],
+    "hint": "Do events one minute apart in the same window have different closing times? What happens exactly at the cutoff?",
+    "trap": "The faulty rule starts a new interval at each event. A fixed window has a shared end for every event in it. Determine that end before applying the grace period.",
+    "field": [
+      "Use Python’s csv module to write six invented event and watermark pairs around a five-minute window boundary. Add diagnostic columns for window start, window end and the decision.",
+      "Run the same rows with zero grace and two minutes of grace. Include a row whose watermark exactly equals each cutoff.",
+      "Keep both CSVs. Increasing grace must never increase the number closed on this same trace. Explain why retaining extra window state has a cost."
+    ],
+    "refs": [
+      "https://beam.apache.org/documentation/programming-guide/",
+      "https://docs.python.org/3/library/stdtypes.html"
+    ]
+  },
+  {
+    "s": 15,
+    "key": "deterministic-winner",
+    "title": "Select a repeatable winner for tied records",
+    "why": "Several events can share a timestamp when an export records only whole seconds. Picking whichever row happened to arrive last can change a rebuilt table after a replay. A deterministic ordering adds a stable second key such as a sequence number. The policy should state which sequence wins ties and why. A deterministic pick ensures reproducibility, but cannot repair incorrect clocks or create a true order when the source never supplied one.",
+    "er": "Two supply scans can land in the same timestamp bucket. A scanner’s increasing sequence number can preserve which event it emitted later.",
+    "demo": "rows = [(2,9),(4,1),(4,3)]\nprint(max(rows)[1])",
+    "steps": [
+      "Python compares tuples from left to right. The first differing position settles their order.",
+      "When the leading timestamps tie, compare the second entries. The final index selects the sequence from the winning tuple."
+    ],
+    "task": "x is a list of [timestamp, sequence, value] for one source. Time and sequence are nonnegative integers. Each time and sequence pair is unique. Values are strings. Return the value with greatest timestamp, breaking ties by greatest sequence. Return null for an empty list. Input order carries no meaning.",
+    "bad": "def solve(x):\n    if not x: return None\n    return max(x,key=lambda r:r[0])[2]",
+    "good": "def solve(x):\n    if not x: return None\n    return max(x,key=lambda r:(r[0],r[1]))[2]",
+    "tests": [
+      [
+        [
+          [
+            1,
+            8,
+            "old"
+          ],
+          [
+            2,
+            1,
+            "new"
+          ]
+        ],
+        "new"
+      ],
+      [
+        [
+          [
+            3,
+            2,
+            "a"
+          ],
+          [
+            3,
+            7,
+            "b"
+          ]
+        ],
+        "b"
+      ],
+      [
+        [],
+        null
+      ],
+      [
+        [
+          [
+            2,
+            9,
+            "x"
+          ],
+          [
+            2,
+            1,
+            "y"
+          ]
+        ],
+        "x"
+      ],
+      [
+        [
+          [
+            9,
+            0,
+            "a"
+          ],
+          [
+            8,
+            4,
+            "z"
+          ],
+          [
+            9,
+            10,
+            "b"
+          ]
+        ],
+        "b"
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            ""
+          ]
+        ],
+        ""
+      ]
+    ],
+    "hint": "If you reverse the source rows, should the same record win? Which pair of fields identifies that record?",
+    "trap": "Using only time lets the first input row win a tie. Include the source’s stable sequence number in the comparison to remove this arrival-order dependency.",
+    "field": [
+      "In local PostgreSQL create an events table with two equal timestamps and distinct sequence values. Assign row numbers using `ROW_NUMBER() OVER (ORDER BY stamp DESC, seq DESC)`.",
+      "Insert the same rows into a second table in reverse order. Compare the row numbered one in both results. Change one sequence and recompute.",
+      "Save the query and winning row from each run. Reordering must preserve the winner while changing the decisive key should change it. Explain who guarantees sequence uniqueness."
+    ],
+    "refs": [
+      "https://www.postgresql.org/docs/current/tutorial-window.html",
+      "https://docs.getdbt.com/docs/build/data-tests"
+    ]
+  },
+  {
+    "s": 15,
+    "key": "class-closure",
+    "title": "Infer indirect category membership",
+    "why": "An ontology can state that one category is a subclass of another. An item belonging to the smaller category then belongs to the broader one as well. A chain of subclass relationships can imply additional memberships that no source row states directly. Traversing reachable parent categories computes a useful subset of these implications. Mark each visited category so a cycle cannot cause endless repetition. This exercise covers one inference pattern rather than all ontology semantics.",
+    "er": "An ER supply list can place a tablet cart under mobile carts, then mobile carts under equipment. Equipment reports should count that tablet cart once.",
+    "demo": "parents = {\"tablet\":\"mobile\",\"mobile\":\"equipment\"}\nfirst = parents[\"tablet\"]\nprint(parents[first])",
+    "steps": [
+      "The first lookup follows the edge from a specific category to its parent.",
+      "The second uses the first result as its key to travel one more step toward a broader class."
+    ],
+    "task": "x is [start, edges]. Start is a string category. Edges is a list of [child,parent] string pairs. Return the number of distinct categories reachable by following zero or more child-to-parent edges, including start itself. Duplicates, multiple parents, self-links and cycles are valid.",
+    "bad": "def solve(x):\n    start, edges = x\n    return len({start} | {b for a,b in edges if a == start})",
+    "good": "def solve(x):\n    start, edges = x\n    seen, todo = {start}, [start]\n    while todo:\n        current = todo.pop()\n        for a,b in edges:\n            if a == current and b not in seen:\n                seen.add(b)\n                todo.append(b)\n    return len(seen)",
+    "tests": [
+      [
+        [
+          "a",
+          [
+            [
+              "a",
+              "b"
+            ]
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          "a",
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "b",
+              "c"
+            ]
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          "p",
+          []
+        ],
+        1
+      ],
+      [
+        [
+          "a",
+          [
+            [
+              "a",
+              "a"
+            ],
+            [
+              "a",
+              "b"
+            ],
+            [
+              "b",
+              "a"
+            ]
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          "r",
+          [
+            [
+              "r",
+              "x"
+            ],
+            [
+              "r",
+              "y"
+            ],
+            [
+              "x",
+              "z"
+            ],
+            [
+              "y",
+              "z"
+            ]
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          "b",
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c",
+              "d"
+            ]
+          ]
+        ],
+        1
+      ]
+    ],
+    "hint": "What happens after the first parent is found? How will you avoid revisiting the same class along multiple paths?",
+    "trap": "A single pass over direct parents misses indirect ancestors. Keep a set of discovered classes and explore each newly reached class once.",
+    "field": [
+      "In a Python environment with RDFLib open a local graph. Use Graph.add and RDFS.subClassOf to connect three fictional classes in a chain. Use URIs such as urn:cart for the subjects.",
+      "Run a SPARQL query using the property path `rdfs:subClassOf*` with a declared rdfs prefix. Add a second path to the same ancestor and count distinct results.",
+      "Save the triples, query and results. The three classes should appear once each even after adding a direct shortcut edge. Explain why a direct predicate lookup misses the final ancestor."
+    ],
+    "refs": [
+      "https://www.w3.org/TR/rdf-schema/",
+      "https://www.w3.org/TR/sparql11-query/",
+      "https://rdflib.readthedocs.io/en/stable/intro_to_sparql/"
+    ]
+  },
+  {
+    "s": 16,
+    "key": "least-squares-ray",
+    "title": "Fit a coefficient by projecting a vector",
+    "why": "Suppose predicted workload equals a single measured feature times a coefficient. With no intercept, all possible prediction vectors lie along that feature direction. Least squares chooses the point closest to the observed outcomes in squared distance. At the optimum the residual, meaning observed minus predicted, has zero dot product with the feature. This gives the coefficient as the feature-outcome dot product divided by the feature’s squared length. A zero feature cannot identify a unique coefficient.",
+    "er": "A staffing planner estimates total cart preparation minutes from cart counts. The coefficient has units of minutes per cart. A day with no carts cannot establish that rate by itself.",
+    "demo": "feature = [2, 4]\nobserved = [7, 9]\nresidual = [y - 2*a for a,y in zip(feature,observed)]\nprint(sum(a*r for a,r in zip(feature,residual)))",
+    "steps": [
+      "Zip pairs each observation with its own feature. Subtract the prediction for a trial coefficient of two.",
+      "Multiply each residual by the corresponding feature and sum. A nonzero answer indicates that the trial coefficient is not the least-squares optimum."
+    ],
+    "task": "x is [feature, observed], two nonempty equal-length lists of integers between -100 and 100. Fit observed approximately equal to coefficient times feature, with no intercept, minimizing squared error. Return the coefficient using round(value, 4), or null when every feature value is zero.",
+    "bad": "def solve(x):\n    a,y = x\n    if not any(a): return None\n    return round(sum(v*w for v,w in zip(a,y))/len(a), 4)",
+    "good": "def solve(x):\n    a,y = x\n    den = sum(v*v for v in a)\n    if not den: return None\n    return round(sum(v*w for v,w in zip(a,y))/den, 4)",
+    "tests": [
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          [
+            2,
+            4
+          ],
+          [
+            4,
+            8
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            -1,
+            2
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        -0.4
+      ],
+      [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            10
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            3
+          ],
+          [
+            2
+          ]
+        ],
+        0.6667
+      ]
+    ],
+    "hint": "When the feature doubles while observations remain fixed, should the fitted coefficient increase or decrease? What fixes the scale?",
+    "trap": "Dividing by the number of observations ignores the feature’s length. Divide by its squared length. Only some normalized inputs make those two denominators equal.",
+    "field": [
+      "Open a NumPy notebook. Create two one-dimensional arrays a and y. Compare your coefficient with `np.linalg.lstsq(a[:,None], y, rcond=None)[0][0]` for a nonzero feature.",
+      "Multiply a by five and fit again. Compare predicted vectors and compute the dot product between the residual and the original feature.",
+      "Save the coefficients and residual checks. The predictions should agree to within 1e-8 and both dot products should be near zero. Explain why the coefficient changes when units change."
+    ],
+    "refs": [
+      "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-16-projection-matrices-and-least-squares/",
+      "https://numpy.org/doc/stable/reference/generated/numpy.dot.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html"
+    ]
+  },
+  {
+    "s": 16,
+    "key": "dependent-features",
+    "title": "Detect a redundant pair of features",
+    "why": "Matrix rank measures how many independent directions a matrix contains. When two columns always move together in a fixed ratio, a linear model can assign them different weights while making the same predictions. For a two-by-two matrix, the determinant is the difference between the products of the two diagonals. A nonzero determinant means two independent directions. Exact integer examples make this test reliable. Nearly dependent floating-point data needs a scale-aware numerical method.",
+    "er": "A spreadsheet records delivery time in both minutes and seconds. Those columns occupy two spaces but carry a single independent measurement.",
+    "demo": "a,b = 3,5\nc,d = 6,9\nprint(a*d - b*c)",
+    "steps": [
+      "The assignments unpack two rows. Multiplication follows each diagonal of their two-by-two arrangement.",
+      "Subtract the second product from the first. Decide whether the two columns span a plane or collapse into fewer directions."
+    ],
+    "task": "x is a 2 by 2 list of integers between -100 and 100. Return its exact rank as integer 0, 1 or 2. The zero matrix has rank zero. A nonzero matrix with determinant zero has rank one. All others have rank two.",
+    "bad": "def solve(x):\n    (a,b),(c,d) = x\n    return 2 if a*d != b*c else 0",
+    "good": "def solve(x):\n    (a,b),(c,d) = x\n    if a*d != b*c: return 2\n    return int(any([a,b,c,d]))",
+    "tests": [
+      [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            -2
+          ],
+          [
+            -1,
+            2
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        2
+      ]
+    ],
+    "hint": "Does collapsing a plane always collapse every vector to a point? Consider a matrix with a single nonzero entry.",
+    "trap": "The flawed test merges all singular matrices into rank zero. A singular matrix with any nonzero entry still supplies one direction.",
+    "field": [
+      "In a NumPy notebook build a two-column table where the second column doubles the first. Run `np.linalg.matrix_rank(X)` and `np.linalg.svd(X, compute_uv=False)`.",
+      "Change one entry by 0.001. Inspect the smaller singular value and compare rank estimates using two tolerances bracketing that value.",
+      "Record the matrix, singular values and decisions. Show that exact duplication has rank one. Explain why a small numerical discrepancy can change formal rank while adding little practical information."
+    ],
+    "refs": [
+      "https://numpy.org/doc/stable/reference/generated/numpy.linalg.matrix_rank.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.linalg.det.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html"
+    ]
+  },
+  {
+    "s": 16,
+    "key": "direction-variance",
+    "title": "Measure variance along a direction",
+    "why": "A direction is a vector indicating which combination of features to examine. Project each centered observation onto a unit direction and measure the variance of the resulting scores. Dividing by the direction’s length prevents changing the answer simply by writing a longer arrow. For centered data, population variance is the mean squared score. Principal component analysis seeks directions with high variance, but a high-variance direction need not predict the outcome you care about.",
+    "er": "One ER supply cart might carry extra gloves and fewer gowns while another does the reverse. A combined total can hide the variability that a difference between the two counts reveals.",
+    "demo": "rows = [[3,-3],[-3,3]]\nscores = [a+b for a,b in rows]\nprint(sum(t*t for t in scores))",
+    "steps": [
+      "Each row is an offset from the average. Adding its two coordinates projects onto the unnormalized direction that weights both coordinates equally.",
+      "Square and sum the projected values. Notice what happens when the coordinates move in opposite directions."
+    ],
+    "task": "x is [rows, direction]. Rows is a nonempty list of integer pairs whose two column sums are zero. Direction is a nonzero integer pair [a,b]. Each integer lies between -100 and 100. Return the population variance of projections onto the unit direction. Divide the mean squared dot product by a squared plus b squared. Apply round(value, 4).",
+    "bad": "def solve(x):\n    rows,(a,b) = x\n    return round(sum((a*u+b*v)**2 for u,v in rows)/len(rows),4)",
+    "good": "def solve(x):\n    rows,(a,b) = x\n    squares = sum((a*u+b*v)**2 for u,v in rows)\n    return round(squares/(len(rows)*(a*a+b*b)),4)",
+    "tests": [
+      [
+        [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              -1,
+              -2
+            ]
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            [
+              2,
+              0
+            ],
+            [
+              -2,
+              0
+            ]
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          [
+            1,
+            -1
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            [
+              1,
+              -1
+            ],
+            [
+              -1,
+              1
+            ]
+          ],
+          [
+            1,
+            -1
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            [
+              3,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              -3,
+              -1
+            ]
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        3.3333
+      ]
+    ],
+    "hint": "Would doubling both direction coefficients change where the direction points? How does squaring the score change its scale?",
+    "trap": "The raw dot product grows with the length of the direction. Normalize before squaring, or divide the mean squared projection by the direction’s squared length.",
+    "field": [
+      "In a NumPy notebook center a two-column synthetic matrix with `X = X - X.mean(axis=0)`. Normalize a direction using np.linalg.norm and measure `np.var(X @ u)`.",
+      "Scale the raw direction by ten and renormalize it. Compare both results with `u @ np.cov(X, rowvar=False, bias=True) @ u` for at least three rows.",
+      "Keep both variance calculations and assert agreement within 1e-8. Explain why a sample covariance using a different denominator would disagree."
+    ],
+    "refs": [
+      "https://numpy.org/doc/stable/reference/generated/numpy.cov.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.linalg.norm.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html",
+      "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"
+    ]
+  },
+  {
+    "s": 16,
+    "key": "posterior-alerts",
+    "title": "Reverse a conditional probability correctly",
+    "why": "A warning system can flag most late shipments while most flagged shipments still arrive on time. Reversing a conditional probability requires the base rate, meaning the prevalence of delays before observing the flag. Multiply each possible group’s prior probability by its likelihood of generating the flag. Divide the delayed group’s contribution by the sum of both contributions. This result depends on the underlying population, so a different mix of shipments can change the answer.",
+    "er": "A supply dispatcher hears about most late trucks. If late trucks are rare, routine radio updates may still account for most calls.",
+    "demo": "rare = 20\nordinary = 180\nhits = rare * 0.6\nother = ordinary * 0.1\nprint(int(hits + other))",
+    "steps": [
+      "The first two numbers describe two disjoint groups. Each group contributes its size times its flag rate.",
+      "Add the expected flag counts across both groups. This is the population that belongs in the denominator of a reverse conditional."
+    ],
+    "task": "x is [prior, hit, false_alarm], three integer percentages from 0 through 100. Prior is the percent delayed. Hit is the flag rate among delayed items and false_alarm the flag rate among on-time items. Return the probability of delay given a flag as a fraction from 0 to 1 using round(value, 4). Return null when a flag has probability zero.",
+    "bad": "def solve(x):\n    p,h,f = x\n    if p*h + (100-p)*f == 0: return None\n    return round(h/(h+f),4)",
+    "good": "def solve(x):\n    p,h,f = x\n    true_weight, other_weight = p*h, (100-p)*f\n    if true_weight + other_weight == 0: return None\n    return round(true_weight/(true_weight+other_weight),4)",
+    "tests": [
+      [
+        [
+          50,
+          80,
+          20
+        ],
+        0.8
+      ],
+      [
+        [
+          10,
+          90,
+          10
+        ],
+        0.5
+      ],
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        null
+      ],
+      [
+        [
+          100,
+          40,
+          80
+        ],
+        1
+      ],
+      [
+        [
+          25,
+          50,
+          50
+        ],
+        0.25
+      ],
+      [
+        [
+          0,
+          90,
+          10
+        ],
+        0
+      ],
+      [
+        [
+          30,
+          75,
+          0
+        ],
+        1
+      ]
+    ],
+    "hint": "How many observations belong to each group before any flags occur? What population do the two terms in the denominator describe?",
+    "trap": "The faulty ratio silently treats the groups as equally common. Weight each flag likelihood by its actual prior population before normalizing.",
+    "field": [
+      "In a Python notebook create a fictional population of 10000 shipments. Count flagged items within the delayed and on-time groups separately using integer percentages.",
+      "Compare priors of 1%, 10% and 50% while holding both conditional flag rates fixed. Use fractions.Fraction for an exact count-based comparison.",
+      "Save a three-row table with group sizes, flag counts and posterior probabilities. Match the rounded solver results. Explain why a changed base rate matters even when the flagging algorithm stays fixed."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/naive_bayes.html",
+      "https://docs.python.org/3/library/fractions.html"
+    ]
+  },
+  {
+    "s": 16,
+    "key": "covariance-sample",
+    "title": "Estimate how two measurements vary together",
+    "why": "Covariance measures whether paired observations tend to rise and fall together relative to their own averages. Subtract each variable’s mean, multiply paired deviations and add the products. For a sample of independent observations drawn from the same population, dividing by one fewer than the number of pairs gives the conventional unbiased sample covariance. The sign describes direction. Magnitude depends on units, and covariance alone cannot establish cause.",
+    "er": "A busy receiving period can raise both delivery counts and cart turnaround times. Their joint movement raises a question about shared workload without establishing that one causes the other.",
+    "demo": "a = [1,3]\nb = [6,2]\nproducts = [(u-2)*(v-4) for u,v in zip(a,b)]\nprint(sum(products))",
+    "steps": [
+      "Zip keeps the two measurements from each period together. The constants being subtracted are the two separate means.",
+      "Consider the sign of each product when deviations are on opposite sides of their respective means. Add the signed products."
+    ],
+    "task": "x is a list of 2 to 100 pairs of integer measurements between -100 and 100. Return sample covariance using the sum of centered cross-products divided by n minus one. Use round(value, 4) only on the final result. Repeated and constant values are valid.",
+    "bad": "def solve(x):\n    n = len(x)\n    a = sum(u for u,v in x)/n\n    b = sum(v for u,v in x)/n\n    return round(sum((u-a)*(v-b) for u,v in x)/n,4)",
+    "good": "def solve(x):\n    n = len(x)\n    a = sum(u for u,v in x)/n\n    b = sum(v for u,v in x)/n\n    return round(sum((u-a)*(v-b) for u,v in x)/(n-1),4)",
+    "tests": [
+      [
+        [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            8
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        -2
+      ],
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            2,
+            3
+          ],
+          [
+            5,
+            4
+          ]
+        ],
+        1.5
+      ],
+      [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        2.1667
+      ]
+    ],
+    "hint": "Are you describing the complete population or estimating from a sample? Which cases hide an incorrect denominator?",
+    "trap": "The implementation divides by the number of pairs. The requested sample estimator uses one fewer because both means were estimated from these observations. Zero covariance hides the distinction.",
+    "field": [
+      "Open Python and import statistics.covariance. Create two short paired lists, compute the library result and compare with your hand calculation.",
+      "Multiply the second measurement by 60 and repeat. Shuffle only the order of the second list by reversing it to illustrate a broken pairing.",
+      "Retain all three outputs. Scaling one measurement by 60 should scale covariance by 60. Explain why a unit-free correlation can be easier to compare across teams."
+    ],
+    "refs": [
+      "https://docs.python.org/3/library/statistics.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.cov.html"
+    ]
+  },
+  {
+    "s": 16,
+    "key": "chain-through-loss",
+    "title": "Differentiate a composed loss",
+    "why": "A model combines several operations. The chain rule tracks how a small change propagates through them. For a prediction equal to a weight times a feature, the local derivative with respect to the weight is the feature. A squared residual contributes twice the residual. Multiplying those two derivatives gives the sensitivity of the loss to the weight. Summing independent terms gives the gradient of a total loss. A mean loss also needs averaging.",
+    "er": "If each delivery contains more trays, a tiny change in minutes per tray has a larger effect on a total time estimate. A second scoring rule can magnify that effect again.",
+    "demo": "weight, feature, target = 4, 3, 10\npred = weight * feature\nouter = 2 * (pred - target)\nprint(outer * feature)",
+    "steps": [
+      "The first multiplication produces a prediction. Subtract the target before computing the slope of the outer square.",
+      "Multiply the slope with respect to the prediction by the prediction’s slope with respect to the weight. Keep the residual sign."
+    ],
+    "task": "x is [weight, rows]. Weight is an integer. Rows is a nonempty list of [feature,target] integer pairs. All numbers are between -100 and 100. Predicted value equals weight times feature. Return the derivative of the mean squared prediction error with respect to weight. Use round(value, 4).",
+    "bad": "def solve(x):\n    w, rows = x\n    return round(sum(2*(w*a-y) for a,y in rows)/len(rows),4)",
+    "good": "def solve(x):\n    w, rows = x\n    return round(sum(2*(w*a-y)*a for a,y in rows)/len(rows),4)",
+    "tests": [
+      [
+        [
+          2,
+          [
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        -2
+      ],
+      [
+        [
+          2,
+          [
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          1,
+          [
+            [
+              0,
+              8
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          3,
+          [
+            [
+              2,
+              6
+            ],
+            [
+              -1,
+              -3
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          [
+            [
+              -2,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          1,
+          [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        1.3333
+      ]
+    ],
+    "hint": "Could changing a weight ever affect a prediction whose feature is zero? How should that row affect its derivative?",
+    "trap": "The result describes changes to predictions without carrying the derivative back through multiplication. Include the feature value in every row’s contribution before averaging.",
+    "field": [
+      "In a SymPy notebook define a symbolic weight w. Construct the mean squared loss for three fictional observations containing positive, negative and zero features. Use `loss.diff(w)`.",
+      "Evaluate at two weights and compare with the centered numerical slope, subtracting losses at w plus and minus 0.0001 and dividing by 0.0002.",
+      "Keep the symbolic expression and numerical table. Require absolute disagreement below 0.00001 for small inputs. Explain how rounding each loss too early could obscure a gradient error."
+    ],
+    "refs": [
+      "https://docs.sympy.org/latest/tutorials/intro-tutorial/calculus.html",
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.check_grad.html",
+      "https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html"
+    ]
+  },
+  {
+    "s": 16,
+    "key": "first-descent",
+    "title": "Choose a step by sufficient decrease",
+    "why": "A descent direction points downhill locally, yet an oversized step can overshoot and raise the objective. A line search evaluates proposed step lengths before accepting one. A sufficient-decrease rule asks for an improvement proportional to both the step length and the initial directional slope. This avoids accepting a step that barely decreases loss despite a large predicted improvement. Here we test a finite sequence of proposals. An optimizer may instead generate shorter proposals adaptively.",
+    "er": "A coordinator trials progressively smaller staffing schedule changes and checks whether the observed wait reduction justifies the size of each change.",
+    "demo": "before, slope, step = 30, -8, 2\nrequired = 0.25 * step * slope\nprint(before + required)",
+    "steps": [
+      "A negative slope predicts improvement along the chosen direction. Multiplying it by the step gives a linear estimate of change.",
+      "Only one quarter of that predicted improvement is required. Add the signed change to the original objective to obtain the permitted upper bound."
+    ],
+    "task": "x is [old, slope, trials]. Old is an integer objective, slope a strictly negative integer, and trials an ordered list of [step, observed] integer pairs with positive steps. Return the zero-based index of the first trial with observed <= old + step*slope/4, or -1 if none qualifies. All magnitudes are at most 10000.",
+    "bad": "def solve(x):\n    old, slope, trials = x\n    for i,(step,value) in enumerate(trials):\n        if value < old: return i\n    return -1",
+    "good": "def solve(x):\n    old, slope, trials = x\n    for i,(step,value) in enumerate(trials):\n        if value <= old + step*slope/4: return i\n    return -1",
+    "tests": [
+      [
+        [
+          10,
+          -4,
+          [
+            [
+              1,
+              9
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          20,
+          -8,
+          [
+            [
+              4,
+              19
+            ],
+            [
+              2,
+              16
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          7,
+          -12,
+          [
+            [
+              1,
+              6
+            ]
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          4,
+          -4,
+          []
+        ],
+        -1
+      ],
+      [
+        [
+          10,
+          -4,
+          [
+            [
+              5,
+              11
+            ],
+            [
+              2,
+              8
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          14,
+          -8,
+          [
+            [
+              3,
+              12
+            ],
+            [
+              2,
+              13
+            ]
+          ]
+        ],
+        -1
+      ]
+    ],
+    "hint": "Is every improvement sufficient? Compare a large step and a small step with the same observed decrease.",
+    "trap": "The shortcut accepts any decrease. It overlooks how much improvement the local slope and proposed step predict. Evaluate the threshold for each proposal, including equality.",
+    "field": [
+      "Use a Python notebook to evaluate `f(t) = t*t` from t equal to three along direction negative six. The directional derivative at the start is negative 36. Try steps 2, 1, 0.75 and 0.5 in that order.",
+      "For each step compute the new point, its loss and the permitted upper bound. Compare the first acceptable index for constants 0.25 and 0.5.",
+      "Save the two tables. The larger constant must demand at least as much improvement for every step. Explain when additional objective evaluations can justify their cost."
+    ],
+    "refs": [
+      "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=478",
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.line_search.html",
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html"
+    ]
+  },
+  {
+    "s": 16,
+    "key": "ridge-shrinkage",
+    "title": "Balance fit against coefficient size",
+    "why": "Regularization adds a preference to the training objective. Ridge regression adds a penalty proportional to the sum of squared coefficients. For one feature and no intercept, setting the derivative to zero adds the penalty strength to the denominator of the usual least-squares coefficient. Increasing a positive penalty therefore pulls the estimate toward zero. This can reduce sensitivity to small changes in data while introducing bias. Feature units affect how strongly the penalty acts.",
+    "er": "Two schedules can cover the same shipments, but one requires much larger shifts in staffing. A planner can penalize large departures from a reference schedule when comparing them.",
+    "demo": "errors = [1,-2]\ncoefficient = 3\npenalty = 2\nprint(sum(e*e for e in errors) + penalty * coefficient**2)",
+    "steps": [
+      "Square each residual and sum the results. Opposite error signs cannot cancel each other here.",
+      "Square the coefficient separately and multiply only that term by the penalty before adding it to the fit cost."
+    ],
+    "task": "x is [penalty, rows]. Penalty is an integer from 1 to 100. Rows is a nonempty list of [a,y] integer pairs between -100 and 100. Fit y = w*a by minimizing the sum of squared errors plus penalty times w squared. Return w rounded using round(value, 4). No intercept. A zero feature vector is allowed.",
+    "bad": "def solve(x):\n    penalty, rows = x\n    cross = sum(a*y for a,y in rows)\n    squared = sum(a*a for a,y in rows)\n    return round(cross / (squared + len(rows)*penalty),4)",
+    "good": "def solve(x):\n    penalty, rows = x\n    cross = sum(a*y for a,y in rows)\n    squared = sum(a*a for a,y in rows)\n    return round(cross / (squared + penalty),4)",
+    "tests": [
+      [
+        [
+          1,
+          [
+            [
+              2,
+              5
+            ]
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          2,
+          [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          4,
+          [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              7
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        ],
+        1.8333
+      ],
+      [
+        [
+          2,
+          [
+            [
+              -1,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          3,
+          [
+            [
+              2,
+              -6
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        -1.5
+      ]
+    ],
+    "hint": "Does the definition average the data term before adding regularization? How many times is the penalty charged?",
+    "trap": "The faulty denominator scales the penalty by sample size. That corresponds to averaging the squared errors before penalizing. The specified objective sums errors and adds a single penalty term.",
+    "field": [
+      "In a scikit-learn notebook fit `Ridge(alpha=1, fit_intercept=False)` on a single feature with three observations. Compare coef_ with your closed-form estimate.",
+      "Repeat with alpha equal to 10 and 100 using the same input. Compare coefficient magnitudes and the unpenalized residual sum of squares.",
+      "Retain the three coefficients and fit costs. Require hand estimates to match the model at four decimal places. Explain why comparing only the training error could favor too little regularization."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/linear_model.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html"
+    ]
+  },
+  {
+    "s": 17,
+    "key": "group-time-leakage",
+    "title": "Hold out new sites and future observations",
+    "why": "An evaluation split defines what kind of future use a score represents. Randomly separating rows can place observations from the same facility on both sides. A time-only split can still expose the model to facility-specific patterns that would be unavailable when starting at a new site. To evaluate future performance on unseen sites, enforce both group separation and chronological order. This may discard data and yield wider uncertainty. The choice must follow the deployment question.",
+    "er": "When evaluating a new scheduling method for an unfamiliar ER, prior shifts at that same desk give an advantage that a genuinely new deployment lacks.",
+    "demo": "train = {\"east\",\"south\"}\ntest = {\"west\",\"south\"}\nprint(len(train & test))",
+    "steps": [
+      "Braces create sets of distinct site identifiers. The ampersand selects sites represented in both groups.",
+      "Count the shared sites rather than their shift records. Repeated shifts from one facility represent one source of overlap."
+    ],
+    "task": "x is [training, evaluation]. Each side is a list of [site, time] where site is a nonempty string and time is an integer day. Return a Boolean that is true only for nonempty sides, no site in common and every training time strictly earlier than every evaluation time. Equal times fail.",
+    "bad": "def solve(x):\n    train, test = x\n    if not train or not test: return False\n    return max(t for s,t in train) < min(t for s,t in test)",
+    "good": "def solve(x):\n    train, test = x\n    if not train or not test: return False\n    a = {s for s,t in train}\n    b = {s for s,t in test}\n    return a.isdisjoint(b) and max(t for s,t in train) < min(t for s,t in test)",
+    "tests": [
+      [
+        [
+          [
+            [
+              "A",
+              1
+            ]
+          ],
+          [
+            [
+              "B",
+              2
+            ]
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          [
+            [
+              "A",
+              1
+            ]
+          ],
+          [
+            [
+              "A",
+              2
+            ]
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [],
+          [
+            [
+              "B",
+              1
+            ]
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            [
+              "X",
+              1
+            ],
+            [
+              "Y",
+              4
+            ]
+          ],
+          [
+            [
+              "Z",
+              4
+            ]
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            [
+              "A",
+              2
+            ],
+            [
+              "B",
+              1
+            ]
+          ],
+          [
+            [
+              "C",
+              5
+            ],
+            [
+              "B",
+              6
+            ]
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            [
+              "X",
+              3
+            ],
+            [
+              "X",
+              2
+            ]
+          ],
+          [
+            [
+              "Z",
+              5
+            ],
+            [
+              "Q",
+              4
+            ]
+          ]
+        ],
+        true
+      ]
+    ],
+    "hint": "Can dates be perfectly ordered while a model recognizes facilities it has already seen? Which boundary is the score intended to represent?",
+    "trap": "Checking time alone lets repeated sites appear on both sides. Enforce disjoint sets of site IDs as well as a strict forward time split.",
+    "field": [
+      "In a scikit-learn notebook generate three sites with six dated shifts each. Inspect the row indices produced separately by GroupKFold and TimeSeriesSplit after ordering the rows by date.",
+      "Print overlapping sites and the latest training versus earliest test day for each fold. Build one custom split that reserves a new site and a later period.",
+      "Keep the index table and the number of unused rows. Verify zero shared sites and strict time separation for the custom split. Explain what statistical precision the smaller sample may cost."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html",
+      "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html",
+      "https://scikit-learn.org/stable/common_pitfalls.html"
+    ]
+  },
+  {
+    "s": 17,
+    "key": "training-imputation",
+    "title": "Fit missing-value repair only on training rows",
+    "why": "Imputation replaces missing measurements with values calculated from data. Even a simple median is a fitted parameter because it depends on which observations you let the preprocessing step see. Fit it on known training values and reuse it unchanged for evaluation. Otherwise distant test observations can influence every repaired row, leaking future information into the experiment. This policy also needs a response when the training feature contains no measured values at all.",
+    "er": "An ER manager sets a planning baseline using completed shifts. Recomputing the baseline with tomorrow’s staffing record would give yesterday’s simulated plan knowledge it could never have had.",
+    "demo": "import statistics\nvalues = [None,0,3,8]\nknown = [v for v in values if v is not None]\nprint(statistics.median(known))",
+    "steps": [
+      "None marks missing data. The comprehension deliberately keeps a measured zero, which is meaningful.",
+      "Arrange the retained values in order and identify the middle observation. A median with two middle observations uses their average."
+    ],
+    "task": "x is [training, evaluation]. Each list contains integers or null values. Replace only null entries of evaluation with the median of non-null training entries. Preserve order, length and measured zeroes. If training provides no observations leave missing entries null. Return the resulting list without mutating either input.",
+    "bad": "def solve(x):\n    from statistics import median\n    train, test = x\n    known = [v for v in train + test if v is not None]\n    fill = median(known) if known else None\n    return [fill if v is None else v for v in test]",
+    "good": "def solve(x):\n    from statistics import median\n    train, test = x\n    known = [v for v in train if v is not None]\n    fill = median(known) if known else None\n    return [fill if v is None else v for v in test]",
+    "tests": [
+      [
+        [
+          [
+            2,
+            4
+          ],
+          [
+            null
+          ]
+        ],
+        [
+          3
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            null,
+            100
+          ]
+        ],
+        [
+          2,
+          100
+        ]
+      ],
+      [
+        [
+          [
+            null
+          ],
+          [
+            4,
+            null
+          ]
+        ],
+        [
+          4,
+          null
+        ]
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            null,
+            0,
+            6
+          ],
+          [
+            null,
+            0
+          ]
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            4,
+            5,
+            8
+          ],
+          [
+            null
+          ]
+        ],
+        [
+          4.5
+        ]
+      ]
+    ],
+    "hint": "Can changing an observed test value alter a different missing test value? Which step was allowed to learn from the future?",
+    "trap": "The combined median includes evaluation rows. Estimate the fill statistic once on observed training values, then freeze it while processing all later rows.",
+    "field": [
+      "In a notebook fit scikit-learn’s SimpleImputer with strategy median on the feature values 1, 2 and 7 arranged as one column. Transform an evaluation column containing np.nan and 30.",
+      "Increase the second evaluation value to 3000. Transform again without refitting. Inspect statistics_ and the two repaired columns.",
+      "Save both outputs. The imputed entry must remain 2 in both. Explain what information a missingness indicator could add when absence is systematic."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/impute.html",
+      "https://scikit-learn.org/stable/common_pitfalls.html"
+    ]
+  },
+  {
+    "s": 17,
+    "key": "neighbor-vote",
+    "title": "Build a nearest-neighbor classifier",
+    "why": "A nearest-neighbor classifier predicts by consulting similar labeled observations. A distance function says what similar means. In this one-dimensional example, absolute difference ranks neighbors. The chosen count k controls how local the decision is. A small neighborhood can be sensitive to an unusual point. A larger one can erase a meaningful local pattern. Deterministic tie handling is essential when multiple observations sit at the boundary. In multiple dimensions, feature scales also shape the neighborhood.",
+    "er": "A shift planner estimates likely supply demand by examining past shifts with similar arrival counts. A shift exactly as far above the target as another is below it creates a tie.",
+    "demo": "values = [13,4,8]\nquery = 9\norder = sorted(range(len(values)), key=lambda i:abs(values[i]-query))\nprint(order[0])",
+    "steps": [
+      "The range generates original row indices. The key function assigns each index its distance from the query.",
+      "The sorted list contains indices in distance order. Its first item is a row number, distinct from the value in that row."
+    ],
+    "task": "x is [query,k,rows]. Rows is a nonempty list of [feature,label] integer pairs, label 0 or 1. Query is an integer and k is odd from 1 through the number of rows. Select k rows with smallest absolute distance to the query, retaining input order on ties. Return the majority label as integer 0 or 1.",
+    "bad": "def solve(x):\n    q,k,rows = x\n    nearest = sorted(rows,key=lambda row:abs(row[0]-q))\n    return nearest[0][1]",
+    "good": "def solve(x):\n    q,k,rows = x\n    nearest = sorted(rows,key=lambda row:abs(row[0]-q))[:k]\n    return int(sum(y for a,y in nearest) > k//2)",
+    "tests": [
+      [
+        [
+          4,
+          1,
+          [
+            [
+              2,
+              0
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          5,
+          3,
+          [
+            [
+              5,
+              0
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          [
+            [
+              -2,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          3,
+          3,
+          [
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              10,
+              1
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          4,
+          3,
+          [
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          10,
+          1,
+          [
+            [
+              11,
+              0
+            ],
+            [
+              9,
+              1
+            ]
+          ]
+        ],
+        0
+      ]
+    ],
+    "hint": "What changes when k increases from one to three? Must the closest observation agree with the local majority?",
+    "trap": "The faulty classifier always selects the closest single label. Use all k selected observations, with original order deciding equal distances.",
+    "field": [
+      "Create a scikit-learn notebook using KNeighborsClassifier. Fit integer labels for five one-dimensional points where the central point is the lone positive class.",
+      "Predict at that central location with one and three neighbors. Inspect kneighbors to see the corresponding distances and indices. Avoid equal distances at the selection boundary for this comparison.",
+      "Keep the two predictions and neighbor lists. Verify the vote changes when k increases. Explain when a larger neighborhood could smooth away a rare pattern."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html",
+      "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html"
+    ]
+  },
+  {
+    "s": 17,
+    "key": "tree-impurity",
+    "title": "Weight the leaves of a decision tree",
+    "why": "A classification tree divides data into groups called leaves. Gini impurity measures label mixing. In a binary leaf with positive fraction p, the impurity is twice p times one minus p. It is zero for one class and greatest for an even split. To evaluate a candidate split, average child impurities in proportion to the number of observations reaching each child. Equal weighting lets a tiny clean group look more important than its actual contribution.",
+    "er": "Compare stock errors across a tiny storage cart and a central supply room. An overall per-item measure should give the larger inventory proportionally more influence.",
+    "demo": "p = 3 / 4\nmix = 1 - p*p - (1-p)*(1-p)\nprint(round(mix,3))",
+    "steps": [
+      "The two class fractions sum to one. Squaring each gives the chance that two independent draws both have that class.",
+      "Subtracting the same-class probabilities from one leaves the chance the two labels differ. Round only after subtracting."
+    ],
+    "task": "x is [[left_zero,left_one],[right_zero,right_one]], two child class-count pairs of nonnegative integers up to 10000. Each pair has positive total. Return the sample-weighted mean of the two child Gini impurities using round(value, 4). No parent subtraction is required.",
+    "bad": "def solve(x):\n    scores = []\n    for a,b in x:\n        p = b/(a+b)\n        scores.append(2*p*(1-p))\n    return round(sum(scores)/2,4)",
+    "good": "def solve(x):\n    total = sum(a+b for a,b in x)\n    weighted = sum(2*a*b/(a+b) for a,b in x)\n    return round(weighted/total,4)",
+    "tests": [
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        0.25
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        0.1
+      ],
+      [
+        [
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        0.4167
+      ],
+      [
+        [
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        0.5
+      ],
+      [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        0.15
+      ]
+    ],
+    "hint": "If one leaf contains ninety percent of all examples, should the other leaf carry half the score? Which count defines the probability of reaching a leaf?",
+    "trap": "The flawed average gives both children half the weight. Weight each impurity by its sample fraction so the score represents a random training observation.",
+    "field": [
+      "Fit a scikit-learn DecisionTreeClassifier with max_depth=1 and criterion gini to two feature values. Give one feature group a single example of each class and the other eight zero labels.",
+      "Inspect tree_.impurity and tree_.n_node_samples. Compute both the unweighted and the size-weighted average of the two leaf impurities.",
+      "Retain class counts, impurity values and the calculation. The weighted child score should equal 0.1. Explain why improving this training criterion does not guarantee better future accuracy."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/tree.html",
+      "https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html"
+    ]
+  },
+  {
+    "s": 17,
+    "key": "threshold-cost",
+    "title": "Choose a decision threshold by explicit cost",
+    "why": "A score ranks examples, while a threshold turns that score into an action. Missing an important event and initiating unnecessary work often carry different costs. On a validation set, multiply each kind of mistake by its assigned cost and choose a threshold minimizing the total. Decide tie handling before inspecting the final test set. A threshold selected today may perform differently if the event rate, cost assumptions or quality of the scores changes.",
+    "er": "A supply desk balances extra stock checks against missed shortages. A verification trip and an unexpected stockout consume different amounts of time.",
+    "demo": "false_alarms = 7\nmisses = 3\nprint(false_alarms + 4*misses)",
+    "steps": [
+      "The first count measures unnecessary actions. The second count measures missed events with a cost four times as large.",
+      "Multiply only the second count by its unit cost, then add the first. The result is a cost in units of one unnecessary action."
+    ],
+    "task": "x is [miss_cost, rows]. Miss cost is a positive integer. Rows is a list of [score,label] with integer score from 0 through 100 and label 0 or 1. Predict 1 if score >= threshold. Each false positive costs 1 and each missed positive costs miss_cost. Return the cheapest threshold among 25, 50 and 75. Choose the highest threshold on ties, including no rows.",
+    "bad": "def solve(x):\n    cost,rows = x\n    def loss(t):\n        return sum((score >= t) != bool(y) for score,y in rows)\n    return min([75,50,25],key=loss)",
+    "good": "def solve(x):\n    cost,rows = x\n    def loss(t):\n        return sum(cost if y else 1 for score,y in rows if (score>=t)!=bool(y))\n    return min([75,50,25],key=loss)",
+    "tests": [
+      [
+        [
+          1,
+          [
+            [
+              60,
+              1
+            ],
+            [
+              15,
+              0
+            ]
+          ]
+        ],
+        50
+      ],
+      [
+        [
+          4,
+          [
+            [
+              35,
+              1
+            ],
+            [
+              37,
+              0
+            ],
+            [
+              42,
+              0
+            ]
+          ]
+        ],
+        25
+      ],
+      [
+        [
+          3,
+          []
+        ],
+        75
+      ],
+      [
+        [
+          3,
+          [
+            [
+              55,
+              1
+            ],
+            [
+              61,
+              0
+            ]
+          ]
+        ],
+        50
+      ],
+      [
+        [
+          1,
+          [
+            [
+              75,
+              1
+            ],
+            [
+              50,
+              0
+            ]
+          ]
+        ],
+        75
+      ],
+      [
+        [
+          2,
+          [
+            [
+              25,
+              1
+            ],
+            [
+              24,
+              0
+            ]
+          ]
+        ],
+        25
+      ]
+    ],
+    "hint": "Could two policies make the same number of errors but incur different costs? What happens when a score equals the threshold?",
+    "trap": "The faulty loss counts errors equally. Charge missed positives at the configured rate before comparing candidate thresholds. Visit thresholds in tie-preference order.",
+    "field": [
+      "Open a Python notebook and use sklearn.metrics.confusion_matrix with labels=[0,1] on a small synthetic validation set. Compute a matrix for each of the three thresholds.",
+      "Choose scores that produce a tradeoff between false alarms and misses. Sweep miss costs from one through five without changing the scores. Keep the independent test rows sealed.",
+      "Save the cost grid and selected threshold at each cost. Verify each selection attains the minimum with the declared tie rule. Explain why threshold selection belongs outside final evaluation."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/classification_threshold.html",
+      "https://scikit-learn.org/stable/modules/model_evaluation.html"
+    ]
+  },
+  {
+    "s": 17,
+    "key": "probability-score",
+    "title": "Penalize confident probability errors",
+    "why": "Two forecasting systems can predict identical labels while assigning very different probabilities. The binary Brier score averages squared differences between predicted probabilities and observed zero-or-one outcomes. Lower values indicate better probability predictions on the evaluated examples. Squaring emphasizes large errors, especially confident wrong predictions. The score captures more than calibration, so use a reliability diagram to inspect whether events really occur at the frequencies a model announces. A single score cannot locate every weak subgroup.",
+    "er": "A desk forecasting the likelihood of late deliveries should distinguish a near certainty from a slight possibility. Promising near certainty for a shipment that arrives on time can cause unnecessary preparation.",
+    "demo": "forecast = 0.8\noutcome = 0\nprint(round((forecast - outcome)**2,3))",
+    "steps": [
+      "The forecast is the probability assigned to a positive event. The observed label indicates whether that event happened.",
+      "Subtract the observed value and square the signed difference. Compare the penalty with the one a less confident forecast would receive."
+    ],
+    "task": "x is a nonempty list of [percent,label] pairs. Percent is an integer probability from 0 to 100 and label is integer 0 or 1. Return the mean squared difference between percent divided by 100 and label, with round(value, 4) applied only after averaging. Use integer hundredths for intermediate differences to avoid drift.",
+    "bad": "def solve(x):\n    return round(sum(abs(p-100*y) for p,y in x)/(100*len(x)),4)",
+    "good": "def solve(x):\n    return round(sum((p-100*y)**2 for p,y in x)/(10000*len(x)),4)",
+    "tests": [
+      [
+        [
+          [
+            100,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            50,
+            1
+          ]
+        ],
+        0.25
+      ],
+      [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            100,
+            0
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            80,
+            1
+          ],
+          [
+            20,
+            0
+          ]
+        ],
+        0.04
+      ],
+      [
+        [
+          [
+            90,
+            0
+          ],
+          [
+            90,
+            1
+          ]
+        ],
+        0.41
+      ],
+      [
+        [
+          [
+            25,
+            1
+          ],
+          [
+            75,
+            0
+          ]
+        ],
+        0.5625
+      ]
+    ],
+    "hint": "Which operation should happen before averaging the residuals? What factor converts a squared percentage-point distance back to a squared probability?",
+    "trap": "The implementation computes absolute error. Squaring each difference before averaging changes how confident errors contribute and requires a squared conversion factor.",
+    "field": [
+      "In scikit-learn use brier_score_loss on labels [1,0,0,1]. Compare a model predicting [0.6,0.4,0.6,0.6] with one predicting [0.99,0.01,0.99,0.99].",
+      "Threshold both probability lists at 0.5 to verify identical classifications. Then compare the squared loss from the third example alone.",
+      "Store both scores, labels and third-row penalties. The more confident model should have the higher Brier loss here. Explain why four examples cannot establish calibration."
+    ],
+    "refs": [
+      "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html",
+      "https://scikit-learn.org/stable/modules/calibration.html"
+    ]
+  },
+  {
+    "s": 17,
+    "key": "subgroup-recall",
+    "title": "Separate missing evidence from a measured gap",
+    "why": "An overall recall score can conceal a subgroup where many positive cases are missed. Group recall divides detected positives by actual positives within that group. A subgroup with no actual positives provides no information about recall. Treating it as perfect or zero can invent a disparity or hide one. Keep a count of observations for each estimate. Even a precisely calculated gap based on small samples is uncertain and cannot explain its own cause.",
+    "er": "When comparing two dispatch desks on handling late deliveries, a desk that had no late shipments gives no evidence about how often its team recognizes lateness.",
+    "demo": "groups = [(2,4),(3,3),(0,0)]\nusable = [hit/total for hit,total in groups if total]\nprint(len(usable))",
+    "steps": [
+      "Each pair contains detected and actual positives. A zero denominator is excluded before division.",
+      "Count how many groups have an estimable rate. A group with zero detections and a positive denominator would still count."
+    ],
+    "task": "x is a list of [true_positive,false_negative] nonnegative integer pairs, one per group. Compute recall for each group with at least one actual positive. Return the largest valid recall minus the smallest using round(value, 4). Return null if fewer than two groups have a defined recall.",
+    "bad": "def solve(x):\n    rates = [a/(a+b) if a+b else 0 for a,b in x]\n    return round(max(rates)-min(rates),4) if len(rates)>1 else None",
+    "good": "def solve(x):\n    rates = [a/(a+b) for a,b in x if a+b > 0]\n    return round(max(rates)-min(rates),4) if len(rates)>1 else None",
+    "tests": [
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        0.25
+      ],
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        0.5
+      ],
+      [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        1
+      ],
+      [
+        [],
+        null
+      ],
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            5,
+            5
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        0
+      ]
+    ],
+    "hint": "What evidence distinguishes a missed event from a group that never experienced any positive events? How many defined rates are needed for a comparison?",
+    "trap": "Filling an undefined recall with zero treats missing evidence as observed failure. Exclude those rates from the gap while reporting which groups lack evidence.",
+    "field": [
+      "Use a pandas DataFrame containing invented site, truth and prediction columns. Group by site, count actual positives, and compute detections inside each group.",
+      "Add a site containing only negative observations. Verify its recall appears as missing, then add one missed positive and rerun the group summary.",
+      "Save both tables with denominators displayed. The new site should move from undefined recall to a measured zero. Explain why a single observed case leaves substantial uncertainty."
+    ],
+    "refs": [
+      "https://fairlearn.org/main/user_guide/assessment/common_fairness_metrics.html",
+      "https://scikit-learn.org/stable/modules/model_evaluation.html"
+    ]
+  },
+  {
+    "s": 17,
+    "key": "standardized-difference",
+    "title": "Compare groups under the same population mix",
+    "why": "A workflow introduced mainly at busy sites may look slower even when it reduces processing time within each site type. Standardization first compares results inside comparable groups and then weights those differences by one chosen target population. This separates the within-group comparison from unequal population composition. Interpreting the result causally also needs justified assumptions about confounders, comparable alternatives and measurement. No weighted formula by itself proves that a workflow caused an observed change.",
+    "er": "A coordinator compares two handoff procedures across quiet and busy shifts. Using the same quiet-to-busy mix for both makes the scheduling comparison easier to interpret.",
+    "demo": "effects = [4,-2]\nweights = [3,1]\nprint(sum(e*w for e,w in zip(effects,weights)) / sum(weights))",
+    "steps": [
+      "Zip pairs each group difference with its target population weight. A negative effect retains its sign.",
+      "Add the weighted contributions, then divide by total weight. Compare the result with giving the two groups equal influence."
+    ],
+    "task": "x is a nonempty list of [target_count, old_mean, new_mean] integer triples. Counts are nonnegative with positive total. Means are fixed group values in minutes. Return the target-weighted average time saved, using old_mean minus new_mean, rounded with round(value, 4). Zero-weight groups contribute nothing.",
+    "bad": "def solve(x):\n    return round(sum(old-new for n,old,new in x)/len(x),4)",
+    "good": "def solve(x):\n    total = sum(n for n,old,new in x)\n    return round(sum(n*(old-new) for n,old,new in x)/total,4)",
+    "tests": [
+      [
+        [
+          [
+            1,
+            8,
+            5
+          ],
+          [
+            1,
+            10,
+            9
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            3,
+            8,
+            5
+          ],
+          [
+            1,
+            10,
+            9
+          ]
+        ],
+        2.5
+      ],
+      [
+        [
+          [
+            0,
+            8,
+            20
+          ],
+          [
+            2,
+            5,
+            5
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            6,
+            7,
+            9
+          ]
+        ],
+        -2
+      ],
+      [
+        [
+          [
+            3,
+            12,
+            10
+          ],
+          [
+            9,
+            8,
+            11
+          ]
+        ],
+        -1.75
+      ],
+      [
+        [
+          [
+            4,
+            9,
+            8
+          ],
+          [
+            2,
+            7,
+            4
+          ]
+        ],
+        1.6667
+      ]
+    ],
+    "hint": "How much influence should a group with no target members have? Is the target a population of observations or an equal mix of named groups?",
+    "trap": "The shortcut treats all groups equally. Multiply each difference by its target count and normalize by the total target population. This still requires a defensible choice of adjustment variables.",
+    "field": [
+      "Create two synthetic shift strata in a Python notebook with one-minute savings within each stratum. Put most of the new workflow observations in the slower stratum and most old ones in the faster stratum.",
+      "Compute the unadjusted difference and the standardized difference for an equal target mix. Choose stratum means far enough apart to reverse the unadjusted comparison.",
+      "Save the group counts and both estimates. Verify the standardized saving is exactly one minute. Identify one unmeasured factor that could still undermine a causal interpretation."
+    ],
+    "refs": [
+      "https://www.pywhy.org/dowhy/main/user_guide/causal_tasks/estimating_causal_effects/index.html",
+      "https://docs.python.org/3/library/statistics.html"
+    ]
+  },
+  {
+    "s": 18,
+    "key": "stable-logloss",
+    "title": "Compute cross-entropy without overflow",
+    "why": "A classifier emits raw class scores called logits. Softmax converts them to probabilities by exponentiating and dividing by a shared sum. Cross-entropy for one known class is the negative logarithm of its assigned probability. Exponentiating a very large score can overflow. Subtracting the largest logit from every score preserves their ratios and makes the largest exponential one. Work in log space when subtracting the correct class score to retain accuracy even for very small probabilities.",
+    "er": "The ER dispatch desk can compare arrival delays relative to the earliest crew. Subtracting the same clock time from all estimates preserves every gap between crews.",
+    "demo": "import math\nscores = [804, 803]\nshifted = [s - max(scores) for s in scores]\nprint(round(sum(math.exp(s) for s in shifted),4))",
+    "steps": [
+      "Subtract the highest score before applying the exponential. One value is now zero and all others are nonpositive.",
+      "Exponentiate each shifted score and add the results. This remains finite even for large raw scores."
+    ],
+    "task": "x is [logits, target]. Logits is a nonempty list of integers from -1000 through 1000. Target is a valid zero-based class index. Return natural-log cross-entropy for that target using round(value, 4). With shifted scores, compute the natural log of their exponential sum minus the shifted target score. Do not round intermediate values.",
+    "bad": "def solve(x):\n    import math\n    z,y = x\n    s = [v-max(z) for v in z]\n    return round(math.log(sum(math.exp(v) for v in s))-s[0],4)",
+    "good": "def solve(x):\n    import math\n    z,y = x\n    m = max(z)\n    s = [v-m for v in z]\n    return round(math.log(sum(math.exp(v) for v in s))-s[y],4)",
+    "tests": [
+      [
+        [
+          [
+            2
+          ],
+          0
+        ],
+        0
+      ],
+      [
+        [
+          [
+            0,
+            -1,
+            2
+          ],
+          2
+        ],
+        0.1698
+      ],
+      [
+        [
+          [
+            3,
+            3
+          ],
+          1
+        ],
+        0.6931
+      ],
+      [
+        [
+          [
+            1000,
+            999
+          ],
+          0
+        ],
+        0.3133
+      ],
+      [
+        [
+          [
+            4,
+            4,
+            -1
+          ],
+          2
+        ],
+        5.6965
+      ],
+      [
+        [
+          [
+            -1000,
+            -1000,
+            -1000
+          ],
+          0
+        ],
+        1.0986
+      ],
+      [
+        [
+          [
+            1000,
+            -1000
+          ],
+          1
+        ],
+        2000
+      ]
+    ],
+    "hint": "If you permute the scores and move the target index with them, should the loss change? Which input selects the class to evaluate?",
+    "trap": "The flawed function always evaluates class zero. Select the actual target position after shifting. Equal scores or a target at index zero can conceal this defect.",
+    "field": [
+      "In a CPU PyTorch notebook create a float64 tensor of shape (1,3) and a one-element integer target. Compare torch.nn.CrossEntropyLoss with your implementation.",
+      "Add 1000 to all logits and rerun. Next permute the class order and update the target index to identify the same class.",
+      "Keep all three losses and corresponding targets. Require agreement within 0.0001. Explain why passing already normalized probabilities to this loss changes the calculation."
+    ],
+    "refs": [
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html",
+      "https://docs.pytorch.org/docs/2.16/generated/torch.logsumexp.html"
+    ]
+  },
+  {
+    "s": 18,
+    "key": "batch-sgd",
+    "title": "Update a weight and bias together",
+    "why": "A linear neuron predicts weight times input plus bias. For mean squared error, a residual contributes twice its value to the bias gradient and twice its value times the input to the weight gradient. Both gradients must describe one common parameter snapshot. Updating the weight before computing the bias gradient changes the predictions and mixes two different states. Compute the whole batch first. One successful step alone does not establish convergence or generalization.",
+    "er": "A desk estimates delivery time from a fixed preparation delay and time per cart. Recalculating one parameter midway through a review would mix two versions of the forecast.",
+    "demo": "weight, bias = 2, 1\nfeature, target = 3, 5\nerror = weight*feature + bias - target\nprint([2*error*feature, 2*error])",
+    "steps": [
+      "Calculate one prediction from the original weight and bias. Subtract the target to obtain the signed residual.",
+      "Differentiate the square with respect to the prediction. The input scales only the weight’s contribution, while the bias affects each prediction equally."
+    ],
+    "task": "x is [w,b,rate_percent,rows]. W and b are integer weight and bias. Rate is an integer 1 through 100 representing a fraction of 100. Rows is a nonempty list of [feature,target] integer pairs. Values except rate are between -100 and 100. Take one simultaneous gradient descent step for mean squared error on the entire batch, without momentum. Return [new_weight,new_bias], using round(value, 4) on each.",
+    "bad": "def solve(x):\n    w,b,p,rows = x\n    scale = 2*p/(100*len(rows))\n    w -= scale*sum((w*a+b-y)*a for a,y in rows)\n    b -= scale*sum(w*a+b-y for a,y in rows)\n    return [round(w,4),round(b,4)]",
+    "good": "def solve(x):\n    w,b,p,rows = x\n    scale = 2*p/(100*len(rows))\n    dw = sum((w*a+b-y)*a for a,y in rows)\n    db = sum(w*a+b-y for a,y in rows)\n    return [round(w-scale*dw,4),round(b-scale*db,4)]",
+    "tests": [
+      [
+        [
+          1,
+          0,
+          10,
+          [
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          1,
+          0,
+          10,
+          [
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        [
+          0.2,
+          -0.4
+        ]
+      ],
+      [
+        [
+          2,
+          1,
+          25,
+          [
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          50,
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      [
+        [
+          1,
+          0,
+          10,
+          [
+            [
+              -1,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          0.8,
+          0
+        ]
+      ],
+      [
+        [
+          2,
+          1,
+          25,
+          [
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        [
+          -2.5,
+          -0.5
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          10,
+          [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        [
+          0.2,
+          0.3
+        ]
+      ]
+    ],
+    "hint": "Which version of the weight was present when the batch predictions were made? Should the bias gradient see an updated weight?",
+    "trap": "The flawed implementation recomputes errors after changing the weight. Store both gradient components from the original predictions before adjusting either parameter.",
+    "field": [
+      "Open a PyTorch CPU notebook. Create a Linear(1,1) layer, initialize both parameters to zero using torch.no_grad and use SGD with learning rate 0.1. Put two observations into column tensors.",
+      "Run zero_grad, compute mean squared error and call backward. Copy both gradients before calling step once. Compare with your arithmetic model using the same observations.",
+      "Save the initial parameters, both gradients and both updated parameters. Require agreement within 0.0001. Explain why reducing the learning rate may prevent an oversized step."
+    ],
+    "refs": [
+      "https://docs.pytorch.org/docs/2.16/generated/torch.optim.SGD.html",
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.MSELoss.html",
+      "https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html"
+    ]
+  },
+  {
+    "s": 18,
+    "key": "global-gradient-cap",
+    "title": "Clip a gradient without changing direction",
+    "why": "A sudden large gradient can cause an optimizer to jump far beyond useful parameter values. Global norm clipping treats all gradient components as one long vector. Compute its Euclidean length by summing squares and taking a square root. If the length exceeds a limit, scale every component by the same factor. This keeps the direction intact while limiting the update’s size for simple gradient descent. Clipping can conceal deeper training instability, so monitor how often it activates.",
+    "er": "When a shift allocation must shrink under a new total limit, a common scaling factor preserves staffing proportions before rounding to whole people.",
+    "demo": "import math\ngradient = [6,8]\nlength = math.sqrt(sum(g*g for g in gradient))\nprint(round(5/length,4))",
+    "steps": [
+      "Each component contributes its square, so negative inputs cannot cancel positive ones. The square root converts the total to a length.",
+      "Divide the desired length by the current length. A factor below one would shorten every component proportionally."
+    ],
+    "task": "x is [limit, gradient]. Limit is a positive integer. Gradient is a nonempty list of integers between -100 and 100. Return a list scaled uniformly to Euclidean length limit when its original length exceeds limit. Leave shorter vectors and all-zero vectors unchanged. Round each result with round(value, 4). Use exact mathematical scaling without an extra epsilon.",
+    "bad": "def solve(x):\n    limit,g = x\n    return [max(-limit,min(limit,v)) for v in g]",
+    "good": "def solve(x):\n    import math\n    limit,g = x\n    size = math.sqrt(sum(v*v for v in g))\n    scale = limit/size if size > limit else 1\n    return [round(v*scale,4) for v in g]",
+    "tests": [
+      [
+        [
+          5,
+          [
+            3,
+            4
+          ]
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            3,
+            4
+          ]
+        ],
+        [
+          1.2,
+          1.6
+        ]
+      ],
+      [
+        [
+          3,
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          [
+            6,
+            -8
+          ]
+        ],
+        [
+          3,
+          -4
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            -4
+          ]
+        ],
+        [
+          -1
+        ]
+      ],
+      [
+        [
+          2,
+          [
+            2,
+            2
+          ]
+        ],
+        [
+          1.4142,
+          1.4142
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "hint": "Can every coordinate lie below the limit while the combined vector exceeds it? Which operation preserves the ratio of nonzero components?",
+    "trap": "Clamping coordinates separately changes their ratios and can leave the total norm above the limit. Scale the entire vector using one factor derived from its original length.",
+    "field": [
+      "In a PyTorch notebook create a two-element nn.Parameter and assign a synthetic gradient of [3.0,4.0]. Record it before calling `torch.nn.utils.clip_grad_norm_([parameter], 2.0)`.",
+      "Measure the returned norm and the norm after clipping. Compare with independently clamping both coordinates. Repeat for a zero gradient.",
+      "Keep both vectors and their lengths. Require the clipped norm to be within 0.0001 of two for the first example, allowing library numerical safeguards. Explain what frequent clipping might indicate."
+    ],
+    "refs": [
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.utils.clip_grad_norm_.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.linalg.norm.html"
+    ]
+  },
+  {
+    "s": 18,
+    "key": "waveform-kernel",
+    "title": "Apply a sliding filter with stride",
+    "why": "A one-dimensional convolution layer learns a small sequence of weights and reuses it across many locations. PyTorch’s Conv1d computes cross-correlation, multiplying each window by the kernel in its stored order. Stride is the number of positions the window advances. Reusing weights lets a detector respond to similar patterns at different offsets. A larger stride saves work but may skip a short feature entirely. This exercise uses one channel with neither padding nor bias.",
+    "er": "A coordinator checks changes in cart arrivals using a short window of time bins. A scan that skips bins can miss a brief spike between two windows.",
+    "demo": "values = [2,6,4,3]\nweights = [-1,1]\nscores = [sum(a*b for a,b in zip(values[i:i+2],weights)) for i in range(3)]\nprint(scores[1])",
+    "steps": [
+      "Each starting index selects a neighboring pair. The two weights form a signed difference across that pair.",
+      "The final bracket selects the second window’s result. Check which observation is multiplied by the negative coefficient."
+    ],
+    "task": "x is [signal,kernel,stride]. Signal is a possibly empty integer list. Kernel is a nonempty integer list. Stride is a positive integer. Starting at index zero and advancing by stride, sum elementwise products of every complete window and kernel in original order. Return the integer scores as a list. Incomplete windows are skipped.",
+    "bad": "def solve(x):\n    signal,kernel,stride = x\n    n = len(kernel)\n    return [sum(a*b for a,b in zip(signal[i:i+n],reversed(kernel))) for i in range(0,len(signal)-n+1,stride)]",
+    "good": "def solve(x):\n    signal,kernel,stride = x\n    n = len(kernel)\n    return [sum(a*b for a,b in zip(signal[i:i+n],kernel)) for i in range(0,len(signal)-n+1,stride)]",
+    "tests": [
+      [
+        [
+          [
+            2,
+            1,
+            3
+          ],
+          [
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            4,
+            2
+          ],
+          [
+            -1,
+            1
+          ],
+          1
+        ],
+        [
+          3,
+          -2
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            2
+          ],
+          1
+        ],
+        []
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          [
+            2,
+            1
+          ],
+          2
+        ],
+        [
+          4,
+          10
+        ]
+      ],
+      [
+        [
+          [
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          1
+        ],
+        []
+      ],
+      [
+        [
+          [
+            3,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            -1
+          ],
+          3
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            2
+          ],
+          2
+        ],
+        [
+          8,
+          12
+        ]
+      ]
+    ],
+    "hint": "Would a symmetric kernel expose a reversal? Which direction should a rising pair activate in this particular library?",
+    "trap": "The code flips the kernel, implementing a different convention. Apply the stored weights in order to reproduce PyTorch’s cross-correlation.",
+    "field": [
+      "In PyTorch reshape a five-element float signal to (1,1,5). Use torch.nn.functional.conv1d with a weight tensor of shape (1,1,2) containing [-1,1].",
+      "Compare strides one and two, then reverse the asymmetric kernel and rerun. Check the hand calculations at every valid position.",
+      "Save both output lengths and all signed differences. Require stride two to select every other stride-one output. Explain how reduced resolution could obscure a brief event."
+    ],
+    "refs": [
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.Conv1d.html",
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.Conv2d.html"
+    ]
+  },
+  {
+    "s": 18,
+    "key": "mask-before-normalizing",
+    "title": "Exclude padded tokens from attention",
+    "why": "Attention combines values according to similarity scores between a query and candidate keys. A Boolean mask can forbid padded positions. Exclude them before normalizing the exponential weights so forbidden positions consume no share of the probability mass. Merely replacing their values with zero still lets them dilute legitimate evidence. This scalar exercise uses a single query and one-dimensional keys, where the usual square-root dimension scale is one. It defines a fallback for an empty visible set.",
+    "er": "When distributing assignments among active ER supply runners, people who are off duty should receive no share of the work. Leaving them in the denominator understates the load each available person receives.",
+    "demo": "scores = [4,4,20]\nvisible = [True,True,False]\nkept = [s for s,m in zip(scores,visible) if m]\nprint(max(kept))",
+    "steps": [
+      "Zip associates each score with the visibility of the same position. The final if clause discards forbidden positions.",
+      "Compute the largest score among eligible positions only. This gives a safe offset for the following exponential calculation."
+    ],
+    "task": "x is [query,keys,values,visible]. Query is an integer. Keys and values are equal-length integer lists and visible is a same-length Boolean list. Integers are between -20 and 20. For visible positions use score = query times key. Return the weighted mean of values using weights exp(score minus the largest visible score), rounded with round(value, 4). Return zero if none are visible.",
+    "bad": "def solve(x):\n    import math\n    q,k,v,mask = x\n    if not any(mask): return 0\n    scores = [q*a for a in k]\n    w = [math.exp(t-max(scores)) for t in scores]\n    return round(sum(a*b for a,b,m in zip(w,v,mask) if m)/sum(w),4)",
+    "good": "def solve(x):\n    import math\n    q,k,v,mask = x\n    pairs = [(q*a,b) for a,b,m in zip(k,v,mask) if m]\n    if not pairs: return 0\n    peak = max(a for a,b in pairs)\n    w = [math.exp(a-peak) for a,b in pairs]\n    return round(sum(p*b for p,(a,b) in zip(w,pairs))/sum(w),4)",
+    "tests": [
+      [
+        [
+          0,
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            true,
+            true
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          1,
+          [
+            0,
+            2
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            true,
+            false
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          1,
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            9
+          ],
+          [
+            false,
+            true,
+            true
+          ]
+        ],
+        5.5
+      ],
+      [
+        [
+          2,
+          [
+            3
+          ],
+          [
+            6
+          ],
+          [
+            true
+          ]
+        ],
+        6
+      ],
+      [
+        [
+          1,
+          [
+            1,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            true,
+            true
+          ]
+        ],
+        2.9242
+      ],
+      [
+        [
+          -1,
+          [
+            1,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            true,
+            true
+          ]
+        ],
+        1.0758
+      ],
+      [
+        [
+          2,
+          [
+            0,
+            1
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            false,
+            true
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          3,
+          [
+            7,
+            8
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            false,
+            false
+          ]
+        ],
+        0
+      ]
+    ],
+    "hint": "Should changing the score of a hidden key affect any visible result? Which terms contribute to the denominator?",
+    "trap": "The faulty version masks only the numerator. Hidden keys still receive probability mass. Determine visible positions before computing the maximum and weight sum.",
+    "field": [
+      "In a PyTorch notebook reshape one scalar query to (1,1,1,1) and two scalar keys and values to (1,1,2,1). Pass a Boolean mask [True,False] as attn_mask to scaled_dot_product_attention with dropout_p=0.",
+      "Change the masked key and value to large numbers. Compare the result before and after the change, then remove the mask to see the effect.",
+      "Keep the inputs and all three results. With one visible item its value must survive both masked calls. Explain why the same Boolean convention should be checked separately for other attention APIs."
+    ],
+    "refs": [
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.functional.scaled_dot_product_attention.html",
+      "https://arxiv.org/abs/1706.03762"
+    ]
+  },
+  {
+    "s": 18,
+    "key": "padding-pool",
+    "title": "Pool token embeddings without padding bias",
+    "why": "An embedding maps a token ID to a learned vector. Batches often pad shorter sequences until all rows have the same length. A mean embedding is a compact sequence summary, but averaging every slot makes shorter examples appear smaller when padding vectors are zero. Mask padding and divide by the real token count. This makes the summary invariant to extra padding. A simple mean still discards word order and may conceal important rare tokens.",
+    "er": "To summarize average inventory per staffed station, divide by the stations actually staffed. Extra empty placeholders in a template should leave the result unchanged.",
+    "demo": "slots = [8,4,0,0]\nkeep = [True,True,False,False]\nvalid = [v for v,m in zip(slots,keep) if m]\nprint(sum(valid) / len(valid))",
+    "steps": [
+      "Pair each scalar measurement with its inclusion flag. Make a list containing only valid measurements.",
+      "Divide the sum of those measurements by the size of the retained list. A measured zero could legitimately have a true flag."
+    ],
+    "task": "x is a possibly empty list of [first,second,keep] rows with two integer embedding coordinates between -100 and 100 and a Boolean keep flag. Return the mean vector over retained rows, rounding each coordinate with round(value, 4). If nothing is retained return [0,0]. Padding coordinates can be nonzero.",
+    "bad": "def solve(x):\n    valid = [(a,b) for a,b,k in x if k]\n    if not valid: return [0,0]\n    return [round(sum(col)/len(x),4) for col in zip(*valid)]",
+    "good": "def solve(x):\n    valid = [(a,b) for a,b,k in x if k]\n    if not valid: return [0,0]\n    return [round(sum(col)/len(valid),4) for col in zip(*valid)]",
+    "tests": [
+      [
+        [
+          [
+            1,
+            3,
+            true
+          ],
+          [
+            3,
+            9,
+            true
+          ]
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            8,
+            true
+          ],
+          [
+            0,
+            0,
+            false
+          ]
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      [
+        [],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            9,
+            9,
+            false
+          ]
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            8,
+            1,
+            true
+          ],
+          [
+            99,
+            99,
+            false
+          ],
+          [
+            0,
+            0,
+            true
+          ]
+        ],
+        [
+          4,
+          0.5
+        ]
+      ],
+      [
+        [
+          [
+            -1,
+            3,
+            true
+          ],
+          [
+            1,
+            5,
+            false
+          ]
+        ],
+        [
+          -1,
+          3
+        ]
+      ]
+    ],
+    "hint": "Would appending one more padded row change your result? Should a valid zero vector count toward the mean?",
+    "trap": "The sum correctly removed padded entries but the divisor still counted them. Use the same inclusion mask for both parts of the mean.",
+    "field": [
+      "Create a PyTorch nn.Embedding table with padding_idx=0 and manually assign two-dimensional vectors to IDs 1 and 2. Compare token rows [1,2] and [1,2,0,0].",
+      "Use the token IDs to construct a Boolean inclusion mask, sum valid vectors and divide by the count of real tokens. Compare with a direct mean over every slot.",
+      "Save the pooled vectors. The masked results should agree within 1e-6. Explain why sequences with reversed token order still cannot be distinguished by this operation."
+    ],
+    "refs": [
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.Embedding.html",
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.Module.html"
+    ]
+  },
+  {
+    "s": 18,
+    "key": "inference-mode",
+    "title": "Separate evaluation mode from gradient recording",
+    "why": "Dropout randomly removes activations during training to reduce dependence on particular pathways. Inverted dropout scales retained activations to preserve their expected value. During evaluation the dropout layer passes its input through unchanged. PyTorch’s eval method switches the behavior of modules such as dropout, while no_grad controls whether operations are recorded for differentiation. These settings address distinct concerns. A deterministic mask here makes the training arithmetic easy to inspect without claiming to measure generalization.",
+    "er": "Rehearsing a shift with some desks unavailable tests resilience. During a real capacity count, deliberately withholding those desks again would give the wrong picture.",
+    "demo": "amount = 9\nkeep_probability = 0.75\nprint(amount / keep_probability)",
+    "steps": [
+      "The input represents the value of an activation that survived a training mask.",
+      "Dividing the retained value by its survival probability compensates for the times that same activation is replaced by zero."
+    ],
+    "task": "x is [training, drop_percent, values, kept]. Training is Boolean. Drop_percent is an integer from 0 through 99. Values is a list of integers from -100 to 100. Kept is a same-length Boolean list describing a supplied training mask. In training return zero at false positions and v*100/(100-drop_percent) at true positions. During evaluation return the original values. Round each result using round(value, 4).",
+    "bad": "def solve(x):\n    training,p,values,kept = x\n    return [round(v*100/(100-p),4) if m else 0 for v,m in zip(values,kept)]",
+    "good": "def solve(x):\n    training,p,values,kept = x\n    if not training: return list(values)\n    return [round(v*100/(100-p),4) if m else 0 for v,m in zip(values,kept)]",
+    "tests": [
+      [
+        [
+          true,
+          50,
+          [
+            1,
+            2
+          ],
+          [
+            true,
+            false
+          ]
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      [
+        [
+          false,
+          50,
+          [
+            1,
+            2
+          ],
+          [
+            true,
+            false
+          ]
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          true,
+          25,
+          [
+            3,
+            -6
+          ],
+          [
+            true,
+            true
+          ]
+        ],
+        [
+          4,
+          -8
+        ]
+      ],
+      [
+        [
+          false,
+          80,
+          [
+            4
+          ],
+          [
+            false
+          ]
+        ],
+        [
+          4
+        ]
+      ],
+      [
+        [
+          true,
+          0,
+          [],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          false,
+          0,
+          [
+            1
+          ],
+          [
+            true
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          false,
+          10,
+          [
+            -9
+          ],
+          [
+            true
+          ]
+        ],
+        [
+          -9
+        ]
+      ]
+    ],
+    "hint": "Which setting governs dropout behavior? Can a training mask affect an evaluation call?",
+    "trap": "The flawed version applies a training mask on every call. Evaluation should bypass masking and scaling entirely, regardless of the supplied mask.",
+    "field": [
+      "Open a PyTorch notebook with a Dropout(0.5) layer and an input tensor of 64 ones. Inspect layer.training inside a torch.no_grad context while the layer is in training mode.",
+      "Switch to layer.eval and repeat with and without gradient recording. Compare the tensor with its input. For the training pass, inspect the set of possible output values rather than demanding a particular random count.",
+      "Save mode flags and output ranges. Require both evaluation calls to preserve every activation. Explain why disabling gradient recording alone does not turn dropout off."
+    ],
+    "refs": [
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.Dropout.html",
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.Module.html",
+      "https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html"
+    ]
+  },
+  {
+    "s": 18,
+    "key": "vision-feature-map",
+    "title": "Compute a two-dimensional feature map",
+    "why": "An image convolution layer applies the same filter across many patches. At each position a two-dimensional cross-correlation multiplies matching pixels and kernel entries, then adds those products. Sharing a filter lets it recognize a pattern at other locations without learning a separate rule for each pixel. With unit stride and no padding the edges constrain where the filter can fit. This exercise uses one grayscale channel. Real vision networks combine multiple channels and learned filters.",
+    "er": "A coordinator compares neighboring occupancy cells on a floor grid. Sliding the same small stencil around the grid reveals local patterns without changing the scoring rule from room to room.",
+    "demo": "patch = [[3,5],[1,2]]\nweights = [[1,1],[-1,-1]]\nscore = sum(patch[i][j]*weights[i][j] for i in range(2) for j in range(2))\nprint(score)",
+    "steps": [
+      "Each pair of indices chooses the same row and column from the pixel patch and the filter.",
+      "The first row adds evidence and the second subtracts it. Sum all four signed products for this single position."
+    ],
+    "task": "x is [image,kernel]. Image is a rectangular integer matrix with 2 to 20 rows and columns. Kernel is a 2 by 2 integer matrix. Return a matrix of all valid cross-correlation scores with stride one, no padding or bias and no filter reversal. Each output position uses the corresponding input position as the patch’s upper-left corner.",
+    "bad": "def solve(x):\n    image,k = x\n    h,w = len(image),len(image[0])\n    def score(r,c):\n        return sum(image[r+i][c+j]*k[j][i] for i in range(2) for j in range(2))\n    return [[score(r,c) for c in range(w-1)] for r in range(h-1)]",
+    "good": "def solve(x):\n    image,k = x\n    h,w = len(image),len(image[0])\n    def score(r,c):\n        return sum(image[r+i][c+j]*k[i][j] for i in range(2) for j in range(2))\n    return [[score(r,c) for c in range(w-1)] for r in range(h-1)]",
+    "tests": [
+      [
+        [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            5
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            12,
+            16
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              7,
+              8,
+              9
+            ]
+          ],
+          [
+            [
+              1,
+              -1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            0
+          ]
+        ]
+      ]
+    ],
+    "hint": "Would a diagonal-only filter expose exchanged coordinates? Where should a single nonzero weight in the top-right position look?",
+    "trap": "The faulty calculation transposes the kernel by exchanging row and column indices. Use matching coordinates in the patch and filter. A symmetric kernel can mask this problem.",
+    "field": [
+      "In a PyTorch notebook reshape numbers 1 through 12 into a (1,1,3,4) float tensor. Use functional.conv2d with a filter containing a single one in the upper-right position of its 2 by 2 window.",
+      "Compare the output to direct slicing of the input. Transpose the filter and identify exactly which pixels the new calculation selects.",
+      "Save both output matrices. The first map should have two rows and three columns and begin with 2. Explain why a square, symmetric test filter would be less revealing."
+    ],
+    "refs": [
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.Conv2d.html",
+      "https://docs.pytorch.org/docs/2.16/generated/torch.nn.Conv1d.html"
+    ]
+  },
+  {
+    "s": 18,
+    "key": "bootstrap-target",
+    "title": "Handle time limits in value learning",
+    "why": "A reinforcement learning agent estimates future return by combining immediate reward with a discounted estimate of later rewards. A true terminal state ends the modeled task, so no later reward is available. An external time limit can truncate data collection while the underlying process could continue. In this continuing-task example the learning target should still use the value at that last observation. A task with a genuine finite horizon needs a different definition of state and termination.",
+    "er": "Ending a dispatch training session when the instructor’s timer expires leaves a different situation from completing every requested transport. The unfinished work still has consequences after the recording stops.",
+    "demo": "reward, gamma = 2, 0.75\nnext_values = [4,8,3]\nprint(reward + gamma*max(next_values))",
+    "steps": [
+      "The maximum picks the best estimated action value available from the following state.",
+      "Apply the discount to that future estimate only. The immediate reward belongs to the current transition in full."
+    ],
+    "task": "x is [reward, gamma_percent, next_values, terminated, truncated]. Reward is an integer. Gamma_percent is an integer from 0 through 100. Next_values is a nonempty list of integer action values at the final observation. Both flags are Booleans. Return reward alone on genuine termination, including when both flags are true. Otherwise add gamma_percent/100 times the maximum next value even on external truncation. Apply round(value, 4).",
+    "bad": "def solve(x):\n    reward,p,values,terminated,truncated = x\n    if terminated or truncated: return reward\n    return round(reward + p*max(values)/100,4)",
+    "good": "def solve(x):\n    reward,p,values,terminated,truncated = x\n    if terminated: return reward\n    return round(reward + p*max(values)/100,4)",
+    "tests": [
+      [
+        [
+          2,
+          50,
+          [
+            2,
+            6
+          ],
+          false,
+          false
+        ],
+        5
+      ],
+      [
+        [
+          2,
+          50,
+          [
+            2,
+            6
+          ],
+          false,
+          true
+        ],
+        5
+      ],
+      [
+        [
+          4,
+          80,
+          [
+            8
+          ],
+          true,
+          false
+        ],
+        4
+      ],
+      [
+        [
+          1,
+          100,
+          [
+            -4,
+            -2
+          ],
+          false,
+          true
+        ],
+        -1
+      ],
+      [
+        [
+          2,
+          0,
+          [
+            5
+          ],
+          false,
+          true
+        ],
+        2
+      ],
+      [
+        [
+          1,
+          20,
+          [
+            8
+          ],
+          true,
+          true
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          90,
+          [
+            3,
+            4
+          ],
+          false,
+          true
+        ],
+        3.6
+      ]
+    ],
+    "hint": "Did the environment reach a true end, or did the observation period end? Is a future value still meaningful at that final observation?",
+    "trap": "The flawed rule removes the future estimate whenever the data collection episode stops. For this continuing task, only a true terminal state suppresses bootstrapping.",
+    "field": [
+      "Use a PyTorch notebook to make a two-row batch of identical rewards and next-state action values. Mark one transition terminated and the other externally truncated. No environment download is required.",
+      "Compare targets using a combined stop flag and a genuine termination mask. Keep the final observations from before any environment reset. Repeat with a negative maximum next value.",
+      "Record the batch and both target vectors. Only the truncated transition should change when the future estimate is nonzero. Explain when a time limit would actually be part of the task."
+    ],
+    "refs": [
+      "https://docs.pytorch.org/tutorials/intermediate/reinforcement_q_learning.html",
+      "https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/"
+    ]
+  }
+]

@@ -1,0 +1,483 @@
+[
+ {
+  "s": 4,
+  "key": "window-peak",
+  "title": "Slide a window across a signal",
+  "refs": [
+   "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+   "https://docs.python.org/3/library/collections.html"
+  ],
+  "why": "A fixed-width window covers a consecutive part of the data. When the window moves one place, only the outgoing and incoming values change. Subtract one and add the other to update a running sum. Computing each sum from scratch revisits the same records many times. This approach touches each element only a constant number of times. Initialize the best score from an actual window, especially when all values might be negative.",
+  "er": "Compare the busiest two-hour span of arrivals throughout a shift. Looking at consecutive hours in nonoverlapping pairs can miss a surge across the boundary.",
+  "demo": "a = [1,5,7,2]\ns = sum(a[:2])\nprint(s-a[0]+a[2])",
+  "steps": [
+   "The first slice contains two entries.",
+   "Remove the first item that leaves the window and add the next item that enters."
+  ],
+  "task": "x is [integers,k] with 1 <= k <= len(integers). Return the maximum sum of exactly k consecutive values. Aim for one pass after initialization.",
+  "bad": "def solve(x):\n    a,k=x\n    s=sum(a[:k])\n    best=max(0,s)\n    for i in range(k,len(a)):\n        s += a[i]-a[i-k]\n        best=max(best,s)\n    return best",
+  "good": "def solve(x):\n    a,k=x\n    s=sum(a[:k])\n    best=s\n    for i in range(k,len(a)):\n        s += a[i]-a[i-k]\n        best=max(best,s)\n    return best",
+  "tests": [
+   [
+    [
+     [
+      1,
+      3,
+      7,
+      2
+     ],
+     2
+    ],
+    10
+   ],
+   [
+    [
+     [
+      -8,
+      -2
+     ],
+     1
+    ],
+    -2
+   ],
+   [
+    [
+     [
+      -3,
+      -2,
+      1
+     ],
+     2
+    ],
+    -1
+   ],
+   [
+    [
+     [
+      0,
+      0
+     ],
+     1
+    ],
+    0
+   ],
+   [
+    [
+     [
+      2
+     ],
+     1
+    ],
+    2
+   ],
+   [
+    [
+     [
+      3,
+      4,
+      -8
+     ],
+     3
+    ],
+    -1
+   ]
+  ],
+  "hint": "Does every initial candidate represent an actual allowed window?",
+  "trap": "Starting with zero lets a nonexistent empty interval beat every negative interval. Initialize from the first legal group.",
+  "field": [
+   "Write a reference that explicitly sums each slice in windows.py. Compare with your running sum on five small lists.",
+   "Use timeit on the same generated data at two window widths. Compare execution time while holding the data length fixed.",
+   "Save the equality checks and timing units. Identify the term that changes with the width."
+  ]
+ },
+ {
+  "s": 4,
+  "key": "merge-intervals",
+  "title": "Merge overlapping windows",
+  "refs": [
+   "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+   "https://docs.python.org/3/library/functions.html"
+  ],
+  "why": "Time intervals can overlap or just touch. Sort them by their starting points and maintain the rightmost end of the current covered span. A new interval starting before that end can only extend the current span or lie entirely inside it. It cannot shorten it. A gap starts a new span. Sorting costs more than the scan on general unordered input.",
+  "er": "Two teams may reserve the same bay for overlapping maintenance windows. The same minute of unavailability should appear once in the total.",
+  "demo": "spans = sorted([[4,7],[1,5]])\nend = max(spans[0][1],spans[1][1])\nprint(end - spans[0][0])",
+  "steps": [
+   "Sort to identify the earliest start.",
+   "These two spans overlap. Use the furthest endpoint to calculate their union length."
+  ],
+  "task": "x contains half-open [start,end] integer intervals with start < end. Return the total length covered at least once. Input order is arbitrary and empty input returns 0.",
+  "bad": "def solve(x):\n    total=0\n    last=None\n    for a,b in sorted(x):\n        total+=max(0,b-max(a,last if last is not None else a))\n        last=b\n    return total",
+  "good": "def solve(x):\n    total=0\n    last=None\n    for a,b in sorted(x):\n        total+=max(0,b-max(a,last if last is not None else a))\n        last=b if last is None else max(last,b)\n    return total",
+  "tests": [
+   [
+    [
+     [
+      1,
+      5
+     ],
+     [
+      4,
+      7
+     ]
+    ],
+    6
+   ],
+   [
+    [
+     [
+      1,
+      9
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      6
+     ]
+    ],
+    8
+   ],
+   [
+    [],
+    0
+   ],
+   [
+    [
+     [
+      0,
+      5
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      7
+     ]
+    ],
+    7
+   ],
+   [
+    [
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      4
+     ]
+    ],
+    8
+   ],
+   [
+    [
+     [
+      3,
+      4
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    2
+   ]
+  ],
+  "hint": "Can a shorter interval fully inside another move the covered endpoint backward?",
+  "trap": "Overwriting the frontier with each interval’s end forgets earlier coverage. Keep the greatest end reached so far.",
+  "field": [
+   "Write a tiny independent interval checker using sets of integer positions in a test file. Compare it with your merger.",
+   "Shuffle the spans and add one completely nested interval. Confirm both checks leave the total unchanged.",
+   "Keep the smallest failing nested example and explain why a set of all positions would be expensive for huge endpoints."
+  ]
+ },
+ {
+  "s": 4,
+  "key": "weighted-path",
+  "title": "Relax a weighted route",
+  "refs": [
+   "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+   "https://docs.python.org/3/library/heapq.html"
+  ],
+  "why": "In a weighted graph, the fewest hops may take the most time. Dijkstra’s algorithm stores the cheapest discovered cost for each vertex. A priority queue selects the lowest candidate. Relaxing an edge means testing whether travel through the current node improves a known cost. A vertex can have an early expensive estimate followed by a cheaper one. The method assumes nonnegative edge weights.",
+  "er": "A direct transfer route can take longer than two connected roads. A planner should compare the total travel time rather than the number of intersections.",
+  "demo": "from heapq import heappop\noptions = [(4,\"B\"),(8,\"C\")]\ncost,node = heappop(options)\nprint(cost + 3)",
+  "steps": [
+   "A heap stores the lowest priority value at its root.",
+   "Remove the cheaper route and add the cost of one more segment."
+  ],
+  "task": "x is a list of directed [from,to,cost] edges with string vertex names and nonnegative integer costs. Return the cheapest cost from A to Z or -1 when unreachable. Cycles and parallel edges are allowed.",
+  "bad": "def solve(x):\n    import heapq\n    q=[(0,\"A\")]\n    seen={\"A\"}\n    while q:\n        d,v=heapq.heappop(q)\n        if v==\"Z\": return d\n        for a,b,c in x:\n            if a==v and b not in seen:\n                seen.add(b)\n                heapq.heappush(q,(d+c,b))\n    return -1",
+  "good": "def solve(x):\n    import heapq\n    q=[(0,\"A\")]\n    seen=set()\n    while q:\n        d,v=heapq.heappop(q)\n        if v in seen: continue\n        seen.add(v)\n        if v==\"Z\": return d\n        for a,b,c in x:\n            if a==v and b not in seen: heapq.heappush(q,(d+c,b))\n    return -1",
+  "tests": [
+   [
+    [
+     [
+      "A",
+      "Z",
+      3
+     ]
+    ],
+    3
+   ],
+   [
+    [
+     [
+      "A",
+      "Z",
+      7
+     ],
+     [
+      "A",
+      "B",
+      1
+     ],
+     [
+      "B",
+      "Z",
+      2
+     ]
+    ],
+    3
+   ],
+   [
+    [
+     [
+      "A",
+      "B",
+      5
+     ],
+     [
+      "A",
+      "B",
+      1
+     ],
+     [
+      "B",
+      "Z",
+      1
+     ]
+    ],
+    2
+   ],
+   [
+    [],
+    -1
+   ],
+   [
+    [
+     [
+      "A",
+      "B",
+      1
+     ],
+     [
+      "B",
+      "A",
+      4
+     ]
+    ],
+    -1
+   ],
+   [
+    [
+     [
+      "A",
+      "Z",
+      0
+     ]
+    ],
+    0
+   ]
+  ],
+  "hint": "When is the cheapest cost final, at the first discovery of the node or when the smallest candidate is removed?",
+  "trap": "Marking a node on insertion blocks later cheaper candidates. For nonnegative costs, finalize it when removed at minimum cost.",
+  "field": [
+   "Open routes.py and build an adjacency dictionary once before searching. Log the cost and vertex each time you pop the heap.",
+   "Run a three-edge triangle where the first direct route loses to a two-hop route. Add an unused cycle and inspect queue growth.",
+   "Keep the queue trace and two distances. Explain why scanning all edges at every removal wastes work."
+  ]
+ },
+ {
+  "s": 4,
+  "key": "lru-cache",
+  "title": "Evict the least recently used key",
+  "refs": [
+   "https://docs.python.org/3/library/collections.html",
+   "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+  ],
+  "why": "A bounded cache keeps recently used results close at hand. On a miss it must store a new key. On a hit it must also update which entry is most recent. In an ordered dictionary you can move a key to the end without rebuilding the full sequence. Evicting from the opposite end then removes the key whose latest use is farthest in the past.",
+  "er": "A workstation has space for two frequently used reference manuals. Taking an old manual out to consult it makes it recently used again.",
+  "demo": "from collections import OrderedDict\nd = OrderedDict.fromkeys([\"a\",\"b\",\"c\"])\nd.move_to_end(\"a\")\nprint(d.popitem(last=False)[0])",
+  "steps": [
+   "The initial order runs from oldest to newest.",
+   "Move a to the newest position before removing from the old end."
+  ],
+  "task": "x is [capacity, requests]. Capacity is a positive integer and requests are string keys. Begin with an empty LRU cache. Each hit refreshes recency. Return the number of cache misses.",
+  "bad": "def solve(x):\n    from collections import OrderedDict\n    k,rows=x\n    d=OrderedDict()\n    n=0\n    for r in rows:\n        if r in d: continue\n        n+=1\n        d[r]=1\n        if len(d)>k: d.popitem(last=False)\n    return n",
+  "good": "def solve(x):\n    from collections import OrderedDict\n    k,rows=x\n    d=OrderedDict()\n    n=0\n    for r in rows:\n        if r in d: d.move_to_end(r)\n        else:\n            n+=1\n            d[r]=1\n            if len(d)>k: d.popitem(last=False)\n    return n",
+  "tests": [
+   [
+    [
+     2,
+     [
+      "a",
+      "b"
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     2,
+     [
+      "a",
+      "b",
+      "a",
+      "c",
+      "a"
+     ]
+    ],
+    3
+   ],
+   [
+    [
+     2,
+     [
+      "a",
+      "b",
+      "a",
+      "c",
+      "b"
+     ]
+    ],
+    4
+   ],
+   [
+    [
+     1,
+     [
+      "a",
+      "a",
+      "b"
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     3,
+     []
+    ],
+    0
+   ],
+   [
+    [
+     1,
+     [
+      "z"
+     ]
+    ],
+    1
+   ]
+  ],
+  "hint": "When a hit occurs, does the recorded order reflect it before the next eviction?",
+  "trap": "Skipping a hit entirely leaves the ordering based on arrival. Refresh the entry even when the miss counter stays unchanged.",
+  "field": [
+   "Implement a Python comparison between first-in eviction and least-recently-used eviction. Print the cache keys after each request.",
+   "Try a repeated hot key between two different cold keys. Vary capacity by one and record how the policy changes the miss count.",
+   "Save one workload favoring each policy. State which pattern resembles your intended workload."
+  ]
+ },
+ {
+  "s": 4,
+  "key": "minimum-coins",
+  "title": "Prove a greedy choice insufficient",
+  "refs": [
+   "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+   "https://docs.python.org/3/library/math.html"
+  ],
+  "why": "A greedy rule makes the most attractive immediate choice and never revisits it. That works only when the local decision preserves an optimal solution. For unrestricted denominations a large first choice can lead to a dead end or too many small pieces. Dynamic programming compares every possible last piece for each total and stores the best earlier count. Position zero needs no pieces. An unreachable total must remain distinct from zero.",
+  "er": "A supply clerk wants to fill an exact request with the fewest sealed bundles. Taking the largest bundle can leave a remainder that cannot be filled.",
+  "demo": "choices = [1,3,4]\ncost = [0,1,2,1,1,2]\nprint(1 + min(cost[6-c] for c in choices))",
+  "steps": [
+   "Each candidate last bundle has cost one.",
+   "Look up the previous total after removing each possible last bundle and choose the smallest achievable count."
+  ],
+  "task": "x is [sizes,target]. Sizes are distinct positive integers, available in unlimited quantities. Target ranges from 0 through 100. Return the minimum number of bundles to reach the exact target or -1 if impossible.",
+  "bad": "def solve(x):\n    sizes,n=x\n    used=0\n    for c in sorted(sizes, reverse=True):\n        q,n=divmod(n,c)\n        used+=q\n    return used if n==0 else -1",
+  "good": "def solve(x):\n    sizes,n=x\n    cost=[0]+[101]*n\n    for t in range(1,n+1):\n        for v in sizes:\n            if t>=v: cost[t]=min(cost[t],1+cost[t-v])\n    return -1 if cost[n]>100 else cost[n]",
+  "tests": [
+   [
+    [
+     [
+      1,
+      5
+     ],
+     10
+    ],
+    2
+   ],
+   [
+    [
+     [
+      1,
+      3,
+      4
+     ],
+     6
+    ],
+    2
+   ],
+   [
+    [
+     [
+      3,
+      5
+     ],
+     6
+    ],
+    2
+   ],
+   [
+    [
+     [
+      2,
+      4
+     ],
+     3
+    ],
+    -1
+   ],
+   [
+    [
+     [],
+     0
+    ],
+    0
+   ],
+   [
+    [
+     [
+      1,
+      2,
+      5
+     ],
+     8
+    ],
+    3
+   ]
+  ],
+  "hint": "Could two identical smaller bundles beat a large bundle and several single pieces?",
+  "trap": "Descending choice ignores alternative remainders. Build the best answer for every smaller target before extending it.",
+  "field": [
+   "Save both strategies as functions in bundles.py. Run a comparison across targets zero through thirty for three different size sets.",
+   "Find the first disagreement for each size set. Print the table of smaller totals that produced the best answer.",
+   "Record a counterexample and justify the base case and why a valid last bundle leaves a smaller problem."
+  ]
+ }
+]
