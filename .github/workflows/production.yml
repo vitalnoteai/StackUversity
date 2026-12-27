@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  checks: read
 concurrency:
   group: stackuversity-production
   cancel-in-progress: false
@@ -27,13 +28,25 @@ jobs:
       - run: npm ci --no-fund
       - run: npm run verify
       - run: npm audit --audit-level=high
-      - name: Apply D1 migrations, deploy and verify the public boundary
-        if: vars.CLOUDFLARE_ACCOUNT_ID != '' && vars.STACK_D1_ID != ''
-        run: npm run deploy
+      - name: Identify a native Cloudflare build for this revision
+        id: provider
         env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/hostname.mjs --provider
+      - name: Deploy from GitHub only when it is the release provider
+        if: github.repository == 'vitalnoteai/StackUversity' && vars.STACK_RELEASE_PROVIDER != 'workers' && (steps.provider.outputs.native == 'none reported' || vars.STACK_RELEASE_PROVIDER == 'github')
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          STACK_D1_ID: ${{ vars.STACK_D1_ID }}
-      - name: Report verification only
-        if: vars.CLOUDFLARE_ACCOUNT_ID == '' || vars.STACK_D1_ID == ''
-        run: echo "::notice::Build verified only. Deployment is handled by Workers Builds or is awaiting Cloudflare configuration."
+          STACK_D1_ID: ${{ secrets.STACK_D1_ID || vars.STACK_D1_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] && [ -n "$STACK_D1_ID" ]; then
+            npm run deploy
+          else
+            echo "::notice::GitHub deployment inputs incomplete. Checking for a live release from Cloudflare."
+          fi
+      - name: Verify production DNS, HTTPS and the deployed commit
+        if: always() && !cancelled() && steps.provider.outcome == 'success' && github.repository == 'vitalnoteai/StackUversity'
+        env:
+          NATIVE_BUILD: ${{ steps.provider.outputs.native }}
+        run: node scripts/hostname.mjs
