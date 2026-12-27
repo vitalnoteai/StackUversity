@@ -13,6 +13,7 @@ export type Teaching = {
   workshop?: { label: string; steps: string[]; refs: string[] };
 };
 export type Lab = {
+  primer?: import("./basics.ts").Primer;
   application?: {
     type: "review" | "trace";
     origin: string;
@@ -158,7 +159,24 @@ export function problem(l: Lab, v: number) {
   const code = src.replace(/«([^»]+)»/g, (_, token) =>
     !prediction && n++ === choice ? "____" : token.split("¬")[0],
   );
-  const ask = expand(l.task, v);
+  const goal = expand(l.task, v);
+  const ask =
+    slots.length && out !== undefined
+      ? goal
+          .replace(
+            " When asked for output, type only what appears on the screen.",
+            "",
+          )
+          .replace(
+            / Predict (?:what the repaired expression displays|whether hostname checking is enabled)\./,
+            "",
+          )
+          .replace(
+            / Fill the (strict comparison|comparison) or (report the Boolean|predict the decision for the submitted number of jobs)\./,
+            " Fill the comparison.",
+          )
+          .replace(" and predict its value.", ".")
+      : goal;
   if (v === 4 && !prediction) {
     const bad = mistake(slots[choice]);
     if (bad)
@@ -174,15 +192,18 @@ export function problem(l: Lab, v: number) {
     code,
     task:
       prediction && slots.length
-        ? ask + " Predict the result of this completed version."
+        ? l.title === "Reading files"
+          ? "Use the file description in the comment. How many lines will this program count?"
+          : "Read the completed code. What result does it produce?"
         : ask,
     answer: prediction ? out : slots[choice],
     prediction,
   };
 }
-export function check(typed: string, key: string) {
+export function check(typed: string, key: string, exactOutput = false) {
   const norm = (s: string) =>
     s.trim().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  if (exactOutput) return norm(typed) === norm(key);
   return key.split("¬").some((k) => {
     if (norm(k) === norm(typed)) return true;
     if (

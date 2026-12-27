@@ -73,6 +73,7 @@ assert.equal(ids.size, path.length);
 assert.equal(
   path.length,
   raw.length +
+    24 +
     warm.length +
     workshops.length * 5 +
     24 +
@@ -105,6 +106,9 @@ const log = {},
     raw.map((n) => ["pass." + n.id, { at: 1, value: true }]),
   );
 assert.equal(progress(path, legacy).xp, progress(raw, legacy).xp);
+assert.equal(path[progress(path, legacy).index].id, "1-basics-read");
+for (const n of path.filter((n) => n.tests[0]?.primer))
+  legacy["pass." + n.id] = { at: 1, value: true };
 assert.equal(path[progress(path, legacy).index].part, "warm");
 let entries = 0,
   table = [];
@@ -305,6 +309,8 @@ assert.equal(reviews(reps, log, 1 + 80 * 864e5).length, 0);
 const count = path.filter((a) => a.kind === "level").length;
 const report = [
   "# StackUversity progress · December 26, 2026",
+  "The private production site is online. See [release checks](RELEASE.md) and [operations](OPERATIONS.md). Keep registration closed until the owner authorizes launch.",
+  "Start with 24 Python grammar lessons in three chapters. Use node tests/basics.mjs to check the programs, comparisons, graded edits, exam forms and delayed reviews. Existing credit and drafts remain attached to their original IDs.",
   "All 24 subjects have curriculum in sequence. " +
     count +
     " short levels and " +
@@ -325,7 +331,7 @@ const report = [
     " independent coding practicals. " +
     graded +
     " positive and negative grading runs in packaged Pyodide. The workshop suite checks authored demonstrations, reference and faulty programs, learner test fixtures and delayed variants. Portfolio criteria require separate human review. Field tasks and professional outcomes were not certified automatically.",
-  "The 142 teaching chapters group activities by dependency. A learner’s own regression tests run again during implementation in all 314 workshops. Projects connect to the same Harbor dispatch record. Run node course/check-journey.mjs for 28 successive builds across 12 synthetic scenarios, progress migrations, exam checks and fault injection.",
+  "The 145 teaching chapters group activities by dependency. A learner’s own regression tests run again during implementation in all 314 workshops. Projects connect to the same Harbor dispatch record. Run node course/check-journey.mjs for 28 successive builds across 12 synthetic scenarios, progress migrations, exam checks and fault injection.",
   "Ontology engineering spans 27 five-step workshops and nine linked file assignments. Validate RDF, OWL RL, SPARQL, SHACL and PROV-O in the packaged worker. Run node course/ontology/test.mjs before release.",
   "The course includes 153 graded work assignments including 24 five-part tickets, 10 source investigations, 6 simulated incidents, one hosted release, 4 parallel compute labs, 6 linked research rounds and 6 blind coding assessments. An additional 72 delayed adapter challenges call the learner’s saved releases. Run node course/test-residency.mjs separately. Human assessment, hardware execution and field experience require separate evidence.",
   "Project Studio includes 28 solved examples tested against 233 original cases and 184 transfer cases. Run node course/check-studio.mjs for runtime checks, worked examples, deployment packages and all four original build requirements. A submission must pass the changed requirements. These tests do not establish ownership, a successful infrastructure rollout, research originality or professional competence.",
@@ -333,6 +339,11 @@ const report = [
   "| Subject | Name | Short levels | Field records | Project |\n| --- | --- | --- | --- | --- |\n" +
     table.join("\n"),
   "Continue future maintenance with HANDOFF.md. Run node course/test-stack.mjs after regenerating course data. The following original foundation and project checks are only a subset of the path.",
+  "## Python grammar checks",
+  path
+    .filter((n) => n.kind === "level" && n.tests[0]?.primer)
+    .map((n) => "- [x] " + n.title + " · " + n.id)
+    .join("\n"),
   "## Base lesson checks",
 ].join("\n\n");
 const prior = fs.readFileSync("PROGRESS.md", "utf8");

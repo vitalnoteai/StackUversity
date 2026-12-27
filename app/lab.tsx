@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Grammar, errorTip } from "./grammar";
 import { FileDown, Play, RotateCcw } from "lucide-react";
 let loaded: Promise<ArrayBuffer[]> | undefined;
 function runtime() {
@@ -121,8 +122,10 @@ export default function Lab({
   judge,
   onGrade,
   mode,
+  simple = false,
   engine = "Python",
 }: {
+  simple?: boolean;
   engine?: Engine;
   mode?: "prediction";
   code: string;
@@ -142,6 +145,27 @@ export default function Lab({
   const [program, edit] = useState(draft ?? code),
     [result, display] = useState(""),
     [busy, pending] = useState(false);
+  const [visible, see] = useState(false),
+    [more, expand] = useState(false);
+  const python = engine === "Python" && !predict && !semantic;
+  const help = python ? errorTip(result) : "";
+  function indentLine(remove = false) {
+    const box = field.current;
+    if (!box || busy) return;
+    const pos = box.selectionStart;
+    const start = program.slice(0, pos).lastIndexOf("\n") + 1;
+    const count = program.slice(start).match(/^( {1,4}|\t)/)?.[0].length ?? 0;
+    const width = remove ? -count : 4;
+    if (width + program.length > 4400) return;
+    change(
+      program.slice(0, start) +
+        (remove ? "" : "    ") +
+        program.slice(start + (remove ? count : 0)),
+    );
+    const cursor = Math.max(start, pos + width);
+    box.focus();
+    requestAnimationFrame(() => box.setSelectionRange(cursor, cursor));
+  }
   const dispose = useRef(() => {});
   useEffect(() => () => dispose.current(), []);
   function change(s: string) {
@@ -151,7 +175,12 @@ export default function Lab({
   }
   function insert(char: string) {
     const box = field.current;
-    if (!box || program.length + char.length > 4400) return;
+    if (
+      !box ||
+      program.length - (box.selectionEnd - box.selectionStart) + char.length >
+        (predict ? 220 : 4400)
+    )
+      return;
     const i = box.selectionStart;
     change(program.slice(0, i) + char + program.slice(box.selectionEnd));
     box.focus();
@@ -185,9 +214,13 @@ export default function Lab({
       <label>
         {predict
           ? "Predicted return value"
-          : judge
-            ? (semantic || engine) + " editor"
-            : "Edit the example and run it"}
+          : simple
+            ? judge
+              ? "Your code · Edit here"
+              : "Practice editor · Edit here"
+            : judge
+              ? (semantic || engine) + " editor"
+              : "Edit the example and run it"}
         <textarea
           ref={field}
           rows={
@@ -195,17 +228,35 @@ export default function Lab({
               ? 2
               : Math.min(
                   14,
-                  Math.max(judge ? 7 : 4, program.split("\n").length + 1),
+                  Math.max(
+                    simple ? 3 : judge ? 7 : 4,
+                    program.split("\n").length + 1,
+                  ),
                 )
           }
           value={program}
           onChange={(e) => change(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Tab" && !e.shiftKey) {
+            if (e.nativeEvent.isComposing) return;
+            if (
+              e.key === "Tab" &&
+              e.shiftKey &&
+              python &&
+              e.currentTarget.value
+                .slice(0, e.currentTarget.selectionStart)
+                .split("\n")
+                .at(-1)
+                ?.startsWith(" ")
+            ) {
+              e.preventDefault();
+              indentLine(true);
+              return;
+            }
+            if (e.key === "Tab" && !e.shiftKey && !predict) {
               e.preventDefault();
               insert("    ");
             }
-            if (e.key === "Enter") {
+            if (e.key === "Enter" && !predict) {
               const box = e.currentTarget,
                 line = program.slice(0, box.selectionStart).split("\n").at(-1)!;
               const pad = line.match(/^ */)?.[0] || "";
@@ -220,34 +271,91 @@ export default function Lab({
           maxLength={predict ? 220 : 4400}
         />
       </label>
+      {python && (
+        <>
+          <div className="py-tools">
+            <button type="button" disabled={busy} onClick={() => indentLine()}>
+              Indent
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => indentLine(true)}
+            >
+              Outdent
+            </button>
+            <button
+              type="button"
+              aria-pressed={visible}
+              onClick={() => see(!visible)}
+            >
+              {visible ? "Hide spaces" : "Show spaces"}
+            </button>
+          </div>
+          {visible && (
+            <div className="py-inspect">
+              <small>· = one space · → = tab · ↵ = new line</small>
+              <pre>
+                {program
+                  .replaceAll(" ", "·")
+                  .replaceAll("\t", "→")
+                  .replaceAll("\n", "↵\n")}
+              </pre>
+            </div>
+          )}
+          {/[“”‘’]/.test(program) && (
+            <div className="py-inspect">
+              <small>
+                Curly quotes cannot open or close a Python string. Keep them
+                only as part of the message.
+              </small>
+              <button
+                type="button"
+                className="link"
+                disabled={busy}
+                onClick={() =>
+                  change(program.replace(/[“”]/g, '"').replace(/[‘’]/g, "'"))
+                }
+              >
+                Convert to straight quotes
+              </button>
+            </div>
+          )}
+        </>
+      )}
       <div className="keys" aria-label="Code symbols">
-        {[
-          '"',
-          "'",
-          "(",
-          ")",
-          "+",
-          "-",
-          "*",
-          "/",
-          "=",
-          ":",
-          ...(semantic ? [";", "@", "#"] : [engine === "Python" ? "#" : ";"]),
-          "?",
-          "&",
-          "|",
-          "[",
-          "]",
-          "{",
-          "}",
-          ".",
-          ",",
-          "_",
-          "<",
-          ">",
-          "!",
-          "    ",
-        ].map((k) => (
+        {(simple && !more
+          ? ['"', "'", "(", ")", ",", ":", "="]
+          : [
+              '"',
+              "'",
+              "(",
+              ")",
+              "+",
+              "-",
+              "*",
+              "/",
+              "=",
+              ":",
+              ...(semantic
+                ? [";", "@", "#"]
+                : [engine === "Python" ? "#" : ";"]),
+              "?",
+              "&",
+              "|",
+              "[",
+              "]",
+              "{",
+              "}",
+              ".",
+              ",",
+              "_",
+              "<",
+              ">",
+              "!",
+              "    ",
+            ]
+        ).map((k) => (
           <button
             disabled={busy}
             key={k}
@@ -260,6 +368,15 @@ export default function Lab({
             {k.trim() || "⇥"}
           </button>
         ))}
+        {simple && (
+          <button
+            type="button"
+            onClick={() => expand(!more)}
+            aria-expanded={more}
+          >
+            {more ? "Less" : "More"}
+          </button>
+        )}
       </div>
       <div className="between actions">
         <button
@@ -280,7 +397,7 @@ export default function Lab({
           <RotateCcw size={15} />
           Reset
         </button>
-        {!predict && (
+        {!predict && !simple && (
           <button className="link" onClick={exportFile}>
             <FileDown size={15} />
             Save .{filename.split(".").at(-1)}
@@ -291,9 +408,21 @@ export default function Lab({
         <>
           <h3>{judge ? "Test results" : "Output"}</h3>
           <pre role="status">{result}</pre>
+          {help && (
+            <div className="py-note">
+              <b>What to check</b>
+              <span>{help}</span>
+            </div>
+          )}
         </>
       )}
-      {semantic ? (
+      {python && !simple && <Grammar />}
+      {simple ? (
+        <small>
+          Python runs here on your device. The first run downloads the
+          interpreter. Reset restores the starting code.
+        </small>
+      ) : semantic ? (
         <small>
           The isolated Python runtime loads RDFLib, OWL RL and pySHACL on this
           device. Tests include previously accepted files. Use synthetic data

@@ -1,0 +1,381 @@
+.basics .anatomy,
+.basics .first-road,
+.py-note,
+.check-instruction,
+.py-inspect {
+  background: #0b1624;
+  border: 1px solid #294359;
+  padding: 16px;
+  border-radius: 14px;
+  margin: 16px 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.basics .first-road ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: #cbd8e7;
+}
+.first-road li + li {
+  margin-top: 6px;
+}
+.first-road li::marker {
+  color: var(--mint);
+  font-weight: 700;
+}
+.anatomy .between {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.anatomy .anatomy-line,
+.py-pair,
+.py-output pre,
+.grammar-row code,
+.gap-preview pre,
+.py-inspect pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  tab-size: 4;
+  line-height: 1.65;
+}
+.anatomy .anatomy-line {
+  padding: 14px;
+  margin: 9px 0;
+  background: #070f19;
+  line-height: 1.9;
+}
+.anatomy-line code {
+  font-size: clamp(0.95rem, 2.1vw, 1.12rem);
+  color: #e2eaf7;
+}
+.anatomy-line span {
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.anatomy-line span[data-active="true"],
+.gap-preview mark {
+  color: #83fff4;
+  background: #164748;
+  outline: 2px solid #307676;
+  border-radius: 3px;
+}
+.py-switch,
+.grammar-tabs,
+.py-tools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 10px 0;
+}
+.py-switch button,
+.grammar-tabs button,
+.py-tools button,
+.py-option {
+  border: 1px solid #30465d;
+  border-radius: 9px;
+  padding: 8px 11px;
+  color: #dce9f6;
+  font-weight: 620;
+  background: #15273c;
+  min-height: 41px;
+  line-height: 1.3;
+  font-size: 0.87rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.py-switch button {
+  flex: 1 1 108px;
+}
+.py-option {
+  border: 0;
+  background: transparent;
+  padding: 5px;
+  color: var(--mint);
+}
+.py-tools button {
+  flex: 1 1 auto;
+  font-size: 0.8rem;
+}
+.py-switch button[aria-pressed="true"],
+.grammar-tabs button[aria-pressed="true"],
+.py-tools button[aria-pressed="true"] {
+  border-color: #3a9997;
+  color: #8ef7ec;
+  background: #133939;
+}
+.py-note {
+  background: #112a39;
+  color: #cde6f3;
+  margin: 12px 0;
+  padding: 12px 14px;
+}
+.py-note > b,
+.py-note span,
+.check-instruction b {
+  display: block;
+}
+.py-note b,
+.check-instruction b {
+  color: var(--mint);
+}
+.anatomy .py-note {
+  min-height: 118px;
+}
+.py-output small,
+.gap-preview small {
+  font-size: 0.83rem;
+  font-weight: 650;
+  color: var(--sub);
+}
+.py-output pre,
+.gap-preview pre {
+  margin: 6px 0 10px;
+  padding: 12px 15px;
+  color: #a2f4da;
+  border-left: 3px solid #49ccc0;
+}
+.py-pair {
+  margin: 10px 0 12px;
+}
+.check-instruction details {
+  margin-top: 7px;
+}
+.check-instruction summary,
+.syntax-book > summary {
+  cursor: pointer;
+  color: var(--mint);
+  font-weight: 650;
+  font-size: 0.93rem;
+  line-height: 1.4;
+  padding: 7px 0;
+}
+.check-instruction details > span {
+  display: block;
+  line-height: 1.55;
+}
+.syntax-book {
+  margin: 14px 0;
+  background: #0b1624;
+  border: 1px solid #2d465d;
+  border-radius: 12px;
+  padding: 4px 14px;
+  min-width: 0;
+  color: #cfdeee;
+}
+.syntax-book > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  list-style: none;
+}
+.syntax-book > summary::-webkit-details-marker {
+  display: none;
+}
+.syntax-book summary svg:last-child {
+  margin-left: auto;
+}
+.syntax-book[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.grammar-row {
+  padding: 13px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  border-top: 1px solid var(--stroke);
+  margin-top: 6px;
+}
+.grammar-row code {
+  color: var(--yellow);
+  font-size: 0.94rem;
+}
+.grammar-row strong {
+  white-space: pre-wrap;
+}
+.grammar-row span {
+  color: var(--sub);
+}
+.basics .lab textarea {
+  min-height: 86px;
+  margin-bottom: 8px;
+}
+.basics .lab .actions button {
+  min-height: 44px;
+}
+.basics .lab .actions .primary,
+.basics .lab .actions .secondary {
+  flex-grow: 1;
+}
+.basics .lab .keys button {
+  min-width: 32px;
+  min-height: 42px;
+}
+.py-inspect pre {
+  margin: 6px 0;
+  padding: 10px;
+}
+.basics .py-output pre:empty {
+  display: none;
+}
+#exercise {
+  scroll-margin-top: 95px;
+}
+#exercise .between {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#exercise .between > small {
+  color: var(--sub);
+}
+#exercise .primary {
+  min-height: 46px;
+}
+#exercise .check-instruction {
+  color: #d2dfed;
+}
+#exercise .check-instruction b {
+  margin-bottom: 4px;
+}
+#exercise .check-instruction code {
+  color: #ffdb9c;
+}
+.warm-brief,
+.work-tip {
+  border-left: 3px solid #44cbbd;
+  padding: 12px 15px;
+  border-radius: 0 10px 10px 0;
+  margin: 10px 0 16px;
+  background: #102731;
+  line-height: 1.5;
+}
+.warm-brief p:last-child,
+.work-tip p:last-child {
+  margin-bottom: 0;
+}
+.work-tip > summary {
+  cursor: pointer;
+  color: #f5d498;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.work-tip p {
+  color: #d7e4f2;
+  font-size: 0.95rem;
+}
+.work-tip {
+  border-color: #d9ad63;
+  background: #1c2632;
+}
+.work-tip code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .basics .anatomy {
+    padding: 12px;
+  }
+  .anatomy .anatomy-line {
+    padding: 10px;
+  }
+  .grammar-tabs button {
+    font-size: 0.81rem;
+    min-height: 42px;
+    padding: 7px 10px;
+  }
+  .py-tools {
+    gap: 5px;
+  }
+  .py-tools button {
+    padding: 7px 9px;
+    min-height: 42px;
+  }
+  .py-note,
+  .check-instruction {
+    padding: 12px;
+  }
+  #exercise form > .primary {
+    width: 100%;
+  }
+  .syntax-book {
+    padding-inline: 11px;
+  }
+  .basics .lab .actions {
+    flex-wrap: wrap;
+  }
+  .basics .lab .actions .primary,
+  .basics .lab .actions .secondary {
+    min-width: 45%;
+  }
+  .basics .lab .actions .link {
+    min-width: 72px;
+  }
+}
+.jr-direction .work-tip p {
+  margin: 8px 0 10px;
+}
+.jr-direction .work-tip p:last-child {
+  margin-bottom: 0;
+}
+.intro-lesson .lessonhead {
+  margin-bottom: 12px;
+}
+.intro-lesson .anatomy {
+  margin-top: 10px;
+}
+@media (max-width: 710px) {
+  .intro-lesson {
+    padding-top: 10px;
+    padding-bottom: 98px;
+  }
+  .intro-lesson .lessonhead {
+    margin-bottom: 5px;
+  }
+  .intro-lesson .journey {
+    margin-top: 12px;
+  }
+  .intro-lesson h1 {
+    font-size: clamp(1.48rem, 6.2vw, 1.85rem);
+  }
+  .intro-lesson .workbook {
+    margin-top: 12px;
+  }
+  .intro-lesson .workbook h2 {
+    margin: 10px 0;
+  }
+  .intro-lesson .workbook p {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .intro-lesson .anatomy {
+    margin: 10px 0 16px;
+    padding: 10px;
+  }
+  .intro-lesson .anatomy .anatomy-line {
+    margin: 4px 0;
+  }
+  .intro-lesson .metadata {
+    margin-top: 6px;
+  }
+  .intro-lesson .anatomy .between {
+    gap: 4px;
+  }
+  .intro-lesson .anatomy .between > strong {
+    font-size: 0.93rem;
+  }
+  .intro-lesson .anatomy .py-option {
+    padding-inline: 2px;
+  }
+  .intro-lesson .lab .keys {
+    gap: 5px;
+  }
+  .intro-lesson .lab .keys button {
+    min-width: 29px;
+  }
+}

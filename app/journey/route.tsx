@@ -14,6 +14,8 @@ import {
   Terminal,
   Trophy,
 } from "lucide-react";
+import { fieldNotes } from "../../course/coach";
+import { Rich } from "../teaching";
 import { type Log, stages } from "../../course/engine";
 import { type Entry, noun } from "../../course/stack";
 import { syllabi, title } from "../../course/journey/curriculum";
@@ -134,13 +136,53 @@ export function Roadmap({
     </section>
   );
 }
+export function ProfessionalNote({ n }: { n: Entry }) {
+  if (
+    n.tests[0]?.primer ||
+    n.warm ||
+    n.kind === "exam" ||
+    n.kind === "final" ||
+    n.work?.lane === 5 ||
+    n.practical
+  )
+    return null;
+  const [guide, pitfall] = fieldNotes[n.si];
+  const specific =
+    n.skill?.trap || n.tests[0]?.teaching?.trap || n.native?.hint;
+  const pro = n.ontology
+    ? "Before running the whole graph, write down one valid example and one minimally changed counterexample. Check which triple distinguishes the two."
+    : n.part === "test"
+      ? "Shrink the input that exposed the defect. Keep the smallest example that still fails, plus one example that should stay unchanged."
+      : n.part === "implement"
+        ? "Before writing the solution, trace the same input through the specification and your test. If the two disagree, resolve the mismatch first."
+        : n.build
+          ? "Give a teammate a clean copy of the project and only its README. Record the first step where they need your help, then fix that step."
+          : guide;
+  return (
+    <details className="work-tip">
+      <summary>Pro tip · {subjects[n.si].name}</summary>
+      <p>
+        <Rich s={pro} />
+      </p>
+      <b>Easy to miss</b>
+      <p>
+        <Rich s={specific || pitfall} />
+      </p>
+    </details>
+  );
+}
 export function Direction({ n, log }: { n: Entry; log: Log }) {
   const a = n.flow!,
     s = subjects[n.si],
     unit = a.unit,
     plan = syllabi[n.si];
   const [expanded, expand] = useState(false);
-  if (n.work?.lane === 5 || n.kind === "exam" || n.kind === "final")
+  if (
+    n.tests[0]?.primer ||
+    n.work?.lane === 5 ||
+    n.kind === "exam" ||
+    n.kind === "final"
+  )
     return (
       <section className="jr-direction wrap">
         <Position n={n} />
@@ -160,13 +202,20 @@ export function Direction({ n, log }: { n: Entry; log: Log }) {
         </small>
         <ChevronDown size={17} />
       </button>
-      {a.cursor === 1 && !expanded && <p>{unit.why}</p>}
+      {a.cursor === 1 && !expanded && (
+        <p>
+          {n.id === "1-start-1"
+            ? "You’ve practiced editing short programs. Now work toward a message you can write from an empty editor."
+            : unit.why}
+        </p>
+      )}
       {!expanded && a.cursor !== 1 && (
         <small>
           Building {n.kind === "cap" ? s.capstone!.title : s.project.title} ·{" "}
           {noun(n)}
         </small>
       )}
+      <ProfessionalNote n={n} />
       {expanded && (
         <div className="jr-stack">
           <p>{plan.transfer}</p>
@@ -232,6 +281,16 @@ export function Finish({
                 : "Step complete"}
         </h1>
         <p>{title(n)}</p>
+        {n.tests[0]?.primer && n.kind === "level" && (
+          <div className="jr-note">
+            <b>Both checks passed</b>
+            <pre>{n.tests[0].primer.target}</pre>
+            <details className="steps">
+              <summary>See your accepted code</summary>
+              <pre>{record.code}</pre>
+            </details>
+          </div>
+        )}
         {n.ontology && (
           <div className="jr-note">
             {n.ontology.name} passed {record?.checks} checks across your saved

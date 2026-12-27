@@ -1,11 +1,15 @@
 import { files, checkpoint } from "../ontology/exercise.ts";
 import { reviewChapters, traceStage } from "./assessment.ts";
-import outline from "./outline.json" with { type: "json" };
+import { introUnits, basics, introLesson } from "../basics.ts";
+import baseOutline from "./outline.json" with { type: "json" };
 import layout from "./connections.json" with { type: "json" };
 import type { Entry } from "../stack.ts";
 import type { Log, Subject } from "../engine.ts";
 import { tag } from "../residency/plan.ts";
 
+const outline = baseOutline.map((s) =>
+  s.s === 1 ? { ...s, units: [...introUnits, ...s.units] } : s,
+);
 export type Unit = (typeof outline)[number]["units"][number];
 export type Flow = {
   chapter: number;
@@ -168,6 +172,13 @@ export function compose(all: Entry[], course: Subject[]) {
     const i = section.units.length;
     const exam = own.find((n) => n.kind === "exam")!;
     exam.tests = exam.tests.concat(reviewChapters(out.slice(start)));
+    // Add these after all existing questions, keeping saved exam positions intact.
+    if (s === 1)
+      exam.tests.push(
+        ...basics
+          .filter((_, i) => [2, 5, 9, 13, 16, 17, 21, 22].includes(i))
+          .map(introLesson),
+      );
     if (sub.capstone) {
       const final = own.find((n) => n.kind === "final")!;
       const focus = [

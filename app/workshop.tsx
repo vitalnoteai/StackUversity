@@ -1,4 +1,6 @@
 "use client";
+import { action, labGuides } from "../course/coach";
+import { Output } from "./primer";
 import { Focus } from "./focus";
 import { useState } from "react";
 import {
@@ -623,7 +625,7 @@ export function Workshop({
             <Focus />
           </div>
           {s && !isReview && (
-            <div className="phasebar">
+            <div className="phasebar" aria-label="Workshop sequence">
               {phases.map((key, i) => (
                 <span
                   key={key}
@@ -646,16 +648,19 @@ export function Workshop({
             )}
             <section className="card learn">
               {phase === "field" ? (
-                <Field
-                  skill={s!}
-                  data={value}
-                  update={update}
-                  finish={finish}
-                  code={
-                    log["pass." + node.id.replace(/-field$/, "-implement")]
-                      ?.value?.code
-                  }
-                />
+                <>
+                  <p>{action(node)}</p>
+                  <Field
+                    skill={s!}
+                    data={value}
+                    update={update}
+                    finish={finish}
+                    code={
+                      log["pass." + node.id.replace(/-field$/, "-implement")]
+                        ?.value?.code
+                    }
+                  />
+                </>
               ) : (
                 <>
                   <div className="tag">
@@ -663,9 +668,22 @@ export function Workshop({
                     {labels[phase]}
                   </div>
                   {isReview && <h3>{node.title}</h3>}
-                  <p>
-                    <Rich s={text} />
-                  </p>
+                  {w ? (
+                    <div className="warm-brief">
+                      <b>
+                        {w.starter
+                          ? "Repair the starter code"
+                          : "Write a complete program"}
+                      </b>
+                      <p>
+                        <Rich s={action(node)!} />
+                      </p>
+                    </div>
+                  ) : (
+                    <p>
+                      <Rich s={!isReview ? action(node) || text : text} />
+                    </p>
+                  )}
                   {s && phase === "trace" ? (
                     <>
                       <div className="desk-demo">
@@ -835,6 +853,31 @@ export function Workshop({
                               </small>
                             </>
                           )}
+                          {w && (
+                            <>
+                              <Output
+                                label={
+                                  w.tests.length > 1
+                                    ? "Expected output · First case"
+                                    : "Expected output"
+                                }
+                                value={w.tests[0][1]}
+                              />
+                              <p>
+                                Type Python in the editor below. Choose{" "}
+                                <strong>Run tests</strong> to compare the
+                                printed result with the target
+                                {w.tests.length > 1
+                                  ? " and try other inputs automatically"
+                                  : ""}
+                                .
+                              </p>
+                              <details className="work-tip">
+                                <summary>Pro tip · What to watch for</summary>
+                                <p>{labGuides[w.key][1]}</p>
+                              </details>
+                            </>
+                          )}
                           <div className="between labtitle">
                             <span className="tag">
                               <Code2 />
@@ -863,7 +906,7 @@ export function Workshop({
                               if (out.trim() === "PASS") finish({ code });
                               else
                                 setIssue(
-                                  "Review the test feedback and try again.",
+                                  "Edit the same program above and run the checks again. Your draft is saved.",
                                 );
                             }}
                           />

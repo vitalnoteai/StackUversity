@@ -219,7 +219,11 @@ export function NativeLab({
                 ? "Repair the implementation"
                 : review === 2
                   ? "Rebuild from the specification"
-                  : "Your turn"}
+                  : sql
+                    ? "Write and test a query"
+                    : a.advanced
+                      ? "Fix the starter code"
+                      : "Build the function"}
           </h2>
           <p>{a.task}</p>
           {review === 0 ? (
@@ -264,6 +268,15 @@ export function NativeLab({
                     <code>{show(want)}</code>
                   </div>
                 ))}
+              <div className="warm-brief">
+                <b>Pass criteria</b>
+                <p>
+                  Use the editor below. Choose Run tests to check {suite.length}{" "}
+                  cases. Match the expected values
+                  {sql ? " and row order" : " and return types"}, including the
+                  cases you cannot see.
+                </p>
+              </div>
               <Lab
                 engine={a.lang}
                 filename={a.key + "." + ext(a)}

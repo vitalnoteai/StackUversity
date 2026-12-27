@@ -90,7 +90,7 @@ import {
 } from "./residency/workplace";
 import tickets from "../course/residency/tickets.json";
 import type { Ticket } from "../course/residency/plan";
-import { Direction, Finish, Roadmap } from "./journey/route";
+import { Direction, Finish, Roadmap, ProfessionalNote } from "./journey/route";
 import { ProjectDrawer } from "./journey/harbor";
 import { blocks, syllabi, unlocked } from "../course/journey/curriculum";
 import { ReviewPanel } from "./review-panel";
@@ -178,6 +178,8 @@ const describe = (n: Entry) =>
     ? n.tests[0]?.task
     : "Apply what you’ve learned in three-question rounds.");
 const desc = (n: Entry) => {
+  if (n.id === "1-start-1")
+    return "Use the grammar you learned to prepare a dispatch label. Your next task starts with an empty editor.";
   if (n.warm?.key === "lab1")
     return "Write a complete Python statement and test whether its output matches the request.";
   if (n.build)
@@ -314,6 +316,11 @@ function SubjectCard({
       noun(n) +
       " " +
       [
+        n.tests[0]?.primer &&
+          "Python grammar syntax " +
+            n.tests[0].primer.goal +
+            " " +
+            n.tests[0].primer.key,
         n.build?.tools,
         n.native?.tools,
         n.native?.lang,
@@ -665,6 +672,7 @@ function Campus({
                 {n.kind === "level"
                   ? "Step " + n.ordinal + " of " + n.flow?.subjectSize
                   : noun(n)}
+                {n.tests[0]?.primer && " · Grammar"}
                 {n.skill && " · " + noun(n)}
               </>
             ) : score === 100 ? (
@@ -1746,6 +1754,14 @@ export default function Trail({
           {playing?.newStep && (
             <Direction key={playing.n.id} n={playing.n} log={log} />
           )}
+          {playing &&
+            !playing.newStep &&
+            !playing.preview &&
+            playing.r === undefined && (
+              <div className="wrap">
+                <ProfessionalNote n={playing.n} />
+              </div>
+            )}
           {body()}
         </>
       )}

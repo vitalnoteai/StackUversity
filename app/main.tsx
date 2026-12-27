@@ -6,6 +6,7 @@ import "./studio.css";
 import "./residency/work.css";
 import "./journey/route.css";
 import "./access.css";
+import "./basics.css";
 import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {

@@ -115,7 +115,48 @@ for (const [index, n] of path.entries()) {
     );
   }
   if (!n.work) {
-    renderLesson(n, routeLog);
+    const start = renderLesson(n, routeLog);
+    if (n.kind === "level" && n.tests[0]?.primer) {
+      assert(
+        start.includes("Parts of this example") &&
+          start.includes("Python grammar guide"),
+        n.id,
+      );
+      const step = (part, position) =>
+        renderLesson(n, {
+          ...routeLog,
+          ["draft.guide." + n.id]: { at: 5, value: part },
+          ["draft.pass." + n.id]: {
+            at: 6,
+            value: { position, program: "# restored code" },
+          },
+        });
+      const practice = step(1, 0),
+        quiz = step(2, 0),
+        edit = step(2, 1);
+      assert(
+        practice.includes("Pro tip") &&
+          practice.includes("Show spaces") &&
+          practice.includes("Run code"),
+        n.id,
+      );
+      assert(
+        quiz.includes("How to answer") && quiz.includes('id="solution"'),
+        n.id,
+      );
+      assert(
+        edit.includes("Required output") &&
+          edit.includes("Run tests") &&
+          edit.includes("# restored code") &&
+          edit.includes("Ask the tutor"),
+        n.id,
+      );
+    }
+    if (n.warm)
+      assert(
+        start.includes("Expected output") && start.includes("Pro tip"),
+        n.id,
+      );
     if (n.build) {
       const draft = studyProject(
         n,
@@ -292,7 +333,9 @@ async function send(api, data, status = 200, site = origin) {
       method: "POST",
       headers: { "Content-Type": "application/json", Origin: site },
       body: JSON.stringify(data),
-    }), account, db,
+    }),
+    account,
+    db,
   );
   assert.equal(res.status, status);
   return res.json();

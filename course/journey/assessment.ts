@@ -19,7 +19,8 @@ export function reviewChapters(own: Entry[], variant = 2): Lab[] {
     groups.get(ch)!.push(entry);
   }
   return [...groups, ...ontology].map(([ch, entries]) => {
-    const first = entries[(ch + entries[0].si) % entries.length];
+    const originalChapter = entries[0].si === 0 ? ch - 3 : ch;
+    const first = entries[(originalChapter + entries[0].si) % entries.length];
     const s = first.skill!;
     const which = examples(s, variant);
     const letter = "ABC"[which.findIndex((i) => s.wrong.includes(i))];

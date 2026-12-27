@@ -51,6 +51,13 @@ const names: Record<string, string> = {
   "docs.python.org/3/using/windows.html": "Python on Windows",
   "docs.python.org/3/tutorial/interpreter.html": "Open the interpreter",
   "docs.python.org/3/library/functions.html": "Built-in functions",
+  "docs.python.org/3/reference/lexical_analysis.html": "Names and punctuation",
+  "docs.python.org/3/reference/expressions.html": "Python expressions",
+  "docs.python.org/3/tutorial/introduction.html": "Numbers and strings",
+  "docs.python.org/3/tutorial/errors.html": "Reading errors",
+  "docs.python.org/3/tutorial/controlflow.html": "Decisions and functions",
+  "docs.python.org/3/tutorial/datastructures.html": "Lists and dictionaries",
+  "peps.python.org/pep-0008": "Python style guide",
   "code.visualstudio.com/docs/python/python-tutorial": "Python in VS Code",
 };
 export function Sources({ refs }: { refs: string[] }) {
@@ -84,15 +91,20 @@ export function Sources({ refs }: { refs: string[] }) {
   );
 }
 export function Journey({
+  primer = false,
   part,
   go,
 }: {
+  primer?: boolean;
   part: number;
   go: (n: number) => void;
 }) {
   return (
     <div role="group" className="journey" aria-label="Lesson steps">
-      {["Lesson", "Walkthrough", "Challenge"].map((s, i) => (
+      {(primer
+        ? ["Learn", "Practice", "Challenge"]
+        : ["Lesson", "Walkthrough", "Challenge"]
+      ).map((s, i) => (
         <button
           key={s}
           onClick={() => go(i)}

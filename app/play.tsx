@@ -1,4 +1,6 @@
 "use client";
+import { Beginner, EditCheck } from "./primer";
+import { Grammar } from "./grammar";
 import { Focus } from "./focus";
 import { useState } from "react";
 import {
@@ -254,6 +256,46 @@ export function Play({
       isRev ? [3, 4, 5][review!] : normal ? pos : node.kind === "exam" ? 2 : 6,
     );
   const exercise = l?.application;
+  const primer = normal && l?.primer;
+  const [submission, keep] = useState<string | undefined>(() =>
+    past ? undefined : log[draft]?.value?.program,
+  );
+  const reviewPatch = exercise?.type === "review";
+  const modeLabel = reviewPatch
+    ? "Choose the failing case"
+    : p?.repair
+      ? "Replace the marked code"
+      : p?.prediction
+        ? "Predict the output"
+        : "Fill the blank";
+  const instruction = reviewPatch
+    ? "Trace each candidate. Type one letter, A, B or C."
+    : p?.prediction
+      ? "Read the completed example. Type only the requested result in the answer box."
+      : p?.repair
+        ? "Find the code between ⟦ and ⟧. Type only its replacement, leaving out the marks."
+        : "Find ____. In the answer box, type only the code that belongs in that gap.";
+  const taskText = p?.task;
+  const formatHint = () => {
+    const v = typed.trim();
+    if (reviewPatch && !/^[abc]$/i.test(v))
+      return "Use a single case letter from the list.";
+    if (p.prediction && !reviewPatch) {
+      if (/^print\s*\(|^console\.log\(/.test(v))
+        return "You entered code. Read what the program would display and enter that result alone.";
+      if (/^['"“‘].+['"”’]$/.test(v) && !/^['"]/.test(p.answer))
+        return "Check whether the surrounding quotes are actually printed or just mark the string.";
+      if (l.primer && check(v, p.answer))
+        return "The number has the right value. Check how it prints. Does the output include a decimal point or extra digits?";
+      if (v.toLowerCase() === p.answer.toLowerCase())
+        return "The letters are right. Check which ones are uppercase.";
+      if (v.replace(/\s/g, "") === p.answer.replace(/\s/g, ""))
+        return "Check the spaces between characters. Count the ones inside strings and between printed arguments.";
+    }
+    if (!p.prediction && (/____|⟦|⟧/.test(v) || v.length > p.answer.length + 3))
+      return "Use only the part that replaces the marked section. Leave the surrounding code in place.";
+    return l.hint;
+  };
   const files =
     exercise?.type === "trace"
       ? findProject(exercise.origin, log)?.files
@@ -270,7 +312,7 @@ export function Play({
     if (!past) save(draft, { position: pos, typed: s });
   }
   function submit() {
-    if (!check(typed, p.answer)) {
+    if (!check(typed, p.answer, !!l.primer && p.prediction)) {
       miss(true);
       return;
     }
@@ -287,10 +329,12 @@ export function Play({
     success(true);
     miss(false);
     if (!past) save(draft, { position: pos + 1, typed: "" });
-    document.getElementById("exercise")?.scrollIntoView({ block: "start" });
+    requestAnimationFrame(() =>
+      document.getElementById("exercise")?.scrollIntoView({ block: "start" }),
+    );
   }
   return (
-    <main className="wrap lesson">
+    <main className={"wrap lesson" + (primer ? " intro-lesson" : "")}>
       <div className="lessonhead">
         <button onClick={exit} className="link">
           <Map size={18} /> {isRev ? "Review" : "Course map"}
@@ -390,8 +434,17 @@ export function Play({
           ) : (
             l && (
               <>
-                {normal && <Journey part={part} go={go} />}
-                {normal && part < 2 ? (
+                {normal && <Journey primer={!!primer} part={part} go={go} />}
+                {primer && part < 2 ? (
+                  <Beginner
+                    l={l}
+                    id={node.id}
+                    part={part}
+                    go={go}
+                    log={log}
+                    save={save}
+                  />
+                ) : normal && part < 2 ? (
                   <Teaching
                     l={l}
                     id={node.id}
@@ -403,110 +456,160 @@ export function Play({
                   />
                 ) : (
                   <div className={"split workbook " + (normal ? "" : "solo")}>
-                    <section className="card learn" id="exercise">
-                      <div className="between">
-                        <div className="tag">
-                          <FlaskConical />{" "}
-                          {exercise?.type === "review"
-                            ? "Review a patch"
-                            : p.repair
-                              ? "Repair the code"
-                              : p.prediction
-                                ? "Predict the output"
-                                : "Complete the code"}
-                        </div>
-                        <small>
-                          {pos + 1} / {count}
-                        </small>
-                      </div>
-                      {saved && (
-                        <p className="success" role="status">
-                          <Check /> Correct. Try the next case.
-                        </p>
-                      )}
-                      {exam && <h3>{l.title}</h3>}
-                      <p>{p.task}</p>
-                      {exercise?.type === "trace" && (
-                        <details className="steps" key={exercise.origin} open>
-                          <summary>
-                            {files?.["connect.py"]
-                              ? "Your submitted module"
-                              : files?.["main.py"]
-                                ? "Your module with a supplied input"
-                                : "Earlier credit · reference module"}
-                          </summary>
-                          {files?.["connect.py"] ? (
-                            <Snippet text={files["connect.py"]} />
-                          ) : (
-                            <p>
-                              Use the supplied input for solve. The original
-                              submission has no saved connection.
-                            </p>
-                          )}
-                          {prior && <Snippet text={prior} />}
-                        </details>
-                      )}
-                      <Snippet
-                        text={
-                          exercise?.type === "trace" && !files?.["connect.py"]
-                            ? "print(solve(" +
-                              JSON.stringify(exercise.line) +
-                              "))"
-                            : p.code
+                    {primer && pos === 1 ? (
+                      <EditCheck
+                        l={l}
+                        code={submission}
+                        change={(program) => {
+                          keep(program);
+                          if (!past)
+                            save(draft, { position: 1, typed: "", program });
+                        }}
+                        finish={finish}
+                        tutor={
+                          <Guide l={l} task={primer.change} predict={false} />
                         }
                       />
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          submit();
-                        }}
-                      >
-                        <label htmlFor="solution">
-                          {exercise?.type === "review"
-                            ? "Failing case (A, B or C)"
-                            : p.repair
-                              ? "Replacement for the text inside ⟦ ⟧"
-                              : p.prediction
-                                ? "Expected output"
-                                : "Replace ____ with the missing code"}
-                        </label>
-                        <input
-                          autoCapitalize="off"
-                          spellCheck={false}
-                          autoCorrect="off"
-                          value={typed}
-                          onChange={(e) => change(e.target.value)}
-                          id="solution"
-                          maxLength={220}
-                          enterKeyHint="done"
-                          placeholder={
-                            exercise?.type === "review"
-                              ? "Case letter"
-                              : p.prediction
-                                ? "Type the result"
-                                : "Type the missing part"
+                    ) : (
+                      <section className="card learn" id="exercise">
+                        <div className="between">
+                          <div className="tag">
+                            <FlaskConical /> {modeLabel}
+                          </div>
+                          <small>
+                            Check {pos + 1} of {count}
+                          </small>
+                        </div>
+                        {saved && (
+                          <p className="success" role="status">
+                            <Check /> Previous answer correct. Read this new
+                            case.
+                          </p>
+                        )}
+                        {exam && <h3>{l.title}</h3>}
+                        <h2>{taskText}</h2>
+                        <div className="check-instruction">
+                          <b>How to answer</b>
+                          {instruction}
+                          {normal && node.si === 0 && (
+                            <details>
+                              <summary>Show a different example</summary>
+                              {p.prediction ? (
+                                <span>
+                                  For <code>print("Go")</code> you would type{" "}
+                                  <code>Go</code> without the surrounding
+                                  quotation marks.
+                                </span>
+                              ) : (
+                                <span>
+                                  For <code>2 ____ 1</code> with the instruction
+                                  to add, type only <code>+</code>.
+                                </span>
+                              )}
+                            </details>
+                          )}
+                        </div>
+                        {exercise?.type === "trace" && (
+                          <details className="steps" key={exercise.origin} open>
+                            <summary>
+                              {files?.["connect.py"]
+                                ? "Your submitted module"
+                                : files?.["main.py"]
+                                  ? "Your module with a supplied input"
+                                  : "Earlier credit · reference module"}
+                            </summary>
+                            {files?.["connect.py"] ? (
+                              <Snippet text={files["connect.py"]} />
+                            ) : (
+                              <p>
+                                Use the supplied input for solve. The original
+                                submission has no saved connection.
+                              </p>
+                            )}
+                            {prior && <Snippet text={prior} />}
+                          </details>
+                        )}
+                        <Snippet
+                          text={
+                            exercise?.type === "trace" && !files?.["connect.py"]
+                              ? "print(solve(" +
+                                JSON.stringify(exercise.line) +
+                                "))"
+                              : p.code
                           }
                         />
-                        {fail && (
-                          <div role="alert" className="warn">
-                            <CircleAlert size={20} />
-                            <span>{l.hint}</span>
-                          </div>
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            submit();
+                          }}
+                        >
+                          <label htmlFor="solution">
+                            {reviewPatch
+                              ? "Failing case · A, B or C"
+                              : p.repair
+                                ? "Your replacement"
+                                : p.prediction
+                                  ? "Your prediction · Result only"
+                                  : "Your answer · Missing code only"}
+                          </label>
+                          <input
+                            key={pos}
+                            autoComplete="off"
+                            autoCapitalize="off"
+                            spellCheck={false}
+                            autoCorrect="off"
+                            value={typed}
+                            onChange={(e) => change(e.target.value)}
+                            id="solution"
+                            maxLength={220}
+                            enterKeyHint="done"
+                            placeholder={
+                              exercise?.type === "review"
+                                ? "Case letter"
+                                : p.prediction
+                                  ? "Type the result"
+                                  : "Type the missing part"
+                            }
+                          />
+                          {typed && !p.prediction && (
+                            <div className="gap-preview">
+                              <small>Preview with your edit</small>
+                              <pre>
+                                {p.code.split(/____|⟦[^⟧]+⟧/)[0]}
+                                <mark>{typed}</mark>
+                                {p.code.split(/____|⟦[^⟧]+⟧/)[1]}
+                              </pre>
+                            </div>
+                          )}
+                          {fail && (
+                            <div role="alert" className="warn">
+                              <CircleAlert size={20} />
+                              <span>{formatHint()}</span>
+                            </div>
+                          )}
+                          <button className="primary" disabled={!typed.trim()}>
+                            {reviewPatch
+                              ? "Check case"
+                              : p.prediction
+                                ? "Check prediction"
+                                : p.repair
+                                  ? "Check repair"
+                                  : "Check answer"}
+                          </button>
+                        </form>
+                        {normal && node.si === 0 && <Grammar />}
+                        {(!exam || fail) && (
+                          <Guide
+                            key={pos}
+                            l={l}
+                            task={p.task}
+                            predict={p.prediction}
+                          />
                         )}
-                        <button className="primary" disabled={!typed.trim()}>
-                          Check answer
-                        </button>
-                      </form>
-                      {(!exam || fail) && (
-                        <Guide
-                          key={pos}
-                          l={l}
-                          task={p.task}
-                          predict={p.prediction}
-                        />
-                      )}
-                      {!normal && <Sources refs={l.refs} />}
-                    </section>
+                        {!normal && <Sources refs={l.refs} />}
+                      </section>
+                    )}
                     {normal && (
                       <Teaching
                         l={l}

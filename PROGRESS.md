@@ -1,12 +1,14 @@
 # StackUversity progress · December 26, 2026
 
-The private production site is online. Registration remains closed. The owner setup email was delivered. See [release checks](RELEASE.md) for the live deployment, test boundaries and remaining device checks. Use [operations](OPERATIONS.md) for future releases.
+The private production site is online. See [release checks](RELEASE.md) and [operations](OPERATIONS.md). Keep registration closed until the owner authorizes launch.
 
-All 24 subjects have curriculum in sequence. 2078 short levels and 60 exams, projects and capstones across 2138 checkpoints. 617 skills receive three delayed challenges each. Original progress IDs and XP retained.
+Start with 24 Python grammar lessons in three chapters. Use node tests/basics.mjs to check the programs, comparisons, graded edits, exam forms and delayed reviews. Existing credit and drafts remain attached to their original IDs.
+
+All 24 subjects have curriculum in sequence. 2102 short levels and 60 exams, projects and capstones across 2162 checkpoints. 641 skills receive three delayed challenges each. Original progress IDs and XP retained.
 
 The program includes 25 Python labs, 314 workshops of five levels, 60 applied coding levels, 18 deployment checkpoints, four original builds and 24 independent coding practicals. 5123 positive and negative grading runs in packaged Pyodide. The workshop suite checks authored demonstrations, reference and faulty programs, learner test fixtures and delayed variants. Portfolio criteria require separate human review. Field tasks and professional outcomes were not certified automatically.
 
-The 142 teaching chapters group activities by dependency. A learner’s own regression tests run again during implementation in all 314 workshops. Projects connect to the same Harbor dispatch record. Run node course/check-journey.mjs for 28 successive builds across 12 synthetic scenarios, progress migrations, exam checks and fault injection.
+The 145 teaching chapters group activities by dependency. A learner’s own regression tests run again during implementation in all 314 workshops. Projects connect to the same Harbor dispatch record. Run node course/check-journey.mjs for 28 successive builds across 12 synthetic scenarios, progress migrations, exam checks and fault injection.
 
 Ontology engineering spans 27 five-step workshops and nine linked file assignments. Validate RDF, OWL RL, SPARQL, SHACL and PROV-O in the packaged worker. Run node course/ontology/test.mjs before release.
 
@@ -18,7 +20,7 @@ The 27 advanced programs use TensorFlow.js, Yjs, WebAssembly or JavaScript. They
 
 | Subject | Name | Short levels | Field records | Project |
 | --- | --- | --- | --- | --- |
-| 1 | Python | 124 | 12 | Shift ledger |
+| 1 | Python | 148 | 12 | Shift ledger |
 | 2 | Developer tools | 45 | 5 | Repository health check |
 | 3 | Discrete math | 64 | 10 | Coverage auditor |
 | 4 | Data structures & algorithms | 95 | 15 | Route finder |
@@ -44,6 +46,33 @@ The 27 advanced programs use TensorFlow.js, Yjs, WebAssembly or JavaScript. They
 | 24 | Engineering career | 55 | 8 | Maintainer portfolio |
 
 Continue future maintenance with HANDOFF.md. Run node course/test-stack.mjs after regenerating course data. The following original foundation and project checks are only a subset of the path.
+
+## Python grammar checks
+
+- [x] Read your first line of Python · 1-basics-read
+- [x] Spelling and capital letters · 1-basics-case
+- [x] When parentheses make a call · 1-basics-pairs
+- [x] Quotes turn characters into text · 1-basics-quotes
+- [x] Put a quote inside a message · 1-basics-apostrophe
+- [x] Which spaces change the message? · 1-basics-spaces
+- [x] Use a comma to separate values · 1-basics-comma
+- [x] One instruction per line · 1-basics-lines
+- [x] What the # sign does · 1-basics-comments
+- [x] When digits are text · 1-basics-types
+- [x] Pick the right operator · 1-basics-arithmetic
+- [x] Parentheses for grouping · 1-basics-group
+- [x] Names, underscores and = · 1-basics-assign
+- [x] Keywords, built-ins and your names · 1-basics-keywords
+- [x] When a space is required · 1-basics-tokens
+- [x] Store with =, compare with == · 1-basics-equals
+- [x] Start a decision with if and a colon · 1-basics-colon
+- [x] Indentation changes what runs · 1-basics-indent
+- [x] Align if and else · 1-basics-else
+- [x] Square brackets and positions · 1-basics-brackets
+- [x] Braces, keys and a different colon · 1-basics-mapping
+- [x] A dot finds a method · 1-basics-dot
+- [x] Define, call and return · 1-basics-return
+- [x] Read an error and repair a handoff · 1-basics-repair
 
 ## Base lesson checks
 

@@ -1,5 +1,11 @@
 # Release verification log
 
+## Python grammar and challenge instructions · December 26, 2026
+
+The opening three chapters add 24 lessons before the first blank editor. In a local Chromium walkthrough using a simulated account, all 24 lessons passed at 390 CSS pixels. The first lesson also passed at 320 and 1366. The returning learner kept their existing credit and resumed their saved draft after the new sequence. This test used the built application, a local Python runtime and simulated account endpoints. Physical iPhone behavior remains unverified.
+
+Run `node tests/basics.mjs` for the paired examples, 168 question variants and graded edits. The full verification command is `npm run verify`. Check the [production workflow](https://github.com/vitalnoteai/StackUversity/actions/workflows/production.yml) for the live release and registration state.
+
 ## First private production deployment · December 26, 2026
 
 Cloudflare served release `57a2a55b4a2a5485f9` from commit `88131bb9e2e86b0e52b6f932ca125180b52886e3` on [the production domain](https://stackuversity.vitalnote-ai.com). The three schema migrations, five ownership and registration triggers, progress index and closed registration were checked in production. The daily cleanup schedule is active.
