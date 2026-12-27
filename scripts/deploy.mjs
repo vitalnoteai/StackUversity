@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { verify } from "./smoke.mjs";
-import { dnsStatus, target } from "./hostname.mjs";
-import { cloudflareReader, prepareDeployment } from "./production.mjs";
+import { target } from "./hostname.mjs";
+import { versionConfig, uploadedVersion } from "./production.mjs";
 
 const config = JSON.parse(readFileSync("wrangler.json", "utf8"));
 const revision = JSON.parse(readFileSync("dist/version.json", "utf8"));
@@ -22,65 +22,44 @@ if (!/^[a-f0-9]{40}$/.test(sha) || revision.commit !== sha)
   throw Error("Build does not match this revision");
 
 const file = "wrangler.deploy.json";
-const token = process.env.CLOUDFLARE_API_TOKEN;
-if (!token && !process.env.WORKERS_CI)
-  throw Error("Use Workers Builds or a scoped Cloudflare deployment token.");
-const wrangler = (account, args, quiet = false) => {
-  const env = { ...process.env, CI: "true", WRANGLER_SEND_METRICS: "false" };
-  if (account) env.CLOUDFLARE_ACCOUNT_ID = account;
-  try {
-    return execFileSync(
-      process.execPath,
-      ["node_modules/wrangler/bin/wrangler.js", ...args],
-      {
-        env,
-        encoding: "utf8",
-        stdio: quiet ? "pipe" : "inherit",
-      },
-    );
-  } catch {
-    throw Error(
-      "Cloudflare " +
-        args.slice(0, 2).join(" ") +
-        " failed. Check the release account and scoped permissions.",
-    );
-  }
-};
-const dns = await dnsStatus();
-let previouslyVerified = false;
-if (!token && dns.address === "published") {
-  const response = await fetch(target + "/version.json", {
-    redirect: "error",
-    cache: "no-store",
-    signal: AbortSignal.timeout(10000),
-  });
-  const live = response.ok && (await response.json());
-  previouslyVerified =
-    /^[a-f0-9]{40}$/.test(live?.commit) && /^[a-f0-9]{18}$/.test(live?.id);
-}
-const account = await prepareDeployment({
+if (!process.env.CLOUDFLARE_API_TOKEN)
+  throw Error("Missing Worker release permission");
+const release = versionConfig(
   config,
-  dns,
-  previouslyVerified,
-  pin: process.env.STACK_D1_ID,
-  accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
-  read: token ? cloudflareReader(token) : undefined,
-  list: (id) => JSON.parse(wrangler(id, ["d1", "list", "--json"], true)),
-  create: (id) =>
-    wrangler(id, ["d1", "create", "stackuversity", "--no-update-config"], true),
-});
-writeFileSync(file, JSON.stringify(config), { flag: "wx", mode: 0o600 });
+  process.env.CLOUDFLARE_ACCOUNT_ID,
+  process.env.STACK_D1_ID,
+);
+const run = (...args) => {
+  const out = execFileSync(
+    process.execPath,
+    [
+      "node_modules/wrangler/bin/wrangler.js",
+      "versions",
+      ...args,
+      "--config",
+      file,
+    ],
+    {
+      env: {
+        ...process.env,
+        CI: "true",
+        WRANGLER_SEND_METRICS: "false",
+        NO_COLOR: "1",
+      },
+      encoding: "utf8",
+      maxBuffer: 4 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
+  process.stdout.write(out);
+  return out;
+};
+writeFileSync(file, JSON.stringify(release), { flag: "wx", mode: 0o600 });
 try {
-  wrangler(account, [
-    "d1",
-    "migrations",
-    "apply",
-    "DB",
-    "--remote",
-    "--config",
-    file,
-  ]);
-  wrangler(account, ["deploy", "--config", file]);
+  const id = uploadedVersion(
+    run("upload", "--keep-vars", "--message", "StackUversity " + sha),
+  );
+  run("deploy", id + "@100%", "--yes", "--message", "Verified main " + sha);
 } finally {
   rmSync(file, { force: true });
 }

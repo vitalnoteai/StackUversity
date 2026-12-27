@@ -1,135 +1,50 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import {
-  checkAccount,
-  cloudflareReader,
-  prepareDeployment,
-} from "../scripts/production.mjs";
-import { hostname } from "../scripts/hostname.mjs";
-
+import { versionConfig, uploadedVersion } from "../scripts/production.mjs";
 const base = JSON.parse(readFileSync("wrangler.json", "utf8"));
-const accountId = "a".repeat(32);
-const db = {
-  name: "stackuversity",
-  uuid: "11111111-2222-3333-4444-555555555555",
-};
-const dns = { address: "NXDOMAIN", delegation: "Cloudflare" };
-const zone = {
-  account: { id: accountId },
-  name: "vitalnote-ai.com",
-  status: "active",
-};
-const domain = { service: "stackuversity", hostname };
-const calls = [];
-const read = cloudflareReader("fixture", async (url, options) => {
-  const { origin, pathname, searchParams } = new URL(url);
-  assert.equal(origin, "https://api.cloudflare.com");
-  assert.equal(options.headers.Authorization, "Bearer fixture");
-  assert.equal(options.redirect, "error");
-  assert.equal(options.method, undefined);
-  calls.push(pathname);
-  if (pathname.endsWith("/zones")) {
-    assert.equal(searchParams.get("name"), zone.name);
-    return Response.json({ success: true, result: [zone] });
-  }
-  assert.ok(pathname.endsWith("/" + accountId + "/workers/domains"));
-  return Response.json({ success: true, result: [] });
-});
-assert.deepEqual(await checkAccount("", read), {
-  id: accountId,
-  assigned: false,
-});
-assert.equal(calls.length, 3);
-await assert.rejects(checkAccount("wrong", read), /Invalid/);
-await assert.rejects(
-  checkAccount("", async () => []),
-  /active/,
+const account = "a".repeat(32);
+const id = "11111111-2222-3333-4444-555555555555";
+const pinned = versionConfig(base, account, id);
+assert.equal(pinned.name, "stackuversity");
+assert.equal(pinned.d1_databases[0].database_id, id);
+assert.equal(pinned.keep_vars, true);
+assert.equal(pinned.workers_dev, false);
+assert.equal(pinned.preview_urls, false);
+assert.equal(pinned.routes, undefined);
+assert.equal(pinned.triggers, undefined);
+assert.equal(pinned.assets.binding, "ASSETS");
+assert.throws(() => versionConfig(base, "", id), /account/);
+assert.throws(() => versionConfig(base, account, ""), /STACK_D1_ID/);
+assert.throws(
+  () => versionConfig({ ...base, name: "other" }, account, id),
+  /target/,
 );
-await assert.rejects(
-  checkAccount("", async () => [zone, zone]),
-  /active/,
+assert.throws(
+  () => versionConfig({ ...base, main: "other.ts" }, account, id),
+  /bundle/,
 );
-await assert.rejects(
-  checkAccount(accountId, async () => [{ ...domain, service: "other" }]),
-  /already assigned/,
+assert.throws(
+  () => versionConfig({ ...base, d1_databases: [] }, account, id),
+  /binding/,
 );
-await assert.rejects(
-  checkAccount(accountId, async () => [
-    { ...domain, hostname: "vitalnote-ai.com" },
-  ]),
-  /already assigned/,
+assert.throws(
+  () =>
+    versionConfig(
+      {
+        ...base,
+        d1_databases: [{ ...base.d1_databases[0], database_id: "other" }],
+      },
+      account,
+      id,
+    ),
+  /binding/,
 );
-await assert.rejects(
-  checkAccount(
-    accountId,
-    cloudflareReader("fixture", async () => new Response("", { status: 403 })),
-  ),
-  /403/,
-);
-const setup = (args = {}) => ({
-  config: structuredClone(base),
-  dns,
-  read,
-  accountId,
-  list: async () => [db],
-  create: async () => assert.fail("unintended creation"),
-  ...args,
-});
-const first = setup();
-let created = 0;
-first.list = async () => (created ? [db] : []);
-first.create = async (id) => {
-  assert.equal(id, accountId);
-  created++;
-};
-assert.equal(await prepareDeployment(first), accountId);
-assert.equal(first.config.d1_databases[0].database_id, db.uuid);
-await prepareDeployment(first);
-assert.equal(created, 1);
-const live = { ...dns, address: "published" };
-await prepareDeployment(
-  setup({ read: async () => [domain], dns: live, pin: db.uuid }),
-);
-await prepareDeployment(
-  setup({ read: undefined, dns: live, previouslyVerified: true }),
-);
-await assert.rejects(prepareDeployment(setup({ dns: live })), /already exists/);
-await assert.rejects(
-  prepareDeployment(setup({ dns: { ...dns, address: "no address" } })),
-  /already exists/,
-);
-await assert.rejects(
-  prepareDeployment(setup({ dns: { ...dns, delegation: "other" } })),
-  /delegation/,
-);
-await assert.rejects(
-  prepareDeployment(setup({ list: async () => [db, db] })),
-  /choose/,
-);
-await assert.rejects(
-  prepareDeployment(setup({ list: async () => null })),
-  /list/,
-);
-await assert.rejects(
-  prepareDeployment(setup({ pin: db.uuid, list: async () => [] })),
-  /replace/,
-);
-await assert.rejects(
-  prepareDeployment(
-    setup({ read: async () => [domain], list: async () => [] }),
-  ),
-  /replace/,
-);
-await assert.rejects(
-  prepareDeployment(setup({ pin: db.uuid.replace("1", "2") })),
-  /dedicated/,
-);
-await assert.rejects(prepareDeployment(setup({ pin: "untrusted" })), /Invalid/);
-await assert.rejects(
-  prepareDeployment(setup({ config: { ...base, d1_databases: [] } })),
-  /configuration/,
-);
+const log = "Worker Version ID: " + id;
+assert.equal(uploadedVersion(log), id);
+assert.throws(() => uploadedVersion("Current Version ID: " + id), /ambiguous/);
+assert.throws(() => uploadedVersion(log + "\n" + log), /ambiguous/);
+assert.throws(() => uploadedVersion("Worker Version ID: test"), /ambiguous/);
 for (const [branch, message] of [
   ["other", /Only main/],
   ["main", /revision/],
@@ -143,5 +58,5 @@ for (const [branch, message] of [
 }
 assert.ok(!existsSync("wrangler.deploy.json"));
 console.log(
-  "PASS production domain, account, D1 selection, idempotence, and branch protections",
+  "PASS production domain, account, D1 pinning, exact version, and branch protections",
 );

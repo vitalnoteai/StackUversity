@@ -5,7 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  checks: read
 concurrency:
   group: stackuversity-production
   cancel-in-progress: false
@@ -31,25 +30,13 @@ jobs:
       - run: npm ci --no-fund
       - run: npm run verify
       - run: npm audit --audit-level=high
-      - name: Identify a native Cloudflare build for this revision
-        id: provider
+      - name: Publish the verified version to the StackUversity Worker
+        if: github.repository == 'vitalnoteai/StackUversity'
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/hostname.mjs --provider
-      - name: Deploy from GitHub only when it is the release provider
-        if: github.repository == 'vitalnoteai/StackUversity' && vars.STACK_RELEASE_PROVIDER != 'workers' && (steps.provider.outputs.native == 'none reported' || (steps.provider.outputs.native == 'unknown' && vars.STACK_RELEASE_PROVIDER == 'github'))
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          STACK_D1_ID: ${{ secrets.STACK_D1_ID || vars.STACK_D1_ID }}
-        run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
-            npm run deploy
-          else
-            echo "::notice::Cloudflare deployment authorization is unavailable to this job. Checking for a live release from Cloudflare."
-          fi
+          STACK_D1_ID: ${{ secrets.STACK_D1_ID }}
+        run: npm run deploy
       - name: Verify production DNS, HTTPS and the deployed commit
-        if: always() && !cancelled() && steps.provider.outcome == 'success' && github.repository == 'vitalnoteai/StackUversity'
-        env:
-          NATIVE_BUILD: ${{ steps.provider.outputs.native }}
+        if: github.repository == 'vitalnoteai/StackUversity'
         run: node scripts/hostname.mjs
