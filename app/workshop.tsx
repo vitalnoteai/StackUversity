@@ -1,4 +1,5 @@
 "use client";
+import { Editor } from "./editor";
 import { action, labGuides } from "../course/coach";
 import { Output } from "./primer";
 import { Focus } from "./focus";
@@ -307,30 +308,44 @@ function Field({
           if (valid) finish(data);
         }}
       >
-        {fields.slice(internal ? 2 : 0).map(([k, label, placeholder, min]) => (
-          <label key={k}>
-            {label}
-            {min > 10 ? (
-              <textarea
-                maxLength={1200}
-                required
-                minLength={min}
-                placeholder={placeholder}
-                value={data[k] || ""}
-                onChange={(e) => update({ ...data, [k]: e.target.value })}
-              />
-            ) : (
-              <input
-                maxLength={360}
-                required
-                minLength={min}
-                placeholder={placeholder}
-                value={data[k] || ""}
-                onChange={(e) => update({ ...data, [k]: e.target.value })}
-              />
-            )}
-          </label>
-        ))}
+        {fields.slice(internal ? 2 : 0).map(([k, label, placeholder, min]) =>
+          k === "command" ? (
+            <Editor
+              key={k}
+              label={label}
+              rows={2}
+              maxLength={360}
+              required
+              minLength={min}
+              placeholder={placeholder}
+              value={data[k] || ""}
+              write={(v) => update({ ...data, [k]: v })}
+            />
+          ) : (
+            <label key={k}>
+              {label}
+              {min > 10 ? (
+                <textarea
+                  maxLength={1200}
+                  required
+                  minLength={min}
+                  placeholder={placeholder}
+                  value={data[k] || ""}
+                  onChange={(e) => update({ ...data, [k]: e.target.value })}
+                />
+              ) : (
+                <input
+                  maxLength={360}
+                  required
+                  minLength={min}
+                  placeholder={placeholder}
+                  value={data[k] || ""}
+                  onChange={(e) => update({ ...data, [k]: e.target.value })}
+                />
+              )}
+            </label>
+          ),
+        )}
         {!internal && (
           <label className="file">
             <FolderOpen />
@@ -700,18 +715,13 @@ export function Workshop({
                             );
                         }}
                       >
-                        <label>
-                          Printed output
-                          <input
-                            maxLength={200}
-                            spellCheck={false}
-                            autoComplete="off"
-                            autoCapitalize="off"
-                            autoCorrect="off"
-                            value={value.text || ""}
-                            onChange={(e) => update({ text: e.target.value })}
-                          />
-                        </label>
+                        <Editor
+                          label="Printed output"
+                          rows={2}
+                          maxLength={200}
+                          value={value.text || ""}
+                          write={(text) => update({ text })}
+                        />
                         <button
                           className="primary"
                           disabled={!value.text?.trim()}

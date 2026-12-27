@@ -75,11 +75,7 @@ for (const b of basics) {
     const [source, out] = expand(b.quiz, v).split("⇒");
     const expected = source.replaceAll(/[«»]/g, "");
     const actual = run(expected);
-    assert.equal(
-      b.key === "lines" ? actual.split("\n").at(-1) : actual,
-      out,
-      b.key + " / " + v + " " + source,
-    );
+    assert.equal(actual, out, b.key + " / " + v + " " + source);
     if (!p.prediction)
       assert.equal(p.code.replace(/____|⟦.*?⟧/, p.answer), expected);
     else assert.equal(p.answer, out);

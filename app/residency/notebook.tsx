@@ -1,3 +1,4 @@
+import { Editor } from "../editor";
 import { useState, useRef, useEffect } from "react";
 import { NotebookPen } from "lucide-react";
 import type { Log } from "../../course/engine";
@@ -130,19 +131,18 @@ export function Notebook({ log, save }: { log: Log; save: Props["save"] }) {
             />
           </label>
         </div>
-        <label className="wr-field">
-          trial.js
-          <textarea
+        <div className="wr-field">
+          <Editor
+            label="trial.js"
+            language="braces"
+            symbols="compact"
             className="wr-editor"
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
             rows={11}
-            value={d.code ?? demo}
             maxLength={3800}
-            onChange={(e) => u({ code: e.target.value })}
+            value={d.code ?? demo}
+            write={(code) => u({ code })}
           />
-        </label>
+        </div>
         <button
           className="primary"
           disabled={!valid || pending}

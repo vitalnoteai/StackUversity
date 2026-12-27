@@ -1,4 +1,5 @@
 "use client";
+import { Editor } from "./editor";
 import { Beginner, EditCheck } from "./primer";
 import { Grammar } from "./grammar";
 import { Focus } from "./focus";
@@ -281,6 +282,10 @@ export function Play({
     if (reviewPatch && !/^[abc]$/i.test(v))
       return "Use a single case letter from the list.";
     if (p.prediction && !reviewPatch) {
+      if (v.split("\n").length !== p.answer.split("\n").length)
+        return p.answer.includes("\n")
+          ? "Check the line breaks. Use Return or New line between the printed lines."
+          : "This question asks for one line. Check which part of the output it wants.";
       if (/^print\s*\(|^console\.log\(/.test(v))
         return "You entered code. Read what the program would display and enter that result alone.";
       if (/^['"“‘].+['"”’]$/.test(v) && !/^['"]/.test(p.answer))
@@ -553,17 +558,16 @@ export function Play({
                                   ? "Your prediction · Result only"
                                   : "Your answer · Missing code only"}
                           </label>
-                          <input
+                          <Editor
                             key={pos}
-                            autoComplete="off"
-                            autoCapitalize="off"
-                            spellCheck={false}
-                            autoCorrect="off"
                             value={typed}
-                            onChange={(e) => change(e.target.value)}
+                            write={change}
+                            rows={Math.min(
+                              6,
+                              Math.max(2, typed.split("\n").length),
+                            )}
                             id="solution"
                             maxLength={220}
-                            enterKeyHint="done"
                             placeholder={
                               exercise?.type === "review"
                                 ? "Case letter"

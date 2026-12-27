@@ -1,3 +1,4 @@
+import { Editor } from "../editor";
 import { useState, useEffect, useRef } from "react";
 import { Cpu, Play } from "lucide-react";
 import {
@@ -322,23 +323,22 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
           </select>
         </label>
       )}
-      <label className="wr-field">
-        JavaScript · reducer.js
-        <textarea
+      <div className="wr-field">
+        <Editor
+          label="JavaScript · reducer.js"
+          language="braces"
+          symbols="compact"
           className="wr-editor"
           rows={8}
+          maxLength={2800}
           value={code}
           disabled={busy}
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          maxLength={2800}
-          onChange={(e) => {
-            u({ code: e.target.value });
+          write={(code) => {
+            u({ code });
             set(undefined);
           }}
         />
-      </label>
+      </div>
       <button className="primary" disabled={busy} onClick={run}>
         {busy ? "Computing…" : "Train & compare"}
       </button>

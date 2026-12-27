@@ -31,6 +31,7 @@ self.onmessage = async ({ data }) => {
       });
       py.runPython("import sys\nsys.path.insert(0,'/semantic')");
     }
+    if (data.notifyReady) self.postMessage({ pythonReady: true });
     py.runPython(data.program);
     self.postMessage(
       output.trimEnd().slice(0, 4000) ||

@@ -6,6 +6,12 @@ This repository contains the independent Cloudflare edition. Read OPERATIONS.md 
 
 Each subject teaches a change to Harbor, a synthetic dispatch system. The skill index, standalone Studio and practice labs remain available for rehearsal. The required work uses one next step, shared between the campus, the map and activity completion. Open the next unfinished entry, even when an older account has credit for steps further ahead. Preserve old IDs, earned XP, drafts, credit and prior project evidence. Never infer that an older credit proves completion of a newly added check.
 
+### Editing and grading · December 27, 2026
+
+Use app/editor.tsx for learner code, commands, program input and predicted output. Return belongs to the textarea. Do not move the caret from a deferred animation callback. Keep source code and output fields distinct. Output fields preserve typed spaces without automatic indentation. Save drafts on every edit, including touch controls. Leave identity, filename and search fields single-line.
+
+Run `node tests/editor.mjs` and `node tests/runner.mjs`. Before publishing editor changes, type the second line immediately after Return in WebKit and Chromium. Check the first prediction, One instruction per line, Show two lines in order and a Studio draft. Exercise touch insertion in the middle of a line, reload, and run the saved submission. Keep the Python startup budget separate from the execution clock.
+
 ### Python grammar and practice
 
 The first three chapters use course/basics.ts. Keep the 24 stable 1-basics- IDs. A lesson includes a labeled program, a comparison, independent experimentation, a prediction or gap question, an executable edit and three scheduled reviews. Each example uses synthetic data. The browser applies course/primer-grader.ts in the existing isolated Python worker. Keep fixture solutions under tests only.

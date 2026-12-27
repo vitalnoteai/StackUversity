@@ -96,6 +96,17 @@ const renderLesson = (n, log) => {
   assert(page.includes("<h1"), "Missing title on " + n.id);
   if (n.ontology)
     assert(page.includes(n.ontology.name) && page.includes("Run tests"));
+  if (
+    page.includes('class="lab"') ||
+    (page.includes('class="st-source"') &&
+      page.includes("Wrap long lines") &&
+      !page.includes('readOnly=""'))
+  ) {
+    assert(
+      page.includes("New line") && page.includes('enterKeyHint="enter"'),
+      n.id,
+    );
+  }
   screens++;
   return page;
 };
@@ -141,11 +152,15 @@ for (const [index, n] of path.entries()) {
         n.id,
       );
       assert(
-        quiz.includes("How to answer") && quiz.includes('id="solution"'),
+        quiz.includes("How to answer") &&
+          /<textarea[^>]*id="solution"/.test(quiz) &&
+          quiz.includes("New line") &&
+          !quiz.includes('enterKeyHint="done"'),
         n.id,
       );
       assert(
         edit.includes("Required output") &&
+          edit.includes("New line") &&
           edit.includes("Run tests") &&
           edit.includes("# restored code") &&
           edit.includes("Ask the tutor"),

@@ -62,8 +62,7 @@
   border-radius: 3px;
 }
 .py-switch,
-.grammar-tabs,
-.py-tools {
+.grammar-tabs {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
@@ -72,7 +71,6 @@
 }
 .py-switch button,
 .grammar-tabs button,
-.py-tools button,
 .py-option {
   border: 1px solid #30465d;
   border-radius: 9px;
@@ -97,13 +95,8 @@
   padding: 5px;
   color: var(--mint);
 }
-.py-tools button {
-  flex: 1 1 auto;
-  font-size: 0.8rem;
-}
 .py-switch button[aria-pressed="true"],
-.grammar-tabs button[aria-pressed="true"],
-.py-tools button[aria-pressed="true"] {
+.grammar-tabs button[aria-pressed="true"] {
   border-color: #3a9997;
   color: #8ef7ec;
   background: #133939;
@@ -289,13 +282,6 @@
     min-height: 42px;
     padding: 7px 10px;
   }
-  .py-tools {
-    gap: 5px;
-  }
-  .py-tools button {
-    padding: 7px 9px;
-    min-height: 42px;
-  }
   .py-note,
   .check-instruction {
     padding: 12px;
@@ -377,5 +363,126 @@
   }
   .intro-lesson .lab .keys button {
     min-width: 29px;
+  }
+}
+
+/* Code and answer fields share the same Return key on every screen. */
+.su-editor {
+  min-width: 0;
+  max-width: 100%;
+  container-type: inline-size;
+}
+.su-editor > textarea {
+  font: 400 1rem/1.55 var(--mono);
+  tab-size: 4;
+  margin-bottom: 0;
+  min-width: 0;
+  max-width: 100%;
+  scroll-margin-block: 6rem 8rem;
+}
+.su-editor > label {
+  display: block;
+  margin: 0 0 7px;
+}
+.su-editor.su-answer textarea {
+  min-height: 3.2em;
+  margin-bottom: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 1rem/1.5 var(--mono);
+}
+.su-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0 12px;
+}
+.su-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #30465d;
+  background: #15273c;
+  border-radius: 9px;
+  padding: 7px 9px;
+  min-height: 44px;
+  min-width: 0;
+  color: #dce9f6;
+  font-size: 0.83rem;
+  font-weight: 620;
+}
+.su-source .su-controls button {
+  flex: 1 1 auto;
+}
+.su-controls button:first-child,
+.su-controls button[aria-pressed="true"] {
+  color: #8af7ea;
+  background: #12343d;
+  border-color: #347775;
+}
+.su-editor .su-controls button:hover {
+  border-color: var(--mint);
+}
+.su-editor .keys button {
+  min-height: 44px;
+}
+.su-editor .keys button:last-child {
+  font: 600 0.82rem var(--face);
+  min-width: 46px;
+}
+.su-editor-help,
+.su-limit {
+  color: var(--sub);
+  font-size: 0.81rem;
+  font-weight: 450;
+  line-height: 1.5;
+}
+.su-answer .su-editor-help {
+  margin-inline-start: 4px;
+}
+.su-source .su-editor-help {
+  flex: 1 0 100%;
+}
+.su-limit {
+  display: block;
+  color: var(--yellow);
+  margin-bottom: 8px;
+}
+.su-editor .py-inspect pre {
+  max-height: 17rem;
+  overflow: auto;
+}
+.su-editor :is(button, textarea):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+@container (max-width: 385px) {
+  .su-source .su-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .su-source .su-editor-help {
+    grid-column: 1 / -1;
+  }
+  .su-editor .keys {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(43px, 1fr));
+    gap: 5px;
+  }
+  .su-editor .keys button,
+  .su-editor .keys button:last-child {
+    min-width: 0;
+    padding: 0;
+  }
+  .su-editor .keys button:last-child {
+    font-size: 0.76rem;
+  }
+}
+@media (max-width: 700px) {
+  .wr .wr-field .su-editor textarea.wr-editor {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }

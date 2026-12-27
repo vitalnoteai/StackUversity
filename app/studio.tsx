@@ -1,4 +1,6 @@
 "use client";
+import { languageFor } from "./editing";
+import { Editor } from "./editor";
 import { zipSync, strToU8 } from "fflate";
 import { graphProject } from "../course/ontology/project";
 import { useEffect, useRef, useState } from "react";
@@ -663,8 +665,7 @@ function Desk({
     [entry, setEntry] = useState(p.input);
   const [remove, confirmRemove] = useState(false),
     [wrap, setWrap] = useState(false);
-  const cancel = useRef<() => void>(() => {}),
-    field = useRef<HTMLTextAreaElement>(null);
+  const cancel = useRef<() => void>(() => {});
   useEffect(() => () => cancel.current(), []);
   const node = builds.find((n) => n.id === p.origin),
     a = p.origin ? answer(p.origin) : undefined,
@@ -890,18 +891,6 @@ function Desk({
             : p.variation
               ? "Deployment scenario"
               : "Personal project";
-  const insert = (text: string) => {
-    const f = field.current;
-    if (!f) return;
-    const pos = f.selectionStart;
-    edit(
-      p.files[file].slice(0, pos) + text + p.files[file].slice(f.selectionEnd),
-    );
-    requestAnimationFrame(() => {
-      f.focus();
-      f.setSelectionRange(pos + text.length, pos + text.length);
-    });
-  };
   return (
     <main className="wrap studio desk">
       <div className="st-bar">
@@ -1042,20 +1031,19 @@ function Desk({
                 <div className="st-sample" style={{ marginTop: 12 }} key={i}>
                   <small>{inputLabels[i]}</small>
                   {pair.map((v, k) => (
-                    <input
+                    <Editor
                       key={k}
+                      rows={2}
                       aria-label={inputLabels[i] + (k ? " expected" : " input")}
                       readOnly={!editing}
                       value={v}
                       maxLength={240}
                       placeholder={k ? "Expected output" : "Input"}
-                      onChange={(e) =>
+                      write={(entry) =>
                         update({
                           specs: p.specs?.map((r, j) =>
                             i === j
-                              ? r.map((cell, c) =>
-                                  c === k ? e.target.value : cell,
-                                )
+                              ? r.map((cell, c) => (c === k ? entry : cell))
                               : r,
                           ),
                         })
@@ -1291,54 +1279,22 @@ function Desk({
           >
             {wrap ? "Use horizontal scroll" : "Wrap long lines"}
           </button>
-          <textarea
+          <Editor
             key={file}
             style={{
               whiteSpace: wrap ? "pre-wrap" : "pre",
               overflowWrap: wrap ? "anywhere" : "normal",
             }}
             className="st-source"
-            ref={field}
             aria-label={"Source code for " + file}
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
             readOnly={!editing}
             value={p.files[file]}
-            onChange={(e) => edit(e.target.value)}
-            onKeyDown={(e) => {
-              if (!editing) return;
-              if (e.key === "Tab" && !e.shiftKey) {
-                e.preventDefault();
-                insert("    ");
-              }
-              if (e.key === "Enter") {
-                e.preventDefault();
-                const row = p.files[file]
-                  .slice(0, e.currentTarget.selectionStart)
-                  .split("\n")
-                  .at(-1)!;
-                insert(
-                  "\n" +
-                    (row.match(/^\s*/)?.[0] || "") +
-                    (row.trimEnd().endsWith(":") ? "    " : ""),
-                );
-              }
-            }}
+            write={edit}
+            language={languageFor(file)}
+            symbols="compact"
           />
           {editing && (
             <div className="st-actions st-symbols">
-              {["    ", "(", ")", ":", "=", "'", "[", "]", "{", "}", "_"].map(
-                (s) => (
-                  <button
-                    onMouseDown={(e) => e.preventDefault()}
-                    key={s}
-                    onClick={() => insert(s)}
-                  >
-                    {s.trim() || "⇥"}
-                  </button>
-                ),
-              )}
               {file !== homefile(p.platform) &&
                 (!mission || file !== wireFile) && (
                   <button
@@ -1364,16 +1320,13 @@ function Desk({
             work.
           </small>
           {!web && p.platform !== "SQL" && (
-            <label>
-              Run input
-              <textarea
-                aria-label="Run input"
-                rows={2}
-                maxLength={1800}
-                value={entry}
-                onChange={(e) => input(e.target.value)}
-              />
-            </label>
+            <Editor
+              label="Run input"
+              rows={2}
+              maxLength={1800}
+              value={entry}
+              write={input}
+            />
           )}
           <div className="st-actions" id="project-checks">
             <button

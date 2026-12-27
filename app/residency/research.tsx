@@ -1,3 +1,4 @@
+import { Editor } from "../editor";
 import { useState, useEffect, useRef } from "react";
 import { FlaskConical } from "lucide-react";
 import {
@@ -304,24 +305,23 @@ export function Research({
             {i !== 5 && <small>Alternative · {plan.confound}</small>}
           </div>
           {i === 1 ? (
-            <label className="wr-field">
-              policy.js · return a finite priority for each job
-              <textarea
+            <div className="wr-field">
+              <Editor
+                label="policy.js · return a finite priority for each job"
+                language="braces"
+                symbols="compact"
                 className="wr-editor"
-                maxLength={3000}
-                disabled={running}
-                value={code}
                 rows={7}
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                onChange={(e) => {
-                  u({ code: e.target.value });
+                maxLength={3000}
+                value={code ?? ""}
+                disabled={running}
+                write={(code) => {
+                  u({ code });
                   set(undefined);
                   say("");
                 }}
               />
-            </label>
+            </div>
           ) : (
             <details open={i === 2 || i === 5}>
               <summary>Frozen policy.js</summary>

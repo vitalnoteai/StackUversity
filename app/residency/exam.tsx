@@ -1,3 +1,4 @@
+import { Editor } from "../editor";
 import { courseRequest } from "../client";
 import { useState, useRef, useEffect } from "react";
 import { ShieldCheck } from "lucide-react";
@@ -104,20 +105,19 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
               integer.
             </p>
           </div>
-          <label className="wr-field">
-            answer.py
-            <textarea
+          <div className="wr-field">
+            <Editor
+              label="answer.py"
+              language="python"
+              symbols="compact"
               className="wr-editor"
-              maxLength={4000}
-              spellCheck={false}
-              autoCapitalize="off"
-              autoCorrect="off"
-              disabled={busy}
               rows={11}
-              value={d.code}
-              onChange={(e) => u({ code: e.target.value })}
+              maxLength={4000}
+              value={d.code ?? ""}
+              disabled={busy}
+              write={(code) => u({ code })}
             />
-          </label>
+          </div>
           <Note
             label="Justify your method, its cost and the hardest edge case."
             v={d.note}

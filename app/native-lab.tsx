@@ -1,4 +1,5 @@
 "use client";
+import { Editor } from "./editor";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -52,15 +53,17 @@ function Demonstration({
   return (
     <>
       <pre>{a.demo}</pre>
-      <label>
-        Example input · JSON
-        <input
-          value={line}
-          maxLength={500}
-          onChange={(e) => set(e.target.value)}
-          spellCheck={false}
-        />
-      </label>
+      <Editor
+        label="Example input · JSON"
+        rows={3}
+        value={line}
+        maxLength={500}
+        write={(value) => {
+          set(value);
+          display("");
+        }}
+        disabled={busy}
+      />
       <div className="st-actions" style={{ marginTop: 16 }}>
         <button className="secondary" disabled={busy} onClick={run}>
           {busy ? "Running…" : "Run worked example"}

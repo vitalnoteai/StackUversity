@@ -1,5 +1,11 @@
 # Release verification log
 
+## Editing and runtime checks · December 27, 2026
+
+On the previous build the first prediction collapsed two lines. A rapid second line also reproduced a misplaced cursor in WebKit. With the change, the same typing test preserved both lines in WebKit and Chromium. Touch and keyboard checks covered insertion at a selection, immediate typing, paste, block indentation and restored drafts. A local WebKit learner passed One instruction per line, Show two lines in order and a Studio run with two printed lines. These walkthroughs used test identities and mobile browser sizes. They did not use a physical iPhone or a production learner account.
+
+The shared editor leaves Return to the browser and includes a New line control. The Python sandbox allows up to 35 seconds to initialize before its execution timer starts. Submitted programs retain the 8-second time limit, or 28 seconds for ontology labs. Keep the paired worker and frame changes together.
+
 ## Python grammar and challenge instructions · December 26, 2026
 
 The opening three chapters add 24 lessons before the first blank editor. In a local Chromium walkthrough using a simulated account, all 24 lessons passed at 390 CSS pixels. The first lesson also passed at 320 and 1366. The returning learner kept their existing credit and resumed their saved draft after the new sequence. This test used the built application, a local Python runtime and simulated account endpoints. Physical iPhone behavior remains unverified.
