@@ -178,7 +178,13 @@ export const preparation = [
 ];
 export const prepKey = (id: string) => "stage.prep." + id;
 export function duePrep(id: string, log: Log) {
-  if (log["pass." + id] || log["draft." + id]) return;
+  // Play, the code editor and the guide retain distinct resumable records.
+  if (
+    ["pass.", "draft.", "draft.pass.", "draft.lab.", "draft.guide."].some(
+      (prefix) => log[prefix + id],
+    )
+  )
+    return;
   return preparation.find(
     (p) => p.anchor === id && !log[prepKey(p.id)]?.value?.done,
   );

@@ -48,7 +48,21 @@ for (const p of preparation) {
   assert(ids.includes(p.anchor));
   assert.equal(duePrep(p.anchor, {}), p);
   assert(!duePrep(p.anchor, { ["pass." + p.anchor]: { at: 1, value: true } }));
-  assert(!duePrep(p.anchor, { ["draft." + p.anchor]: { at: 1, value: true } }));
+  for (const prefix of [
+    "draft.",
+    "draft.pass.",
+    "draft.lab.",
+    "draft.guide.",
+  ]) {
+    const saved = {
+      [prefix + p.anchor]: {
+        at: 1,
+        value: prefix === "draft.guide." ? 0 : "saved",
+      },
+    };
+    assert(!duePrep(p.anchor, saved), prefix + p.anchor);
+    assert(duePrep(p.anchor, { [prefix + "other"]: { at: 1, value: true } }));
+  }
   for (const [, , q, a] of p.steps) {
     assert(q && correct(a, a));
     assert(!correct(a, ""));
