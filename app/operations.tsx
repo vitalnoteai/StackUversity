@@ -6,6 +6,8 @@ import {
   run,
   replay,
   inspect,
+  checkedFile,
+  type WorkCopy,
   initial,
   inputs,
   valid,
@@ -168,9 +170,19 @@ export function Figure({ input, title }: { input: string; title: string }) {
     );
   return null;
 }
-function FileLab({ f, record }: { f: Workfile; record: () => void }) {
-  const [source, edit] = useState(f.source),
-    [other, change] = useState('{\n  "units": 0,\n  "conflicts": []\n}'),
+function FileLab({
+  f,
+  record,
+  loaded,
+}: {
+  f: Workfile;
+  record: (v: WorkCopy) => void;
+  loaded?: WorkCopy;
+}) {
+  const [source, edit] = useState(loaded?.source ?? f.source),
+    [other, change] = useState(
+      loaded?.second ?? '{\n  "units": 0,\n  "conflicts": []\n}',
+    ),
     [status, say] = useState(""),
     [busy, wait] = useState(false),
     [ok, passed] = useState(false);
@@ -310,10 +322,14 @@ function FileLab({ f, record }: { f: Workfile; record: () => void }) {
         <button
           className="secondary"
           onClick={() => {
-            record();
+            record({
+              name: f.name,
+              source,
+              ...(f.compare ? { second: other } : {}),
+            });
             passed(false);
             say(
-              "Check recorded. Download the file to include it with your evidence.",
+              "Check recorded. You can now include this checked copy in your download.",
             );
           }}
         >
@@ -332,6 +348,11 @@ export function Simulator({
   d: any;
   update: (patch: Record<string, unknown>) => void;
 }) {
+  const [copy, hold] = useState<WorkCopy>(),
+    [include, attach] = useState(false),
+    [pending, offer] = useState<WorkCopy>(),
+    [loaded, restore] = useState<WorkCopy>(),
+    [loadVersion, bump] = useState(0);
   const g = guide(o),
     f = workfile(o);
   const c: Controls = valid(d.controls) ? d.controls : initial;
@@ -436,7 +457,13 @@ export function Simulator({
       {f && (
         <FileLab
           f={f}
-          record={() => update({ fileCheck: { name: f.name, at: Date.now() } })}
+          key={loadVersion}
+          loaded={loaded}
+          record={(v) => {
+            hold(v);
+            attach(false);
+            update({ fileCheck: { name: f.name, at: Date.now() } });
+          }}
         />
       )}
       {d.fileCheck?.name && (
@@ -462,34 +489,63 @@ export function Simulator({
           ))}
         </details>
       )}
+      {copy && (
+        <label>
+          <input
+            type="checkbox"
+            checked={include}
+            onChange={(e) => attach(e.target.checked)}
+          />{" "}
+          Include the last checked copy of {copy.name}
+          {copy.second !== undefined ? " and response B" : ""} in the downloaded
+          record. Exclude private information. Later edits require a new check.
+        </label>
+      )}
       <div className="st-actions">
         <button
           disabled={!ready}
           className="secondary"
-          onClick={() =>
+          onClick={() => {
             download(
               o.id + "-runs.json",
               JSON.stringify(
                 {
                   lesson: o.id,
                   format: "studio-1",
+                  file: include ? copy : undefined,
                   runs: replay(o, history),
                   notes: String(d.note || "").slice(0, 1500),
                 },
                 null,
                 2,
               ),
-            )
-          }
+            );
+            update({
+              recordExport: {
+                at: Date.now(),
+                included: include ? copy?.name : undefined,
+              },
+            });
+          }}
         >
           Save run record
         </button>
       </div>
       <small>
         Run two different outcomes to export inputs, results and your current
-        lab notes. Keep code or other work files alongside the record. Only
-        share synthetic evidence.
+        lab notes. To include your work file, pass its checks, select Keep check
+        in lesson and tick the box before downloading. Only share synthetic
+        evidence.
       </small>
+      {d.recordExport?.at && (
+        <small role="status">
+          Last download requested ·{" "}
+          {d.recordExport.included
+            ? "included " + d.recordExport.included
+            : "runs and notes only"}
+          . Confirm the saved copy on your device before review.
+        </small>
+      )}
       <label>
         Reproduce saved runs
         <input
@@ -500,10 +556,18 @@ export function Simulator({
             e.target.value = "";
             if (!file) return;
             try {
-              if (file.size > 64000) throw Error("Use a small run record.");
+              offer(undefined);
+              if (file.size > 512000) throw Error("Use a small run record.");
+              const raw = await file.text(),
+                count = inspect(o, raw);
+              const fileCopy = checkedFile(o, JSON.parse(raw));
+              offer(fileCopy);
               say(
-                inspect(o, await file.text()) +
-                  " runs reproduced. Verify the reasoning and work files separately.",
+                count +
+                  " runs reproduced. " +
+                  (fileCopy
+                    ? "Review the attached source before running any code."
+                    : "No work file attached. Verify the reasoning separately."),
               );
             } catch (err) {
               say(
@@ -516,6 +580,32 @@ export function Simulator({
         />
       </label>
       <span role="status">{message}</span>
+      {pending && (
+        <details>
+          <summary>Inspect attached {pending.name}</summary>
+          <code className="lesson-case">{pending.source}</code>
+          {pending.second && (
+            <code className="lesson-case">{pending.second}</code>
+          )}
+          <p>
+            Loading replaces the current editor text only. Save any local edits
+            first. Imported code never runs automatically.
+          </p>
+          <button
+            className="secondary"
+            onClick={() => {
+              restore(pending);
+              bump(loadVersion + 1);
+              hold(undefined);
+              attach(false);
+              offer(undefined);
+              say("Loaded in the editor. Review before running the checks.");
+            }}
+          >
+            Load into editor
+          </button>
+        </details>
+      )}
     </div>
   );
 }

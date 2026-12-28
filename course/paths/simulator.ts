@@ -1,3 +1,4 @@
+import { workfile } from "./workfile.ts";
 import { incident } from "./labs.ts";
 import type { Objective } from "./program.ts";
 import { guide } from "./guide.ts";
@@ -41,6 +42,30 @@ export function replay(o: Objective, runs: Controls[]) {
     throw Error("Change an input that affects the result and run again.");
   return results;
 }
+export type WorkCopy = { name: string; source: string; second?: string };
+export function checkedFile(o: Objective, record: { file?: WorkCopy }) {
+  const f = record.file;
+  if (f === undefined) return;
+  const spec = workfile(o);
+  if (
+    !spec ||
+    !f ||
+    f.name !== spec.name ||
+    typeof f.source !== "string" ||
+    f.source.length > 32000 ||
+    (spec.compare
+      ? typeof f.second !== "string" || f.second.length > 32000
+      : f.second !== undefined)
+  )
+    throw Error("This work file does not belong to the current exercise.");
+  if (
+    spec.check &&
+    (spec.check(f.source).length ||
+      (f.second !== undefined && spec.check(f.second).length))
+  )
+    throw Error("The attached file fails the artifact checks.");
+  return f;
+}
 export function inspect(o: Objective, s: string) {
   const packet = JSON.parse(s);
   if (
@@ -58,5 +83,6 @@ export function inspect(o: Objective, s: string) {
     throw Error(
       "Replay differs. Check the inputs, outputs and lesson version.",
     );
+  checkedFile(o, packet);
   return results.length;
 }

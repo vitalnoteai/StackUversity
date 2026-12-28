@@ -120,7 +120,9 @@ def test():
         print('PASS HTTP, retry, conflict, access, validation, persistence and restart')
 if __name__=='__main__': test()
 `;
-const readme = `Harbor • one change from design to recovery
+const readme = `Harbor • local reference project for the same exercise
+
+Your required assignment is in ASSIGNMENT.txt. Complete it in Apply for free. This reference demonstrates deployment and recovery on a disposable local copy.
 
 Use an empty directory, Python 3.10+ and Git. No packages or secrets required. Read the files before running. Use python3 or py -3 if that is your launcher. Windows users may run each command in PowerShell.
 
@@ -129,10 +131,10 @@ Use an empty directory, Python 3.10+ and Git. No packages or secrets required. R
 3. An editor gets 201 on a valid new row, 200 on an identical retry, 409 on different units under an existing key. Never mutate the original on conflict. Refuse viewers with 403 and nonpositive or noninteger quantities with 400. Make storage enforce uniqueness across concurrent writers. Preserve a backup. Explicitly reconcile any historical duplicates before applying a unique index.
 4. Show the correct save, retry and conflict states in the browser. Exercise each role using keyboard input. The role selector is a fixture. A hosted version requires server-verified identity, authorization and an isolated training tenant. Never expose the starter server.
 5. Re-run the untouched verifier plus tests for two independent writers, changed IDs, browser recovery and a previous database. Inspect the diff. Commit only intended source and tests. Have a peer supply an undisclosed change. Record their result independently.
-6. The sample CI workflow is manual. In an authorized no-cost training fork, run it at the exact reviewed commit. Archive the test log and revision. Build a release from a clean checkout. Rehearse reverting the fix in a second clone, restore a database copy and reapply the fix. Never rewrite shared history.
-7. For provider credit, use the provider manual to deploy a hardened equivalent in an isolated sandbox. Record identity and network restrictions, database backup, storage, serverless endpoint, alerts, baseline spend and quota. Verify the release ID and logs, roll back, restore and compare counts, then remove resources and record final spend. Local rehearsal earns local practice only.
+6. Reproduce the test locally on the exact revision. Save the log. Rehearse a revert in a disposable clone, restore a database copy and reapply the fix.
+7. Model a release using local files. Record revision, storage, roles and cleanup. Do not provision any hosted service or add billing details.
 8. For AI work use the fixture CSV. A repeated ID with different units is a conflict. A missing policy is unknown. Compare against a manual result. Save settings, original prompt, sanitized responses, changed input, review and costs. Exclude secrets from version control.
-9. For a builder, reproduce the same contract with two real test identities. Export permitted source and sanitized records. For automation, trigger a timeout after persistence, replay the event and show one effect per ID. If export is limited, retain workflow version history and a documented data migration. Test a replacement service.
+9. For a builder, reproduce the same contract with two simulated roles. Export permitted source and sanitized records. For automation, trigger a timeout after persistence, replay the event and show one effect per ID. If export is limited, retain workflow version history and a documented data migration. Test a replacement service.
 10. Include before and after diffs, failed and repaired test output, exact commands and environment, known limits and a second-domain result in one private archive. Give the identical archive to a reviewer through your approved channel. The reviewer inspects it first, then reruns in a clean isolated environment. Never run untrusted code in a personal or production workspace.
 `;
 export function files(o: Objective, log?: Log) {
@@ -150,7 +152,9 @@ export function files(o: Objective, log?: Log) {
     carry(o),
     guard(o),
     ...teaching(o).map(([n, v]) => n + "\n" + v),
-    ...(o.doc ? ["Team transfer\n" + transfer[o.area - 1]] : []),
+    ...(o.doc
+      ? ["Team discussion only · no external setup\n" + transfer[o.area - 1]]
+      : []),
     "Review rubric",
     ...criteria(o, true),
   ].join("\n\n");

@@ -348,7 +348,7 @@ export function ToolLesson({
           <h3>{o.doc ? "Predict the outcome" : "Trace the method"}</h3>
           <p>
             {o.doc
-              ? o.task
+              ? "Consider this scenario. No outside setup is needed. " + o.task
               : "After “" +
                 g.steps[0] +
                 "”, which step prepares you for “" +

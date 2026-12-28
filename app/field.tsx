@@ -69,6 +69,8 @@ function state(o: Objective, c: Context) {
     return d.sequence.done === 4
       ? "Practice complete"
       : "Practice " + d.sequence.done + "/4";
+  if (d.fileCheck?.name) return "Artifact practiced";
+  if (d.trials?.length) return "Simulation started";
   return o.retired
     ? "Archived"
     : d.mode === "unavailable"
@@ -235,11 +237,15 @@ export function ProgressWork({
             ...o,
             subject: subjects[o.si].name,
             prerequisite: groups[groups[o.area - 1][2] - 1]?.[0] || "None",
-            method: criteria(o),
+            method: criteria(o, true),
+            previousObjective: pathway(o).prior?.id,
             practice: {
               stages: sequenceNames,
               completed: attempt(o, c.log).sequence?.done || 0,
               application: exercise(o),
+              simulatorRuns: attempt(o, c.log).trials?.length || 0,
+              fileCheck: attempt(o, c.log).fileCheck,
+              exportRequested: attempt(o, c.log).recordExport,
             },
             teachingStages: teaching(o).map(([name], index) => ({
               name,
@@ -616,9 +622,11 @@ function Application({
           <p>{guard(o)}</p>
           <p>{carry(o)}</p>
           <details className="lesson-kit">
-            <summary>
-              Shared course project · assignment files and replay
-            </summary>
+            <summary>Shared course project · optional reference files</summary>
+            <small>
+              Reference material for the same skill. Review uses the workspace
+              above. No hosting, external login or purchase is required.
+            </small>
             {o.doc && <p>{goal}</p>}
             {o.doc && <p>{workshops[o.area - 1]}</p>}
             <ProjectDrawer log={c.log} />
@@ -708,7 +716,11 @@ function Application({
           </details>
           {o.doc && (
             <details>
-              <summary>Cross-tool team exercise</summary>
+              <summary>Discuss a transfer scenario</summary>
+              <p>
+                Explain how this case would differ. No outside setup is
+                required.
+              </p>
               <p>{transfer[o.area - 1]}</p>
             </details>
           )}
@@ -758,7 +770,7 @@ function Application({
         <>
           <div className="panel st-guide">
             <h2>Evidence required</h2>
-            <p>{o.task}</p>
+            <p>{exercise(o)[0]}</p>
             <ol>
               {criteria(o, true).map((v) => (
                 <li key={v}>{v}</li>

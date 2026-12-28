@@ -1,3 +1,4 @@
+import { workfile } from "./workfile.ts";
 import { guide } from "./guide.ts";
 export { guide, sequenceNames } from "./guide.ts";
 import { objectives, type Objective } from "./program.ts";
@@ -251,42 +252,46 @@ export function readResult(
     );
   return x.answers;
 }
+
 export function exercise(o: Objective) {
-  const g = guide(o);
-  const [first, action, result] = g.steps;
-  const prompt = [
-    "Use the built-in workspace. Inspect “" +
-      first +
-      "” and predict one result before running the model.",
-    "Run “" +
-      action +
-      "”. Compare “" +
-      result +
-      "” to your prediction. " +
+  const spec = incident(o),
+    fields = Object.keys(spec.expected).join(", ");
+  if (o.id === "defense")
+    return [
       o.task,
-    "Change one control. Identify the first difference and explain it using the rule. Record the failed expectation and your correction.",
-    "Repeat on a fresh input without hints. Save the evidence and have a reviewer reproduce it in this same workspace.",
-    "Name one behavior this model leaves out. A simulation demonstrates the underlying operation only.",
+      "Use the simulation to audit eligibility and preserve dissent. The simulated votes cannot replace a live oral examination.",
+      "Package your claim, baseline, reproducible work, evidence and limits in one revision. Respond to both examiners under Review.",
+    ];
+  return [
+    "In Apply, open “" +
+      spec.title +
+      "”. Predict " +
+      fields +
+      " before running the simulation.",
+    "Select Run simulation. Check the result against this rule. " + spec.rule,
+    "Change a control, predict what will differ and run again. Keep two different outcomes. Explain one failed prediction or counterexample.",
+    ...(workfile(o)
+      ? [
+          "Test the broken example in " +
+            workfile(o)!.name +
+            ", repair it and run the checks again. Use Keep check in lesson, then include that checked copy in the download.",
+        ]
+      : []),
+    "Write your lab notes, then save the run record. Ask your reviewer to reproduce it in Apply and choose an unseen variation. Explain one limitation of the model.",
   ];
-  return prompt;
 }
 export function carry(o: Objective) {
-  const { next } = pathway(o);
-  if (!next)
-    return "Leave the archive unchanged between both reruns. Preserve each objection, response and dissent alongside the final decision.";
-  const g = guide(o),
-    h = guide(next);
-  return (
-    "Save the evidence from “" +
-    g.steps[2] +
-    "”. When starting " +
-    next.name +
-    ", locate “" +
-    h.steps[0] +
-    "” and decide which input or verification step you can reuse. Record any incompatibility before continuing."
-  );
+  const next = pathway(o).next;
+  return next
+    ? "Keep the result from “" +
+        incident(o).title +
+        "”. In " +
+        next.name +
+        ", compare it with “" +
+        incident(next).title +
+        "”. Which check still applies?"
+    : "Keep the archive unchanged between both reruns. Preserve each objection, response and dissent alongside the final decision.";
 }
-
 export function hasLegacyAccess(d: {
   mode?: string;
   practiceEdition?: number;

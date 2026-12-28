@@ -86,11 +86,19 @@ function Artifact({
               v.toString(16).padStart(2, "0"),
             ).join("");
             let outcome = "Fingerprint ready · " + value.slice(0, 12);
-            if (objective && f.size <= 64000 && f.name.endsWith(".json")) {
+            if (objective && f.size <= 512000 && f.name.endsWith(".json")) {
               const raw = await f.text();
               try {
                 if (JSON.parse(raw)?.format === "studio-1")
-                  outcome += " · " + inspect(objective, raw) + " runs matched";
+                  outcome +=
+                    " · " +
+                    inspect(objective, raw) +
+                    " runs matched" +
+                    (JSON.parse(raw).file
+                      ? " · attached " +
+                        JSON.parse(raw).file.name +
+                        " · inspect in Apply"
+                      : " · no work file included");
               } catch (err) {
                 if (
                   !(err instanceof SyntaxError) ||
@@ -536,7 +544,7 @@ function Decision({ r }: { r: Submission }) {
       <h3>
         {o.name} · author #{r.author}
       </h3>
-      <p>{o.task}</p>
+      <p>{r.studio ? exercise(o)[0] : o.task}</p>
       <details>
         <summary>Reproduce this application</summary>
         <ol>

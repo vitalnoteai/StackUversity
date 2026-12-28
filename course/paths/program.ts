@@ -1,3 +1,4 @@
+import { incident } from "./labs.ts";
 import { guide } from "./guide.ts";
 import { registry } from "./registry.ts";
 import raw from "./groups.json" with { type: "json" };
@@ -245,9 +246,7 @@ export function criteria(o: Objective, studio = false) {
   if (o.doc)
     items.push(
       studio
-        ? "Reproduced “" +
-            guide(o).steps[1] +
-            "” and checked the result against the rule. Named the limits of this simulation."
+        ? "Replayed the local model, checked any work file and verified the stated limits of this exercise."
         : evidence[o.area - 1],
     );
   if (o.doc && o.area === 8) items.push(...seminars[10][2].map(([n]) => n));
@@ -256,7 +255,17 @@ export function criteria(o: Objective, studio = false) {
 }
 export function teaching(o: Objective) {
   const g = guide(o);
-  const [first, action, result] = g.steps;
+  const spec = incident(o);
+  const [first, action, result] = [
+    spec.title,
+    "Run simulation",
+    Object.keys(spec.expected).join(", "),
+  ];
+  const goal =
+    "Predict " +
+    result +
+    " and justify each result using the input. " +
+    spec.rule;
   const [, , pre] = groups[o.area - 1];
   const history = o.doc
     ? undefined
@@ -265,21 +274,22 @@ export function teaching(o: Objective) {
   const scope = o.doc ? groups[o.area - 1][0] : o.group;
   return [
     ["Introduction", g.name + " · " + g.about],
-    ["Purpose", o.task],
+    ["Purpose", goal],
     [
       "Fundamentals",
       before
         ? "Review " +
           before.name +
           " first. Bring the result of this exercise. " +
-          before.task
+          incident(before).rule
         : pre && o.doc
           ? "Practice " + groups[pre - 1][0] + " before opening " + first + "."
           : "Start with " + first + " and write one expected outcome.",
     ],
     [
       "Terminology",
-      g.steps.join(" → ") + ". Label each step on a real example.",
+      g.steps.join(" → ") +
+        ". Name the corresponding input, action and result in the local exercise.",
     ],
     [
       "Setup",
@@ -304,19 +314,9 @@ export function teaching(o: Objective) {
           "”. Mark the exact names, values and units in the following case. " +
           g.question,
     ],
-    [
-      "Demonstration",
-      o.doc
-        ? o.task + " Check against “" + o.right + "”."
-        : g.steps.join(" → ") + ". " + g.about,
-    ],
-    ["Guided execution", g.example || g.steps.join(" → ") + ". " + g.question],
-    [
-      "Independent execution",
-      "Close the diagram. " +
-        g.question +
-        " Keep the calculation, trace or output.",
-    ],
+    ["Demonstration", spec.example],
+    ["Guided execution", spec.input + " · " + spec.hints[0]],
+    ["Independent execution", "Change an input. " + goal],
     [
       "Modification",
       "Change one condition in the “" +
@@ -348,7 +348,7 @@ export function teaching(o: Objective) {
     ],
     [
       "Real-world application",
-      o.task + " Preserve the original artifact and your revised version.",
+      goal + " Keep your original result and the changed version.",
     ],
     [
       "Advanced functionality",
@@ -378,7 +378,7 @@ export function teaching(o: Objective) {
     [
       "Mastery",
       "Have the reviewer supply a new case for this task. " +
-        o.task +
+        goal +
         " Defend your reasoning with a trace.",
     ],
     [

@@ -231,3 +231,19 @@ console.log("PASS free route, controls, export replay, artifact checks", {
   cases,
   files,
 });
+
+import { exercise } from "../course/paths/sequence.ts";
+for (const o of objectives.filter((x) => x.doc))
+  assert(!exercise(o).join(" ").includes(o.task), o.id);
+const model = byID.get("t13-17");
+const packet = {
+  format: "studio-1",
+  lesson: model.id,
+  runs: replay(model, [initial, { ...initial, n: 11 }]),
+  file: { name: "triangle.obj", source: "v 0 0 0\nv 2 0 0\nv 0 2 0\nf 1 2 3" },
+};
+assert.equal(inspect(model, JSON.stringify(packet)), 2);
+packet.file.source = workfile(model).source;
+assert.throws(() => inspect(model, JSON.stringify(packet)));
+packet.file.name = "unrelated.js";
+assert.throws(() => inspect(model, JSON.stringify(packet)));
