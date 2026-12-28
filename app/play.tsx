@@ -1,5 +1,4 @@
 "use client";
-import { ToolRoom } from "./tool-room";
 import { Editor } from "./editor";
 import { Beginner, EditCheck } from "./primer";
 import { Grammar } from "./grammar";
@@ -180,11 +179,7 @@ export function Guide({
     </div>
   );
 }
-export function Play(props: Parameters<typeof RegularPlay>[0]) {
-  if (props.node.kind === "level" && props.node.tests[0]?.tool) return <ToolRoom {...props} />;
-  return <RegularPlay {...props} />;
-}
-function RegularPlay({
+export function Play({
   node,
   sub,
   exit,

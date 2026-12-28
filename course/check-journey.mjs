@@ -56,15 +56,15 @@ for (const [j, n] of path.entries()) {
   log["pass." + n.id] = { at: j + 1, value: true };
   keys.add(n.id);
 }
-assert.equal(keys.size, 2317);
-assert.equal(syllabi.flatMap((s) => s.units).length, 183);
+assert.equal(keys.size, 2162);
+assert.equal(syllabi.flatMap((s) => s.units).length, 145);
 for (const [si, sub] of subs.entries()) {
   const own = path.filter((n) => n.si === si);
   const position = (f) => own.findIndex(f);
   assert.deepEqual(blocks(own).flat(), own);
   assert.deepEqual(
     own
-      .filter((n) => !n.part && !n.tests[0]?.primer && !n.tests[0]?.tool && n.kind === "level")
+      .filter((n) => !n.part && !n.tests[0]?.primer && n.kind === "level")
       .map((n) => n.title),
     sub.lessons.map((l) => l.title),
   );
@@ -80,7 +80,7 @@ for (const [si, sub] of subs.entries()) {
   assert.equal(path[progress(path, legacy).index].id, gap.id);
 }
 console.log(
-  "PASS all 2,317 checkpoints, 183 teaching chapters, maps, prerequisite order and 24 prior-progress gaps",
+  "PASS all 2,162 checkpoints, 145 teaching chapters, maps, prerequisite order and 24 prior-progress gaps",
 );
 let reviews = 0,
   trace = 0;
@@ -248,10 +248,3 @@ console.log(
   count,
   "cumulative checks in 28 successive builds, 28 faulty adapters rejected, broken history and legacy compatibility verified",
 );
-
-for (const [si] of subs.entries()) {
-  const labs = path.filter(n=>n.si===si && n.tests[0]?.tool);
-  assert(labs.length>=4);
-  if(si>0) assert.equal(path.find(n=>n.si===si).id,labs[0].id);
-}
-await import("./test-tools.mjs");

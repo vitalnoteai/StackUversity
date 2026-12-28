@@ -73,7 +73,6 @@ assert.equal(ids.size, path.length);
 assert.equal(
   path.length,
   raw.length +
-    155 +
     24 +
     warm.length +
     workshops.length * 5 +

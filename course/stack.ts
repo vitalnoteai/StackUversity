@@ -1,4 +1,3 @@
-import { tools, toolLesson } from "./tools.ts";
 import { basics, introLesson, introId } from "./basics.ts";
 import { files, checkpoint, type Filing } from "./ontology/exercise.ts";
 import { compose, type Flow } from "./journey/curriculum.ts";
@@ -131,7 +130,6 @@ export function sequence(
     item: Partial<Entry>,
   ) =>
     all.push({ si: s - 1, id, title, xp, kind: "level", tests: [], ...item });
-  for (const t of tools) lab(t.s, t.id, t.title, 50, { tests: [toolLesson(t)] });
   for (const b of basics)
     lab(1, introId(b), b.title, 50, { tests: [introLesson(b)] });
   for (const f of files)
