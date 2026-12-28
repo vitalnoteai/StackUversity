@@ -3,8 +3,8 @@
 .py-note,
 .check-instruction,
 .py-inspect {
-  background: #0b1624;
-  border: 1px solid #294359;
+  background: #0b1118;
+  border: 1px solid #35495b;
   padding: 16px;
   border-radius: 14px;
   margin: 16px 0;
@@ -14,7 +14,7 @@
 .basics .first-road ol {
   margin: 8px 0 0;
   padding-left: 20px;
-  color: #cbd8e7;
+  color: #e6edf3;
 }
 .first-road li + li {
   margin-top: 6px;
@@ -42,12 +42,12 @@
 .anatomy .anatomy-line {
   padding: 14px;
   margin: 9px 0;
-  background: #070f19;
+  background: #080b0f;
   line-height: 1.9;
 }
 .anatomy-line code {
   font-size: clamp(0.95rem, 2.1vw, 1.12rem);
-  color: #e2eaf7;
+  color: #e6edf3;
 }
 .anatomy-line span {
   cursor: pointer;
@@ -56,9 +56,9 @@
 }
 .anatomy-line span[data-active="true"],
 .gap-preview mark {
-  color: #83fff4;
-  background: #164748;
-  outline: 2px solid #307676;
+  color: #91f8ff;
+  background: #073946;
+  outline: 2px solid #146273;
   border-radius: 3px;
 }
 .py-switch,
@@ -72,12 +72,12 @@
 .py-switch button,
 .grammar-tabs button,
 .py-option {
-  border: 1px solid #30465d;
+  border: 1px solid #35495b;
   border-radius: 9px;
   padding: 8px 11px;
-  color: #dce9f6;
+  color: #e6edf3;
   font-weight: 620;
-  background: #15273c;
+  background: #263746;
   min-height: 41px;
   line-height: 1.3;
   font-size: 0.87rem;
@@ -97,13 +97,13 @@
 }
 .py-switch button[aria-pressed="true"],
 .grammar-tabs button[aria-pressed="true"] {
-  border-color: #3a9997;
-  color: #8ef7ec;
-  background: #133939;
+  border-color: #33bfce;
+  color: #91f8ff;
+  background: #073946;
 }
 .py-note {
-  background: #112a39;
-  color: #cde6f3;
+  background: #15212b;
+  color: #e6edf3;
   margin: 12px 0;
   padding: 12px 14px;
 }
@@ -129,8 +129,8 @@
 .gap-preview pre {
   margin: 6px 0 10px;
   padding: 12px 15px;
-  color: #a2f4da;
-  border-left: 3px solid #49ccc0;
+  color: #91f8ff;
+  border-left: 3px solid #00efff;
 }
 .py-pair {
   margin: 10px 0 12px;
@@ -153,12 +153,12 @@
 }
 .syntax-book {
   margin: 14px 0;
-  background: #0b1624;
-  border: 1px solid #2d465d;
+  background: #0b1118;
+  border: 1px solid #35495b;
   border-radius: 12px;
   padding: 4px 14px;
   min-width: 0;
-  color: #cfdeee;
+  color: #e6edf3;
 }
 .syntax-book > summary {
   display: flex;
@@ -232,7 +232,7 @@
   min-height: 46px;
 }
 #exercise .check-instruction {
-  color: #d2dfed;
+  color: #e6edf3;
 }
 #exercise .check-instruction b {
   margin-bottom: 4px;
@@ -242,11 +242,11 @@
 }
 .warm-brief,
 .work-tip {
-  border-left: 3px solid #44cbbd;
+  border-left: 3px solid #00efff;
   padding: 12px 15px;
   border-radius: 0 10px 10px 0;
   margin: 10px 0 16px;
-  background: #102731;
+  background: #15212b;
   line-height: 1.5;
 }
 .warm-brief p:last-child,
@@ -260,12 +260,12 @@
   line-height: 1.5;
 }
 .work-tip p {
-  color: #d7e4f2;
+  color: #e6edf3;
   font-size: 0.95rem;
 }
 .work-tip {
   border-color: #d9ad63;
-  background: #1c2632;
+  background: #15212b;
 }
 .work-tip code {
   overflow-wrap: anywhere;
@@ -403,13 +403,13 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border: 1px solid #30465d;
-  background: #15273c;
+  border: 1px solid #35495b;
+  background: #263746;
   border-radius: 9px;
   padding: 7px 9px;
   min-height: 44px;
   min-width: 0;
-  color: #dce9f6;
+  color: #e6edf3;
   font-size: 0.83rem;
   font-weight: 620;
 }
@@ -418,9 +418,9 @@
 }
 .su-controls button:first-child,
 .su-controls button[aria-pressed="true"] {
-  color: #8af7ea;
-  background: #12343d;
-  border-color: #347775;
+  color: #91f8ff;
+  background: #263746;
+  border-color: #146273;
 }
 .su-editor .su-controls button:hover {
   border-color: var(--mint);

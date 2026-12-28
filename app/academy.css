@@ -1,13 +1,13 @@
 :root {
-  --bg: #080f19;
-  --surface: #101c2b;
-  --raised: #152337;
-  --stroke: #233448;
-  --mint: #66e9df;
+  --bg: #080b0f;
+  --surface: #101820;
+  --raised: #15212b;
+  --stroke: #263746;
+  --mint: #00efff;
   --yellow: #ffd17c;
-  --white: #f3f7fc;
-  --sub: #aabacf;
-  --dim: #8b9eb4;
+  --white: #e6edf3;
+  --sub: #bfd0de;
+  --dim: #9eb2c2;
   --shadow: 0 9px 24px #0001;
 }
 .wrap {
@@ -15,7 +15,7 @@
 }
 .mast {
   border-color: var(--stroke);
-  background: #0b1420;
+  background: #0b1118;
 }
 .topbar {
   height: 78px;
@@ -83,10 +83,10 @@ nav em {
   width: 39px;
   height: 39px;
   font: 700 1.06rem var(--face);
-  color: #abf6ef;
+  color: #91f8ff;
   border-radius: 50%;
-  background: linear-gradient(145deg, #1a4250, #17243b);
-  border: 1px solid #336072;
+  background: linear-gradient(145deg, #35495b, #263746);
+  border: 1px solid #547483;
 }
 .portrait:hover,
 .searchbtn:hover {
@@ -109,7 +109,7 @@ nav em {
   position: fixed;
   inset: 0;
   z-index: 7;
-  background: #01060a66;
+  background: #080b0f66;
 }
 .popover {
   position: absolute;
@@ -134,12 +134,12 @@ nav em {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid #254054;
+  border: 1px solid #35495b;
   border-radius: 24px;
-  background: #061421;
+  background: #0b1118;
   box-shadow:
     inset 0 1px 1px #ffffff04,
-    0 14px 40px #02091225;
+    0 14px 40px #080b0f25;
   display: flex;
   align-items: center;
   min-height: 344px;
@@ -152,12 +152,12 @@ nav em {
   background:
     linear-gradient(
       90deg,
-      #0b2030 0%,
-      #0a1c2cfa 25%,
-      #081725ce 40%,
+      #15212b 0%,
+      #101820fa 25%,
+      #101820ce 40%,
       transparent 59%
     ),
-    url(/campus.webp) right center / auto 100% no-repeat;
+    url(/precision.svg) right center / auto 100% no-repeat;
 }
 .herocopy {
   width: 54%;
@@ -177,7 +177,7 @@ nav em {
   width: 4px;
   height: 4px;
   border-radius: 100%;
-  background: #5a8390;
+  background: #547483;
   flex-shrink: 0;
 }
 .pulse {
@@ -186,8 +186,8 @@ nav em {
   border-radius: 50%;
   background: var(--mint);
   box-shadow:
-    0 0 0 5px #56dfd414,
-    0 0 14px #56dfd472;
+    0 0 0 5px #00efff14,
+    0 0 14px #00efff72;
   flex: none;
   margin: 0 3px;
 }
@@ -202,7 +202,7 @@ nav em {
 }
 .herocopy p {
   max-width: 450px;
-  color: #bfd0df;
+  color: #e6edf3;
   font-size: 1.06rem;
   line-height: 1.52;
   letter-spacing: -0.16px;
@@ -218,15 +218,15 @@ nav em {
   min-width: 166px;
   font-size: 1.03rem;
   gap: 11px;
-  box-shadow: 0 3px 16px #1adacf21;
+  box-shadow: 0 3px 16px #00efff21;
 }
 .primary {
   border-radius: 11px;
   letter-spacing: -0.015em;
-  color: #04272a;
+  color: #101820;
 }
 .primary:hover:enabled {
-  background: #98fff2;
+  background: #91f8ff;
 }
 .cta span {
   display: inline-flex;
@@ -234,7 +234,7 @@ nav em {
   gap: 6px;
   font-size: 0.94rem;
   letter-spacing: -0.2px;
-  color: #ccd7e7;
+  color: #e6edf3;
   font-weight: 550;
   white-space: nowrap;
 }
@@ -268,16 +268,16 @@ nav em {
   height: 39px;
   border: 1px solid var(--stroke);
   border-radius: 11px;
-  color: #bccbdd;
+  color: #e6edf3;
   background: var(--surface);
 }
 .mapsearch {
   font-family: inherit;
-  background: #0c1827;
-  border-color: #3a5265;
+  background: #101820;
+  border-color: #547483;
 }
 .stageswitch {
-  background: #0e1927;
+  background: #101820;
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
@@ -291,18 +291,18 @@ nav em {
   border-radius: 9px;
   font-weight: 600;
   font-size: 0.943rem;
-  color: #9bb0c5;
+  color: #bfd0de;
   min-height: 40px;
   letter-spacing: -0.25px;
 }
 .stageswitch button:hover {
   color: var(--white);
-  background: #152436;
+  background: #15212b;
 }
 .stageswitch button[aria-pressed="true"] {
   color: var(--mint);
-  background: #183a44;
-  box-shadow: inset 0 0 0 1px #295460;
+  background: #263746;
+  box-shadow: inset 0 0 0 1px #35495b;
 }
 .subjectstack {
   display: grid;
@@ -312,7 +312,7 @@ nav em {
   overflow: hidden;
 }
 .subjectCard.expanded {
-  border-color: #2b4258;
+  border-color: #35495b;
 }
 .subjectTop {
   width: 100%;
@@ -323,7 +323,7 @@ nav em {
   min-height: 82px;
 }
 .subjectTop:hover:enabled {
-  background: #152437;
+  background: #15212b;
 }
 .courseicon {
   display: grid;
@@ -332,19 +332,19 @@ nav em {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  border: 1px solid #2a4458;
-  color: #6bd7e7;
-  background: #102738;
+  border: 1px solid #35495b;
+  color: #e6edf3;
+  background: #15212b;
 }
 .tone1 {
-  background: #162944;
-  color: #8cbcfb;
-  border-color: #2e4864;
+  background: #263746;
+  color: #e6edf3;
+  border-color: #547483;
 }
 .tone2 {
-  background: #212641;
-  color: #b1a0fd;
-  border-color: #444365;
+  background: #263746;
+  color: #e6edf3;
+  border-color: #547483;
 }
 .tone3 {
   background: #342e24;
@@ -372,14 +372,14 @@ nav em {
   color: var(--mint);
   font-size: 0.84rem;
   font-weight: 600;
-  background: #113336;
+  background: #15212b;
   padding: 6px 10px;
   border-radius: 99px;
   white-space: nowrap;
 }
 .fold {
   transition: transform 0.2s;
-  color: #a3b8cc;
+  color: #bfd0de;
 }
 [aria-expanded="true"] > .fold {
   transform: rotate(180deg);
@@ -394,7 +394,7 @@ nav em {
   text-align: left;
   font-weight: 520;
   min-height: 58px;
-  color: #bccada;
+  color: #bfd0de;
   line-height: 1.45;
   letter-spacing: -0.15px;
 }
@@ -403,20 +403,20 @@ nav em {
   overflow-wrap: anywhere;
 }
 .unitrow.future {
-  color: #a8b8cc;
+  color: #bfd0de;
 }
 .unitrow.now {
-  background: linear-gradient(90deg, #12323d, #10232f);
-  color: #e5fffd;
+  background: linear-gradient(90deg, #263746, #101820);
+  color: #e6edf3;
   box-shadow: inset 3px 0 var(--mint);
 }
 .unitrow:hover:enabled,
 .expandbtn:hover {
-  background: #193845;
+  background: #263746;
 }
 .rowtype {
   font-size: 0.84rem;
-  color: #94a6be;
+  color: #bfd0de;
 }
 .now .rowtype {
   color: var(--mint);
@@ -425,12 +425,12 @@ nav em {
 .rail {
   display: grid;
   place-items: center;
-  border: 1px solid #34465b;
+  border: 1px solid #35495b;
   border-radius: 50%;
   width: 28px;
   height: 28px;
-  background: #152333;
-  color: #849bb6;
+  background: #15212b;
+  color: #9eb2c2;
   flex: none;
   position: relative;
 }
@@ -438,13 +438,13 @@ nav em {
 .studied span {
   background: var(--mint);
   border-color: transparent;
-  color: #09242c;
-  box-shadow: 0 0 0 4px #56dfd413;
+  color: #101820;
+  box-shadow: 0 0 0 4px #00efff13;
 }
 .cleared .rail {
   color: var(--mint);
-  background: #11353e;
-  border-color: #307168;
+  background: #263746;
+  border-color: #146273;
 }
 .unitrow + .unitrow:before {
   content: "";
@@ -453,7 +453,7 @@ nav em {
   left: 47.5px;
   height: calc(50% + 4px);
   width: 1px;
-  background: #304458;
+  background: #35495b;
 }
 .unitrow + .unitrow.now:before {
   display: none;
@@ -527,7 +527,7 @@ summary {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: linear-gradient(130deg, #183949, #102334);
+  background: linear-gradient(130deg, #263746, #15212b);
   border: 3px solid var(--surface);
   color: var(--mint);
 }
@@ -542,14 +542,14 @@ summary {
 .meter {
   height: 6px;
   border-radius: 999px;
-  background: #243648;
+  background: #263746;
   overflow: hidden;
   margin: 18px 0 9px;
 }
 .meter div {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #56bde9, var(--mint));
+  background: linear-gradient(90deg, #e6edf3, var(--mint));
 }
 .stats {
   margin: 20px -6px -2px;
@@ -604,7 +604,7 @@ summary {
   margin: 7px auto 0;
   font-size: 0.9rem;
   font-weight: 550;
-  background: #1d2c3f;
+  background: #263746;
 }
 .week .today span {
   box-shadow: inset 0 0 0 1px var(--mint);
@@ -612,10 +612,10 @@ summary {
 }
 .week .studied span {
   background: var(--mint);
-  color: #052d2c;
+  color: #06212a;
 }
 .recall-link:hover {
-  border-color: #3b6972;
+  border-color: #547483;
 }
 .recall-link strong {
   display: block;
@@ -746,7 +746,7 @@ button.queue-item:hover {
   justify-content: flex-start;
   text-align: left;
   padding: 21px;
-  color: #a9b8cb;
+  color: #bfd0de;
 }
 .tier strong {
   font-size: 1.05rem;
@@ -758,7 +758,7 @@ button.queue-item:hover {
 .tier.lit {
   color: var(--yellow);
   border-color: #605138;
-  background: linear-gradient(125deg, #222631, #101d2e);
+  background: linear-gradient(125deg, #15212b, #101820);
 }
 button.tier:hover {
   border-color: var(--mint);
@@ -772,12 +772,12 @@ button.tier:hover {
 .learn pre,
 .learn input:not([type="checkbox"]),
 .learn textarea {
-  border-color: #2a4058;
-  background-color: #0a1523;
+  border-color: #35495b;
+  background-color: #0b1118;
 }
 .learn .callout.clinical {
-  border-color: #24535d;
-  background: #102f39;
+  border-color: #35495b;
+  background: #15212b;
 }
 .learn .clinical .tag,
 .learn .clinical svg,
@@ -786,7 +786,7 @@ button.tier:hover {
 }
 .journey button[aria-current],
 .devices button[aria-pressed="true"] {
-  background: #183945;
+  background: #263746;
   color: var(--mint);
 }
 .lesson .metadata {
@@ -825,7 +825,7 @@ button.tier:hover {
   display: block;
   overflow-wrap: anywhere;
   min-width: 0;
-  background: #0a1523;
+  background: #0b1118;
   border: 1px solid var(--stroke);
   border-radius: 12px;
   text-align: left;
@@ -835,7 +835,7 @@ button.tier:hover {
 .studio .fixtures code,
 .choices code {
   white-space: pre-wrap;
-  color: #d5f0fa;
+  color: #e6edf3;
 }
 .fixtures small,
 .choices small {
@@ -844,7 +844,7 @@ button.tier:hover {
 .choices button[aria-pressed="true"],
 .choices button:hover {
   border-color: var(--mint);
-  background: #102f39;
+  background: #15212b;
 }
 .labtitle {
   margin-top: 24px;
@@ -904,7 +904,7 @@ button.tier:hover {
     height: 66px;
   }
   .mast nav {
-    background: #0d1928f7;
+    background: #101820f7;
     backdrop-filter: blur(18px);
     gap: 0;
   }
@@ -1009,13 +1009,13 @@ button.tier:hover {
   .campus-hero {
     align-items: flex-end;
     min-height: 0;
-    background: #091927;
+    background: #101820;
     border-radius: 19px;
   }
   .campus-hero:before {
     background:
-      linear-gradient(0deg, #091927 0%, #09192700 37%),
-      url(/campus.webp) right top/auto 100% no-repeat;
+      linear-gradient(0deg, #101820 0%, #10182000 37%),
+      url(/precision.svg) right top/auto 100% no-repeat;
     height: clamp(205px, 53vw, 292px);
     top: -1px;
   }
@@ -1270,12 +1270,12 @@ button.tier:hover {
   color: var(--mint);
   min-height: 36px;
   padding: 5px 12px;
-  background: #13303a;
+  background: #15212b;
   border-radius: 9px;
   font-variant-numeric: tabular-nums;
 }
 .focusclock:hover {
-  background: #164453;
+  background: #35495b;
 }
 .studio .lab textarea,
 .lesson .lab textarea {

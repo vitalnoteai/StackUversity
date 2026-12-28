@@ -1,0 +1,86 @@
+/* Precision — shared application chrome and learning states */
+:root {
+  --bg: #080b0f;
+  --surface: #0f161e;
+  --raised: #15212b;
+  --stroke: #2a3b4a;
+  --mint: #00efff;
+  --white: #f4f8fc;
+  --sub: #b8c8d8;
+  --dim: #9eafbd;
+  --face: "Inter Variable", system-ui, sans-serif;
+  accent-color: var(--mint);
+}
+::selection { background:#006574; color:white }
+body, .portal, .splash {
+  background: radial-gradient(ellipse at 85% 0%, #0a222b, transparent 40rem), var(--bg);
+}
+.mast, .mast nav { background:#0b1016 }
+.wordmark img { width: 54px; height: 33px }
+.wordmark span { font-weight:850; letter-spacing:-.045em }
+svg.lucide { stroke-width:1.85; stroke-linecap:square; stroke-linejoin:round; flex-shrink:0 }
+.mast nav button.selected, .primary, .portal .action, .portrait {
+  color:#031317;
+  background:var(--mint);
+  border-color:transparent;
+}
+.mast nav button.selected:after { display:none }
+.mast nav button { border-radius:9px; padding-inline:10px }
+.mast nav { gap:4px; align-items:center }
+.mast nav button.selected em { color:white; background:#071117 }
+.mast nav button.selected svg { color:inherit }
+.balance, .tier.lit, .rankline .medallion, .collection-total { color:var(--mint) }
+.balance { min-height:44px }
+.panel, .campus-hero, .portal .authForm { border-radius:14px }
+.campus-hero:before { background-size:100% 100%, 70% auto }
+.campusArt img { width:100%; margin:0; mask-image:none }
+.primary, .secondary, .action, .file { border-radius:8px }
+.primary:enabled:hover, .portal .action:enabled:hover { background:#86f9ff; color:#031317 }
+.courseicon[class*="tone"], .tier.lit, .medallion span {
+  background:linear-gradient(135deg,#073039,#0d1820);
+  color:var(--mint);
+  border-color:#22616c;
+}
+.meter div { background:linear-gradient(90deg,#0095ac,#00efff) }
+.tier[aria-current="step"] { border-color:var(--mint); box-shadow:inset 3px 0 var(--mint) }
+.rank-mark { flex:none; max-width:90%; max-height:90% }
+.xp-track { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding:20px; border:1px solid var(--stroke); border-radius:12px; background:var(--surface) }
+.xp-track span { color:var(--mint) }
+.xp-track progress { width:100%; height:12px }
+.collection-total { font:600 .86rem var(--mono); white-space:nowrap }
+textarea, pre, code { tab-size: 4 }
+textarea:focus, input:focus { border-color:var(--mint) }
+@media (min-width:901px) {
+  .mast nav button { height:44px; flex:none }
+  .mast nav { align-self:center }
+}
+@media (min-width:901px) and (max-width:1100px) {
+  .mast nav button { padding-inline:5px; font-size:.83rem }
+  .mast .topbar, .mast .identity { gap:10px }
+}
+@media (max-width:900px) {
+  .mast nav { gap:0; padding:5px max(3px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left)) }
+  .mast nav button { padding-inline:0; min-width:0 }
+  .mast nav button.selected { background:#07313c; color:var(--mint) }
+  .wordmark img { width:42px; height:28px }
+  html { scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom)) }
+}
+@media (max-width:780px) {
+  .campusArt img { width:auto; margin:0; transform:translateX(-57%) }
+}
+@media (max-width:710px) {
+  .campus-hero:before { background-size:100% 100%, auto 100%; background-position:center,center }
+}
+@media (max-width:390px) {
+  .mast .wordmark { font-size:1.04rem; gap:4px }
+  .mast .identity, .mast .topbar { gap:6px }
+  .mast .balance { font-size:.76rem }
+  .mast .wordmark img { width:32px }
+}
+@media (pointer:coarse) {
+  input:not([type=checkbox]):not([type=radio]), select, textarea { font-size:max(16px,1rem) }
+  button:is(.portrait,.secondary,.primary,.action,.textAction) { min-height:44px; min-width:44px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration:0s !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important }
+}
