@@ -24,11 +24,8 @@ import {
   FlaskConical,
   FolderGit2,
   GitBranch,
-  GraduationCap,
   Layers3,
-  LayoutDashboard,
   LockKeyhole,
-  Medal,
   MessagesSquare,
   Monitor,
   Network,
@@ -40,7 +37,6 @@ import {
   Sigma,
   Sparkles,
   SquareTerminal,
-  Target,
   Telescope,
   Trophy,
   Waypoints,
@@ -107,20 +103,20 @@ const path = sequence(
 const subjectPaths = subjects.map((_, i) => path.filter((n) => n.si === i));
 const builds = path.filter((n) => !!n.build);
 const routes = [
-  "Campus",
+  "Home",
   "Practice",
   "Mastery",
   "Portfolio",
   "Rewards",
   "Studio",
 ];
-const routeIcons = [
-  LayoutDashboard,
-  RefreshCw,
-  Target,
-  BriefcaseBusiness,
-  Trophy,
-  FolderGit2,
+const routeGlyphs = [
+  "M2 9 12 3l10 6-10 5L2 9Zm4 3v5l6 4 6-4v-5m4-3v8",
+  "M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18",
+  "M3 20v-6h4v6H3Zm7 0V9h4v11h-4Zm7 0V4h4v16h-4Z",
+  "M2 7h20v13H2zM8 7V4h8v3M2 11l10 3 10-3m-10 1v4",
+  "M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10",
+  "M2 7l10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5",
 ];
 const icons = [
   Terminal,
@@ -218,23 +214,7 @@ function SubjectIcon({ si }: { si: number }) {
   const Icon = icons[si];
   return (
     <span className={"courseicon tone" + subjects[si].stage}>
-      {si === 0 ? (
-        <svg viewBox="0 0 40 40" width="32" height="32" aria-label="Python">
-          <path
-            fill="#65baf5"
-            d="M11 11V7q0-5 9-5t9 5v8q0 4-5 4H14q-6 0-6 7v3Q2 29 2 20q0-7 5-7h13v-2z"
-          />
-          <circle cx="16" cy="6.8" r="1.6" fill="#102337" />
-          <path
-            fill="#ffce60"
-            transform="rotate(180 20 20)"
-            d="M11 11V7q0-5 9-5t9 5v8q0 4-5 4H14q-6 0-6 7v3Q2 29 2 20q0-7 5-7h13v-2z"
-          />
-          <circle cx="24" cy="33.2" r="1.6" fill="#102337" />
-        </svg>
-      ) : (
-        <Icon size={23} />
-      )}
+      <Icon size={23} />
     </span>
   );
 }
@@ -578,7 +558,7 @@ function CourseMap({
     </section>
   );
 }
-function Pace({ log, now }: { log: Log; now: number }) {
+function studyDays(log: Log, now: number) {
   const sessions = Object.entries(log)
     .filter(([k]) => /^(pass|review)\./.test(k))
     .map(([, v]) => new Date(v.at).toDateString());
@@ -595,6 +575,10 @@ function Pace({ log, now }: { log: Log; now: number }) {
     i--
   )
     streak++;
+  return { streak, active, day };
+}
+function Pace({ log, now }: { log: Log; now: number }) {
+  const { streak, active, day } = studyDays(log, now);
   return (
     <div className="panel cadence">
       <div className="between">
@@ -652,6 +636,9 @@ function Campus({
   focus: number;
   score: number;
 }) {
+  const { streak } = studyDays(log, now);
+  const quest = current ? path.indexOf(current) + 1 : path.length;
+  const start = Math.max(0, Math.min(path.length - 5, quest - 3));
   const n = current,
     sub = subjects[n?.si ?? 23],
     next = targets[rank + 1],
@@ -661,7 +648,38 @@ function Campus({
     : 100;
   return (
     <main className="wrap campus">
+      <div className="arc-board">
+        <aside className="arc-links">
+          <button onClick={() => go(0)}><img src="/favicon.svg" alt="" />Home</button>
+          <button onClick={() => n ? open(n) : go(2)}>⚑ Logic Quests</button>
+          <button onClick={() => document.getElementById("course-map")?.scrollIntoView()}>◇ Level Path</button>
+          <button onClick={() => go(1)}>&lt;/&gt; Practice</button>
+          <button onClick={() => go(2)}>▥ Progress</button>
+          <button onClick={() => go(4)}>★ Rewards</button>
+          <button onClick={() => go(5)}>▣ Studio</button>
+        </aside>
+        <div className="arc-game">
+          <div className="arc-heading">
+            <div><h2>Logic quests</h2><p>Solve coding challenges, build real skills, level up.</p></div>
+            <button onClick={() => go(4)}><Zap size={17} />{format(xp)} XP <Flame size={17} />{streak} {streak === 1 ? "day" : "days"}</button>
+          </div>
+          <div className="arc-island" role="group" aria-label="Level path">
+            <img src="/favicon.svg" alt="" />
+            <span>Level Path</span>
+            <div className="arc-track">
+              {path.slice(start, start + 5).map((entry, i) => {
+                const here = entry.id === n?.id;
+                const locked = !unlocked(entry, n, log);
+                const label = "Quest " + (start + i + 1) + " · " + entry.title;
+                return <button key={entry.id} disabled={locked} aria-label={label} title={label}
+                  aria-current={here ? "step" : undefined} onClick={() => open(entry)}>
+                  {locked ? <LockKeyhole size={17} /> : start + i + 1}
+                </button>;
+              })}
+            </div>
+          </div>
       <section className="campus-hero">
+        <div className="arc-tile" aria-hidden="true"><small>Q{quest}</small><b>&lt;/&gt;</b></div>
         <div className="herocopy">
           <div className="eyebrow">
             <span className="pulse" />
@@ -697,7 +715,7 @@ function Campus({
           <div className="cta">
             <button className="primary" onClick={() => (n ? open(n) : go(2))}>
               <PlayIcon size={17} fill="currentColor" />
-              {n ? "Continue" : "View mastery"}
+              {n ? "Continue quest" : "View mastery"}
             </button>
             {n && (
               <>
@@ -717,6 +735,8 @@ function Campus({
           </div>
         </div>
       </section>
+        </div>
+      </div>
       <Roadmap n={n} log={log} go={go} />
       <div className="campusgrid">
         <CourseMap current={current} log={log} open={open} focus={focus} />
@@ -730,11 +750,11 @@ function Campus({
                 className="medallion"
                 style={{
                   background:
-                    "conic-gradient(var(--mint) " + percent + "%,#24394a 0)",
+                    "conic-gradient(var(--mint) " + percent + "%,#3b3b3b 0)",
                 }}
               >
                 <span>
-                  <GraduationCap size={29} />
+                  <RankMark level={rank} />
                 </span>
               </span>
               <span className="rankcopy">
@@ -1302,6 +1322,16 @@ function Portfolio({
     </main>
   );
 }
+function RankMark({ level }: { level: number }) {
+  return (
+    <svg className="rank-mark" width="32" height="36" viewBox="0 0 32 36" aria-hidden="true">
+      <path d="M16 2 30 9v17L16 34 2 26V9Z" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="m7 12 9-5 9 5-9-2Z" fill="currentColor" />
+      <text x="16" y="25" textAnchor="middle" fontSize="14" fontWeight="800" fill="currentColor">{level + 1}</text>
+    </svg>
+  );
+}
+
 function Rewards({
   log,
   xp,
@@ -1320,11 +1350,16 @@ function Rewards({
         category={format(xp) + " XP · " + ranks[rank]}
         text="Earn a game rank through practice. Project badges mark passed tests. Independent reviews appear separately in Mastery."
       />
+      <div className="xp-track">
+        <strong>{ranks[rank]}</strong>
+        <span>{rank + 1 < targets.length ? format(targets[rank + 1] - xp) + " XP to " + ranks[rank + 1] : "Highest rank reached"}</span>
+        <progress aria-label="Rank progress" max={1} value={rank + 1 < targets.length ? (xp - targets[rank]) / (targets[rank + 1] - targets[rank]) : 1} />
+      </div>
       <h2>Ranks</h2>
       <div className="rankgrid">
         {ranks.map((r, i) => (
-          <div key={r} className={"panel tier " + (rank >= i ? "lit" : "")}>
-            <Medal size={26} />
+          <div key={r} aria-current={i === rank ? "step" : undefined} className={"panel tier " + (rank >= i ? "lit" : "")}>
+            <RankMark level={i} />
             <div>
               <strong>{r}</strong>
               <small>{format(targets[i])} XP</small>
@@ -1332,7 +1367,7 @@ function Rewards({
           </div>
         ))}
       </div>
-      <h2>Project collection</h2>
+      <h2>Project collection <small className="collection-total">{builds.filter(n => isDone(n, log)).length} / {builds.length}</small></h2>
       <div className="rankgrid">
         {builds.map((n) => (
           <button
@@ -1606,7 +1641,6 @@ export default function Trail({
           <nav aria-label="Main navigation">
             {[0, 5, 1, 2, 3].map((i) => {
               const r = routes[i];
-              const Icon = routeIcons[i];
               return (
                 <button
                   key={r}
@@ -1617,7 +1651,9 @@ export default function Trail({
                     if (i === 5) setActiveId(undefined);
                   }}
                 >
-                  <Icon size={18} />
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+                    <path d={routeGlyphs[i]} />
+                  </svg>
                   {r}
                   {i === 1 && due > 0 && <em>{due}</em>}
                 </button>
@@ -1635,11 +1671,7 @@ export default function Trail({
               aria-label="Profile and progress"
               onClick={() => show(!profile)}
             >
-              {name === "Explorer" ? (
-                <GraduationCap size={21} />
-              ) : (
-                name[0]?.toUpperCase()
-              )}
+              <img src="/favicon.svg" width="29" height="29" alt="" />
             </button>
           </div>
           {profile && (
