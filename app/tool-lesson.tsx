@@ -1,3 +1,4 @@
+import { Figure } from "./operations";
 import { useRef, useState } from "react";
 import { type Objective } from "../course/paths/program";
 import {
@@ -48,45 +49,52 @@ export function Access({ o }: { o: Objective }) {
     );
   return (
     <div className="lesson-access">
-      <strong>Start free</strong>
-      <span>Run the exercise here without a provider account.</span>
-      {g.url &&
-        jump(
-          g.url,
-          (fallback
-            ? "Free alternative"
-            : g.url.includes("pypi.org")
-              ? "Local package"
-              : g.url.match(
-                    /play|fiddle|snack|editor|\.live|\.new|godbolt|dartpad|swish|remix|shell\.duckdb/,
-                  )
-                ? "Browser workspace"
-                : "Download or setup") +
-            " · " +
-            new URL(g.url).hostname,
+      <strong>Included in StackUversity</strong>
+      <span>
+        Run this lesson and its practical here for free. No subscription, API
+        key or outside account required.
+      </span>
+      <details>
+        <summary>Optional references and provider access</summary>
+        {g.url &&
+          jump(
+            g.url,
+            (fallback
+              ? "Free alternative"
+              : g.url.includes("pypi.org")
+                ? "Local package"
+                : ["t08-18", "t23-17"].includes(o.id) ||
+                    g.url.match(
+                      /play|fiddle|snack|editor|\.live|\.new|godbolt|dartpad|swish|remix|shell\.duckdb/,
+                    )
+                  ? "Browser workspace"
+                  : "Download or setup") +
+              " · " +
+              new URL(g.url).hostname,
+          )}
+        {g.note && <span>{g.note}</span>}
+        {g.provider &&
+          g.provider !== g.url &&
+          jump(
+            g.provider,
+            g.legacy
+              ? "Existing workspace only"
+              : g.local
+                ? "Optional · " + o.name + " site or account"
+                : "Open " + o.name + " · use your own access",
+          )}
+        {g.provider && (
+          <small>
+            {g.local
+              ? "For installed tools, sign in inside the app if needed. "
+              : "Sign in on the provider’s site if needed. "}
+            Check plan limits first. Skip billing, trials and upgrades. Return
+            here to check your work. StackUversity never needs your provider
+            credentials.
+          </small>
         )}
-      {g.note && <span>{g.note}</span>}
-      {g.provider &&
-        g.provider !== g.url &&
-        jump(
-          g.provider,
-          g.legacy
-            ? "Existing workspace only"
-            : g.local
-              ? "Optional · " + o.name + " site or account"
-              : "Open " + o.name + " · use your own access",
-        )}
-      {g.provider && (
-        <small>
-          {g.local
-            ? "For installed tools, sign in inside the app if needed. "
-            : "Sign in on the provider’s site if needed. "}
-          Check plan limits first. Skip billing, trials and upgrades. Return
-          here to check your work. StackUversity never needs your provider
-          credentials.
-        </small>
-      )}
-      {jump(o.doc, o.name + " reference")}
+        {jump(o.doc, o.name + " reference")}
+      </details>
     </div>
   );
 }
@@ -173,13 +181,20 @@ export function ToolLesson({
   const [feedback, set] = useState<string[]>([]),
     [loading, wait] = useState(false);
   const index = page === 3 ? 1 : 0;
-  const lab = incident(o, index);
+  const legacy =
+    !!d.sequence &&
+    !progress.practiceVersion &&
+    !!(progress.repair || progress.done >= 3);
+  const lab = incident(o, index, legacy);
   const key = index ? "transfer" : "repair",
     answers: Result = progress[key] || {};
   const current = useRef({ progress, d, update });
   current.current = { progress, d, update };
   const save = (p: any, extra = {}) =>
-    update({ sequence: { ...progress, ...p }, ...extra });
+    update({
+      sequence: { ...progress, practiceVersion: legacy ? undefined : 2, ...p },
+      ...extra,
+    });
   const move = (n: number) => {
     set([]);
     show(n);
@@ -219,7 +234,7 @@ export function ToolLesson({
     save({ retries: (progress.retries || 0) + 1 });
   };
   const grade = (v: Result) => {
-    const misses = diagnose(o, index, v);
+    const misses = diagnose(o, index, v, legacy);
     if (misses.length) {
       set(misses);
       save({ [key]: v, retries: (progress.retries || 0) + 1 });
@@ -230,7 +245,7 @@ export function ToolLesson({
     wait(true);
     try {
       if (file.size > 8000) throw Error("Use just the small case JSON file.");
-      const v = readResult(o, index, await file.text());
+      const v = readResult(o, index, await file.text(), legacy);
       if (!heading.current) return;
       if (current.current.progress !== progress && current.current.d !== d)
         throw Error(
@@ -310,8 +325,20 @@ export function ToolLesson({
       </h2>
       {page === 0 && (
         <>
+          {path.prior && (
+            <details>
+              <summary>Before this · {path.prior.name}</summary>
+              <p>
+                Can you explain how “{guide(path.prior).steps[1]}” affects “
+                {guide(path.prior).steps[2]}”?
+              </p>
+              <button className="link" onClick={() => select(path.prior!.id)}>
+                Revisit {path.prior.name} {completed(path.prior) ? "✓" : ""}
+              </button>
+            </details>
+          )}
           <Surface o={o} active={zone} focus={focus} />
-          {g.example && (
+          {g.example && zone !== 1 && (
             <div className="jr-note">
               <strong>Try it first</strong>
               <p>{g.example}</p>
@@ -440,6 +467,7 @@ export function ToolLesson({
           {page === 2 && (
             <div className="jr-note">Worked example · {lab.example}</div>
           )}
+          <Figure title={lab.title} input={lab.input} />
           <code className="lesson-case">{lab.input}</code>
           <form
             className="st-review"
@@ -472,7 +500,7 @@ export function ToolLesson({
             </button>
           </form>
           <details>
-            <summary>Use the same case in another tool</summary>
+            <summary>Use the same case in a file</summary>
             <p>
               Fill only the answers in the downloaded file. Keep IDs as strings,
               including leading zeros. File checks run here. Your answer fields
@@ -483,7 +511,7 @@ export function ToolLesson({
               onClick={() =>
                 download(
                   o.id + "-case-" + index + ".json",
-                  JSON.stringify(assignment(o, index), null, 2),
+                  JSON.stringify(assignment(o, index, legacy), null, 2),
                 )
               }
             >
@@ -514,14 +542,15 @@ export function ToolLesson({
       {page === 4 && (
         <>
           <p>
-            Both cases passed. These checks cover practice only. Real work needs
-            separate evidence and independent review.
+            Both cases passed. These checks cover practice only. Apply the skill
+            in the free workspace and save its run record for independent
+            review.
           </p>
           <details>
             <summary>Review both runs</summary>
             {[0, 1].map((i) => (
               <div key={i}>
-                <code>{incident(o, i).input}</code>
+                <code>{incident(o, i, legacy).input}</code>
                 <code>
                   {JSON.stringify(
                     i ? progress.transferPassed : progress.repairPassed,

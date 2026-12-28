@@ -1,3 +1,4 @@
+import { workfile } from "./workfile.ts";
 import { exercise, carry, guide, assignment } from "./sequence.ts";
 import type { Log } from "../engine.ts";
 import { portability } from "./bridge.ts";
@@ -135,21 +136,27 @@ Use an empty directory, Python 3.10+ and Git. No packages or secrets required. R
 10. Include before and after diffs, failed and repaired test output, exact commands and environment, known limits and a second-domain result in one private archive. Give the identical archive to a reviewer through your approved channel. The reviewer inspects it first, then reruns in a clean isolated environment. Never run untrusted code in a personal or production workspace.
 `;
 export function files(o: Objective, log?: Log) {
+  const work = workfile(o);
   const brief = [
     o.name,
     edition + " / " + o.id,
     o.doc || "",
     guide(o).about,
+    guide(o).example,
+    guide(o).hint,
+    work?.instructions || "",
+    work?.compare || "",
     ...exercise(o),
     carry(o),
     guard(o),
     ...teaching(o).map(([n, v]) => n + "\n" + v),
     ...(o.doc ? ["Team transfer\n" + transfer[o.area - 1]] : []),
     "Review rubric",
-    ...criteria(o),
+    ...criteria(o, true),
   ].join("\n\n");
   return {
     ...portability(o, log),
+    ...(work ? { ["practice/" + work.name]: work.source } : {}),
     "ASSIGNMENT.txt": brief,
     "practice/case-0.json": JSON.stringify(assignment(o, 0), null, 2),
     "practice/case-1.json": JSON.stringify(assignment(o, 1), null, 2),

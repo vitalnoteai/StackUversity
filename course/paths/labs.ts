@@ -1,3 +1,4 @@
+import { focused } from "./applied.ts";
 import type { Objective } from "./program.ts";
 
 // A second, changing input tests transfer after the individual operation.
@@ -13,16 +14,23 @@ function lab(
 ) {
   return { title, rule, example, input, expected, hints };
 }
-export function incident(o: Objective, variant = 0) {
+export function incident(
+  o: Objective,
+  variant = 0,
+  legacy = false,
+  controls?: { n: number; b: number },
+) {
   const j = Number(o.id.slice(-2)) || 1;
   const k =
     (o.id.split("").reduce((a, c) => a * 7 + c.charCodeAt(0), 0) +
       31 * variant) %
     97;
-  const n = 3 + (k % 13),
-    b = 2 + (k % 5),
+  const n = controls?.n ?? 3 + (k % 13),
+    b = controls?.b ?? 2 + (k % 5),
     m = n + b;
   const path = o.id.split("-")[0];
+  const task = !legacy && focused(o, variant, n, b, m);
+  if (task) return task;
   const orders = () =>
     lab(
       "Rescue the night dispatch",

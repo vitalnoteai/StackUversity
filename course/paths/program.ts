@@ -192,8 +192,10 @@ export const cloud = [
 export function guard(o: Objective) {
   const i = o.area === 17 ? registry[16].findIndex((x) => x[0] === o.name) : -1;
   return (
-    "Work in an authorized disposable workspace with synthetic or licensed data. Spend limit $0. Never provide secrets or production access. Budget alerts do not cap spending. If access, rights or a safe limit cannot be confirmed, record the constraint and rehearse locally. " +
-    (i >= 0 && i < 10 ? cloud[i] : "")
+    "Everything required runs in StackUversity. Use synthetic data only. Spend limit $0. Never provide secrets or production access. " +
+    (i >= 0 && i < 10
+      ? "This simulation does not provision infrastructure or use a billing account."
+      : "")
   );
 }
 export const evidence = [
@@ -235,9 +237,19 @@ export const oral = [
   "Challenged the claim orally and assessed the response and revisions",
   ...seminars[8][2].map(([n]) => n),
 ];
-export function criteria(o: Objective) {
+export function criteria(o: Objective, studio = false) {
   const items = [...checks];
-  if (o.doc) items.push(evidence[o.area - 1]);
+  if (studio)
+    items[0] =
+      "Confirmed the submitted StackUversity exercise, revision and starting inputs";
+  if (o.doc)
+    items.push(
+      studio
+        ? "Reproduced “" +
+            guide(o).steps[1] +
+            "” and checked the result against the rule. Named the limits of this simulation."
+        : evidence[o.area - 1],
+    );
   if (o.doc && o.area === 8) items.push(...seminars[10][2].map(([n]) => n));
   if (o.id === "defense") items.push(...oral);
   return items;
@@ -270,14 +282,8 @@ export function teaching(o: Objective) {
       g.steps.join(" → ") + ". Label each step on a real example.",
     ],
     [
-      "Installation",
-      [
-        g.note || "Use the no-cost practice exercise first.",
-        g.url || g.provider || o.doc || "Use an offline worksheet.",
-        g.provider
-          ? "Sign in on the provider site only if you already have eligible access."
-          : "",
-      ].join(" "),
+      "Setup",
+      "Open Apply. Use the supplied starting input here. Optional product references are in the walkthrough.",
     ],
     [
       "Interface",

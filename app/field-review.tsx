@@ -1,3 +1,10 @@
+import { inspect } from "../course/paths/simulator";
+import {
+  thesis,
+  type Statement,
+  type PanelRecord,
+  type Exchange,
+} from "../course/paths/panel";
 import { exercise } from "../course/paths/sequence";
 import { useEffect, useState, type ReactNode } from "react";
 import { api, dateText } from "./client";
@@ -17,8 +24,10 @@ type Review = {
   rerun: string;
   defense: string;
   checks: number[];
+  oral?: boolean;
 };
-type Submission = {
+type Submission = PanelRecord & {
+  studio?: boolean;
   id: string;
   revision: number;
   at: number;
@@ -41,7 +50,13 @@ const parse = (s: string) => {
   const [author, id, rev, token] = s.trim().split("/");
   return { author: Number(author), id, revision: Number(rev), token };
 };
-function Artifact({ set }: { set: (s: string) => void }) {
+function Artifact({
+  set,
+  objective,
+}: {
+  set: (s: string) => void;
+  objective?: Objective;
+}) {
   const [status, say] = useState(""),
     [busy, wait] = useState(false);
   return (
@@ -70,10 +85,28 @@ function Artifact({ set }: { set: (s: string) => void }) {
             const value = Array.from(new Uint8Array(hash), (v) =>
               v.toString(16).padStart(2, "0"),
             ).join("");
+            let outcome = "Fingerprint ready · " + value.slice(0, 12);
+            if (objective && f.size <= 64000 && f.name.endsWith(".json")) {
+              const raw = await f.text();
+              try {
+                if (JSON.parse(raw)?.format === "studio-1")
+                  outcome += " · " + inspect(objective, raw) + " runs matched";
+              } catch (err) {
+                if (
+                  !(err instanceof SyntaxError) ||
+                  f.name.endsWith("-runs.json")
+                ) {
+                  set("");
+                  throw err;
+                }
+              }
+            }
             set(value);
-            say("Fingerprint ready · " + value.slice(0, 12));
+            say(outcome);
           } catch {
-            say("Cannot fingerprint this file. Use a secure browser.");
+            say(
+              "Cannot verify this file. Check the run record and use a secure browser.",
+            );
           } finally {
             wait(false);
           }
@@ -93,7 +126,40 @@ function Result({ r, share = false }: { r: Submission; share?: boolean }) {
       <strong>
         Revision {r.revision} · {r.version} · {dateText(r.at)}
       </strong>
+      {r.studio && (
+        <small>
+          Independent review of StackUversity work · no vendor credential
+        </small>
+      )}
       <span>{r.note}</span>
+      {r.statement && (
+        <details>
+          <summary>Claim, contribution and replication protocol</summary>
+          {Object.entries(r.statement).map(([k, v]) => (
+            <p key={k}>
+              <strong>{thesis[k as keyof Statement]}</strong>
+              <br />
+              {v}
+            </p>
+          ))}
+        </details>
+      )}
+      {r.exchanges?.map((x) => (
+        <div key={x.reviewer} className="jr-note">
+          <strong>
+            Examiner #{x.reviewer} · {dateText(x.at)}
+          </strong>
+          <p>{x.expertise}</p>
+          <code>{x.replication}</code>
+          <p>{x.observation}</p>
+          <strong>{x.question}</strong>
+          <p>
+            {x.reply
+              ? "Author · " + dateText(x.answered!) + " · " + x.reply
+              : "Awaiting author response"}
+          </p>
+        </div>
+      ))}
       <small>
         Course {r.edition} · Reviewer{" "}
         {r.reviewers.map((x) => "#" + x).join(", ")} · {r.digest.slice(0, 12)}
@@ -116,8 +182,9 @@ function Result({ r, share = false }: { r: Submission; share?: boolean }) {
           <p>{x.rerun}</p>
           <p>{x.finding}</p>
           <p>{x.defense}</p>
+          {x.oral && <small>Examiner attested to oral examination</small>}
           <ol>
-            {criteria(o).map((v, i) => (
+            {criteria(o, r.studio).map((v, i) => (
               <li key={i}>
                 {x.checks.includes(i) ? "✓" : "Open"} · {v}
               </li>
@@ -159,6 +226,52 @@ function Request({
     </>
   );
 }
+function Answer({
+  r,
+  x,
+  reload,
+}: {
+  r: Submission;
+  x: Exchange;
+  reload: () => void;
+}) {
+  const [reply, write] = useState("");
+  return (
+    <div className="st-review">
+      <label>
+        Answer examiner #{x.reviewer} with the result, evidence location and any
+        concession
+        <textarea
+          maxLength={900}
+          value={reply}
+          onChange={(e) => write(e.target.value)}
+        />
+      </label>
+      <Request>
+        {(run, busy) => (
+          <button
+            className="secondary"
+            disabled={busy || reply.trim().length < 20}
+            onClick={() =>
+              run(async () => {
+                await api("fieldwork", {
+                  op: "respond",
+                  ...parse(invite(r)),
+                  reviewer: x.reviewer,
+                  digest: r.digest,
+                  reply,
+                });
+                reload();
+              })
+            }
+          >
+            Record response on revision {r.revision}
+          </button>
+        )}
+      </Request>
+    </div>
+  );
+}
 export function SubmissionForm({
   o,
   refresh,
@@ -171,10 +284,11 @@ export function SubmissionForm({
   const [records, load] = useState<Submission[]>(),
     [problem, fail] = useState(""),
     [digest, set] = useState(""),
-    [version, change] = useState(""),
+    [version, change] = useState("StackUversity · " + edition),
     [reviewers, select] = useState(""),
     [note, write] = useState("");
   const panel = o.id === "defense";
+  const [statement, describe] = useState<Partial<Statement>>({});
   const [tick, retry] = useState(0);
   useEffect(() => {
     let alive = true;
@@ -204,6 +318,20 @@ export function SubmissionForm({
       {top && (
         <>
           <Result r={top} share />
+          {top.exchanges
+            ?.filter(
+              (x) =>
+                !x.reply &&
+                !top.decisions.some((y) => y.reviewer === x.reviewer),
+            )
+            .map((x) => (
+              <Answer
+                key={top.token + x.reviewer}
+                r={top}
+                x={x}
+                reload={() => retry(tick + 1)}
+              />
+            ))}
           <div className="st-actions">
             <button
               className="secondary"
@@ -258,110 +386,140 @@ export function SubmissionForm({
           )}
         </Request>
       )}
-      {o.retired ? (
-        <p>
-          Archived. Keep migration notes here. Submit actual use under the
-          receiving product.
-        </p>
-      ) : (
-        <details open={!top}>
-          <summary>
-            {top ? "Submit a new revision" : "Submit evidence for review"}
-          </summary>
-          <div className="st-review">
-            <p>
-              Use your own enrolled account.{" "}
-              {panel
-                ? "Two approved examiners must each rerun the archive, judge prior art and record an oral challenge."
-                : "One different enrolled reviewer must reproduce the work."}{" "}
-              Find reviewer numbers in Portfolio. A newer submission keeps the
-              history and reopens verification.
-            </p>
-            <label>
-              Tool, version or dated service build
-              <input
-                maxLength={90}
-                value={version}
-                onChange={(e) => change(e.target.value)}
-              />
-            </label>
-            <label>
-              {panel
-                ? "Two examiner numbers, comma separated"
-                : "Reviewer account number"}
-              <input
-                value={reviewers}
-                onChange={(e) => select(e.target.value)}
-                placeholder={panel ? "2, 3" : "2"}
-              />
-            </label>
-            <label>
-              Revision, failure, repair, independent check and remaining limits
-              <textarea
-                maxLength={900}
-                rows={4}
-                value={note}
-                onChange={(e) => write(e.target.value)}
-              />
-            </label>
-            <Artifact key={top?.revision || 0} set={set} />
-            {prior && (
-              <button className="secondary" onClick={() => set(prior)}>
-                {digest === prior
-                  ? "Using workshop fingerprint"
-                  : "Reuse external workshop fingerprint"}{" "}
-                · {prior.slice(0, 12)}
+      <details open={!top}>
+        <summary>
+          {top ? "Submit a new revision" : "Submit evidence for review"}
+        </summary>
+        <div className="st-review">
+          <p>
+            Submit your run record or a single evidence archive from Apply. No
+            outside tool account is required.{" "}
+            {panel
+              ? "Two approved examiners must each rerun the archive, judge prior art and record an oral challenge."
+              : "One different enrolled reviewer must reproduce the work."}{" "}
+            Find reviewer numbers in Portfolio. A newer submission keeps the
+            history and reopens verification.
+          </p>
+          <label>
+            Workspace or research revision
+            <input
+              maxLength={90}
+              value={version}
+              onChange={(e) => change(e.target.value)}
+            />
+          </label>
+          <label>
+            {panel
+              ? "Two examiner numbers, comma separated"
+              : "Reviewer account number"}
+            <input
+              value={reviewers}
+              onChange={(e) => select(e.target.value)}
+              placeholder={panel ? "2, 3" : "2"}
+            />
+          </label>
+          <label>
+            Revision, failure, repair, independent check and remaining limits
+            <textarea
+              maxLength={900}
+              rows={4}
+              value={note}
+              onChange={(e) => write(e.target.value)}
+            />
+          </label>
+          {panel && (
+            <>
+              <p>
+                Write at least 20 characters per field. Answer each examiner on
+                this revision, then meet for the oral examination. Changes
+                require a new archive and fresh decisions.
+              </p>
+              {(Object.keys(thesis) as (keyof Statement)[]).map((k) => (
+                <label key={k}>
+                  {thesis[k]}
+                  <textarea
+                    minLength={20}
+                    maxLength={450}
+                    value={statement[k] || ""}
+                    onChange={(e) =>
+                      describe({ ...statement, [k]: e.target.value })
+                    }
+                  />
+                </label>
+              ))}
+            </>
+          )}
+          <Artifact key={top?.revision || 0} set={set} objective={o} />
+          {prior && (
+            <button className="secondary" onClick={() => set(prior)}>
+              {digest === prior
+                ? "Using workshop fingerprint"
+                : "Reuse external workshop fingerprint"}{" "}
+              · {prior.slice(0, 12)}
+            </button>
+          )}
+          <Request>
+            {(run, busy) => (
+              <button
+                className="primary"
+                disabled={
+                  busy ||
+                  !digest ||
+                  !version.trim() ||
+                  note.trim().length < 15 ||
+                  (panel &&
+                    (Object.keys(thesis) as (keyof Statement)[]).some(
+                      (k) => (statement[k] || "").trim().length < 20,
+                    )) ||
+                  !reviewers
+                }
+                onClick={() =>
+                  run(async () => {
+                    const r = await api("fieldwork", {
+                      op: "submit",
+                      studio: true,
+                      statement: panel ? statement : undefined,
+                      id: o.id,
+                      edition,
+                      reviewers: reviewers.split(",").map(Number),
+                      note,
+                      version,
+                      digest,
+                      revision: (top?.revision || 0) + 1,
+                    });
+                    load([r, ...records]);
+                    describe({});
+                    refresh();
+                    set("");
+                    write("");
+                  }, "Submitted. Give your reviewer the private code and the exact archive.")
+                }
+              >
+                Submit revision {(top?.revision || 0) + 1}
               </button>
             )}
-            <Request>
-              {(run, busy) => (
-                <button
-                  className="primary"
-                  disabled={
-                    busy ||
-                    !digest ||
-                    !version.trim() ||
-                    note.trim().length < 15 ||
-                    !reviewers
-                  }
-                  onClick={() =>
-                    run(async () => {
-                      const r = await api("fieldwork", {
-                        op: "submit",
-                        id: o.id,
-                        edition,
-                        reviewers: reviewers.split(",").map(Number),
-                        note,
-                        version,
-                        digest,
-                        revision: (top?.revision || 0) + 1,
-                      });
-                      load([r, ...records]);
-                      refresh();
-                      set("");
-                      write("");
-                    }, "Submitted. Give your reviewer the private code and the exact archive.")
-                  }
-                >
-                  Submit revision {(top?.revision || 0) + 1}
-                </button>
-              )}
-            </Request>
-          </div>
-        </details>
-      )}
+          </Request>
+        </div>
+      </details>
     </section>
   );
 }
 function Decision({ r }: { r: Submission }) {
   const o = byID.get(r.id)!,
-    list = criteria(o);
+    list = criteria(o, r.studio);
   const [digest, set] = useState(""),
     [checks, mark] = useState<number[]>([]),
     [rerun, log] = useState(""),
     [finding, write] = useState(""),
     [defense, record] = useState(""),
     [done, finish] = useState(false);
+  const [expertise, qualify] = useState(""),
+    [question, ask] = useState(""),
+    [independent, confirm] = useState(false),
+    [oral, attest] = useState(false),
+    [sent, post] = useState(false);
+  const exam = r.protocol === 2,
+    exchange = r.exchanges?.[0];
   if (done)
     return (
       <strong role="status">
@@ -390,7 +548,7 @@ function Decision({ r }: { r: Submission }) {
       <Result r={r} />
       {!r.decisions.length && (
         <>
-          <Artifact set={set} />
+          <Artifact set={set} objective={r.studio ? o : undefined} />
           {digest && (
             <p role="status">
               {digest === r.digest
@@ -430,6 +588,84 @@ function Decision({ r }: { r: Submission }) {
               onChange={(e) => write(e.target.value)}
             />
           </label>
+          {exam &&
+            (!exchange && !sent ? (
+              <div className="st-review">
+                <label>
+                  Subject expertise and relation to this work
+                  <textarea
+                    maxLength={450}
+                    value={expertise}
+                    onChange={(e) => qualify(e.target.value)}
+                  />
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={independent}
+                    onChange={(e) => confirm(e.target.checked)}
+                  />{" "}
+                  I independently reran this archive and have no conflicts of
+                  interest.
+                </label>
+                <label>
+                  Specific objection or competing explanation for the author
+                  <textarea
+                    maxLength={450}
+                    value={question}
+                    onChange={(e) => ask(e.target.value)}
+                  />
+                </label>
+                <Request>
+                  {(run, busy) => (
+                    <button
+                      className="secondary"
+                      disabled={
+                        busy ||
+                        !independent ||
+                        digest !== r.digest ||
+                        question.trim().length < 20 ||
+                        expertise.trim().length < 12 ||
+                        rerun.trim().length < 12 ||
+                        finding.trim().length < 12
+                      }
+                      onClick={() =>
+                        run(async () => {
+                          await api("fieldwork", {
+                            ...parse(invite(r)),
+                            op: "challenge",
+                            digest,
+                            expertise,
+                            question,
+                            replication: rerun,
+                            observation: finding,
+                            independent,
+                          });
+                          post(true);
+                        })
+                      }
+                    >
+                      Record rerun and question
+                    </button>
+                  )}
+                </Request>
+              </div>
+            ) : !exchange?.reply ? (
+              <p role="status">
+                Question recorded. Reopen this assigned review after the author
+                responds.
+              </p>
+            ) : (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={oral}
+                  onChange={(e) => attest(e.target.checked)}
+                />{" "}
+                I conducted an oral examination and tested the reply against the
+                submitted evidence.
+              </label>
+            ))}
           {o.id === "defense" && (
             <label>
               Expertise, closest prior art, oral question, answer, dissent and
@@ -451,12 +687,15 @@ function Decision({ r }: { r: Submission }) {
                     disabled={
                       busy ||
                       !ready ||
-                      (result === "pass" && checks.length !== list.length)
+                      (result === "pass" &&
+                        (checks.length !== list.length ||
+                          (exam && (!exchange?.reply || !oral))))
                     }
                     onClick={() =>
                       run(async () => {
                         await api("fieldwork", {
                           op: "decide",
+                          oral,
                           ...parse(invite(r)),
                           digest,
                           checks,

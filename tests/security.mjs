@@ -340,7 +340,19 @@ try {
   await pending(thirdDevice, other);
   const third = await verify(thirdDevice, other);
   await db.prepare("UPDATE settings SET enrollment=0").run();
-  const panel = { ...submission, id: "defense", reviewers: [2, third.id] };
+  const panel = {
+    ...submission,
+    id: "defense",
+    statement: {
+      claim: "Batching reduces the mean delay by at least 5 ms.",
+      priorArt: "Baseline from the registered single-thread experiment.",
+      protocol: "Run python verify.py for the untouched baseline and variant.",
+      threshold: "Paired difference with a lower bound above 5 ms.",
+      contribution:
+        "A new batching control with no benefit under light traffic.",
+    },
+    reviewers: [2, third.id],
+  };
   await field(a, panel, 400);
   for (const person of panel.reviewers)
     await field(a, {
@@ -349,7 +361,9 @@ try {
       enable: true,
       note: "Independent test supervisor",
     });
+  await field(a, { ...panel, statement: {}, protocol: 1 }, 400);
   const defense = await field(a, panel);
+  assert.equal(defense.protocol, 2);
   const ruling = {
     ...verdict,
     id: "defense",
@@ -358,6 +372,31 @@ try {
     defense: "Prior result reproduced. Oral reasoning tested.",
     checks: Array.from({ length: 23 }, (_, i) => i),
   };
+  const objection = {
+    ...ruling,
+    op: "challenge",
+    independent: true,
+    expertise: "Independent lab instructor",
+    replication: "python verify.py in fresh checkout",
+    observation: "Lower confidence limit 8 ms",
+    question: "Does the effect persist under sparse traffic?",
+  };
+  const reply = {
+    ...ruling,
+    op: "respond",
+    reviewer: 2,
+    reply: "No, the sparse traffic control falls below the margin.",
+  };
+  await field(b, { ...objection, independent: false }, 400);
+  await field(b, { ...objection, digest: "c".repeat(64) }, 400);
+  await field(b, objection);
+  await field(b, objection, 409);
+  await field(b, { ...ruling, oral: true }, 400);
+  await field(b, reply, 404);
+  await field(a, reply);
+  await field(a, reply, 409);
+  await field(b, ruling, 400);
+  ruling.oral = true;
   await field(b, { ...ruling, defense: "" }, 400);
   await field(b, ruling);
   assert.equal(
@@ -368,11 +407,57 @@ try {
     (await field(thirdDevice, { ...ruling, op: "read" })).decisions,
     [],
   );
+  assert.deepEqual(
+    (await field(thirdDevice, { ...ruling, op: "read" })).exchanges,
+    [],
+  );
+  await field(thirdDevice, {
+    ...objection,
+    question: "What independent control was used for queue depth?",
+  });
+  await field(a, {
+    ...reply,
+    reviewer: third.id,
+    reply: "We held queue depth at ten for the paired trials.",
+  });
   await field(thirdDevice, ruling);
   assert.equal(
     (await field(a, { op: "summary" })).latest.defense.state,
     "Verified",
   );
+  const changed = await field(a, {
+    ...panel,
+    revision: 2,
+    digest: "f".repeat(64),
+  });
+  assert.equal(changed.exchanges.length, 0);
+  const objection2 = {
+    ...objection,
+    token: changed.token,
+    revision: 2,
+    digest: changed.digest,
+  };
+  await field(b, objection2);
+  await field(thirdDevice, {
+    ...ruling,
+    ...objection2,
+    op: "decide",
+    result: "revise",
+    finding: "Unable to reproduce the changed baseline.",
+  });
+  assert.equal(
+    (await field(a, { op: "summary" })).latest.defense.state,
+    "Revise",
+  );
+  await field(a, { ...panel, revision: 3, digest: "e".repeat(64) });
+  await field(
+    a,
+    { ...reply, revision: 2, digest: changed.digest, token: changed.token },
+    409,
+  );
+  const history = (await field(a, { op: "history", id: "defense" })).records;
+  assert.equal(history[2].decisions.length, 2);
+  assert.equal(history[1].decisions[0].result, "revise");
   await call(thirdDevice, "account/delete", {
     password: pw,
     confirm: "DELETE",

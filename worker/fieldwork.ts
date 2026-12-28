@@ -1,3 +1,8 @@
+import {
+  thesis,
+  type Statement,
+  type PanelRecord,
+} from "../course/paths/panel";
 import { reject, secret, type Env } from "./identity";
 import { limit, type Account } from "./accounts";
 import { byID, criteria, edition } from "../course/paths/program";
@@ -16,8 +21,10 @@ type Decision = {
   finding: string;
   defense: string;
   checks: number[];
+  oral?: boolean;
 };
-type RecordData = {
+type RecordData = PanelRecord & {
+  studio?: boolean;
   id: string;
   edition: string;
   version: string;
@@ -54,6 +61,8 @@ export async function fieldwork(
     d.op === "approve" ||
     d.op === "submit" ||
     d.op === "decide" ||
+    d.op === "challenge" ||
+    d.op === "respond" ||
     d.op === "read"
   )
     await limit(env, "field:" + u.id, 90);
@@ -146,7 +155,7 @@ export async function fieldwork(
     return reject(400, "Invalid revision.");
   const item = start + String(version).padStart(6, "0");
   if (d.op === "submit") {
-    if (objective.retired)
+    if (objective.retired && d.studio !== true)
       return reject(
         400,
         "Archived product. Review a migration under its receiving tool.",
@@ -193,6 +202,7 @@ export async function fieldwork(
       id,
       edition,
       author: u.id,
+      studio: d.studio === true,
       version: clean(d.version, 1, 90),
       note: clean(d.note, 15, 900),
       digest,
@@ -203,6 +213,19 @@ export async function fieldwork(
       revision: version,
       decisions: [],
     };
+    if (panel) {
+      const form = d.statement as Record<string, unknown> | undefined;
+      record.statement = Object.fromEntries(
+        Object.keys(thesis).map((k) => [k, clean(form?.[k], 20)]),
+      ) as Statement;
+      if (
+        new Set(Object.values(record.statement)).size !==
+        Object.keys(thesis).length
+      )
+        return reject(400, "Address each research question separately.");
+      record.protocol = 2;
+      record.exchanges = [];
+    }
     const result = await db
       .prepare(
         "INSERT OR IGNORE INTO progress(owner,item,at,data,seq) SELECT ?,?,?,?,0 WHERE (SELECT COUNT(*) FROM progress WHERE owner=? AND item GLOB ?)=?",
@@ -222,7 +245,7 @@ export async function fieldwork(
     return response(visible(record));
   }
   if (
-    !["read", "decide"].includes(String(d.op)) ||
+    !["read", "decide", "challenge", "respond"].includes(String(d.op)) ||
     !Number.isSafeInteger(d.author)
   )
     return reject(400, "Invalid operation.");
@@ -235,6 +258,28 @@ export async function fieldwork(
       .first<{ data: string }>());
   if (!author || !found) return reject(404, "Review unavailable.");
   const record: RecordData = JSON.parse(found.data);
+  const current = panel && record.protocol === 2;
+  if (d.op === "respond") {
+    if (
+      u.uid !== author.uid ||
+      u.id !== record.author ||
+      d.token !== record.token ||
+      !current
+    )
+      return reject(404, "Review unavailable.");
+    if (record.edition !== edition || d.digest !== record.digest)
+      return reject(409, "Reply to the same revision.");
+    const x = record.exchanges?.find((t) => t.reviewer === d.reviewer);
+    if (
+      !x ||
+      x.reply ||
+      record.decisions.some((t) => t.reviewer === d.reviewer)
+    )
+      return reject(409, "No unanswered objection.");
+    x.reply = clean(d.reply, 20, 900);
+    x.answered = Date.now();
+    return persist(record, author.uid, found.data);
+  }
   const ix = record.reviewers.indexOf(u.id);
   if (
     ix < 0 ||
@@ -255,21 +300,52 @@ export async function fieldwork(
     return reject(403, "Examiner approval required.");
   const prior = record.decisions.filter((x) => x.reviewer === u.id);
   if (d.op === "read")
-    return response({ ...visible(record), decisions: prior });
+    return response({
+      ...visible(record),
+      exchanges: record.exchanges?.filter((t) => t.reviewer === u.id),
+      decisions: prior,
+    });
   if (record.edition !== edition || prior.length)
     return reject(409, "This review is closed.");
   if (d.digest !== record.digest)
     return reject(400, "Use the exact file submitted by the learner.");
+  const own = record.exchanges?.find((x) => x.reviewer === u.id);
+  if (d.op === "challenge") {
+    if (!current || own) return reject(409, "This objection is closed.");
+    if (d.independent !== true)
+      return reject(
+        400,
+        "Confirm independent expertise and absence of conflicts.",
+      );
+    record.exchanges!.push({
+      reviewer: u.id,
+      at: Date.now(),
+      expertise: clean(d.expertise, 12),
+      replication: clean(d.replication, 12),
+      observation: clean(d.observation, 12),
+      question: clean(d.question, 20),
+    });
+    return persist(record, author.uid, found.data);
+  }
   const result = d.result;
+  if (current && result === "pass" && (!own?.reply || d.oral !== true))
+    return reject(
+      400,
+      "Obtain an author response and complete the oral examination before passing.",
+    );
   const checks = d.checks;
   if (
     !Array.isArray(checks) ||
     !checks.every(
-      (i) => Number.isInteger(i) && i >= 0 && i < criteria(objective).length,
+      (i) =>
+        Number.isInteger(i) &&
+        i >= 0 &&
+        i < criteria(objective, record.studio).length,
     ) ||
     new Set(checks).size !== checks.length ||
     !(result === "revise" || result === "pass") ||
-    (result === "pass" && checks.length !== criteria(objective).length)
+    (result === "pass" &&
+      checks.length !== criteria(objective, record.studio).length)
   )
     return reject(400, "Check every required criterion to pass.");
   const decision: Decision = {
@@ -279,24 +355,28 @@ export async function fieldwork(
     checks,
     rerun: clean(d.rerun, 12),
     finding: clean(d.finding, 12),
+    ...(current ? { oral: d.oral === true } : {}),
     defense: panel ? clean(d.defense, 20) : "",
   };
   record.decisions.push(decision);
-  const update = await db
-    .prepare(
-      "UPDATE progress SET data=? WHERE owner=? AND item=? AND data=? AND NOT EXISTS(SELECT 1 FROM progress WHERE owner=? AND item GLOB ? AND item>?)",
-    )
-    .bind(
-      JSON.stringify(record),
-      author.uid,
-      item,
-      found.data,
-      author.uid,
-      start + "*",
-      item,
-    )
-    .run();
-  if (!update.meta.changes)
-    return reject(409, "The revision or panel changed. Reopen the review.");
-  return response({ ok: true });
+  return persist(record, author.uid, found.data);
+  async function persist(record: RecordData, owner: string, previous: string) {
+    const update = await db
+      .prepare(
+        "UPDATE progress SET data=? WHERE owner=? AND item=? AND data=? AND NOT EXISTS(SELECT 1 FROM progress WHERE owner=? AND item GLOB ? AND item>?)",
+      )
+      .bind(
+        JSON.stringify(record),
+        owner,
+        item,
+        previous,
+        owner,
+        start + "*",
+        item,
+      )
+      .run();
+    if (!update.meta.changes)
+      return reject(409, "The revision or panel changed. Reopen the review.");
+    return response({ ok: true });
+  }
 }

@@ -1,0 +1,487 @@
+{
+ "Recover the hidden extension": [
+  "File number"
+ ],
+ "Find the lost log": [
+  "Run directory",
+  "Job number"
+ ],
+ "Spot environment drift": [
+  "Locked version",
+  "B version"
+ ],
+ "Size a sandbox VM": [
+  "Host scale",
+  "Reserve"
+ ],
+ "Repair a truncated label": [
+  "ASCII prefix"
+ ],
+ "Trace the missing line": [
+  "Starting count",
+  "Increment"
+ ],
+ "Separate a name from text": [
+  "Assigned value",
+  "Variable suffix"
+ ],
+ "Debug the wrong run target": [
+  "Initial value",
+  "Target number"
+ ],
+ "Build the intended scheme": [
+  "Phone build",
+  "Build offset"
+ ],
+ "Rebuild notebook state": [
+  "First cell",
+  "Addition"
+ ],
+ "Repair an array boundary": [
+  "First element",
+  "Last element"
+ ],
+ "Fit a responsive card": [
+  "Base width",
+  "Padding"
+ ],
+ "Reconcile the result grid": [
+  "First quantity",
+  "Second quantity"
+ ],
+ "Shorten the shared borrow": [
+  "Vector length"
+ ],
+ "Distinguish matrix operations": [
+  "Second coefficient",
+  "First coefficient"
+ ],
+ "Trace a list pipeline": [
+  "Starting item",
+  "Map increment"
+ ],
+ "Single-step the virtual machine": [
+  "Load",
+  "Add"
+ ],
+ "Replay a bitwise testbench": [
+  "Register A",
+  "Register B"
+ ],
+ "Save the staged rescue": [
+  "Main seats",
+  "Change per revision"
+ ],
+ "Repair a release announcement": [
+  "Minor version",
+  "Patch version"
+ ],
+ "Close a public preview": [
+  "Server suffix",
+  "Forwarded suffix"
+ ],
+ "Recover a disposable environment": [
+  "Requested version",
+  "Temporary upgrade"
+ ],
+ "Rescue the night dispatch": [
+  "First order",
+  "Second order"
+ ],
+ "Audit a handbook answer": [
+  "Limit baseline",
+  "Reduction"
+ ],
+ "Judge two assistant answers": [
+  "Supported claims",
+  "Unsupported claims"
+ ],
+ "Review a risky generated patch": [
+  "Saved baseline",
+  "Retry amount"
+ ],
+ "Isolate the agent rollback": [
+  "Initial test lines",
+  "Local changes"
+ ],
+ "Reject an agent’s weakened test": [
+  "Base row count",
+  "Excess writes"
+ ],
+ "The volunteer queue": [
+  "Q units",
+  "S units"
+ ],
+ "Inspect a constrained design revision": [
+  "Windows",
+  "Excess windows"
+ ],
+ "Replay a dropped automation": [
+  "Event key",
+  "Deliveries"
+ ],
+ "Repair the invoice selector": [
+  "Invoice ID",
+  "Row amount"
+ ],
+ "Recover the last view": [
+  "First selection",
+  "New items"
+ ],
+ "Recover a dynamic route": [
+  "Route value"
+ ],
+ "Restore form validation": [
+  "Field maximum",
+  "Text value"
+ ],
+ "Scale a chart": [
+  "First data point",
+  "Second data point"
+ ],
+ "Repair the mesh draw": [
+  "Triangle count"
+ ],
+ "Rebuild a timeline": [
+  "First duration",
+  "Delay"
+ ],
+ "Retry the API request": [
+  "Request batch",
+  "Quantity offset"
+ ],
+ "Reject model output drift": [
+  "Count"
+ ],
+ "Inspect upstream path rewriting": [
+  "Port suffix",
+  "Item ID"
+ ],
+ "Test a MongoDB filter": [
+  "Quantity threshold",
+  "Quantity offset"
+ ],
+ "Undo a broken inventory transfer": [
+  "Rolled back addition",
+  "Change"
+ ],
+ "Test an ownership policy": [
+  "User number",
+  "Owned rows"
+ ],
+ "Plan a safe schema change": [
+  "Batch count",
+  "Batch size"
+ ],
+ "Repair a native preview": [
+  "Native baseline",
+  "Revision gap"
+ ],
+ "Repair a scene transform": [
+  "Parent position",
+  "Scale"
+ ],
+ "Synchronize a device trace": [
+  "Suspended seconds",
+  "Sampling rate"
+ ],
+ "Ship a design system correction": [
+  "Linked buttons",
+  "Overrides"
+ ],
+ "Restore a missing diagram link": [
+  "First node",
+  "Last node"
+ ],
+ "Trace a late requirement": [
+  "Need ID",
+  "Test ID"
+ ],
+ "Restore a documentation link": [
+  "Line number",
+  "Documentation version"
+ ],
+ "Kill the boundary mutant": [
+  "Limit baseline",
+  "Threshold offset"
+ ],
+ "Read the load report": [
+  "Failures",
+  "Ramp interval"
+ ],
+ "Triage a quality report": [
+  "Original report",
+  "Retained report"
+ ],
+ "Review an access decision": [
+  "Team",
+  "Team offset"
+ ],
+ "Verify a rotation record": [
+  "Current clients",
+  "Legacy clients"
+ ],
+ "Triage a synthetic leak report": [
+  "Source line",
+  "Line offset"
+ ],
+ "Stop an unsafe rollout": [
+  "Ready replicas",
+  "Demand offset"
+ ],
+ "Reconcile replica health": [
+  "Ready count",
+  "Capacity offset"
+ ],
+ "Bring a sandbox back to zero": [
+  "Disk count",
+  "Unremoved instances"
+ ],
+ "Recover a failed pipeline": [
+  "Build version",
+  "Revision gap"
+ ],
+ "Reconcile deployment drift": [
+  "Live tag",
+  "Replica change"
+ ],
+ "Diagnose a rollout": [
+  "Budget",
+  "Error offset"
+ ],
+ "Read a distributed trace": [
+  "Span start",
+  "Span overlap"
+ ],
+ "Calibrate a sensor": [
+  "Observation baseline",
+  "Residual magnitude"
+ ],
+ "Audit posterior sampling": [
+  "Sample deficit",
+  "Sample offset"
+ ],
+ "Prevent join multiplication": [
+  "Left copies",
+  "Right copies"
+ ],
+ "Reconcile a columnar schema": [
+  "Missing IDs",
+  "Other records"
+ ],
+ "Rebuild a tiny prediction": [
+  "Weight",
+  "Input"
+ ],
+ "Fit a training batch": [
+  "Short sequence",
+  "Length difference"
+ ],
+ "Plan sharded training memory": [
+  "State per rank",
+  "Rank count"
+ ],
+ "Challenge the result": [
+  "Baseline duration",
+  "Time difference"
+ ],
+ "Reassemble a tool response": [
+  "Call number",
+  "Output tokens"
+ ],
+ "Catch a misleading retrieval score": [
+  "Relevant returned",
+  "Additional returned"
+ ],
+ "Prevent future data leakage": [
+  "Prediction baseline",
+  "Time offset"
+ ],
+ "Verify a crop and filter": [
+  "Crop extent",
+  "Filter width"
+ ],
+ "Compare predicted regions": [
+  "Shared pixels",
+  "Unmatched pixels"
+ ],
+ "Audit the narration transcript": [
+  "Substitutions",
+  "Substitutions"
+ ],
+ "Reproduce a generation graph": [
+  "Revision",
+  "Seed offset"
+ ],
+ "Conform a clip for review": [
+  "Starting frame",
+  "Clip seconds"
+ ],
+ "Recompute a policy return": [
+  "First reward",
+  "Reward change"
+ ],
+ "Reconstruct a single-server queue": [
+  "Arrival B",
+  "Duration B"
+ ],
+ "Find the collective threshold": [
+  "Isolated population"
+ ],
+ "Trace constant folding": [
+  "Left literal",
+  "Multiplier"
+ ],
+ "Profile parallel work": [
+  "Work per worker",
+  "Workers"
+ ],
+ "Find the first impossible booking": [
+  "First booking",
+  "Additional capacity"
+ ],
+ "Check an integer witness": [
+  "Lower bound",
+  "Interval width"
+ ],
+ "Discharge a proof goal": [
+  "Premise suffix",
+  "Name offset"
+ ],
+ "Construct a feasible integer allocation": [
+  "Allocation",
+  "Reserve"
+ ],
+ "Check a graph import": [
+  "Spokes",
+  "Return edges"
+ ],
+ "Read a block diagram": [
+  "Source",
+  "Gain"
+ ],
+ "Reconcile a review bibliography": [
+  "Revision baseline",
+  "Version offset"
+ ],
+ "Repair a stale reference": [
+  "Cited key",
+  "Key offset"
+ ],
+ "Reproduce a frozen release": [
+  "Data revision",
+  "Environment"
+ ],
+ "Balance a context budget": [
+  "Input budget",
+  "Reserved output"
+ ],
+ "Ground a visual comparison": [
+  "Short bar",
+  "Gap"
+ ],
+ "Synchronize a cue": [
+  "Cue baseline",
+  "Duration"
+ ],
+ "Kill the surviving mutant": [
+  "Boundary"
+ ],
+ "Defend a release decision": [
+  "Baseline offset",
+  "Latency change"
+ ],
+ "Rescue a release": [
+  "First version",
+  "Revision offset"
+ ],
+ "Rescue an unreachable tip": [
+  "Commit suffix",
+  "Checkout suffix"
+ ],
+ "Locate an invalid dependency": [
+  "Module number",
+  "Adapter offset"
+ ],
+ "Trace release evidence": [
+  "Requirement ID",
+  "Build offset"
+ ],
+ "Sequence a cross-team migration": [
+  "First cutover",
+  "Rollback window"
+ ],
+ "Merge two sets": [
+  "Unique count",
+  "Intersection"
+ ],
+ "Trace a gradient": [
+  "Point x",
+  "Constant"
+ ],
+ "Separate the partial derivatives": [
+  "Coordinate x",
+  "Coordinate y"
+ ],
+ "Predict two time steps": [
+  "Initial value",
+  "Rate"
+ ],
+ "Update the odds": [
+  "Likelihood ratio",
+  "Prior odds"
+ ],
+ "Recalculate source entropy": [
+  "Draw count",
+  "Bits per draw"
+ ],
+ "Count nested operations": [
+  "Problem size",
+  "Repetitions"
+ ],
+ "Separate an effect from group mix": [
+  "Low-group gain",
+  "High-group shift"
+ ],
+ "Step a recurrent state": [
+  "First input",
+  "Second input"
+ ],
+ "Apply the attention mask": [
+  "Visible baseline",
+  "Second value"
+ ],
+ "Unroll a state-space model": [
+  "Initial state",
+  "First input"
+ ],
+ "Retest the original task": [
+  "Run baseline",
+  "Retention loss"
+ ],
+ "Trace a lost update": [
+  "Starting value",
+  "Update A"
+ ],
+ "Choose the best response": [
+  "Payoff baseline",
+  "Payoff difference"
+ ],
+ "Follow a variable": [
+  "Initial x",
+  "Increment"
+ ],
+ "Challenge a claimed contribution": [
+  "Lower bound",
+  "Radius"
+ ],
+ "Port signed integer division": [
+  "Whole units",
+  "Divisor"
+ ],
+ "Reconcile examiner records": [
+  "Prior revision",
+  "Revision offset"
+ ],
+ "Minimize the handoff": []
+}

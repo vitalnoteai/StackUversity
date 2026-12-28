@@ -143,3 +143,91 @@ for (const sql of [
   "select count(*) union from jobs",
 ])
   assert(!correctAnswer(byID.get("t04-06"), sql));
+import {
+  initial,
+  valid,
+  inputs,
+  inspect,
+  replay,
+  run,
+} from "../course/paths/simulator.ts";
+import {
+  workfile,
+  checkMesh,
+  checkCitations,
+  checkFlow,
+  workflow,
+  evaluateLedger,
+} from "../course/paths/workfile.ts";
+let cases = 0,
+  files = 0;
+for (const o of objectives) {
+  const g = guide(o);
+  assert(g.example && g.hint, o.id);
+  const model = new Map();
+  for (const n of inputs.n)
+    for (const b of inputs.b)
+      for (const mode of inputs.mode) {
+        const c = { n, b, mode },
+          r = run(o, c);
+        assert(valid(c));
+        if (model.has(r.input))
+          assert.deepEqual(model.get(r.input), r.output, o.id);
+        model.set(r.input, r.output);
+        assert(!JSON.stringify(r.output).includes("null"));
+        cases++;
+      }
+  const change = [
+    { n: 13, b: 5, mode: 1 },
+    { ...initial, mode: 1 },
+    { ...initial, n: 10 },
+    { ...initial, b: 2 },
+  ].find(
+    (x) =>
+      JSON.stringify(run(o, x).output) !==
+      JSON.stringify(run(o, initial).output),
+  );
+  assert(change, o.id);
+  const data = {
+    format: "studio-1",
+    lesson: o.id,
+    runs: replay(o, [initial, change]),
+  };
+  assert.equal(inspect(o, JSON.stringify(data)), 2);
+  data.runs[0].output = {};
+  assert.throws(() => inspect(o, JSON.stringify(data)));
+  assert.throws(() => replay(o, [initial, initial]));
+  const f = workfile(o);
+  if (f) {
+    files++;
+    if (f.check) assert(f.check(f.source).length, o.id);
+  }
+}
+const route = [];
+for (let step = byID.get("t01-01"); step; step = pathway(step).next) {
+  assert(!route.includes(step.id));
+  route.push(step.id);
+}
+assert.equal(route.length, objectives.length);
+assert.equal(route[1], "x08-01");
+assert.equal(route.at(-1), "defense");
+assert(
+  correctAnswer(byID.get("t04-06"), "SELECT COUNT(*) AS total FROM jobs AS j;"),
+);
+assert(correctAnswer(byID.get("t04-06"), "SELECT COUNT(*) FROM jobs j;"));
+assert(!correctAnswer(byID.get("t04-06"), "SELECT COUNT(*) FROM jobs JOIN;"));
+const flow = workflow("queue-16");
+flow.connections.Start.main[0][0].node = "Map";
+assert.deepEqual(checkFlow(JSON.stringify(flow), "queue-16"), []);
+flow.nodes[1].type = "incorrect";
+assert(checkFlow(JSON.stringify(flow), "queue-16").length);
+const references = JSON.parse(workfile(byID.get("t24-15")).source);
+assert.deepEqual(checkCitations(JSON.stringify(references.slice(1))), []);
+assert.deepEqual(checkMesh("v 0 0 0\nv 2 0 0\nv 0 2 0\nf 1 2 3"), []);
+assert(checkMesh("v 0 0 0\nv 2 0 0\nv 0 2 0\nf 1 3 2").length);
+assert.deepEqual(evaluateLedger('{"units":8,"conflicts":["01"]}', 3), []);
+assert(evaluateLedger('{"units":8,"conflicts":[1]}', 3).length);
+console.log("PASS free route, controls, export replay, artifact checks", {
+  cases,
+  files,
+});

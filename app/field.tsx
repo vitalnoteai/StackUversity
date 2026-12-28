@@ -1,4 +1,5 @@
-"use client";
+import { FirstFile, Simulator } from "./operations";
+("use client");
 import {
   createContext,
   useContext,
@@ -271,7 +272,7 @@ export function ProgressWork({
             <p>
               {rows.length} started ·{" "}
               {c.latest
-                ? count + " independently verified"
+                ? count + " independently verified exercises"
                 : "Review records unavailable"}{" "}
               ·{" "}
               {state(byID.get("defense")!, c) === "Verified"
@@ -373,6 +374,7 @@ function Primer({
       <h1>{p.title}</h1>
       <h2>{name}</h2>
       {!placing && <p>{guide}</p>}
+      {!placing && p.id === "files" && ix === 0 && <FirstFile />}
       <form
         className="st-review"
         onSubmit={(e) => {
@@ -477,7 +479,9 @@ function Application({
       (d.mode === "actual" && (hasLegacyAccess(d) || d.sequence?.done === 4)) ||
         c.latest?.[o.id]
         ? 2
-        : 0,
+        : d.trials?.length && d.sequence?.done === 4
+          ? 1
+          : 0,
     );
   const work = typeof d.note === "string" ? d.note : "";
   const update = (patch: Record<string, unknown>) =>
@@ -592,7 +596,7 @@ function Application({
               : "No prior setup required"}{" "}
             · Related subjects {subjectsForArea.join(", ")}
           </p>
-          {(d.mode || d.steps?.length || d.note) && (
+          {(d.trials?.length || d.mode || d.steps?.length || d.note) && (
             <button className="secondary" onClick={() => tab(1)}>
               Resume practical
             </button>
@@ -602,7 +606,7 @@ function Application({
       {part === 1 && (
         <section className="panel st-guide">
           <h2>{o.name} · practical</h2>
-          <Access o={o} />
+          <Simulator key={o.id} o={o} d={d} update={update} />
           <h3>Independent assignment</h3>
           <ol>
             {exercise(o).map((step, i) => (
@@ -710,32 +714,7 @@ function Application({
           )}
           {d.due && <p>Next independent practice · {dateText(d.due)}</p>}
           <div className="st-review">
-            <label>
-              Work setting
-              <select
-                value={d.mode || ""}
-                onChange={(e) =>
-                  update({
-                    mode: e.target.value,
-                    practiceEdition: isLegacy ? undefined : 1,
-                  })
-                }
-              >
-                <option value="">Choose a setting</option>
-                <option value="simulation">
-                  Browser rehearsal or simulation
-                </option>
-                {!o.retired && (
-                  <option value="actual">Used the actual tool or method</option>
-                )}
-                <option value="unavailable">
-                  Unavailable or cost restricted
-                </option>
-                <option value="migration">
-                  Migration to another implementation
-                </option>
-              </select>
-            </label>
+            {d.mode && <small>Previous work setting · {d.mode}</small>}
             <label>
               Lab notes · version, output, failure, repair and transfer
               <textarea
@@ -751,7 +730,7 @@ function Application({
           <div className="st-actions">
             <button
               className="secondary"
-              disabled={!work.trim() || !d.mode || d.due > Date.now()}
+              disabled={!work.trim() || d.due > Date.now()}
               onClick={() =>
                 update({
                   due:
@@ -781,7 +760,7 @@ function Application({
             <h2>Evidence required</h2>
             <p>{o.task}</p>
             <ol>
-              {criteria(o).map((v) => (
+              {criteria(o, true).map((v) => (
                 <li key={v}>{v}</li>
               ))}
             </ol>
@@ -793,15 +772,8 @@ function Application({
             <button className="secondary" onClick={() => tab(0)}>
               Finish the four practice steps to submit
             </button>
-          ) : wasInReview ||
-            d.mode === "actual" ||
-            o.id === "defense" ||
-            o.retired ? (
-            <SubmissionForm o={o} refresh={c.refresh} prior={fingerprint} />
           ) : (
-            <button className="secondary" onClick={() => tab(1)}>
-              Record actual use before submitting
-            </button>
+            <SubmissionForm o={o} refresh={c.refresh} prior={fingerprint} />
           )}
         </>
       )}

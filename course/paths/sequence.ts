@@ -48,24 +48,46 @@ const bridge: Record<string, string> = {
   x07: "t23",
   t23: "t24",
   t24: "x10",
-  x10: "x08",
+  x10: "x09",
   x09: "defense",
   x08: "x09",
 };
+
+// A continuous study route. Keep the indexed boards and their stable IDs intact.
+const route: Objective[] = [];
+const milestones = [
+  "t01-01",
+  "t02-22",
+  "t05-15",
+  "t09-22",
+  "x04-18",
+  "t18-24",
+  "t21-54",
+  "x07-28",
+  "t23-33",
+  "t24-25",
+  "x10-12",
+  "x09-15",
+];
+for (let board = "t01"; board; board = bridge[board]) {
+  for (const obj of paths.get(board)!) {
+    route.push(obj);
+    const i = milestones.indexOf(obj.id);
+    if (i >= 0) route.push(paths.get("x08")![i]);
+  }
+}
 export function pathway(o: Objective) {
   const key = line(o),
     all = paths.get(key)!,
-    index = all.indexOf(o);
-  const next = paths.get(bridge[key])?.[0],
-    previous = paths
-      .get(Object.keys(bridge).find((k) => bridge[k] === key) || "")
-      ?.at(-1);
+    index = all.indexOf(o),
+    i = route.indexOf(o);
+  const prior = route[i - 1];
   return {
     all,
     index,
-    prior: all[index - 1] || previous,
-    next: all[index + 1] || next,
-    advance: next,
+    prior,
+    next: route[i + 1],
+    advance: paths.get(bridge[key])?.[0],
   };
 }
 export function same(expected: string | number, raw: unknown, strict = false) {
@@ -91,16 +113,19 @@ export function correctAnswer(o: Objective, value: string) {
     // This prompt requests a single aggregate on the named table.
     // Handle explicit and implicit column aliases, with or without SQL quotes.
     const hit =
-      /^select\s+count\s*\(\s*\*\s*\)(?:\s+(?:as\s+)?("[^"]+"|[a-z_][a-z0-9_]*))?\s+from\s+jobs\s*;?$/i.exec(
+      /^select\s+count\s*\(\s*\*\s*\)(?:\s+(?:as\s+)?("[^"]+"|[a-z_][a-z0-9_]*))?\s+from\s+jobs(?:\s+(?:as\s+)?("[^"]+"|[a-z_][a-z0-9_]*))?\s*;?$/i.exec(
         clean,
       );
     if (!hit) return false;
-    return (
-      !hit[1] ||
-      !/^(?:as|select|from|where|by|order|group|limit|and|or|not|table|into|insert|delete|update|create|drop|join|union|on|when|then|else|case|distinct|is|null|in|having|all|values|default|primary|unique|check|between|foreign|constraint|index|returning|except|intersect|exists|to|set|references)$/i.test(
-        hit[1],
-      )
-    );
+    return hit
+      .slice(1)
+      .every(
+        (name) =>
+          !name ||
+          !/^(?:as|select|from|where|by|order|group|limit|and|or|not|table|into|insert|delete|update|create|drop|join|union|on|when|then|else|case|distinct|is|null|in|having|all|values|default|primary|unique|check|between|foreign|constraint|index|returning|except|intersect|exists|to|set|references)$/i.test(
+            name,
+          ),
+      );
   }
   if (o.id === "t02-08") return /^int\s+x\s*=\s*2\s*;$/.test(clean);
   if (o.id === "x01-06") {
@@ -147,8 +172,13 @@ export function correctAnswer(o: Objective, value: string) {
   return same(a, clean, literal);
 }
 export type Result = Record<string, string | number>;
-export function diagnose(o: Objective, variant: number, submitted: Result) {
-  const lab = incident(o, variant);
+export function diagnose(
+  o: Objective,
+  variant: number,
+  submitted: Result,
+  legacy = false,
+) {
+  const lab = incident(o, variant, legacy);
   const mistakes = Object.keys(lab.expected).flatMap((key, i) => {
     const value = lab.expected[key];
     if (!Object.hasOwn(submitted, key) || String(submitted[key]).trim() === "")
@@ -165,6 +195,10 @@ export function diagnose(o: Objective, variant: number, submitted: Result) {
         "correctKey",
         "filename",
         "line1",
+        "literal",
+        "commit",
+        "tag",
+        "parameter",
       ].includes(key),
     )
       ? []
@@ -175,8 +209,8 @@ export function diagnose(o: Objective, variant: number, submitted: Result) {
       mistakes.push("Unexpected field · " + key.slice(0, 60));
   return mistakes;
 }
-export function assignment(o: Objective, variant: number) {
-  const lab = incident(o, variant);
+export function assignment(o: Objective, variant: number, legacy = false) {
+  const lab = incident(o, variant, legacy);
   return {
     assignment: o.id,
     scenario: variant,
@@ -186,9 +220,14 @@ export function assignment(o: Objective, variant: number) {
     answers: Object.fromEntries(Object.keys(lab.expected).map((k) => [k, ""])),
   };
 }
-export function readResult(o: Objective, variant: number, raw: string): Result {
+export function readResult(
+  o: Objective,
+  variant: number,
+  raw: string,
+  legacy = false,
+): Result {
   const x = JSON.parse(raw),
-    task = assignment(o, variant);
+    task = assignment(o, variant, legacy);
   if (
     x?.assignment !== o.id ||
     x?.scenario !== variant ||
@@ -215,26 +254,20 @@ export function readResult(o: Objective, variant: number, raw: string): Result {
 export function exercise(o: Objective) {
   const g = guide(o);
   const [first, action, result] = g.steps;
-  const prompt = o.doc
-    ? [
-        "Open " +
-          first +
-          " in a clean practice workspace. Use synthetic data. Record the exact control or command if your version labels it differently.",
-        "Use " + action + ". " + o.task,
-        "Inspect " +
-          result +
-          ". Preserve the starting input and the observed result. Explain how you ruled out “" +
-          o.wrong +
-          "”.",
-        "Recreate this second case without the guide. " + g.question,
-        "Change a single input so the result should differ. Predict the effect, run it, then restore the original and repeat. Save both results and a failing example for your reviewer.",
-      ]
-    : [
-        "Start with " + first + ". " + g.about + ".",
-        "Work through " + action + ". " + o.task,
-        "Show " + result + ". " + g.question,
-        "Keep the derivation or artifact. Change one assumption and name the first point where your reasoning no longer holds. Reproduce the revised result without the guide.",
-      ];
+  const prompt = [
+    "Use the built-in workspace. Inspect “" +
+      first +
+      "” and predict one result before running the model.",
+    "Run “" +
+      action +
+      "”. Compare “" +
+      result +
+      "” to your prediction. " +
+      o.task,
+    "Change one control. Identify the first difference and explain it using the rule. Record the failed expectation and your correction.",
+    "Repeat on a fresh input without hints. Save the evidence and have a reviewer reproduce it in this same workspace.",
+    "Name one behavior this model leaves out. A simulation demonstrates the underlying operation only.",
+  ];
   return prompt;
 }
 export function carry(o: Objective) {
