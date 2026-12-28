@@ -1,0 +1,2355 @@
+{
+  "foundations": [
+    "Python turns a text file into a running program. Your editor changes the file, the interpreter executes it, and a package manager installs the libraries it imports. Start with the grammar chapters. Then isolate one project before installing tools.",
+    "A folder holds files. An editor changes them, a terminal shows a text conversation with a shell, and Git records snapshots. A remote is another copy of history. Practice in a disposable folder. In commands type the spaces, omit any prompt symbol, and press Return once the line is complete.",
+    "A statement can be true or false. A set is a collection without duplicate members. A graph adds connections between members. Start by sketching which people satisfy two conditions, then translate that sketch into operations on sets.",
+    "An algorithm is a procedure. A data structure determines how items are stored and retrieved. Write down who arrives first and who must leave first before choosing a stack, queue or priority rule. Positions start at zero in Python.",
+    "Source code is a text file. The compiler checks and translates it, the linker connects compiled pieces, and the operating system starts the resulting program. Identify which step failed before changing the source. These examples assume a configured compiler in a practice folder.",
+    "A client asks a server for a resource. DNS helps locate the host. HTTP defines the request and response. Separate a lookup failure from a rejected request by checking whether any HTTP status arrived. Use example domains here.",
+    "A database holds records. A relational table gives each record a row and each attribute a column. Query one column before filtering rows. Read the schema and practice on a local copy before writing data.",
+    "A browser builds a page from HTML elements. CSS controls presentation and JavaScript changes behavior. Save a small page, inspect its elements, then change one property and reload. Later components package these pieces for reuse.",
+    "A service receives a method, path and optional body. A route selects a handler, which validates input and returns a status and data. Sketch one success and one missing-record case before choosing a framework.",
+    "A requirement describes an observable result. A test supplies input, performs an action and checks that result. Start with a test that fails for the intended reason. Repeat it after the fix and then run the wider suite.",
+    "A language has rules for valid sequences of symbols. A pattern recognizes text. A parser builds structure. A state machine remembers where it is between symbols. Try an empty string, a valid example and a near miss.",
+    "An identity says who is acting. A permission says which operation that identity may perform on which resource. Start with fictional data, a practice account and one allowed action. Check denied paths and what is retained in logs.",
+    "An image packages software. A container runs it. A deployment selects a target and a version. Before changing anything identify the account, region and environment. Use local previews and disposable targets. A dry run can still contact a provider.",
+    "Two machines can disagree about whether a request finished. Give each operation an ID, record its outcome and test duplicate delivery. Trace the producer, queue and consumer separately before interpreting dashboard numbers.",
+    "A pipeline reads data, transforms it and writes a result. Declare the expected columns, types and row count. Inspect one sample and count missing or duplicate keys before scheduling repeated runs.",
+    "A scalar is one number, a vector is an ordered list, and a matrix is a rectangular grid. Write the shape and units beside each input. Compute a tiny case by hand before checking it in an array library.",
+    "Features are inputs. A label is the result to predict. Fit learns from examples. Evaluation checks unseen examples. Decide how to split the data before learning any preprocessing values and compare with a simple baseline.",
+    "A tensor stores numbers along one or more axes. A layer maps inputs to outputs. Loss measures error, gradients describe changes to that error, and an optimizer updates the model. Trace a single batch before training many.",
+    "A model request supplies instructions and data. The response can be text, structured fields or a proposed tool call. Your application still validates that output. Start with synthetic data, no secrets and a measurable acceptance test. Real calls can cost money.",
+    "A coding agent can read context, propose a plan and use tools. Instructions describe intent. Permissions control actions. Start from a clean branch, specify an allowed folder and a test, inspect the diff and rerun the test independently before merging.",
+    "A research question names what changes, what stays fixed and what you measure. Define the population, comparison and units first. Choose an analysis before inspecting results to reduce the temptation to change the question.",
+    "A reproduction asks whether the same inputs and procedure yield a compatible result. Record the exact revision, environment, data and tolerance before rerunning. Keep the original artifacts unchanged and compare in a separate folder.",
+    "A hypothesis predicts a measurable difference. Specify what evidence would refute it. Vary one mechanism, keep a baseline and track uncertainty. Retain failed runs and report which assumptions limit the claim.",
+    "A work item connects a user need to a proposed change. Define acceptance criteria, assign ownership and record how another engineer can verify and reverse the change. The handoff includes evidence and remaining limitations."
+  ],
+  "lessons": [
+    {
+      "id": "1-tool-python-venv",
+      "s": 1,
+      "title": "Python venv",
+      "goal": "Give each project its own installed packages. In a terminal at the project root, name a new environment folder.",
+      "pattern": "python -m ^venv^ @",
+      "values": [
+        ".venv",
+        "lab-env",
+        "demo-env"
+      ],
+      "wrong": "pip",
+      "tip": "The -m switch runs a module. pip installs packages, while venv creates a directory with its own interpreter entry point. Check its location before installing.",
+      "ref": "https://docs.python.org/3/library/venv.html"
+    },
+    {
+      "id": "1-tool-pip",
+      "s": 1,
+      "title": "pip",
+      "goal": "Inspect an installed package from the same interpreter your program uses.",
+      "pattern": "python -m pip ^show^ @",
+      "values": [
+        "pytest",
+        "numpy",
+        "pandas"
+      ],
+      "wrong": "install",
+      "tip": "Read Location and Version. Installing changes the environment and can hide a missing dependency.",
+      "ref": "https://pip.pypa.io/en/stable/cli/pip_show/"
+    },
+    {
+      "id": "1-tool-pytest",
+      "s": 1,
+      "title": "pytest",
+      "goal": "Run just one test file before running the full suite.",
+      "pattern": "python -m ^pytest^ @",
+      "values": [
+        "test_queue.py",
+        "test_sum.py",
+        "test_api.py"
+      ],
+      "wrong": "pip",
+      "tip": "A test runner collects test functions. A passing file says nothing about the files you skipped.",
+      "ref": "https://docs.pytest.org/en/stable/how-to/usage.html"
+    },
+    {
+      "id": "1-tool-uv",
+      "s": 1,
+      "title": "uv",
+      "goal": "Run a Python file in the project environment using uv from the folder containing pyproject.toml.",
+      "pattern": "uv ^run^ @",
+      "values": [
+        "report.py",
+        "audit.py",
+        "plot.py"
+      ],
+      "wrong": "sync",
+      "tip": "Sync prepares dependencies. Run starts the requested program and can prepare the environment first. Check the lockfile diff.",
+      "ref": "https://docs.astral.sh/uv/reference/cli/"
+    },
+    {
+      "id": "1-tool-ruff",
+      "s": 1,
+      "title": "Ruff",
+      "goal": "Find lint violations without asking the formatter to rewrite your file.",
+      "pattern": "ruff ^check^ @",
+      "values": [
+        "queue.py",
+        "report.py",
+        "app.py"
+      ],
+      "wrong": "format",
+      "tip": "Read the rule ID and line number before applying a fix. Formatting primarily changes layout.",
+      "ref": "https://docs.astral.sh/ruff/linter/"
+    },
+    {
+      "id": "2-tool-terminal-navigation",
+      "s": 2,
+      "title": "Terminal navigation",
+      "goal": "A shell reads a command, then its arguments. Move into a child folder from its parent.",
+      "pattern": "^cd^ @",
+      "values": [
+        "src",
+        "tests",
+        "docs"
+      ],
+      "wrong": "ls",
+      "tip": "A space separates the command from the folder name. ls lists entries. Verify your location with pwd.",
+      "ref": "https://www.gnu.org/software/bash/manual/bash.html"
+    },
+    {
+      "id": "2-tool-vs-code",
+      "s": 2,
+      "title": "VS Code",
+      "goal": "Open a folder as your workspace from a terminal with the VS Code launcher on PATH.",
+      "pattern": "^code^ @",
+      "values": [
+        ".",
+        "/tmp/demo",
+        "src"
+      ],
+      "wrong": "cd",
+      "tip": "A dot means the current folder. Check the Explorer root. Changing terminal location alone does not open an editor.",
+      "ref": "https://code.visualstudio.com/docs/configure/command-line"
+    },
+    {
+      "id": "2-tool-git-snapshot",
+      "s": 2,
+      "title": "Git snapshot",
+      "goal": "A repository stores history. Inspect unstaged edits for one tracked file before adding it to the index.",
+      "pattern": "git ^diff^ -- @",
+      "values": [
+        "main.py",
+        "api.py",
+        "test.py"
+      ],
+      "wrong": "add",
+      "tip": "The double dash ends options. Add stages changes. For the next commit inspect git diff --cached separately.",
+      "ref": "https://git-scm.com/docs/git-diff"
+    },
+    {
+      "id": "2-tool-git-staging",
+      "s": 2,
+      "title": "Git staging",
+      "goal": "Stage one file in a disposable repository so its current contents enter the proposed snapshot.",
+      "pattern": "git ^add^ -- @",
+      "values": [
+        "main.py",
+        "notes.md",
+        "tests.py"
+      ],
+      "wrong": "diff",
+      "tip": "Further edits stay unstaged until you add them again. Inspect both columns of git status --short.",
+      "ref": "https://git-scm.com/docs/git-add"
+    },
+    {
+      "id": "2-tool-git-branches",
+      "s": 2,
+      "title": "Git branches",
+      "goal": "Create and enter a new branch from the current commit.",
+      "pattern": "git switch ^-c^ @",
+      "values": [
+        "fix-count",
+        "add-tests",
+        "docs-pass"
+      ],
+      "wrong": "-d",
+      "tip": "Lowercase c creates a branch. Detached mode moves HEAD without creating the named branch. Check git branch --show-current.",
+      "ref": "https://git-scm.com/docs/git-switch"
+    },
+    {
+      "id": "2-tool-github-cli",
+      "s": 2,
+      "title": "GitHub CLI",
+      "goal": "Read the proposed changes for a pull request by number inside a connected repository.",
+      "pattern": "gh pr ^diff^ @",
+      "values": [
+        "14",
+        "32",
+        "87"
+      ],
+      "wrong": "merge",
+      "tip": "A diff shows additions and deletions. Merging changes the target branch. Inspect checks and the exact head revision first.",
+      "ref": "https://cli.github.com/manual/gh_pr_diff"
+    },
+    {
+      "id": "2-tool-git-worktrees",
+      "s": 2,
+      "title": "Git worktrees",
+      "goal": "Give a second task its own checkout of an existing branch that is not checked out elsewhere.",
+      "pattern": "git worktree ^add^ ../@ @",
+      "values": [
+        "feature",
+        "review",
+        "docs"
+      ],
+      "wrong": "list",
+      "tip": "The first argument names a sibling directory, the second a branch. Worktrees share history but keep separate working files.",
+      "ref": "https://git-scm.com/docs/git-worktree"
+    },
+    {
+      "id": "2-tool-npm-scripts",
+      "s": 2,
+      "title": "npm scripts",
+      "goal": "Launch a named script already defined in package.json in a trusted practice project.",
+      "pattern": "npm ^run^ @",
+      "values": [
+        "test",
+        "build",
+        "lint"
+      ],
+      "wrong": "install",
+      "tip": "Inspect scripts first. An install changes dependencies. A run invokes the named script and may invoke lifecycle hooks.",
+      "ref": "https://docs.npmjs.com/cli/commands/npm-run"
+    },
+    {
+      "id": "2-tool-pnpm",
+      "s": 2,
+      "title": "pnpm",
+      "goal": "Explain why a dependency is present in a package graph.",
+      "pattern": "pnpm ^why^ @",
+      "values": [
+        "react",
+        "vite",
+        "typescript"
+      ],
+      "wrong": "add",
+      "tip": "Read the parent chain before editing a manifest. Adding a direct dependency changes the graph.",
+      "ref": "https://pnpm.io/cli/why"
+    },
+    {
+      "id": "2-tool-bun",
+      "s": 2,
+      "title": "Bun",
+      "goal": "Run a known local TypeScript entry point with Bun.",
+      "pattern": "bun ^run^ @",
+      "values": [
+        "./demo.ts",
+        "./queue.ts",
+        "./report.ts"
+      ],
+      "wrong": "add",
+      "tip": "The path identifies a program. add updates dependencies. Check the exit code and printed output independently.",
+      "ref": "https://bun.sh/docs/cli/run"
+    },
+    {
+      "id": "3-tool-boolean-logic",
+      "s": 3,
+      "title": "Boolean logic",
+      "goal": "A condition produces True or False. Require both checks to pass in Python.",
+      "pattern": "ready ^and^ @",
+      "values": [
+        "staffed",
+        "paid",
+        "verified"
+      ],
+      "wrong": "or",
+      "tip": "With ready true and the second flag false, and fails. or would accept the request.",
+      "ref": "https://docs.python.org/3/reference/expressions.html"
+    },
+    {
+      "id": "3-tool-set-membership",
+      "s": 3,
+      "title": "Set membership",
+      "goal": "A set stores distinct values. Check whether a name belongs to the allowed set.",
+      "pattern": "'@' ^in^ allowed",
+      "values": [
+        "reader",
+        "editor",
+        "owner"
+      ],
+      "wrong": "is",
+      "tip": "Quotes delimit the name. Identity compares objects rather than checking membership.",
+      "ref": "https://docs.python.org/3/library/stdtypes.html"
+    },
+    {
+      "id": "3-tool-set-overlap",
+      "s": 3,
+      "title": "Set overlap",
+      "goal": "Keep only IDs that occur in both sets.",
+      "pattern": "active ^&^ @",
+      "values": [
+        "trained",
+        "online",
+        "verified"
+      ],
+      "wrong": "-",
+      "tip": "An intersection keeps shared members. Subtraction removes them. Draw two circles and mark their overlap.",
+      "ref": "https://docs.python.org/3/library/stdtypes.html"
+    },
+    {
+      "id": "3-tool-sympy",
+      "s": 3,
+      "title": "SymPy",
+      "goal": "Represent an unknown quantity symbolically before building an equation using import sympy as sp.",
+      "pattern": "x = sp.^Symbol^('@')",
+      "values": [
+        "time",
+        "cost",
+        "rate"
+      ],
+      "wrong": "Integer",
+      "tip": "A symbol can stand for an unknown value. Integer requires a whole number. The assignment name and printed label can differ.",
+      "ref": "https://docs.sympy.org/latest/tutorials/intro-tutorial/intro.html"
+    },
+    {
+      "id": "3-tool-networkx",
+      "s": 3,
+      "title": "NetworkX",
+      "goal": "Model one directed link in an existing DiGraph called G.",
+      "pattern": "G.^add_edge^('start', '@')",
+      "values": [
+        "triage",
+        "queue",
+        "review"
+      ],
+      "wrong": "add_node",
+      "tip": "An edge joins two nodes in order. Adding nodes alone creates no route. Check G.has_edge in each direction.",
+      "ref": "https://networkx.org/documentation/stable/tutorial.html"
+    },
+    {
+      "id": "4-tool-lists-and-stacks",
+      "s": 4,
+      "title": "Lists and stacks",
+      "goal": "A stack returns the most recently added item first. Add a single label to the end of a Python list.",
+      "pattern": "stack.^append^('@')",
+      "values": [
+        "AB",
+        "BC",
+        "CD"
+      ],
+      "wrong": "extend",
+      "tip": "Append adds one object. Extend iterates through an object and can split a longer string into characters.",
+      "ref": "https://docs.python.org/3/tutorial/datastructures.html"
+    },
+    {
+      "id": "4-tool-queues",
+      "s": 4,
+      "title": "Queues",
+      "goal": "Use a collections.deque to remove the oldest item after arrivals were appended on the right.",
+      "pattern": "@.^popleft^()",
+      "values": [
+        "jobs",
+        "requests",
+        "events"
+      ],
+      "wrong": "pop",
+      "tip": "Empty parentheses call a method without extra arguments. pop removes the newest arrival here. Check for an empty queue first.",
+      "ref": "https://docs.python.org/3/library/collections.html"
+    },
+    {
+      "id": "4-tool-dictionaries",
+      "s": 4,
+      "title": "Dictionaries",
+      "goal": "Read a count by key and use zero when the key is absent without changing the dictionary.",
+      "pattern": "counts.^get^('@', 0)",
+      "values": [
+        "open",
+        "late",
+        "done"
+      ],
+      "wrong": "setdefault",
+      "tip": "The comma separates key and fallback. setdefault also inserts the missing key.",
+      "ref": "https://docs.python.org/3/library/stdtypes.html"
+    },
+    {
+      "id": "4-tool-binary-search",
+      "s": 4,
+      "title": "Binary search",
+      "goal": "Find the first valid insertion index among duplicate values in an ascending list.",
+      "pattern": "bisect.^bisect_left^(scores, @)",
+      "values": [
+        "4",
+        "7",
+        "12"
+      ],
+      "wrong": "bisect_right",
+      "tip": "For [4,4,7] and 4 the left index is zero. The right index is two. Sorting is a precondition.",
+      "ref": "https://docs.python.org/3/library/bisect.html"
+    },
+    {
+      "id": "4-tool-priority-queues",
+      "s": 4,
+      "title": "Priority queues",
+      "goal": "Insert a number while maintaining a min-heap.",
+      "pattern": "heapq.^heappush^(heap, @)",
+      "values": [
+        "9",
+        "2",
+        "11"
+      ],
+      "wrong": "heappop",
+      "tip": "A smaller key wins. Pop removes the root. Other positions need not be sorted.",
+      "ref": "https://docs.python.org/3/library/heapq.html"
+    },
+    {
+      "id": "5-tool-c-source-files",
+      "s": 5,
+      "title": "C source files",
+      "goal": "Source is readable text. Ask GCC to translate one C file into an object without linking.",
+      "pattern": "gcc ^-c^ @",
+      "values": [
+        "main.c",
+        "queue.c",
+        "util.c"
+      ],
+      "wrong": "-E",
+      "tip": "An object still needs linking to become a program. -E stops at preprocessing. Look for the .o file.",
+      "ref": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+    },
+    {
+      "id": "5-tool-clang",
+      "s": 5,
+      "title": "Clang",
+      "goal": "Check syntax without producing an object file.",
+      "pattern": "clang ^-fsyntax-only^ @",
+      "values": [
+        "main.c",
+        "counter.c",
+        "util.c"
+      ],
+      "wrong": "-c",
+      "tip": "Read the first diagnostic before chasing later ones. A clean syntax check does not prove a program links.",
+      "ref": "https://clang.llvm.org/docs/CommandGuide/clang.html"
+    },
+    {
+      "id": "5-tool-gdb",
+      "s": 5,
+      "title": "GDB",
+      "goal": "Pause at the start of a function in a program built with debug symbols.",
+      "pattern": "^break^ @",
+      "values": [
+        "main",
+        "dispatch",
+        "summarize"
+      ],
+      "wrong": "print",
+      "tip": "A breakpoint schedules a stop. Print evaluates an expression at the current stop. Use backtrace to inspect callers.",
+      "ref": "https://sourceware.org/gdb/current/onlinedocs/gdb.html"
+    },
+    {
+      "id": "5-tool-rust-cargo",
+      "s": 5,
+      "title": "Rust Cargo",
+      "goal": "Check a named workspace package for compile errors without building its final executable.",
+      "pattern": "cargo ^check^ -p @",
+      "values": [
+        "corelib",
+        "parser",
+        "webapp"
+      ],
+      "wrong": "build",
+      "tip": "The -p argument names a package. Run tests separately because checking cannot demonstrate runtime behavior.",
+      "ref": "https://doc.rust-lang.org/cargo/commands/cargo-check.html"
+    },
+    {
+      "id": "5-tool-cmake",
+      "s": 5,
+      "title": "CMake",
+      "goal": "Configure a separate build directory from the current source tree.",
+      "pattern": "cmake -S . ^-B^ @",
+      "values": [
+        "build",
+        "out",
+        "debug"
+      ],
+      "wrong": "-S",
+      "tip": "S names the source and B the build directory. Follow with cmake --build and the build directory.",
+      "ref": "https://cmake.org/cmake/help/latest/manual/cmake.1.html"
+    },
+    {
+      "id": "6-tool-urls",
+      "s": 6,
+      "title": "URLs",
+      "goal": "A URL names a resource. Construct an encrypted web address with a host and a path.",
+      "pattern": "^https^://example.org/@",
+      "values": [
+        "status",
+        "docs",
+        "health"
+      ],
+      "wrong": "http",
+      "tip": "The colon and two slashes separate the scheme from the host. HTTPS protects transit but cannot establish whether content is correct.",
+      "ref": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_URL"
+    },
+    {
+      "id": "6-tool-curl",
+      "s": 6,
+      "title": "curl",
+      "goal": "Inspect response headers with a HEAD request for a known endpoint.",
+      "pattern": "curl ^-I^ https://example.org/@",
+      "values": [
+        "status",
+        "docs",
+        "health"
+      ],
+      "wrong": "-i",
+      "tip": "Uppercase I requests HEAD. Lowercase i includes headers with the usual response. Some services reject HEAD.",
+      "ref": "https://curl.se/docs/manpage.html"
+    },
+    {
+      "id": "6-tool-dns",
+      "s": 6,
+      "title": "DNS",
+      "goal": "Request IPv4 address records for the supplied example hostname.",
+      "pattern": "dig @ ^A^",
+      "values": [
+        "example.org",
+        "example.net",
+        "example.com"
+      ],
+      "wrong": "AAAA",
+      "tip": "A maps names to IPv4. AAAA uses IPv6. A successful lookup does not test the web service.",
+      "ref": "https://bind9.readthedocs.io/en/latest/manpages.html"
+    },
+    {
+      "id": "6-tool-http-status",
+      "s": 6,
+      "title": "HTTP status",
+      "goal": "Signal a missing resource in a simulated HTTP response.",
+      "pattern": "HTTP/1.1 ^404^ @",
+      "values": [
+        "Not Found",
+        "Missing",
+        "Unavailable Here"
+      ],
+      "wrong": "200",
+      "tip": "The three digits determine status. Reason text may vary. A 200 can mislead a client into caching a failure as success.",
+      "ref": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/404"
+    },
+    {
+      "id": "6-tool-postman",
+      "s": 6,
+      "title": "Postman",
+      "goal": "In a post-response script, assert the expected numeric status.",
+      "pattern": "pm.response.to.have.^status^(@)",
+      "values": [
+        "200",
+        "201",
+        "204"
+      ],
+      "wrong": "header",
+      "tip": "A status is a number. Headers are name and value pairs. Use a separate assertion to check the response body.",
+      "ref": "https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-examples/"
+    },
+    {
+      "id": "7-tool-sql-projection",
+      "s": 7,
+      "title": "SQL projection",
+      "goal": "A table stores rows of records. Read one named column from every row of visits.",
+      "pattern": "^SELECT^ @ FROM visits",
+      "values": [
+        "id",
+        "status",
+        "duration"
+      ],
+      "wrong": "DELETE",
+      "tip": "SELECT chooses columns. FROM names the table. Avoid writes when exploring a new dataset.",
+      "ref": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    },
+    {
+      "id": "7-tool-sql-filters",
+      "s": 7,
+      "title": "SQL filters",
+      "goal": "Keep only rows whose status matches a text value.",
+      "pattern": "SELECT id FROM visits ^WHERE^ status = '@'",
+      "values": [
+        "open",
+        "closed",
+        "late"
+      ],
+      "wrong": "ORDER BY",
+      "tip": "Single quotes mark text. Sorting only changes order. Bind external inputs as parameters in real software.",
+      "ref": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    },
+    {
+      "id": "7-tool-sqlite",
+      "s": 7,
+      "title": "SQLite",
+      "goal": "Inspect the columns of a local practice table in SQLite.",
+      "pattern": "PRAGMA ^table_info^(@)",
+      "values": [
+        "visits",
+        "users",
+        "events"
+      ],
+      "wrong": "index_list",
+      "tip": "Check names, types and key flags. An index list describes access paths instead of column definitions.",
+      "ref": "https://sqlite.org/pragma.html"
+    },
+    {
+      "id": "7-tool-postgresql",
+      "s": 7,
+      "title": "PostgreSQL",
+      "goal": "Inspect the planned query without requesting actual execution.",
+      "pattern": "^EXPLAIN^ SELECT * FROM @",
+      "values": [
+        "visits",
+        "orders",
+        "jobs"
+      ],
+      "wrong": "EXPLAIN ANALYZE",
+      "tip": "ANALYZE executes the statement. Estimates are not measurements. Compare row estimates with a safe test run later.",
+      "ref": "https://www.postgresql.org/docs/current/using-explain.html"
+    },
+    {
+      "id": "7-tool-redis",
+      "s": 7,
+      "title": "Redis",
+      "goal": "Retrieve one stored string value from a key.",
+      "pattern": "^GET^ @",
+      "values": [
+        "job:1",
+        "user:7",
+        "run:4"
+      ],
+      "wrong": "DEL",
+      "tip": "Colons are part of the key. A missing key is different from an empty string. DEL removes data.",
+      "ref": "https://redis.io/docs/latest/commands/get/"
+    },
+    {
+      "id": "7-tool-supabase-cli",
+      "s": 7,
+      "title": "Supabase CLI",
+      "goal": "Start the local development services in an initialized Supabase project while excluding the specified optional service.",
+      "pattern": "supabase ^start^ -x @",
+      "values": [
+        "studio",
+        "imgproxy",
+        "logflare"
+      ],
+      "wrong": "stop",
+      "tip": "Use a disposable local project with Docker. Check the local status before connecting clients. Keep real credentials out of exercises.",
+      "ref": "https://supabase.com/docs/reference/cli/supabase-start"
+    },
+    {
+      "id": "7-tool-prisma",
+      "s": 7,
+      "title": "Prisma",
+      "goal": "Generate a client from a schema file without applying a migration.",
+      "pattern": "prisma ^generate^ --schema @",
+      "values": [
+        "schema.prisma",
+        "db/schema.prisma",
+        "test.prisma"
+      ],
+      "wrong": "migrate dev",
+      "tip": "Inspect the datasource before any migration. Generating client code does not apply schema changes to your database.",
+      "ref": "https://www.prisma.io/docs/orm/prisma-client/setup-and-configuration/generating-prisma-client"
+    },
+    {
+      "id": "8-tool-html",
+      "s": 8,
+      "title": "HTML",
+      "goal": "Wrap a page title in the highest-level heading. Angle brackets delimit tags.",
+      "pattern": "<^h1^>@</h1>",
+      "values": [
+        "Queue",
+        "Home",
+        "Today"
+      ],
+      "wrong": "p",
+      "tip": "A slash closes the element. A paragraph provides no heading level. Check the accessibility tree.",
+      "ref": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/Heading_Elements"
+    },
+    {
+      "id": "8-tool-css",
+      "s": 8,
+      "title": "CSS",
+      "goal": "Change text color in a declaration inside a rule.",
+      "pattern": "^color^: @;",
+      "values": [
+        "navy",
+        "black",
+        "teal"
+      ],
+      "wrong": "background",
+      "tip": "A colon separates property and value. End declarations with a semicolon. Check contrast against the background.",
+      "ref": "https://developer.mozilla.org/en-US/docs/Web/CSS/color"
+    },
+    {
+      "id": "8-tool-javascript",
+      "s": 8,
+      "title": "JavaScript",
+      "goal": "Bind a number to a name that cannot be reassigned.",
+      "pattern": "^const^ count = @;",
+      "values": [
+        "4",
+        "9",
+        "12"
+      ],
+      "wrong": "let",
+      "tip": "An equals sign initializes the binding. let permits reassignment. A constant object can still have mutable fields.",
+      "ref": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const"
+    },
+    {
+      "id": "8-tool-typescript",
+      "s": 8,
+      "title": "TypeScript",
+      "goal": "Declare a numeric variable with an explicit type annotation.",
+      "pattern": "let total: ^number^ = @;",
+      "values": [
+        "5",
+        "12",
+        "81"
+      ],
+      "wrong": "string",
+      "tip": "The colon introduces a type. Quoted digits are strings. Types disappear at runtime, so validate external input.",
+      "ref": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html"
+    },
+    {
+      "id": "8-tool-react",
+      "s": 8,
+      "title": "React",
+      "goal": "Keep a numeric counter between renders inside a component using an imported state hook.",
+      "pattern": "const [n, setN] = ^useState^(@)",
+      "values": [
+        "0",
+        "1",
+        "10"
+      ],
+      "wrong": "useEffect",
+      "tip": "The brackets unpack the current value and setter. An effect synchronizes with external systems. Use a functional update for consecutive increments.",
+      "ref": "https://react.dev/reference/react/useState"
+    },
+    {
+      "id": "8-tool-next-js",
+      "s": 8,
+      "title": "Next.js",
+      "goal": "Define the file that makes a static App Router segment render a page.",
+      "pattern": "app/@/^page^.tsx",
+      "values": [
+        "about",
+        "settings",
+        "account"
+      ],
+      "wrong": "layout",
+      "tip": "The folder sets the URL segment. A layout wraps children. Export a default component from the page.",
+      "ref": "https://nextjs.org/docs/app/getting-started/layouts-and-pages"
+    },
+    {
+      "id": "8-tool-tailwind-css",
+      "s": 8,
+      "title": "Tailwind CSS",
+      "goal": "Apply equal padding on all sides with a spacing utility.",
+      "pattern": "^p^-@",
+      "values": [
+        "2",
+        "4",
+        "8"
+      ],
+      "wrong": "m",
+      "tip": "Padding is inside a border. Margin is outside. Inspect the box model instead of assuming a pixel value.",
+      "ref": "https://tailwindcss.com/docs/padding"
+    },
+    {
+      "id": "8-tool-vite",
+      "s": 8,
+      "title": "Vite",
+      "goal": "Produce a production bundle for a project in the supplied directory.",
+      "pattern": "vite ^build^ @",
+      "values": [
+        ".",
+        "client",
+        "frontend"
+      ],
+      "wrong": "preview",
+      "tip": "Preview serves an existing build. Inspect the generated dist folder before testing the bundle.",
+      "ref": "https://vite.dev/guide/cli"
+    },
+    {
+      "id": "9-tool-rest-routes",
+      "s": 9,
+      "title": "REST routes",
+      "goal": "A route pairs an HTTP method with a path. Request an existing item without asking the server to remove it.",
+      "pattern": "^GET^ /jobs/@",
+      "values": [
+        "1",
+        "42",
+        "85"
+      ],
+      "wrong": "DELETE",
+      "tip": "The slash separates path segments. Check both status and returned ID before displaying a result.",
+      "ref": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+    },
+    {
+      "id": "9-tool-fastapi",
+      "s": 9,
+      "title": "FastAPI",
+      "goal": "Declare a read endpoint above a Python function using an existing FastAPI app. Supply the expression after the decorator symbol.",
+      "pattern": "app.^get^('/@')",
+      "values": [
+        "health",
+        "orders",
+        "jobs"
+      ],
+      "wrong": "post",
+      "tip": "The path is quoted. A decorator connects the function to requests. Inspect the generated API documentation and test a missing record.",
+      "ref": "https://fastapi.tiangolo.com/tutorial/first-steps/"
+    },
+    {
+      "id": "9-tool-express",
+      "s": 9,
+      "title": "Express",
+      "goal": "Send an object as a JSON response in an Express route.",
+      "pattern": "res.^json^({ count: @ })",
+      "values": [
+        "1",
+        "3",
+        "9"
+      ],
+      "wrong": "redirect",
+      "tip": "Braces define an object. A redirect tells the client to navigate. Inspect the response content type.",
+      "ref": "https://expressjs.com/en/5x/api.html"
+    },
+    {
+      "id": "9-tool-node-js",
+      "s": 9,
+      "title": "Node.js",
+      "goal": "Load a built-in module with a CommonJS file.",
+      "pattern": "const lib = ^require^('node:@')",
+      "values": [
+        "fs",
+        "path",
+        "http"
+      ],
+      "wrong": "fetch",
+      "tip": "The node prefix selects a built-in module. fetch performs a request. Check whether the file uses ES modules first.",
+      "ref": "https://nodejs.org/api/modules.html"
+    },
+    {
+      "id": "9-tool-go",
+      "s": 9,
+      "title": "Go",
+      "goal": "Run tests in a named package underneath the working directory.",
+      "pattern": "go ^test^ ./@",
+      "values": [
+        "api",
+        "queue",
+        "store"
+      ],
+      "wrong": "build",
+      "tip": "The path limits the target. A successful build alone never runs the test functions.",
+      "ref": "https://go.dev/doc/tutorial/add-a-test"
+    },
+    {
+      "id": "9-tool-openapi",
+      "s": 9,
+      "title": "OpenAPI",
+      "goal": "Document a successful JSON response with its media type. Complete the subtype after the slash.",
+      "pattern": "application/^json^; charset=@",
+      "values": [
+        "utf-8",
+        "UTF-8",
+        "Utf-8"
+      ],
+      "wrong": "xml",
+      "tip": "The type tells a reader which parser to use. JSON uses UTF-8 and normally needs no charset parameter. In the schema use application/json.",
+      "ref": "https://spec.openapis.org/oas/latest.html"
+    },
+    {
+      "id": "10-tool-unit-tests",
+      "s": 10,
+      "title": "Unit tests",
+      "goal": "Compare a function result with the expected number in Python.",
+      "pattern": "assert total ^==^ @",
+      "values": [
+        "1",
+        "4",
+        "12"
+      ],
+      "wrong": "=",
+      "tip": "Equality asks a question. Assignment binds a name. Include both boundary and ordinary cases.",
+      "ref": "https://docs.python.org/3/reference/simple_stmts.html"
+    },
+    {
+      "id": "10-tool-vitest",
+      "s": 10,
+      "title": "Vitest",
+      "goal": "Check exact equality of a primitive result.",
+      "pattern": "expect(count).^toBe^(@)",
+      "values": [
+        "2",
+        "8",
+        "11"
+      ],
+      "wrong": "toContain",
+      "tip": "Use a containment matcher for membership. Compare object structure with toEqual.",
+      "ref": "https://vitest.dev/api/expect.html"
+    },
+    {
+      "id": "10-tool-playwright",
+      "s": 10,
+      "title": "Playwright",
+      "goal": "Find a button by accessible name and click it in a browser test.",
+      "pattern": "await page.^getByRole^('button', { name: '@' }).click()",
+      "values": [
+        "Save",
+        "Next",
+        "Submit"
+      ],
+      "wrong": "getByText",
+      "tip": "Role and name model the user-visible control. A text locator can also match static text. Assert the resulting state.",
+      "ref": "https://playwright.dev/docs/locators"
+    },
+    {
+      "id": "10-tool-cypress",
+      "s": 10,
+      "title": "Cypress",
+      "goal": "Find an element by its CSS ID in a browser test.",
+      "pattern": "cy.^get^('#@')",
+      "values": [
+        "save",
+        "next",
+        "submit"
+      ],
+      "wrong": "contains",
+      "tip": "A hash begins an ID selector. contains searches visible content. Assert visibility before interacting.",
+      "ref": "https://docs.cypress.io/api/commands/get"
+    },
+    {
+      "id": "10-tool-github-actions",
+      "s": 10,
+      "title": "GitHub Actions",
+      "goal": "Define a version axis inside strategy.matrix using a YAML inline list.",
+      "pattern": "^node^: [20, @]",
+      "values": [
+        "22",
+        "24",
+        "26"
+      ],
+      "wrong": "runs-on",
+      "tip": "This exercise names the axis node so matrix.node can read it. runs-on belongs at job level. Pin versions appropriate to the project.",
+      "ref": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations"
+    },
+    {
+      "id": "10-tool-prettier",
+      "s": 10,
+      "title": "Prettier",
+      "goal": "Check formatting in a project without modifying the supplied file.",
+      "pattern": "prettier ^--check^ @",
+      "values": [
+        "app.js",
+        "index.ts",
+        "style.css"
+      ],
+      "wrong": "--write",
+      "tip": "Check reports differences. Write edits files. Use the same configuration in the editor and continuous integration.",
+      "ref": "https://prettier.io/docs/cli"
+    },
+    {
+      "id": "11-tool-regular-expressions",
+      "s": 11,
+      "title": "Regular expressions",
+      "goal": "Match one or more copies of the given character in a pattern.",
+      "pattern": "@^+^",
+      "values": [
+        "a",
+        "b",
+        "x"
+      ],
+      "wrong": "*",
+      "tip": "Plus requires at least one occurrence. Star also matches empty text. Test an empty string first.",
+      "ref": "https://docs.python.org/3/library/re.html"
+    },
+    {
+      "id": "11-tool-full-matching",
+      "s": 11,
+      "title": "Full matching",
+      "goal": "Require the entire Python string to match a digit pattern using import re.",
+      "pattern": "re.^fullmatch^(r'[0-9]+', '@')",
+      "values": [
+        "12",
+        "56",
+        "123"
+      ],
+      "wrong": "search",
+      "tip": "A search can accept a substring inside invalid input. Try adding a trailing letter.",
+      "ref": "https://docs.python.org/3/library/re.html"
+    },
+    {
+      "id": "11-tool-syntax-trees",
+      "s": 11,
+      "title": "Syntax trees",
+      "goal": "Parse Python source into a tree without executing it using import ast.",
+      "pattern": "ast.^parse^('x = @')",
+      "values": [
+        "1",
+        "2",
+        "5"
+      ],
+      "wrong": "dump",
+      "tip": "Parsing converts source to nodes. Dump displays an existing tree. Syntax can be valid even when execution fails.",
+      "ref": "https://docs.python.org/3/library/ast.html"
+    },
+    {
+      "id": "11-tool-state-machines",
+      "s": 11,
+      "title": "State machines",
+      "goal": "Read the successor of a state from a transition dictionary.",
+      "pattern": "transitions^.__getitem__^(@)",
+      "values": [
+        "0",
+        "1",
+        "2"
+      ],
+      "wrong": ".__setitem__",
+      "tip": "This explicit lookup is normally written with brackets. Square brackets look up a key. Parentheses call an object. Define what happens on missing transitions.",
+      "ref": "https://docs.python.org/3/tutorial/datastructures.html"
+    },
+    {
+      "id": "12-tool-permissions",
+      "s": 12,
+      "title": "Permissions",
+      "goal": "Choose the least privilege for a teammate who only needs to view a repository. Enter the access role in this practice policy.",
+      "pattern": "@ = ^read^",
+      "values": [
+        "observer",
+        "auditor",
+        "reviewer"
+      ],
+      "wrong": "admin",
+      "tip": "Start with necessary operations. Test both permitted reads and denied changes using a synthetic account.",
+      "ref": "https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization"
+    },
+    {
+      "id": "12-tool-environment-configuration",
+      "s": 12,
+      "title": "Environment configuration",
+      "goal": "Read a required environment variable in Python without printing its contents.",
+      "pattern": "os.^environ^['@']",
+      "values": [
+        "API_URL",
+        "APP_ENV",
+        "LOG_LEVEL"
+      ],
+      "wrong": "path",
+      "tip": "A missing key raises KeyError. Never paste keys into source, screenshots or training exercises.",
+      "ref": "https://docs.python.org/3/library/os.html"
+    },
+    {
+      "id": "12-tool-input-validation",
+      "s": 12,
+      "title": "Input validation",
+      "goal": "Constrain a JSON Schema integer to be at least a threshold.",
+      "pattern": "\"^minimum^\": @",
+      "values": [
+        "0",
+        "1",
+        "5"
+      ],
+      "wrong": "maximum",
+      "tip": "Minimum includes the boundary. Test just below, at and above it. Specify the integer type separately.",
+      "ref": "https://json-schema.org/understanding-json-schema/reference/numeric"
+    },
+    {
+      "id": "12-tool-data-minimization",
+      "s": 12,
+      "title": "Data minimization",
+      "goal": "Drop an unnecessary field from a pandas DataFrame before sharing a synthetic report.",
+      "pattern": "df.drop(^columns^=['@'])",
+      "values": [
+        "email",
+        "address",
+        "phone"
+      ],
+      "wrong": "index",
+      "tip": "Dropping an index removes rows. Review the resulting columns and indirect identifiers before sharing anything.",
+      "ref": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop.html"
+    },
+    {
+      "id": "13-tool-docker-images",
+      "s": 13,
+      "title": "Docker images",
+      "goal": "A container runs from an image. Build an image from the current folder and assign a local tag.",
+      "pattern": "docker build ^-t^ @ .",
+      "values": [
+        "harbor:v1",
+        "web:v2",
+        "queue:v3"
+      ],
+      "wrong": "-f",
+      "tip": "The dot is the build context. -f names a Dockerfile. Keep secrets out of the build context.",
+      "ref": "https://docs.docker.com/reference/cli/docker/buildx/build/"
+    },
+    {
+      "id": "13-tool-docker-compose",
+      "s": 13,
+      "title": "Docker Compose",
+      "goal": "Inspect a resolved Compose service definition before starting it.",
+      "pattern": "docker compose ^config^ @",
+      "values": [
+        "web",
+        "api",
+        "worker"
+      ],
+      "wrong": "up",
+      "tip": "Config can reveal interpolated values. Use fake variables for practice. Up starts services.",
+      "ref": "https://docs.docker.com/reference/cli/docker/compose/config/"
+    },
+    {
+      "id": "13-tool-kubernetes",
+      "s": 13,
+      "title": "Kubernetes",
+      "goal": "List pods in one namespace using the active read-only practice context.",
+      "pattern": "kubectl ^get^ pods -n @",
+      "values": [
+        "demo",
+        "training",
+        "sandbox"
+      ],
+      "wrong": "delete",
+      "tip": "Check the current context first. Namespace selection restricts the list. A running pod may still be unready.",
+      "ref": "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+    },
+    {
+      "id": "13-tool-terraform",
+      "s": 13,
+      "title": "Terraform",
+      "goal": "Preview infrastructure changes using a practice variable file.",
+      "pattern": "terraform ^plan^ -var-file=@",
+      "values": [
+        "dev.tfvars",
+        "demo.tfvars",
+        "test.tfvars"
+      ],
+      "wrong": "apply",
+      "tip": "Plans may read remote state and contain sensitive values. Inspect replacements and deletions before approval.",
+      "ref": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+    },
+    {
+      "id": "13-tool-aws-cli",
+      "s": 13,
+      "title": "AWS CLI",
+      "goal": "Identify the active account and caller for a named profile before working with resources.",
+      "pattern": "aws sts ^get-caller-identity^ --profile @",
+      "values": [
+        "demo",
+        "training",
+        "sandbox"
+      ],
+      "wrong": "get-session-token",
+      "tip": "Compare account and ARN against the expected environment. Requesting credentials serves a different purpose.",
+      "ref": "https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html"
+    },
+    {
+      "id": "13-tool-google-cloud-cli",
+      "s": 13,
+      "title": "Google Cloud CLI",
+      "goal": "Read a local configuration property without changing it.",
+      "pattern": "gcloud config ^get-value^ @",
+      "values": [
+        "project",
+        "account",
+        "compute/region"
+      ],
+      "wrong": "set",
+      "tip": "Configuration controls the default target. Explicit flags can override defaults on a single command.",
+      "ref": "https://cloud.google.com/sdk/gcloud/reference/config/get-value"
+    },
+    {
+      "id": "13-tool-azure-cli",
+      "s": 13,
+      "title": "Azure CLI",
+      "goal": "Inspect one subscription without changing the default.",
+      "pattern": "az account ^show^ --subscription @",
+      "values": [
+        "Demo",
+        "Sandbox",
+        "Training"
+      ],
+      "wrong": "set",
+      "tip": "Compare subscription and tenant. Switching defaults affects later commands.",
+      "ref": "https://learn.microsoft.com/en-us/cli/azure/account"
+    },
+    {
+      "id": "13-tool-cloudflare-workers",
+      "s": 13,
+      "title": "Cloudflare Workers",
+      "goal": "Bundle a Worker for inspection and write the result locally without publishing.",
+      "pattern": "wrangler deploy ^--dry-run^ --outdir @",
+      "values": [
+        "dist",
+        "preview",
+        "bundle"
+      ],
+      "wrong": "--minify",
+      "tip": "Minification changes bundle size and does not prevent release. Check the intended bindings and environment separately.",
+      "ref": "https://developers.cloudflare.com/workers/wrangler/bundling/"
+    },
+    {
+      "id": "13-tool-vercel",
+      "s": 13,
+      "title": "Vercel",
+      "goal": "Build locally from a prepared project using a specified working directory.",
+      "pattern": "vercel ^build^ --cwd @",
+      "values": [
+        "web",
+        "site",
+        "demo"
+      ],
+      "wrong": "deploy",
+      "tip": "A build produces artifacts. Deploy publishes them. Check preview and production environment variables separately.",
+      "ref": "https://vercel.com/docs/cli/build"
+    },
+    {
+      "id": "14-tool-idempotence",
+      "s": 14,
+      "title": "Idempotence",
+      "goal": "A retry may arrive twice. Store a unique request identifier in a Python set.",
+      "pattern": "seen.^add^('@')",
+      "values": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "wrong": "remove",
+      "tip": "Repeated inserts into a set keep one member. For multiple servers use an atomic shared store and persist the result.",
+      "ref": "https://docs.python.org/3/library/stdtypes.html"
+    },
+    {
+      "id": "14-tool-kafka",
+      "s": 14,
+      "title": "Kafka",
+      "goal": "Inspect consumer lag for an existing group using the Kafka CLI.",
+      "pattern": "kafka-consumer-groups.sh --bootstrap-server localhost:9092 ^--describe^ --group @",
+      "values": [
+        "orders",
+        "reports",
+        "events"
+      ],
+      "wrong": "--delete",
+      "tip": "Compare current offsets with log end offsets per partition. Lag counts records rather than seconds.",
+      "ref": "https://kafka.apache.org/documentation/"
+    },
+    {
+      "id": "14-tool-rabbitmq",
+      "s": 14,
+      "title": "RabbitMQ",
+      "goal": "Inspect message counts for queues in a named virtual host.",
+      "pattern": "rabbitmqctl ^list_queues^ -p @ name messages",
+      "values": [
+        "demo",
+        "test",
+        "lab"
+      ],
+      "wrong": "list_users",
+      "tip": "A virtual host isolates resources. Split ready and unacknowledged counts when investigating slow consumers.",
+      "ref": "https://www.rabbitmq.com/docs/man/rabbitmqctl.8"
+    },
+    {
+      "id": "14-tool-prometheus",
+      "s": 14,
+      "title": "Prometheus",
+      "goal": "Estimate average per-second changes in a counter over a time window.",
+      "pattern": "^rate^(requests_total[@])",
+      "values": [
+        "5m",
+        "10m",
+        "15m"
+      ],
+      "wrong": "sum",
+      "tip": "Square brackets choose history. A raw sum does not account for counter resets or elapsed time.",
+      "ref": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+    },
+    {
+      "id": "14-tool-grafana",
+      "s": 14,
+      "title": "Grafana",
+      "goal": "Use a dashboard variable in a Prometheus label matcher. Insert the variable name after the dollar sign.",
+      "pattern": "up{job=\"^$^@\"}",
+      "values": [
+        "service",
+        "app",
+        "target"
+      ],
+      "wrong": "#",
+      "tip": "A variable substitutes the selected value. Inspect the expanded query before interpreting an empty panel.",
+      "ref": "https://grafana.com/docs/grafana/latest/dashboards/variables/variable-syntax/"
+    },
+    {
+      "id": "15-tool-csv-ingestion",
+      "s": 15,
+      "title": "CSV ingestion",
+      "goal": "Load a comma-separated file into a pandas table using import pandas as pd.",
+      "pattern": "pd.^read_csv^('@')",
+      "values": [
+        "visits.csv",
+        "jobs.csv",
+        "items.csv"
+      ],
+      "wrong": "read_json",
+      "tip": "Inspect column names, row count and data types before joining. Preserve leading zeros in identifier columns.",
+      "ref": "https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html"
+    },
+    {
+      "id": "15-tool-polars",
+      "s": 15,
+      "title": "Polars",
+      "goal": "Create a lazy scan of a Parquet file so filters can be planned before execution.",
+      "pattern": "pl.^scan_parquet^('@')",
+      "values": [
+        "jobs.parquet",
+        "runs.parquet",
+        "data.parquet"
+      ],
+      "wrong": "read_parquet",
+      "tip": "Scan builds a lazy plan. Inspect it before collect. An eager read materializes a table immediately.",
+      "ref": "https://docs.pola.rs/api/python/stable/reference/api/polars.scan_parquet.html"
+    },
+    {
+      "id": "15-tool-duckdb",
+      "s": 15,
+      "title": "DuckDB",
+      "goal": "Count rows in a local Parquet file using SQL.",
+      "pattern": "SELECT ^count^(*) FROM '@'",
+      "values": [
+        "day.parquet",
+        "jobs.parquet",
+        "runs.parquet"
+      ],
+      "wrong": "sum",
+      "tip": "The star counts rows including nulls. Counting a column omits its null values.",
+      "ref": "https://duckdb.org/docs/stable/data/parquet/overview"
+    },
+    {
+      "id": "15-tool-apache-spark",
+      "s": 15,
+      "title": "Apache Spark",
+      "goal": "Limit the number of rows returned from a distributed DataFrame before collecting.",
+      "pattern": "df.^limit^(@).collect()",
+      "values": [
+        "5",
+        "20",
+        "50"
+      ],
+      "wrong": "repartition",
+      "tip": "Collect moves results to the driver. Repartition changes distribution without bounding size. Order first for deterministic results.",
+      "ref": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.limit.html"
+    },
+    {
+      "id": "15-tool-dbt",
+      "s": 15,
+      "title": "dbt",
+      "goal": "Run a selected model and its selected tests in a practice warehouse.",
+      "pattern": "dbt ^build^ --select @",
+      "values": [
+        "stg_visits",
+        "daily_jobs",
+        "dim_users"
+      ],
+      "wrong": "compile",
+      "tip": "Compile produces SQL. Build may write data. Verify the target schema and inspect failed tests.",
+      "ref": "https://docs.getdbt.com/reference/commands/build"
+    },
+    {
+      "id": "15-tool-airflow",
+      "s": 15,
+      "title": "Airflow",
+      "goal": "List tasks in a DAG without running them.",
+      "pattern": "airflow tasks ^list^ @",
+      "values": [
+        "daily_load",
+        "weekly_report",
+        "export_data"
+      ],
+      "wrong": "test",
+      "tip": "A DAG defines dependencies. Listing names alone does not prove execution order. Inspect the graph.",
+      "ref": "https://airflow.apache.org/docs/apache-airflow/stable/cli-and-env-variables-ref.html"
+    },
+    {
+      "id": "16-tool-numpy-vectors",
+      "s": 16,
+      "title": "NumPy vectors",
+      "goal": "Represent a row of measurements as an array using import numpy as np.",
+      "pattern": "np.^array^([1, @])",
+      "values": [
+        "2",
+        "4",
+        "8"
+      ],
+      "wrong": "zeros",
+      "tip": "Brackets group the values. zeros would interpret the list as dimensions. Inspect shape before arithmetic.",
+      "ref": "https://numpy.org/doc/stable/reference/generated/numpy.array.html"
+    },
+    {
+      "id": "16-tool-numpy-averages",
+      "s": 16,
+      "title": "NumPy averages",
+      "goal": "Average all values in an array.",
+      "pattern": "np.^mean^(@)",
+      "values": [
+        "ages",
+        "times",
+        "scores"
+      ],
+      "wrong": "sum",
+      "tip": "A mean divides by the count. Check missing values and units before comparing groups.",
+      "ref": "https://numpy.org/doc/stable/reference/generated/numpy.mean.html"
+    },
+    {
+      "id": "16-tool-linear-algebra",
+      "s": 16,
+      "title": "Linear algebra",
+      "goal": "Calculate the length of a vector.",
+      "pattern": "np.linalg.^norm^([3, @])",
+      "values": [
+        "4",
+        "0",
+        "7"
+      ],
+      "wrong": "det",
+      "tip": "A vector with components 3 and 4 has length 5. A determinant requires a square matrix.",
+      "ref": "https://numpy.org/doc/stable/reference/generated/numpy.linalg.norm.html"
+    },
+    {
+      "id": "16-tool-scipy",
+      "s": 16,
+      "title": "SciPy",
+      "goal": "Get the probability that a standard normal variable is at or below a threshold.",
+      "pattern": "stats.norm.^cdf^(@)",
+      "values": [
+        "0",
+        "1",
+        "2"
+      ],
+      "wrong": "pdf",
+      "tip": "The cumulative distribution at zero is one half. A density at a point is not a cumulative probability.",
+      "ref": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.norm.html"
+    },
+    {
+      "id": "16-tool-matplotlib",
+      "s": 16,
+      "title": "Matplotlib",
+      "goal": "Show individual paired measurements without connecting observations.",
+      "pattern": "plt.^scatter^(time, @)",
+      "values": [
+        "cost",
+        "delay",
+        "volume"
+      ],
+      "wrong": "plot",
+      "tip": "Each dot pairs values at the same index. Label units and inspect outliers before fitting a line.",
+      "ref": "https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.scatter.html"
+    },
+    {
+      "id": "17-tool-train-and-test",
+      "s": 17,
+      "title": "Train and test",
+      "goal": "Reserve a fraction of observations for evaluation with scikit-learn on independent examples.",
+      "pattern": "train_test_split(X, y, ^test_size^=@)",
+      "values": [
+        "0.2",
+        "0.3",
+        "0.25"
+      ],
+      "wrong": "train_size",
+      "tip": "Use the same split for features and labels. For repeated people or time series use a grouped or temporal split instead.",
+      "ref": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html"
+    },
+    {
+      "id": "17-tool-feature-scaling",
+      "s": 17,
+      "title": "Feature scaling",
+      "goal": "Learn scaling parameters from training features only.",
+      "pattern": "scaler.^fit^(@)",
+      "values": [
+        "X_train",
+        "train_features",
+        "train_fold"
+      ],
+      "wrong": "transform",
+      "tip": "Fit learns parameters. Transform reuses them. Fitting on evaluation data leaks information.",
+      "ref": "https://scikit-learn.org/stable/common_pitfalls.html"
+    },
+    {
+      "id": "17-tool-scikit-learn",
+      "s": 17,
+      "title": "scikit-learn",
+      "goal": "Obtain predicted labels from an already fitted classifier.",
+      "pattern": "model.^predict^(@)",
+      "values": [
+        "X_test",
+        "X_valid",
+        "new_rows"
+      ],
+      "wrong": "fit",
+      "tip": "Fit changes parameters. Compare held-out predictions to labels and a baseline.",
+      "ref": "https://scikit-learn.org/stable/getting_started.html"
+    },
+    {
+      "id": "17-tool-xgboost",
+      "s": 17,
+      "title": "XGBoost",
+      "goal": "Set the maximum depth of each tree in the classifier.",
+      "pattern": "XGBClassifier(^max_depth^=@)",
+      "values": [
+        "3",
+        "5",
+        "7"
+      ],
+      "wrong": "n_estimators",
+      "tip": "Depth controls individual tree complexity. The number of boosting rounds is a separate choice. Check validation performance.",
+      "ref": "https://xgboost.readthedocs.io/en/stable/parameter.html"
+    },
+    {
+      "id": "17-tool-mlflow",
+      "s": 17,
+      "title": "MLflow",
+      "goal": "Record a measured validation score for the current experiment run.",
+      "pattern": "mlflow.^log_metric^('accuracy', @)",
+      "values": [
+        "0.81",
+        "0.87",
+        "0.89"
+      ],
+      "wrong": "log_param",
+      "tip": "A parameter records a setting. Track measured values with a consistent dataset and split ID.",
+      "ref": "https://mlflow.org/docs/latest/api_reference/python_api/mlflow.html"
+    },
+    {
+      "id": "17-tool-optuna",
+      "s": 17,
+      "title": "Optuna",
+      "goal": "Sample an integer model depth between two inclusive bounds.",
+      "pattern": "trial.^suggest_int^('depth', 2, @)",
+      "values": [
+        "6",
+        "8",
+        "12"
+      ],
+      "wrong": "suggest_float",
+      "tip": "A fractional tree depth makes no sense. Tune on validation data and keep the final test set untouched.",
+      "ref": "https://optuna.readthedocs.io/en/stable/reference/generated/optuna.trial.Trial.html"
+    },
+    {
+      "id": "18-tool-pytorch-tensors",
+      "s": 18,
+      "title": "PyTorch tensors",
+      "goal": "Build a tensor containing explicit measurements using import torch.",
+      "pattern": "torch.^tensor^([2, @])",
+      "values": [
+        "4",
+        "6",
+        "9"
+      ],
+      "wrong": "empty",
+      "tip": "Empty allocates uninitialized storage of a given shape. Check dtype and dimensions before using data.",
+      "ref": "https://docs.pytorch.org/docs/stable/generated/torch.tensor.html"
+    },
+    {
+      "id": "18-tool-pytorch-evaluation",
+      "s": 18,
+      "title": "PyTorch evaluation",
+      "goal": "Switch a trained network to evaluation behavior for dropout and batch normalization.",
+      "pattern": "@.^eval^()",
+      "values": [
+        "model",
+        "network",
+        "encoder"
+      ],
+      "wrong": "train",
+      "tip": "Evaluation mode changes layer behavior. To disable gradient tracking separately use inference_mode where appropriate.",
+      "ref": "https://docs.pytorch.org/docs/stable/generated/torch.autograd.grad_mode.inference_mode.html"
+    },
+    {
+      "id": "18-tool-pytorch-optimization",
+      "s": 18,
+      "title": "PyTorch optimization",
+      "goal": "Apply gradients already calculated for one training step.",
+      "pattern": "@.^step^()",
+      "values": [
+        "optimizer",
+        "opt",
+        "adam"
+      ],
+      "wrong": "zero_grad",
+      "tip": "Clear stale gradients before backpropagation. Clearing between backward and step loses the intended update.",
+      "ref": "https://docs.pytorch.org/docs/stable/optim.html"
+    },
+    {
+      "id": "18-tool-keras",
+      "s": 18,
+      "title": "Keras",
+      "goal": "Add a fully connected layer with a chosen output width.",
+      "pattern": "keras.layers.^Dense^(@)",
+      "values": [
+        "16",
+        "32",
+        "64"
+      ],
+      "wrong": "Flatten",
+      "tip": "Flatten reshapes values. Dense learns a mapping. Match the last layer width to the prediction task.",
+      "ref": "https://keras.io/api/layers/core_layers/dense/"
+    },
+    {
+      "id": "18-tool-tensorflow",
+      "s": 18,
+      "title": "TensorFlow",
+      "goal": "Create a constant from literal data.",
+      "pattern": "tf.^constant^([@])",
+      "values": [
+        "3",
+        "7",
+        "11"
+      ],
+      "wrong": "Variable",
+      "tip": "A variable is mutable. Use a constant for fixed inputs and inspect its shape before broadcasting.",
+      "ref": "https://www.tensorflow.org/api_docs/python/tf/constant"
+    },
+    {
+      "id": "18-tool-jax",
+      "s": 18,
+      "title": "JAX",
+      "goal": "Construct a derivative function for a scalar-valued function.",
+      "pattern": "jax.^grad^(@)",
+      "values": [
+        "loss",
+        "cost",
+        "energy"
+      ],
+      "wrong": "jit",
+      "tip": "JIT compiles a function. grad differentiates it. Check a small example against a hand calculation.",
+      "ref": "https://docs.jax.dev/en/latest/automatic-differentiation.html"
+    },
+    {
+      "id": "18-tool-hugging-face-transformers",
+      "s": 18,
+      "title": "Hugging Face Transformers",
+      "goal": "Create an inference pipeline using an imported factory and a task name.",
+      "pattern": "^pipeline^('@')",
+      "values": [
+        "text-classification",
+        "text-generation",
+        "question-answering"
+      ],
+      "wrong": "tokenizer",
+      "tip": "A tokenizer converts text into model inputs. A pipeline includes preprocessing, model execution and output handling. Pin and review model sources.",
+      "ref": "https://huggingface.co/docs/transformers/en/pipeline_tutorial"
+    },
+    {
+      "id": "19-tool-chatgpt-projects",
+      "s": 19,
+      "title": "ChatGPT Projects",
+      "goal": "Set a persistent project-level convention in a simulated project settings panel. Enter the setting and preference.",
+      "pattern": "^Project instructions^: @",
+      "values": [
+        "Cite filenames",
+        "List assumptions",
+        "Flag missing evidence"
+      ],
+      "wrong": "Chat title",
+      "tip": "Use the project menu to edit instructions, then start a fresh project chat and check the convention against a supplied sample. A chat title only labels the conversation.",
+      "ref": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt"
+    },
+    {
+      "id": "19-tool-claude-projects",
+      "s": 19,
+      "title": "Claude Projects",
+      "goal": "Attach a reusable reference in this simulated project workspace using the knowledge label.",
+      "pattern": "^Knowledge^: @",
+      "values": [
+        "glossary.md",
+        "policy.txt",
+        "schema.json"
+      ],
+      "wrong": "Chat title",
+      "tip": "Upload a fictional reference to project knowledge. In another project conversation request one exact detail and check it against the original source.",
+      "ref": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "19-tool-google-ai-studio",
+      "s": 19,
+      "title": "Google AI Studio",
+      "goal": "After testing a prompt, choose the action that displays an integration example. Record the action and language in the practice log.",
+      "pattern": "^Get code^: @",
+      "values": [
+        "Python",
+        "JavaScript",
+        "Go"
+      ],
+      "wrong": "Run",
+      "tip": "Running tests the prompt. Review the generated request, keep credentials outside client code and reproduce the test with a fixed input.",
+      "ref": "https://aistudio.google.com/"
+    },
+    {
+      "id": "19-tool-prompt-design",
+      "s": 19,
+      "title": "Prompt design",
+      "goal": "Separate a task from its acceptance criteria. Supply the section describing how a result will be checked in this exercise.",
+      "pattern": "^Check^: @",
+      "values": [
+        "two citations",
+        "valid JSON",
+        "three examples"
+      ],
+      "wrong": "Context",
+      "tip": "Context supplies background. Make the check observable and compare the answer with the actual sources.",
+      "ref": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+    },
+    {
+      "id": "19-tool-openai-responses-api",
+      "s": 19,
+      "title": "OpenAI Responses API",
+      "goal": "In a prepared Python client, send a short text request using an available model ID stored in model.",
+      "pattern": "client.responses.create(model=model, ^input^='@')",
+      "values": [
+        "Summarize",
+        "Translate",
+        "Classify"
+      ],
+      "wrong": "output",
+      "tip": "Input is supplied by the caller. Read output_text from a completed text response. Keep credentials server-side and set a budget.",
+      "ref": "https://developers.openai.com/api/reference/responses/overview"
+    },
+    {
+      "id": "19-tool-structured-outputs",
+      "s": 19,
+      "title": "Structured Outputs",
+      "goal": "Require a JSON Schema field in an object schema. Supply a one-item list of property names.",
+      "pattern": "\"^required^\": [\"@\"]",
+      "values": [
+        "summary",
+        "source",
+        "score"
+      ],
+      "wrong": "properties",
+      "tip": "Properties defines schemas. Required names mandatory keys. For strict mode follow provider restrictions, handle refusals and validate facts separately.",
+      "ref": "https://developers.openai.com/api/docs/guides/structured-outputs"
+    },
+    {
+      "id": "19-tool-openai-file-search",
+      "s": 19,
+      "title": "OpenAI file search",
+      "goal": "Configure a file_search tool to search one previously populated vector store. Use a synthetic ID.",
+      "pattern": "\"^vector_store_ids^\": [\"@\"]",
+      "values": [
+        "vs_demo",
+        "vs_notes",
+        "vs_help"
+      ],
+      "wrong": "file_ids",
+      "tip": "A vector store indexes files. Verify ingestion and access boundaries before querying. Inspect retrieved evidence rather than trusting a citation alone.",
+      "ref": "https://developers.openai.com/api/docs/guides/tools-file-search"
+    },
+    {
+      "id": "19-tool-claude-tools",
+      "s": 19,
+      "title": "Claude tools",
+      "goal": "Define the parameter contract in a Claude tool definition. Supply a schema with an empty object of properties and a title.",
+      "pattern": "\"^input_schema^\": {\"type\":\"object\",\"properties\":{},\"title\":\"@\"}",
+      "values": [
+        "Search",
+        "Lookup",
+        "Read"
+      ],
+      "wrong": "output_schema",
+      "tip": "A tool request is a proposal. Validate inputs and permissions in the application before executing it.",
+      "ref": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "id": "19-tool-claude-prompt-caching",
+      "s": 19,
+      "title": "Claude prompt caching",
+      "goal": "Set an ephemeral cache boundary in the Python SDK on a stable text block. Supply the text and cache_control fields.",
+      "pattern": "\"text\":\"@\", \"^cache_control^\":{\"type\":\"ephemeral\"}",
+      "values": [
+        "Manual",
+        "Glossary",
+        "Policy"
+      ],
+      "wrong": "temperature",
+      "tip": "A cache hit needs an eligible matching prefix. Put changing questions later and inspect usage instead of assuming savings.",
+      "ref": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "id": "19-tool-gemini-function-calling",
+      "s": 19,
+      "title": "Gemini function calling",
+      "goal": "In a Gemini function declaration, supply the identifier an application dispatches on.",
+      "pattern": "\"^name^\": \"@\"",
+      "values": [
+        "lookup_stock",
+        "read_order",
+        "list_slots"
+      ],
+      "wrong": "description",
+      "tip": "The description explains when to call it. Map an allowed name to an implementation and check arguments before returning a result.",
+      "ref": "https://ai.google.dev/gemini-api/docs/function-calling"
+    },
+    {
+      "id": "19-tool-ollama",
+      "s": 19,
+      "title": "Ollama",
+      "goal": "Request one JSON response instead of a stream from the local generate endpoint. Supply two request fields.",
+      "pattern": "\"prompt\":\"@\", \"^stream^\":false",
+      "values": [
+        "Summarize",
+        "Explain",
+        "Label"
+      ],
+      "wrong": "raw",
+      "tip": "A streaming client reads multiple objects. Ensure the selected local model is available and check completion status.",
+      "ref": "https://docs.ollama.com/api/generate"
+    },
+    {
+      "id": "19-tool-mcp-resources",
+      "s": 19,
+      "title": "MCP resources",
+      "goal": "Choose the protocol method that reads an identified resource in this simulated client log.",
+      "pattern": "^resources/read^ @",
+      "values": [
+        "file:///demo.txt",
+        "file:///notes.txt",
+        "file:///faq.txt"
+      ],
+      "wrong": "tools/call",
+      "tip": "Resources supply context. Tools perform operations. The log abbreviates JSON-RPC. Check the server and exposed permissions before connecting.",
+      "ref": "https://modelcontextprotocol.io/docs/learn/server-concepts"
+    },
+    {
+      "id": "19-tool-langgraph",
+      "s": 19,
+      "title": "LangGraph",
+      "goal": "Ask a graph to pause for a human decision using an imported interrupt in Python.",
+      "pattern": "decision = ^interrupt^('@')",
+      "values": [
+        "Approve?",
+        "Continue?",
+        "Publish?"
+      ],
+      "wrong": "print",
+      "tip": "Use a checkpointer and a thread ID. A resumed node can run again from its beginning. Keep earlier side effects idempotent.",
+      "ref": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+    },
+    {
+      "id": "19-tool-n8n",
+      "s": 19,
+      "title": "n8n",
+      "goal": "Choose the inbound trigger that starts a workflow when an external application sends a POST. Use the practice node label and path.",
+      "pattern": "^Webhook^ /@",
+      "values": [
+        "orders",
+        "tickets",
+        "events"
+      ],
+      "wrong": "HTTP Request",
+      "tip": "HTTP Request sends outbound traffic. Use the test URL with a fake payload, check authentication, then verify the production route separately.",
+      "ref": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/"
+    },
+    {
+      "id": "19-tool-rag-retrieval",
+      "s": 19,
+      "title": "RAG retrieval",
+      "goal": "Limit nearest-neighbor results using a prepared similarity search store.",
+      "pattern": "store.similarity_search(query, ^k^=@)",
+      "values": [
+        "2",
+        "4",
+        "8"
+      ],
+      "wrong": "score_threshold",
+      "tip": "A count limits candidates, not their quality. Check whether the expected source was retrieved before evaluating the generated answer.",
+      "ref": "https://docs.langchain.com/oss/python/integrations/vectorstores"
+    },
+    {
+      "id": "19-tool-ai-evaluations",
+      "s": 19,
+      "title": "AI evaluations",
+      "goal": "Measure the fraction of cases that passed a fixed rubric. Use a nonzero named denominator.",
+      "pattern": "passed ^/^ @",
+      "values": [
+        "total",
+        "case_count",
+        "sample_size"
+      ],
+      "wrong": "*",
+      "tip": "Keep failures and refusals in the declared denominator. Test a held-out set and record model, prompt and tool versions.",
+      "ref": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "id": "20-tool-agent-task-contracts",
+      "s": 20,
+      "title": "Agent task contracts",
+      "goal": "Specify what an agent may edit in a practice task. Use the scope label followed by one path.",
+      "pattern": "^Scope^: @",
+      "values": [
+        "src/app.ts",
+        "tests/api.py",
+        "docs/start.md"
+      ],
+      "wrong": "Goal",
+      "tip": "A goal says what should change. Give the allowed paths, forbidden actions and a failing example. Check the final diff independently.",
+      "ref": "https://cursor.com/blog/agent-best-practices"
+    },
+    {
+      "id": "20-tool-openai-codex",
+      "s": 20,
+      "title": "OpenAI Codex",
+      "goal": "Place durable instructions in a subdirectory of a repository for Codex to discover when working there.",
+      "pattern": "@/^AGENTS.md^",
+      "values": [
+        "src",
+        "tests",
+        "docs"
+      ],
+      "wrong": "README.md",
+      "tip": "Write setup, focused tests and boundaries. Confirm the working directory and active instructions. A prose instruction is not an access control.",
+      "ref": "https://developers.openai.com/codex/guides/agents-md/"
+    },
+    {
+      "id": "20-tool-codex-skills",
+      "s": 20,
+      "title": "Codex skills",
+      "goal": "Name the instruction file inside a reusable skill folder.",
+      "pattern": "@/^SKILL.md^",
+      "values": [
+        "review-api",
+        "test-ui",
+        "check-docs"
+      ],
+      "wrong": "AGENTS.md",
+      "tip": "Describe when the skill should activate in its metadata. Keep task steps in the body. Test a matching request and an unrelated control.",
+      "ref": "https://developers.openai.com/codex/skills/"
+    },
+    {
+      "id": "20-tool-codex-parallel-work",
+      "s": 20,
+      "title": "Codex parallel work",
+      "goal": "Inspect every Git checkout before integrating changes from separate agent worktrees. Enter the command for a repository path.",
+      "pattern": "git -C @ worktree ^list^",
+      "values": [
+        "./app",
+        "./api",
+        "./docs"
+      ],
+      "wrong": "prune",
+      "tip": "Check the branch and path, compare the exact diff and rerun tests after combining changes. A worktree is not a separate remote.",
+      "ref": "https://developers.openai.com/codex/app/worktrees/"
+    },
+    {
+      "id": "20-tool-claude-code-memory",
+      "s": 20,
+      "title": "Claude Code memory",
+      "goal": "Create the standard Claude project memory file in the supplied repository folder.",
+      "pattern": "@/^CLAUDE.md^",
+      "values": [
+        "backend",
+        "frontend",
+        "tools"
+      ],
+      "wrong": "CHANGELOG.md",
+      "tip": "Include the build command and project conventions. Ask the agent to identify applicable context and check it independently.",
+      "ref": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "20-tool-claude-code-planning",
+      "s": 20,
+      "title": "Claude Code planning",
+      "goal": "Start Claude Code in a mode intended to investigate before editing. Use the CLI with a quoted task.",
+      "pattern": "claude --permission-mode ^plan^ \"@\"",
+      "values": [
+        "Inspect tests",
+        "Trace login",
+        "Map imports"
+      ],
+      "wrong": "acceptEdits",
+      "tip": "Read the proposed files, tests and assumptions before allowing edits. Review actual tool permissions separately.",
+      "ref": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "id": "20-tool-claude-code-hooks",
+      "s": 20,
+      "title": "Claude Code hooks",
+      "goal": "Choose the hook event before a tool executes. Use the simulated event and tool-name pair.",
+      "pattern": "^PreToolUse^: @",
+      "values": [
+        "Bash",
+        "Edit",
+        "Write"
+      ],
+      "wrong": "PostToolUse",
+      "tip": "After-the-fact logging cannot prevent an operation. Validate matchers and hook decisions on a harmless fixture first.",
+      "ref": "https://code.claude.com/docs/en/hooks"
+    },
+    {
+      "id": "20-tool-cursor-rules",
+      "s": 20,
+      "title": "Cursor rules",
+      "goal": "Place a project rule in the rules directory using the MDC extension.",
+      "pattern": ".cursor/^rules^/@.mdc",
+      "values": [
+        "tests",
+        "frontend",
+        "style"
+      ],
+      "wrong": "commands",
+      "tip": "Set the rule scope and inspect which files match. Check support in the client you are using before relying on nested rules.",
+      "ref": "https://cursor.com/docs/context/rules"
+    },
+    {
+      "id": "20-tool-github-copilot",
+      "s": 20,
+      "title": "GitHub Copilot",
+      "goal": "Name a path-specific instruction file in the repository instructions directory.",
+      "pattern": ".github/instructions/@.^instructions.md^",
+      "values": [
+        "api",
+        "tests",
+        "docs"
+      ],
+      "wrong": "prompt.md",
+      "tip": "Set applyTo in the front matter and check the supported client. A reusable prompt and automatically applied instructions serve different jobs.",
+      "ref": "https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions"
+    },
+    {
+      "id": "20-tool-gemini-cli",
+      "s": 20,
+      "title": "Gemini CLI",
+      "goal": "Create the standard project context file inside the specified project directory.",
+      "pattern": "@/^GEMINI.md^",
+      "values": [
+        "demo",
+        "web",
+        "api"
+      ],
+      "wrong": "NOTES.md",
+      "tip": "Keep local conventions close to the code. Check loaded context before asking for a change and refresh it after edits.",
+      "ref": "https://geminicli.com/docs/cli/gemini-md/"
+    },
+    {
+      "id": "20-tool-vs-code-custom-agents",
+      "s": 20,
+      "title": "VS Code custom agents",
+      "goal": "Identify a workspace custom agent definition by filename.",
+      "pattern": ".github/agents/@.^agent.md^",
+      "values": [
+        "review",
+        "planner",
+        "docs"
+      ],
+      "wrong": "instructions.md",
+      "tip": "Choose tools for the role. A reviewer should be able to inspect the change without editing it. Confirm the active agent before use.",
+      "ref": "https://code.visualstudio.com/docs/copilot/customization/custom-agents"
+    },
+    {
+      "id": "20-tool-lovable",
+      "s": 20,
+      "title": "Lovable",
+      "goal": "Select the mode that produces a reviewable plan before code changes. Enter mode and request in the simulated project chat.",
+      "pattern": "^Plan^: @",
+      "values": [
+        "Add filters",
+        "Improve login",
+        "Audit navigation"
+      ],
+      "wrong": "Build",
+      "tip": "Read affected pages and data changes before approving a build. Verify the result using a fresh user session.",
+      "ref": "https://docs.lovable.dev/features/plan-mode"
+    },
+    {
+      "id": "20-tool-aider",
+      "s": 20,
+      "title": "Aider",
+      "goal": "Launch Aider with a single existing file in scope from a clean repository.",
+      "pattern": "^aider^ @",
+      "values": [
+        "app.py",
+        "utils.py",
+        "test.py"
+      ],
+      "wrong": "git",
+      "tip": "Limit initial context and check git diff and commit history afterward. Aider may create commits. Keep an independent test outside the editable set.",
+      "ref": "https://aider.chat/docs/usage.html"
+    },
+    {
+      "id": "20-tool-agent-review",
+      "s": 20,
+      "title": "Agent review",
+      "goal": "Compare an agent branch with its common ancestor on main using Git three-dot syntax.",
+      "pattern": "git diff main^...^@",
+      "values": [
+        "fix-login",
+        "add-tests",
+        "repair-count"
+      ],
+      "wrong": "..",
+      "tip": "Two dots compare tips. Three dots compare from the merge base. Rerun the failing case and confirm no extra files changed.",
+      "ref": "https://git-scm.com/docs/git-diff"
+    },
+    {
+      "id": "20-tool-github-copilot-cloud-agent",
+      "s": 20,
+      "title": "GitHub Copilot cloud agent",
+      "goal": "In the simulated assignment dialog, set where the agent begins working rather than changing repository. Enter the field and branch name.",
+      "pattern": "^Starting branch^: @",
+      "values": [
+        "main",
+        "develop",
+        "release"
+      ],
+      "wrong": "Repository",
+      "tip": "Choose a scoped issue and verify the target repo, starting branch and instructions. Inspect the proposed pull request and rerun its checks before accepting.",
+      "ref": "https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent"
+    },
+    {
+      "id": "21-tool-research-questions",
+      "s": 21,
+      "title": "Research questions",
+      "goal": "State the measured outcome in the supplied study template.",
+      "pattern": "^Outcome^: @",
+      "values": [
+        "latency",
+        "accuracy",
+        "cost"
+      ],
+      "wrong": "Population",
+      "tip": "Define units and collection timing before measuring. Population specifies who or what is observed.",
+      "ref": "https://www.cos.io/initiatives/prereg"
+    },
+    {
+      "id": "21-tool-jupyter",
+      "s": 21,
+      "title": "Jupyter",
+      "goal": "Convert a saved notebook to a static HTML report without requesting re-execution.",
+      "pattern": "jupyter nbconvert ^--to^ html @",
+      "values": [
+        "study.ipynb",
+        "trial.ipynb",
+        "plots.ipynb"
+      ],
+      "wrong": "--execute",
+      "tip": "Saved outputs can be stale. Reproduce in a clean environment separately and remove sensitive output before sharing.",
+      "ref": "https://nbconvert.readthedocs.io/en/latest/usage.html"
+    },
+    {
+      "id": "21-tool-pandas-sampling",
+      "s": 21,
+      "title": "pandas sampling",
+      "goal": "Take a reproducible sample given fixed row order and software versions.",
+      "pattern": "df.sample(n=5, ^random_state^=@)",
+      "values": [
+        "7",
+        "13",
+        "42"
+      ],
+      "wrong": "frac",
+      "tip": "The seed affects the draw. Sample fraction specifies size. Keep a separate evaluation set.",
+      "ref": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sample.html"
+    },
+    {
+      "id": "21-tool-statistics",
+      "s": 21,
+      "title": "Statistics",
+      "goal": "Summarize a skewed series by its middle value using Python statistics.",
+      "pattern": "statistics.^median^(@)",
+      "values": [
+        "durations",
+        "costs",
+        "waits"
+      ],
+      "wrong": "mean",
+      "tip": "Sort a small example with one extreme value and compare mean and median before choosing a summary.",
+      "ref": "https://docs.python.org/3/library/statistics.html"
+    },
+    {
+      "id": "22-tool-git-provenance",
+      "s": 22,
+      "title": "Git provenance",
+      "goal": "Resolve a named revision to its exact object ID before reproducing a result.",
+      "pattern": "git ^rev-parse^ @",
+      "values": [
+        "HEAD",
+        "main",
+        "v1.0"
+      ],
+      "wrong": "status",
+      "tip": "Branch names move. Record the full commit ID, uncommitted changes and data version separately.",
+      "ref": "https://git-scm.com/docs/git-rev-parse"
+    },
+    {
+      "id": "22-tool-uv-lockfiles",
+      "s": 22,
+      "title": "uv lockfiles",
+      "goal": "Synchronize a disposable project environment while requiring an up-to-date lockfile. Supply the project directory.",
+      "pattern": "uv sync ^--locked^ --project @",
+      "values": [
+        "demo",
+        "paper",
+        "trial"
+      ],
+      "wrong": "--frozen",
+      "tip": "Locked checks whether the lock needs changing. Frozen skips the freshness check. Use a clean environment.",
+      "ref": "https://docs.astral.sh/uv/reference/cli/"
+    },
+    {
+      "id": "22-tool-dvc",
+      "s": 22,
+      "title": "DVC",
+      "goal": "Compare a tracked dataset with its recorded state before running the study.",
+      "pattern": "dvc ^status^ @",
+      "values": [
+        "data.dvc",
+        "input.dvc",
+        "samples.dvc"
+      ],
+      "wrong": "pull",
+      "tip": "Status reports differences. Pull may replace local files. Verify the configured remote and dataset access first.",
+      "ref": "https://dvc.org/doc/command-reference/status"
+    },
+    {
+      "id": "22-tool-numpy-reproducibility",
+      "s": 22,
+      "title": "NumPy reproducibility",
+      "goal": "Construct a local random generator with an explicit seed.",
+      "pattern": "np.random.^default_rng^(@)",
+      "values": [
+        "17",
+        "23",
+        "101"
+      ],
+      "wrong": "shuffle",
+      "tip": "A generator keeps its own state. Record library versions and call order. Repeating a seed alone cannot reproduce a whole system.",
+      "ref": "https://numpy.org/doc/stable/reference/random/generator.html"
+    },
+    {
+      "id": "23-tool-ablation",
+      "s": 23,
+      "title": "Ablation",
+      "goal": "Test the contribution of one component by specifying the omitted component in a study plan.",
+      "pattern": "^Remove^: @",
+      "values": [
+        "retrieval",
+        "reranking",
+        "cache"
+      ],
+      "wrong": "Add",
+      "tip": "Keep inputs, split and budget comparable. Report interactions and counterexamples instead of selecting only favorable cases.",
+      "ref": "https://www.cos.io/initiatives/prereg"
+    },
+    {
+      "id": "23-tool-scipy-bootstrap",
+      "s": 23,
+      "title": "SciPy bootstrap",
+      "goal": "Set the confidence level for a bootstrap interval on a sample of independent observations.",
+      "pattern": "stats.bootstrap((data,), np.mean, ^confidence_level^=@)",
+      "values": [
+        "0.95",
+        "0.9",
+        "0.99"
+      ],
+      "wrong": "n_resamples",
+      "tip": "The comma makes a one-item tuple. Resample count controls simulation effort. Verify the sampling unit before interpreting the interval.",
+      "ref": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html"
+    },
+    {
+      "id": "23-tool-weights-and-biases",
+      "s": 23,
+      "title": "Weights and Biases",
+      "goal": "Log a measured training loss to an initialized practice run.",
+      "pattern": "run.^log^({\"loss\": @})",
+      "values": [
+        "0.8",
+        "0.4",
+        "0.2"
+      ],
+      "wrong": "finish",
+      "tip": "Check offline mode and data policy before logging. Finish ends the run. Compare metrics on the same evaluation split.",
+      "ref": "https://docs.wandb.ai/models/track/log"
+    },
+    {
+      "id": "23-tool-quarto",
+      "s": 23,
+      "title": "Quarto",
+      "goal": "Render a source document into a report in a trusted project.",
+      "pattern": "quarto ^render^ @",
+      "values": [
+        "report.qmd",
+        "study.qmd",
+        "paper.qmd"
+      ],
+      "wrong": "preview",
+      "tip": "Rendering can execute code. Review source first and inspect figures, tables and citations in the exported document.",
+      "ref": "https://quarto.org/docs/computations/python.html"
+    },
+    {
+      "id": "24-tool-requirements",
+      "s": 24,
+      "title": "Requirements",
+      "goal": "Write an observable acceptance criterion using the practice handoff format.",
+      "pattern": "^Verify^: @",
+      "values": [
+        "empty list returns zero",
+        "missing ID returns 404",
+        "duplicate request counts once"
+      ],
+      "wrong": "Background",
+      "tip": "A reviewer needs an input and a measurable result. Add boundary cases and name the person responsible for acceptance.",
+      "ref": "https://www.agilealliance.org/glossary/acceptance/"
+    },
+    {
+      "id": "24-tool-github-issues",
+      "s": 24,
+      "title": "GitHub issues",
+      "goal": "Read an issue by number before estimating the work.",
+      "pattern": "gh issue ^view^ @",
+      "values": [
+        "9",
+        "21",
+        "53"
+      ],
+      "wrong": "close",
+      "tip": "Inspect linked changes, constraints and unresolved questions. Closing changes project state.",
+      "ref": "https://cli.github.com/manual/gh_issue_view"
+    },
+    {
+      "id": "24-tool-github-review-checks",
+      "s": 24,
+      "title": "GitHub review checks",
+      "goal": "Inspect automated checks for a pull request before recommending release.",
+      "pattern": "gh pr ^checks^ @",
+      "values": [
+        "12",
+        "28",
+        "61"
+      ],
+      "wrong": "merge",
+      "tip": "A passing check may cover the wrong behavior. Confirm the tested revision and independently verify requirements.",
+      "ref": "https://cli.github.com/manual/gh_pr_checks"
+    },
+    {
+      "id": "24-tool-release-notes",
+      "s": 24,
+      "title": "Release notes",
+      "goal": "Show a compact history between a release tag and the current commit.",
+      "pattern": "git log ^--oneline^ @..HEAD",
+      "values": [
+        "v1.0",
+        "v1.1",
+        "v2.0"
+      ],
+      "wrong": "--stat",
+      "tip": "Two dots select changes reachable from HEAD but absent from the tag. Group by user impact and document any rollback steps.",
+      "ref": "https://git-scm.com/docs/git-log"
+    }
+  ]
+}

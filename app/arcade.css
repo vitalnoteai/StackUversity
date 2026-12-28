@@ -155,3 +155,17 @@ svg.lucide { stroke-linejoin:miter; stroke-width:2 }
   .mast nav button.selected { color:#111; background:var(--mint) }
 }
 @media(max-width:390px) { .mast .wordmark span { font-size:1.18em } }
+
+.tool-room { max-width:820px; padding-block:28px 120px; line-height:1.6; overflow-wrap:anywhere }
+.tool-room h1 { font-size:clamp(2rem,6vw,3.6rem); line-height:1.05 }
+.tool-room h2 { font-size:1.9rem; line-height:1.1 }
+.tool-room :is(h1,h2,h3,p) { margin-block:14px }
+.tool-room .panel { padding:clamp(16px,3vw,30px); margin-top:18px }
+.tool-room :is(a,code,b), .tool-row strong { color:var(--mint) }
+.tool-room pre, .tool-room .option { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; font:1rem/1.5 var(--mono); text-align:left; background:#080808; color:#f5f1e6; border:1px solid #555; border-radius:8px }
+.tool-room .option { display:block; width:100%; margin-block:12px }
+.tool-room .wrong { border-left:4px solid #ff9687 }
+.tool-room :is(input,select,textarea) { width:100%; font-size:16px; padding:12px; background:#111; color:white; border:1px solid #777; border-radius:8px; margin-block:6px }
+.tool-row { width:100%; padding:18px; margin-top:16px; text-align:left; display:grid; justify-content:start; gap:5px }
+.tool-row strong { font-size:1.15rem }
+.tool-row:hover,.tool-room .option:hover { border-color:var(--mint) }

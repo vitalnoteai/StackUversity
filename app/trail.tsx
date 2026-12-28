@@ -1,4 +1,5 @@
 "use client";
+import { ToolLibrary } from "./tool-room";
 import { OntologyLab } from "./journey/ontology";
 import { useEffect, useState, useMemo } from "react";
 import {
@@ -737,6 +738,9 @@ function Campus({
       </section>
         </div>
       </div>
+      <button className="panel tool-row" onClick={() => go(8)}>
+        <strong>Tool library →</strong><span>Practice any subject now · Developer tools, AI agents, cloud, data and more</span>
+      </button>
       <Roadmap n={n} log={log} go={go} />
       <div className="campusgrid">
         <CourseMap current={current} log={log} open={open} focus={focus} />
@@ -978,6 +982,7 @@ function Practice({
         category="Long-term recall"
         text="Completed skills return after 2 days, then 5 and 14 days after each successful review. Each new challenge earns 25 XP. You can replay completed work any time."
       />
+      <button className="secondary" onClick={() => go(8)}>Tool library</button>
       <section className="panel criteria">
         <div className="between">
           <h2>Due now</h2>
@@ -1542,6 +1547,7 @@ export default function Trail({
         <Play key={n.id + String(r)} {...props} sub={subjects[n.si].name} />
       );
     }
+    if (route === 8) return <ToolLibrary nodes={path} exit={() => go(0)} />;
     if (route === 7)
       return (
         <Workplace

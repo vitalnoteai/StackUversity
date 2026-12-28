@@ -1,3 +1,4 @@
+import { toolUnits } from "../tools.ts";
 import { files, checkpoint } from "../ontology/exercise.ts";
 import { reviewChapters, traceStage } from "./assessment.ts";
 import { introUnits, basics, introLesson } from "../basics.ts";
@@ -8,7 +9,7 @@ import type { Log, Subject } from "../engine.ts";
 import { tag } from "../residency/plan.ts";
 
 const outline = baseOutline.map((s) =>
-  s.s === 1 ? { ...s, units: [...introUnits, ...s.units] } : s,
+  ({ ...s, units: s.s === 1 ? [...introUnits, ...s.units, ...toolUnits(1)] : [...toolUnits(s.s), ...s.units] }),
 );
 export type Unit = (typeof outline)[number]["units"][number];
 export type Flow = {

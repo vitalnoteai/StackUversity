@@ -1,3 +1,4 @@
+import { toolUnits } from "../tools.ts";
 import type { Lab, Subject } from "../engine.ts";
 import type { Entry } from "../stack.ts";
 import { examples, python } from "./cases.ts";
@@ -19,7 +20,7 @@ export function reviewChapters(own: Entry[], variant = 2): Lab[] {
     groups.get(ch)!.push(entry);
   }
   return [...groups, ...ontology].map(([ch, entries]) => {
-    const originalChapter = entries[0].si === 0 ? ch - 3 : ch;
+    const originalChapter = entries[0].si === 0 ? ch - 3 : ch - toolUnits(entries[0].si + 1).length;
     const first = entries[(originalChapter + entries[0].si) % entries.length];
     const s = first.skill!;
     const which = examples(s, variant);

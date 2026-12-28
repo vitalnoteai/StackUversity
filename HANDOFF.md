@@ -2,6 +2,10 @@
 
 This repository contains the independent Cloudflare edition. Read OPERATIONS.md before a release. Public source and enrollment are separate. Production credentials, email addresses and learner records stay outside Git.
 
+## Tool foundations · December 28, 2026
+
+Review course/tool-library.json alongside the other source banks on every curriculum refresh. Check each official reference and new product release notes for changed paths, flags, retired features and replacements. Keep the stable tool IDs and prior exam selections. Tool examples are offline notation checks, never claims of successful vendor execution. Distinguish commands from simulated settings and request fragments. Run node course/test-tools.mjs and the full verification suite. The library is open for ungraded practice and the same workshops award credit only on the main path. Subject 1 keeps its existing Python introduction and adds environment work before assessment. Other subjects begin with their own introduction and tool workshops. Update the coverage assertions when adding tools.
+
 ## Current release · One course from Python to research · December 26, 2026
 
 Each subject teaches a change to Harbor, a synthetic dispatch system. The skill index, standalone Studio and practice labs remain available for rehearsal. The required work uses one next step, shared between the campus, the map and activity completion. Open the next unfinished entry, even when an older account has credit for steps further ahead. Preserve old IDs, earned XP, drafts, credit and prior project evidence. Never infer that an older credit proves completion of a newly added check.

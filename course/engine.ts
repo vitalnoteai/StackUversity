@@ -13,6 +13,7 @@ export type Teaching = {
   workshop?: { label: string; steps: string[]; refs: string[] };
 };
 export type Lab = {
+  tool?: import("./tools.ts").Tool;
   primer?: import("./basics.ts").Primer;
   application?: {
     type: "review" | "trace";
