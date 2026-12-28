@@ -348,12 +348,18 @@ function Primer({
   const { log, save } = useContext(Course),
     key = prepKey(p.id);
   const old = log[key]?.value;
+  const draftKey = "draft.prep." + p.id;
+  const pending = log[draftKey]?.value;
   const [ix, move] = useState<number>(
       old?.done
         ? 0
         : Math.min(p.steps.length - 1, Math.max(0, Number(old?.step) || 0)),
     ),
-    [value, enter] = useState(""),
+    [value, enter] = useState<string>(() =>
+      !old?.done && pending?.step === ix && typeof pending?.typed === "string"
+        ? pending.typed.slice(0, 250)
+        : "",
+    ),
     [result, tell] = useState(""),
     [placing, test] = useState(false);
   const [name, guide, q, a, hint] = p.steps[ix];
@@ -402,7 +408,12 @@ function Primer({
             autoCorrect="off"
             disabled={passed}
             value={value}
-            onChange={(e) => enter(e.target.value)}
+            maxLength={250}
+            onChange={(e) => {
+              const typed = e.target.value;
+              enter(typed);
+              if (!old?.done) save(draftKey, { step: ix, typed });
+            }}
           />
         </label>
         <div role="status">{passed ? "Correct. " + hint : result}</div>

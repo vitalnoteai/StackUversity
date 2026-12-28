@@ -87,11 +87,21 @@ export function same(expected: string | number, raw: unknown, strict = false) {
 export function correctAnswer(o: Objective, value: string) {
   const a = guide(o).answer,
     clean = value.trim();
-  if (o.id === "t04-06")
-    return /^select\s+count\s*\(\s*\*\s*\)(?:\s+as\s+[a-z_][a-z0-9_]*)?\s+from\s+jobs\s*;?$/i.test(
-      clean,
+  if (o.id === "t04-06") {
+    // This prompt requests a single aggregate on the named table.
+    // Handle explicit and implicit column aliases, with or without SQL quotes.
+    const hit =
+      /^select\s+count\s*\(\s*\*\s*\)(?:\s+(?:as\s+)?("[^"]+"|[a-z_][a-z0-9_]*))?\s+from\s+jobs\s*;?$/i.exec(
+        clean,
+      );
+    if (!hit) return false;
+    return (
+      !hit[1] ||
+      !/^(?:as|select|from|where|by|order|group|limit|and|or|not|table|into|insert|delete|update|create|drop|join|union|on|when|then|else|case|distinct|is|null|in|having|all|values|default|primary|unique|check|between|foreign|constraint|index|returning|except|intersect|exists|to|set|references)$/i.test(
+        hit[1],
+      )
     );
-
+  }
   if (o.id === "t02-08") return /^int\s+x\s*=\s*2\s*;$/.test(clean);
   if (o.id === "x01-06") {
     try {

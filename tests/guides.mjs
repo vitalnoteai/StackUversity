@@ -131,3 +131,15 @@ assert(
     "SELECT COUNT(*) FROM jobs WHERE active = 1;",
   ),
 );
+
+for (const sql of [
+  "SELECT COUNT(*) total FROM jobs",
+  'select count(*) as "Total jobs" from jobs',
+])
+  assert(correctAnswer(byID.get("t04-06"), sql));
+for (const sql of [
+  "SELECT COUNT(*) AS FROM FROM jobs",
+  "select count(*) as from jobs",
+  "select count(*) union from jobs",
+])
+  assert(!correctAnswer(byID.get("t04-06"), sql));
