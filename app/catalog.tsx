@@ -1,6 +1,7 @@
 "use client";
 import { FieldItems, matches } from "./field";
 import { objectives, groups } from "../course/paths/program";
+import { tracks as pathways, line } from "../course/paths/sequence";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -99,9 +100,13 @@ export function Catalog({
     [section, tab] = useState(0),
     [limit, more] = useState(25),
     [lab, show] = useState<Entry>();
-  const [area, chooseArea] = useState(0);
+  const [area, chooseArea] = useState(0),
+    [path, setPath] = useState("");
   const applied = objectives.filter(
-    (o) => matches(o, q, si) && (!area || o.area === area),
+    (o) =>
+      matches(o, q, si) &&
+      (section !== 5 ||
+        ((!area || o.area === area) && (!path || line(o) === path))),
   );
   const values = nodes.filter(
     (n) => n.kind === "level" && !n.work && (!n.skill || n.part === "trace"),
@@ -222,12 +227,35 @@ export function Catalog({
             aria-label="Area"
             value={area}
             style={{ maxWidth: 330, margin: 0 }}
-            onChange={(e) => chooseArea(Number(e.target.value))}
+            onChange={(e) => {
+              chooseArea(Number(e.target.value));
+              setPath("");
+            }}
           >
             <option value={0}>All areas</option>
             {groups.map(([name], i) => (
               <option key={name} value={i + 1}>
                 {i + 1}. {name}
+              </option>
+            ))}
+          </select>
+        )}
+        {section === 5 && (
+          <select
+            aria-label="Learning pathway"
+            style={{ maxWidth: 330, margin: 0 }}
+            value={path}
+            onChange={(e) => {
+              chooseArea(0);
+              setPath(e.target.value);
+              subject(-1);
+              search("");
+            }}
+          >
+            <option value="">All pathways</option>
+            {pathways.map((t) => (
+              <option value={t.id} key={t.id}>
+                {t.name} · {t.count}
               </option>
             ))}
           </select>
@@ -240,7 +268,7 @@ export function Catalog({
       </div>
       {(section === 5 || (!section && q.trim())) && (
         <FieldItems
-          key={q + "-" + area + "-" + si}
+          key={q + "-" + area + "-" + si + path}
           items={applied}
           limit={section === 5 ? 15 : 4}
         />

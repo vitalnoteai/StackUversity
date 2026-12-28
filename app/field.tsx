@@ -34,6 +34,15 @@ import { project, compare } from "../course/paths/bridge";
 import { findProject } from "../course/journey/system";
 import { ProjectDrawer } from "./journey/harbor";
 
+import { ToolLesson, Access } from "./tool-lesson";
+import {
+  guide,
+  exercise,
+  pathway,
+  carry,
+  sequenceNames,
+  hasLegacyAccess,
+} from "../course/paths/sequence";
 type Context = {
   log: Log;
   save: (k: string, v: any) => void;
@@ -50,6 +59,15 @@ function state(o: Objective, c: Context) {
   const submitted = c.latest?.[o.id];
   if (submitted) return submitted.state;
   const d = attempt(o, c.log);
+  if (
+    d.sequence?.done &&
+    (!d.mode ||
+      (d.mode === "actual" && d.practiceEdition && d.sequence.done < 4)) &&
+    !o.retired
+  )
+    return d.sequence.done === 4
+      ? "Practice complete"
+      : "Practice " + d.sequence.done + "/4";
   return o.retired
     ? "Archived"
     : d.mode === "unavailable"
@@ -111,7 +129,17 @@ export function FieldItems({
               </span>
               <ChevronRight size={17} />
             </summary>
-            <p>{o.task}</p>
+            <p>{guide(o).about}</p>
+            <small>
+              Free practice ·{" "}
+              {guide(o).legacy
+                ? "Migration"
+                : guide(o).url
+                  ? "Setup available"
+                  : guide(o).provider
+                    ? "Provider optional"
+                    : "In course"}
+            </small>
             <button className="secondary" onClick={() => c.select(o.id)}>
               Open {o.name}
             </button>
@@ -207,6 +235,11 @@ export function ProgressWork({
             subject: subjects[o.si].name,
             prerequisite: groups[groups[o.area - 1][2] - 1]?.[0] || "None",
             method: criteria(o),
+            practice: {
+              stages: sequenceNames,
+              completed: attempt(o, c.log).sequence?.done || 0,
+              application: exercise(o),
+            },
             teachingStages: teaching(o).map(([name], index) => ({
               name,
               practiced: attempt(o, c.log).steps?.includes?.(index) === true,
@@ -429,11 +462,16 @@ function Application({
   const c = useContext(Course),
     d = attempt(o, c.log);
   const [error, tell] = useState(""),
-    [part, tab] = useState(d.mode === "actual" || c.latest?.[o.id] ? 2 : 0);
+    [part, tab] = useState(
+      (d.mode === "actual" && (hasLegacyAccess(d) || d.sequence?.done === 4)) ||
+        c.latest?.[o.id]
+        ? 2
+        : 0,
+    );
   const work = typeof d.note === "string" ? d.note : "";
   const update = (patch: Record<string, unknown>) =>
     c.save(logKey(o), { ...d, edition, ...patch });
-  const [choice, choose] = useState("");
+
   const [include, optIn] = useState(false),
     [message, say] = useState("");
   const module = project(o);
@@ -462,10 +500,12 @@ function Application({
       wait(false);
     }
   }
-  const options =
-    o.id.split("").reduce((x, y) => x + y.charCodeAt(0), 0) % 2
-      ? [o.right, o.wrong]
-      : [o.wrong, o.right];
+  const path = pathway(o);
+  const priorNote = path.prior && attempt(path.prior, c.log).note;
+  const progress = (v: Objective) => attempt(v, c.log).sequence?.done === 4;
+  const wasInReview = !!c.latest?.[o.id];
+  const isLegacy = hasLegacyAccess(d);
+  const authorized = wasInReview || isLegacy || progress(o);
   const stages = teaching(o),
     steps: number[] = Array.isArray(d.steps) ? d.steps : [];
   const linked = related(o);
@@ -498,49 +538,22 @@ function Application({
       </div>
       {part === 0 && (
         <section className="panel st-guide">
-          <h2>{o.group}</h2>
-          <p>{o.task}</p>
-          {o.right && (
-            <>
-              <div className="st-actions">
-                {options.map((v) => (
-                  <button
-                    key={v}
-                    className="secondary"
-                    aria-pressed={choice === v}
-                    onClick={() => {
-                      choose(v!);
-                      update({
-                        attempts: (d.attempts || 0) + 1,
-                        correct: d.correct || v === o.right,
-                      });
-                    }}
-                  >
-                    {v}
-                  </button>
-                ))}
-              </div>
-              {choice && (
-                <p role="status">
-                  {choice === o.right
-                    ? "Correct. Confirm this outcome in your own run."
-                    : "Revisit the input and trace what actually changes. Use the worked example or reference, then try again."}
-                </p>
-              )}
-            </>
-          )}
-          {o.doc && (
-            <a href={o.doc} target="_blank" rel="noreferrer">
-              Open {o.name} reference
-            </a>
-          )}
-          {o.retired && (
-            <p>
-              Archived product. Practice migration only. Demonstrate active use
-              in the replacement tool.
-            </p>
-          )}
-          <p>{guard(o)}</p>
+          <ToolLesson
+            o={o}
+            d={d}
+            update={update}
+            select={c.select}
+            completed={progress}
+            previousNote={typeof priorNote === "string" ? priorNote : undefined}
+            apply={() => {
+              tab(1);
+              window.scrollTo(0, 0);
+            }}
+          />
+          <details>
+            <summary>Workspace and cost limits</summary>
+            <p>{guard(o)}</p>
+          </details>
           {field && fieldID.endsWith("-field") && (
             <p>
               Workshop completed ·{" "}
@@ -550,15 +563,6 @@ function Application({
               . Use the same work if it demonstrates this task. It still needs
               an independent check.
             </p>
-          )}
-          {o.doc && choice === o.wrong && (
-            <details>
-              <summary>Check your reasoning</summary>
-              <p>
-                The expected result is {o.right}. Change one input and explain
-                why {o.wrong} fails in the original case.
-              </p>
-            </details>
           )}
           <strong>Course lesson · {anchor.title}</strong>
           {go ? (
@@ -577,77 +581,92 @@ function Application({
               : "No prior setup required"}{" "}
             · Related subjects {subjectsForArea.join(", ")}
           </p>
-          <button className="primary" onClick={() => tab(1)}>
-            Start practical
-          </button>
+          {(d.mode || d.steps?.length || d.note) && (
+            <button className="secondary" onClick={() => tab(1)}>
+              Resume practical
+            </button>
+          )}
         </section>
       )}
       {part === 1 && (
         <section className="panel st-guide">
           <h2>{o.name} · practical</h2>
-          <p>{o.task}</p>
-          {o.doc && <p>{goal}</p>}
-          {o.doc && <div className="jr-note">{workshops[o.area - 1]}</div>}
-          <ProjectDrawer log={c.log} />
-          <h3>Harbor · {module.key}</h3>
-          <p>{module.instructions}</p>
-          <p>
-            Use module/inputs.json to take your current project into the tool.
-            Read module/README.txt to replay its contract. The shared release
-            exercise in README.txt introduces a retry bug to trace through the
-            interface, API and database.
-          </p>
-          {saved?.files?.["main.py"] && (
+          <Access o={o} />
+          <h3>Independent assignment</h3>
+          <ol>
+            {exercise(o).map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+          <p>{guard(o)}</p>
+          <p>{carry(o)}</p>
+          <details className="lesson-kit">
+            <summary>
+              Shared course project · assignment files and replay
+            </summary>
+            {o.doc && <p>{goal}</p>}
+            {o.doc && <p>{workshops[o.area - 1]}</p>}
+            <ProjectDrawer log={c.log} />
+            <h3>Harbor · {module.key}</h3>
+            <p>{module.instructions}</p>
+            <p>
+              Use module/inputs.json to take your current project into the tool.
+              Read module/README.txt to replay its contract. The shared release
+              exercise in README.txt introduces a retry bug to trace through the
+              interface, API and database.
+            </p>
+            {saved?.files?.["main.py"] && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={include}
+                  onChange={(e) => optIn(e.target.checked)}
+                />{" "}
+                Include my saved main.py and available connect.py in the local
+                ZIP. Inspect before sharing.
+              </label>
+            )}
+            <button
+              className="secondary"
+              onClick={() =>
+                kit(o, include ? c.log : undefined).catch(() =>
+                  tell("Reconnect and try the download again."),
+                )
+              }
+            >
+              Download assignment and test files
+            </button>
+            {error && <span role="alert">{error}</span>}
             <label>
+              Check returned project results locally
               <input
-                type="checkbox"
-                checked={include}
-                onChange={(e) => optIn(e.target.checked)}
-              />{" "}
-              Include my saved main.py and available connect.py in the local
-              ZIP. Inspect before sharing.
+                type="file"
+                accept=".json"
+                disabled={checkBusy}
+                onChange={(e) => {
+                  read(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
             </label>
-          )}
-          <button
-            className="secondary"
-            onClick={() =>
-              kit(o, include ? c.log : undefined).catch(() =>
-                tell("Reconnect and try the download again."),
-              )
-            }
-          >
-            Download assignment and test files
-          </button>
-          {error && <span role="alert">{error}</span>}
-          <label>
-            Check returned project results locally
-            <input
-              type="file"
-              accept=".json"
-              disabled={checkBusy}
-              onChange={(e) => {
-                read(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-          </label>
-          {d.contract && (
-            <strong>
-              {d.contract.passed} / {d.contract.total} shifts matched ·{" "}
-              {dateText(d.contract.at)}
-            </strong>
-          )}
-          {message && <p role="status">{message}</p>}
-          {o.area >= 7 && o.area <= 9 && (
-            <details>
-              <summary>Check the order fixture after your run</summary>
-              <p>
-                Accept 001 for three units once. Flag its changed retry as a
-                conflict. Deny 002, accept 003 for two units and reject 004. The
-                total is five units across two accepted orders.
-              </p>
-            </details>
-          )}
+            {d.contract && (
+              <strong>
+                {d.contract.passed} / {d.contract.total} shifts matched ·{" "}
+                {dateText(d.contract.at)}
+              </strong>
+            )}
+            {message && <p role="status">{message}</p>}
+            {o.area >= 7 && o.area <= 9 && (
+              <details>
+                <summary>Check the order fixture after your run</summary>
+                <p>
+                  Accept 001 for three units once. Flag its changed retry as a
+                  conflict. Deny 002, accept 003 for two units and reject 004.
+                  The total is five units across two accepted orders.
+                </p>
+              </details>
+            )}
+          </details>
           <details>
             <summary>
               Learning steps · {steps.length} of {stages.length} practiced
@@ -672,15 +691,24 @@ function Application({
               </div>
             ))}
           </details>
-          <h3>Change the setting</h3>
-          <p>{transfer[o.area - 1]}</p>
+          {o.doc && (
+            <details>
+              <summary>Cross-tool team exercise</summary>
+              <p>{transfer[o.area - 1]}</p>
+            </details>
+          )}
           {d.due && <p>Next independent practice · {dateText(d.due)}</p>}
           <div className="st-review">
             <label>
               Work setting
               <select
                 value={d.mode || ""}
-                onChange={(e) => update({ mode: e.target.value })}
+                onChange={(e) =>
+                  update({
+                    mode: e.target.value,
+                    practiceEdition: isLegacy ? undefined : 1,
+                  })
+                }
               >
                 <option value="">Choose a setting</option>
                 <option value="simulation">
@@ -750,10 +778,14 @@ function Application({
               Course {edition} · {planning(o)}
             </small>
           </div>
-          {d.mode === "actual" ||
-          o.id === "defense" ||
-          c.latest?.[o.id] ||
-          o.retired ? (
+          {!authorized ? (
+            <button className="secondary" onClick={() => tab(0)}>
+              Finish the four practice steps to submit
+            </button>
+          ) : wasInReview ||
+            d.mode === "actual" ||
+            o.id === "defense" ||
+            o.retired ? (
             <SubmissionForm o={o} refresh={c.refresh} prior={fingerprint} />
           ) : (
             <button className="secondary" onClick={() => tab(1)}>

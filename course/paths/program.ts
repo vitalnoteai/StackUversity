@@ -1,3 +1,4 @@
+import { guide } from "./guide.ts";
 import { registry } from "./registry.ts";
 import raw from "./groups.json" with { type: "json" };
 import lessons from "./seminars.json" with { type: "json" };
@@ -242,79 +243,143 @@ export function criteria(o: Objective) {
   return items;
 }
 export function teaching(o: Objective) {
-  const [group, , pre, , goal] = groups[o.area - 1];
+  const g = guide(o);
+  const [first, action, result] = g.steps;
+  const [, , pre] = groups[o.area - 1];
+  const history = o.doc
+    ? undefined
+    : objectives.filter((v) => v.group === o.group);
+  const before = history?.[history.indexOf(o) - 1];
+  const scope = o.doc ? groups[o.area - 1][0] : o.group;
   return [
-    [
-      "Introduction",
-      "Start from " +
-        group +
-        ". Identify the input, the operation and the result you will keep.",
-    ],
-    ["Purpose", goal],
+    ["Introduction", g.name + " · " + g.about],
+    ["Purpose", o.task],
     [
       "Fundamentals",
-      pre
-        ? "Before starting, demonstrate " +
-          groups[pre - 1][0] +
-          " or revisit that unit."
-        : "Begin with a fresh folder, plain text files and a terminal.",
+      before
+        ? "Review " +
+          before.name +
+          " first. Bring the result of this exercise. " +
+          before.task
+        : pre && o.doc
+          ? "Practice " + groups[pre - 1][0] + " before opening " + first + "."
+          : "Start with " + first + " and write one expected outcome.",
     ],
     [
       "Terminology",
-      "Explain the nouns in the task. Label each input, command, setting and observable output in your own example.",
+      g.steps.join(" → ") + ". Label each step on a real example.",
     ],
     [
       "Installation",
-      "Use the linked manual or the course lab. Record OS, edition, exact build or service date, access tier and reproducible setup. Verify a clean launch.",
+      [
+        g.note || "Use the no-cost practice exercise first.",
+        g.url || g.provider || o.doc || "Use an offline worksheet.",
+        g.provider
+          ? "Sign in on the provider site only if you already have eligible access."
+          : "",
+      ].join(" "),
     ],
     [
       "Interface",
-      "Locate where you supply input, run the operation, inspect errors and export results. Record the exact menu path or command.",
+      "Begin at “" +
+        first +
+        "”. Locate “" +
+        action +
+        "”, then identify where “" +
+        result +
+        "” is visible.",
     ],
     [
       "Grammar",
-      "Annotate one example line by line. Separate literal values from names, flags and delimiters. For visual workflows trace each property, port and connection.",
+      g.example ||
+        g.hint ||
+        "Trace the inputs to “" +
+          action +
+          "”. Mark the exact names, values and units in the following case. " +
+          g.question,
     ],
-    ["Demonstration", o.task],
-    ["Guided execution", workshops[o.area - 1]],
+    [
+      "Demonstration",
+      o.doc
+        ? o.task + " Check against “" + o.right + "”."
+        : g.steps.join(" → ") + ". " + g.about,
+    ],
+    ["Guided execution", g.example || g.steps.join(" → ") + ". " + g.question],
     [
       "Independent execution",
-      "Close the guide. Recreate the baseline in a clean workspace. Record the exact operation and measured output.",
+      "Close the diagram. " +
+        g.question +
+        " Keep the calculation, trace or output.",
     ],
     [
       "Modification",
-      "Change one input or constraint. Predict the difference before running it and retain both versions.",
+      "Change one condition in the “" +
+        action +
+        "” step. Predict and observe the new “" +
+        result +
+        "”.",
     ],
     [
       "Troubleshooting",
-      "Preserve a failing example. Isolate the first incorrect step and show the same example passing after repair.",
+      g.hint ||
+        (o.wrong
+          ? "Demonstrate why “" +
+            o.wrong +
+            "” fails. Find the first difference at “" +
+            action +
+            "”."
+          : "Recreate “" +
+            result +
+            "” from a contradictory premise. Locate the first failed assumption."),
     ],
     [
       "Integration",
-      "Connect the result to the next consumer in Harbor or to a domain-appropriate equivalent. Check interface and data compatibility.",
+      "Pass the result of “" +
+        action +
+        "” to a second person. Give them the minimum input needed to reproduce “" +
+        result +
+        "”.",
     ],
-    ["Real-world application", goal],
+    [
+      "Real-world application",
+      o.task + " Preserve the original artifact and your revised version.",
+    ],
     [
       "Advanced functionality",
-      "Choose a documented feature that removes a manual step. Compare it with the original approach on a boundary case.",
+      "Find a documented limit of “" +
+        action +
+        "”. Compare both sides of that boundary in " +
+        scope +
+        ".",
     ],
     [
       "Optimization",
-      "Measure correctness, time and cost on matched work. Repeat runs and explain variation and the tradeoff.",
+      "Measure effort or error at “" +
+        action +
+        "” before and after simplifying it. Verify that “" +
+        result +
+        "” still meets the requirement.",
     ],
     ["Security", guard(o)],
     [
       "Alternatives",
-      "Repeat the decision using another implementation or a manual baseline. Explain when the alternative wins.",
+      "Recreate “" +
+        result +
+        "” by a second method. Explain what is lost when you replace " +
+        o.name +
+        ".",
     ],
     [
       "Mastery",
-      transfer[o.area - 1] +
-        " Have an independent reviewer supply one additional unseen variation.",
+      "Have the reviewer supply a new case for this task. " +
+        o.task +
+        " Defend your reasoning with a trace.",
     ],
     [
       "Innovation",
-      "Propose a new approach. Predict when it should fail and run a discriminating experiment against your strongest baseline.",
+      "Propose a better approach to “" +
+        action +
+        "”. State a falsifiable prediction, run a matched comparison and report where it fails.",
     ],
   ];
 }

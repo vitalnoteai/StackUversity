@@ -1,3 +1,4 @@
+import { exercise } from "../course/paths/sequence";
 import { useEffect, useState, type ReactNode } from "react";
 import { api, dateText } from "./client";
 import {
@@ -378,6 +379,14 @@ function Decision({ r }: { r: Submission }) {
         {o.name} · author #{r.author}
       </h3>
       <p>{o.task}</p>
+      <details>
+        <summary>Reproduce this application</summary>
+        <ol>
+          {exercise(o).map((v, i) => (
+            <li key={i}>{v}</li>
+          ))}
+        </ol>
+      </details>
       <Result r={r} />
       {!r.decisions.length && (
         <>

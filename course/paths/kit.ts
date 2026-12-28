@@ -1,3 +1,4 @@
+import { exercise, carry, guide, assignment } from "./sequence.ts";
 import type { Log } from "../engine.ts";
 import { portability } from "./bridge.ts";
 import { zipSync, strToU8 } from "fflate";
@@ -138,16 +139,20 @@ export function files(o: Objective, log?: Log) {
     o.name,
     edition + " / " + o.id,
     o.doc || "",
-    o.task,
+    guide(o).about,
+    ...exercise(o),
+    carry(o),
     guard(o),
     ...teaching(o).map(([n, v]) => n + "\n" + v),
-    "Transfer\n" + transfer[o.area - 1],
+    ...(o.doc ? ["Team transfer\n" + transfer[o.area - 1]] : []),
     "Review rubric",
     ...criteria(o),
   ].join("\n\n");
   return {
     ...portability(o, log),
     "ASSIGNMENT.txt": brief,
+    "practice/case-0.json": JSON.stringify(assignment(o, 0), null, 2),
+    "practice/case-1.json": JSON.stringify(assignment(o, 1), null, 2),
     "README.txt": readme,
     "harbor.py": server,
     "index.html": client,

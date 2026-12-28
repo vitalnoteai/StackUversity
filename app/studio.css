@@ -698,3 +698,144 @@ button.st-card:hover,
     margin-top: 12px;
   }
 }
+.lesson-path,
+.lesson-access,
+.lesson-kit[open],
+.lesson-path details[open] {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lesson-access,
+.lesson-pane,
+.lesson-surface,
+.st-guide .lesson-case {
+  padding: 15px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  background: #101010;
+  overflow-wrap: anywhere;
+}
+.lesson-access span,
+.lesson-pane div {
+  color: var(--sub);
+  line-height: 1.6;
+}
+.lesson-access a {
+  width: fit-content;
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lesson-track,
+.lesson-zones {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lesson-track button,
+.lesson-zones button {
+  background: transparent;
+  color: var(--white);
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  min-height: 44px;
+  line-height: 1.45;
+  padding: 10px;
+  font: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.lesson-track button:disabled {
+  color: var(--sub);
+  opacity: 0.74;
+}
+.lesson-track button[aria-pressed="true"],
+.lesson-zones button[aria-pressed="true"] {
+  border-color: var(--mint);
+  color: var(--mint);
+  background: #18211e;
+}
+.lesson-zones {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0;
+}
+.lesson-zones small {
+  display: block;
+  color: var(--sub);
+  padding-bottom: 5px;
+}
+.lesson-pane {
+  background: #090909;
+  display: grid;
+  gap: 8px;
+}
+.lesson-surface.terminal .lesson-zones,
+.lesson-surface.chat .lesson-zones {
+  grid-template-columns: 1fr;
+}
+.terminal .lesson-zones button {
+  font: 0.94rem/1.5 var(--mono);
+}
+.terminal .lesson-zones small {
+  display: inline-block;
+  min-width: 90px;
+}
+.chat .lesson-zones button:nth-child(2) {
+  justify-self: end;
+  min-width: 60%;
+}
+.chat .lesson-zones button:nth-child(3) {
+  justify-self: start;
+  min-width: 60%;
+}
+.editor .lesson-zones,
+.canvas .lesson-zones {
+  grid-template-columns: 1fr 1.45fr 1fr;
+}
+.editor .lesson-zones button,
+.canvas .lesson-zones button {
+  min-height: 92px;
+}
+.canvas .lesson-zones button:nth-child(2) {
+  background-image: radial-gradient(#333 1px, transparent 1px);
+  background-size: 13px 13px;
+}
+.st-guide h2[tabindex] {
+  scroll-margin-top: 72px;
+}
+.st-guide .lesson-case {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.st-guide .lesson-kit .jr-note {
+  white-space: normal;
+}
+@media (max-width: 650px) {
+  .lesson-track {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lesson-zones,
+  .editor .lesson-zones,
+  .canvas .lesson-zones {
+    grid-template-columns: 1fr;
+  }
+  .editor .lesson-zones button,
+  .canvas .lesson-zones button {
+    min-height: 44px;
+  }
+  .lesson-zones button small {
+    padding-bottom: 2px;
+  }
+  .lesson-surface,
+  .lesson-pane,
+  .lesson-access {
+    padding: 12px;
+  }
+  .st-guide .lesson-kit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
