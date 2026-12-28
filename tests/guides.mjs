@@ -247,3 +247,23 @@ packet.file.source = workfile(model).source;
 assert.throws(() => inspect(model, JSON.stringify(packet)));
 packet.file.name = "unrelated.js";
 assert.throws(() => inspect(model, JSON.stringify(packet)));
+
+import { files as kitFiles } from "../course/paths/kit.ts";
+import { criteria } from "../course/paths/program.ts";
+for (const o of objectives) {
+  const pack = kitFiles(o);
+  const expected = criteria(o, true);
+  assert.deepEqual(
+    pack["evidence.md"]
+      .split("\n")
+      .filter((x) => x.startsWith("## "))
+      .slice(0, -1)
+      .map((x) => x.slice(3)),
+    expected,
+    o.id,
+  );
+  assert(pack["ASSIGNMENT.txt"].endsWith(expected.join("\n\n")), o.id);
+}
+console.log(
+  "PASS common free review rubric across all assignment and evidence files",
+);

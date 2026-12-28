@@ -138,7 +138,8 @@ Use an empty directory, Python 3.10+ and Git. No packages or secrets required. R
 10. Include before and after diffs, failed and repaired test output, exact commands and environment, known limits and a second-domain result in one private archive. Give the identical archive to a reviewer through your approved channel. The reviewer inspects it first, then reruns in a clean isolated environment. Never run untrusted code in a personal or production workspace.
 `;
 export function files(o: Objective, log?: Log) {
-  const work = workfile(o);
+  const work = workfile(o),
+    rubric = criteria(o, true);
   const brief = [
     o.name,
     edition + " / " + o.id,
@@ -156,7 +157,7 @@ export function files(o: Objective, log?: Log) {
       ? ["Team discussion only · no external setup\n" + transfer[o.area - 1]]
       : []),
     "Review rubric",
-    ...criteria(o, true),
+    ...rubric,
   ].join("\n\n");
   return {
     ...portability(o, log),
@@ -184,7 +185,7 @@ export function files(o: Objective, log?: Log) {
     ].join("\n\n"),
     "evidence.md": [
       "# " + o.id + " · " + o.name,
-      ...criteria(o).map(
+      ...rubric.map(
         (n) =>
           "## " +
           n +
