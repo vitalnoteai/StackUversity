@@ -13,7 +13,7 @@ export function ToolRoom({node, log, save, exit, next, review, practice}:Props) 
   const pk = review === undefined ? "pass."+node.id : "review."+node.id+"-"+review;
   const dk = "draft."+pk;
   const replay = !!log[pk] || practice;
-  const draft = !replay && log[dk]?.value;
+  const draft = replay ? undefined : log[dk]?.value;
   const tasks = drills(t,review);
   const [step, set] = useState<number>(Number.isInteger(draft?.position) && draft.position >= 0 && draft.position < tasks.length ? draft.position : 0);
   const [input, edit] = useState<string>(typeof draft?.typed === "string" ? draft.typed : "");
