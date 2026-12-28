@@ -7,7 +7,7 @@ import "./residency/work.css";
 import "./journey/route.css";
 import "./access.css";
 import "./basics.css";
-import "./precision.css";
+import "./arcade.css";
 import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -105,7 +105,7 @@ function Gate({ s, refresh }: { s: Session; refresh: (u?: User) => void }) {
       </header>
       <main>
         <div className="campusArt" aria-hidden="true">
-          <img src="/precision.svg" alt="" />
+          <img src="/island.webp" alt="" />
         </div>
         <section className="authForm" aria-labelledby="gate-title">
           <div className="smallLabel">

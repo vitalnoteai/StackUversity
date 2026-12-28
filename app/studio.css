@@ -70,9 +70,9 @@
 }
 .st-feature {
   background:
-    radial-gradient(ellipse at 26% 120%, #35495b, transparent 70%),
-    linear-gradient(110deg, #15212b, #15212b);
-  border: 1px solid #547483;
+    radial-gradient(ellipse at 26% 120%, #565656, transparent 70%),
+    linear-gradient(110deg, #1c1c1c, #1c1c1c);
+  border: 1px solid #969696;
   gap: 22px;
 }
 .st-feature small,
@@ -94,8 +94,8 @@
   display: grid;
   place-items: center;
   color: var(--mint);
-  background: linear-gradient(135deg, #35495b, #15212b);
-  border: 1px solid #547483;
+  background: linear-gradient(135deg, #565656, #1c1c1c);
+  border: 1px solid #969696;
 }
 .st-orbit {
   flex: 0 0 80px;
@@ -170,8 +170,8 @@
 }
 button.st-card:hover,
 .st-jump:hover {
-  border-color: #547483;
-  background-color: #15212b;
+  border-color: #969696;
+  background-color: #1c1c1c;
 }
 .st-card p {
   display: -webkit-box;
@@ -255,10 +255,10 @@ button.st-card:hover,
   display: block;
   margin: 7px 0 0;
   width: 100%;
-  border: 1px solid #35495b;
+  border: 1px solid #565656;
   color: var(--white);
   border-radius: 10px;
-  background: #0b1118;
+  background: #0b0b0b;
   padding: 11px 13px;
   line-height: 1.55;
   min-width: 0;
@@ -275,8 +275,8 @@ button.st-card:hover,
 }
 .st-actions .secondary[aria-pressed="true"] {
   color: var(--mint);
-  border-color: #33bfce;
-  background: #263746;
+  border-color: #c6ff00;
+  background: #3b3b3b;
 }
 .st-desk {
   display: grid;
@@ -334,7 +334,7 @@ button.st-card:hover,
 .st-sample,
 .st-output {
   border: 1px solid var(--stroke);
-  background: #0b1118;
+  background: #0b0b0b;
   border-radius: 11px;
   padding: 16px;
 }
@@ -364,11 +364,11 @@ button.st-card:hover,
 }
 .st-editor .st-source {
   margin: 0;
-  background: #080b0f;
+  background: #0b0b0b;
   min-height: 270px;
   height: clamp(315px, 47vh, 620px);
   font: 0.965rem/1.65 var(--mono);
-  color: #e6edf3;
+  color: #f5f1e6;
   tab-size: 4;
   white-space: pre;
   resize: vertical;
@@ -382,7 +382,7 @@ button.st-card:hover,
 .st-symbols button {
   padding: 6px 10px;
   border-radius: 7px;
-  background: #263746;
+  background: #3b3b3b;
   font: 1rem var(--mono);
 }
 .st-output {
@@ -605,7 +605,7 @@ button.st-card:hover,
   margin: 8px 0;
 }
 .studio .st-source:read-only {
-  color: #e6edf3;
+  color: #f5f1e6;
 }
 @media (max-width: 940px) {
   .st-mobile {

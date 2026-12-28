@@ -8,7 +8,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   background:
-    radial-gradient(70% 90% at 80% 45%, #15212b 0%, transparent 77%), #0b1118;
+    radial-gradient(70% 90% at 80% 45%, #1c1c1c 0%, transparent 77%), #0b0b0b;
   color: var(--white);
 }
 .portal {
@@ -134,8 +134,8 @@ body {
 .authForm input,
 .accountBox input {
   border-radius: 11px;
-  border: 1px solid #35495b;
-  background: #101820;
+  border: 1px solid #565656;
+  background: #151515;
   min-height: 52px;
   padding: 12px 15px;
   font-size: 1rem;
@@ -147,7 +147,7 @@ body {
 }
 .authForm input::placeholder,
 .accountBox input::placeholder {
-  color: #9eb2c2;
+  color: #b9b9b9;
 }
 .passwordField {
   position: relative;
@@ -161,7 +161,7 @@ body {
   top: 0;
   height: 100%;
   width: 50px;
-  color: #bfd0de;
+  color: #d7d7d7;
 }
 .portal .textAction,
 .accountBox .textAction {
@@ -194,13 +194,13 @@ body {
 .authForm .action,
 .accountBox .action {
   background: var(--mint);
-  color: #06212a;
+  color: #151515;
   min-height: 52px;
   font-weight: 740;
 }
 .authForm .action:hover,
 .accountBox .action:hover {
-  background: #91f8ff;
+  background: #c6ff00;
 }
 .accountBox .danger {
   color: #240908;
@@ -214,13 +214,13 @@ body {
 .splash .secondary,
 .portal .secondary,
 .accountBox .secondary {
-  background: #15212b;
+  background: #1c1c1c;
   color: var(--white);
-  border: 1px solid #35495b;
+  border: 1px solid #565656;
 }
 .portal .secondary:hover,
 .accountBox .secondary:hover {
-  background: #35495b;
+  background: #565656;
 }
 .portal button:disabled,
 .accountBox button:disabled {
@@ -237,7 +237,7 @@ body {
 }
 .portal footer {
   padding: 22px 0 27px;
-  border-top: 1px solid #263746;
+  border-top: 1px solid #3b3b3b;
 }
 .portal details {
   position: relative;
@@ -254,8 +254,8 @@ body {
   bottom: 100%;
   right: 0;
   width: min(300px, 80vw);
-  border: 1px solid #35495b;
-  background: #15212b;
+  border: 1px solid #565656;
+  background: #1c1c1c;
   box-shadow: 0 12px 42px #0006;
   border-radius: 13px;
   padding: 18px;
@@ -270,12 +270,12 @@ body {
   gap: 20px;
 }
 .accountBox {
-  background: #101820;
+  background: #151515;
   color: var(--white);
   width: min(540px, 94vw);
   max-height: 90vh;
   max-height: 90dvh;
-  border: 1px solid #35495b;
+  border: 1px solid #565656;
   border-radius: 22px;
   box-shadow: 0 25px 100px #0009;
   padding: 26px;
@@ -285,7 +285,7 @@ body {
   scrollbar-width: thin;
 }
 .accountBox::backdrop {
-  background: #080b0fc9;
+  background: #0b0b0bc9;
   backdrop-filter: blur(4px);
 }
 .accountBox header {
@@ -295,7 +295,7 @@ body {
   align-self: flex-start;
   width: 42px;
   height: 42px;
-  border: 1px solid #35495b;
+  border: 1px solid #565656;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -322,8 +322,8 @@ body {
   font-size: 0.95rem;
 }
 .accountBox .infoBlock {
-  background: #15212b;
-  border: 1px solid #35495b;
+  background: #1c1c1c;
+  border: 1px solid #565656;
   padding: 16px 18px;
   border-radius: 13px;
   margin: 20px 0;
@@ -344,7 +344,7 @@ body {
   flex-wrap: wrap;
 }
 .accountTabs {
-  border-bottom: 1px solid #35495b;
+  border-bottom: 1px solid #565656;
   margin-bottom: 18px;
 }
 .accountTabs button {
@@ -365,7 +365,7 @@ body {
 }
 .member,
 .sessionRow {
-  border-bottom: 1px solid #263746;
+  border-bottom: 1px solid #3b3b3b;
   padding: 13px 0;
   margin-bottom: 7px;
 }
@@ -387,8 +387,8 @@ body {
 .accountBox [role="alert"],
 .portal [role="alert"] {
   padding: 11px 13px;
-  background: #15212b;
-  color: #91f8ff;
+  background: #1c1c1c;
+  color: #c6ff00;
   border-radius: 9px;
   font-size: 0.92rem;
 }
@@ -403,7 +403,7 @@ body {
   z-index: 2000;
   max-width: 480px;
   margin: auto;
-  background: #263746;
+  background: #3b3b3b;
   box-shadow: 0 12px 40px #0007;
   border-radius: 14px;
   padding: 13px 18px;

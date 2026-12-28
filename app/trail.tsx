@@ -24,7 +24,6 @@ import {
   FlaskConical,
   FolderGit2,
   GitBranch,
-  GraduationCap,
   Layers3,
   LockKeyhole,
   MessagesSquare,
@@ -104,7 +103,7 @@ const path = sequence(
 const subjectPaths = subjects.map((_, i) => path.filter((n) => n.si === i));
 const builds = path.filter((n) => !!n.build);
 const routes = [
-  "Campus",
+  "Home",
   "Practice",
   "Mastery",
   "Portfolio",
@@ -559,7 +558,7 @@ function CourseMap({
     </section>
   );
 }
-function Pace({ log, now }: { log: Log; now: number }) {
+function studyDays(log: Log, now: number) {
   const sessions = Object.entries(log)
     .filter(([k]) => /^(pass|review)\./.test(k))
     .map(([, v]) => new Date(v.at).toDateString());
@@ -576,6 +575,10 @@ function Pace({ log, now }: { log: Log; now: number }) {
     i--
   )
     streak++;
+  return { streak, active, day };
+}
+function Pace({ log, now }: { log: Log; now: number }) {
+  const { streak, active, day } = studyDays(log, now);
   return (
     <div className="panel cadence">
       <div className="between">
@@ -633,6 +636,9 @@ function Campus({
   focus: number;
   score: number;
 }) {
+  const { streak } = studyDays(log, now);
+  const quest = current ? path.indexOf(current) + 1 : path.length;
+  const start = Math.max(0, Math.min(path.length - 5, quest - 3));
   const n = current,
     sub = subjects[n?.si ?? 23],
     next = targets[rank + 1],
@@ -642,7 +648,38 @@ function Campus({
     : 100;
   return (
     <main className="wrap campus">
+      <div className="arc-board">
+        <aside className="arc-links">
+          <button onClick={() => go(0)}><img src="/favicon.svg" alt="" />Home</button>
+          <button onClick={() => n ? open(n) : go(2)}>⚑ Logic Quests</button>
+          <button onClick={() => document.getElementById("course-map")?.scrollIntoView()}>◇ Level Path</button>
+          <button onClick={() => go(1)}>&lt;/&gt; Practice</button>
+          <button onClick={() => go(2)}>▥ Progress</button>
+          <button onClick={() => go(4)}>★ Rewards</button>
+          <button onClick={() => go(5)}>▣ Studio</button>
+        </aside>
+        <div className="arc-game">
+          <div className="arc-heading">
+            <div><h2>Logic quests</h2><p>Solve coding challenges, build real skills, level up.</p></div>
+            <button onClick={() => go(4)}><Zap size={17} />{format(xp)} XP <Flame size={17} />{streak} {streak === 1 ? "day" : "days"}</button>
+          </div>
+          <div className="arc-island" role="group" aria-label="Level path">
+            <img src="/favicon.svg" alt="" />
+            <span>Level Path</span>
+            <div className="arc-track">
+              {path.slice(start, start + 5).map((entry, i) => {
+                const here = entry.id === n?.id;
+                const locked = !unlocked(entry, n, log);
+                const label = "Quest " + (start + i + 1) + " · " + entry.title;
+                return <button key={entry.id} disabled={locked} aria-label={label} title={label}
+                  aria-current={here ? "step" : undefined} onClick={() => open(entry)}>
+                  {locked ? <LockKeyhole size={17} /> : start + i + 1}
+                </button>;
+              })}
+            </div>
+          </div>
       <section className="campus-hero">
+        <div className="arc-tile" aria-hidden="true"><small>Q{quest}</small><b>&lt;/&gt;</b></div>
         <div className="herocopy">
           <div className="eyebrow">
             <span className="pulse" />
@@ -678,7 +715,7 @@ function Campus({
           <div className="cta">
             <button className="primary" onClick={() => (n ? open(n) : go(2))}>
               <PlayIcon size={17} fill="currentColor" />
-              {n ? "Continue" : "View mastery"}
+              {n ? "Continue quest" : "View mastery"}
             </button>
             {n && (
               <>
@@ -698,6 +735,8 @@ function Campus({
           </div>
         </div>
       </section>
+        </div>
+      </div>
       <Roadmap n={n} log={log} go={go} />
       <div className="campusgrid">
         <CourseMap current={current} log={log} open={open} focus={focus} />
@@ -711,7 +750,7 @@ function Campus({
                 className="medallion"
                 style={{
                   background:
-                    "conic-gradient(var(--mint) " + percent + "%,#24394a 0)",
+                    "conic-gradient(var(--mint) " + percent + "%,#3b3b3b 0)",
                 }}
               >
                 <span>
@@ -1632,11 +1671,7 @@ export default function Trail({
               aria-label="Profile and progress"
               onClick={() => show(!profile)}
             >
-              {name === "Explorer" ? (
-                <GraduationCap size={21} />
-              ) : (
-                name[0]?.toUpperCase()
-              )}
+              <img src="/favicon.svg" width="29" height="29" alt="" />
             </button>
           </div>
           {profile && (
