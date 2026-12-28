@@ -1,4 +1,7 @@
 "use client";
+import { FieldProvider, ProgressWork, Linked, matches as matchApplication, type Selected } from "./field";
+import { duePrep } from "../course/paths/preparation";
+import { objectives } from "../course/paths/program";
 import { OntologyLab } from "./journey/ontology";
 import { useEffect, useState, useMemo } from "react";
 import {
@@ -252,7 +255,7 @@ function UnitRow({
             <span>{noun(n)}</span> ·{" "}
           </>
         ) : null}
-        {n.title}
+        {duePrep(n.id,log)?.title || n.title}
         {n.build && <small>Harbor · connected project</small>}
       </span>
       <span className="rowtype">
@@ -316,7 +319,7 @@ function SubjectCard({
       .toLowerCase()
       .includes(query);
   const selected = list.filter(matches);
-  if (query && !selected.length) return null;
+  if (query && !selected.length && !objectives.some(o=>matchApplication(o,query,si))) return null;
   const entire = expanded || !!query;
   return (
     <article className={"subjectCard " + (entire ? "expanded" : "")}>
@@ -353,6 +356,7 @@ function SubjectCard({
               <p>{syllabi[si].transfer}</p>
             </div>
           )}
+          <Linked si={si} query={query}/>
           {!query && !all && (
             <div className="jr-brief">
               {"Chapter " + focusFlow.chapter + " · " + focusFlow.unit.title}
@@ -464,7 +468,7 @@ function CourseMap({
   const trimmed = q.toLowerCase().trim();
   const visible = subjects.filter((s) =>
     trimmed
-      ? subjectPaths[s.id - 1].some((n) =>
+      ? objectives.some(o=>matchApplication(o,trimmed,s.id-1)) || subjectPaths[s.id - 1].some((n) =>
           (
             s.name +
             " " +
@@ -637,6 +641,7 @@ function Campus({
   score: number;
 }) {
   const { streak } = studyDays(log, now);
+  const prep=current && duePrep(current.id,log);
   const quest = current ? path.indexOf(current) + 1 : path.length;
   const start = Math.max(0, Math.min(path.length - 5, quest - 3));
   const n = current,
@@ -670,7 +675,7 @@ function Campus({
               {path.slice(start, start + 5).map((entry, i) => {
                 const here = entry.id === n?.id;
                 const locked = !unlocked(entry, n, log);
-                const label = "Quest " + (start + i + 1) + " · " + entry.title;
+                const label = "Quest " + (start + i + 1) + " · " + (duePrep(entry.id,log)?.title || entry.title);
                 return <button key={entry.id} disabled={locked} aria-label={label} title={label}
                   aria-current={here ? "step" : undefined} onClick={() => open(entry)}>
                   {locked ? <LockKeyhole size={17} /> : start + i + 1}
@@ -694,20 +699,20 @@ function Campus({
                 {n.skill && " · " + noun(n)}
               </>
             ) : score === 100 ? (
-              "All evidence recorded"
+              "Coursework rubric complete"
             ) : (
               "Coursework complete"
             )}
           </div>
           <h1>
-            {n?.title ||
+            {prep?.title || n?.title ||
               (score === 100
                 ? "Mastery rubric complete"
                 : "Finish your mastery reviews")}
           </h1>
           <p>
             {n
-              ? desc(n)
+              ? prep ? prep.steps[0][1].split(". ")[0]+"." : desc(n)
               : score === 100
                 ? "Revisit your projects and repeat a skill at any time."
                 : "Complete delayed challenges and submit independent reviews for your projects."}
@@ -879,6 +884,7 @@ function Mastery({
           </button>
         </div>
       </div>
+      <ProgressWork/>
       <section className="wr wr-review">
         <h2>Professional evidence</h2>
         <p>
@@ -1013,6 +1019,7 @@ function Practice({
           </button>
         )}
       </section>
+      <ProgressWork practice/>
       {!!upcoming.length && (
         <details className="panel criteria">
           <summary>Scheduled reviews · {upcoming.length}</summary>
@@ -1144,6 +1151,7 @@ function Portfolio({
         text="Run your releases, revisit the evidence behind each course project and invite a qualified reviewer to challenge your work."
       />
       <ProjectDrawer log={log} />
+      <ProgressWork portfolio/>
       <div className="review-actions">
         <button className="secondary" onClick={residency}>
           <ShieldCheck size={17} />
@@ -1398,6 +1406,7 @@ export default function Trail({
   owner: boolean;
 }) {
   const { log, status, save, ready, sync, restore } = useLog(account);
+  const [selectedWork,selectWork]=useState<Selected>();
   const [restored, restoreNote] = useState("");
   const [restartStudio, bumpStudio] = useState(0);
   const [activeId, setActiveId] = useState<string>();
@@ -1438,6 +1447,7 @@ export default function Trail({
     };
   }, []);
   function go(n: number) {
+    selectWork(undefined);
     if (n === 5) bumpStudio((x) => x + 1);
     setActiveId(undefined);
 
@@ -1455,7 +1465,13 @@ export default function Trail({
     );
   }
   function open(n: Entry, r?: number) {
-    if (!unlocked(n, current, log)) return;
+    if (!unlocked(n,current,log)) return;
+    const p=r===undefined&&duePrep(n.id,log);
+    if(p){selectWork({key:p.id,entry:n,scroll:window.scrollY});show(false);window.scrollTo(0,0);return}
+    resume(n,r);
+  }
+  function resume(n:Entry,r?:number) {
+    selectWork(undefined);
 
     play({ n, r, newStep: r === undefined && !isDone(n, log) });
     show(false);
@@ -1772,6 +1788,7 @@ export default function Trail({
           )}
         </div>
       </header>
+      <FieldProvider log={log} save={save} nodes={path} owner={owner} current={current} active={selectedWork} select={selectWork} account={account} resume={resume}>
       {playing?.newStep && log["pass." + playing.n.id] ? (
         <Finish
           key={playing.n.id}
@@ -1797,6 +1814,7 @@ export default function Trail({
           {body()}
         </>
       )}
+      </FieldProvider>
     </>
   );
 }

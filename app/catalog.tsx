@@ -1,4 +1,6 @@
 "use client";
+import { FieldItems, matches } from "./field";
+import { objectives, groups } from "../course/paths/program";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -97,6 +99,10 @@ export function Catalog({
     [section, tab] = useState(0),
     [limit, more] = useState(25),
     [lab, show] = useState<Entry>();
+  const [area, chooseArea] = useState(0);
+  const applied = objectives.filter(
+    (o) => matches(o, q, si) && (!area || o.area === area),
+  );
   const values = nodes.filter(
     (n) => n.kind === "level" && !n.work && (!n.skill || n.part === "trace"),
   );
@@ -107,7 +113,7 @@ export function Catalog({
     values.filter((n) => n.skill?.track),
     values.filter((n) => n.deployment),
   ];
-  const filtered = subsets[section].filter((n) => {
+  const filtered = (subsets[section] || []).filter((n) => {
     if (si >= 0 && n.si !== si) return false;
     const a = n.native || n.skill || n.tests[0];
     const index = [
@@ -155,8 +161,9 @@ export function Catalog({
       </div>
       <h1>Skill catalog</h1>
       <p>
-        Explore the material at any stage. Applied labs are open for ungraded
-        practice. Complete the course map in order to earn credit.
+        Find lessons, tools and methods across the course. Practice at any
+        stage. Complete quests in sequence and submit real work for independent
+        review.
       </p>
       <div className="st-tabs">
         {[
@@ -165,16 +172,18 @@ export function Catalog({
           "Applied labs",
           "Advanced tracks",
           "Deployments",
+          "Tools and methods",
         ].map((v, i) => (
           <button
             key={v}
             aria-pressed={section === i}
             onClick={() => {
               tab(i);
+              chooseArea(0);
               more(25);
             }}
           >
-            {v} <span>{subsets[i].length}</span>
+            {v} <span>{subsets[i]?.length ?? objectives.length}</span>
           </button>
         ))}
       </div>
@@ -208,8 +217,34 @@ export function Catalog({
             </option>
           ))}
         </select>
-        <small>{filtered.length} results</small>
+        {section === 5 && (
+          <select
+            aria-label="Area"
+            value={area}
+            style={{ maxWidth: 330, margin: 0 }}
+            onChange={(e) => chooseArea(Number(e.target.value))}
+          >
+            <option value={0}>All areas</option>
+            {groups.map(([name], i) => (
+              <option key={name} value={i + 1}>
+                {i + 1}. {name}
+              </option>
+            ))}
+          </select>
+        )}
+        <small>
+          {filtered.length +
+            (section === 5 || (!section && q.trim()) ? applied.length : 0)}{" "}
+          results
+        </small>
       </div>
+      {(section === 5 || (!section && q.trim())) && (
+        <FieldItems
+          key={q + "-" + area + "-" + si}
+          items={applied}
+          limit={section === 5 ? 15 : 4}
+        />
+      )}
       <div className="catalog-list">
         {filtered.slice(0, limit).map((n) => {
           const skill = n.skill,

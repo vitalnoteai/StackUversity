@@ -265,6 +265,121 @@ try {
   });
   assert.equal((await call(b, "session")).user.owner, false);
   assert.equal((await call(b, "session")).user.name, "Sam");
+  const field = (device, data, status) =>
+    call(device, "fieldwork", data, status);
+  const submission = {
+    op: "submit",
+    id: "t07-01",
+    edition: "2026.12.1",
+    digest: "a".repeat(64),
+    version: "lab v1",
+    note: "Repaired duplicate handling in lab copy.",
+    reviewers: [1],
+    revision: 1,
+  };
+  await field(anonymous, submission, 401);
+  await field(b, { ...submission, reviewers: [2] }, 400);
+  await field(b, { ...submission, id: "t08-12" }, 400);
+  await field(b, { ...submission, id: "defense", reviewers: [1, 1] }, 400);
+  const r1 = await field(b, submission);
+  await field(b, submission, 409);
+  const invitation = {
+    op: "read",
+    id: submission.id,
+    author: 2,
+    revision: 1,
+    token: r1.token,
+  };
+  await field(b, invitation, 404);
+  await field(a, { ...invitation, token: "wrong" }, 404);
+  assert.equal((await field(a, invitation)).digest, submission.digest);
+  const verdict = {
+    ...invitation,
+    op: "decide",
+    digest: submission.digest,
+    result: "pass",
+    checks: [0, 1, 2, 3, 4, 5],
+    rerun: "Reran in a separate lab",
+    finding: "All validation steps reproduced",
+  };
+  await field(a, { ...verdict, checks: [0] }, 400);
+  await field(a, { ...verdict, digest: "b".repeat(64) }, 400);
+  await field(a, verdict);
+  await field(a, verdict, 409);
+  assert.equal(
+    (await field(b, { op: "summary" })).latest[submission.id].state,
+    "Verified",
+  );
+  assert.deepEqual((await field(a, { op: "summary" })).latest, {});
+  const r2 = await field(b, { ...submission, revision: 2 });
+  await field(b, { ...submission, revision: 3 });
+  await field(a, { ...verdict, revision: 2, token: r2.token }, 409);
+  const hist = await field(b, { op: "history", id: submission.id });
+  assert.equal(hist.records.length, 3);
+  assert.equal(hist.records[2].decisions.length, 1);
+  assert.equal(
+    (await field(b, { op: "summary" })).latest[submission.id].state,
+    "Under review",
+  );
+  await call(
+    b,
+    "progress",
+    { "ops.field.t07-01.000001": { at: 100, value: "spoof" } },
+    400,
+  );
+  await field(
+    b,
+    { op: "approve", person: 1, enable: true, note: "Test qualification." },
+    403,
+  );
+  console.log(
+    "PASS independent fieldwork, revision isolation, supersession and forged progress",
+  );
+  const thirdDevice = ctx();
+  await db.prepare("UPDATE settings SET enrollment=1").run();
+  await pending(thirdDevice, other);
+  const third = await verify(thirdDevice, other);
+  await db.prepare("UPDATE settings SET enrollment=0").run();
+  const panel = { ...submission, id: "defense", reviewers: [2, third.id] };
+  await field(a, panel, 400);
+  for (const person of panel.reviewers)
+    await field(a, {
+      op: "approve",
+      person,
+      enable: true,
+      note: "Independent test supervisor",
+    });
+  const defense = await field(a, panel);
+  const ruling = {
+    ...verdict,
+    id: "defense",
+    token: defense.token,
+    author: 1,
+    defense: "Prior result reproduced. Oral reasoning tested.",
+    checks: Array.from({ length: 23 }, (_, i) => i),
+  };
+  await field(b, { ...ruling, defense: "" }, 400);
+  await field(b, ruling);
+  assert.equal(
+    (await field(a, { op: "summary" })).latest.defense.state,
+    "Under review",
+  );
+  assert.deepEqual(
+    (await field(thirdDevice, { ...ruling, op: "read" })).decisions,
+    [],
+  );
+  await field(thirdDevice, ruling);
+  assert.equal(
+    (await field(a, { op: "summary" })).latest.defense.state,
+    "Verified",
+  );
+  await call(thirdDevice, "account/delete", {
+    password: pw,
+    confirm: "DELETE",
+  });
+  console.log(
+    "PASS approved independent panel, hidden peer findings, reruns and defense criteria",
+  );
   await call(a, "admin/registration", { open: false, password: pw });
   await call(c, "auth/register", { name: "Another", email: other }, 403);
   await login(c, learner);

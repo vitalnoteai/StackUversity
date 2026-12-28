@@ -1,0 +1,23 @@
+[
+["SwiftUI","developer.apple.com/documentation/swiftui","Edit a count in a view. Which holds local mutable state?","@State","let"],
+["UIKit","developer.apple.com/documentation/uikit","Rotate a view. Which keeps margin relationships?","Auto Layout constraints","Fixed screen coordinates"],
+["Jetpack Compose","developer.android.com/compose","Rotate a counter. What preserves a small value across recreation?","rememberSaveable","remember alone"],
+["React Native","reactnative.dev/docs/getting-started","Render a long feed. Which virtualizes rows?","FlatList","ScrollView with all rows"],
+["Expo","docs.expo.dev","Add a custom native module. What includes native changes?","Rebuild a development client","Refresh JavaScript alone"],
+["Flutter","kotlinlang.org/docs/multiplatform.html","Share validation logic across targets. Where does portable code go?","commonMain","iosMain"],
+["Kotlin Multiplatform","docs.flutter.dev","Modify state in a StatefulWidget. Which schedules a rebuild?","setState","Assignment alone"],
+["Electron","www.electronjs.org/docs/latest/","Connect an isolated renderer to one local action. Which bridge is narrower?","Expose a validated method","Expose all Node APIs"],
+["Tauri","v2.tauri.app","Restrict a window’s file access. Which mechanism scopes commands?","Capabilities","Window title"],
+[".NET MAUI","learn.microsoft.com/dotnet/maui/","Change a bound property. What informs the view?","Property change notification","Private field assignment"],
+["Qt","doc.qt.io","Connect a button to a handler. What emits the event?","Signal","Slot"],
+["Capacitor","capacitorjs.com/docs","Update web assets for a native project. What copies the new build?","cap sync after web build","Edit HTML only"],
+["PWA technologies","web.dev/learn/pwa/","Reload offline after first visit. What can serve cached requests?","Service worker","Manifest alone"],
+["Unity","docs.unity3d.com","Move a physics object on fixed ticks. Which callback fits?","FixedUpdate","OnGUI"],
+["Unreal Engine","dev.epicgames.com/documentation/en-us/unreal-engine","Place several instances of one behavior. Which defines their shared template?","Blueprint class","Single level screenshot"],
+["Godot","docs.godotengine.org","Reuse a grouped character tree. What can be instantiated?","PackedScene","Output log"],
+["Blender","docs.blender.org/manual/en/latest/","Export a mesh and check inverted faces. Which overlay helps?","Face orientation","Frame rate"],
+["OpenXR","registry.khronos.org/OpenXR/","Compare headset motion in two spaces. What defines pose coordinates?","Reference space","Texture width"],
+["ROS 2","docs.ros.org","Publish periodic synthetic telemetry. Which channel fits?","Topic","Blocking request only"],
+["Raspberry Pi","www.raspberrypi.com/documentation/","Test a mock sensor service at boot. What proves restart behavior?","Fresh boot log","Interactive shell history"],
+["Arduino","docs.arduino.cc","Schedule repeated sampling. Which runs repeatedly?","loop()","setup()"]
+]
