@@ -143,7 +143,7 @@ export function Workplace({
       <div className="wr-intro">
         <div className="wr-label">
           <span className="pulse" />
-          Course tools · 24 subjects
+          Course tools · {subjects.length} subjects
         </div>
         <h1>Practice labs</h1>
         <p>

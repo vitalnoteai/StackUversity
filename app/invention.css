@@ -1,0 +1,188 @@
+.invention {
+  margin: 18px 0 24px;
+  padding: clamp(16px, 3vw, 26px);
+  border-color: #285365;
+  background: linear-gradient(130deg, #102832, #121e2c 45%, #101b28);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.invention .inv-heading,
+.invention .inv-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.invention h2 {
+  font-size: 1.26rem;
+  margin-top: 6px;
+}
+.invention .inv-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.invention .inv-nav button,
+.inv-progress {
+  font-size: 0.82rem;
+  padding: 8px 11px;
+  border: 1px solid var(--stroke);
+  color: var(--sub);
+  border-radius: 8px;
+  background: #0d1a28;
+}
+.invention .inv-nav button[aria-current],
+.invention .inv-nav button:hover {
+  color: var(--mint);
+  background: #123539;
+  border-color: #317575;
+}
+.inv-progress,
+.inv-coach b,
+.inv-pass,
+.invention .inv-nav svg {
+  color: var(--mint);
+}
+.inv-fail {
+  color: #ffc486;
+}
+.invention .inv-coach {
+  border-left: 2px solid #367776;
+  padding-left: 16px;
+  align-self: start;
+}
+.inv-coach p {
+  color: #d3deed;
+}
+.inv-coach p + p,
+.inv-coach small {
+  margin-top: 12px;
+}
+.inv-body,
+.inv-grid,
+.inv-row,
+.inv-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.inv-body {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 24px;
+}
+.inv-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.inv-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.inv-fields > button {
+  justify-self: start;
+}
+.inv-contract b {
+  display: block;
+  color: var(--mint);
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+.inv-stat {
+  background: #0a1421;
+  padding: 12px;
+  border-radius: 10px;
+}
+.inv-stat b {
+  font-size: 1.17rem;
+  display: block;
+  margin-top: 4px;
+}
+.inv-table {
+  max-width: 100%;
+  overflow: auto;
+  background: #0a1421;
+  border-radius: 10px;
+}
+.inv-table table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.inv-table caption,
+.inv-table th,
+.inv-table td {
+  padding: 9px;
+  text-align: left;
+  border-bottom: 1px solid var(--stroke);
+  max-width: 18em;
+  min-width: 6em;
+  white-space: pre-wrap;
+}
+.inv-table caption {
+  color: var(--sub);
+}
+.inv-table td,
+.inv-table tbody th,
+.invention pre {
+  font-family: var(--mono);
+  font-weight: 400;
+}
+.invention pre {
+  white-space: pre-wrap;
+  overflow: auto;
+  padding: 12px;
+  background: #0a1421;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+.invention .inv-footer {
+  border-top: 1px solid #284356;
+  padding-top: 14px;
+}
+.invention .inv-footer small {
+  max-width: 62ch;
+}
+@media (max-width: 820px) {
+  .inv-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .invention .inv-nav button {
+    font-size: 0.78rem;
+    padding: 7px;
+  }
+}
+@media (max-width: 540px) {
+  .inv-grid,
+  .inv-contract .inv-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inv-stat {
+    padding: 7px;
+  }
+  .invention .inv-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .invention .inv-nav button {
+    justify-content: flex-start;
+  }
+}
+
+.inv-example {
+  margin-top: 12px;
+}
+.inv-example summary {
+  cursor: pointer;
+  color: var(--mint);
+  font-size: 0.88rem;
+}
+.inv-example p,
+.inv-feedback {
+  margin-top: 8px;
+  padding: 12px;
+  background: #091725;
+  border-radius: 10px;
+}

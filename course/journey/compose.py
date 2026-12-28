@@ -3,6 +3,15 @@ from pathlib import Path
 import json
 root=Path(__file__).parent
 answers=json.loads((root.parent/"solutions.json").read_text())
+catalog=json.loads((root.parent/"catalog.json").read_text())
+ends={stage["through"] for stage in catalog["stages"]}
+expected=[]
+for subject in catalog["subjects"]:
+    s=subject["id"]
+    expected.append(f"{s}-project-0")
+    if s in ends:
+        expected.append(f"{s}-cap-0")
+assert [a["id"] for a in answers] == expected, "Regenerate project solutions for the current catalog"
 links=[]
 refs={}
 def add(tag, needs, instructions, implementation, scaffold=""):
@@ -112,7 +121,7 @@ shifts=[
  ("Insufficient votes",dict(changes="8",visits="A,A,A",ready="1",readings="A:S B:R")),
  ("Large model held",dict(changes="2,2",iterations="0",budget="5",visits="A,A,A,A")),
 ]
-assert len(links)==28
+assert len(links)==len(expected), "Expected one Harbor module per project and capstone"
 for name,config in shifts:
     state=dict(base,**config)
     for row in links:
@@ -123,7 +132,7 @@ for name,config in shifts:
         assert value not in ('INVALID','ERROR','None'),(row['id'],name,line,value)
         state[row['key']]=value
         row['cases'].append([line,value])
-    print(name,state["release"])
+    print(name,state[links[-1]["key"]])
 for i,row in enumerate(links):
     assert len(set(x for x,y in row['cases']))>=2,row["key"]
     assert any(row["key"] in other["needs"] for other in links[i+1:]) or i==len(links)-1

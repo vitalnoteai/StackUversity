@@ -1,0 +1,63 @@
+{
+  "stages": [
+    {
+      "name": "Foundations",
+      "through": 4,
+      "goal": "Dispatch crews using capacity and route data",
+      "ontology": []
+    },
+    {
+      "name": "Bachelor’s",
+      "through": 11,
+      "goal": "Operate a reliable intake and queue service",
+      "ontology": ["identity"]
+    },
+    {
+      "name": "Master’s",
+      "through": 20,
+      "goal": "Release a monitored AI evidence service",
+      "ontology": ["domain", "open", "shapes", "explain", "diff"]
+    },
+    {
+      "name": "Doctoral",
+      "through": 24,
+      "goal": "Reproduce, defend and hand off a result",
+      "ontology": ["falsify", "isomorphic", "ablation", "justify", "migration"]
+    }
+  ],
+  "areas": [
+    { "key": "foundations", "name": "Foundations", "paper": 4 },
+    { "key": "delivery", "name": "Software delivery", "paper": 11 },
+    { "key": "ai", "name": "AI & machine learning", "paper": 20 },
+    { "key": "operations", "name": "Production operations", "paper": 14 },
+    { "key": "leadership", "name": "Engineering leadership", "paper": 24 },
+    { "key": "research", "name": "Independent research", "paper": 23 }
+  ],
+  "researchRounds": [21, 21, 22, 23, 23, 23],
+  "subjects": [
+    { "id": 1, "baseLessons": 15, "areas": ["foundations"] },
+    { "id": 2, "baseLessons": 10, "areas": ["foundations", "leadership"] },
+    { "id": 3, "baseLessons": 7, "areas": ["foundations"] },
+    { "id": 4, "baseLessons": 10, "areas": ["foundations"] },
+    { "id": 5, "baseLessons": 6, "areas": ["delivery"] },
+    { "id": 6, "baseLessons": 6, "areas": ["delivery", "operations"] },
+    { "id": 7, "baseLessons": 14, "areas": ["delivery"] },
+    { "id": 8, "baseLessons": 11, "areas": ["delivery"] },
+    { "id": 9, "baseLessons": 7, "areas": ["delivery", "operations"] },
+    { "id": 10, "baseLessons": 8, "areas": ["delivery", "leadership"] },
+    { "id": 11, "baseLessons": 6, "areas": ["delivery"] },
+    { "id": 12, "baseLessons": 6, "areas": ["operations"] },
+    { "id": 13, "baseLessons": 7, "areas": ["operations"] },
+    { "id": 14, "baseLessons": 6, "areas": ["operations"] },
+    { "id": 15, "baseLessons": 6, "areas": ["operations"] },
+    { "id": 16, "baseLessons": 6, "areas": ["ai", "research"] },
+    { "id": 17, "baseLessons": 6, "areas": ["ai"] },
+    { "id": 18, "baseLessons": 8, "areas": ["ai"] },
+    { "id": 19, "baseLessons": 11, "areas": ["ai", "operations"] },
+    { "id": 20, "baseLessons": 5, "areas": ["leadership", "ai"] },
+    { "id": 21, "baseLessons": 6, "areas": ["research"] },
+    { "id": 22, "baseLessons": 6, "areas": ["research"] },
+    { "id": 23, "baseLessons": 6, "areas": ["research"] },
+    { "id": 24, "baseLessons": 5, "areas": ["leadership"] }
+  ]
+}

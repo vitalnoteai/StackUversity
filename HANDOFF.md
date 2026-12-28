@@ -2,6 +2,12 @@
 
 This repository contains the independent Cloudflare edition. Read OPERATIONS.md before a release. Public source and enrollment are separate. Production credentials, email addresses and learner records stay outside Git.
 
+## Invention workshop and release practice
+
+Read [the workshop guide](INVENTION.md), [rollout fieldwork](ROLLOUT.md) and [the catalog extension procedure](course/EXTENDING.md). Keep course/catalog.json aligned with the generated banks and preserve all issued IDs. Each existing original assignment owns a workshop. The new work lives in its Studio snapshot and uses the existing per-account sync keys. Older accepted snapshots without a study continue to replay their original checks. New credit and resubmissions require the workshop. Prior progress remains valid.
+
+Run `node tests/invention.mjs`, `node tests/catalog.mjs` and `node tests/rollout.mjs` for focused checks. Use only trusted fixtures in host-side tests. Learner code belongs in the sandbox. For browser QA, use a local test identity, start a studio build, compare two prototypes, change a declared input and confirm the comparison clears. Check a passing draft, deliberately remove its stress assertion, run the negative control and restore it. Reload, inspect the ZIP and confirm the accepted version survives later edits. Check both the default and explicitly selected recovery policies in the parallel compute drill.
+
 ## Current release · One course from Python to research · December 26, 2026
 
 Each subject teaches a change to Harbor, a synthetic dispatch system. The skill index, standalone Studio and practice labs remain available for rehearsal. The required work uses one next step, shared between the campus, the map and activity completion. Open the next unfinished entry, even when an older account has credit for steps further ahead. Preserve old IDs, earned XP, drafts, credit and prior project evidence. Never infer that an older credit proves completion of a newly added check.
@@ -76,7 +82,7 @@ The authoring files are course/01.txt through course/24.txt. The first line is t
 
 Use Node 24, GCC, Python 3.12, NumPy, scikit-learn and CPU PyTorch. Baseline reproduction uses scikit-learn 1.8.0. Install the locked web dependencies with npm ci. Run the following from the checkout. The final command writes the complete progress record.
 
-    TORCH_TEST=1 OMP_NUM_THREADS=1 node course/check.mjs 24
+    TORCH_TEST=1 OMP_NUM_THREADS=1 node course/check.mjs
     node course/lab-check.mjs
     python course/first-programs.py
     python course/ontology/author.py

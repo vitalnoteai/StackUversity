@@ -1,6 +1,6 @@
 // Server-only exam forms. No student code is evaluated on this server.
 type Case = { task: string; inputs: number[][][]; answers: number[] };
-export function makeForm(i: number, seed: number): Case {
+export function makeForm(i: number, seed: number, version: 1 | 2 = 2): Case {
   let state = seed;
   const random = (n: number) => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -40,7 +40,7 @@ export function makeForm(i: number, seed: number): Case {
           [a, b - 2],
           [a, b % 3, c - 3],
           [b, c % 2],
-          [b ? 100 : 0, b ? c : 0],
+          [version === 1 && b ? 100 : 20 * b, b ? c : 0],
           [a, b % 8, c % 4 === 0 ? -1 : c % 4 === 1 ? 0 : 1],
           [a, b + 3, c],
         ][i],
@@ -82,6 +82,14 @@ export function makeForm(i: number, seed: number): Case {
           ],
         ][i],
       );
+    if (i === 3 && version === 2) {
+      // Every form must distinguish a rate from a count, even if the
+      // random cases happen to agree. Keep the exact-threshold case above.
+      if (z === 2)
+        rows.splice(0, rows.length, [50, k], [200, k], [50, k], [50, k]);
+      if (z === 3)
+        rows.splice(0, rows.length, [200, 2 * k + 1], [0, 0], [200, 2 * k + 1]);
+    }
     inputs.push(rows);
     const ids = [...new Set(rows.map((r) => r[0]))],
       groups = ids.map((id) => rows.filter((r) => r[0] === id));

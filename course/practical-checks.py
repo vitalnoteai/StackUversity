@@ -1,5 +1,7 @@
 """Independent solutions for author tests only. No solution is imported by the app."""
 import inspect,json
+from pathlib import Path
+subjects = json.loads(Path(__file__).with_name('catalog.json').read_text())['subjects']
 
 def case1(x):
     running=first=0
@@ -144,5 +146,5 @@ def case23(x):
 def case24(x):
     return [i for k,i in sorted((-v,i) for i,v in enumerate(x))]
 
-print(json.dumps([inspect.getsource(globals()['case'+str(n)]).replace('def case'+str(n)+'(', 'def solve(') for n in range(1,25)]))
+print(json.dumps([inspect.getsource(globals()['case'+str(n)]).replace('def case'+str(n)+'(', 'def solve(') for n in (s['id'] for s in subjects)]))
 

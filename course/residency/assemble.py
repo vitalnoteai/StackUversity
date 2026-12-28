@@ -11,7 +11,8 @@ for part in sorted((base/'authors').glob('resident*.json')):
         assert row.pop('fixed') and row.pop('upgrade')
         assert len(row['plan'])==3 and all(r.startswith('https://') for r in row['refs'])
         tickets.append(row)
-assert len(tickets)==24
+subjects = json.loads((base.parent/'catalog.json').read_text())['subjects']
+assert [t['s'] for t in tickets] == [s['id'] for s in subjects], 'Expected one ticket per subject'
 (base/'tickets.json').write_text(json.dumps(tickets,ensure_ascii=False,indent=1)+'\n')
 print(len(tickets),sum(len(t['tests'])+len(t['later']) for t in tickets))
 

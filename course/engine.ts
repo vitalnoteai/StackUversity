@@ -1,5 +1,6 @@
 import { mistake } from "./review.ts";
-export const stages = ["Foundations", "Bachelor’s", "Master’s", "Doctoral"];
+import { catalog } from "./catalog.ts";
+export const stages = catalog.stages.map((s) => s.name);
 export type Teaching = {
   foundation: string;
   steps: string[];

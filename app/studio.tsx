@@ -52,6 +52,14 @@ import {
 import solutions from "../course/solutions.json";
 import subjects from "../course/content.json";
 import { execute } from "./lab";
+import { Invention } from "./invention";
+import { RolloutLab } from "./rollout-lab";
+import {
+  workshopIssue,
+  issues,
+  workshopProgram,
+  finalCases,
+} from "../course/invention";
 import { Connection, ProjectDrawer } from "./journey/harbor";
 import { integrate } from "./journey/runner";
 import { originalKey } from "../course/journey/originals";
@@ -132,6 +140,21 @@ async function archive(project: Project) {
       .filter(([name]) => usableName(name))
       .map(([name, text]) => [name, strToU8(text)]),
   );
+  if (project.study) {
+    safe["workshop/evidence.json"] = strToU8(
+      JSON.stringify(project.study, null, 2),
+    );
+    safe["workshop/replay-cases.json"] = strToU8(
+      JSON.stringify(finalCases(project), null, 2),
+    );
+    for (const id of ["a", "b"] as const)
+      safe[
+        "workshop/prototype-" +
+          id +
+          "." +
+          (project.platform === "Python" ? "py" : "js")
+      ] = strToU8(project.study[id] ?? "");
+  }
   if (project.specs)
     safe["studio-cases.json"] = strToU8(JSON.stringify(project.specs, null, 2));
   safe["studio-notes.md"] = strToU8(
@@ -275,8 +298,9 @@ export function Studio(props: Props) {
             </p>
           ))}
           <p>
-            Plan several 5–10 minute sessions. You choose the problem, expected
-            behavior and tests. Your work saves as you go.
+            Work through ten short rounds. Bring an observation, design three
+            approaches, compare two prototypes and defend a tested revision. Use
+            fictional data. Your work saves as you go.
           </p>
           <label>
             Project name
@@ -487,7 +511,7 @@ export function Studio(props: Props) {
               "Open a saved draft or revisit a private release. Changes save automatically.",
               "Study any project now. Earn course credit by solving its new scenario when you reach it.",
               "Run the application here. Inspect the included adapters and rehearse an external rollout without a cloud account.",
-              "Each stage requires an original build before the capstone. Choose your own problem and demonstrate it here.",
+              "Open the invention workshop in any stage. Choose a problem, compare two prototypes and release your own design.",
             ][tab]
           }
         </p>
@@ -502,6 +526,7 @@ export function Studio(props: Props) {
           />
         </label>
       </div>
+      {tab === 2 && <RolloutLab log={log} save={save} />}
       <div className="st-grid">
         {tab === 3
           ? (hits as Brief[]).map((b) => (
@@ -674,10 +699,12 @@ function Desk({
   const live = log["proof.studio.live." + p.id]?.value as Project | undefined,
     prev = log["proof.studio.prev." + p.id]?.value as Project | undefined;
   const original = briefs.find((b) => p.original && b.id === p.id),
-    docIssue = original ? documentation(p) : "";
+    workshopProblem = original && editing ? workshopIssue(p) : "",
+    docIssue = original ? workshopProblem || documentation(p) : "";
   const signature = JSON.stringify([
       p.files,
       p.specs,
+      p.study,
       mission && node ? signatureFor(node.id, log) : "",
     ]),
     passed = signature === checked,
@@ -696,13 +723,15 @@ function Desk({
   const saved = log["draft.studio." + p.id]?.value;
   const update = (patch: Partial<Project>) => {
     const next = { ...p, ...patch };
+    if (patch.specs && p.study)
+      next.study = { ...p.study, comparison: undefined };
     if (JSON.stringify(next).length > 58000) {
       say(
         "This project is at its 58,000-character storage limit. Shorten a file or move an experiment to another project.",
       );
       return false;
     }
-    if (patch.files || patch.specs) {
+    if (patch.files || patch.specs || patch.study) {
       cancel.current();
       busy(false);
       approve("");
@@ -743,6 +772,8 @@ function Desk({
         return;
       }
     }
+    const workshop =
+      original && !!p.study && !issues(p).slice(0, 7).some(Boolean) && test;
     const finish = (msg: string) => {
       busy(false);
       if (test && msg.trim() === "PASS") {
@@ -783,6 +814,19 @@ function Desk({
           return;
         }
         approve(signature);
+        if (workshop) {
+          result(
+            finalCases(p).length +
+              " cases passed. Your regression suite caught the injected fault.",
+          );
+          return;
+        }
+        if (original && editing) {
+          result(
+            "Declared cases passed. Complete the comparison and failure case to run the generated and fault checks.",
+          );
+          return;
+        }
         result(
           web
             ? "Structure checks passed. Try the controls in Preview before release."
@@ -810,7 +854,9 @@ function Desk({
     busy(true);
     cancel.current = execute(
       p.platform,
-      buildProgram({ ...p, input: entry }, test ? "test" : "run", all),
+      workshop
+        ? workshopProgram(p)
+        : buildProgram({ ...p, input: entry }, test ? "test" : "run", all),
       finish,
     );
   }
@@ -825,7 +871,7 @@ function Desk({
         pinned: true,
         notes: p.notes,
         version,
-        tests: p.specs?.length,
+        tests: finalCases(p).length,
       });
     }
     if (forCourse && eligible && deploy && p.notes.trim().length >= 40)
@@ -967,6 +1013,9 @@ function Desk({
           Run &amp; test <ChevronRight size={16} />
         </button>
       </div>
+      {original && (editing || p.study) && (
+        <Invention p={p} editing={editing} update={update} passed={passed} />
+      )}
       <div className="st-desk">
         <aside className="panel st-guide">
           <div className="tag">
@@ -984,9 +1033,9 @@ function Desk({
                   ))}
                 </ol>
                 <p>
-                  Complete the evidence files in your editor. The tests check
-                  your declared behavior. A mentor assesses originality, scope
-                  and research quality.
+                  Complete the evidence files in your editor. Final tests also
+                  run generated cases and inject a fault. Ask a mentor to
+                  challenge originality, scope and research quality.
                 </p>
                 <a href={original.guide} target="_blank" rel="noreferrer">
                   Reference <ArrowUpRight size={14} />
@@ -1416,11 +1465,21 @@ function Desk({
               {original && (
                 <>
                   <h3>Original build credit</h3>
+                  {workshopProblem && (
+                    <button
+                      className="link"
+                      onClick={() =>
+                        document.getElementById("invention")?.scrollIntoView()
+                      }
+                    >
+                      Return to invention workshop
+                    </button>
+                  )}
                   {eligible ? (
                     <>
                       <small>
                         {docIssue ||
-                          "Pass your declared cases and regression tests to submit this release."}
+                          "Pass the generated cases and catch the injected fault to submit this release."}
                       </small>
                       <button
                         className="primary"
@@ -1434,7 +1493,8 @@ function Desk({
                     </>
                   ) : (
                     <small>
-                      Practice now. Submit for credit after the stage exam.
+                      {docIssue ||
+                        "Practice now. Submit for credit after the stage exam."}
                     </small>
                   )}
                 </>

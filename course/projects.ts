@@ -40,6 +40,7 @@ export type Project = {
   revision?: number;
   variation?: boolean;
   original?: boolean;
+  study?: import("./invention.ts").Study;
   specs?: string[][];
 };
 export const homefile = (p: Platform) =>

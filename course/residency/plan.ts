@@ -1,5 +1,6 @@
 import type { Log } from "../engine.ts";
 import type { Case, Entry } from "../stack.ts";
+import { catalog } from "../catalog.ts";
 import { traces } from "./traces.ts";
 export type Ticket = {
   s: number;
@@ -24,15 +25,8 @@ export type Ticket = {
   hazard: string;
   refs: string[];
 };
-export const areas = [
-  "Foundations",
-  "Software delivery",
-  "AI & machine learning",
-  "Production operations",
-  "Engineering leadership",
-  "Independent research",
-];
-export const papers = [4, 11, 20, 14, 24, 23];
+export const areas = catalog.areas.map((a) => a.name);
+export const papers = catalog.areas.map((a) => a.paper);
 export const lanes = [
   "Team tickets",
   "Source library",
@@ -75,18 +69,8 @@ export function schedule(tickets: Ticket[]) {
   };
   for (const t of tickets) {
     const s = t.s,
-      base =
-        s <= 4
-          ? 0
-          : s <= 11
-            ? 1
-            : s <= 15
-              ? 3
-              : s <= 19
-                ? 2
-                : s === 20 || s === 24
-                  ? 4
-                  : 5;
+      primary = catalog.subjects[s - 1].areas[0],
+      base = catalog.areas.findIndex((a) => a.key === primary);
 
     const goals = [
       "Resolve competing requirements and write a decision for the shift lead.",
@@ -161,7 +145,7 @@ export function schedule(tickets: Ticket[]) {
       2,
     ),
   );
-  [21, 21, 22, 23, 23, 23].forEach((s, i) =>
+  catalog.researchRounds.forEach((s, i) =>
     add(
       4,
       s,
@@ -229,15 +213,10 @@ export function metrics(path: Entry[], log: Log) {
     const tasks = work.filter((n) => n.work!.area === i),
       paper = tasks.find((n) => n.work!.lane === 5)!;
     const earned = tasks.filter((n) => log["pass." + n.id]).length;
-    const subjects = [
-      [1, 2, 3, 4],
-      [5, 6, 7, 8, 9, 10, 11],
-      [16, 17, 18, 19, 20],
-      [6, 9, 12, 13, 14, 15, 19],
-      [2, 10, 20, 24],
-      [16, 21, 22, 23],
-    ][i];
-    const core = path.filter((n) => !n.work && subjects.includes(n.si + 1));
+    const core = path.filter(
+      (n) =>
+        !n.work && catalog.subjects[n.si].areas.includes(catalog.areas[i].key),
+    );
     const complete = core.filter((n) => log["pass." + n.id]).length;
     const review = signed(paper, log);
     const total = Math.floor(

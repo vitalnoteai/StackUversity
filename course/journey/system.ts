@@ -1,3 +1,4 @@
+import { catalog as curriculum } from "../catalog.ts";
 import { files as graphAssignments, checkpoint } from "../ontology/exercise.ts";
 import { suite, validator } from "../ontology/verify.ts";
 import subjects from "../content.json" with { type: "json" };
@@ -11,6 +12,8 @@ import type { Log } from "../engine.ts";
 import type { Project } from "../projects.ts";
 
 export const { links, shifts } = catalog;
+const studySubject = curriculum.researchRounds[1];
+const studyKey = "pass." + tag(4, studySubject, 1);
 export const keyFor = (id: string) => "proof.studio.submitted.mission-" + id;
 export const moduleFor = (id: string) => links.find((x) => x.id === id);
 export const wireFile = "connect.py";
@@ -71,16 +74,11 @@ export function signatureFor(id: string, log: Log) {
     tag(0, i + 1, 1),
     i + 1 + "-practical",
   ]).flat();
-  if (id.includes("-cap-"))
-    inputs.push(
-      ...[4, 11, 20, 24]
-        .filter((s) => through === 24 || through === s)
-        .map((s) => s + "-invention"),
-    );
+  inputs.push(...curriculum.replayIds(id));
   inputs.push(
     ...graphAssignments.filter((f) => f.s <= through).map(checkpoint),
   );
-  if (through >= 21) inputs.push(tag(4, 21, 1));
+  if (through >= studySubject) inputs.push(tag(4, studySubject, 1));
   return [...prior, ...inputs.map((k) => log["pass." + k]?.at || 0)].join("/");
 }
 export type Report = {
@@ -141,7 +139,9 @@ export function harness(id: string, log: Log, working?: Project) {
     ];
     return { ...a, files: payload, missing, compatibility, contract };
   });
-  const study = last >= 23 ? log["pass." + tag(4, 21, 1)]?.value?.data : null;
+  const study = stages.some((s) => s.key === "gain")
+    ? log[studyKey]?.value?.data
+    : null;
   const graph = suite(log, parseInt(id));
   const payload = { stages, replay, shifts, study, graph };
   return (

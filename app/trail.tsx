@@ -215,7 +215,7 @@ function Bar({ value }: { value: number }) {
   );
 }
 function SubjectIcon({ si }: { si: number }) {
-  const Icon = icons[si];
+  const Icon = icons[si] ?? BookOpen;
   return (
     <span className={"courseicon tone" + subjects[si].stage}>
       {si === 0 ? (
@@ -653,7 +653,7 @@ function Campus({
   score: number;
 }) {
   const n = current,
-    sub = subjects[n?.si ?? 23],
+    sub = subjects[n?.si ?? subjects.length - 1],
     next = targets[rank + 1],
     done = builds.filter((n) => isDone(n, log)).length;
   const percent = next
@@ -771,7 +771,7 @@ function Campus({
               <button onClick={() => go(3)}>
                 <b>
                   {done}
-                  <em>/28</em>
+                  <em>/{builds.length}</em>
                 </b>
                 <small>Projects</small>
               </button>
@@ -836,7 +836,11 @@ function Mastery({
       <PageTitle
         title={"Mastery · " + score + "/100"}
         category="Evidence of learning"
-        text="Your score averages the 24 subjects. Each requires practice, working code, a project, delayed challenges and independent review. XP measures activity separately."
+        text={
+          "Your score averages the " +
+          subjects.length +
+          " subjects. Each requires practice, working code, a project, delayed challenges and independent review. XP measures activity separately."
+        }
       />
       <div className="panel criteria">
         <h2>How to earn 100</h2>
@@ -1120,7 +1124,7 @@ function Portfolio({
     <main className="wrap subpage">
       <PageTitle
         title="Portfolio"
-        category={passed.length + " of 28 projects"}
+        category={passed.length + " of " + builds.length + " projects"}
         text="Run your releases, revisit the evidence behind each course project and invite a qualified reviewer to challenge your work."
       />
       <ProjectDrawer log={log} />
@@ -1384,7 +1388,7 @@ export default function Trail({
       () => subjects.map((_, i) => rubric(subjects, path, log, i)),
       [log],
     ),
-    score = Math.floor(scores.reduce((a, b) => a + b.score, 0) / 24);
+    score = Math.floor(scores.reduce((a, b) => a + b.score, 0) / scores.length);
   const queue = useMemo(
       () => reviews(path.filter(reviewable), log, now),
       [log, now],
@@ -1441,7 +1445,7 @@ export default function Trail({
     });
     window.scrollTo(0, 0);
   };
-  const f = focus ?? current?.si ?? 23;
+  const f = focus ?? current?.si ?? subjects.length - 1;
   const body = () => {
     if (!ready || !now)
       return (

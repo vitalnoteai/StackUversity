@@ -1,4 +1,5 @@
 "use client";
+import { catalog } from "../../course/catalog";
 import { GraphFiles } from "./ontology";
 import { useEffect, useState, useRef } from "react";
 import { Boxes, CheckCircle2, Layers3, Play, ShieldCheck } from "lucide-react";
@@ -144,8 +145,8 @@ export function Connection({
       {node.kind === "cap" && (
         <p>
           This capstone also reruns{" "}
-          {node.si === 23
-            ? "all four of your accepted independent builds"
+          {node.id === catalog.finalCapstone
+            ? "all of your accepted independent builds"
             : "your accepted independent build for this stage"}{" "}
           with the tests you wrote. Use the course map to revise and resubmit a
           failed build.
@@ -272,7 +273,7 @@ export function Harbor({ log }: { log: Log }) {
       </p>
       <div
         className="jr-track"
-        aria-label={last + 1 + " of 28 modules submitted"}
+        aria-label={last + 1 + " of " + links.length + " modules submitted"}
       >
         {links.map((l, i) => (
           <span
@@ -323,7 +324,9 @@ export function ProjectDrawer({ log }: { log: Log }) {
       <summary>
         <Layers3 size={18} />
         <strong>My Harbor build</strong>
-        <small>{n} / 28 modules</small>
+        <small>
+          {n} / {links.length} modules
+        </small>
       </summary>
       <Harbor log={log} />
     </details>

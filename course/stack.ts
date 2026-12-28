@@ -1,3 +1,4 @@
+import { catalog } from "./catalog.ts";
 import { basics, introLesson, introId } from "./basics.ts";
 import { files, checkpoint, type Filing } from "./ontology/exercise.ts";
 import { compose, type Flow } from "./journey/curriculum.ts";
@@ -120,6 +121,27 @@ export function sequence(
   natives: Native[],
   tickets: Ticket[],
 ) {
+  // Several runners index the generated banks by subject. Reject stale
+  // authoring artifacts before a saved answer can attach to the wrong task.
+  for (const [name, ids] of [
+    ["content", course.map((s) => s.id)],
+    ["practicals", practicals.map((p) => p.s)],
+    ["tickets", tickets.map((t) => t.s)],
+  ] as const)
+    if (ids.length !== catalog.count || ids.some((id, i) => id !== i + 1))
+      throw Error("Check subject order in " + name + " against catalog.json");
+  for (const s of course)
+    if (
+      s.stage !== catalog.stageFor(s.id) ||
+      !!s.capstone !== catalog.ends.includes(s.id)
+    )
+      throw Error("Stale stage assignment for subject " + s.id);
+  if (
+    briefs.length !== catalog.inventions.length ||
+    briefs.some((b, i) => b.id !== catalog.inventions[i])
+  )
+    throw Error("Expected one original build per stage in catalog order");
+
   // Registration only. The authored chapter plan is the single source of sequencing.
   const all: Entry[] = [...makePath(course)];
   const lab = (
@@ -192,7 +214,7 @@ export const ratings = [
 export const weights = [15, 15, 20, 10, 10, 10, 10, 10];
 export function criteria(n: Entry) {
   const final = n.kind === "cap";
-  const research = n.si >= 20 && n.si < 23;
+  const research = catalog.researchRounds.includes(n.si + 1);
   return [
     "Reproduce the build in a clean environment. Run the real " +
       n.build!.tools +
@@ -201,7 +223,7 @@ export function criteria(n: Entry) {
       ? "Inspect fieldwork from every subject in this stage. "
       : "Sample two fieldwork artifacts and compare them to their records. ") +
       station(n) +
-      ([14, 18, 19, 22, 23].includes(n.si)
+      (files.some((f) => f.s === n.si + 1)
         ? " Challenge the ontology with a new counterexample. Trace the inferred result to the saved axioms and source records. Ask which claim would fail with a different modeling assumption."
         : ""),
     research

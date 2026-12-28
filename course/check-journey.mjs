@@ -1,3 +1,4 @@
+import { catalog } from "./catalog.ts";
 import { evidence } from "./ontology/fixtures.mjs";
 // Run only curated test fixtures. Browser submissions never enter a server or CLI.
 import fs from "node:fs";
@@ -56,8 +57,8 @@ for (const [j, n] of path.entries()) {
   log["pass." + n.id] = { at: j + 1, value: true };
   keys.add(n.id);
 }
-assert.equal(keys.size, 2162);
-assert.equal(syllabi.flatMap((s) => s.units).length, 145);
+assert.equal(keys.size, path.length);
+const chapters = syllabi.flatMap((s) => s.units).length;
 for (const [si, sub] of subs.entries()) {
   const own = path.filter((n) => n.si === si);
   const position = (f) => own.findIndex(f);
@@ -80,7 +81,13 @@ for (const [si, sub] of subs.entries()) {
   assert.equal(path[progress(path, legacy).index].id, gap.id);
 }
 console.log(
-  "PASS all 2,162 checkpoints, 145 teaching chapters, maps, prerequisite order and 24 prior-progress gaps",
+  "PASS all",
+  path.length,
+  "checkpoints,",
+  chapters,
+  "teaching chapters, maps, prerequisite order and",
+  subs.length,
+  "prior-progress gaps",
 );
 let reviews = 0,
   trace = 0;
@@ -144,7 +151,7 @@ for (const n of path.filter((n) => ["exam", "final"].includes(n.kind))) {
     }
   }
 }
-assert.equal(trace, 24);
+assert.equal(trace, catalog.count);
 console.log(
   "PASS",
   reviews,
@@ -153,7 +160,20 @@ console.log(
   "stage questions checked by executing their examples",
 );
 Object.assign(log, evidence());
-assert.equal(reviews, 153);
+// One per chapter with standard workshops, plus each ontology workshop
+// and the ontology questions selected for cumulative stage exams.
+const workshops = path.filter((n) => n.part === "implement");
+const ordinary = workshops.filter((n) => !n.skill.key.startsWith("onto-"));
+const reviewedChapters = new Set(
+  ordinary.map((n) => n.si + "/" + n.flow.chapter),
+);
+assert.equal(
+  reviews,
+  reviewedChapters.size +
+    workshops.length -
+    ordinary.length +
+    catalog.stages.flatMap((s) => s.ontology).length,
+);
 const stages = path.filter((n) => n.build);
 assert.deepEqual(
   stages.map((n) => n.id),
@@ -185,7 +205,7 @@ for (const [i, t] of tickets.entries()) {
         .join("\n"),
   };
 }
-log["pass." + tag(4, 21, 1)].value = {
+log["pass." + tag(4, catalog.researchRounds[1], 1)].value = {
   data: [
     [20, 4],
     [24, 4],
@@ -208,9 +228,10 @@ for (const [j, n] of stages.entries()) {
   assert(passed, n.id + " " + raw.slice(0, 220));
   assert.equal(passed.compat.length, 0);
   assert(new TextEncoder().encode(raw).length < 4000);
-  if (j === 27) assert.equal(passed.ontology, 59);
+  if (n.id === catalog.finalCapstone) assert.equal(passed.ontology, 59);
   count += passed.tests;
-  if (j >= 23) assert.equal(passed.study, "14.00");
+  if (links.slice(0, j + 1).some((link) => link.key === "gain"))
+    assert.equal(passed.study, "14.00");
   const bad = {
     ...project,
     files: {
@@ -242,9 +263,13 @@ assert(report(run(harness(last, stale)), last).compat.includes("coverage"));
 const revised = structuredClone(log);
 revised["pass." + tag(0, 1, 4)].value.code = "def solve(x): return False";
 assert.match(run(harness(last, revised)), /regression/);
-assert.equal(provenance(last, log).length, 27);
+assert.equal(provenance(last, log).length, stages.length - 1);
 console.log(
   "PASS",
   count,
-  "cumulative checks in 28 successive builds, 28 faulty adapters rejected, broken history and legacy compatibility verified",
+  "cumulative checks in",
+  stages.length,
+  "successive builds,",
+  stages.length,
+  "faulty adapters rejected, broken history and legacy compatibility verified",
 );

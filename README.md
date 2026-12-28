@@ -8,6 +8,14 @@ The curriculum and grading fixtures in this repository are public. Treat scores 
 
 Choose **Continue** to open the first unfinished level. The opening three chapters cover Python grammar in 24 short lessons. Tap any highlighted part, compare versions, try the program and pass both the short answer and the code edit. The editor can show spaces, indent a whole line and repair curly quotes. The Python grammar guide remains available while coding. After an update, new requirements can appear before previously completed work. Existing credit and saved drafts remain in place.
 
+## Build an invention
+
+Open **Studio → Original builds** at any time to practice. Pick a Python utility, a service, an AI system or an experiment. The ten-step invention workshop follows the same problem from observation through a technical defense. The worked example follows a pottery shop as it discovers why a scanner can overcount orders. Use a different problem and synthetic data for your own work.
+
+Describe three approaches. Run two prototypes against the same cases and compare them with the current method. Test a property that should survive a change in input. Investigate the smallest failing case, revise the design and write a regression test that catches an injected error. The ZIP includes the prototype sources, trial evidence and replay inputs. Read the [workshop guide](INVENTION.md) for a review protocol.
+
+**Studio → Deployment lab → Canary release lab** runs your rollout logic against nine traffic scenarios. The [field exercise](ROLLOUT.md) also runs a local router and two real HTTP services.
+
 ## Run and test
 
 Use a current Node 24 release, npm and Python 3.12 on Linux. Install with `npm ci`. Run `npm run verify` from the repository root. The checks build the browser app, exercise D1 and the Worker locally, render and test the interface, execute course fixtures, check registration and session rules, package a dry run and test the HTTP boundary. The simulated identity and OAuth providers exist only in the tests. Production requires real credentials.

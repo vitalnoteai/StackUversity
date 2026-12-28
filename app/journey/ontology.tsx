@@ -9,6 +9,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { zipSync, strToU8 } from "fflate";
+import { catalog } from "../../course/catalog";
 import type { Log } from "../../course/engine";
 import type { Entry } from "../../course/stack";
 import {
@@ -25,7 +26,7 @@ import { Focus } from "../focus";
 
 export function GraphFiles({
   log,
-  through = 24,
+  through = catalog.count,
 }: {
   log: Log;
   through?: number;

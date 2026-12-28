@@ -1,4 +1,10 @@
 // Only run trusted curriculum fixtures. Never pass student work here.
+import { catalog } from "./catalog.ts";
+import { basics } from "./basics.ts";
+import { files } from "./ontology/exercise.ts";
+import { recipes } from "./deployments.ts";
+import { schedule } from "./residency/plan.ts";
+import { syllabi } from "./journey/curriculum.ts";
 import { reviewForm } from "./reviewer.ts";
 import { station, validReport } from "./defenses.ts";
 import { loadPyodide } from "pyodide";
@@ -26,7 +32,9 @@ const source = (n) => JSON.parse(fs.readFileSync(new URL(n, import.meta.url)));
 const subjects = source("content.json"),
   workshops = source("studio.json"),
   warm = source("warm.json"),
-  practicals = source("practicals.json");
+  practicals = source("practicals.json"),
+  tickets = source("residency/tickets.json"),
+  work = schedule(tickets);
 const bank = fs
   .readdirSync(new URL("banks/", import.meta.url))
   .sort()
@@ -39,14 +47,7 @@ const programs = JSON.parse(
 );
 const keys = JSON.parse(execFileSync("python", ["course/practical-checks.py"]));
 const native = [...source("applied.json"), ...source("advanced.json")];
-const path = sequence(
-  subjects,
-  workshops,
-  warm,
-  practicals,
-  native,
-  source("residency/tickets.json"),
-);
+const path = sequence(subjects, workshops, warm, practicals, native, tickets);
 const py = await loadPyodide({ jsglobals: {} });
 py.unpackArchive(
   new Uint8Array(fs.readFileSync("public/ontology.zip")),
@@ -73,19 +74,19 @@ assert.equal(ids.size, path.length);
 assert.equal(
   path.length,
   raw.length +
-    24 +
+    basics.length +
     warm.length +
     workshops.length * 5 +
-    24 +
+    practicals.length +
     native.length +
-    18 +
-    4 +
-    153 +
-    9,
+    recipes.length +
+    catalog.stages.length +
+    work.length +
+    files.length,
 );
-assert.equal(path.filter((n) => n.build).length, 28);
-assert.equal(path.filter((n) => n.deployment).length, 18);
-assert.equal(path.filter((n) => n.independent).length, 4);
+assert.equal(path.filter((n) => n.build).length, catalog.projects.length);
+assert.equal(path.filter((n) => n.deployment).length, recipes.length);
+assert.equal(path.filter((n) => n.independent).length, catalog.stages.length);
 for (const n of path.filter((n) => n.independent))
   assert.equal(path[path.indexOf(n) + 1].kind, "cap");
 assert.equal(
@@ -307,12 +308,23 @@ for (const [si] of subjects.entries())
   assert.equal(rubric(subjects, path, log, si).score, 100);
 assert.equal(reviews(reps, log, 1 + 80 * 864e5).length, 0);
 const count = path.filter((a) => a.kind === "level").length;
+const chapters = syllabi.flatMap((s) => s.units).length;
+const originalCases = raw.reduce(
+  (sum, n) => sum + (n.build?.cases.length || 0),
+  0,
+);
+const transferCases = source("solutions.json").reduce(
+  (sum, n) => sum + n.cases.length,
+  0,
+);
 const report = [
   "# StackUversity progress · December 27, 2026",
   "The private production site is online. See [release checks](RELEASE.md) and [operations](OPERATIONS.md). Keep registration closed until the owner authorizes launch.",
   "Editors support multiple lines in challenges, Studio, workshops, assessments and research. Run node tests/editor.mjs and node tests/runner.mjs to check typing, line breaks, selection and startup time limits.",
   "Start with 24 Python grammar lessons in three chapters. Use node tests/basics.mjs to check the programs, comparisons, graded edits, exam forms and delayed reviews. Existing credit and drafts remain attached to their original IDs.",
-  "All 24 subjects have curriculum in sequence. " +
+  "All " +
+    catalog.count +
+    " subjects have curriculum in sequence. " +
     count +
     " short levels and " +
     (path.length - count) +
@@ -327,15 +339,37 @@ const report = [
     workshops.length +
     " workshops of five levels, " +
     native.length +
-    " applied coding levels, 18 deployment checkpoints, four original builds and " +
+    " applied coding levels, " +
+    recipes.length +
+    " deployment checkpoints, " +
+    catalog.stages.length +
+    " original builds and " +
     practicals.length +
     " independent coding practicals. " +
     graded +
     " positive and negative grading runs in packaged Pyodide. The workshop suite checks authored demonstrations, reference and faulty programs, learner test fixtures and delayed variants. Portfolio criteria require separate human review. Field tasks and professional outcomes were not certified automatically.",
-  "The 145 teaching chapters group activities by dependency. A learner’s own regression tests run again during implementation in all 314 workshops. Projects connect to the same Harbor dispatch record. Run node course/check-journey.mjs for 28 successive builds across 12 synthetic scenarios, progress migrations, exam checks and fault injection.",
+  "The " +
+    chapters +
+    " teaching chapters group activities by dependency. A learner’s own regression tests run again during implementation in all " +
+    workshops.length +
+    " workshops. Projects connect to the same Harbor dispatch record. Run node course/check-journey.mjs for " +
+    catalog.projects.length +
+    " successive builds across 12 synthetic scenarios, progress migrations, exam checks and fault injection.",
   "Ontology engineering spans 27 five-step workshops and nine linked file assignments. Validate RDF, OWL RL, SPARQL, SHACL and PROV-O in the packaged worker. Run node course/ontology/test.mjs before release.",
-  "The course includes 153 graded work assignments including 24 five-part tickets, 10 source investigations, 6 simulated incidents, one hosted release, 4 parallel compute labs, 6 linked research rounds and 6 blind coding assessments. An additional 72 delayed adapter challenges call the learner’s saved releases. Run node course/test-residency.mjs separately. Human assessment, hardware execution and field experience require separate evidence.",
-  "Project Studio includes 28 solved examples tested against 233 original cases and 184 transfer cases. Run node course/check-studio.mjs for runtime checks, worked examples, deployment packages and all four original build requirements. A submission must pass the changed requirements. These tests do not establish ownership, a successful infrastructure rollout, research originality or professional competence.",
+  "The course includes " +
+    work.length +
+    " graded work assignments including " +
+    tickets.length +
+    " five-part tickets, 10 source investigations, 6 simulated incidents, one hosted release, 4 parallel compute labs, 6 linked research rounds and 6 blind coding assessments. An additional " +
+    3 * tickets.length +
+    " delayed adapter challenges call the learner’s saved releases. Run node course/test-residency.mjs separately. Human assessment, hardware execution and field experience require separate evidence.",
+  "Project Studio includes " +
+    catalog.projects.length +
+    " solved examples tested against " +
+    originalCases +
+    " original cases and " +
+    transferCases +
+    " transfer cases. Run node course/check-studio.mjs for runtime checks, worked examples, deployment packages and all original build requirements. A submission must pass the changed requirements. These tests do not establish ownership, a successful infrastructure rollout, research originality or professional competence.",
   "The 27 advanced programs use TensorFlow.js, Yjs, WebAssembly or JavaScript. They are enrolled in the main subject sequence and delayed review queue. The advanced workshops add 120 skills in 24 tracks. See HANDOFF.md for update instructions and limitations.",
   "| Subject | Name | Short levels | Field records | Project |\n| --- | --- | --- | --- | --- |\n" +
     table.join("\n"),

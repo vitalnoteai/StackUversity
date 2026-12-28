@@ -4,7 +4,8 @@ import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { createRequire } from "node:module";
 import { build } from "esbuild";
-import { createElement } from "react";
+import { act, createElement, useState } from "react";
+import { JSDOM } from "jsdom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { studyProject } from "./projects.ts";
 import { sequence } from "./stack.ts";
@@ -13,12 +14,13 @@ import { makeForm } from "../db/practicals.ts";
 import { tag } from "./residency/plan.ts";
 import { experiment } from "./residency/study.ts";
 const require = createRequire(import.meta.url);
-async function load(p, server = false) {
+async function load(p, overrides = {}) {
   const result = await build({
     entryPoints: [p],
     write: false,
     bundle: true,
     packages: "external",
+    external: Object.keys(overrides),
     jsx: "automatic",
     platform: "node",
     format: "cjs",
@@ -26,7 +28,7 @@ async function load(p, server = false) {
     minify: true,
   });
   const mod = { exports: {} };
-  const deps = require;
+  const deps = (name) => overrides[name] ?? require(name);
   new Function("module", "exports", "require", result.outputFiles[0].text)(
     mod,
     mod.exports,
@@ -234,7 +236,7 @@ console.log(
   screens,
   "activity screens including resumed exams and migrated projects,",
   path.length,
-  "route headers, chapter summaries and transitions, 28 project panels",
+  "route headers, chapter summaries and transitions,", builds.length, "project panels",
 );
 for (let lane = 0; lane < 7; lane++)
   assert(html(Workplace, { lane }).includes("Practice labs"));
@@ -280,17 +282,18 @@ for (const node of path.filter((n) => n.work)) {
   );
 }
 console.log(
-  "PASS 7 desks, 153 assignments in sequence, practice and graded evidence screens, 6 examiner views",
+  "PASS 7 desks,", path.filter((n) => n.work).length, "assignments in sequence, practice and graded evidence screens, 6 examiner views",
 );
-const worker = (src) => {
+const runWorker = (src) => {
   let result;
   const self = {};
   new Function("self", "postMessage", src)(self, (x) => {
     result = x;
   });
   self.onmessage();
-  return JSON.parse(result);
+  return result;
 };
+const worker = (src) => JSON.parse(runWorker(src));
 const parallel = await load("course/residency/parallel.ts");
 const fleet = await load("course/residency/fleet.ts");
 const survey = await load("course/residency/study.ts");
@@ -339,8 +342,8 @@ const db = {
   },
 };
 let account = "a";
-const dispatch = await load("app/api/dispatch/route.ts", true);
-const exam = await load("app/api/assessment/route.ts", true);
+const dispatch = await load("app/api/dispatch/route.ts");
+const exam = await load("app/api/assessment/route.ts");
 const origin = "https://example.invalid";
 async function send(api, data, status = 200, site = origin) {
   const res = await api.POST(
@@ -358,10 +361,17 @@ async function send(api, data, status = 200, site = origin) {
 for (let i = 0; i < 6; i++) {
   const fresh = await send(exam, { i });
   assert(!fresh.answers && fresh.inputs.length === 18);
-  const { answers } = makeForm(i, fresh.seed);
+  const { answers, inputs } = makeForm(i, fresh.seed);
+  assert.deepEqual(fresh.inputs, inputs);
   assert((await send(exam, { i, seed: fresh.seed, outputs: answers })).ok);
   assert(!(await send(exam, { i, seed: fresh.seed, outputs: [2] })).ok);
 }
+// An unsubmitted pre-upgrade draft must still match its original answer key.
+const saved = [0, 1, 3, 2, 1, 7, 4, 2, 6, 1, 3, 6, 7, 3, 4, 6, 3, 5];
+assert((await send(exam, { i: 3, seed: 7331, outputs: saved })).ok);
+assert(!(await send(exam, { i: 3, seed: 2 ** 32 + 7331, outputs: saved })).ok);
+await send(exam, { i: 3, seed: 2 ** 33 }, 400);
+await send(exam, { i: 1, seed: 2 ** 32 }, 400);
 await send(exam, { i: 0 }, 403, "https://other.invalid");
 await send(exam, { i: 6 }, 400);
 await send(
@@ -401,3 +411,56 @@ assert.equal(
 console.log(
   "PASS private release persistence, stale revision and origin rejection, account and practice isolation, server exam answer boundaries",
 );
+
+// Exercise the actual recovery selector and grading path. Run only the
+// trusted reducer fixture and generated programs in place of iframe workers.
+const dom = new JSDOM("<main></main>");
+globalThis.window = dom.window;
+globalThis.document = dom.window.document;
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const { createRoot } = require("react-dom/client");
+const { Training } = await load("app/residency/compute.tsx", {
+  "../lab": {
+    execute(engine, src, done) {
+      assert.equal(engine, "JavaScript");
+      done(runWorker(src));
+      return noop;
+    },
+  },
+});
+function RecoveryDrill() {
+  const [draft, set] = useState({
+    note: "I checked that every training partition was included exactly once.",
+  });
+  return createElement(Training, {
+    work: { i: 3 },
+    read: () => ({ code: "const combine=" + parallel.weighted.toString() }),
+    draft,
+    update: (change) => set({ ...draft, ...change }),
+  });
+}
+const root = createRoot(document.querySelector("main"));
+await act(() => root.render(createElement(RecoveryDrill)));
+const strategy = document.querySelector("select");
+const button = (name) =>
+  [...document.querySelectorAll("button")].find((b) => b.textContent === name);
+assert.equal(strategy.value, "drop");
+for (const [choice, feedback] of [
+  [undefined, /Shard 2 is missing/],
+  ["replica", /duplicate partition/],
+  ["replay", /Both trajectories matched/],
+  ["drop", /Shard 2 is missing/],
+]) {
+  if (choice)
+    await act(() => {
+      strategy.value = choice;
+      strategy.dispatchEvent(new window.Event("change", { bubbles: true }));
+    });
+  assert(button("Commit experiment").disabled);
+  await act(async () => button("Train & compare").click());
+  assert.match(document.querySelector('[role="status"]').textContent, feedback);
+  assert.equal(button("Commit experiment").disabled, choice !== "replay");
+}
+await act(() => root.unmount());
+dom.window.close();
+console.log("PASS default, dropped, duplicated and replayed training shards");

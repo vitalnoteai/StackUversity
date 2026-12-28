@@ -1,3 +1,4 @@
+import { catalog } from "../catalog.ts";
 export type Plan = {
   seed: number;
   n: number;
@@ -100,4 +101,4 @@ export const verdicts = [
   "Falls short of the target",
   "Inconclusive",
 ];
-export const schedule = [21, 21, 22, 23, 23, 23];
+export const schedule = catalog.researchRounds;

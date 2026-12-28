@@ -5,6 +5,7 @@ import baseOutline from "./outline.json" with { type: "json" };
 import layout from "./connections.json" with { type: "json" };
 import type { Entry } from "../stack.ts";
 import type { Log, Subject } from "../engine.ts";
+import { catalog } from "../catalog.ts";
 import { tag } from "../residency/plan.ts";
 
 const outline = baseOutline.map((s) =>
@@ -42,6 +43,18 @@ export const title = (n: Entry) =>
 const handoffs = layout.links;
 export const topic = (n: Entry) => n.flow?.unit.title ?? n.title;
 export function compose(all: Entry[], course: Subject[]) {
+  if (
+    outline.length !== catalog.count ||
+    outline.some((entry, i) => entry.s !== catalog.subjects[i].id)
+  )
+    throw Error(
+      "Check subject order in journey/outline.json against catalog.json",
+    );
+  if (
+    handoffs.length !== catalog.projects.length ||
+    handoffs.some((entry, i) => entry.id !== catalog.projects[i])
+  )
+    throw Error("Regenerate Harbor modules for this catalog");
   const byId = new Map(all.map((n) => [n.id, n]));
   if (byId.size !== all.length) throw Error("Duplicate checkpoint in catalog");
   const out: Entry[] = [],
@@ -62,7 +75,7 @@ export function compose(all: Entry[], course: Subject[]) {
     if (n.work?.lane === 3 && n.work.i >= 2)
       requires.add(tag(3, s - 2, n.work.i - 2));
     if (n.work?.lane === 4 && n.work.i > 0)
-      requires.add(tag(4, [21, 21, 22, 23, 23][n.work.i - 1], n.work.i - 1));
+      requires.add(tag(4, catalog.researchRounds[n.work.i - 1], n.work.i - 1));
     if (n.skill && n.part !== "trace")
       requires.add(s + "-" + n.skill.key + "-trace");
     if (n.part === "field") requires.add(s + "-" + n.skill!.key + "-implement");
@@ -181,12 +194,7 @@ export function compose(all: Entry[], course: Subject[]) {
       );
     if (sub.capstone) {
       const final = own.find((n) => n.kind === "final")!;
-      const focus = [
-        [],
-        ["identity"],
-        ["domain", "open", "shapes", "explain", "diff"],
-        ["falsify", "isomorphic", "ablation", "justify", "migration"],
-      ][sub.stage];
+      const focus = catalog.stages[sub.stage].ontology;
       const reasoning = out.filter(
         (n) =>
           n.part === "implement" &&

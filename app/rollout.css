@@ -1,0 +1,103 @@
+.rollout {
+  padding: clamp(14px, 3vw, 24px);
+  margin-bottom: 20px;
+  line-height: 1.65;
+}
+.rollout summary {
+  cursor: pointer;
+  color: var(--mint);
+}
+.rollout summary small {
+  display: inline-block;
+  margin-left: 10px;
+}
+.rollout :is(p, details, ol, .lab) {
+  margin: 12px 0 0;
+}
+.rollout ol {
+  padding-inline-start: 22px;
+}
+.rollout li {
+  margin-bottom: 8px;
+}
+.rollout code {
+  color: var(--mint);
+  font-size: 0.95em;
+}
+.rollout .st-actions {
+  margin-top: 18px;
+}
+.rollout select {
+  background: var(--raised);
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  padding: 10px;
+  max-width: 100%;
+}
+.rollout-run {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 12px;
+}
+.rollout-scroll {
+  margin-top: 10px;
+  overflow-x: auto;
+}
+.rollout table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+  font: 0.88rem/1.6 var(--mono);
+  text-align: right;
+  white-space: nowrap;
+}
+.rollout caption {
+  text-align: left;
+  color: var(--sub);
+}
+.rollout :is(td, th) {
+  padding: 6px;
+  border-bottom: 1px solid var(--stroke);
+}
+
+@media (max-width: 700px) {
+  .rollout table,
+  .rollout tbody,
+  .rollout caption {
+    display: block;
+    white-space: normal;
+  }
+  .rollout thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .rollout tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--stroke);
+    margin-top: 10px;
+  }
+  .rollout td {
+    font:
+      500 0.86rem/1.5 "Inter Variable",
+      system-ui,
+      sans-serif;
+    text-align: left;
+    padding: 6px 0;
+    border: 0;
+  }
+  .rollout td::before {
+    display: block;
+    content: attr(data-label);
+    color: var(--sub);
+    font-size: 0.74rem;
+  }
+}
+.rollout pre {
+  white-space: pre-wrap;
+}

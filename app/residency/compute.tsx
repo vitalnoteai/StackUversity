@@ -191,6 +191,8 @@ const starter =
   "function combine(rows) {\n  // Each row has id, n (number of examples) and gradient (local mean).\n  let sum = 0\n  for (const row of rows) sum += row.gradient\n  return sum / rows.length\n}";
 export function Training({ work, draft: d, update: u, finish, read }: Props) {
   const recovery = work.i === 3,
+    strategy =
+      d.recovery === "replica" || d.recovery === "replay" ? d.recovery : "drop",
     code = d.code ?? (recovery ? read(3, 17, 1)?.code : undefined) ?? starter;
   const [report, set] = useState<any>(),
     [busy, wait] = useState(false),
@@ -235,11 +237,11 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
         counts.map((_, i) => worker(i, recovery && i === 2)),
       );
       if (recovery) {
-        if (d.recovery === "drop")
+        if (strategy === "drop")
           throw Error(
-            "A worker was lost. Compare the received row counts with the manifest.",
+            "Shard 2 is missing. Continuing without its 6,144 examples changes the training objective. Compare the received counts with the manifest.",
           );
-        const added = await worker(d.recovery === "replica" ? 1 : 2);
+        const added = await worker(strategy === "replica" ? 1 : 2);
         received.push(added);
       }
       const rows = received
@@ -310,7 +312,7 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
         <label className="wr-field">
           When shard 2 fails
           <select
-            value={d.recovery || "drop"}
+            value={strategy}
             disabled={busy}
             onChange={(e) => {
               u({ recovery: e.target.value });

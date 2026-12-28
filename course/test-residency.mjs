@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
 import { loadPyodide } from "pyodide";
 import { sequence, python } from "./stack.ts";
-import { signed, metrics, tag } from "./residency/plan.ts";
+import { catalog } from "./catalog.ts";
+import { signed, metrics, steps, tag } from "./residency/plan.ts";
 import { traces } from "./residency/traces.ts";
 import { diff, regression, patch, examProgram } from "./residency/service.ts";
 import {
@@ -42,12 +43,13 @@ const path = sequence(
   tickets,
 );
 const residency = path.filter((n) => n.work);
-assert.equal(residency.length, 153);
+const ticketCount = catalog.count * steps.length;
+assert.equal(residency.length, ticketCount + 10 + 7 + 4 + 6 + 6);
 assert.deepEqual(
   [0, 1, 2, 3, 4, 5].map(
     (i) => residency.filter((n) => n.work.lane === i).length,
   ),
-  [120, 10, 7, 4, 6, 6],
+  [ticketCount, 10, 7, 4, 6, 6],
 );
 const log = Object.fromEntries(
   path.map((n) => ["pass." + n.id, { value: true, at: 100 }]),
@@ -118,7 +120,7 @@ traces
 for (let i = 0; i < 157; i++)
   assert(get("part-" + i).every((x) => typeof x === "string" && x.length > 0));
 console.log(
-  "PASS 153 ordered assignments, score boundaries and revision binding, 157 source packs, 20 exact cross-file citations",
+  "PASS", residency.length, "ordered assignments, score boundaries and revision binding, 157 source packs, 20 exact cross-file citations",
 );
 for (let i = 0; i < 6; i++) {
   let a = simulate(i, initial),
@@ -271,14 +273,30 @@ for (const [j, t] of tickets.entries()) {
   assert(diff(t.starter, fix).includes("+ "));
 }
 console.log(
-  "PASS 24 service regressions and maintenance branches,",
+  "PASS", tickets.length, "service regressions and maintenance branches,",
   calls,
   "positive and negative Pyodide runs,",
   tickets.reduce((s, t) => s + t.tests.length + t.later.length, 0),
   "contract cases",
 );
+// Each deliberately wrong solution must fail on every form, even when
+// random inputs alone would miss the mistake.
+const mutations = [
+  [["v>=k", "v>k"]],
+  [["b>d[a][0]", "b>=d[a][0]"]],
+  [["v>=k", "v>k"]],
+  [
+    ["b*100>k*a", "b>k"],
+    ["b*100>k*a", "b*100>=k*a"],
+    ["b*100>k*a", "b*100//a>k"],
+    ["for a,b in x:", "for a,b in x:\n        if not a:continue"],
+  ],
+  [["if b!=k:", "if True:"]],
+  [["v>0", "v>=0"]],
+];
 for (let i = 0; i < 6; i++)
-  for (let seed = 0; seed < 100; seed++) {
+  for (let trial = 0; trial < 100; trial++) {
+    const seed = Math.imul(trial, 0x9e3779b1) >>> 0;
     const { task, inputs, answers } = makeForm(i, seed);
     const k = Number(task.match(/\d+/)[0]);
     assert.equal(inputs.length, 18);
@@ -299,15 +317,18 @@ for (let i = 0; i < 6; i++)
       "d={}\n    for a,b,c in x:\n        if b!=k:d.setdefault(a,{})[b]=c\n    return sum(list(m.values()).count(1)>=2 and -1 not in m.values() for m in d.values())",
       "d={}\n    for a,b,c in x:d[a]=d.get(a,0)+b-c-k\n    return sum(v>0 for v in d.values())",
     ][i];
-    const out = JSON.parse(
-      grade(
-        examProgram("def solve(x):\n    k=" + k + "\n    " + oracle, inputs),
-      ),
-    );
-    assert.deepEqual(out, answers);
+    const solve = (body) =>
+      JSON.parse(
+        grade(examProgram("def solve(x):\n    k=" + k + "\n    " + body, inputs)),
+      );
+    assert.deepEqual(solve(oracle), answers);
+    for (const [source, replacement] of mutations[i]) {
+      const wrong = solve(oracle.replaceAll(source, replacement));
+      assert(!accepted(answers, wrong), `Form ${i}/${seed} accepted ${replacement}`);
+    }
   }
 console.log(
-  "PASS 600 fresh exam forms, 10,800 cases compared with independent Python solutions, partial and incorrect submission controls",
+  "PASS 600 fresh exam forms, 10,800 cases compared with independent Python solutions, 900 faulty solutions rejected",
 );
 
 import {
@@ -376,5 +397,7 @@ for (const [i, t] of tickets.entries()) {
   }
 }
 console.log(
-  "PASS 72 delayed changes on top of accepted releases, 144 additional Pyodide grading runs",
+  "PASS", adapters.length * tickets.length,
+  "delayed changes on top of accepted releases,", 2 * adapters.length * tickets.length,
+  "additional Pyodide grading runs",
 );

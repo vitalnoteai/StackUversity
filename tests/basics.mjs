@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { catalog } from "../course/catalog.ts";
 import { loadPyodide } from "pyodide";
 import { introLesson, basics, introId, introUnits } from "../course/basics.ts";
 import { checkEdit } from "../course/primer-grader.ts";
@@ -6,7 +7,7 @@ import { fieldNotes, labGuides } from "../course/coach.ts";
 import warm from "../course/warm.json" with { type: "json" };
 import { problem, expand, check } from "../course/engine.ts";
 
-assert.equal(fieldNotes.length, 24);
+assert.equal(fieldNotes.length, catalog.count);
 assert(check("3.0", "3") && !check("3.0", "3", true));
 assert(!check("03", "3", true));
 assert(check("It’s open", "It's open", true));

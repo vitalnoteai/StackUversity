@@ -1,6 +1,8 @@
+import { catalog } from "../catalog.ts";
 import type { Log } from "../engine.ts";
 import { briefs, readyOriginal, documentation } from "../independent.ts";
-import { buildProgram, type Project } from "../projects.ts";
+import { workshopProgram, finalCases, workshopIssue } from "../invention.ts";
+import { type Project } from "../projects.ts";
 
 // A private release can be rolled back. Replay only the exact revision that
 // earned the student's stage credit, even if their working copy has changed.
@@ -13,9 +15,8 @@ export function releasedOriginal(id: string, log: Log) {
     .find((p) => p?.id === id && p.revision === receipt.version && p.original);
 }
 export function replayPlan(id: string, log: Log) {
-  const prior = briefs.filter(
-    (b) => id === parseInt(b.id) + "-cap-0" || id === "24-cap-0",
-  );
+  const ids = catalog.replayIds(id);
+  const prior = briefs.filter((b) => ids.includes(b.id));
   return prior.map((b) => {
     const credit = log["pass." + b.id]?.value;
     const p = releasedOriginal(b.id, log);
@@ -25,15 +26,16 @@ export function replayPlan(id: string, log: Log) {
         : "";
       return { title: b.title, legacy: !error, error };
     }
-    const error = readyOriginal(p) || documentation(p);
+    const error =
+      readyOriginal(p) || documentation(p) || (p.study ? workshopIssue(p) : "");
     return {
       title: p.title,
       legacy: false,
       error,
       platform: p.platform,
       version: p.revision,
-      count: p.specs?.length,
-      program: !error ? buildProgram(p, "test", p.specs) : undefined,
+      count: finalCases(p).length,
+      program: !error ? workshopProgram(p) : undefined,
     };
   });
 }

@@ -22,12 +22,7 @@ import { syllabi, title } from "../../course/journey/curriculum";
 import { moduleFor } from "../../course/journey/system";
 import subjects from "../../course/content.json";
 import { ProjectDrawer } from "./harbor";
-const stageGoals = [
-  "Dispatch crews using capacity and route data",
-  "Operate a reliable intake and queue service",
-  "Release a monitored AI evidence service",
-  "Reproduce, defend and hand off a result",
-];
+import { catalog } from "../../course/catalog";
 function comingUp(n: Entry) {
   if (n.ontology) return n.ontology.task;
   if (n.skill)
@@ -85,7 +80,7 @@ export function Roadmap({
   log: Log;
   go: (i: number) => void;
 }) {
-  const i = n?.si ?? 23,
+  const i = n?.si ?? subjects.length - 1,
     s = subjects[i],
     a = n?.flow;
   const syllabus = syllabi[i];
@@ -357,7 +352,7 @@ export function Finish({
         {n.kind === "cap" && (
           <div className="jr-green">
             <CheckCircle2 size={18} />
-            {stageGoals[s.stage]}
+            {catalog.stages[s.stage].goal}
           </div>
         )}
         {next ? (

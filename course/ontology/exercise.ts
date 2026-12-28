@@ -1,3 +1,4 @@
+import { catalog } from "../catalog.ts";
 import type { Log } from "../engine.ts";
 const tr = "https://www.w3.org/TR/";
 const h = "@prefix h: <urn:harbor:> .\n";
@@ -161,7 +162,7 @@ export const manuals = (f: Filing) => [
       ? "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/"
       : "https://rdflib.readthedocs.io/en/stable/",
 ];
-export function graphFiles(log: Log, subject = 24) {
+export function graphFiles(log: Log, subject = catalog.count) {
   return Object.fromEntries(
     files
       .filter(

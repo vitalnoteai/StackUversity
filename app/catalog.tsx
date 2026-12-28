@@ -151,7 +151,7 @@ export function Catalog({
           <ArrowLeft size={16} />
           Campus
         </button>
-        <span>24 subjects</span>
+        <span>{subjects.length} subjects</span>
       </div>
       <h1>Skill catalog</h1>
       <p>

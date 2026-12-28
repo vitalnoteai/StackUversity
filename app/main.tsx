@@ -3,6 +3,8 @@ import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "./globals.css";
 import "./academy.css";
 import "./studio.css";
+import "./invention.css";
+import "./rollout.css";
 import "./residency/work.css";
 import "./journey/route.css";
 import "./access.css";

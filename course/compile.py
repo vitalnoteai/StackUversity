@@ -2,6 +2,7 @@
 Never execute submissions, learner drafts or user progress in this build script."""
 import json, pathlib,sys,io,contextlib, math, re, os
 base=pathlib.Path(__file__).parent
+subject_ids = [s['id'] for s in json.loads((base/'catalog.json').read_text())['subjects']]
 sys.path.insert(0,str(base.parent/"public"/"ontology.zip"))
 def same(a,b):
     if isinstance(a,bool) or isinstance(b,bool):return a is b
@@ -17,7 +18,7 @@ def call(f,x):
     return json.loads(json.dumps(out,allow_nan=False))
 def check(a):
     title=a['title']
-    assert 1<=a['s']<=24 and re.fullmatch('[a-z0-9-]+',a['key']) and len(a['key'])<46,title
+    assert a['s'] in subject_ids and re.fullmatch('[a-z0-9-]+',a['key']) and len(a['key'])<46,title
     assert len(a['why'])>120 and len(a['er'])>25 and len(a['steps'])>=2 and len(a['field'])>=3 and a['hint'] and a['trap'] and len(a['task'])>30,title
     assert len(a['refs']) and all(r.startswith('https://') for r in a['refs']),title
     with contextlib.redirect_stdout(io.StringIO()) as f: exec(a['demo'],{})
@@ -45,7 +46,7 @@ def main():
         try:result.append(check(a))
         except Exception as e:print(a['s'],a['key'],str(e));raise
     if '--draft' not in sys.argv:
-        for i in range(1,25):assert sum(x['s']==i for x in data)>=5,i
+        for i in subject_ids:assert sum(x['s']==i for x in data)>=5,i
     (base/'studio.json').write_text(json.dumps(result,separators=(',',':'),ensure_ascii=False)+'\n')
     print(len(data),'workshops.',sum(len(x['tests']) for x in data),'distinct input cases. Good, faulty and demo code tested.')
 if __name__=='__main__':main()

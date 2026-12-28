@@ -7,6 +7,7 @@ import {
   reviews,
   verifyProof,
 } from "./engine.ts";
+import { catalog } from "./catalog.ts";
 import { kickoff, command } from "./build-start.ts";
 import { milestones } from "./milestones.ts";
 import { verifier } from "./verifier.ts";
@@ -18,7 +19,12 @@ import path from "node:path";
 process.chdir(import.meta.dirname);
 const sources = JSON.parse(fs.readFileSync("references.json")),
   data = [],
-  total = +process.argv[2] || 24;
+  total =
+    process.argv[2] === undefined ? catalog.count : Number(process.argv[2]);
+assert(
+  Number.isInteger(total) && total >= 1 && total <= catalog.count,
+  "Specify a subject count from 1 to " + catalog.count,
+);
 const report = [];
 const deep = Object.assign(
   {},
@@ -34,9 +40,6 @@ const openings = Object.assign(
     .filter((f) => f.endsWith(".json"))
     .map((f) => JSON.parse(fs.readFileSync("openings/" + f))),
 );
-const originalCount = [
-  15, 10, 7, 10, 6, 6, 14, 11, 7, 8, 6, 6, 7, 6, 6, 6, 6, 8, 11, 5, 6, 6, 6, 5,
-];
 const workstation = new Map();
 for (const g of JSON.parse(fs.readFileSync("workstations.json"))) {
   const refs = g.src.split(" ").map((key) => {
@@ -63,7 +66,7 @@ for (let id = 1; id <= total; id++) {
     .trim()
     .split(/\r?\n/)
     .filter(Boolean);
-  const stage = [4, 11, 20, 24].findIndex((j) => j >= id);
+  const stage = catalog.stageFor(id);
   const subject = { id, stage, name, lessons: [] },
     linesReport = [];
   const inserted = openings[id] || [];
@@ -235,12 +238,12 @@ for title,body,expected in json.load(sys.stdin):
   assert.ok(
     subject.project &&
       subject.lessons.length >= 4 &&
-      [4, 11, 20, 24].includes(id) === !!subject.capstone,
+      catalog.ends.includes(id) === !!subject.capstone,
     name,
   );
   assert.equal(
     subject.lessons.length,
-    originalCount[id - 1] + inserted.length,
+    catalog.subjects[id - 1].baseLessons + inserted.length,
     subject.name,
   );
   data.push(subject);
@@ -345,7 +348,7 @@ for title,body,expected in json.load(sys.stdin):
 }
 
 const allLabs = data.flatMap((s) => s.lessons);
-if (total === 24) {
+if (total === catalog.count) {
   for (const title of [...Object.keys(deep), ...workstation.keys()])
     assert.equal(
       allLabs.filter((l) => l.title === title).length,
@@ -425,13 +428,15 @@ fs.writeFileSync(
   "../PROGRESS.md",
   "# StackUversity course progress\n\n" +
     total +
-    "/24 subjects authored in sequence. " +
+    "/" +
+    catalog.count +
+    " subjects authored in sequence. " +
     lessons.length +
     " skills, " +
     nodes.length +
     " checkpoints. " +
-    (total === 24
-      ? "All four stages have guided first runs, device instructions, worked walkthroughs and transfer questions. See HANDOFF.md for validation scope and remaining limits."
+    (total === catalog.count
+      ? "All stages have guided first runs, device instructions, worked walkthroughs and transfer questions. See HANDOFF.md for validation scope and remaining limits."
       : "Next subject " + (total + 1) + ". Continue in numeric order.") +
     "\n\nRun node course/check.mjs " +
     total +

@@ -1,3 +1,4 @@
+import { catalog } from "./catalog.ts";
 import { originalKey, replayPlan } from "./journey/originals.ts";
 // Author-side variations used to validate that all 18 new requirements are reachable.
 import {
@@ -163,7 +164,7 @@ export async function checkVariations(run, validateZip) {
       value: { ...p, revision: 4 },
     };
     const replay = replayPlan(cap, accepted);
-    assert.equal(replay.length, cap === "24-cap-0" ? 4 : 1);
+    assert.equal(replay.length, cap === catalog.finalCapstone ? briefs.length : 1);
     assert.equal(replay.at(-1).version, 3);
     assert.equal(replay.at(-1).error, "");
     p.specs[0][1] = "wrong";
