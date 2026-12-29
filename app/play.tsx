@@ -1,4 +1,7 @@
 "use client";
+import { CoreChallenge } from "./core-challenge";
+import { PracticePlayground } from "./practice-playground";
+import { useTeacher, labHints } from "./teacher";
 import { ExamPractice } from "./exam-practice";
 import { Editor } from "./editor";
 import { Beginner, EditCheck } from "./primer";
@@ -218,6 +221,7 @@ export function Play({
     !past ? log[draft]?.value?.typed || "" : "",
   );
   const [pause, pauseExam] = useState(false);
+  const teacher = useTeacher();
   const [fail, miss] = useState(false);
   const [saved, success] = useState(false);
   const guided = normal || (exam && !isRev);
@@ -315,9 +319,11 @@ export function Play({
   }
   function submit() {
     if (!check(typed, p.answer, !!l.primer && p.prediction)) {
+      if (!primer) teacher.hint(labHints("", "assessment", p.prediction));
       miss(true);
       return;
     }
+    teacher.clear();
     if (pos + 1 === count) {
       finish();
       return;
@@ -464,6 +470,42 @@ export function Play({
                     go={go}
                     part={part}
                     setup={curriculum[node.si].lessons[0]}
+                  />
+                ) : normal && !primer ? (
+                  <CoreChallenge
+                    title={l.title}
+                    second={pos === 1}
+                    draft={submission}
+                    prior={typed}
+                    proceed={() => {
+                      setPos(1);
+                      if (!past)
+                        save(draft, {
+                          position: 1,
+                          typed,
+                          program: submission,
+                        });
+                      requestAnimationFrame(() =>
+                        document
+                          .getElementById("exercise")
+                          ?.scrollIntoView({ block: "start" }),
+                      );
+                    }}
+                    write={(program) => {
+                      keep(program);
+                      if (!past) save(draft, { position: 1, typed, program });
+                    }}
+                    finish={() => finish()}
+                    tutor={
+                      <Guide
+                        l={{
+                          ...l,
+                          hint: "Change one input in Practice. Compare the new result with the old one and trace the first difference.",
+                        }}
+                        task={l.title}
+                        predict={pos === 0}
+                      />
+                    }
                   />
                 ) : (
                   <div className={"split workbook " + (normal ? "" : "solo")}>
@@ -631,6 +673,7 @@ export function Play({
                         setup={curriculum[node.si].lessons[0]}
                       />
                     )}
+                    {teacher.popup}
                   </div>
                 )}
               </>
@@ -689,8 +732,22 @@ function ExamStudy({
       {part === 0 && topicsMenu}
       <Teaching
         key={id}
-        practice={<ExamPractice node={node} log={log} save={save} />}
-        topics={topicsMenu}
+        practice={
+          <>
+            {topicsMenu}
+            <PracticePlayground
+              key={id}
+              id={id}
+              l={lesson}
+              log={log}
+              save={save}
+            />
+            <details className="steps">
+              <summary>Optional exam rehearsal</summary>
+              <ExamPractice node={node} log={log} save={save} />
+            </details>
+          </>
+        }
         id={id}
         l={lesson}
         log={log}

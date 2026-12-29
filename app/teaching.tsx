@@ -14,13 +14,14 @@ import {
   Copy,
 } from "lucide-react";
 import type { Lab, Log } from "../course/engine";
-import { LessonPractice } from "./practice-questions";
+import { PracticePlayground } from "./practice-playground";
 import LabEditor from "./lab";
 import { Snippet } from "./snippet";
 import {
   Comparison,
   ExampleInspector,
   OriginalOutput,
+  RunExample,
   PracticePad,
   Rich,
 } from "./learning-example";
@@ -249,6 +250,7 @@ export function Teaching({
             <Rich s={t.foundation} />
           </p>
           <ExampleInspector key={id} l={l} />
+          <RunExample key={"run-" + id} l={l} />
           {notes}
         </section>
         <section className="card learn">
@@ -260,6 +262,12 @@ export function Teaching({
           </p>
           {common}
           <Comparison l={l} key={id} />
+          <div className="callout pitfall">
+            <div className="tag">Easy to miss</div>
+            <p>
+              <Rich s={t.trap} />
+            </p>
+          </div>
           {references}
           <button className="primary advance" onClick={() => go(1)}>
             <Play size={16} /> Open the practice editor
@@ -277,8 +285,20 @@ export function Teaching({
             </div>
           </div>
           {practice ?? (
-            <LessonPractice key={id} id={id} l={l} log={log} save={save} />
+            <PracticePlayground key={id} id={id} l={l} log={log} save={save} />
           )}
+          {!practice &&
+            [0, 1].some((i) => log["draft.drill." + id + "-" + i]?.value) && (
+              <details className="steps">
+                <summary>Previous practice notes</summary>
+                {[0, 1].map((i) => {
+                  const value = log["draft.drill." + id + "-" + i]?.value;
+                  return typeof value === "string" && value ? (
+                    <pre key={i}>{value}</pre>
+                  ) : null;
+                })}
+              </details>
+            )}
           <details className="steps extra-editor">
             <summary>Explore the lesson example</summary>
             {topics}
@@ -336,12 +356,6 @@ export function Teaching({
                 <Rich s={t.explanation} />
               </p>
             </details>
-            <div className="callout pitfall">
-              <div className="tag">Easy to miss</div>
-              <p>
-                <Rich s={t.trap} />
-              </p>
-            </div>
           </details>
         </section>
         <section className="card learn">

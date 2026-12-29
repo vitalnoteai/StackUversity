@@ -1,0 +1,15 @@
+{
+  "Open a database and make a query": "SELECT 46 - 18 AS remaining;",
+  "Selecting rows with SQL": "SELECT code FROM departures WHERE platform = 4 ORDER BY code;",
+  "Keys & data modeling": "CREATE TABLE rides(id INTEGER PRIMARY KEY, station_id INTEGER REFERENCES stations(id)); INSERT INTO rides VALUES (51, 22);",
+  "Joining tables": "SELECT v.id, j.id FROM vehicles v JOIN journeys j ON j.vehicle_id=v.id ORDER BY j.id;",
+  "Aggregating data": "SELECT hub, COUNT(*) FROM drivers GROUP BY hub HAVING COUNT(*) >= 3 ORDER BY hub;",
+  "Postgres constraints": "CREATE TABLE bins(capacity INTEGER NOT NULL CHECK(capacity >= 0));",
+  "Indexes": "CREATE INDEX lookup ON visits(zone, arrival);",
+  "Transactions": "BEGIN; UPDATE runs SET seats=seats-4 WHERE id=42; COMMIT;",
+  "Query tuning": "EXPLAIN QUERY PLAN SELECT * FROM deliveries WHERE id=4;",
+  "pgvector distance": "SELECT name, (x-5)*(x-5)+(y-3)*(y-3) AS d2 FROM stations ORDER BY d2 LIMIT 2;",
+  "Migrations": "ALTER TABLE rooms ADD COLUMN capacity INTEGER;",
+  "Warehouse grain": "SELECT COUNT(DISTINCT parcel_id) FROM scans;",
+  "Data quality": "SELECT code FROM badges WHERE code IS NOT NULL GROUP BY code HAVING COUNT(*)>1 ORDER BY code;"
+}

@@ -1,3 +1,5 @@
+import { protectedCases } from "../course/paths/practice-lesson";
+import { hasLegacyAccess } from "../course/paths/sequence";
 import { brief } from "../course/paths/practice/brief";
 import { missing } from "../course/paths/practice/continuity";
 import { Composer, Repository, Mesh, Wiring } from "./models";
@@ -21,15 +23,15 @@ import names from "../course/paths/controls.json";
 import { execute } from "./lab";
 import { download } from "./play";
 
-export function FirstFile() {
+export function FirstFile({ filename = "first.py" }: { filename?: string }) {
   const [text, edit] = useState('print("Harbor")\n'),
     [status, tell] = useState("");
   return (
     <details>
-      <summary>Create and inspect first.py here</summary>
+      <summary>Create and inspect {filename} here</summary>
       <div className="st-review">
         <label>
-          first.py
+          {filename}
           <textarea
             value={text}
             maxLength={500}
@@ -40,11 +42,8 @@ export function FirstFile() {
             }}
           />
         </label>
-        <button
-          className="secondary"
-          onClick={() => download("first.py", text)}
-        >
-          Save first.py
+        <button className="secondary" onClick={() => download(filename, text)}>
+          Save {filename}
         </button>
         <label>
           Inspect saved file
@@ -55,9 +54,11 @@ export function FirstFile() {
               e.target.value = "";
               if (!file) return;
               try {
-                if (file.name !== "first.py")
+                if (file.name !== filename)
                   throw Error(
-                    "Keep the full name first.py. Remove any .txt suffix.",
+                    "Keep the full name " +
+                      filename +
+                      ". Remove any .txt suffix.",
                   );
                 if (
                   file.size > 2000 ||
@@ -411,7 +412,17 @@ export function Simulator({
       : ["Restore seconds", "Compile seconds"]);
   const prior = results.at(-1),
     before = results.at(-2);
-  const ready = new Set(results.map((x) => JSON.stringify(x.output))).size >= 2;
+  // Pending challenge answers must not surface in comparisons, history or
+  // downloaded runs. Keep all existing saved runs for replay after completion.
+  const reserved = protectedCases(o);
+  const protectedRun = (r: typeof current) =>
+    d.sequence?.done !== 4 &&
+    !hasLegacyAccess(d) &&
+    reserved({ input: r.input, expected: r.output });
+  const visible = results.filter((r) => !protectedRun(r));
+  const ready = new Set(visible.map((x) => JSON.stringify(x.output))).size >= 2;
+  const withheld =
+    "This result is available after the challenge. Use Practice to explore other inputs.";
   const recorded = prior && prior.input === current.input;
   return (
     <div className="st-review">
@@ -462,6 +473,7 @@ export function Simulator({
           <div className="st-actions">
             <button
               className="primary"
+              disabled={protectedRun(current)}
               onClick={() => {
                 say("");
                 update({ controls: c, trials: [...history, c].slice(-8) });
@@ -480,13 +492,15 @@ export function Simulator({
             </button>
           </div>
           <div className="jr-note" role="status">
-            {recorded ? (
+            {protectedRun(current) ? (
+              <span>{withheld}</span>
+            ) : recorded ? (
               <>
                 <strong>{current.scenario} · result</strong>
                 {Object.entries(prior.output).map(([k, v]) => (
                   <code key={k}>
                     {k} ·{" "}
-                    {before && before.output[k] !== v
+                    {before && !protectedRun(before) && before.output[k] !== v
                       ? String(before.output[k]) + " → "
                       : ""}
                     {String(v)}
@@ -496,7 +510,7 @@ export function Simulator({
             ) : (
               <span>Predict the result, then run the current input.</span>
             )}
-            {recorded && !ready && (
+            {recorded && !protectedRun(current) && !ready && (
               <p>Change one setting and run again to compare effects.</p>
             )}
           </div>
@@ -529,7 +543,7 @@ export function Simulator({
               <code>
                 {r.input}
                 {"\n"}
-                {JSON.stringify(r.output)}
+                {protectedRun(r) ? withheld : JSON.stringify(r.output)}
               </code>
               <button
                 className="link"
@@ -599,7 +613,12 @@ export function Simulator({
                   lesson: o.id,
                   format: finished ? "studio-2" : "studio-1",
                   file: include ? copy : undefined,
-                  runs: ready ? replay(o, history) : [],
+                  runs: ready
+                    ? replay(
+                        o,
+                        visible.map((r) => r.controls),
+                      )
+                    : [],
                   workshop: finished
                     ? {
                         format: "workshop-2",

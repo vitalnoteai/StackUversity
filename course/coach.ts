@@ -159,7 +159,7 @@ export const labGuides: Record<string, [string, string]> = {
   ],
   lab17: [
     "Define the named function with the requested inputs. Return its result inside the definition. Call and display it at the left margin.",
-    "A grader may call the function again with other values. Keep it independent of variables outside the definition.",
+    "Try changing the numbers in Practice. Does the function use the arguments you pass in?",
   ],
   lab18: [
     "Set a starting total before the loop. Update it only for qualifying items. Display once after leaving the loop.",
@@ -198,7 +198,7 @@ export const labGuides: Record<string, [string, string]> = {
     "Test a full box and one extra item. Exact multiples can hide an incorrect rounding rule.",
   ],
   lab27: [
-    "Define the requested function with the exact parameter name. Annotate both input and result. Call it and display the returned number.",
+    "Name the function size. In Practice, try describing its input and return type with annotations. Compare the result with and without them.",
     "Annotations describe a contract. The function body still needs to produce the promised type.",
   ],
 };
@@ -209,11 +209,11 @@ export function action(n: Entry) {
   if (n.part === "break")
     return "Compare the actual result of each call with its expected return. Select the single mismatched case, then choose Check case.";
   if (n.part === "test")
-    return "Keep the test(candidate) header. Write indented assertions for at least two different inputs below, including the failing case. Run tests to check both implementations.";
+    return "Write test(candidate) for the supplied call. The test should accept the correct result and expose the defect.";
   if (n.part === "implement")
-    return "Edit the body of solve(x). Return a value for each input and choose Run tests. Hidden inputs check that your rule generalizes.";
+    return "Return the result from solve(x) for the supplied input and choose Run tests.";
   if (n.part === "field")
-    return "Predict what your saved code will return. Run the comparison and record what the result tells you.";
+    return "Check your saved code on the supplied call. Record what the result tells you.";
   if (n.practical)
-    return "Write a complete solve(x) function. Return the requested value for each input, then run the full test set.";
+    return "Write solve(x) for the supplied input, then check the result.";
 }

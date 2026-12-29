@@ -1,0 +1,135 @@
+{
+  "Open a database and make a query": {
+    "engine": "SQL",
+    "input": "A coach has 46 seats. A group takes 18 seats.\nThe database starts empty.",
+    "question": "Which quantity should the report show?",
+    "correct": "Seats still available",
+    "contrast": "Seats already taken",
+    "task": "Use a SQLite query to calculate how many seats remain. Return one row with one number. Any column label is fine.",
+    "target": "28"
+  },
+  "Selecting rows with SQL": {
+    "engine": "SQL",
+    "input": "departures(platform INTEGER, code TEXT)\n4  Gold\n6  Blue\n4  Aqua\n9  Pink",
+    "question": "The departure board is for platform 4. What determines whether a row belongs?",
+    "correct": "The platform number",
+    "contrast": "The first letter of the code",
+    "task": "Return only the codes for platform 4, in alphabetical order, one code per row.",
+    "setup": "CREATE TABLE departures(platform INTEGER, code TEXT); INSERT INTO departures VALUES (4,'Gold'),(6,'Blue'),(4,'Aqua'),(9,'Pink');",
+    "target": "Aqua\nGold"
+  },
+  "Keys & data modeling": {
+    "engine": "SQL",
+    "input": "stations(id INTEGER PRIMARY KEY)\n14\n22\n\nForeign key enforcement is on. The rides table does not exist yet.",
+    "question": "Can two different rides start at the same station?",
+    "correct": "Yes, the station can be shared",
+    "contrast": "No, each station can serve only one ride",
+    "task": "Create rides with an integer primary key id and an integer station_id linked to stations.id by a foreign key. Insert just ride 51 at station 22. Leave foreign keys enabled. The saved schema and row are checked.",
+    "setup": "PRAGMA foreign_keys=ON; CREATE TABLE stations(id INTEGER PRIMARY KEY); INSERT INTO stations VALUES (14),(22);",
+    "check": "SELECT (SELECT foreign_keys FROM pragma_foreign_keys), (SELECT COUNT(*) FROM pragma_table_info('rides') WHERE pk>0), EXISTS(SELECT 1 FROM pragma_table_info('rides') WHERE lower(name)='id' AND pk=1 AND upper(type) LIKE '%INT%'), EXISTS(SELECT 1 FROM pragma_table_info('rides') WHERE lower(name)='station_id' AND upper(type) LIKE '%INT%'), EXISTS(SELECT 1 FROM pragma_foreign_key_list('rides') WHERE lower(\"table\")='stations' AND lower(\"from\")='station_id' AND lower(coalesce(\"to\",'id'))='id'); SELECT id, station_id FROM rides;",
+    "target": "1\t1\t1\t1\t1\n51\t22"
+  },
+  "Joining tables": {
+    "engine": "SQL",
+    "input": "vehicles(id INTEGER)\n21\n24\n29\n\njourneys(id INTEGER, vehicle_id INTEGER)\n103  24\n101  21\n102  24\n104  38",
+    "question": "The report needs only matches. Should a vehicle with no recorded journey appear?",
+    "correct": "Omit it",
+    "contrast": "Include it with a blank journey",
+    "task": "Match each journey to an existing vehicle. Return vehicle ID then journey ID, one row per match, ordered by journey ID from lowest to highest.",
+    "setup": "CREATE TABLE vehicles(id INTEGER); INSERT INTO vehicles VALUES (21),(24),(29); CREATE TABLE journeys(id INTEGER, vehicle_id INTEGER); INSERT INTO journeys VALUES (103,24),(101,21),(102,24),(104,38);",
+    "target": "21\t101\n24\t102\n24\t103"
+  },
+  "Aggregating data": {
+    "engine": "SQL",
+    "input": "drivers(hub TEXT)\nElm\nOak\nElm\nAsh\nElm\nOak\nAsh\nAsh\nElm",
+    "question": "When deciding whether a hub meets the staffing threshold, what should you count?",
+    "correct": "All drivers in that hub",
+    "contrast": "All hubs together",
+    "task": "Return the hub and its driver count for each hub with at least three drivers. Sort alphabetically by hub.",
+    "setup": "CREATE TABLE drivers(hub TEXT); INSERT INTO drivers VALUES ('Elm'),('Oak'),('Elm'),('Ash'),('Elm'),('Oak'),('Ash'),('Ash'),('Elm');",
+    "target": "Ash\t3\nElm\t4"
+  },
+  "Postgres constraints": {
+    "engine": "SQL",
+    "input": "A depot is adding a bins table. Each bin has a known capacity, even when it is empty.\nThe SQLite database starts empty.",
+    "question": "Does a missing capacity mean the same thing as a measured capacity of zero?",
+    "correct": "No, a missing measurement is unknown",
+    "contrast": "Yes, both describe a measured value",
+    "task": "Using SQLite constraints also supported in PostgreSQL, create an empty bins table with an integer capacity column. Allow zero and positive quantities. Reject NULL and negatives. The check attempts NULL, -3, 0 and 11 in that order.",
+    "check": "SELECT COUNT(*), EXISTS(SELECT 1 FROM pragma_table_info('bins') WHERE lower(name)='capacity' AND upper(type) LIKE '%INT%') FROM bins; INSERT OR IGNORE INTO bins(capacity) VALUES (NULL),(-3),(0),(11); SELECT capacity FROM bins ORDER BY capacity;",
+    "target": "0\t1\n0\n11"
+  },
+  "Indexes": {
+    "engine": "SQL",
+    "input": "visits(zone TEXT, arrival INTEGER)\nWest  8\nEast  15\nWest  17\n\nThere are no indexes yet.",
+    "question": "A search specifies an exact zone and an arrival time range. Which column has an equality condition?",
+    "correct": "zone",
+    "contrast": "arrival",
+    "task": "Create a non-unique index covering all visit rows, with the equality column first and the range column second. Choose any index name. The database index is checked directly.",
+    "setup": "CREATE TABLE visits(zone TEXT, arrival INTEGER); INSERT INTO visits VALUES ('West',8),('East',15),('West',17);",
+    "check": "SELECT EXISTS(SELECT 1 FROM pragma_index_list('visits') AS i JOIN pragma_index_info(i.name) AS a ON a.seqno=0 JOIN pragma_index_info(i.name) AS b ON b.seqno=1 WHERE i.partial=0 AND i.\"unique\"=0 AND lower(a.name)='zone' AND lower(b.name)='arrival');",
+    "target": "1"
+  },
+  "Transactions": {
+    "engine": "SQL",
+    "input": "runs(id INTEGER, seats INTEGER)\n42  15\n54  10\n\nA group has reserved four seats on run 42.",
+    "question": "What would happen to a seat update if its transaction were rolled back?",
+    "correct": "The earlier count would be restored",
+    "contrast": "The update would become permanent",
+    "task": "Reduce the available seats on run 42 by four. Keep the reservation, leave the other run unchanged and finish any transaction you open. The saved rows are checked after your script ends.",
+    "setup": "CREATE TABLE runs(id INTEGER, seats INTEGER); INSERT INTO runs VALUES (42,15),(54,10);",
+    "check": "SELECT id, seats FROM runs ORDER BY id;",
+    "target": "42\t11\n54\t10"
+  },
+  "Query tuning": {
+    "engine": "SQL",
+    "input": "deliveries(id INTEGER PRIMARY KEY, boxes INTEGER)\n4  11\n6  15\n\nOnly the primary key is indexed.",
+    "question": "Which request can use the existing key for a direct lookup?",
+    "correct": "Find one delivery by its ID",
+    "contrast": "Find all deliveries with more than ten boxes",
+    "task": "Ask SQLite to display the query plan for looking up one delivery by its primary key. Use either listed ID. Return a single plan step. Only its access method matters, not plan numbers or table aliases.",
+    "setup": "CREATE TABLE deliveries(id INTEGER PRIMARY KEY, boxes INTEGER); INSERT INTO deliveries VALUES (4,11),(6,15);",
+    "target": "SEARCH USING INTEGER PRIMARY KEY (rowid=?)"
+  },
+  "pgvector distance": {
+    "engine": "SQL",
+    "input": "stations(name TEXT, x INTEGER, y INTEGER)\nElm  8  6\nBay  2  1\nPier  5  4\nMill  7  2\n\nTarget point (5, 3)",
+    "question": "Can you rank nonnegative Euclidean distances by their squares without changing the order?",
+    "correct": "Yes, the order is preserved",
+    "contrast": "No, the order is reversed",
+    "task": "Use SQLite arithmetic to model a pgvector nearest-neighbor search. Return the two closest stations to (5, 3), nearest first. Include the station name then the squared Euclidean distance.",
+    "setup": "CREATE TABLE stations(name TEXT, x INTEGER, y INTEGER); INSERT INTO stations VALUES ('Elm',8,6),('Bay',2,1),('Pier',5,4),('Mill',7,2);",
+    "target": "Pier\t1\nMill\t5"
+  },
+  "Migrations": {
+    "engine": "SQL",
+    "input": "rooms(id INTEGER)\n12\n25\n\nCapacity has never been measured for these rooms.",
+    "question": "Which change keeps the existing room records available?",
+    "correct": "Extend the current table",
+    "contrast": "Discard the table and its rows",
+    "task": "Add a nullable integer column named capacity to rooms. Preserve both IDs and leave capacity unknown for existing and future rows unless supplied. The resulting schema and records are checked.",
+    "setup": "CREATE TABLE rooms(id INTEGER); INSERT INTO rooms VALUES (12),(25);",
+    "check": "SELECT EXISTS(SELECT 1 FROM pragma_table_info('rooms') WHERE lower(name)='capacity' AND upper(type) LIKE '%INT%' AND \"notnull\"=0 AND (dflt_value IS NULL OR upper(dflt_value)='NULL')); SELECT id,capacity FROM rooms ORDER BY id;",
+    "target": "1\n12\tNULL\n25\tNULL"
+  },
+  "Warehouse grain": {
+    "engine": "SQL",
+    "input": "scans(parcel_id INTEGER)\n17\n23\n17\n35\n23\n40\n17",
+    "question": "A parcel may have several scans. What does one row represent?",
+    "correct": "One scan event",
+    "contrast": "One complete parcel history",
+    "task": "Count the different parcels represented by the scans. Return only one number, counting each parcel once.",
+    "setup": "CREATE TABLE scans(parcel_id INTEGER); INSERT INTO scans VALUES (17),(23),(17),(35),(23),(40),(17);",
+    "target": "4"
+  },
+  "Data quality": {
+    "engine": "SQL",
+    "input": "badges(code TEXT)\nP4\nNULL\nA1\nP4\nNULL\nW7\nW7\nW7\nC3",
+    "question": "Missing codes do not identify badges. Should repeated missing values appear as a duplicate code?",
+    "correct": "Exclude missing values",
+    "contrast": "Include a missing-value group",
+    "task": "Find each non-null code that occurs more than once. Return the code column only, once per duplicate code, in alphabetical order.",
+    "setup": "CREATE TABLE badges(code TEXT); INSERT INTO badges VALUES ('P4'),(NULL),('A1'),('P4'),(NULL),('W7'),('W7'),('W7'),('C3');",
+    "target": "P4\nW7"
+  }
+}

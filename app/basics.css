@@ -523,3 +523,34 @@
   width: 100%;
   min-width: 0;
 }
+
+.teacher-dialog {
+  box-sizing: border-box;
+  width: min(26rem, calc(100vw - 32px));
+  max-height: 84dvh;
+  overflow: auto;
+  margin: auto;
+  border: 1px solid #666;
+  border-radius: 18px;
+  padding: 20px;
+  background: #191919;
+  color: #f5f1e6;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  box-shadow: 0 18px 60px #000a;
+}
+.teacher-dialog::backdrop { background: #000b; }
+.teacher-dialog .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.teacher-dialog .actions button { flex: 1 1 auto; }
+.interpret-options {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.interpret-options .secondary {
+  justify-content: start;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}

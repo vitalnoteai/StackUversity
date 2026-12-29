@@ -6,6 +6,57 @@ if (window.parent !== window && self.origin === "null") addEventListener("messag
   const src = native
     ? (assets.length ? [assets[0], "\n", program] : [program])
     : [assets[0], "\n", assets[1], "\n", assets[2]]
+  // Chromium can give an opaque blob worker getRandomValues but no
+  // SubtleCrypto. Use the isolated frame's native API for this exercise.
+  // No learner code runs in the frame. Each request gets its own reply port.
+  const webCrypto = engine === "JavaScript" && program.includes("crypto.subtle")
+  if (webCrypto) src.unshift(`
+    if (!self.crypto.subtle) {
+      function invoke(method, args) {
+        return new Promise((resolve,reject) => {
+          const channel = new MessageChannel()
+          channel.port1.onmessage = ({data}) => {
+            channel.port1.close()
+            if (data.error) reject(Error(data.error))
+            else resolve(data.result)
+          }
+          self.postMessage({cipherOperation:method,args},[channel.port2])
+        })
+      }
+      Object.defineProperty(self.crypto,"subtle",{value:{
+        generateKey:(...args)=>invoke("generateKey",args),
+        encrypt:(...args)=>invoke("encrypt",args),
+        decrypt:(...args)=>invoke("decrypt",args)
+      }})
+    }
+  `)
+  // Keys stay in this disposable frame. A CryptoKey cannot be cloned into
+  // a worker in which the Web Crypto interface is unavailable.
+  const keys=[]
+  let operations = 0
+  async function cipher({data,ports}) {
+    const [port]=ports
+    try {
+      const method=data.cipherOperation, args=data.args
+      if (++operations>64 || !Array.isArray(args) || args.length!==3 ||
+          args[0]?.name!=="AES-GCM" || !["generateKey","encrypt","decrypt"].includes(method))
+        throw Error("This exercise supports short AES-GCM runs only.")
+      if (method==="generateKey") {
+        if (args[1]!==false) throw Error("Use a non-extractable practice key.")
+        const key=await crypto.subtle.generateKey(...args)
+        port.postMessage({result:{slot:keys.push(key)-1}})
+      } else {
+        const slot=args[1]?.slot
+        if (!Number.isInteger(slot) || !keys[slot] || !(args[2]?.byteLength<=65536))
+          throw Error("Use a temporary key and at most 64 KB of practice data.")
+        const result=await crypto.subtle[method](args[0],keys[slot],args[2])
+        port.postMessage({result})
+      }
+    } catch(error) {
+      port.postMessage({error:String(error.message||error)})
+    } finally { port.close() }
+  }
+
   const address = URL.createObjectURL(new Blob(src, {type:"text/javascript"}))
   const worker = new Worker(address)
   const limit = !native && assets.length > 6 ? 28000 : 8000
@@ -25,6 +76,7 @@ if (window.parent !== window && self.origin === "null") addEventListener("messag
   }
   // Only the trusted Python loader can start the execution clock, once.
   worker.onmessage = event => {
+    if (webCrypto && event.data?.cipherOperation && event.ports?.length) return cipher(event)
     if (starting && event.data?.pythonReady === true) {
       startClock()
       return

@@ -26,6 +26,7 @@ export function Operations({
   draft: d,
   update: u,
   finish,
+  coach,
   handoff,
 }: Props & { handoff?: Controls & { page: string; report: string } }) {
   const i = work.i,
@@ -35,7 +36,11 @@ export function Operations({
     b = h.at(-1)!,
     c: Controls = d.control || startControls;
   const [live, start] = useState(false),
-    [hint, show] = useState("");
+    [hint, setHint] = useState("");
+  function show(message: string) {
+    setHint(message);
+    if (message) coach?.();
+  }
   function tick() {
     if (b.t < 24) u({ history: [...h, simulate(i, c, b)] });
   }
@@ -295,6 +300,7 @@ export function Dispatch({
   draft: d,
   update: u,
   finish,
+  coach,
   practice,
   localDrill = false,
 }: Props & { localDrill?: boolean }) {
@@ -360,6 +366,7 @@ export function Dispatch({
       if (data.state) set(data.state);
       if (data.mode) change(data.mode);
       if (!res.ok) {
+        if (res.status === 400 || res.status === 422) coach?.();
         msg(
           res.status === 409
             ? "Another session changed the release. Refresh before retrying."
@@ -367,6 +374,7 @@ export function Dispatch({
         );
         return;
       }
+      if (action === "probe" && data.sample?.mismatches) coach?.();
       record(data.sample);
       const event =
         action +

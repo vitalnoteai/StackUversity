@@ -1,6 +1,7 @@
 "use client";
 import { languageFor } from "./editing";
 import { Editor } from "./editor";
+import { labHints, useTeacher } from "./teacher";
 import { zipSync, strToU8 } from "fflate";
 import { graphProject } from "../course/ontology/project";
 import { useEffect, useRef, useState } from "react";
@@ -671,6 +672,7 @@ function Desk({
     [entry, setEntry] = useState(p.input);
   const [remove, confirmRemove] = useState(false),
     [wrap, setWrap] = useState(false);
+  const teacher = useTeacher();
   const cancel = useRef<() => void>(() => {});
   useEffect(() => () => cancel.current(), []);
   const node = builds.find((n) => n.id === p.origin),
@@ -737,6 +739,11 @@ function Desk({
       choose(prior || scenarioKit(kit, drill!.goal), prior ? "draft" : "new");
     }
   }
+  function failed(message: string, tips?: string[]) {
+    result(message);
+    if (editing && (mission || original || deploy))
+      teacher.hint(tips ?? labHints(message, p.platform));
+  }
   function run(test = false) {
     cancel.current();
     say("");
@@ -745,7 +752,11 @@ function Desk({
     if (test && original) {
       const bad = readyOriginal(p);
       if (bad) {
-        result(bad);
+        failed(bad, [
+          "Read your project brief next to the list of saved files. Which requirement is still missing evidence?",
+          "Trace one of your test inputs and describe its expected result in your own words.",
+          "Choose a boundary where the behavior changes. Does your test make that change visible?",
+        ]);
         return;
       }
     }
@@ -754,7 +765,11 @@ function Desk({
       if (test && msg.trim() === "PASS") {
         const issue = preflight(p);
         if (issue) {
-          result(issue);
+          failed(issue, [
+            "Check the package you would actually release. Which files or settings are available there?",
+            "Compare the saved configuration with the release requirements. Check file paths and names.",
+            "Trace startup from a clean copy. Which required dependency would be missing?",
+          ]);
           return;
         }
         if (mission && node) {
@@ -764,13 +779,19 @@ function Desk({
             if (!receipt) {
               approve("");
               record(undefined);
-              result(
+              failed(
                 "Module checks passed. The dispatch run stopped. " +
                   (raw.slice(0, 470) || "Run the checks again."),
+                [
+                  "The module passed on its own. Trace the value crossing the boundary into the dispatch system.",
+                  "Compare what the connection returns with the input your module expects.",
+                  "Trace one dispatch record through both functions. Find the first field whose value or type changes unexpectedly.",
+                ],
               );
               if (raw.includes("connect.py")) open(wireFile);
               return;
             }
+            teacher.clear();
             record(receipt);
             approve(signature);
             result(
@@ -788,6 +809,7 @@ function Desk({
           });
           return;
         }
+        teacher.clear();
         approve(signature);
         result(
           web
@@ -801,7 +823,18 @@ function Desk({
                   ? " Package checks cover files and selected settings. Rehearse the remaining steps manually."
                   : ""),
         );
-      } else result(msg.startsWith("OK\n") ? msg.slice(3) : msg);
+      } else if (!test && msg.startsWith("OK\n")) result(msg.slice(3));
+      else
+        failed(
+          msg,
+          web
+            ? [
+                "Compare the page structure with the requested behavior. Can you identify the main region and the controls it uses?",
+                "Check that the saved page references the files in this package, with the same spelling and capitalization.",
+                "Preview from a clean start and follow one user action from the control to the code that handles it.",
+              ]
+            : undefined,
+        );
     };
     if (p.platform === "Web") {
       if (test) finish(checkPage(p.files));
@@ -900,6 +933,7 @@ function Desk({
               : "Personal project";
   return (
     <main className="wrap studio desk">
+      {teacher.popup}
       <div className="st-bar">
         <button className="link" onClick={close}>
           <ArrowLeft size={17} />
@@ -1107,7 +1141,7 @@ function Desk({
               )}
             </>
           )}
-          {sample && (
+          {sample && (sample[0] || !(mission || deploy)) && (
             <div className="st-sample">
               {sample[0] && (
                 <>
@@ -1115,8 +1149,12 @@ function Desk({
                   <code>{sample[0]}</code>
                 </>
               )}
-              <small>EXPECTED RESULT</small>
-              <code>{sample[1]}</code>
+              {!mission && !deploy && (
+                <>
+                  <small>EXPECTED RESULT</small>
+                  <code>{sample[1]}</code>
+                </>
+              )}
             </div>
           )}
           {example && (

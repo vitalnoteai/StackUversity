@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { useTeacher } from "../teacher";
 import {
   CheckCircle2,
   Cpu,
@@ -259,6 +260,60 @@ export function Workplace({
     </main>
   );
 }
+function assignmentHints(lane: number, step: number) {
+  switch (lane) {
+    case 0:
+      return [
+        "Read each lead’s proposal and list the constraints it preserves.",
+        "Choose a boundary input on which the proposals disagree. What would each customer see?",
+        "Compare those outcomes with the contract. Which proposal keeps the guarantees the team already made?",
+      ];
+    case 1:
+      return [
+        "Read the two lead files side by side. Find the statement in each one that changes or uses the value.",
+        "Follow the operands from the first file to the second. Check the exact line you attached in each.",
+        "Which part of your claim can a reviewer verify from those two lines alone?",
+      ];
+    case 2:
+      return step === 6
+        ? [
+            "Check which policy is live and which is staged before changing the route.",
+            "Trace an order near the cutoff through the two policies. Where do the routes diverge?",
+            "Probe the latest revision after every change. Compare routing errors before proceeding.",
+          ]
+        : [
+            "Read the intervals in time order. Which metric changed first?",
+            "Compare attempted load, version changes and regional health before and after that interval.",
+            "Check the units of your impact estimate. Does it cover the whole incident?",
+          ];
+    case 3:
+      return step % 2 === 0
+        ? [
+            "Follow a single invocation from its index to its output.",
+            "Compare the calculation with the serial operation. Which input values contribute to this output?",
+            "Trace the last, partly filled group. Check the first index outside the valid range.",
+          ]
+        : [
+            "Trace which shard IDs reach the update. Compare them with the original manifest.",
+            "Compare a small partition with a large one. How much should each example contribute?",
+            "Check the first update before tracing the whole run. Look for omitted or repeated observations.",
+          ];
+    case 4:
+      return step === 4
+        ? [
+            "Read the registered claim again and locate the comparison threshold.",
+            "Compare the lower and upper ends of the shifted interval with that threshold.",
+            "Would the same conclusion hold at either endpoint? Limit your claim to the evidence.",
+          ]
+        : [
+            "Review your policy on two jobs with different deadlines. Which job is scheduled first?",
+            "Compare that ordering with the baseline and check the registered metric.",
+            "Replay from the saved plan. Look for any inputs or state that change between executions.",
+          ];
+    default:
+      return [];
+  }
+}
 export function Assignment({
   node: n,
   log,
@@ -276,6 +331,7 @@ export function Assignment({
   framed?: boolean;
   next: () => void;
 }) {
+  const teacher = useTeacher();
   const work = n.work!,
     { s, i, lane } = work,
     t = data[s - 1];
@@ -304,6 +360,7 @@ export function Assignment({
     );
   };
   const finish = (result: any) => {
+    teacher.clear();
     save(pk, result);
     save(dk, null);
     state.current = {};
@@ -320,6 +377,10 @@ export function Assignment({
     save,
     log,
     practice,
+    coach:
+      practice || lane === 5
+        ? undefined
+        : () => teacher.hint(assignmentHints(lane, i)),
     finish,
     jump,
   };
@@ -351,6 +412,7 @@ export function Assignment({
     );
   return (
     <main className="wrap wr wr-task">
+      {teacher.popup}
       {!framed && (
         <div className="wr-line">
           <button className="link" onClick={exit}>

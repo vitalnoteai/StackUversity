@@ -1,4 +1,5 @@
 "use client";
+import { useTeacher, labHints } from "./teacher";
 import { Editor } from "./editor";
 import { useEffect, useRef, useState } from "react";
 import { Grammar, errorTip } from "./grammar";
@@ -117,6 +118,7 @@ export default function Lab({
   judge?: (code: string) => string;
   onGrade?: (result: string, code: string) => void;
 }) {
+  const teacher = useTeacher();
   const predict = mode === "prediction";
   const semantic = filename.endsWith(".rq")
     ? "SPARQL"
@@ -152,6 +154,17 @@ export default function Lab({
       (out) => {
         display(out);
         pending(false);
+        if (!simple) {
+          if (
+            judge
+              ? !/^PASS(?: \d+)?$/.test(out.trim())
+              : /(?:Syntax|Name|Type|Indentation|Value|Reference)Error:/.test(
+                  out,
+                )
+          )
+            teacher.hint(labHints(out, engine, predict));
+          else teacher.clear();
+        }
         onGrade?.(out, program);
       },
       display,
@@ -312,6 +325,7 @@ export default function Lab({
           · MPL 2.0
         </small>
       )}
+      {teacher.popup}
     </div>
   );
 }

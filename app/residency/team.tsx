@@ -26,6 +26,7 @@ export function Team({
   draft: d,
   update: u,
   finish,
+  coach,
   read,
   jump,
 }: Props) {
@@ -49,11 +50,12 @@ export function Team({
   const version = d.tested === code;
   const ref = "HBR-" + String(s).padStart(3, "0");
   const choose = () => {
-    if (d.option !== t.plan[0])
+    if (d.option !== t.plan[0]) {
+      coach?.();
       warn(
         "That plan sacrifices part of the contract. Which input makes the two proposals disagree?",
       );
-    else finish({ plan: d.option, note: d.note, feedback: t.decision });
+    } else finish({ plan: d.option, note: d.note, feedback: t.decision });
   };
   const submit = () =>
     finish({

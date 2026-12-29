@@ -11,6 +11,7 @@ export type Props = {
   draft: any;
   update: (v: any) => void;
   finish: (v: any) => void;
+  coach?: () => void;
   log: Log;
   save: (k: string, v: any) => void;
   read: (lane: number, s: number, i: number) => any;

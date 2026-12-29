@@ -7,7 +7,7 @@ import { runInNewContext } from "node:vm";
 const run = readFileSync("public/runner.html", "utf8")
   .split("<script>")[1]
   .split("</script>")[0];
-function frame(engine, count) {
+function frame(engine, count, program = "") {
   let receive,
     worker,
     stopped = 0,
@@ -17,6 +17,7 @@ function frame(engine, count) {
   const parent = { postMessage: (t) => messages.push(t) };
   const context = {
     Blob,
+    crypto: globalThis.crypto,
     URL,
     parent,
     window: { parent },
@@ -44,11 +45,18 @@ function frame(engine, count) {
   runInNewContext(run, context);
   receive({
     source: parent,
-    data: { engine, assets: new Array(count).fill(""), program: "" },
+    data: { engine, assets: new Array(count).fill(""), program },
   });
   assert.equal(sent.notifyReady, engine === "Python");
   return {
     reply: (data) => worker.onmessage({ data }),
+    cipher: (cipherOperation, args) =>
+      new Promise((resolve) => {
+        worker.onmessage({
+          data: { cipherOperation, args },
+          ports: [{ postMessage: resolve, close() {} }],
+        });
+      }),
     clock: () => [...timers.values()],
     expire: () => [...timers.keys()][0](),
     result: (pattern) => {
@@ -78,6 +86,42 @@ for (const [engine, count, ms] of [
     f.result(success ? /^PASS$/ : /Run stopped/);
   }
 }
+// The opaque worker sees a disposable handle. The key stays in its
+// originating frame and is never exposed to the application.
+const secureFrame = frame("JavaScript", 0, "crypto.subtle");
+const { result: handle } = await secureFrame.cipher("generateKey", [
+  { name: "AES-GCM", length: 256 },
+  false,
+  ["encrypt", "decrypt"],
+]);
+assert.deepEqual(Object.keys(handle), ["slot"]);
+const params = {
+  name: "AES-GCM",
+  iv: crypto.getRandomValues(new Uint8Array(12)),
+};
+const bytes = new TextEncoder().encode("Practice");
+const { result: sealed } = await secureFrame.cipher("encrypt", [
+  params,
+  handle,
+  bytes,
+]);
+const { result: opened } = await secureFrame.cipher("decrypt", [
+  params,
+  handle,
+  sealed,
+]);
+assert.deepEqual(new Uint8Array(opened), bytes);
+assert(
+  (
+    await frame("JavaScript", 0, "crypto.subtle").cipher("encrypt", [
+      params,
+      handle,
+      bytes,
+    ])
+  ).error,
+);
+secureFrame.reply("PASS");
+secureFrame.result(/^PASS$/);
 const slow = frame("Python", 6);
 slow.expire();
 slow.result(/too long to start/);
