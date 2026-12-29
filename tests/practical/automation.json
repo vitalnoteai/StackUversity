@@ -1,0 +1,3 @@
+{
+  "daily-report": "import csv\nfrom pathlib import Path\nnames = []\ntry:\n    text = Path(\"tasks.csv\").read_text()\n    for row in csv.DictReader(text.splitlines()):\n        if row[\"state\"] == \"open\":\n            names.append(row[\"name\"].strip())\n    names.append(\"Total \" + str(len(names)))\n    Path(\"open.txt\").write_text(\"\\n\".join(names))\nexcept FileNotFoundError:\n    Path(\"open.txt\").write_text(\"No report\")"
+}

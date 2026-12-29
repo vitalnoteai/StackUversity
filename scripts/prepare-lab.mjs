@@ -91,3 +91,20 @@ await build({
   legalComments: "eof",
   minify: true,
 });
+
+// Build locally from dependencies already pinned in package-lock. No CDN or
+// third-party user code runs in the app context. Load these only for TS/JSX.
+const local=async (contents,file,globalName)=>build({
+  stdin:{contents, resolveDir:process.cwd()}, platform:"browser",bundle:true,format:"iife",
+  globalName,define:{"process.env.NODE_ENV":'"production"'},
+  outfile:fileURLToPath(new URL(file,advanced)),minify:true,legalComments:"inline",
+});
+await local(`export * as React from "react"; export {createRoot} from "react-dom/client"; export {flushSync} from "react-dom"`,
+  "lesson-ui.js","LessonUI");
+const lib=readFileSync(new URL("../node_modules/typescript/lib/lib.es5.d.ts",import.meta.url),"utf8");
+await local(`import {compile} from "./course/practical/compiler.ts";
+self.onmessage=({data})=>{
+  try{self.postMessage({code:compile(data.source,data.jsx,${JSON.stringify(lib)})})}
+  catch(error){self.postMessage({error:error.message})}
+}`,"lesson-compiler.js");
+copyFileSync(new URL("../node_modules/typescript/LICENSE.txt",import.meta.url),new URL("typescript-license.txt",advanced));

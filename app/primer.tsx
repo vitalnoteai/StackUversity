@@ -32,14 +32,14 @@ export function Output({
   );
 }
 
-function Diagram({ b }: { b: Primer }) {
+export function Diagram({ b, label="Read the code" }: { b: Pick<Primer,"parts"|"output">; label?:string }) {
   const [active, pick] = useState(0),
     [spaces, toggle] = useState(false);
   const part = b.parts[active];
   return (
     <div className="anatomy">
       <div className="between">
-        <strong>Read the code</strong>
+        <strong>{label}</strong>
         <button
           className="py-option"
           aria-pressed={spaces}

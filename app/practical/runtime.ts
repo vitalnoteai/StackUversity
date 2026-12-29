@@ -1,0 +1,62 @@
+import type { Lesson, Runtime } from "../../course/practical/model";
+import { workerProgram, pageProgram, type Mode } from "../../course/practical/run";
+import { execute } from "../lab";
+
+let ui: Promise<string> | undefined;
+function renderLibrary() {
+  return ui??=fetch("/engines/lesson-ui.js").then(r=>{
+    if(!r.ok)throw Error("The component library is unavailable. Reconnect and run again.");
+    return r.text();
+  }).catch(e=>{ui=undefined;throw e});
+}
+export const languages: Record<Runtime,string> = {
+  python:"Python",js:"JavaScript",ts:"TypeScript",react:"React · JSX",html:"Browser",sql:"SQLite"
+};
+export function runLab(
+  lesson: Lesson,
+  input: string,
+  mode: Mode,
+  show: (view:string,receive:(result:string)=>void)=>void,
+  done: (text:string)=>void,
+  status: (text:string)=>void,
+){
+  const lab=lesson.lab;
+  let stopped=false;
+  let dispose=()=>{};
+  const stop=()=>{stopped=true;dispose()};
+  const finish=(value:string)=>{
+    if(stopped)return;
+    stop();
+    done(value);
+  };
+  async function run(){
+    if(lab.kind==="workbench")throw Error("Use the practice controls");
+    let code=input;
+    if(lab.kind==="react"||lab.kind==="ts"){
+      const jsx=lab.kind==="react";
+      status("Compiling…");
+      code=await new Promise<string>((resolve,reject)=>{
+        const worker=new Worker("/engines/lesson-compiler.js");
+        const timer=setTimeout(()=>reject(Error("Compilation timed out. Check your connection and try again.")),20000);
+        dispose=()=>{clearTimeout(timer);worker.terminate()};
+        worker.onmessage=e=>{dispose();if(e.data.error)reject(Error(e.data.error));else resolve(e.data.code)};
+        worker.onerror=()=>reject(Error("Compiler unavailable. Reconnect and run again."));
+        worker.postMessage({source:input,jsx});
+      });
+    }
+    if(stopped)return;
+    if(lab.kind==="html"||lab.kind==="react"){
+      status("Opening preview…");
+      const runtime=lab.kind==="react"?await renderLibrary():"";
+      if(stopped)return;
+      const clock=setTimeout(()=>finish("Preview timed out. Check tags, component names and syntax."),10000);
+      dispose=()=>clearTimeout(clock);
+      show(pageProgram(lab,code,mode,runtime),finish);
+    }else{
+      const engine=lab.kind==="python"?"Python":lab.kind==="sql"?"SQL":"JavaScript";
+      dispose=execute(engine,workerProgram(lesson,code,mode),finish,status,finish);
+    }
+  }
+  run().catch(e=>finish(e instanceof Error?e.message:"Unable to start. Check your connection and try again."));
+  return stop;
+}

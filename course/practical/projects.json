@@ -1,0 +1,62 @@
+[
+  {
+    "title": "Python automation tool",
+    "goal": "Turn a list of tasks into a daily report of unfinished work.",
+    "brief": "Generate a report from a fresh input file, including repeated tasks and an empty file. Explain a failed test and fix it.",
+    "note": "Start on the computer you use. Practice other operating systems in short, simulated sessions."
+  },
+  {
+    "title": "Personal portfolio",
+    "goal": "Take a design from a sketch to a responsive website.",
+    "brief": "Add a new project from a fresh design. It must work on a phone, a desktop and with a keyboard. Check the deployed page.",
+    "note": "Return here after each build and add a working demo, a screenshot or a case study."
+  },
+  {
+    "title": "Task manager",
+    "goal": "Build an app people can use to manage a list of work.",
+    "brief": "Add and edit two tasks, finish one, filter them and reload. Remove one and verify the other remains. Fix a broken counter from a bug report.",
+    "note": "Practice lists, sets, sorting and how performance changes as the task list grows."
+  },
+  {
+    "title": "Inventory system",
+    "goal": "Keep stock counts accurate across a database, an API and a screen.",
+    "brief": "Receive a delivery and record a sale. Reject a negative quantity without changing stored stock. Restore a backup into a fresh database and compare the counts.",
+    "note": "Compare objects, arrays and memory in Java, C and C++. Package the main service after it works locally."
+  },
+  {
+    "title": "Booking app",
+    "goal": "Let customers book, change or cancel an appointment.",
+    "brief": "Attempt the same slot from two accounts. Exactly one booking succeeds. Only the owner or an authorized admin can manage it. Cancel and rebook.",
+    "note": "Use a training mailbox. Explore time zones, competing requests and calendar permissions before combining them."
+  },
+  {
+    "title": "Online store",
+    "goal": "Turn a product catalog into a working checkout.",
+    "brief": "Change a quantity, cancel once and complete a sandbox order. Deliver the same confirmed event twice. The store records one paid order and a single stock adjustment.",
+    "note": "Only use test purchases. Check each integration before combining them in the store."
+  },
+  {
+    "title": "Real-time chat",
+    "goal": "Make two clients exchange messages and recover from losing connection.",
+    "brief": "Send between two clients, disconnect, reconnect and compare the histories. A repeated message appears once. A muted user receives no push alert.",
+    "note": "See what happens when messages arrive late, repeat or arrive in a different order."
+  },
+  {
+    "title": "Subscription software",
+    "goal": "Turn a working app into a service for separate customer accounts.",
+    "brief": "Upgrade one test team, verify the other is unaffected and cancel according to the taught billing rule. Diagnose a broken release and restore the good version.",
+    "note": "Use one provider for a release and try the alternatives in separate labs."
+  },
+  {
+    "title": "AI support assistant",
+    "goal": "Answer questions from supplied documents and show the supporting sources.",
+    "brief": "Answer supported questions, decline unsupported ones and show a useful message when a tool fails. Inspect an AI-generated fix and write a regression test.",
+    "note": "Use a small, known set of questions to measure answer quality. Compare usefulness, latency and cost."
+  },
+  {
+    "title": "Independent product",
+    "goal": "Build and maintain an original product using previously practiced skills.",
+    "brief": "A reviewer can start the product, complete the main workflow and reproduce a bug. The student ships a tested fix and demonstrates recovery from a bad release.",
+    "note": "Choose familiar tools. Show how you tested, documented and maintained the product."
+  }
+]
