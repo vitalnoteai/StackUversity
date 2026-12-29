@@ -16,7 +16,6 @@ import {
 } from "./stack.ts";
 import {
   judge,
-  answerPreview,
   codeSpec,
   implementationSpec,
   testSpec,
@@ -56,17 +55,11 @@ py.unpackArchive(
 );
 py.runPython("import sys\nsys.path.insert(0,'/semantic')");
 let graded = 0;
-function execute(program) {
-  py.globals.set("trusted_source", program);
-  return py.runPython(
+function result(src, spec, positive = true) {
+  py.globals.set("trusted_source", judge(src, spec));
+  const out = py.runPython(
     "import io,contextlib\nwith contextlib.redirect_stdout(io.StringIO()) as cap:\n    exec(trusted_source,{})\ncap.getvalue().strip()",
   );
-}
-function run(src, spec, preview = false) {
-  return execute(judge(src, spec, preview));
-}
-function result(src, spec, positive = true) {
-  const out = run(src, spec);
   assert.equal(
     out === "PASS",
     positive,
@@ -74,54 +67,6 @@ function result(src, spec, positive = true) {
   );
   graded++;
 }
-// A challenge accepts an observable result as well as a regression check.
-// Experiments use the faulty version, or the student's saved implementation,
-// so running a candidate never previews the answer key.
-const normalize = workshops.find((s) => s.key === "normalize-ids");
-const sample = testSpec(normalize, [normalize.wrong[0]]);
-const script = 'print(candidate(" ab 01 "))';
-assert(!judge(script, sample, true).includes("AB 01"));
-assert.doesNotMatch(run("raise ValueError(candidate(x))", sample), /AB 01/);
-assert.equal(run(script, sample, true), "AB01");
-assert.equal(run(script, { ...sample, saved: "print('mine')" }, true), "mine");
-assert.equal(run("print(3 + 4)", warmSpec(warm[0]), true), "7");
-const coding = { ...codeSpec(normalize), tests: sample.tests };
-assert.equal(
-  run("def solve(x): return x.upper().split()", coding, true),
-  "['AB', '01']",
-);
-assert.equal(run("print('mine')", coding, true), "mine");
-for (const answer of ["AB 01", "other text", "a = b", "0123", "01\n02"]) {
-  const text = answerPreview(answer, coding);
-  assert.equal(
-    text,
-    answerPreview(answer, { ...coding, tests: [["other", "arbitrary"]] }),
-  );
-  assert.equal(execute(text), answer);
-}
-assert.equal(
-  answerPreview("print(x)", coding),
-  judge("print(x)", coding, true),
-);
-for (const src of [
-  script,
-  'print("AB 01")',
-  "print(input().strip().upper())",
-  "def solve(x): return x.strip().upper()",
-  "def test(candidate): print(candidate(x))",
-  "def test(candidate): return candidate(x)",
-  'assert candidate(x) == "AB 01"',
-  'def test(candidate): assert candidate(x) == "AB 01"',
-])
-  result(src, sample);
-for (const src of [
-  "pass",
-  "def test(candidate): pass",
-  'print("AB01")',
-  'assert candidate(x) == "AB01"',
-  'def test(candidate):\n    print("wrong")\n    return candidate(x)',
-])
-  result(src, sample, false);
 const raw = makePath(subjects),
   ids = new Set(path.map((n) => n.id));
 assert.equal(ids.size, path.length);
@@ -178,6 +123,7 @@ for (const [si, subject] of subjects.entries()) {
       const spec = warmSpec(n.warm);
       result(programs.find((a) => a.key === n.warm.key).solution, spec);
       result("print(937876)", spec, false);
+      // A script that reports the right count need not use the suggested file edit.
       if (n.warm.key === "lab23")
         result(
           'with open("roster.txt") as f:\n    print(len(f.readlines())+1)',
@@ -387,7 +333,7 @@ const report = [
     " independent coding practicals. " +
     graded +
     " positive and negative grading runs in packaged Pyodide. The workshop suite checks authored demonstrations, reference and faulty programs, learner test fixtures and delayed variants. Portfolio criteria require separate human review. Field tasks and professional outcomes were not certified automatically.",
-  "The 145 teaching chapters group activities by dependency. Learners can replay their regression tests separately from the graded result in all 314 workshops. Projects connect to the same Harbor dispatch record. Run node course/check-journey.mjs for 28 successive builds across 12 synthetic scenarios, progress migrations, exam checks and fault injection.",
+  "The 145 teaching chapters group activities by dependency. A learner’s own regression tests run again during implementation in all 314 workshops. Projects connect to the same Harbor dispatch record. Run node course/check-journey.mjs for 28 successive builds across 12 synthetic scenarios, progress migrations, exam checks and fault injection.",
   "Ontology engineering spans 27 five-step workshops and nine linked file assignments. Validate RDF, OWL RL, SPARQL, SHACL and PROV-O in the packaged worker. Run node course/ontology/test.mjs before release.",
   "The course includes 153 graded work assignments including 24 five-part tickets, 10 source investigations, 6 simulated incidents, one hosted release, 4 parallel compute labs, 6 linked research rounds and 6 blind coding assessments. An additional 72 delayed adapter challenges call the learner’s saved releases. Run node course/test-residency.mjs separately. Human assessment, hardware execution and field experience require separate evidence.",
   "Project Studio includes 28 solved examples tested against 233 original cases and 184 transfer cases. Run node course/check-studio.mjs for runtime checks, worked examples, deployment packages and all four original build requirements. A submission must pass the changed requirements. These tests do not establish ownership, a successful infrastructure rollout, research originality or professional competence.",

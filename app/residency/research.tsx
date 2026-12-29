@@ -1,10 +1,8 @@
-import { teacherHint } from "../teacher";
 import { Editor } from "../editor";
 import { useState, useEffect, useRef } from "react";
 import { FlaskConical } from "lucide-react";
 import {
   interval,
-  experiment,
   program,
   schedule,
   verdicts,
@@ -89,40 +87,6 @@ function Table({ data, plan }: { data: number[][]; plan: Plan }) {
     </div>
   );
 }
-function StudyInputs({
-  plan,
-  shifted,
-  expected,
-}: {
-  plan: Plan;
-  shifted: boolean;
-  expected?: number[][];
-}) {
-  const jobs: unknown[] = [];
-  const baseline = experiment(
-    shifted ? (plan.seed ^ 0xa37280c) >>> 0 : plan.seed,
-    plan.n,
-    plan.baseline,
-    shifted,
-    (job) => {
-      jobs.push(job);
-      return 0;
-    },
-  );
-  return (
-    <>
-      {baseline.map(([b], j) => (
-        <details key={j}>
-          <summary>
-            Shift {j + 1} · baseline {b}
-            {expected && " · expected pair " + JSON.stringify(expected[j])}
-          </summary>
-          <pre>{JSON.stringify(jobs.slice(18 * j, 18 * j + 18), null, 2)}</pre>
-        </details>
-      ))}
-    </>
-  );
-}
 export function Research({
   work,
   draft: d,
@@ -159,13 +123,6 @@ export function Research({
       </div>
     );
   const code = i === 1 ? (d.code ?? starter) : base?.code;
-  function remind(detail: string) {
-    say(detail);
-    teacherHint(
-      "Check the paired results and the decision rule you chose before the run.",
-      detail,
-    );
-  }
   const run = () => {
     wait(true);
     say("");
@@ -184,22 +141,11 @@ export function Research({
               JSON.stringify(i === 2 ? base.data : shift.data)
           )
             throw Error(
-              (() => {
-                const expected = i === 2 ? base.data : shift.data;
-                const j = data.findIndex(
-                  (row: unknown, k: number) =>
-                    JSON.stringify(row) !== JSON.stringify(expected[k]),
-                );
-                return (
-                  "Replay differed on shift " +
-                  (j + 1) +
-                  ". Check the seed and look for uncontrolled randomness."
-                );
-              })(),
+              "Replay differs. Revisit the policy and check for uncontrolled randomness.",
             );
           set(data);
         } catch (e) {
-          remind(
+          say(
             e instanceof SyntaxError ? v.slice(0, 230) : (e as Error).message,
           );
         }
@@ -210,7 +156,7 @@ export function Research({
     if (!result) return;
     if (i === 1) {
       if (result.every(([a, b]) => a === b))
-        return remind(
+        return say(
           "The policy made exactly the baseline decisions in every shift. Try a different ordering.",
         );
       wait(true);
@@ -224,7 +170,7 @@ export function Research({
               throw Error();
             finish({ code, data: result, note: d.note });
           } catch {
-            remind(
+            say(
               "Two executions produced different results. Make the policy deterministic.",
             );
           }
@@ -244,8 +190,8 @@ export function Research({
   };
   const validate = () => {
     if (d.decision !== interval(shift.data, plan).verdict)
-      return remind(
-        "Reconsider your decision. Compare both endpoints of the shifted interval with the registered target.",
+      return say(
+        "Compare both endpoints of the shifted interval with the registered target.",
       );
     finish({
       decision: d.decision,
@@ -358,28 +304,8 @@ export function Research({
             <p>{plan.note}</p>
             {i !== 5 && <small>Alternative · {plan.confound}</small>}
           </div>
-          <details>
-            <summary>All {plan.n} supplied shifts and comparison rules</summary>
-            <p>
-              Return one finite priority per job. Compare weighted delay with
-              the baseline. A replay must reproduce the saved pair for each
-              shift.
-            </p>
-            <StudyInputs
-              plan={plan}
-              shifted={i >= 3}
-              expected={
-                i === 2 ? base?.data : i === 5 ? shift?.data : undefined
-              }
-            />
-          </details>
           {i === 1 ? (
             <div className="wr-field">
-              <p>
-                {result
-                  ? "Part 2 of 2 · Review the same run, revise your policy or freeze the results."
-                  : "Part 1 of 2 · Run your policy on the registered workload and inspect the result."}
-              </p>
               <Editor
                 label="policy.js · return a finite priority for each job"
                 language="braces"
@@ -458,7 +384,9 @@ export function Research({
             <>
               <button
                 className="primary"
-                disabled={running || (i === 1 && !code?.trim())}
+                disabled={
+                  running || (i === 1 && (!code?.trim() || code === starter))
+                }
                 onClick={run}
               >
                 {running
@@ -495,7 +423,6 @@ export function Research({
                 </>
               )}
               <Note
-                min={0}
                 label={
                   [
                     "",
@@ -517,7 +444,7 @@ export function Research({
                       ? "Archive replication"
                       : "Record result"
                 }
-                yes={!!result && !running}
+                yes={!!result && !running && sufficient(d.note)}
                 submit={check}
               />
             </>

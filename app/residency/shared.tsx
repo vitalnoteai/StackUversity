@@ -41,11 +41,9 @@ export function Note({
         onChange={(e) => change(e.target.value)}
       />
       <small>
-        {min === 0
-          ? "Optional notes"
-          : sufficient(v, min)
-            ? "Ready for review"
-            : "Use specific details · " + min + " characters minimum"}
+        {sufficient(v, min)
+          ? "Ready for review"
+          : "Use specific details · " + min + " characters minimum"}
       </small>
     </label>
   );

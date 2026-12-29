@@ -1,8 +1,8 @@
-import { teacherHint } from "../teacher";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { strFromU8, gunzipSync } from "fflate";
 import { FileCode2, Check } from "lucide-react";
 import { traces } from "../../course/residency/traces";
+import { sufficient } from "../../course/residency/plan";
 import stats from "../../course/source-stats.json";
 import {
   Note,
@@ -101,28 +101,12 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
             .find((v) => v < line) ?? hits.at(-1)!),
     );
   };
-  function remind(detail: string) {
-    show(detail);
-    teacherHint(
-      "Compare the claim with the lines where the decision is made.",
-      detail,
-    );
-  }
   const check = () => {
-    const bad = pins.filter(([p, n]) => citations[p] !== n);
-    if (bad.length)
-      return remind(
-        bad
-          .map(
-            ([p]) =>
-              p +
-              " · Revisit your citation. Locate where the behavior is decided.",
-          )
-          .join(" "),
-      );
+    const bad = pins.find(([p, n]) => citations[p] !== n);
+    if (bad) return show(bad[0] + " · " + bad[2]);
     if (d.answer !== t.claim)
-      return remind(
-        "Reconsider the claim. Trace the value from the first cited line to the second.",
+      return show(
+        "Read the operands in each selected line. What can those lines establish directly?",
       );
     finish({
       answer: d.answer,
@@ -223,7 +207,7 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
                       className={hits.includes(number) ? "hit" : ""}
                       onClick={() => {
                         if (!pins.some(([p]) => p === file))
-                          return remind(
+                          return show(
                             "Attach a line from each of the two lead files.",
                           );
                         show("");
@@ -271,17 +255,6 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
           </>
         )}
       </div>
-      <details>
-        <summary>Supplied source files · {pins.length} citation checks</summary>
-        {pins.map(([path, , why]) => (
-          <p key={path}>
-            {path} · {why}
-          </p>
-        ))}
-        <p>
-          Choose one source line per file and the claim those lines support.
-        </p>
-      </details>
       <h3>Which claim can you defend?</h3>
       <Choice
         items={[t.claim, ...t.alternatives]}
@@ -290,14 +263,15 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
         onSelect={(answer) => u({ answer })}
       />
       <Note
-        min={0}
         label="Propose a change and one test that could disprove your interpretation."
         v={d.note}
         change={(note) => u({ note })}
       />
       <Confirm
         label="Check citations & claim"
-        yes={pins.every(([p]) => citations[p]) && !!d.answer}
+        yes={
+          pins.every(([p]) => citations[p]) && !!d.answer && sufficient(d.note)
+        }
         submit={check}
       />
       {feedback && (

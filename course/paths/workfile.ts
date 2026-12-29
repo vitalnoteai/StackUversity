@@ -1,5 +1,3 @@
-import { javascriptBody, javascriptConsole } from "./practice/runtime.ts";
-import { pythonOutput } from "../output.ts";
 import type { Objective } from "./program.ts";
 export type Workfile = {
   name: string;
@@ -7,8 +5,7 @@ export type Workfile = {
   instructions: string;
   source: string;
   engine?: "Python" | "JavaScript" | "SQL";
-  run?: (source: string, preview?: boolean) => string;
-  cases?: unknown[][];
+  run?: (source: string) => string;
   check?: (source: string) => string[];
   compare?: string;
 };
@@ -30,12 +27,10 @@ export function evaluateLedger(source: string, qty: number) {
     return ["Use a JSON object."];
   if (response.units !== qty + 5)
     issues.push(
-      "Check the units. Count each paid ID once, even if it first appeared as void.",
+      "Sum the first paid row for each literal ID. Count the paid 02 after its void.",
     );
   if (JSON.stringify(response.conflicts) !== '["01"]')
-    issues.push(
-      "Check the conflict list. Compare later paid quantities with the first paid amount for each exact text ID.",
-    );
+    issues.push("Preserve zero padding. Report each changed quantity once.");
   if (Object.keys(response).some((k) => !["units", "conflicts"].includes(k)))
     issues.push("Remove fields outside the output schema.");
   return issues;
@@ -128,7 +123,7 @@ export function checkFlow(source: string, key: string) {
     )
   )
     issues.push(
-      "Trace the main output of each node. Check for a skipped step or an extra connection.",
+      "Follow main output 0. Start must feed Map, then Map must feed Inspect exactly once.",
     );
   const fields = b.parameters?.assignments?.assignments;
   if (
@@ -138,9 +133,7 @@ export function checkFlow(source: string, key: string) {
     fields[0].type !== "string" ||
     fields[0].value !== key
   )
-    issues.push(
-      "Check the route field against the supplied key and data type.",
-    );
+    issues.push("Set one literal string field named route to " + key + ".");
   return issues;
 }
 export function checkCitations(source: string) {
@@ -208,13 +201,13 @@ export function workfile(o: Objective): Workfile | undefined {
   const p = o.id.split("-")[0],
     j = Number(o.id.slice(-2));
   const qty = 2 + j;
-  const jobs = [7];
   if (["t07", "x01"].includes(p) && !["x01-13", "x01-14"].includes(o.id))
     return {
-      title: "Correct a ledger response",
+      title: "Compare two responses",
       name: "response.json",
-      instructions: brief(qty),
-      cases: [["Ledger", { units: qty + 5, conflicts: ["01"] }]],
+      instructions:
+        "Run the same brief through two simulated answers. Both contain mistakes. Edit the answers here. Compare failures, improve the brief and test again.",
+      compare: brief(qty),
       source: pretty({ units: qty + 3, conflicts: ["01"] }),
       check: (s) => evaluateLedger(s, qty),
     };
@@ -266,34 +259,24 @@ export function workfile(o: Objective): Workfile | undefined {
     return {
       title: "Run on SQLite",
       name: "jobs.sql",
-      cases: jobs.map((n) => [
-        Array.from({ length: n }, (_, i) => [i, i % 2 ? "held" : null]),
-        [[n]],
-      ]),
       engine: "SQL",
       instructions:
-        "Count every job, including those with a NULL label. Return the count in one cell from this read-only jobs(id, label) table.",
+        "Count every job, including those with a NULL label. Write one SELECT on jobs(id, label). Run it against three tables. An empty table should yield one row containing 0.",
       source: "SELECT COUNT(label) FROM jobs;",
-      run: (s, preview = false) => `self.onmessage=async ({data})=>{
+      run: (s) => `self.onmessage=async ({data})=>{
  try{
  const SQL=await initSqlJs({wasmBinary:new Uint8Array(data.bytes[0])});
  const text=${JSON.stringify(s)};
+ if(!/^\\s*select\\b/i.test(text)||text.trim().replace(/;$/,"").includes(";")) throw Error("Use a single SELECT.");
  const results=[];
- for(const n of ${JSON.stringify(jobs)}){
+ for(const n of [0,3,7]){
  const db=new SQL.Database();
  db.run("CREATE TABLE jobs(id integer, label text)");
  for(let i=0;i<n;i++)db.run("INSERT INTO jobs VALUES (?,?)",[i,i%2?"held":null]);
  db.run("PRAGMA query_only=ON");
- let rows;
- for(const statement of db.iterateStatements(text)){
-   if(rows||!statement.getColumnNames().length)throw Error("Return one read-only result set.");
-   rows=[];
-   while(statement.step())rows.push(statement.get());
- }
- if(!rows)throw Error("No result set. Enter one read-only query.");
+ const rows=db.exec(text);
+ if(rows.length!==1||JSON.stringify(rows[0].values)!==JSON.stringify([[n]])) results.push("For "+n+" jobs, returned "+JSON.stringify(rows[0]?.values)+". Count rows, including NULLs.");
  db.close();
- if(${preview})return self.postMessage(JSON.stringify(rows));
- if(JSON.stringify(rows)!==JSON.stringify([[n]])) results.push("Your query returned "+JSON.stringify(rows).slice(0,160)+". Check how the aggregate handles missing labels.");
  }
  self.postMessage(results.join("\\n")||"OK")
  } catch(e){self.postMessage("SQLite · "+e.message)}
@@ -304,35 +287,29 @@ export function workfile(o: Objective): Workfile | undefined {
     ["t04-01", "t03-03", "x10-08", "t15-01", "t15-02"].includes(o.id)
   )
     return {
-      title: "Handle a retry",
+      title: "Repair the handler and its regression",
       engine: "Python",
       name: "handler.py",
-      cases: [["apply(4, 2, True)", 4]],
       instructions:
-        "The request was already processed. Return the saved amount on retry. The runner gives you saved = 4, qty = 2 and seen = True. Print the result or return it from apply(saved, qty, seen).",
-      source: "def apply(saved, qty, seen):\n    return saved + qty\n",
-      run: (s, preview = false) =>
-        pythonOutput +
+        "Preserve the function signatures. A retry returns saved even when qty changes. A new request adds qty. Implement regression(fn) so it raises AssertionError on the original defect and accepts a correct function. The runner also tries zero and a changed quantity.",
+      source:
+        "def apply(saved, qty, seen):\n    return saved + qty\n\ndef regression(fn):\n    assert fn(4, 2, True) >= 4\n",
+      run: (s) =>
+        s +
         `
-import contextlib, sys
-env = dict(__name__="__main__", __file__="handler.py", saved=4, qty=2, seen=True)
-result = None
-original_stdin = sys.stdin
+def _oracle(a,b,seen):
+    return a if seen else a+b
+def _repeat(a,b,seen):
+    return a+b
+for args in [(4,2,True),(0,${qty},True),(${qty},0,False),(13,${qty},False),(19,${qty},True)]:
+    assert apply(*args) == _oracle(*args), f"{args} expected {_oracle(*args)}, got {apply(*args)}"
+regression(_oracle)
 try:
-    sys.stdin = capture_input([env["saved"], env["qty"], env["seen"]])
-    with contextlib.redirect_stdout(capture_output()) as output, contextlib.redirect_stderr(capture_output()):
-        try:
-            exec(compile(${JSON.stringify(s)}, "handler.py", "exec"), env)
-            if callable(env.get("apply")) and not output.getvalue().strip():
-                result = env["apply"](4, 2, True)
-        except SystemExit as stop:
-            if stop.code not in (None,0): raise ValueError("Exited with status " + str(stop.code))
-finally:
-    sys.stdin = original_stdin
-actual = output.getvalue()
-if result is not None and not actual.strip():
-    actual = str(result)
-print(actual if ${preview ? "True" : "False"} else "OK" if same_output("4", actual) else "Check whether the request has already been processed. Your result was " + repr(actual.strip())[:160])
+    regression(_repeat)
+except AssertionError:
+    print("OK")
+else:
+    print("Your regression accepts the duplicate write. Assert the exact saved amount for a retry.")
 `,
     };
   if (
@@ -340,25 +317,24 @@ print(actual if ${preview ? "True" : "False"} else "OK" if same_output("4", actu
     ["t04-02", "t10-01", "t11-01", "x10-06", "t15-04", "t15-05"].includes(o.id)
   )
     return {
-      title: "Handle a duplicate save",
+      title: "Replay the role and retry contract",
       name: "save.js",
-      cases: [[{ store: ["01"], role: "editor", id: "01" }, "duplicate"]],
       engine: "JavaScript",
       instructions:
-        'The supplied store is a Set containing "01". The editor tries to save "01" again. Log the result or return it from save(store, role, id).',
+        "Edit save in the local JavaScript action. Return denied before any write for viewers. For editors, return duplicate if the text ID exists. Otherwise add it to the Set and return saved. Replay a timeout without writing twice.",
       source:
-        'function save(store, role, id) {\n  store.add(id)\n  return "saved"\n}',
-      run: (s, preview = false) => `self.onmessage=async()=>{try{
- const lines=[];
- const value=await (async function(store,role,id,console){
-   {
-     ${javascriptBody(s)}
-     if(typeof save==="function" && !lines.length) return save(store,role,id)
-   }
- })(new Set(["01"]),"editor","01",${javascriptConsole})
- const printed=lines.join("\\n").trim()
- const actual=printed || (value===undefined ? "" : String(value).trim())
- self.postMessage(${preview} ? actual : actual==="duplicate" ? "OK" : "Check whether the supplied ID is already stored. Your result was "+JSON.stringify(actual).slice(0,160))
+        'function save(store, role, id) {\\n  store.add(id)\\n  return "saved"\\n}'.replaceAll(
+          "\\n",
+          "\n",
+        ),
+      run: (s) => `self.onmessage=()=>{try{
+ ${s}
+ const rows=new Set(), trace=[];
+ for(const [role,key,result,n] of [["viewer","01","denied",0],["editor","01","saved",1],["editor","01","duplicate",1],["viewer","01","denied",1],["editor","1","saved",2]]){
+ const got=save(rows,role,key)
+ if(got!==result||rows.size!==n||(n>0&&!rows.has("01"))||(n===2&&!rows.has("1")))trace.push(role+" "+key+" → "+got+" with "+rows.size+" rows, expected "+result+" with "+n+".")
+ }
+ self.postMessage(trace.join("\\n")||"OK")
  }catch(e){self.postMessage("Action · "+e.message)}}`,
     };
 }

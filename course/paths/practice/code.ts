@@ -1,4 +1,3 @@
-import { compile } from "./expression.ts";
 import {
   lab,
   must,
@@ -50,7 +49,7 @@ const dialects = [
   "assign out = @;",
   "out <= @;",
 ];
-export function language(o: Subject, i: number, legacy = false) {
+export function language(o: Subject, i: number) {
   const j = o.id.startsWith("t04") ? order(o) : 1,
     pattern = dialects[j - 1] || "print(@)";
   const snippet = (v: string) =>
@@ -58,78 +57,72 @@ export function language(o: Subject, i: number, legacy = false) {
       "@",
       j === 16 ? v.replace("x", "$x") : j === 24 ? v.replace("x", "X") : v,
     );
+  const [left, right] = pattern.split("@");
   const command = snippet("x + 2");
-  const target = legacy
-    ? i === 2
-      ? [-4, 0, 3, 8]
-      : [1, 2, 5]
-    : [[1], [5], [-4]][i];
-  const expected = target.map((x) =>
-    i === 0 ? x + 2 : i === 1 ? x * 2 : x * 3 - 1,
-  );
-  const engine = j === 1 ? "Python" : j === 2 ? "JavaScript" : undefined;
-  // Tokenize only the fixed display wrapper. Let the bounded expression
-  // evaluator handle grouping, reordered terms and alternative arithmetic.
-  const wrapper = new RegExp(
-    "^" +
-      (pattern.replace(/;$/, "").match(/"[^"]*"|\w+|<<|::|<=|\S/g) ?? [])
-        .map((t) =>
-          t === "@" ? "(.+?)" : t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-        )
-        .join("\\s*") +
-      "$",
-  );
+
+  const target = i === 2 ? [-4, 0, 3, 8] : [1, 2, 5];
   const parser: Action = (s, a, b, c, raw) => {
-    if (!legacy) must(!s.output, "Give one result per input.");
-    const expression = raw.trim().replace(/;$/, "").trim();
-    const core = (wrapper.exec(expression)?.[1] ?? expression).trim();
-    const code =
+    const expr = raw.trim();
+    must(
+      expr.startsWith(left) && expr.endsWith(right),
+      "Keep the exact output wrapper for " + o.name + ".",
+    );
+    const core = expr
+      .slice(left.length, right ? -right.length : undefined)
+      .trim();
+    if (j === 16) must(core.startsWith("$x"), "PHP variables start with $.");
+    if (j === 24) must(core.startsWith("X"), "Use the variable X.");
+    const match = /^x\s*([+*-])\s*(-?\d+)(?:\s*([+-])\s*(\d+))?$/.exec(
       j === 16
-        ? core.replace(/\$x\b/g, "x")
+        ? core.replace(/^\$x/, "x")
         : j === 24
-          ? core.replace(/\bX\b/g, "x")
-          : core;
-    const evaluate = compile(code, ["x"], false);
-    s.output = s.input.map((x: number) => evaluate({ x }));
+          ? core.replace(/^X/, "x")
+          : core,
+    );
+    must(
+      match,
+      "Use x followed by an arithmetic operator and integer. You can add or subtract a final constant.",
+    );
+    const [, op, y, sign, z] = match;
+    const delta = (sign === "-" ? -1 : 1) * (z ? num(z) : 0);
+    s.output = s.input.map(
+      (x: number) =>
+        (op === "+" ? x + num(y) : op === "-" ? x - num(y) : x * num(y)) +
+        delta,
+    );
     s.expression = core;
   };
+  // The line parser accepts a complete expression, including the native wrapper.
   return lab(
     i,
-    legacy ? "Transform a series of test inputs" : "Transform a value",
+    "Transform a series of test inputs",
     "expression.txt",
     { input: target, wrapper: snippet("x + 2") },
-    engine
-      ? "The runner supplies x. Print the result, define solve(x) or enter arithmetic directly."
-      : "Enter an arithmetic expression using x. The example output wrapper is optional. This local model evaluates arithmetic, including parentheses.",
+    "The workspace evaluates a restricted arithmetic expression for every x. Keep the shown wrapper. Use +, - or * with one integer and an optional final offset. This is an expression model, not a full compiler.",
     { [command + "…"]: parser },
     [
-      ["Print x plus 2.", command, (s) => same(s.output, expected), ""],
       [
-        "Make the output twice the input.",
+        "Print x plus 2 for every input.",
+        command,
+        (s) => same(s.output, [3, 4, 7]),
+        "",
+      ],
+      [
+        "Repair the operator so the output is twice the input.",
         snippet("x * 2"),
-        (s) => same(s.output, expected),
+        (s) => same(s.output, [2, 4, 10]),
         snippet("x + 2"),
       ],
       [
-        "Triple x and subtract one.",
+        "Write an expression that triples x and subtracts one. Include the negative and zero cases.",
         snippet("x * 3 - 1"),
-        (s) => same(s.output, expected),
+        (s) => same(s.output, [-13, -1, 8, 23]),
       ],
     ],
-    {
-      wholeLine: true,
-      normalize: legacy
-        ? undefined
-        : (source) =>
-            source
-              .split(/\r?\n/)
-              .filter((row) => !row.trimStart().startsWith("#"))
-              .join(" "),
-      runtime: engine && !legacy ? { engine, expected } : undefined,
-    },
+    { wholeLine: true },
   );
 }
-export function literacy(o: Subject, i: number, legacy = false) {
+export function literacy(o: Subject, i: number) {
   const j = order(o);
   const mode =
     j === 1
@@ -139,7 +132,7 @@ export function literacy(o: Subject, i: number, legacy = false) {
         : [3, 4, 5, 6, 8, 9, 10].includes(j)
           ? "tokens"
           : "value";
-  if (mode === "value") return language(o, i, legacy);
+  if (mode === "value") return language(o, i);
   if (mode === "encoding")
     return lab(
       i,
@@ -183,45 +176,6 @@ export function literacy(o: Subject, i: number, legacy = false) {
         ],
       ],
     );
-  if (mode === "indent" && !legacy) {
-    const ready = i !== 1;
-    return lab(
-      i,
-      "Trace a conditional block",
-      "block.plan",
-      { ready, inside: false, output: [] },
-      "if-ready starts a conditional block. dedent ends it. emit writes one word. Only the supplied ready value runs.",
-      {
-        "if-ready": (s) => {
-          s.inside = true;
-        },
-        dedent: (s) => {
-          s.inside = false;
-        },
-        "emit go": (s, word) => {
-          if (!s.inside || s.ready) s.output = [...s.output, word];
-        },
-      },
-      [
-        [
-          "When ready is true, emit go.",
-          "if-ready|emit go",
-          (s) => same(s.output, ["go"]),
-        ],
-        [
-          "When ready is false, emit just done.",
-          "if-ready|emit go|dedent|emit done",
-          (s) => same(s.output, ["done"]),
-          "if-ready|emit go|emit done",
-        ],
-        [
-          "When ready is true, emit start, check, send and end in that order.",
-          "emit start|if-ready|emit check|emit send|dedent|emit end",
-          (s) => same(s.output, ["start", "check", "send", "end"]),
-        ],
-      ],
-    );
-  }
   if (mode === "indent")
     return lab(
       i,
@@ -268,10 +222,10 @@ export function literacy(o: Subject, i: number, legacy = false) {
     "Parse a data literal",
     "input.json",
     { value: null },
-    "Enter JSON directly or after parse. Double quotes mark strings. Square brackets keep a list in order. Braces contain key and value pairs.",
+    "Use valid JSON. Double quotes mark strings. Square brackets keep a list in order. Braces contain key and value pairs.",
     {
       'parse ["A",2]…': (s, a, b, c, x) => {
-        if (legacy) must(x.length < 240, "Keep this record short.");
+        must(x.length < 240, "Keep this record short.");
         try {
           s.value = JSON.parse(x);
         } catch {
@@ -297,18 +251,6 @@ export function literacy(o: Subject, i: number, legacy = false) {
         (s) => same(s.value?.jobs, [{ id: 1 }, { id: 2 }]),
       ],
     ],
-    legacy
-      ? {}
-      : {
-          normalize(source) {
-            const data = source
-              .split(/\r?\n/)
-              .filter((line) => !line.trim().startsWith("#"))
-              .join(" ")
-              .trim();
-            return /^parse\s/.test(data) ? data : "parse " + data;
-          },
-        },
   );
 }
 export function vm(o: Subject, i: number) {
@@ -348,51 +290,20 @@ export function vm(o: Subject, i: number) {
         (s) => same(s.writes, [6]),
       ],
       [
-        "Double x and leave the stack empty.",
+        "Repair the stack imbalance. Use a saved x to double x.",
         "LOAD|PUSH|POPADD|STORE",
         (s) => same(s.writes, [8]) && !s.stack.length,
         "LOAD|POPADD|STORE",
       ],
       [
-        "Store x and then x² + x. Leave the stack empty.",
+        "Store x, then compute x² + x using PUSH and POPADD. Leave the stack empty.",
         "LOAD|STORE|PUSH|MUL 7|POPADD|STORE",
-        (s) => same(s.writes, [7, 56]) && !s.stack.length,
+        (s) => same(s.writes, [7, 56]) && !s.stack.length && s.used === true,
       ],
     ],
   );
 }
-export function test(o: Subject, i: number, legacy = false): Model {
-  if (!legacy) {
-    const input = [8, 0, 13][i],
-      limit = i === 2 ? 12 : 8;
-    const expected = input <= limit ? "accept" : "reject";
-    return {
-      stage: i,
-      title: "Check a boundary",
-      file: "cases.spec",
-      input: { input, limit, expected },
-      task: "Return the decision for " + input + " at limit " + limit + ".",
-      help: "A valid value lies between zero and the limit, inclusive. Give accept or reject.",
-      starter: i === 1 ? "reject" : "",
-      example: expected,
-      normalize: (text) => {
-        const source = text
-          .split(/\r?\n/)
-          .filter((l) => !l.trim().startsWith("#"))
-          .join(" ")
-          .trim();
-        const line = /^case\s+(\S+)\s+(\S+)$/.exec(source);
-        return line && Number(line[1]) === input ? line[2] : source;
-      },
-      wholeLine: true,
-      commands: {
-        "decision …": (s, a, b, c, raw) => {
-          s.decision = raw;
-        },
-      },
-      check: (s) => s.decision === expected,
-    };
-  }
+export function test(o: Subject, i: number) {
   return lab(
     i,
     "Write a discriminating test suite",

@@ -1,6 +1,4 @@
 "use client";
-import { Cases, Requirements } from "../checks";
-import { graphCases } from "../../course/ontology/checks";
 import { useState } from "react";
 import {
   FileCode2,
@@ -144,15 +142,7 @@ export function OntologyLab({
             {f.name}
           </div>
           <h2>Change the graph</h2>
-          <Requirements
-            supplied={
-              "The supplied graph and bindings below. The editor starts from " +
-              f.name +
-              "."
-            }
-            write={f.task}
-          />
-          <Cases rows={graphCases[f.name]} showResult={false} open />
+          <p>{f.task}</p>
           {position > 0 && <GraphFiles log={log} through={f.s} />}
           <Lab
             code={f.starter}
@@ -162,8 +152,6 @@ export function OntologyLab({
               save(dk, { code });
               setDone(false);
             }}
-            hint={f.checks}
-            preview={(src) => assignmentProgram(f, src, log, false, true)}
             judge={(src) => assignmentProgram(f, src, log)}
             onGrade={(out, code) => {
               const m = out.match(/^PASS (\d+)$/);

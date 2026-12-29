@@ -295,6 +295,18 @@ export function Teaching({
           <Sources refs={l.refs} />
         </section>
         <section className="card learn">
+          <div className="tag">
+            <Footprints /> Step by step
+          </div>
+          <Steps steps={t.steps} />
+          <div className="callout pitfall">
+            <div className="tag">
+              <TriangleAlert /> Common mistake
+            </div>
+            <p>
+              <Rich s={t.trap} />
+            </p>
+          </div>
           <div className="thought">
             <div className="tag">
               <MessagesSquare /> Think it through
@@ -308,18 +320,6 @@ export function Teaching({
                 <Rich s={t.explanation} />
               </p>
             </details>
-          </div>
-          <details className="steps">
-            <summary>Walk through the example</summary>
-            <Steps steps={t.steps} />
-          </details>
-          <div className="callout pitfall">
-            <div className="tag">
-              <TriangleAlert /> Common mistake
-            </div>
-            <p>
-              <Rich s={t.trap} />
-            </p>
           </div>
           {next}
         </section>

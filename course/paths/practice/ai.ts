@@ -81,7 +81,7 @@ export function research(o: Subject, i: number) {
       [
         "Find and save both experiment papers.",
         "search experiment|save",
-        (s) => same([...s.library].sort(), ["P3", "P4"]),
+        (s) => same(s.library, ["P3", "P4"]),
       ],
       [
         "Save only published delay studies from 2024 onward.",

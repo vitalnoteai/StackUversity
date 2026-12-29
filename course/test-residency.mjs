@@ -6,14 +6,7 @@ import { loadPyodide } from "pyodide";
 import { sequence, python } from "./stack.ts";
 import { signed, metrics, tag } from "./residency/plan.ts";
 import { traces } from "./residency/traces.ts";
-import {
-  diff,
-  regression,
-  patch,
-  examProgram,
-  ticketCase,
-  followups,
-} from "./residency/service.ts";
+import { diff, regression, patch, examProgram } from "./residency/service.ts";
 import {
   simulate,
   initial,
@@ -34,7 +27,7 @@ import {
   reference,
 } from "./residency/parallel.ts";
 import { experiment, interval, program } from "./residency/study.ts";
-import { accepted, makeForm, makeCaseBank } from "../db/practicals.ts";
+import { accepted, makeForm } from "../db/practicals.ts";
 const read = (p) => JSON.parse(fs.readFileSync("course/" + p + ".json"));
 const authored = [1, 2, 3].flatMap((n) =>
   read("residency/authors/resident" + n),
@@ -189,30 +182,6 @@ const success = JSON.parse(
   trusted(trainProgram(rows, "const combine=" + weighted.toString())),
 );
 assert(matches(success, rows));
-assert.equal(success.length, 24);
-assert(!matches(success.slice(1), rows));
-assert(!matches([success, success], rows));
-// Both learner activities supply these four shards. Running any additional
-// dataset here would reject this valid solution to the displayed case.
-const oneRun = JSON.parse(
-  trusted(
-    trainProgram(
-      rows,
-      "function combine(r){if(r.length!==4)throw Error('extra case');return r.reduce((s,a)=>s+a.n*a.gradient,0)/29696}",
-    ),
-  ),
-);
-assert(matches(oneRun, rows));
-const wrongUpdate = structuredClone(oneRun);
-wrongUpdate[7][1] += 1;
-assert(!matches(wrongUpdate, rows));
-// Retain the three-shard variant as a separate curriculum diagnostic.
-const reversed = rows.slice().reverse().slice(1);
-const diagnostic = JSON.parse(
-  trusted(trainProgram(reversed, "const combine=" + weighted.toString())),
-);
-assert(matches(diagnostic, reversed));
-assert(!matches(oneRun, reversed));
 assert(
   !matches(
     JSON.parse(
@@ -279,48 +248,38 @@ for (const [j, t] of tickets.entries()) {
   );
   assert(ids.every((v, k) => v >= 0 && (!k || v > ids[k - 1])));
   assert(ids[4] < path.findIndex((n) => n.si === j && n.kind === "exam"));
-  const [x, y] = ticketCase(t);
-  const check = "assert candidate(" + python(x) + ") == " + python(y);
-  const suite = "def test(candidate):\n    " + check;
-  assert.match(
-    grade(regression(t, suite, true)),
-    /rejected the supplied version/,
-  );
-  assert.equal(grade(patch(t, "print(53721)", false, true)), "53721");
+  const suite =
+    "def test(candidate):\n" +
+    t.tests
+      .slice(0, 2)
+      .map(
+        ([x, y]) => "    assert candidate(" + python(x) + ") == " + python(y),
+      )
+      .join("\n");
+  const weak = suite.split("\n").slice(0, 2).join("\n");
   assert.equal(grade(regression(t, suite)), "PASS", t.service + " checks");
-  assert.equal(grade(regression(t, check)), "PASS", t.service + " direct test");
-  assert.notEqual(grade(regression(t, "assert True")), "PASS");
-  assert.equal(grade(patch(t, fix, false)), "PASS", t.service + " fix");
-  assert.notEqual(grade(patch(t, t.starter, false)), "PASS");
-  assert.notEqual(grade(patch(t, fix, true)), "PASS");
-  assert.equal(grade(patch(t, update, true)), "PASS", t.service + " migration");
-  for (const upgrade of [true, false]) {
-    const [given, expected] = ticketCase(t, upgrade);
-    const script =
-      "assert x==" + python(given) + "\nprint(" + python(expected) + ")";
-    assert.equal(
-      grade(patch(t, script, upgrade)),
-      "PASS",
-      t.service + " printed result",
-    );
-  }
+  assert.notEqual(grade(regression(t, weak)), "PASS");
+  assert.equal(grade(patch(t, fix, suite, false)), "PASS", t.service + " fix");
+  assert.notEqual(grade(patch(t, t.starter, suite, false)), "PASS");
+  assert.notEqual(grade(patch(t, fix, suite, true)), "PASS");
+  assert.equal(
+    grade(patch(t, update, suite, true)),
+    "PASS",
+    t.service + " migration",
+  );
+  assert.notEqual(grade(patch(t, update, weak, true)), "PASS");
   assert(diff(t.starter, fix).includes("+ "));
 }
 console.log(
   "PASS 24 service regressions and maintenance branches,",
   calls,
   "positive and negative Pyodide runs,",
-  "one visible input per ticket step",
+  tickets.reduce((s, t) => s + t.tests.length + t.later.length, 0),
+  "contract cases",
 );
 for (let i = 0; i < 6; i++)
   for (let seed = 0; seed < 100; seed++) {
-    const { task, inputs, answers } = makeCaseBank(i, seed);
-    const form = makeForm(i, seed);
-    assert.deepEqual(form.inputs, inputs.slice(-1));
-    assert.deepEqual(form.answers, answers.slice(-1));
-    assert.equal(form.inputs.length, 1);
-    assert(accepted(form.answers, form.answers));
-    assert(!accepted(form.answers, answers));
+    const { task, inputs, answers } = makeForm(i, seed);
     const k = Number(task.match(/\d+/)[0]);
     assert.equal(inputs.length, 18);
     assert.equal(answers[0], 0);
@@ -347,20 +306,8 @@ for (let i = 0; i < 6; i++)
     );
     assert.deepEqual(out, answers);
   }
-for (const src of [
-  "print(len(x))",
-  "def solve(x): print('  2.0 ')",
-  "def solve(x): return 2.0",
-]) {
-  assert.deepEqual(JSON.parse(grade(examProgram(src, [[[1], [2]]]))), [2]);
-}
-for (const src of ["print(True)", "print(2.5)", "print('2 3')"])
-  assert.throws(
-    () => grade(examProgram(src, [[[1], [2]]])),
-    /Expected one integer/,
-  );
 console.log(
-  "PASS 600 single-case exam forms, 10,800 cases compared with independent Python solutions, partial and incorrect submission controls",
+  "PASS 600 fresh exam forms, 10,800 cases compared with independent Python solutions, partial and incorrect submission controls",
 );
 
 import {
@@ -413,28 +360,14 @@ const adapters = [
 ];
 for (const [i, t] of tickets.entries()) {
   for (const [r, src] of adapters.entries()) {
-    assert.equal(followups(t, r).length, 1);
     const old = authored[i].upgrade.replaceAll(
       "dockcache_policy",
       t.service + "_policy",
     );
     assert.equal(
-      grade(followupProgram(t, r, old, "print(53721)", old, true)),
-      "53721",
-    );
-    assert.equal(
       grade(followupProgram(t, r, old, src)),
       "PASS",
       t.service + " follow-up " + r,
-    );
-    const printVersion = (upgrade) =>
-      "print(" + python(ticketCase(t, upgrade)[1]) + ")";
-    assert.equal(
-      grade(
-        followupProgram(t, r, printVersion(true), src, printVersion(false)),
-      ),
-      "PASS",
-      t.service + " versions",
     );
     assert.notEqual(
       grade(followupProgram(t, r, old, "def solve(x):\n    return service(x)")),
@@ -443,5 +376,5 @@ for (const [i, t] of tickets.entries()) {
   }
 }
 console.log(
-  "PASS 72 delayed changes on top of accepted releases, single-case batches and printed-version replay",
+  "PASS 72 delayed changes on top of accepted releases, 144 additional Pyodide grading runs",
 );

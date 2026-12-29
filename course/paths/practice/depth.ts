@@ -386,8 +386,8 @@ export function chain(o: Subject, i: number) {
         "step 18|sample 17 20 2000|sample 31 90 2000",
         (s) =>
           s.runs.length === 2 &&
-          Math.min(s.runs[0].start, s.runs[1].start) < 25 &&
-          Math.max(s.runs[0].start, s.runs[1].start) > 75 &&
+          s.runs[0].start < 25 &&
+          s.runs[1].start > 75 &&
           s.runs[0].seed !== s.runs[1].seed &&
           s.runs.every(
             (r: any) => same(r.prior, [1, 1]) && r.n >= 1000 && r.error < 0.04,

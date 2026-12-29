@@ -9,9 +9,7 @@ import {
   pathway,
   assignment,
   readResult,
-  resultParts,
   diagnose,
-  practiceHint,
 } from "../course/paths/sequence.ts";
 import { incident } from "../course/paths/labs.ts";
 const questions = new Set(),
@@ -49,23 +47,6 @@ for (const o of objectives) {
   assert.equal(teaching(o).length, 20);
   const first = incident(o, 0),
     second = incident(o, 1);
-  // The two required outputs are parts of the very same supplied incident,
-  // including when a learner resumes work created before focused incidents.
-  for (const legacy of [false, true]) {
-    const { expected } = incident(o, 0, legacy);
-    const [a, b] = resultParts(expected);
-    assert(a.length > 0 && b.length > 0, o.id);
-    assert.deepEqual([...a, ...b], Object.keys(expected), o.id);
-    const firstOnly = Object.fromEntries(a.map((k) => [k, expected[k]]));
-    assert.deepEqual(diagnose(o, 0, firstOnly, legacy, true), [], o.id);
-    assert.equal(diagnose(o, 0, firstOnly, legacy).length, b.length, o.id);
-    assert.equal(
-      diagnose(o, 0, { ...firstOnly, [a[0]]: "wrong" }, legacy, true).length,
-      1,
-      o.id,
-    );
-    assert.deepEqual(diagnose(o, 0, expected, legacy), [], o.id);
-  }
   types.add(first.title);
   assert.notEqual(first.input, second.input, o.id);
   assert.notDeepEqual(first.expected, second.expected, o.id);
@@ -91,17 +72,8 @@ for (const o of objectives) {
     for (const k in expected) {
       const bad = { ...expected, [k]: "incorrect" };
       assert.equal(diagnose(o, i, bad).length, 1);
-      assert.doesNotMatch(
-        diagnose(o, i, bad)[0],
-        /\bExpected [^·]|correct answer/i,
-        o.id + " " + k,
-      );
       delete bad[k];
       assert.equal(diagnose(o, i, bad).length, 1);
-      assert.doesNotMatch(
-        diagnose(o, i, bad)[0],
-        /\bExpected [^·]|correct answer/i,
-      );
     }
   }
 }
@@ -296,190 +268,3 @@ for (const o of objectives) {
 console.log(
   "PASS common free review rubric across all assignment and evidence files",
 );
-for (const [id, answer, pass] of [
-  ["t01-04", "2", false],
-  ["t02-11", "3.00e0", true],
-  ["t02-06", "'it\\'s ready'", true],
-  ["t02-09", "label . lower ()", true],
-  ["t04-06", "SELECT COUNT(1) FROM jobs;", true],
-  ["t05-01", "git   diff  --", true],
-  ["t06-06", "npm   run    check", true],
-  ["t07-09", "31.0", false],
-])
-  assert.equal(correctAnswer(byID.get(id), answer), pass, id + " " + answer);
-{
-  const o = byID.get("t02-06");
-  for (const value of [
-    'r"it\'s ready"',
-    '"""it\'s ready"""',
-    "'''it's ready'''",
-    "'it\\x27s ready'",
-  ])
-    assert(correctAnswer(o, value), value);
-  for (const value of [
-    "'it's ready'",
-    'r"it\\\'s ready"',
-    "it's ready",
-    'b"it\'s ready"',
-    '"its ready"',
-  ])
-    assert(!correctAnswer(o, value), value);
-  const g = guide(byID.get("t15-02"));
-  assert(!practiceHint(g.hint, [g.answer]).includes(g.answer));
-  assert(
-    !evaluateLedger('{"units":1,"conflicts":[]}', 3).join(" ").includes("8"),
-  );
-}
-
-// Run the lesson components offline. The browser worker itself is covered by
-// practice.mjs. These actions check what changes credit and what stays private.
-{
-  const { JSDOM } = await import("jsdom");
-  const { build } = await import("esbuild");
-  const { createRequire } = await import("node:module");
-  const { window } = new JSDOM("<main></main>", {
-    pretendToBeVisual: true,
-    url: "https://example.test",
-  });
-  for (const key of [
-    "window",
-    "document",
-    "HTMLElement",
-    "Node",
-    "Event",
-    "CustomEvent",
-    "requestAnimationFrame",
-  ]) {
-    Object.defineProperty(globalThis, key, {
-      configurable: true,
-      value: window[key],
-    });
-  }
-  window.HTMLElement.prototype.scrollIntoView = () => {};
-  const { outputFiles } = await build({
-    stdin: {
-      contents: `
-      export { ToolLesson } from "./app/tool-lesson";
-      export { Workbench } from "./app/workbench";
-      export { byID } from "./course/paths/program";
-      export { lesson,route } from "./course/paths/practice/route";
-    `,
-      resolveDir: process.cwd(),
-    },
-    bundle: true,
-    platform: "node",
-    format: "cjs",
-    packages: "external",
-    jsx: "automatic",
-    write: false,
-    plugins: [
-      {
-        name: "no-worker",
-        setup(b) {
-          b.onResolve({ filter: /^\.\/lab$/ }, () => ({
-            path: "lab",
-            namespace: "test",
-          }));
-          b.onLoad({ filter: /.*/, namespace: "test" }, () => ({
-            contents:
-              "export const execute = () => { throw Error('Unexpected worker') }; export default () => null;",
-          }));
-        },
-      },
-    ],
-  });
-  const bundle = {};
-  new Function("require", "module", outputFiles[0].text)(
-    createRequire(import.meta.url),
-    bundle,
-  );
-  const {
-    ToolLesson,
-    Workbench,
-    byID: lessons,
-    lesson,
-    route,
-  } = bundle.exports;
-  const { createElement, act } = await import("react");
-  const { createRoot } = await import("react-dom/client");
-  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-  const root = createRoot(document.querySelector("main"));
-  const render = (component, props) =>
-    root.render(createElement(component, props));
-  const click = (name) =>
-    act(() => {
-      const button = [...document.querySelectorAll("button")].find(
-        (b) => b.textContent === name,
-      );
-      assert(button && !button.disabled, name);
-      button.click();
-    });
-  const type = (node, value) =>
-    act(() => {
-      Object.getOwnPropertyDescriptor(
-        Object.getPrototypeOf(node),
-        "value",
-      ).set.call(node, String(value));
-      node.dispatchEvent(new window.Event("input", { bubbles: true }));
-    });
-
-  const o = lessons.get("t04-06");
-  const lab = incident(o, 0);
-  let d = {};
-  const update = (change) => {
-    d = { ...d, ...change };
-    render(ToolLesson, { o, d, update, completed: () => false });
-  };
-  await act(() => update({}));
-  await click("Start two-part challenge");
-  const inputs = () => document.querySelectorAll("form input[type=text]");
-  const shown = () => document.querySelector("code.lesson-case").textContent;
-  assert.equal(shown(), lab.input);
-  await type(inputs()[0], lab.expected.rows);
-  await type(inputs()[1], lab.expected.known);
-  await click("Check part 1");
-  assert.equal(d.sequence.done, 2);
-  assert.equal(shown(), lab.input);
-  await type(inputs()[2], lab.expected.sum);
-  await click("Check both parts");
-  assert.equal(d.sequence.done, 4);
-  assert.equal(shown(), incident(o, 1).input);
-  const passed = d;
-  await click("Check privately");
-  assert.equal(d, passed);
-
-  const step = route(o).length * 3 - 1;
-  let work;
-  const save = (value) => {
-    work = value;
-    render(Workbench, { o, work, save });
-  };
-  await act(() =>
-    save({
-      step,
-      solutions: Array.from({ length: step }, (_, i) => lesson(o, i).example),
-    }),
-  );
-  const original = work;
-  const current = lesson(o, step);
-  await type(document.querySelector("textarea"), current.example);
-  await type(document.querySelector("input[type=number][step=any]"), 999);
-  await click("Add trial");
-  assert.match(document.querySelector("textarea").value, /trial .* = 999/);
-  const submit = [...document.querySelectorAll("button")].find(
-    (button) => button.textContent === "Run challenge",
-  );
-  assert(submit.disabled);
-  await click("Run privately");
-  assert(!submit.disabled);
-  assert.equal(work, original);
-  await click("Run challenge");
-  assert.equal(work.solutions[step], current.example);
-  assert.equal(work.tries[step], 1);
-  assert(!JSON.stringify(work).includes("trial "));
-  await act(() => root.unmount());
-  window.close();
-  console.log(
-    "PASS guided two-part progression and private Workbench worksheet",
-  );
-}

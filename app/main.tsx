@@ -29,7 +29,6 @@ import {
   type User,
   accountID,
 } from "./client";
-import { Teacher } from "./teacher";
 import { AccountPanel } from "./profile";
 import { updates } from "./updates";
 const Trail = lazy(() => import("./trail"));
@@ -349,7 +348,6 @@ function Campus() {
       )}
       {u ? (
         <Suspense fallback={<Screen />}>
-          <Teacher key={"teacher-" + u.uid} />
           <Trail
             key={u.uid}
             account={u.uid}

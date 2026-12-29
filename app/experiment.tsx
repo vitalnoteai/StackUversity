@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { editRule, ruleText, trials } from "../course/paths/practice/worksheet";
 import type { Model } from "../course/paths/practice/route";
 import { compile } from "../course/paths/practice/expression";
 export function Experiment({
@@ -12,70 +11,80 @@ export function Experiment({
   change: (s: string) => void;
 }) {
   const keys: string[] = m.input.fields;
-  const examples: number[][] = m.input.examples;
+  const limits = (k: string) => m.input.bounds[k] ?? [0, 10000];
   const flag = (k: string) => /^[A-Z]/.test(k);
-  const limits = (k: string) => m.input.bounds[k] ?? [0, flag(k) ? 1 : 10000];
-  const [values, set] = useState(() =>
-    keys.map((_, i) => String(examples[0][i])),
+  const [values, set] = useState<string[]>(
+    keys.map((k) => (flag(k) ? "0" : String(Math.max(1, limits(k)[0])))),
   );
   const [guess, predict] = useState("");
   const [message, tell] = useState("");
-  const rule = ruleText(source);
-  const records = trials(m, source);
+  const lines = source.split("\n"),
+    row = lines.findIndex((l) => /^\s*rule\b/.test(l));
+  const rule = row < 0 ? "" : lines[row].replace(/^\s*rule\s*/, "");
   function update(next: string) {
-    change(editRule(source, next));
+    if (row < 0) {
+      change("rule " + next + "\nrun" + (source.trim() ? "\n" + source : ""));
+    } else {
+      lines[row] = "rule " + next;
+      change(lines.join("\n"));
+    }
     tell("");
   }
   function add() {
-    const next =
+    if (
+      values.some((v) => !/^\d+$/.test(v) || +v > 10000) ||
+      !guess.trim() ||
+      !Number.isFinite(+guess)
+    )
+      return tell(
+        "Give each input a whole number up to 10,000 and enter a predicted result.",
+      );
+    if (!rule.trim()) return tell("Build the rule first.");
+    const code =
       source.trimEnd() +
+      (/\n\s*run\s*$/m.test(source) ? "" : "\nrun") +
       "\ntrial " +
       values.join(",") +
-      (guess.trim() ? " = " + guess : "");
-    if (next.length > 1000)
-      return tell("Remove an earlier trial to make room.");
-    const record = trials(m, next).at(-1);
-    if (record?.error) return tell(record.error);
-    change(next);
+      " = " +
+      guess;
+    if (code.length > 1000)
+      return tell("Remove earlier trials before adding another.");
+    change(code);
     predict("");
-    tell("Trial added. Change one input to compare the effect.");
-  }
-  let evaluate: ReturnType<typeof compile> | undefined;
-  try {
-    evaluate = compile(rule, keys);
-  } catch {
-    // An incomplete expression is normal while typing.
+    tell("Prediction added. Run the challenge when your trials are ready.");
   }
   const preview = (r: number[]) => {
-    if (!evaluate) return "…";
     try {
       return String(
-        evaluate(Object.fromEntries(keys.map((k, j) => [k, r[j]]))),
+        compile(rule, keys)(Object.fromEntries(keys.map((k, j) => [k, r[j]]))),
       );
     } catch {
       return "…";
     }
   };
+  const examples: number[][] = m.input.examples;
   return (
     <div className="lesson-surface st-review">
-      <strong>Input and rule preview</strong>
+      <strong>Test a decision</strong>
       <small>
-        The last column shows what your rule produces for the supplied input.
+        This is a local model of a specific behavior. Use the field names
+        exactly as shown. Build the rule in the editor below or tap the keys to
+        append terms. Run challenge checks it on more inputs.
       </small>
       {examples.length > 0 && (
         <div
           style={{ overflowX: "auto", maxWidth: "100%" }}
           tabIndex={0}
           role="region"
-          aria-label="Challenge input and output"
+          aria-label="Test cases"
         >
           <table
             style={{ width: "100%", textAlign: "left", fontSize: "0.85rem" }}
           >
-            <caption>Challenge input and output</caption>
+            <caption>Example cases</caption>
             <thead>
               <tr>
-                {[...keys, "Yours"].map((k, j) => (
+                {[...keys, "Expected", "Yours"].map((k, j) => (
                   <th key={j} scope="col" style={{ padding: "4px" }}>
                     {k}
                   </th>
@@ -85,7 +94,7 @@ export function Experiment({
             <tbody>
               {examples.map((r, i) => (
                 <tr key={i}>
-                  {[...r.slice(0, keys.length), preview(r)].map((x, j) => (
+                  {[...r, preview(r)].map((x, j) => (
                     <td key={j} style={{ padding: "4px" }}>
                       {x}
                     </td>
@@ -98,19 +107,16 @@ export function Experiment({
       )}
       <details>
         <summary>How to write a rule and test it</summary>
-        <p>
-          Type an expression or build one with the keys below. You can also edit
-          a worksheet like this one.
-        </p>
         <code className="lesson-case">
           {"rule base + extra\nrun\ntrial 2,3 = 5\ntrial 2,4 = 6"}
         </code>
         <p>
-          Here only the second input changes. The number after = is a
-          prediction. Use the columns in table order. Omit the prediction to
-          just observe what happens.
+          In this example the first input stays at 2. Only the second input
+          changes. The number after = is your prediction. The trial rows use the
+          same order as the fields. Replace the example names and numbers for
+          your problem.
         </p>
-        <code className="lesson-case">{"Open && count > 0"}</code>
+        <code className="lesson-case">{"rule Open && count > 0\nrun"}</code>
         <p>
           Comparisons give 1 for true and 0 for false. Use == for equal, != for
           different, &lt; and &gt; for less and greater. Add = to include
@@ -142,17 +148,12 @@ export function Experiment({
           Clear rule
         </button>
       </div>
-      <details open={m.stage > 0 || records.length > 0}>
+      <details open={m.stage > 0}>
         <summary>Design a trial</summary>
-        <p>
-          {m.stage === 1
-            ? "Which input would make your rule behave differently from the starter?"
-            : "Which field changes the result? Keep the others fixed and compare two trials."}
-        </p>
         <small>
-          Try your own inputs and predict what your rule will return. Both are
-          optional. Edit or remove trial rows in the worksheet below. Your
-          trials stay out of grading and the run record.
+          Enter the inputs and predict the result before testing. Add each
+          trial, then select Run challenge below. Edit or delete a trial
+          directly in the editor.
         </small>
         <div
           style={{
@@ -168,11 +169,7 @@ export function Experiment({
                 <select
                   value={values[i]}
                   onChange={(e) => {
-                    set(
-                      values.map((v, j) =>
-                        i === j ? e.currentTarget.value : v,
-                      ),
-                    );
+                    set(values.with(i, e.currentTarget.value));
                     tell("");
                   }}
                 >
@@ -187,11 +184,7 @@ export function Experiment({
                   max={limits(k)[1]}
                   value={values[i]}
                   onChange={(e) => {
-                    set(
-                      values.map((v, j) =>
-                        i === j ? e.currentTarget.value : v,
-                      ),
-                    );
+                    set(values.with(i, e.currentTarget.value));
                     tell("");
                   }}
                 />
@@ -199,7 +192,7 @@ export function Experiment({
             </label>
           ))}
           <label>
-            Prediction (optional)
+            Prediction
             <input
               type="number"
               step="any"
@@ -212,51 +205,6 @@ export function Experiment({
           Add trial
         </button>
         <small role="status">{message}</small>
-        {records.map((record) => (
-          <div className="jr-note" key={record.line}>
-            <strong>
-              Line {record.line} · {record.inputs?.join(", ")}
-            </strong>
-            {record.output !== undefined && (
-              <div>
-                {record.before !== undefined && <>Starter {record.before} · </>}
-                Your rule {record.output}
-                {record.prediction !== undefined && (
-                  <>
-                    {" "}
-                    · Predicted {record.prediction} ·{" "}
-                    {record.matched ? "Matched" : "Different"}
-                  </>
-                )}
-              </div>
-            )}
-            {record.changed && (
-              <small>
-                {record.changed.length
-                  ? "Changed " + record.changed.join(", ") + ". "
-                  : "Same inputs. "}
-                {record.difference
-                  ? "The result changed."
-                  : "The result stayed the same."}
-                {record.changed.length > 1 &&
-                  " Vary one field at a time to isolate its effect."}
-              </small>
-            )}
-            {record.error && <span>{record.error}</span>}
-            {record.inputs && (
-              <button
-                className="link"
-                onClick={() => {
-                  set(record.inputs!.map(String));
-                  predict("");
-                  tell("");
-                }}
-              >
-                Use these inputs
-              </button>
-            )}
-          </div>
-        ))}
       </details>
     </div>
   );

@@ -1,4 +1,3 @@
-import { PythonChecks } from "./checks";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -13,7 +12,7 @@ import {
 } from "lucide-react";
 import type { Lab, Log } from "../course/engine";
 import type { Primer } from "../course/basics";
-import { checkEdit, editSpec, primerGoals } from "../course/primer-grader";
+import { checkEdit } from "../course/primer-grader";
 import { Rich, Sources } from "./teaching";
 import { Grammar } from "./grammar";
 import LabEditor from "./lab";
@@ -159,8 +158,8 @@ export function Beginner({
                   Open the editor and run the sample. Practice changes are safe.
                 </li>
                 <li>
-                  Explore one case from two angles. You can use your own Python
-                  in both parts. A hint helps you retry.
+                  Answer one short question, then edit a real program and pass
+                  its tests. A hint helps you retry.
                 </li>
               </ol>
             </div>
@@ -259,9 +258,9 @@ export function Beginner({
         </div>
         {book}
         <Sources refs={b.refs} />
-        <h3>Up next · One case, two parts</h3>
+        <h3>Up next · Two checks</h3>
         <p>
-          Investigate the starter, then make it work for the same situation.
+          First read a fresh example. Then fix a short program in the editor.
           Your practice changes stay here.
         </p>
         <button className="primary advance" onClick={() => go(2)}>
@@ -286,25 +285,48 @@ export function EditCheck({
   finish: (x: any) => void;
 }) {
   const b = l.primer!;
-
+  const input = b.cases?.[0][0];
   return (
     <section className="card learn basics" id="exercise">
       <div className="between">
         <div className="tag">
           <Wrench />
-          Solve the case
+          Edit the program
         </div>
-        <strong>Part 2 of 2</strong>
+        <strong>2 of 2</strong>
       </div>
       <p className="success">
         <Check size={18} />
-        Part 1 passed
+        First check passed
       </p>
-      <h2>{primerGoals(b).goal}</h2>
-      <PythonChecks
-        spec={editSpec(b)}
-        write="Choose your own approach. Only the output is graded."
+      <h2>What to change</h2>
+      <p>
+        <Rich s={b.change} />
+      </p>
+      {input && (
+        <>
+          <h3>Inputs supplied by the lab</h3>
+          <pre>
+            {Object.entries(input)
+              .map(([k, v]) => k + " = " + JSON.stringify(v))
+              .join("\n")}
+          </pre>
+          <small>
+            These names are already available. The remaining checks change their
+            values.
+          </small>
+        </>
+      )}
+      <Output
+        value={b.target}
+        label={
+          input ? "Required output for the first input" : "Required output"
+        }
       />
+      <p>
+        Make your edit below. Tap <b>Run tests</b> to check{" "}
+        {input ? "every input" : "the code and its output"}.
+      </p>
       <LabEditor
         key={b.key}
         simple
@@ -312,11 +334,10 @@ export function EditCheck({
         draft={code}
         write={change}
         filename="challenge.py"
-        hint={b.hint}
         judge={(v) => checkEdit(b, v)}
         onGrade={(out, src) => {
           if (out.trim() === "PASS")
-            finish({ code: src, checks: 1, parts: 2, caseIndex: 0 });
+            finish({ code: src, checks: b.cases?.length ?? 1 });
         }}
       />
       <details className="steps">

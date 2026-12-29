@@ -1,10 +1,30 @@
 "use client";
-import { explainMiss } from "./teacher";
 import { Editor } from "./editor";
 import { useEffect, useRef, useState } from "react";
 import { Grammar, errorTip } from "./grammar";
 import { FileDown, Play, RotateCcw } from "lucide-react";
-import { executePython } from "./python";
+let loaded: Promise<ArrayBuffer[]> | undefined;
+function runtime() {
+  if (!loaded)
+    loaded = Promise.all(
+      [
+        "python/pyodide.js",
+        "python/pyodide.asm.js",
+        "python-lab.js?startup=2",
+        "python/pyodide.asm.wasm",
+        "python/python_stdlib.zip",
+        "python/pyodide-lock.json",
+      ].map(async (path) => {
+        const r = await fetch("/" + path);
+        if (!r.ok) throw Error("Missing runtime file");
+        return r.arrayBuffer();
+      }),
+    ).catch((e) => {
+      loaded = undefined;
+      throw e;
+    });
+  return loaded;
+}
 import type { Engine } from "../course/projects";
 const bundles: Record<string, string> = {
   "TensorFlow.js": "tf.js",
@@ -12,9 +32,19 @@ const bundles: Record<string, string> = {
   WebAssembly: "wabt.js",
 };
 const libraries = new Map<string, ArrayBuffer>();
-async function getRuntime(engine: Engine) {
+async function getRuntime(engine: Engine, program: string) {
   if (engine === "SQL") return sqlRuntime();
   if (engine === "JavaScript") return [];
+  if (engine === "Python") {
+    if (!/\b(?:rdflib|owlrl|pyshacl|pyparsing)\b/.test(program))
+      return runtime();
+    if (!libraries.has("ontology")) {
+      const response = await fetch("/ontology.zip");
+      if (!response.ok) throw Error("Missing ontology runtime");
+      libraries.set("ontology", await response.arrayBuffer());
+    }
+    return [...(await runtime()), libraries.get("ontology")!];
+  }
   if (!libraries.has(engine)) {
     const res = await fetch("/engines/" + bundles[engine]);
     if (!res.ok) throw Error("Missing runtime");
@@ -42,11 +72,7 @@ export function execute(
   engine: Engine,
   program: string,
   done: (v: string) => void,
-  progress: (v: string) => void = () => {},
-  failed = done,
 ) {
-  if (engine === "Python")
-    return executePython(program, done, progress, failed);
   const frame = document.createElement("iframe");
   frame.sandbox.add("allow-scripts");
   frame.hidden = true;
@@ -59,10 +85,10 @@ export function execute(
     window.removeEventListener("message", listener);
     frame.remove();
   }
-  function finish(text: string, callback = done) {
+  function finish(text: string) {
     if (!dead) {
       stop();
-      callback(text.slice(0, 4096));
+      done(text.slice(0, 4096));
     }
   }
   function listener(e: MessageEvent) {
@@ -73,19 +99,17 @@ export function execute(
     () =>
       finish(
         "The lab could not load in time. Check the connection and try again.",
-        failed,
       ),
     45000,
   );
   (async () => {
     try {
-      const assets = await getRuntime(engine);
+      const assets = await getRuntime(engine, program);
       if (dead) return;
       clearTimeout(timer);
       timer = setTimeout(
-        () =>
-          finish("The lab stopped responding. Try running it again.", failed),
-        16000,
+        () => finish("The lab stopped responding. Try running it again."),
+        engine === "Python" ? 70000 : 16000,
       );
       frame.onload = () => {
         if (!dead)
@@ -94,10 +118,7 @@ export function execute(
       window.addEventListener("message", listener);
       document.body.appendChild(frame);
     } catch {
-      finish(
-        engine + " could not load. Check your connection and try again.",
-        failed,
-      );
+      finish(engine + " could not load. Check your connection and try again.");
     }
   })();
   return stop;
@@ -108,27 +129,22 @@ export default function Lab({
   draft,
   write,
   judge,
-  preview,
   onGrade,
-  acceptResult,
-  hint,
+  mode,
   simple = false,
   engine = "Python",
 }: {
-  hint?: string;
   simple?: boolean;
   engine?: Engine;
-  acceptResult?: (text: string) => boolean;
+  mode?: "prediction";
   code: string;
   filename: string;
   draft?: string;
   write: (v: string) => void;
   judge?: (code: string) => string;
-  // For standalone challenges, run the same case privately before submitting.
-  // A lab embedded in part two (e.g. a primer repair) only needs judge.
-  preview?: (code: string) => string;
   onGrade?: (result: string, code: string) => void;
 }) {
+  const predict = mode === "prediction";
   const semantic = filename.endsWith(".rq")
     ? "SPARQL"
     : filename.endsWith(".ttl")
@@ -137,9 +153,7 @@ export default function Lab({
   const [program, edit] = useState(draft ?? code),
     [result, display] = useState(""),
     [busy, pending] = useState(false);
-  const [explored, observe] = useState(false);
-  const [submitted, mark] = useState(false);
-  const python = engine === "Python" && !semantic;
+  const python = engine === "Python" && !predict && !semantic;
   const help = python ? errorTip(result) : "";
   const dispose = useRef(() => {});
   useEffect(() => () => dispose.current(), []);
@@ -155,64 +169,26 @@ export default function Lab({
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
-  function run(trial = false) {
+  function run() {
     dispose.current();
-    mark(!trial && !!judge);
-    if (!trial && acceptResult?.(program)) {
-      display("PASS");
-      onGrade?.("PASS", program);
-      return;
-    }
     pending(true);
     display("Starting " + engine + "…");
     dispose.current = execute(
       engine,
-      trial && preview ? preview(program) : judge ? judge(program) : program,
+      judge ? judge(program) : program,
       (out) => {
-        display(trial && !out ? "No output." : out);
+        display(out);
         pending(false);
-        if (trial) {
-          observe(true);
-          return;
-        }
-        if (judge && !/^PASS(?: \d+)?$/.test(out.trim()))
-          explainMiss(out, hint);
-        else if (
-          !judge &&
-          python &&
-          /(?:Error|Exception):/.test(out) &&
-          errorTip(out)
-        )
-          explainMiss(out);
         onGrade?.(out, program);
-      },
-      display,
-      (message) => {
-        display(message);
-        pending(false);
       },
     );
   }
   return (
     <div className="lab">
-      {preview && (
-        <div aria-live="polite">
-          <strong>
-            {explored
-              ? "Part 2 of 2 · Solve the case"
-              : "Part 1 of 2 · Explore the case"}
-          </strong>
-          <p>
-            {explored
-              ? "How does your result compare with the goal? Try another idea or submit this version on the same input."
-              : "Run your own idea on the supplied input. What does the result tell you? Practice runs do not affect your grade."}
-          </p>
-        </div>
-      )}
       <Editor
         label={
-          acceptResult
-            ? "Your answer or " + engine + " program"
+          predict
+            ? "Predicted return value"
             : simple
               ? judge
                 ? "Your code · Edit here"
@@ -221,22 +197,31 @@ export default function Lab({
                 ? (semantic || engine) + " editor"
                 : "Edit the example and run it"
         }
-        rows={Math.min(
-          14,
-          Math.max(simple ? 3 : judge ? 7 : 4, program.split("\n").length + 1),
-        )}
+        rows={
+          predict
+            ? 2
+            : Math.min(
+                14,
+                Math.max(
+                  simple ? 3 : judge ? 7 : 4,
+                  program.split("\n").length + 1,
+                ),
+              )
+        }
         value={program}
         write={change}
         disabled={busy}
         language={
-          python
-            ? "python"
-            : engine === "SQL" || semantic === "Turtle"
-              ? "plain"
-              : "braces"
+          predict
+            ? undefined
+            : python
+              ? "python"
+              : engine === "SQL" || semantic === "Turtle"
+                ? "plain"
+                : "braces"
         }
-        symbols={simple ? "compact" : "full"}
-        maxLength={4400}
+        symbols={simple || predict ? "compact" : "full"}
+        maxLength={predict ? 220 : 4400}
       />
       {python && /[“”‘’]/.test(program) && (
         <div className="py-inspect">
@@ -258,31 +243,19 @@ export default function Lab({
       )}
       <div className="between actions">
         <button
-          className={judge && !(preview && explored) ? "primary" : "secondary"}
+          className={judge ? "primary" : "secondary"}
           disabled={busy || !program.trim()}
-          onClick={() => run(!!preview)}
+          onClick={run}
         >
           <Play size={15} fill="currentColor" />
           {busy
             ? "Running…"
-            : preview
-              ? "Run code"
-              : acceptResult
-                ? "Check answer"
-                : judge
-                  ? "Run tests"
-                  : "Run code"}
+            : predict
+              ? "Check with my code"
+              : judge
+                ? "Run tests"
+                : "Run code"}
         </button>
-        {preview && explored && (
-          <button
-            className="primary"
-            type="button"
-            disabled={busy || !program.trim()}
-            onClick={() => run()}
-          >
-            Submit solution
-          </button>
-        )}
         {busy && (
           <button
             type="button"
@@ -300,7 +273,7 @@ export default function Lab({
           <RotateCcw size={15} />
           Reset
         </button>
-        {!simple && (
+        {!predict && !simple && (
           <button className="link" onClick={exportFile}>
             <FileDown size={15} />
             Save .{filename.split(".").at(-1)}
@@ -309,7 +282,7 @@ export default function Lab({
       </div>
       {result && (
         <>
-          <h3>{submitted ? "Test results" : "Output"}</h3>
+          <h3>{judge ? "Test results" : "Output"}</h3>
           <pre role="status">{result}</pre>
           {help && (
             <div className="py-note">
@@ -328,7 +301,8 @@ export default function Lab({
       ) : semantic ? (
         <small>
           The isolated Python runtime loads RDFLib, OWL RL and pySHACL on this
-          device. This check uses the supplied graph. Use synthetic data only.
+          device. Tests include previously accepted files. Use synthetic data
+          only.
         </small>
       ) : engine === "SQL" ? (
         <small>

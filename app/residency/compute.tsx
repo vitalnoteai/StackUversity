@@ -1,4 +1,3 @@
-import { teacherHint } from "../teacher";
 import { Editor } from "../editor";
 import { useState, useEffect, useRef } from "react";
 import { Cpu, Play } from "lucide-react";
@@ -6,8 +5,6 @@ import {
   N,
   emulate,
   reference,
-  buffer,
-  shard,
   kernel,
   counts,
   shardCode,
@@ -19,7 +16,8 @@ import {
 import { dispatch } from "./device";
 import { execute } from "../lab";
 import { Note, Lesson, Confirm, Tutor, Refs, type Props } from "./shared";
-export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
+import { sufficient } from "../../course/residency/plan";
+export function Shader({ work, draft: d, update: u, finish }: Props) {
   const reduce = work.i === 2;
   const ops = reduce
       ? ["-", "+", "*"]
@@ -34,25 +32,17 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
   async function check() {
     wait(true);
     try {
-      if (!reduce && b === "<=") {
-        teacherHint(
-          "The last index is one less than the length. Check which indices your condition allows.",
-        );
+      if (!reduce && b === "<=")
         return set({
           status:
             "Bounds check failed before dispatch. Trace the invocation with i equal to the length.",
         });
-      }
-
+      const truth = reference(reduce, size);
       const start = performance.now();
       let mode = "CPU emulation · WebGPU unavailable",
         out: Float32Array;
       try {
-        const ran = await dispatch(
-          shader,
-          size,
-          reduce ? Math.ceil(N / size) : N,
-        );
+        const ran = await dispatch(shader, size, truth.length);
         if (ran) {
           out = ran.out;
           mode = ran.mode;
@@ -61,43 +51,23 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
         out = emulate(reduce, size, a, b);
         mode = "CPU emulation · device or pipeline failed";
       }
+      const missed = out.findIndex((v, i) => v !== truth[i]);
       set({
         shader,
         mode,
         time: Math.round(performance.now() - start),
         preview: Array.from(out.slice(0, 5)),
-        out,
+        status:
+          missed < 0
+            ? "All " + out.length + " outputs agree with the serial reference."
+            : "Mismatch at output " +
+              missed +
+              ". Check your expression and the final partial group.",
+        ok: missed < 0,
       });
     } finally {
       wait(false);
     }
-  }
-  function submit() {
-    const { out, ...summary } = report;
-    const truth = reference(reduce, size);
-    const missed = out.findIndex((v: number, i: number) => v !== truth[i]);
-    if (missed >= 0 || out.length !== truth.length) {
-      const status =
-        missed < 0
-          ? "Check the number of workgroups."
-          : "Mismatch at output " +
-            missed +
-            ". Your shader produced " +
-            out[missed] +
-            ".";
-      set({ ...report, status });
-      teacherHint(
-        "Compare the expression with the serial reference, including the last partial group.",
-        status,
-      );
-      return;
-    }
-    finish({
-      ...summary,
-      ok: true,
-      status: "All " + out.length + " outputs agree with the serial reference.",
-      note: d.note,
-    });
   }
   const field = (label: string, k: string, opts: string[], value: string) => (
     <label className="wr-field">
@@ -121,25 +91,6 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
       <div className="wr-label">
         <Cpu size={16} /> WGSL · WebGPU + CPU reference
       </div>
-      <details>
-        <summary>Supplied input and output requirements</summary>
-        <p>
-          Input i is (i % 37) − 18 for all {N} positions.{" "}
-          {reduce
-            ? "Return one sum per group of " +
-              size +
-              " including the partial group."
-            : "Write 2 × input + 1 at each valid index."}
-        </p>
-        <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-          {JSON.stringify({
-            input: Array.from(buffer()),
-            expected: practice
-              ? Array.from(reference(reduce, size))
-              : undefined,
-          })}
-        </pre>
-      </details>
       <Lesson
         why={
           reduce
@@ -162,11 +113,6 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
         and run it against {N.toLocaleString("en-US")} values from −18 to 18.
         WebGPU is attempted on this device. The CPU path checks the same
         arithmetic separately.
-      </p>
-      <p>
-        {report?.out
-          ? "Part 2 of 2 · Inspect your outputs and submit this run for comparison."
-          : "Part 1 of 2 · Experiment with the kernel and inspect its output."}
       </p>
       <div className="wr-team">
         {field(reduce ? "Pair operator" : "Output expression", "op", ops, a)}
@@ -199,7 +145,7 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
       </button>
       {report && (
         <div role="status" className="wr-box">
-          {report.status && <b>{report.status}</b>}
+          <b>{report.status}</b>
           {report.mode && (
             <p>
               {report.mode} · {report.time} ms end to end
@@ -210,7 +156,6 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
         </div>
       )}
       <Note
-        min={0}
         label={
           reduce
             ? "Why would skipping a barrier invalidate the result?"
@@ -220,9 +165,9 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
         change={(note) => u({ note })}
       />
       <Confirm
-        label="Submit computation"
-        yes={!busy && !!report?.out && report.shader === shader}
-        submit={submit}
+        label="Save computation"
+        yes={report?.ok && report.shader === shader && sufficient(d.note)}
+        submit={() => finish({ ...report, note: d.note })}
       />
       <Tutor
         ask="How many values remain after the first round?"
@@ -244,32 +189,7 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
 }
 const starter =
   "function combine(rows) {\n  // Each row has id, n (number of examples) and gradient (local mean).\n  let sum = 0\n  for (const row of rows) sum += row.gradient\n  return sum / rows.length\n}";
-function describeFailure(out: any, rows: Stats[]) {
-  for (const [j, pair] of central(rows).entries()) {
-    if (
-      pair.some(
-        (v, k) =>
-          typeof out?.[j]?.[k] !== "number" || Math.abs(out[j][k] - v) >= 1e-6,
-      )
-    )
-      return (
-        "Update " +
-        (j + 1) +
-        " · Your [weight, loss] pair was " +
-        JSON.stringify(out?.[j] ?? null) +
-        ". Check the contribution from each shard."
-      );
-  }
-  return "Expected one series of 24 weight and loss pairs.";
-}
-export function Training({
-  work,
-  draft: d,
-  update: u,
-  finish,
-  read,
-  practice,
-}: Props) {
+export function Training({ work, draft: d, update: u, finish, read }: Props) {
   const recovery = work.i === 3,
     code = d.code ?? (recovery ? read(3, 17, 1)?.code : undefined) ?? starter;
   const [report, set] = useState<any>(),
@@ -315,7 +235,7 @@ export function Training({
         counts.map((_, i) => worker(i, recovery && i === 2)),
       );
       if (recovery) {
-        if ((d.recovery ?? "drop") === "drop")
+        if (d.recovery === "drop")
           throw Error(
             "A worker was lost. Compare the received row counts with the manifest.",
           );
@@ -330,88 +250,38 @@ export function Training({
         !rows.every((r, i) => r.id === i && r.count === counts[i])
       )
         throw Error(
-          "Expected one of each shard 0–3 with counts " +
-            counts.join(", ") +
-            ". Received " +
-            rows.map((r) => r.id + " (" + r.count + ")").join(", ") +
-            ".",
+          "Incomplete or duplicate partition. Every original ID must be represented exactly once.",
         );
       const raw = await job(trainProgram(rows, code));
       let out: any;
       try {
         out = JSON.parse(raw);
-        if (!Array.isArray(out) || !out.every(Array.isArray)) throw Error();
       } catch {
         throw Error(raw.slice(0, 170));
       }
+      const ok = matches(out, rows);
+      const target = central(rows).at(-1)!;
       set({
-        out,
-        rows,
+        ok,
+        message: ok
+          ? "Both trajectories matched across all 24 updates."
+          : "The distributed updates diverged from the single-worker reference. Look at shard counts.",
         time: Math.round(performance.now() - start),
-        w: Number(out.at(-1)?.[0]).toFixed(6),
-        loss: Number(out.at(-1)?.[1]).toFixed(5),
+        w: Number(out[0]?.at(-1)?.[0]).toFixed(6),
+        expected: target[0].toFixed(6),
+        loss: Number(out[0]?.at(-1)?.[1]).toFixed(5),
       });
     } catch (e) {
-      teacherHint(
-        "Check the shard counts and the returned values.",
-        (e as Error).message,
-      );
       set({ message: (e as Error).message });
     } finally {
       if (active.current) wait(false);
     }
-  }
-  function submit() {
-    const { out, rows, ...summary } = report;
-    if (!matches(out, rows)) {
-      const message = describeFailure(out, rows);
-      teacherHint(
-        "Compare the update with the central run. Check each shard’s contribution.",
-        message,
-      );
-      set({ ...report, message });
-      return;
-    }
-    finish({
-      report: {
-        ...summary,
-        ok: true,
-        message: "The training run matched across all 24 updates.",
-        expected: central(rows).at(-1)![0].toFixed(6),
-      },
-      code,
-      events,
-      note: d.note,
-    });
   }
   return (
     <>
       <div className="wr-label">
         <Cpu size={16} />4 local workers · 29,696 examples
       </div>
-      <details>
-        <summary>Supplied shards and training requirements</summary>
-        <p>
-          Return a combined gradient. Compare every weight and loss to the
-          centralized calculation within 0.000001.
-        </p>
-        <details>
-          <summary>Case 1 · 24 updates</summary>
-          <pre>
-            {(() => {
-              const parts = counts.map((n, id) => shard(id, n));
-              return JSON.stringify(
-                {
-                  shards: parts,
-                  expected: practice ? central(parts) : undefined,
-                },
-                null,
-                2,
-              );
-            })()}
-          </pre>
-        </details>
-      </details>
       <Lesson
         why={
           recovery
@@ -436,11 +306,6 @@ export function Training({
           ? "Restore the original partitions."
           : "Correct the reducer for unequal partitions."}
       </h3>
-      <p>
-        {report?.out
-          ? "Part 2 of 2 · Inspect your training history. Submit this run to compare it with the centralized calculation."
-          : "Part 1 of 2 · Train with your reducer and inspect the weight and loss."}
-      </p>
       {recovery && (
         <label className="wr-field">
           When shard 2 fails
@@ -475,7 +340,7 @@ export function Training({
         />
       </div>
       <button className="primary" disabled={busy} onClick={run}>
-        {busy ? "Computing…" : "Run training"}
+        {busy ? "Computing…" : "Train & compare"}
       </button>
       <div className="wr-box" role="status">
         {events.length
@@ -483,38 +348,25 @@ export function Training({
           : "Worker pool idle"}
         {report && (
           <>
-            {report.message && <b>{report.message}</b>}
-            {report.out && (
-              <>
-                <p>
-                  Fit {report.w} · final loss {report.loss} · {report.time} ms
-                </p>
-                <details>
-                  <summary>Your updates · weight and loss</summary>
-                  <pre>
-                    {report.out
-                      .map(
-                        (pair: number[], i: number) =>
-                          i + 1 + " · " + pair.join(" · "),
-                      )
-                      .join("\n")}
-                  </pre>
-                </details>
-              </>
+            <b>{report.message}</b>
+            {report.w && (
+              <p>
+                Fit {report.w} · centralized {report.expected} · final loss{" "}
+                {report.loss} · {report.time} ms
+              </p>
             )}
           </>
         )}
       </div>
       <Note
-        min={0}
         label="Explain a wrong result that could look plausible. How did you test for it?"
         v={d.note}
         change={(note) => u({ note })}
       />
       <Confirm
-        yes={!busy && !!report?.out}
-        label="Submit training run"
-        submit={submit}
+        yes={report?.ok && sufficient(d.note)}
+        label="Commit experiment"
+        submit={() => finish({ report, code, events, note: d.note })}
       />
       <Tutor
         ask="What does a local mean discard?"

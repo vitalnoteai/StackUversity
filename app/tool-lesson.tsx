@@ -1,9 +1,3 @@
-import { teacherHint } from "./teacher";
-import { difference } from "../course/feedback";
-import { Cases } from "./checks";
-import { execute } from "./lab";
-import { workfile } from "../course/paths/workfile";
-import { useEffect } from "react";
 import { Figure } from "./operations";
 import { useRef, useState } from "react";
 import { type Objective } from "../course/paths/program";
@@ -14,9 +8,7 @@ import {
   diagnose,
   guide,
   pathway,
-  practiceHint,
   readResult,
-  resultParts,
   sequenceNames,
   type Result,
 } from "../course/paths/sequence";
@@ -131,7 +123,15 @@ function Surface({
   const text = [
     g.about,
     g.example || o.task,
-    practiceHint(g.hint, [o.right || action, g.answer]),
+    g.hint ||
+      "Look for “" +
+        result +
+        "” after “" +
+        action +
+        "”. " +
+        (o.right
+          ? "Compare the two possible outcomes below."
+          : "Work out the example before changing its inputs."),
   ];
   return (
     <div className={"lesson-surface " + style}>
@@ -160,7 +160,6 @@ function Surface({
     </div>
   );
 }
-const emptyProgress = Object.freeze({});
 export function ToolLesson({
   o,
   d,
@@ -173,64 +172,29 @@ export function ToolLesson({
   const g = guide(o),
     path = pathway(o),
     heading = useRef<HTMLHeadingElement>(null);
-  const progress = d.sequence || emptyProgress;
+  const progress = d.sequence || {};
   const done: number = Number.isInteger(progress.done)
     ? Math.max(0, Math.min(4, progress.done))
     : 0;
-  // Existing stage numbers and drafts remain usable. New challenges derive
-  // both parts from repair (scenario 0). The transfer is personal practice.
   const [page, show] = useState(done);
-  const [guided, guideDone] = useState(!!progress.guided);
-  const [answer, answerWith] = useState<string>(progress.answer ?? "");
-  const [traced, trace] = useState(!!progress.passedAnswer);
-  const [repair, revise] = useState<Result>(
-    progress.repair ?? progress.repairPassed ?? {},
-  );
-  const [transfer, tryTransfer] = useState<Result>(
-    progress.transfer ?? progress.transferPassed ?? {},
-  );
-  const [applied, transferDone] = useState(!!progress.transferPassed);
   const [zone, focus] = useState(0);
-  const [feedback, setFeedback] = useState<string[]>([]),
+  const [feedback, set] = useState<string[]>([]),
     [loading, wait] = useState(false);
-  const set = (messages: string[]) => {
-    setFeedback(messages);
-    if (messages.length)
-      teacherHint(
-        page === 0
-          ? practiceHint(g.hint, [previous, g.answer])
-          : "Check the indicated fields against the supplied rule.",
-        messages.join("\n"),
-      );
-  };
   const index = page === 3 ? 1 : 0;
   const legacy =
     !!d.sequence &&
     !progress.practiceVersion &&
     !!(progress.repair || progress.done >= 3);
   const lab = incident(o, index, legacy);
-  const answers = index ? transfer : repair;
-  const parts = resultParts(lab.expected);
-  const label = (key: string) =>
-    ["and", "xor", "iou"].includes(key)
-      ? key.toUpperCase()
-      : key
-          .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-          .replace(/([a-z])([0-9])/g, "$1 $2")
-          .replace(/\b([A-Z])(?=[a-z])/g, (c) => c.toLowerCase());
-  const fields = page === 1 ? parts[0] : Object.keys(lab.expected);
-  const edit = (value: Result) => {
-    if (index) {
-      tryTransfer(value);
-      transferDone(false);
-    } else revise(value);
-  };
+  const key = index ? "transfer" : "repair",
+    answers: Result = progress[key] || {};
   const current = useRef({ progress, d, update });
   current.current = { progress, d, update };
-  const save = (p: Record<string, unknown>) =>
+  const save = (p: any, extra = {}) =>
     update({
       workspaceEdition: d.sequence ? d.workspaceEdition : 1,
       sequence: { ...progress, practiceVersion: legacy ? undefined : 2, ...p },
+      ...extra,
     });
   const move = (n: number) => {
     set([]);
@@ -240,49 +204,42 @@ export function ToolLesson({
       heading.current?.scrollIntoView({ block: "start" });
     });
   };
-  const begin = () => {
-    if (!done) save({ done: 1, guided });
-    move(1);
-  };
-  const finish = () => {
-    if (done === 3 && progress.repairPassed) save({ done: 4 });
-    move(4);
+  const pass = (p = {}, extra = {}) => {
+    const snapshot =
+      page === 1
+        ? { passedAnswer: progress.answer }
+        : page === 2 || page === 3
+          ? { [key + "Passed"]: (p as Record<string, unknown>)[key] }
+          : {};
+    save({ ...p, ...snapshot, done: Math.max(done, page + 1) }, extra);
+    move(page + 1);
   };
   const options = o.right
     ? [o.wrong!, o.right]
     : [g.steps[0], g.steps[2], g.steps[1]];
   if ((o.id.charCodeAt(o.id.length - 1) + o.area) % 2) options.reverse();
   const previous = o.right || g.steps[1];
-  const checkPractice = (ok: boolean, miss = "") => {
-    trace(ok);
-    set(ok ? [] : [miss || difference(g.answer, answer)]);
+  const correct = page === 0 ? previous : g.answer;
+  const wrong = () => {
+    const hints =
+      g.hint ||
+      g.example ||
+      "Start with “" +
+        g.steps[0] +
+        "”. Check “" +
+        g.steps[1] +
+        "” before reading “" +
+        g.steps[2] +
+        "”.";
+    set(["Try again. " + hints]);
+    save({ retries: (progress.retries || 0) + 1 });
   };
-  const stopQuery = useRef(() => {});
-  useEffect(() => () => stopQuery.current(), []);
-  const query = o.id === "t04-06" ? workfile(o) : undefined;
   const grade = (v: Result) => {
-    edit(v);
     const misses = diagnose(o, index, v, legacy);
-    if (index) {
+    if (misses.length) {
       set(misses);
-      transferDone(!misses.length);
-      return;
-    }
-    // Both fields may already be supplied by one file or a restored draft.
-    // A complete correct result earns credit immediately.
-    if (!misses.length) {
-      save({ done: 4, repair: v, repairPassed: v, guided });
-      move(3);
-      return;
-    }
-    const errors = page === 1 ? diagnose(o, 0, v, legacy, true) : misses;
-    if (errors.length) {
-      set(errors);
-      save({ repair: v, retries: (progress.retries || 0) + 1 });
-    } else {
-      save({ done: Math.max(done, 2), repair: v, guided });
-      move(2);
-    }
+      save({ [key]: v, retries: (progress.retries || 0) + 1 });
+    } else pass({ [key]: v });
   };
   async function load(file?: File) {
     if (!file) return;
@@ -355,14 +312,12 @@ export function ToolLesson({
         {sequenceNames.map((n, i) => (
           <button
             key={n}
-            disabled={loading || (i > 1 && i > done)}
+            disabled={loading || i > done}
             aria-pressed={page === i}
             onClick={() => move(i)}
           >
-            {(i === 0 ? guided || traced : i === 3 ? applied : i < done)
-              ? "✓ "
-              : ""}
-            {i === 1 || i === 2 ? "Part " + i + " · " + n : n}
+            {i < done ? "✓ " : i + 1 + ". "}
+            {n}
           </button>
         ))}
       </div>
@@ -384,20 +339,13 @@ export function ToolLesson({
             </details>
           )}
           <Surface o={o} active={zone} focus={focus} />
-          <small>
-            Try the walkthrough here or go straight to the two-part challenge.
-            Practice answers stay on this page.
-          </small>
           {g.example && zone !== 1 && (
             <div className="jr-note">
               <strong>Try it first</strong>
               <p>{g.example}</p>
             </div>
           )}
-          <details>
-            <summary>Free setup and reference</summary>
-            <Access o={o} />
-          </details>
+          <Access o={o} />
           <h3>{o.doc ? "Predict the outcome" : "Trace the method"}</h3>
           <p>
             {o.doc
@@ -414,14 +362,22 @@ export function ToolLesson({
                 key={i}
                 className="secondary"
                 onClick={() => {
-                  guideDone(v === previous);
-                  if (v === previous) {
-                    focus(1);
-                    set([]);
-                  } else {
+                  const attempt = {
+                    attempts: (d.attempts || 0) + 1,
+                    correct: !!d.correct || v === previous,
+                  };
+                  if (v === previous) pass({ guided: true }, attempt);
+                  else {
+                    save({ retries: (progress.retries || 0) + 1 }, attempt);
                     focus(2);
                     set([
-                      "Review how the action changes the starting state before choosing again.",
+                      "Revisit “" +
+                        g.steps[1] +
+                        "”. " +
+                        (g.hint ||
+                          "Use the output at “" +
+                            g.steps[2] +
+                            "” to check your choice."),
                     ]);
                   }
                 }}
@@ -430,36 +386,35 @@ export function ToolLesson({
               </button>
             ))}
           </div>
-          {guided && <div className="jr-note">✓ {g.steps.join(" → ")}</div>}
-          <h3>Try the method</h3>
+          <details>
+            <summary>Walk through the answer</summary>
+            <p>{g.steps.join(" → ")}</p>
+            <p>
+              {o.right
+                ? "Expected result · " +
+                  o.right +
+                  ". Check this against “" +
+                  o.wrong +
+                  "” using the same input."
+                : g.about}
+            </p>
+            {g.hint && <p>{g.hint}</p>}
+          </details>
+        </>
+      )}
+      {page === 1 && (
+        <>
+          <div className="jr-note">
+            ✓ {previous} · {g.steps.join(" → ")}
+          </div>
           <p>{g.question}</p>
           <form
             className="st-review"
             onSubmit={(e) => {
               e.preventDefault();
-              if (query?.run) {
-                wait(true);
-                stopQuery.current = execute(
-                  "SQL",
-                  query.run(answer),
-                  (result) => {
-                    wait(false);
-                    if (current.current.progress !== progress) return;
-                    checkPractice(result === "OK", result);
-                  },
-                );
-              } else checkPractice(correctAnswer(o, answer));
+              correctAnswer(o, progress.answer || "") ? pass() : wrong();
             }}
           >
-            {query?.cases && (
-              <>
-                <p>
-                  Supply a SELECT query. Any query that returns the expected
-                  count for the supplied jobs(id, label) table passes.
-                </p>
-                <Cases rows={query.cases} showResult={false} />
-              </>
-            )}
             <label>
               Your answer
               <input
@@ -469,69 +424,52 @@ export function ToolLesson({
                 spellCheck={false}
                 autoCapitalize="off"
                 maxLength={180}
-                disabled={loading}
-                value={answer}
+                value={progress.answer ?? ""}
                 onChange={(e) => {
                   set([]);
-                  answerWith(e.target.value);
-                  trace(false);
+                  save({ answer: e.target.value });
                 }}
               />
             </label>
-            <button disabled={loading || !answer.trim()} className="primary">
-              Try answer privately
+            <button disabled={!progress.answer?.trim()} className="primary">
+              Check answer
             </button>
           </form>
-          {traced && (
-            <div className="jr-note">
-              ✓ {g.steps[2]} · The answer fits this example.
-            </div>
+          {feedback.length > 0 && (
+            <details>
+              <summary>Show the correction</summary>
+              <code>{correct}</code>
+              <p>
+                {g.hint ||
+                  "Recreate the case at “" +
+                    g.steps[1] +
+                    "”, then compare the output before retrying."}
+              </p>
+            </details>
           )}
-          <button className="primary" disabled={loading} onClick={begin}>
-            Start two-part challenge
-          </button>
         </>
       )}
-      {page > 0 && page < 4 && (
+      {(page === 2 || page === 3) && (
         <>
-          {index ? (
-            <>
-              <div className="jr-note">
-                Both parts passed. Your result is saved.
-              </div>
-              <p>
-                What changes when you apply the same method to a new input? Try
-                it here for practice. This exploration does not affect your
-                result.
-              </p>
-              <button className="primary" disabled={loading} onClick={finish}>
-                View completed practice
-              </button>
-            </>
+          {page === 2 ? (
+            <div className="jr-note">
+              ✓ {o.name} · {progress.passedAnswer || progress.answer} ·{" "}
+              {g.steps[2]}
+            </div>
           ) : (
-            <small>
-              Part {page} of 2 ·{" "}
-              {page === 1 ? "One case for both parts" : "Same input as part 1"}
-            </small>
+            <p>
+              ✓ First case passed. Repeat with changed inputs and no worked
+              solution.
+            </p>
           )}
-          <h3>{lab.title}</h3>
+          <small>Pathway challenge · {lab.title}</small>
+          <h3>{page === 2 ? "Repair the result" : "New input"}</h3>
           <p>{lab.rule}</p>
+          {page === 2 && (
+            <div className="jr-note">Worked example · {lab.example}</div>
+          )}
           <Figure title={lab.title} input={lab.input} />
           <code className="lesson-case">{lab.input}</code>
-          {!index && (
-            <strong>
-              Find the {parts[page - 1].map(label).join(" and ")} for this
-              input.
-            </strong>
-          )}
-          <details>
-            <summary>Worked example and entry tips</summary>
-            <p>{lab.example}</p>
-            <small>
-              Preserve spelling and leading zeros in identifiers. Use numbers
-              without units for numeric fields.
-            </small>
-          </details>
           <form
             className="st-review"
             onSubmit={(e) => {
@@ -539,11 +477,9 @@ export function ToolLesson({
               grade(answers);
             }}
           >
-            {fields.map((k) => (
+            {Object.keys(lab.expected).map((k) => (
               <label key={k}>
-                {page === 2 &&
-                  (parts[0].includes(k) ? "Part 1 · " : "Part 2 · ")}
-                {label(k)}
+                {k.replace(/([A-Z])/g, " $1").replace("I D", "ID")}
                 <input
                   type="text"
                   autoComplete="off"
@@ -555,32 +491,21 @@ export function ToolLesson({
                   disabled={loading}
                   onChange={(e) => {
                     set([]);
-                    edit({ ...answers, [k]: e.target.value });
+                    save({ [key]: { ...answers, [k]: e.target.value } });
                   }}
                 />
               </label>
             ))}
             <button type="submit" disabled={loading} className="primary">
-              {index
-                ? "Check privately"
-                : page === 1
-                  ? "Check part 1"
-                  : "Check both parts"}
+              Run checks
             </button>
           </form>
-          {index === 1 && applied && (
-            <div className="jr-note">
-              ✓ The same method worked on this new input.
-            </div>
-          )}
           <details>
             <summary>Use the same case in a file</summary>
             <p>
               Fill only the answers in the downloaded file. Keep IDs as strings,
-              including leading zeros. File checks run here. Leave out private
-              data.
-              {index === 0 &&
-                " The same file holds both parts. You can complete them together."}
+              including leading zeros. File checks run here. Your answer fields
+              save with your draft. Leave out private data.
             </p>
             <button
               className="secondary"
@@ -618,13 +543,24 @@ export function ToolLesson({
       {page === 4 && (
         <>
           <p>
-            Both parts passed. Apply the skill in the free workspace and save
-            the run record for independent review.
+            Both cases passed. These checks cover practice only. Apply the skill
+            in the free workspace and save its run record for independent
+            review.
           </p>
           <details>
-            <summary>Review the challenge</summary>
-            <code>{incident(o, 0, legacy).input}</code>
-            <pre>{JSON.stringify(progress.repairPassed, null, 2)}</pre>
+            <summary>Review both runs</summary>
+            {[0, 1].map((i) => (
+              <div key={i}>
+                <code>{incident(o, i, legacy).input}</code>
+                <code>
+                  {JSON.stringify(
+                    i ? progress.transferPassed : progress.repairPassed,
+                    null,
+                    2,
+                  )}
+                </code>
+              </div>
+            ))}
           </details>
           <p>{carry(o)}</p>
           <div className="st-actions">
@@ -642,18 +578,7 @@ export function ToolLesson({
           </div>
         </>
       )}
-      {done === 3 && page !== 3 && progress.repairPassed && (
-        <button
-          className="primary"
-          onClick={() => {
-            save({ done: 4 });
-            move(4);
-          }}
-        >
-          Finish with saved challenge
-        </button>
-      )}
-      {done > page && page !== 3 && (
+      {done > page && (
         <button className="link" onClick={() => move(done)}>
           {done === 4
             ? "View completed practice"

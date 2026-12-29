@@ -165,11 +165,11 @@ const describe = (n: Entry) =>
   (n.skill &&
     (
       {
-        trace: "Enter the output or write Python that produces it.",
-        break: "Find the correct result for a faulty implementation.",
+        trace: "Trace a working example and predict what it prints.",
+        break: "Identify a case that makes an implementation fail.",
         test: "Write a regression test that exposes a real defect.",
         implement:
-          "Write code that produces the required result for the displayed input.",
+          "Write a working function and check it against unseen inputs.",
         field: "Run a regression experiment and save your findings.",
       } as any
     )[n.part!]) ||
@@ -182,12 +182,14 @@ const desc = (n: Entry) => {
   if (n.warm?.key === "lab1")
     return "Write a complete Python statement and test whether its output matches the request.";
   if (n.build)
-    return "Extend the worked solution. Match the challenge output, then try the optional Harbor integration checks.";
+    return "Extend the worked solution, wire it into Harbor and run your earlier modules against 12 dispatch scenarios.";
   if (n.practical)
     return (
       "Solve an unfamiliar " +
       subjects[n.si].name +
-      " problem using the supplied input and expected output."
+      " problem from scratch and pass " +
+      n.practical.tests.length +
+      " test cases."
     );
   const s = String(describe(n)).replaceAll(String.fromCharCode(96), "");
   if (s.length <= 138) return s;

@@ -1,4 +1,4 @@
-import { type Project, type Platform, homefile } from "./projects.ts";
+import { type Project, type Platform, startup, homefile } from "./projects.ts";
 import { newProject } from "./deployments.ts";
 export type Brief = {
   id: string;
@@ -98,7 +98,10 @@ export function startOriginal(
     ...project,
     id: b.id,
     original: true,
-    specs: [["", ""]],
+    specs: Array.from({ length: b.id === "4-invention" ? 3 : 5 }, () => [
+      "",
+      "",
+    ]),
     files: { ...project.files, ...files },
   };
 }
@@ -106,21 +109,62 @@ export function readyOriginal(p: Project) {
   const b = briefs.find((v) => v.id === p.id);
   if (!p.original || !b || !b.languages.includes(p.platform))
     return "Start from the original project brief.";
-  // The implementation is judged by running the declared input/output pairs.
-  // Project files and evidence are separate release requirements.
-  if (!p.files[homefile(p.platform)]?.trim())
-    return "Add the program to " + homefile(p.platform) + ".";
-  if (!p.specs?.[0]?.[1]?.trim())
-    return "Declare an expected output. The input may be empty.";
+  const ordinary = startup(p.platform);
+  const source = p.files[homefile(p.platform)]?.trim();
+  const checks = p.platform === "Python" ? "checks.py" : "checks.js";
+  if (!source || source === ordinary[homefile(p.platform)].trim())
+    return "Replace the starter with your own implementation.";
+  if (
+    !p.files[checks]?.trim() ||
+    p.files[checks].trim() === ordinary[checks].trim()
+  )
+    return "Write a project-specific regression test in " + checks + ".";
+  if (
+    p.platform === "Python"
+      ? !/\bassert\b/.test(p.files[checks])
+      : !/\bthrow\b/.test(p.files[checks])
+  )
+    return "Add an assertion that fails on a wrong answer in " + checks + ".";
+  if (
+    b.id === "11-invention" &&
+    !Object.keys(p.files).some(
+      (f) =>
+        f !== homefile(p.platform) &&
+        f !== checks &&
+        f.endsWith(p.platform === "Python" ? ".py" : ".js") &&
+        p.files[f].trim().length > 20,
+    )
+  )
+    return "Extract one component into a second source file.";
+  if (b.id === "20-invention" && !source.includes("tf."))
+    return "Use a TensorFlow.js operation in your model or retrieval code.";
+  const pairs = p.specs || [];
+  if (
+    pairs.length < (b.id === "4-invention" ? 3 : 5) ||
+    new Set(pairs.map((a) => a[0])).size !== pairs.length ||
+    pairs.some((a) => !a[1].trim()) ||
+    new Set(pairs.map((a) => a[1])).size < 2
+  )
+    return "Declare distinct test inputs with expected output and at least two different results. One input may be empty.";
   return "";
 }
-// Optional portfolio guidance, separate from the executable challenge.
 export function documentation(p: Project) {
   const b = briefs.find((v) => v.id === p.id);
-  if (!b || !p.title.trim() || !p.brief.trim())
-    return "Name your project and describe who needs it and why.";
-  const missing = b.files.find((file) => !p.files[file]?.trim());
-  if (missing) return "Add evidence to " + missing + " for your reviewer.";
-  if (!p.notes.trim()) return "Describe your results and limitations.";
+  if (!b || !p.title.trim() || p.brief.trim().length < 60)
+    return "Name your project and write at least 60 characters explaining who needs it and why.";
+  const missing = b.files.find(
+    (f) =>
+      (p.files[f] || "").trim().length < (b.id === "24-invention" ? 140 : 65),
+  );
+  if (missing)
+    return (
+      "Complete " +
+      missing +
+      " in the editor. Use at least " +
+      (b.id === "24-invention" ? 140 : 65) +
+      " characters of concrete evidence."
+    );
+  if (p.notes.trim().length < 80)
+    return "Describe your results and limitations in at least 80 characters.";
   return "";
 }

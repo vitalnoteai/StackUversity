@@ -68,26 +68,28 @@ export function trainProgram(rows: Stats[], code: string) {
   return (
     "self.onmessage=()=>{try{\n" +
     code +
-    "\npostMessage(JSON.stringify((" +
+    "\nconst fit=(" +
     fit.toString() +
-    ")(" +
+    ");const rows=" +
     JSON.stringify(rows) +
-    ",combine)))}catch(e){postMessage(e.message)}}"
+    ";postMessage(JSON.stringify([fit(rows,combine),fit(rows.slice().reverse().slice(1),combine)]))}catch(e){postMessage(e.message)}}"
   );
 }
 export function matches(result: unknown, rows: Stats[]) {
-  const expected = central(rows);
+  const expected = [central(rows), central(rows.slice().reverse().slice(1))];
   return (
     Array.isArray(result) &&
-    result.length === expected.length &&
+    result.length === 2 &&
     expected.every(
-      (pair, j) =>
-        Array.isArray(result[j]) &&
-        result[j].length === pair.length &&
-        pair.every(
-          (v, i) =>
-            typeof result[j][i] === "number" &&
-            Math.abs(v - result[j][i]) < 1e-6,
+      (h, k) =>
+        Array.isArray(result[k]) &&
+        result[k].length === 24 &&
+        h.every((pair, j) =>
+          pair.every(
+            (v, i) =>
+              typeof result[k][j]?.[i] === "number" &&
+              Math.abs(v - result[k][j][i]) < 1e-6,
+          ),
         ),
     )
   );

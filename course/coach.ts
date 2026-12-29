@@ -158,8 +158,8 @@ export const labGuides: Record<string, [string, string]> = {
     "A stored count of zero is a real count. Test missing and zero as separate cases.",
   ],
   lab17: [
-    "Try defining remaining(limit, used). Return the value inside the definition. Call it and display its result outside the definition.",
-    "A real caller may use other values. Keep it independent of variables outside the definition.",
+    "Define the named function with the requested inputs. Return its result inside the definition. Call and display it at the left margin.",
+    "A grader may call the function again with other values. Keep it independent of variables outside the definition.",
   ],
   lab18: [
     "Set a starting total before the loop. Update it only for qualifying items. Display once after leaving the loop.",
@@ -183,14 +183,14 @@ export const labGuides: Record<string, [string, string]> = {
   ],
   lab23: [
     "Preserve the file’s existing contents, write one complete new line and close the file before reading the new count.",
-    "A count can be correct even when the file is wrong. Check the file contents yourself after the count passes.",
+    "A line count can be correct even when the file is wrong. The checks also inspect the saved content.",
   ],
   lab24: [
     "Try the conversion. Give an invalid value its own path and keep unexpected failures visible.",
     "Keep the protected block narrow so an unrelated calculation error does not get mistaken for bad input.",
   ],
   lab25: [
-    "Try a Unit class with a count attribute. Store the starting count on each new instance. Update only the first object, then display both counts.",
+    "Define the class. Store the starting count on each new instance. Update only the first object, then display both counts.",
     "Use two different starting values to catch state accidentally shared between instances.",
   ],
   lab26: [
@@ -198,22 +198,22 @@ export const labGuides: Record<string, [string, string]> = {
     "Test a full box and one extra item. Exact multiples can hide an incorrect rounding rule.",
   ],
   lab27: [
-    "Try defining size(labels). Annotate the input as list[str] and the result as int. Call it and display the returned number.",
+    "Define the requested function with the exact parameter name. Annotate both input and result. Call it and display the returned number.",
     "Annotations describe a contract. The function body still needs to produce the promised type.",
   ],
 };
 export function action(n: Entry) {
-  if (n.warm) return n.warm.task;
+  if (n.warm) return labGuides[n.warm.key]?.[0];
   if (n.part === "trace")
-    return "Read the sample. Enter its output or write Python that prints the same result.";
+    return "Read the sample. Enter only its printed line in Printed output, then choose Check prediction.";
   if (n.part === "break")
-    return "Trace the faulty code on the supplied input. Enter the correct result or submit a working Python solution.";
+    return "Compare the actual result of each call with its expected return. Select the single mismatched case, then choose Check case.";
   if (n.part === "test")
-    return "What changes when the defect is fixed? Try the supplied input and compare the result with the rule.";
+    return "Keep the test(candidate) header. Write indented assertions for at least two different inputs below, including the failing case. Run tests to check both implementations.";
   if (n.part === "implement")
-    return "Turn the rule into a working solution. Trace how each step changes the supplied input.";
+    return "Edit the body of solve(x). Return a value for each input and choose Run tests. Hidden inputs check that your rule generalizes.";
   if (n.part === "field")
-    return "Predict what your saved code will produce. Run the comparison and record what the result tells you.";
+    return "Predict what your saved code will return. Run the comparison and record what the result tells you.";
   if (n.practical)
-    return "Use x as your input. Print the result or return it from solve(x).";
+    return "Write a complete solve(x) function. Return the requested value for each input, then run the full test set.";
 }

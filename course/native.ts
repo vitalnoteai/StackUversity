@@ -1,4 +1,3 @@
-import { javascriptOutput } from "./output.ts";
 import { type Engine, initEngine } from "./projects.ts";
 import type { Case } from "./stack.ts";
 import { judge, codeSpec } from "./grader.ts";
@@ -33,14 +32,8 @@ export const fieldStarter = (n: Native) =>
       : "def solve(x):\n    ");
 export const ext = (n: Native) =>
   n.lang === "Python" ? "py" : n.lang === "SQL" ? "sql" : "js";
-export function runNative(
-  n: Native,
-  program: string,
-  tests = n.tests,
-  preview = false,
-) {
-  if (n.lang === "Python")
-    return judge(program, codeSpec({ ...n, tests }), preview);
+export function runNative(n: Native, program: string, tests = n.tests) {
+  if (n.lang === "Python") return judge(program, codeSpec({ ...n, tests }));
   const sql = n.lang === "SQL";
   const runner = sql
     ? `
@@ -48,6 +41,7 @@ export function runNative(
   const query=` +
       JSON.stringify(program) +
       `;
+  if(!/^\\s*(SELECT|WITH)\\b/i.test(query))throw Error("Begin with a SELECT or WITH query.");
   const run=async tables=>{
    const db=new SQL.Database();
    try{
@@ -57,60 +51,32 @@ export function runNative(
     for(const [name,rows] of Object.entries(tables)){
      for(const values of rows)db.run("INSERT INTO "+name+" VALUES ("+values.map(()=>"?").join(",")+")",values)
     }
-    db.run("PRAGMA query_only=ON");
-    let result;
-    for(const statement of db.iterateStatements(query)){
-      if(result||!statement.getColumnNames().length)throw Error("Return one read-only result set.");
-      result=[];
-      while(statement.step())result.push(statement.get());
-    }
-    if(!result)throw Error("No result set. Enter one read-only query.");
-    return result
+    const result=db.exec(query)
+    if(result.length>1)throw Error('Return one result set.')
+    return result[0]?.values||[]
    }finally{db.close()}
   };`
     : `
   ` +
       initEngine(n.lang) +
       `
-  const run=async (value, expected)=>{
-    const logs=[];
-    const sink={log:(...v)=>{logs.push(v.length===1?v[0]:v.join(" "))}, warn(){}, error(){}};
-    const installed=await (async (x,console)=>{
-      "use strict";
-      {
+  const run=async value=>{
+  "use strict";
   ` +
       program +
       `
-        if(typeof solve==="function")return solve;
-      }
-    })(value,sink);
-    let got=installed;
-    if(!logs.length && typeof installed==="function")got=await installed(value);
-    if(logs.length){
-      got=logs.length===1?logs[0]:logs.join("\\n");
-      if(!preview&&typeof got==="string"&&typeof expected!=="string"){
-        try{got=JSON.parse(got)}catch{}
-      }
-    }
-    if(got===undefined)throw Error("No output. Return the result or print it with console.log.");
-    if(got&&typeof got.arraySync==="function")got=got.arraySync();
-    if(ArrayBuffer.isView(got)&&!(got instanceof DataView))got=Array.from(got);
-    if(!preview&&typeof got==="string"&&typeof expected==="string"&&sameOutput(expected,got))return expected;
-    return got;
+  return await solve(value);
   };`;
   return (
     `self.onmessage=async ({data})=>{
- ${javascriptOutput}
- const preview=${preview};
  const cases=` +
-    JSON.stringify(preview ? [[tests[0][0]]] : tests) +
+    JSON.stringify(tests) +
     `;
  const hint=` +
     JSON.stringify(n.hint) +
     `;
  const match=(x,y)=> {
   if(x===y)return true;
-  if(Array.isArray(y)&&Array.isArray(x)&&x.length!==y.length)return false;
   if(typeof x==="number"&&typeof y==="number")return Number.isFinite(x)&&Math.abs(x-y)<=1e-9*Math.max(1,Math.abs(y));
   if(x&&y&&typeof x==="object"&&typeof y==="object"&&Array.isArray(x)===Array.isArray(y)){
    return Object.keys(x).length===Object.keys(y).length&&Object.keys(y).every(k=>Object.hasOwn(x,k)&&match(x[k],y[k]))
@@ -122,31 +88,16 @@ export function runNative(
   ` +
     runner +
     `
-  const show=v=>{try{return String(JSON.stringify(v)).slice(0,300)}catch{return "unserializable value"}}
-  const why=(x,y,path="result")=>{
-   if(typeof x!==typeof y||Array.isArray(x)!==Array.isArray(y)||x===null||y===null)return path+" has the wrong type. Check the output format in the task.";
-   if(Array.isArray(y)&&x.length!==y.length)return path+" has the wrong number of items. Review which entries belong in the result.";
-   if(y&&typeof y==="object")for(const k of new Set([...Object.keys(y),...Object.keys(x)])){
-    if(!Object.hasOwn(y,k))return path+" has an extra key "+k+".";
-    if(!Object.hasOwn(x,k))return path+" is missing a field.";
-    if(!match(x[k],y[k]))return why(x[k],y[k],path+"["+k+"]")
-   }
-   if(typeof y==="string"){let j=0;while(j<y.length&&x[j]===y[j])j++;return path+" differs at character "+(j+1)+"."}
-   return path+" does not match. Trace this value through the calculation."
-  }
-  const issues=[],passed=[];
   for(const [input,expected] of cases){
    i++;
-   const label="Case "+i+" of "+cases.length+" · Input "+show(input);
-   try{
-    const got=await run(input,expected)
-    if(preview)return self.postMessage(typeof got==="string"?got:show(got))
-    if(!match(got,expected))issues.push(label+" · Actual "+show(got)+" · "+why(got,expected))
-    else passed.push(i)
-   }catch(err){issues.push(label+" · "+String(err.message||err).slice(0,240))}
+   const got=await run(input)
+   if(!match(got,expected)){
+    const result=String(JSON.stringify(got)).slice(0,140);
+    self.postMessage("Case "+i+" of "+cases.length+" failed. "+(i===1?"Your result was "+result+". ":"")+hint);return
+   }
   }
-  self.postMessage(issues.length?[...issues,...(passed.length?["Passed cases "+passed.join(", ")]:[]),hint].join("\\n"):"PASS")
- }catch(err){self.postMessage("Setup failed before case 1. "+String(err.message||err).slice(0,200)+". "+hint)}
+  self.postMessage("PASS")
+ }catch(err){self.postMessage(String(err.message||err).slice(0,200)+". "+hint)}
 }`
   );
 }

@@ -1,12 +1,6 @@
 // Server-only exam forms. No student code is evaluated on this server.
 type Case = { task: string; inputs: number[][][]; answers: number[] };
-// Keep the seeded bank reproducible for authoring checks and older drafts.
-// The final input is always non-empty. Only that case is sent and graded.
 export function makeForm(i: number, seed: number): Case {
-  const { task, inputs, answers } = makeCaseBank(i, seed);
-  return { task, inputs: inputs.slice(-1), answers: answers.slice(-1) };
-}
-export function makeCaseBank(i: number, seed: number): Case {
   let state = seed;
   const random = (n: number) => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
