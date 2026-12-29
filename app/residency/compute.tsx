@@ -3,10 +3,12 @@ import { useState, useEffect, useRef } from "react";
 import { Cpu, Play } from "lucide-react";
 import {
   N,
+  buffer,
   emulate,
   reference,
   kernel,
   counts,
+  shard,
   shardCode,
   trainProgram,
   matches,
@@ -17,7 +19,13 @@ import { dispatch } from "./device";
 import { execute } from "../lab";
 import { Note, Lesson, Confirm, Tutor, Refs, type Props } from "./shared";
 import { sufficient } from "../../course/residency/plan";
-export function Shader({ work, draft: d, update: u, finish }: Props) {
+export function Shader({
+  work,
+  draft: d,
+  update: u,
+  finish,
+  drill = false,
+}: Props & { drill?: boolean }) {
   const reduce = work.i === 2;
   const ops = reduce
       ? ["-", "+", "*"]
@@ -26,7 +34,13 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
   const size = d.size ?? 64,
     a = d.op ?? ops[0],
     b = d.extra ?? opts[0];
-  const shader = kernel(reduce, size, a, b);
+  const raw = kernel(reduce, size, a, b);
+  const shader =
+    drill && reduce ? raw.replace("= tile[0];", "= 2.0 * tile[0];") : raw;
+  const fallback = () => {
+    const out = emulate(reduce, size, a, b);
+    return drill && reduce ? out.map((v) => 2 * v) : out;
+  };
   const [report, set] = useState<any>(),
     [busy, wait] = useState(false);
   async function check() {
@@ -37,7 +51,11 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
           status:
             "Bounds check failed before dispatch. Trace the invocation with i equal to the length.",
         });
-      const truth = reference(reduce, size);
+      const truth = drill
+        ? reduce
+          ? reference(true, size).map((v) => 2 * v)
+          : buffer().map((v) => 2 * (v + 1))
+        : reference(reduce, size);
       const start = performance.now();
       let mode = "CPU emulation · WebGPU unavailable",
         out: Float32Array;
@@ -46,9 +64,9 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
         if (ran) {
           out = ran.out;
           mode = ran.mode;
-        } else out = emulate(reduce, size, a, b);
+        } else out = fallback();
       } catch {
-        out = emulate(reduce, size, a, b);
+        out = fallback();
         mode = "CPU emulation · device or pipeline failed";
       }
       const missed = out.findIndex((v, i) => v !== truth[i]);
@@ -104,9 +122,13 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
         }
       />
       <h3>
-        {reduce
-          ? "Compute one sum per group using every input exactly once."
-          : "Double each input, then add one. Use a strict bound on the input length."}
+        {drill
+          ? reduce
+            ? "Compute twice the sum of every group. The final write already doubles your result."
+            : "Add one to each reading, then double it. Protect the end of the buffer."
+          : reduce
+            ? "Compute one sum per group using every input exactly once."
+            : "Double each input, then add one. Use a strict bound on the input length."}
       </h3>
       <p>
         Change the highlighted parameters below. Inspect the generated kernel
@@ -189,7 +211,16 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
 }
 const starter =
   "function combine(rows) {\n  // Each row has id, n (number of examples) and gradient (local mean).\n  let sum = 0\n  for (const row of rows) sum += row.gradient\n  return sum / rows.length\n}";
-export function Training({ work, draft: d, update: u, finish, read }: Props) {
+export function Training({
+  work,
+  draft: d,
+  update: u,
+  finish,
+  read,
+  drill = false,
+}: Props & { drill?: boolean }) {
+  const manifest = drill ? [409, 877, 1427, 2781] : counts;
+  const failedShard = drill ? 3 : 2;
   const recovery = work.i === 3,
     code = d.code ?? (recovery ? read(3, 17, 1)?.code : undefined) ?? starter;
   const [report, set] = useState<any>(),
@@ -214,7 +245,17 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
     post([]);
     const start = performance.now();
     async function worker(id: number, fault = false) {
-      const msg = await job(shardCode(id, fault));
+      const src =
+        drill && !fault
+          ? "self.onmessage=()=>postMessage(JSON.stringify((" +
+            shard.toString() +
+            ")(" +
+            id +
+            "," +
+            manifest[id] +
+            ")))"
+          : shardCode(id, fault);
+      const msg = await job(src);
       if (msg === "worker lost") {
         post((a) => [...a, "Shard " + id + " · timeout injected"]);
         return null;
@@ -232,14 +273,14 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
     }
     try {
       const received = await Promise.all(
-        counts.map((_, i) => worker(i, recovery && i === 2)),
+        manifest.map((_, i) => worker(i, recovery && i === failedShard)),
       );
       if (recovery) {
         if (d.recovery === "drop")
           throw Error(
             "A worker was lost. Compare the received row counts with the manifest.",
           );
-        const added = await worker(d.recovery === "replica" ? 1 : 2);
+        const added = await worker(d.recovery === "replica" ? 1 : failedShard);
         received.push(added);
       }
       const rows = received
@@ -247,7 +288,7 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
         .sort((a, b) => a.id - b.id);
       if (
         rows.length !== 4 ||
-        !rows.every((r, i) => r.id === i && r.count === counts[i])
+        !rows.every((r, i) => r.id === i && r.count === manifest[i])
       )
         throw Error(
           "Incomplete or duplicate partition. Every original ID must be represented exactly once.",
@@ -280,7 +321,8 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
   return (
     <>
       <div className="wr-label">
-        <Cpu size={16} />4 local workers · 29,696 examples
+        <Cpu size={16} />4 local workers ·{" "}
+        {manifest.reduce((a, b) => a + b).toLocaleString("en-US")} examples
       </div>
       <Lesson
         why={
@@ -297,9 +339,8 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
         loss of one worker is injected during the recovery drill.
       </p>
       <pre>
-        {
-          "ID        0       1       2       3\nRows   3072    4096    6144   16384"
-        }
+        {"ID        0       1       2       3\nRows" +
+          manifest.map((v, i) => String(v).padStart(i ? 8 : 7)).join("")}
       </pre>
       <h3>
         {recovery
@@ -308,7 +349,7 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
       </h3>
       {recovery && (
         <label className="wr-field">
-          When shard 2 fails
+          When shard {failedShard} fails
           <select
             value={d.recovery || "drop"}
             disabled={busy}

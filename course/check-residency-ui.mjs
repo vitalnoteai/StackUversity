@@ -7,6 +7,7 @@ import { build } from "esbuild";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { studyProject } from "./projects.ts";
+import { problem } from "./engine.ts";
 import { sequence } from "./stack.ts";
 import { readProgress } from "../db/records.ts";
 import { makeForm } from "../db/practicals.ts";
@@ -177,6 +178,19 @@ function checkFlow(n) {
     assert(render(2).includes('id="exercise"'), n.id);
     if (n.kind === "level" && !n.tests[0]?.primer) {
       assert(!learn.includes("Device setup and installation"), n.id);
+      const item = n.tests[0];
+      for (const i of [0, 1]) {
+        const screen = i
+          ? render(1, { ["draft.drill." + n.id]: { at: 1, value: i } })
+          : practice;
+        const mode = problem(item, i).prediction ? "prediction" : "gap";
+        assert(screen.includes('data-practice="' + mode + '"'), n.id);
+        assert(
+          screen.includes('id="practice-answer"') &&
+            !screen.includes('id="solution"'),
+          n.id,
+        );
+      }
       assert(practice.includes("Device setup and installation"), n.id);
       if (n.tests[0].runnable)
         assert(
@@ -225,7 +239,9 @@ for (const [index, n] of path.entries()) {
         quiz = step(2, 0),
         edit = step(2, 1);
       assert(
-        practice.includes("Pro tip") &&
+        !practice.includes("data-practice=") &&
+          !practice.includes("Practice checks") &&
+          practice.includes("Pro tip") &&
           practice.includes("Show spaces") &&
           practice.includes("Run code"),
         n.id,

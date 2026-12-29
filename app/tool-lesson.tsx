@@ -1,5 +1,9 @@
 import { ArrowRight, BookOpen, Lightbulb, Play } from "lucide-react";
-import { run, inputs, initial } from "../course/paths/simulator";
+import {
+  firstRun,
+  practiceCases,
+  walkthrough,
+} from "../course/paths/practice-lesson";
 import { Figure } from "./operations";
 import { useMemo, useRef, useState } from "react";
 import { type Objective } from "../course/paths/program";
@@ -12,6 +16,7 @@ import {
   pathway,
   readResult,
   sequenceNames,
+  same,
   type Result,
 } from "../course/paths/sequence";
 import { incident } from "../course/paths/labs";
@@ -212,49 +217,6 @@ function Path({ o, select, completed, previousNote }: RouteProps) {
   );
 }
 
-// Use the same model as the practical with fresh inputs. A student can
-// inspect the effect of a change without opening a graded case or saving a run.
-function practiceCases(o: Objective) {
-  const fixed = [0, 1].flatMap((i) => [incident(o, i), incident(o, i, true)]);
-  const { title, rule } = fixed[0];
-  if (title === "Replay a bitwise testbench") {
-    return [1, 3].map((b) => ({
-      input: "A=11 B=" + b.toString(2).padStart(2, "0"),
-      output: {
-        and: (3 & b).toString(2).padStart(2, "0"),
-        xor: (3 ^ b).toString(2).padStart(2, "0"),
-      },
-      scenario: title,
-      rule,
-    }));
-  }
-  if (title === "Minimize the handoff") {
-    return [false, true].map((approved) => ({
-      input:
-        "Columns category, count and phone. Approval " +
-        (approved ? "granted." : "pending."),
-      output: { remove: "phone", aggregate: approved ? "send" : "hold" },
-      scenario: title,
-      rule,
-    }));
-  }
-  const examples = [];
-  for (const mode of inputs.mode)
-    for (const b of [initial.b, ...inputs.b])
-      for (const n of [initial.n, ...inputs.n]) {
-        const sample = run(o, { n, b, mode });
-        if (fixed.some((v) => v.input === sample.input)) continue;
-        if (
-          examples.length &&
-          JSON.stringify(examples[0].output) === JSON.stringify(sample.output)
-        )
-          continue;
-        examples.push(sample);
-        if (examples.length === 2) return examples;
-      }
-  return examples;
-}
-
 export function ToolGuide({
   practice,
   go,
@@ -266,11 +228,6 @@ export function ToolGuide({
   const { o } = props;
   const g = guide(o);
   const [zone, focus] = useState(0);
-  const [choice, pick] = useState(0);
-  const [seen, show] = useState<number[]>([]);
-  const samples = useMemo(() => practiceCases(o), [o]);
-  const [predictions, write] = useState(["", ""]);
-  const sample = samples[choice];
   if (!practice)
     return (
       <div className="split workbook basics">
@@ -306,83 +263,152 @@ export function ToolGuide({
         </section>
       </div>
     );
+  return <Practice key={o.id} o={o} go={go} />;
+}
+
+// Local scratch work only. Practice has no access to the learner's saved
+// answers, the progression callbacks or the assessment records.
+function Practice({ o, go }: { o: Objective; go: (part: number) => void }) {
+  const g = guide(o);
+  const walk = walkthrough(o);
+  const first = firstRun(o);
+  const cases = useMemo(() => practiceCases(o), [o]);
+  const [page, move] = useState(0);
+  const [drafts, write] = useState<Result[]>([{}, {}, {}, {}]);
+  const [checked, check] = useState([false, false, false, false]);
+  const sample = cases[page - 2];
+  const answers = drafts[page];
+  const fields = sample ? Object.keys(sample.expected) : ["answer"];
+  const missed = sample
+    ? fields.filter((k) => !same(sample.expected[k], answers[k]))
+    : [];
+  const right =
+    page === 0
+      ? answers.answer === walk.result
+      : page === 1
+        ? first.matches(String(answers.answer ?? ""))
+        : !missed.length;
+  function mark(value: boolean) {
+    check(checked.map((v, i) => (i === page ? value : v)));
+  }
+  function edit(key: string, value: string) {
+    write(drafts.map((v, i) => (i === page ? { ...v, [key]: value } : v)));
+    mark(page === 0);
+  }
   return (
     <div className="split workbook basics">
       <section className="card learn">
         <div className="tag">
           <Play /> Practice · Ungraded
         </div>
-        <h2>{sample.scenario}</h2>
-        <p>{sample.rule}</p>
-        <div
-          className="py-switch"
-          role="group"
-          aria-label="Compare practice inputs"
-        >
-          {samples.map((_, i) => (
-            <button key={i} aria-pressed={choice === i} onClick={() => pick(i)}>
-              {i ? "Change one thing" : "Original"}
+        <div className="lesson-track" aria-label="Practice examples">
+          {sequenceNames.map((name, i) => (
+            <button
+              key={name}
+              aria-pressed={page === i}
+              onClick={() => move(i)}
+            >
+              {i + 1}. {name}
             </button>
           ))}
         </div>
-        <Figure input={sample.input} title={sample.scenario} />
-        <pre className="py-pair">{sample.input}</pre>
-        <div aria-live="polite">
-          {seen.includes(choice) ? (
-            <div className="py-output">
-              {predictions[choice] && (
-                <p>Your prediction · {predictions[choice]}</p>
-              )}
-              <strong>Practice result</strong>
-              <pre>
-                {Object.entries(sample.output)
-                  .map(([name, value]) => name + " = " + value)
-                  .join("\n")}
-              </pre>
-              <button
-                className="secondary"
-                onClick={() => pick(choice ? 0 : 1)}
-              >
-                {choice ? "Compare with original" : "Try the changed input"}
-              </button>
-              <button
-                className="link"
-                onClick={() => show(seen.filter((i) => i !== choice))}
-              >
-                Try again
-              </button>
+        <h2>{sample?.title ?? sequenceNames[page]}</h2>
+        {page === 0 ? (
+          <>
+            <p>{walk.prompt}</p>
+            {walk.question && <h3>{walk.question}</h3>}
+            <div className="st-actions">
+              {walk.options.map((value) => (
+                <button
+                  className="secondary"
+                  key={value}
+                  aria-pressed={answers.answer === value}
+                  onClick={() => edit("answer", value)}
+                >
+                  {value}
+                </button>
+              ))}
             </div>
-          ) : (
-            <>
-              <label className="st-review">
-                What do you predict? · Optional
-                <input
-                  value={predictions[choice]}
-                  maxLength={180}
-                  onChange={(event) =>
-                    write(
-                      predictions.map((v, i) =>
-                        i === choice ? event.target.value : v,
-                      ),
-                    )
-                  }
-                />
-              </label>
+          </>
+        ) : (
+          <>
+            {sample ? (
+              <>
+                <p>{sample.rule}</p>
+                <Figure input={sample.input} title={sample.title} />
+                <code className="lesson-case">{sample.input}</code>
+              </>
+            ) : (
+              <p>{first.prompt}</p>
+            )}
+            <form
+              key={page}
+              className="st-review"
+              onSubmit={(e) => {
+                e.preventDefault();
+                mark(true);
+              }}
+            >
+              {fields.map((k) => (
+                <label key={k}>
+                  {sample
+                    ? k.replace(/([A-Z])/g, " $1").replace("I D", "ID")
+                    : "Your answer"}
+                  <input
+                    type="text"
+                    autoCorrect="off"
+                    autoComplete="off"
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    maxLength={sample ? 120 : 180}
+                    value={answers[k] ?? ""}
+                    onChange={(e) => edit(k, e.target.value)}
+                  />
+                </label>
+              ))}
               <button
                 className="primary"
-                onClick={() => show([...seen, choice])}
+                disabled={fields.some((k) => !String(answers[k] ?? "").trim())}
               >
-                <Play size={16} /> Run example
+                Check practice
               </button>
-            </>
-          )}
+            </form>
+          </>
+        )}
+        <div role="status">
+          {checked[page] &&
+            (right
+              ? "Correct. "
+              : sample
+                ? "Try again. Check " + missed.join(", ") + " against the rule."
+                : page === 0
+                  ? "Try again. Trace the input through the action and compare the possible outcomes."
+                  : "Try again. Check the example and the requested format.")}
         </div>
+        {sample && checked[page] && (
+          <details key={page}>
+            <summary>Compare with the practice result</summary>
+            <pre className="py-output">
+              {Object.entries(sample.expected)
+                .map(([name, value]) => name + " = " + value)
+                .join("\n")}
+            </pre>
+          </details>
+        )}
+        {page < 3 && (
+          <button className="secondary" onClick={() => move(page + 1)}>
+            Next · {sequenceNames[page + 1]}
+          </button>
+        )}
       </section>
       <section className="card learn">
         <div className="tag">
           <Lightbulb /> Pro tip
         </div>
-        <p>{g.hint}</p>
+        <p>
+          Use the same method on a different example. You can revisit any of the
+          four steps. These answers stay separate from the challenge.
+        </p>
         <details>
           <summary>Walk through a worked example</summary>
           <p>{incident(o).example}</p>
