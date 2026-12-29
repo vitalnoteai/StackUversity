@@ -91,48 +91,58 @@ export function PythonChecks({
   const names = fields.filter((x) => x !== "file_contents");
   return (
     <>
-      <Requirements
-        supplied={
-          warm ? (
-            fields.length ? (
+      {write ? (
+        <p>{write}</p>
+      ) : (
+        <Requirements
+          supplied={
+            warm ? (
+              fields.length ? (
+                <>
+                  {names.length > 0 && (
+                    <>
+                      The lab sets <code>{names.join(", ")}</code> before the
+                      run. You can also read the values with{" "}
+                      <code>input()</code>, one per line, in the order
+                      shown.{" "}
+                    </>
+                  )}
+                  {fields.includes("file_contents") && (
+                    <>
+                      The lab creates <code>roster.txt</code> with the contents
+                      shown below for each case.
+                    </>
+                  )}
+                </>
+              ) : (
+                "Use the message or values in the task and the editor."
+              )
+            ) : test ? (
               <>
-                {names.length > 0 && (
-                  <>
-                    The lab sets <code>{names.join(", ")}</code> before the run.
-                    You can also read the values with <code>input()</code>, one
-                    per line, in the order shown.{" "}
-                  </>
-                )}
-                {fields.includes("file_contents") && (
-                  <>
-                    The lab creates <code>roster.txt</code> with the contents
-                    shown below for each case.
-                  </>
-                )}
+                The input is <code>x</code>. During practice,{" "}
+                <code>candidate</code> runs{" "}
+                {spec.saved ? "your saved solution" : "the faulty version"}.
+                When you submit, it runs the correct version.
               </>
             ) : (
-              "No input variables. Start with the editor contents."
+              "The input is available as x or as one line from input(). You can write a script or define solve(x)."
             )
-          ) : test ? (
-            "The lab supplies candidate and runs your test against a correct function, a faulty one" +
-            (spec.saved ? " and your saved function." : ".")
-          ) : (
-            "The input is available as x or as one line from input(). You can write a script or define solve(x)."
-          )
-        }
-        write={
-          write ??
-          (test
-            ? "Check candidate on the input below. Use an assertion directly or put it in test(candidate). Accept the correct result and catch the defect."
-            : warm
-              ? "Print the required output."
-              : "Print the result or return it from solve(x).")
-        }
-      />
+          }
+          write={
+            test
+              ? "Print the result or return it from solve(x). You can also use an assertion that accepts the correct result and catches the defect."
+              : warm
+                ? "Print the required output."
+                : "Print the result or return it from solve(x)."
+          }
+        />
+      )}
       <Cases
         rows={spec.tests}
         showResult={false}
-        input={warm ? "Supplied by the lab" : "Call"}
+        input={
+          write ? "What’s supplied" : warm ? "Supplied by the lab" : "Call"
+        }
         renderInput={(v) =>
           warm
             ? Object.entries(v)
@@ -142,11 +152,14 @@ export function PythonChecks({
                     " = " +
                     python(x),
                 )
-                .join("\n") || "None"
+                .join("\n") ||
+              (write
+                ? "The starter below contains the input."
+                : "Use the task and editor contents.")
             : (test ? "candidate" : "solve") + "(" + python(v) + ")"
         }
       />
-      {warm && (
+      {warm && !write && (
         <small>
           Any Python code that prints the required result passes. The suggested
           method is optional.

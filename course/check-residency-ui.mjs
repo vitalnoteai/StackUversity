@@ -7,6 +7,7 @@ import { build } from "esbuild";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { studyProject } from "./projects.ts";
+import { lessonPart } from "./challenge.ts";
 import { sequence } from "./stack.ts";
 import { readProgress } from "../db/records.ts";
 import { makeForm } from "../db/practicals.ts";
@@ -95,7 +96,7 @@ const renderLesson = (n, log) => {
   const page = html(C, data);
   assert(page.includes("<h1"), "Missing title on " + n.id);
   if (n.ontology)
-    assert(page.includes(n.ontology.name) && page.includes("Run tests"));
+    assert(page.includes(n.ontology.name) && page.includes("Part 1 of 2") && page.includes("Run code"));
   if (
     page.includes('class="lab"') ||
     (page.includes('class="st-source"') &&
@@ -167,19 +168,21 @@ for (const [index, n] of path.entries()) {
         n.id,
       );
       assert(
-        quiz.includes("How to answer") &&
+        quiz.includes("Part 1 of 2") && quiz.includes("What’s supplied") &&
           /<textarea[^>]*id="solution"/.test(quiz) &&
           quiz.includes("New line") &&
           !quiz.includes('enterKeyHint="done"'),
         n.id,
       );
+      const visible = (html) => html.match(/data-test-case="1"[^>]*>[\s\S]*?<\/code>/)?.[0];
+      assert(visible(quiz) && visible(quiz) === visible(edit), n.id + " same supplied input");
       assert.equal(
         (edit.match(/data-test-case=/g) || []).length,
         1,
         n.id + " edit cases",
       );
       assert(
-        edit.includes("What to change") &&
+        edit.includes("Part 2 of 2") && !edit.includes("What to change") &&
           !edit.includes("Required output") &&
           edit.includes("New line") &&
           edit.includes("Run tests") &&
@@ -187,6 +190,21 @@ for (const [index, n] of path.entries()) {
           edit.includes("Ask the tutor"),
         n.id,
       );
+    }
+    if (n.kind === "level" && !n.part && !n.tests[0]?.primer) {
+      const lesson = n.tests[0];
+      for (const position of [0, 1]) {
+        const screen = renderLesson(n, {
+          ...routeLog,
+          ["draft.guide." + n.id]: { at: 5, value: 2 },
+          ["draft.pass." + n.id]: { at: 6, value: { position } },
+        });
+        const { task } = lessonPart(lesson, position);
+        assert(screen.includes("Part " + (position+1) + " of 2"), n.id);
+        assert(screen.includes(renderToStaticMarkup(createElement("h2",null,task))), n.id);
+        const exercise = screen.split('id="exercise"')[1].split("</section>")[0];
+        assert(!exercise.includes("Expected output"), n.id);
+      }
     }
     if (n.warm)
       assert(

@@ -201,14 +201,27 @@ export function practiceHint(hint: string, answers: (string | number)[]) {
     : hint;
 }
 export type Result = Record<string, string | number>;
+// Each guided incident has two or three related outputs. Keep paired
+// measurements together when the last field is a conclusion (e.g. winner).
+export function resultParts(expected: Result) {
+  const keys = Object.keys(expected);
+  const cut = ["target", "keepHunk", "input", "expectedID"].includes(keys[0])
+    ? 1
+    : keys.length - 1;
+  return [keys.slice(0, cut), keys.slice(cut)];
+}
 export function diagnose(
   o: Objective,
   variant: number,
   submitted: Result,
   legacy = false,
+  firstPartOnly = false,
 ) {
   const lab = incident(o, variant, legacy);
-  const mistakes = Object.keys(lab.expected).flatMap((key, i) => {
+  const fields = firstPartOnly
+    ? resultParts(lab.expected)[0]
+    : Object.keys(lab.expected);
+  const mistakes = fields.flatMap((key, i) => {
     const value = lab.expected[key];
     const hint = practiceHint(
       lab.hints[i] || lab.rule,

@@ -30,7 +30,8 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
   const i = work.i;
   // Older saved forms contained the whole bank. Keep the same seed and draft.
   const inputs = d.form?.inputs.slice(-1);
-  const [status, say] = useState(""),
+  const [explored, observe] = useState(false),
+    [status, say] = useState(""),
     [busy, wait] = useState(false);
   const stop = useRef(() => {});
   useEffect(() => () => stop.current(), []);
@@ -39,6 +40,7 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
     say("");
     try {
       const form = await request({ i });
+      observe(false);
       u({ form, code: "def solve(x):\n    ", note: "" });
     } catch {
       say("The exam service is unavailable. Reconnect and try again.");
@@ -46,7 +48,7 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
       wait(false);
     }
   }
-  function test() {
+  function test(preview = false) {
     wait(true);
     say("Running your code on this input…");
     stop.current = execute(
@@ -54,6 +56,7 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
       examProgram(d.code, inputs),
       async (value) => {
         try {
+          if (preview) observe(true);
           let outputs;
           try {
             outputs = JSON.parse(value);
@@ -68,6 +71,10 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
           if (!Array.isArray(outputs) || outputs.length !== inputs.length) {
             say("Expected one integer for this input.");
             teacherHint("Print or return the integer result for x.", value);
+            return;
+          }
+          if (preview) {
+            say("Your output · " + outputs[0]);
             return;
           }
           const { ok } = await request({
@@ -102,6 +109,11 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
           wait(false);
         }
       },
+      say,
+      (message) => {
+        wait(false);
+        say(message);
+      },
     );
   }
   return (
@@ -135,6 +147,11 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
               </code>
             </div>
           </details>
+          <p>
+            {explored
+              ? "Part 2 of 2 · Check your result, revise or submit on this same input."
+              : "Part 1 of 2 · Run your code locally to see the result before submitting."}
+          </p>
           <div className="wr-field">
             <Editor
               label="answer.py"
@@ -161,7 +178,20 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
             />
           </label>
           <div className="wr-row">
-            <Confirm label="Submit blind exam" yes={!busy} submit={test} />
+            <button
+              className={explored ? "secondary" : "primary"}
+              disabled={busy || !d.code?.trim()}
+              onClick={() => test(true)}
+            >
+              Run code
+            </button>
+            {explored && (
+              <Confirm
+                label="Submit blind exam"
+                yes={!busy && !!d.code?.trim()}
+                submit={() => test()}
+              />
+            )}
             <button
               disabled={busy}
               className="link"

@@ -1,4 +1,6 @@
 import { strict as assert } from "node:assert";
+import { lessonPart } from "../course/challenge.ts";
+import subjects from "../course/content.json" with { type: "json" };
 import { loadPyodide } from "pyodide";
 import { introLesson, basics, introId, introUnits } from "../course/basics.ts";
 import {
@@ -213,9 +215,73 @@ assert.equal(
   "PASS",
 );
 assert.notEqual(run(judge("def test(candidate): pass", test)), "PASS");
+// Check the whole catalog, including examples with no gap, identical
+// tokens in two positions, and those using different review variants.
+const lessons = subjects.flatMap((s) => s.lessons);
+for (const l of lessons) {
+  const a = lessonPart(l, 0),
+    b = lessonPart(l, 1);
+  const first = problem(l, 0);
+  const last = answerTarget(l, 0);
+  assert(a.answer && b.answer && a.task && b.task, l.title);
+  assert.notEqual(a.output ?? a.answer, b.output ?? b.answer, l.title);
+  assert.equal(b.output, last, l.title);
+  if (last !== undefined) {
+    assert.equal(a.code, first.code, l.title);
+    assert.equal(b.code, a.code, l.title);
+    assert.notEqual(a.task, b.task, l.title);
+    for (const p of [a, b]) {
+      const print =
+        "import sys\nsys.stdout.write(" + JSON.stringify(p.output) + ")";
+      assert.equal(
+        run(answerProgram(l, p.code, print, p.output).program),
+        "PASS",
+        l.title,
+      );
+    }
+  } else if (!a.prediction) {
+    for (const part of [a, b]) {
+      for (const term of part.answer.split("¬")) {
+        const code = "print(" + JSON.stringify(term) + ")";
+        const observed = run(
+          answerProgram(l, part.code, code, undefined).program,
+        );
+        assert(check(observed, part.answer), l.title);
+      }
+    }
+    const fill = (s, v) => s.replace("____", () => v.split("¬")[0]);
+    assert.equal(fill(a.code, a.answer), b.code.replace("____", "…"), l.title);
+  }
+}
+console.log(
+  "PASS",
+  lessons.length,
+  "core lessons with two distinct tasks on one example",
+);
 let forms = 0;
 for (const b of basics) {
   const lesson = introLesson(b);
+  const first = lessonPart(lesson, 0),
+    last = lessonPart(lesson, 1);
+  assert.equal(first.code, b.starter);
+  assert.equal(first.code, last.code);
+  assert.notEqual(first.output, last.output);
+  assert.notEqual(last.task, b.change);
+  const [inputs, target] = editSpec(b).tests[0];
+  assert.equal(last.output, target);
+  const investigate = (src) =>
+    run(answerProgram(lesson, first.code, src, first.output, inputs).program);
+  assert.equal(
+    investigate("print(" + JSON.stringify(first.output) + ")"),
+    "PASS",
+    b.key,
+  );
+  assert.notEqual(investigate('print("wrong")'), "PASS", b.key);
+  if (b.key === "repair") {
+    assert.equal(investigate("print(staffed - used)"), "PASS");
+    assert.equal(investigate("print(int(input()) - int(input()))"), "PASS");
+    assert.equal(run(checkEdit(b, 'print("Open", staffed-used)')), "PASS");
+  }
   assert(lesson.refs.every((url) => new URL(url).protocol === "https:"));
   assert.equal(run(lesson.demo), b.output, b.key);
   assert.equal(

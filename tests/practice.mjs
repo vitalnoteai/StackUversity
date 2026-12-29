@@ -1,4 +1,10 @@
 import {
+  editRule,
+  ruleSource,
+  ruleText,
+  trials,
+} from "../course/paths/practice/worksheet.ts";
+import {
   prepare,
   resume,
   priorKey,
@@ -670,4 +676,50 @@ liveCheck("t19-14", 1, "step 18\nsample 31 90 2000\nsample 17 80 2000", false);
   assert.equal(inspect(o, JSON.stringify(data)), tasks.length);
   tasks[step].effect.changed = true;
   assert.throws(() => inspect(o, JSON.stringify(data)), /effects differ/);
+}
+
+// A learner can vary inputs before passing, compare their own outputs and
+// predictions, edit old worksheets, or submit directly without any trials.
+{
+  const o = byID.get("t04-01");
+  const step = route(o).length * 3 - 2;
+  const repair = currentLesson(o, step);
+  const code = "rule floor((a-b)/stride)\nrun";
+  const sheet = code + "\ntrial 8,7,3 = 0\ntrial 11,7,3 = 0\ntrial 11,7,4";
+  const [a, b, c] = trials(repair, sheet);
+  assert.equal(a.before, 1);
+  assert.equal(a.output, 0);
+  assert(a.matched);
+  assert.deepEqual(b.changed, ["a"]);
+  assert(b.difference && !b.matched);
+  assert.equal(b.output, 1);
+  assert.deepEqual(c.changed, ["stride"]);
+  assert(!c.difference);
+  assert.equal(c.prediction, undefined);
+  assert.equal(ruleSource(sheet), code);
+  assert.equal(ruleText(sheet), repair.example);
+  assert.equal(ruleText("print((a\n + b))"), "(a + b)");
+  const earlier = lesson(o, step).example;
+  assert.equal(editRule(earlier, repair.example), earlier);
+  const wrong = editRule(sheet, "100");
+  assert.equal(trials(repair, wrong)[0].output, 100);
+  assert(!executeModel(repair, wrong).pass);
+  assert(executeModel(repair, sheet).pass);
+  assert(executeModel(repair, ruleSource(sheet)).pass);
+  assert(executeModel(repair, repair.example).pass);
+  for (const trial of [
+    "trial 11,7",
+    "trial 11,7,0",
+    "trial 11,7,3 =",
+    "trial 11,7,3 = bad",
+  ]) {
+    const draft = sheet + "\n" + trial;
+    assert(trials(repair, draft).at(-1).error, trial);
+    assert(executeModel(repair, draft).pass, trial);
+    assert.equal(ruleSource(draft), code);
+  }
+  const flags = byID.get("t01-01");
+  const flagModel = currentLesson(flags, route(flags).length * 3 - 1);
+  assert.match(trials(flagModel, "1\ntrial 1,2,1")[0].error, /Double/);
+  assert(!executeModel(repair, sheet + "\ninvalid-action").pass);
 }

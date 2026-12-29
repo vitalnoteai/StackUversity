@@ -3,6 +3,7 @@ import { explainMiss } from "./teacher";
 import { Cases, Requirements } from "./checks";
 import { languageFor } from "./editing";
 import { Editor } from "./editor";
+import { parseAllDocuments } from "yaml";
 import { zipSync, strToU8 } from "fflate";
 import { graphProject } from "../course/ontology/project";
 import { useEffect, useRef, useState } from "react";
@@ -642,6 +643,28 @@ type DeskProps = Props & {
   ) => void;
   change: (p: Project) => void;
 };
+// Inspect a deployment file without ever running its commands or starting a
+// service. Keep YAML aliases as references in the preview.
+function inspectConfiguration(name: string, source: string) {
+  if (!source.trim()) return "No settings yet in " + name + ".";
+  if (/\.ya?ml$/.test(name)) {
+    const docs = parseAllDocuments(source);
+    return docs
+      .map((doc) =>
+        doc.errors.length ? doc.errors[0].message : doc.toString(),
+      )
+      .join("\n---\n");
+  }
+  return (
+    source
+      .replace(/\\\r?\n/g, " ")
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !/^[#;]/.test(line))
+      .join("\n") || "No active settings."
+  );
+}
+
 function Desk({
   p,
   log,
@@ -660,7 +683,10 @@ function Desk({
     draft = version === "draft",
     editing = draft && !example,
     web = p.platform === "Web";
-  const [file, open] = useState(homefile(p.platform)),
+  const [file, open] = useState(() => {
+      const taskFile = p.variation && p.kit && drills[p.kit]?.file;
+      return taskFile && taskFile in p.files ? taskFile : homefile(p.platform);
+    }),
     [adding, add] = useState(false),
     [notice, say] = useState(""),
     [output, result] = useState(""),
@@ -668,6 +694,7 @@ function Desk({
     [integrated, record] = useState<Report>(),
     [checked, approve] = useState(""),
     [preview, render] = useState(0),
+    [explored, observe] = useState(false),
     [hint, reveal] = useState(false),
     [entry, setEntry] = useState(p.input);
   const [remove, confirmRemove] = useState(false),
@@ -714,6 +741,8 @@ function Desk({
       );
       return false;
     }
+    if (patch.specs && patch.specs[0]?.[0] !== p.specs?.[0]?.[0])
+      observe(false);
     if (patch.files || patch.specs) {
       cancel.current();
       busy(false);
@@ -745,6 +774,7 @@ function Desk({
   }
   const guided = !!(mission || deploy || original);
   const single = original ? p.specs?.[0] : sample;
+  const settings = guided && !web && p.kit !== "db" && drill?.file;
   function run(test = false, diagnostics = false) {
     const grade = test && guided && !diagnostics;
     const fail = (text: string) => {
@@ -764,6 +794,7 @@ function Desk({
     }
     const finish = (msg: string) => {
       busy(false);
+      if (!test && guided) observe(true);
       if (test && msg.trim() === "PASS") {
         if (grade) {
           approve(signature);
@@ -793,7 +824,6 @@ function Desk({
               return;
             }
             record(receipt);
-            approve(signature);
             result(
               node.build!.cases.length +
                 a!.cases.length +
@@ -809,7 +839,7 @@ function Desk({
           });
           return;
         }
-        approve(signature);
+        if (!diagnostics) approve(signature);
         result(
           web
             ? "Structure checks passed. Try the controls in Preview before release."
@@ -833,21 +863,42 @@ function Desk({
         return;
       }
     }
+    if (!test && settings) {
+      observe(true);
+      try {
+        result(
+          "Local preview · " +
+            settings +
+            "\n" +
+            inspectConfiguration(settings, p.files[settings] || ""),
+        );
+      } catch (error) {
+        result("Check " + settings + ". " + String(error).slice(0, 300));
+      }
+      return;
+    }
     if (p.platform === "Web") {
       if (test) finish(checkPage(p.files));
-      else render((v) => v + 1);
+      else {
+        observe(true);
+        render((v) => v + 1);
+      }
       return;
     }
     busy(true);
     cancel.current = execute(
       p.platform,
       buildProgram(
-        { ...p, input: entry },
+        { ...p, input: guided ? (single?.[0] ?? "") : entry },
         grade ? "challenge" : test ? "test" : "run",
-        grade ? (single ? [single] : []) : all,
+        !test ? [] : grade ? (single ? [single] : []) : all,
       ),
       finish,
       result,
+      (message) => {
+        busy(false);
+        result(message);
+      },
     );
   }
   function release(forCourse = false) {
@@ -1348,7 +1399,7 @@ function Desk({
             {info[p.platform]} Use fictional data and keep secrets out of saved
             work.
           </small>
-          {!web && p.platform !== "SQL" && (
+          {!guided && !web && p.platform !== "SQL" && (
             <Editor
               label="Run input"
               rows={2}
@@ -1368,7 +1419,7 @@ function Desk({
                   : p.platform === "SQL"
                     ? "A fresh database starts with schema.sql and seed.sql."
                     : guided
-                      ? "Run uses your input. Run tests grades the one challenge input below."
+                      ? "Run and submit use the same challenge input below."
                       : "Run uses your input. Run tests executes the project checks."
             }
             write={
@@ -1429,23 +1480,36 @@ function Desk({
               format={(v) => JSON.stringify(v)}
             />
           )}
+          {guided && (
+            <p>
+              {explored
+                ? "Part 2 of 2 · Inspect the result, revise if needed and submit this version on the same case."
+                : settings
+                  ? "Part 1 of 2 · Preview your configuration locally. No commands will run."
+                  : web
+                    ? "Part 1 of 2 · Preview your page and try its controls."
+                    : "Part 1 of 2 · Run your code on the supplied input and inspect the result."}
+            </p>
+          )}
           <div className="st-actions" id="project-checks">
             <button
-              className="primary"
+              className={guided && explored ? "secondary" : "primary"}
               onClick={() => run()}
               disabled={running}
             >
               <Play size={16} fill="currentColor" />
-              {web ? "Preview" : "Run"}
+              {web || settings ? "Preview" : "Run"}
             </button>
-            <button
-              className="secondary"
-              onClick={() => run(true)}
-              disabled={running}
-            >
-              <FlaskConical size={17} />
-              {web ? "Check page" : "Run tests"}
-            </button>
+            {(!guided || explored) && (
+              <button
+                className={guided ? "primary" : "secondary"}
+                onClick={() => run(true)}
+                disabled={running}
+              >
+                <FlaskConical size={17} />
+                {guided ? "Submit solution" : web ? "Check page" : "Run tests"}
+              </button>
+            )}
             {guided && (
               <button
                 className="link"
@@ -1521,8 +1585,13 @@ function Desk({
               </div>
               {!passed && (
                 <small>
-                  Pass {web ? "the page checks" : "the tests"} on this draft to
-                  release it.
+                  Pass{" "}
+                  {guided
+                    ? "the challenge"
+                    : web
+                      ? "the page checks"
+                      : "the tests"}{" "}
+                  on this draft to release it.
                 </small>
               )}
               {original && (

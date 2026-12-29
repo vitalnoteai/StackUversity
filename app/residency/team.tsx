@@ -156,12 +156,12 @@ export function Team({
               <Requirements
                 supplied={
                   i === 1
-                    ? "One input and a candidate function. Your test runs on the correct and faulty implementations."
+                    ? "One input and a candidate function. Run code tries your test on the original, faulty version."
                     : "The input x and a shared policy module."
                 }
                 write={
                   i === 1
-                    ? "Check the expected result. Your test must accept the correct behavior and reject the original defect."
+                    ? "Print the result the contract calls for, or write a test that accepts the correct behavior and rejects the original defect."
                     : "Print the result for x or return it from solve(x)."
                 }
               />
@@ -184,6 +184,9 @@ export function Team({
                 write={(code) => u({ code })}
                 filename={(i === 1 ? "test_" : "") + t.service + ".py"}
                 hint={i === 4 ? t.change : t.hint}
+                preview={(v) =>
+                  i === 1 ? regression(t, v, true) : patch(t, v, i === 4, true)
+                }
                 judge={(v) =>
                   i === 1 ? regression(t, v) : patch(t, v, i === 4)
                 }
@@ -291,6 +294,7 @@ export function Team({
                     draft={d.revision}
                     filename={t.service + ".py"}
                     write={(revision) => u({ revision, rechecked: undefined })}
+                    preview={(v) => patch(t, v, false, true)}
                     judge={(v) => patch(t, v, false)}
                     onGrade={(out, revision) =>
                       u({
@@ -440,6 +444,7 @@ export function Maintenance({
             filename="adapter.py"
             draft={log[draft]?.value}
             write={(v) => save(draft, v)}
+            preview={(v) => followupProgram(t, r, accepted, v, previous, true)}
             judge={(v) => followupProgram(t, r, accepted, v, previous)}
             onGrade={(out, v) => {
               if (out.trim() === "PASS") save("review." + ref, { code: v });

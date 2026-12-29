@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import type { Lab, Log } from "../course/engine";
 import type { Primer } from "../course/basics";
-import { checkEdit, editSpec } from "../course/primer-grader";
+import { checkEdit, editSpec, primerGoals } from "../course/primer-grader";
 import { Rich, Sources } from "./teaching";
 import { Grammar } from "./grammar";
 import LabEditor from "./lab";
@@ -159,8 +159,8 @@ export function Beginner({
                   Open the editor and run the sample. Practice changes are safe.
                 </li>
                 <li>
-                  Try the example, then fix a program. Working Python is
-                  accepted in both parts. A hint helps you retry.
+                  Explore one case from two angles. You can use your own Python
+                  in both parts. A hint helps you retry.
                 </li>
               </ol>
             </div>
@@ -259,10 +259,10 @@ export function Beginner({
         </div>
         {book}
         <Sources refs={b.refs} />
-        <h3>Up next · Two checks</h3>
+        <h3>Up next · One case, two parts</h3>
         <p>
-          First solve a short example with code or an answer. Then fix a program
-          for one supplied case. Your practice changes stay here.
+          Investigate the starter, then make it work for the same situation.
+          Your practice changes stay here.
         </p>
         <button className="primary advance" onClick={() => go(2)}>
           Start challenge <ArrowRight size={17} />
@@ -292,31 +292,19 @@ export function EditCheck({
       <div className="between">
         <div className="tag">
           <Wrench />
-          Edit the program
+          Solve the case
         </div>
-        <strong>2 of 2</strong>
+        <strong>Part 2 of 2</strong>
       </div>
       <p className="success">
         <Check size={18} />
-        First check passed
+        Part 1 passed
       </p>
-      <h2>What to change</h2>
+      <h2>{primerGoals(b).goal}</h2>
       <PythonChecks
         spec={editSpec(b)}
-        write={
-          b.key === "read" ? (
-            <>
-              The door is no longer closed. Display the opposite of{" "}
-              <code>Closed</code> in one word, starting with a capital letter.
-            </>
-          ) : (
-            <Rich s={b.change} />
-          )
-        }
+        write="Choose your own approach. Only the output is graded."
       />
-      <p>
-        Tap <b>Run tests</b> to check your output on the supplied case.
-      </p>
       <LabEditor
         key={b.key}
         simple
@@ -328,7 +316,7 @@ export function EditCheck({
         judge={(v) => checkEdit(b, v)}
         onGrade={(out, src) => {
           if (out.trim() === "PASS")
-            finish({ code: src, checks: 1, caseIndex: 0 });
+            finish({ code: src, checks: 1, parts: 2, caseIndex: 0 });
         }}
       />
       <details className="steps">

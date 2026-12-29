@@ -28,6 +28,8 @@ import {
   batch,
 } from "../course/stack";
 import {
+  type Spec,
+  answerPreview,
   judge,
   codeSpec,
   challenge,
@@ -43,12 +45,16 @@ import course from "../course/content.json";
 function Field({
   skill,
   code,
+  caseIndex,
+  suite,
   data,
   update,
   finish,
 }: {
   skill: Skill;
   code?: string;
+  caseIndex: number;
+  suite?: string;
   data: any;
   update: (v: any) => void;
   finish: (v: any) => void;
@@ -102,8 +108,8 @@ function Field({
     ],
   ] as const;
   const internal = data.mode === "studio" || (!data.mode && !data.file);
-  const fixture = [skill.wrong[0]];
-  const [given] = skill.tests[fixture[0]];
+  const spec = { ...testSpec(skill, [caseIndex], 1), saved: code };
+  const [given] = skill.tests[caseIndex];
   const valid = internal
     ? data.verified && !!data.script && !!data.file?.hash
     : skill.field.every((_, i) => data["step" + i]) &&
@@ -142,7 +148,7 @@ function Field({
       </div>
       <p>
         {internal
-          ? "Run an experiment on your saved code and on a version with a known defect. Studio records the test file here."
+          ? "Compare your saved code with a version that has a known defect. Studio records your check here."
           : "Use a practice folder and synthetic inputs. Setup and longer experiments can span sessions."}
       </p>
       <h3>1. Check your saved solution</h3>
@@ -154,15 +160,21 @@ function Field({
             <Snippet text={code || ""} />
             <Snippet text={skill.bad} />
           </details>
+          <h4>Build a regression check</h4>
           <p>
-            Check this input with an assertion. Your checks must accept the
-            correct result, pass on your saved function and catch the defect.
-            For a function that doubles a number, an assertion could be{" "}
+            Which part of the result would change if the defect came back? Try
+            printing the result of <code>candidate(x)</code>. To catch a
+            regression automatically, compare it with the value you expect. For
+            a function that doubles a number, you could write{" "}
             <code>assert candidate(3) == 6</code>.
           </p>
-          <PythonChecks
-            spec={{ ...testSpec(skill, fixture, 1), saved: code }}
-          />
+          {suite && (
+            <details>
+              <summary>Your saved check</summary>
+              <Snippet text={suite} />
+            </details>
+          )}
+          <PythonChecks spec={spec} />
           {code ? (
             <LabEditor
               code={"def test(candidate):\n    "}
@@ -178,9 +190,8 @@ function Field({
                 })
               }
               hint={skill.hint}
-              judge={(v) =>
-                judge(v, { ...testSpec(skill, fixture, 1), saved: code })
-              }
+              preview={(v) => judge(v, spec, true)}
+              judge={(v) => judge(v, spec)}
               onGrade={async (out, script) => {
                 if (out.trim() !== "PASS") return;
                 const bytes = new TextEncoder().encode(script),
@@ -196,8 +207,7 @@ function Field({
                   script,
                   verified: true,
                   where: "regression.py",
-                  command:
-                    "Studio · reference, saved solution and defect replay",
+                  command: "Studio · saved solution check",
                   file: { hash, size: bytes.length },
                 });
               }}
@@ -209,7 +219,7 @@ function Field({
           )}
           {data.verified && (
             <p className="success">
-              Saved implementation accepted. Known defect caught.
+              Your check passed. Record what you observed.
             </p>
           )}
           <details>
@@ -258,8 +268,8 @@ function Field({
       <h3>2. Record the result</h3>
       <p>
         {internal
-          ? "Studio saves the passing check. Notes for your reviewer are optional."
-          : "Describe the observed change and remaining limitation for your reviewer."}
+          ? "Studio saves the passing check. You can add notes for your reviewer about what changed and what remains untested."
+          : "Describe the observed change and remaining limitation for your reviewer."}{" "}
         Leave out patient data, secrets and personal file paths. These notes
         sync with your progress.
       </p>
@@ -317,7 +327,7 @@ function Field({
           {data.file
             ? "SHA-256 " + data.file.hash
             : internal
-              ? "Your passing suite is stored in your portfolio."
+              ? "Your passing check is stored in your portfolio."
               : "Only the file size and fingerprint are stored. The file stays on this device."}
         </small>
         {issue && <p role="alert">{issue}</p>}
@@ -338,7 +348,7 @@ function Field({
         {!valid && (
           <small>
             {internal
-              ? "Run a check that accepts your saved solution and catches the defect."
+              ? "Submit a result or regression check for this input."
               : "Finish the checklist, complete the four notes and fingerprint the file and confirm your work."}
           </small>
         )}
@@ -414,14 +424,19 @@ export function Workshop({
   // Choose an input that exposes the real fault. Reuse it in the test,
   // implementation and field review, without gating a fix on an old test file.
   const caseIndex = s ? s.wrong[isReview && s.wrong.length > 1 ? 1 : 0] : 0;
-  const defect = s?.wrong[0] ?? 0;
-  const spec = w
-    ? challenge(warmSpec(w))
-    : s && phase === "test"
-      ? testSpec(s, [caseIndex], 1)
-      : review === 2
-        ? challenge(codeSpec({ ...a, tests: batch(a.tests) }), 2)
-        : challenge(codeSpec(a), caseIndex);
+  const prefix = s && !isReview ? "pass." + s.s + "-" + s.key + "-" : "";
+  const suite = prefix ? log[prefix + "test"]?.value?.code : undefined;
+  const prior = prefix ? log[prefix + "implement"]?.value : undefined;
+  const spec: Spec =
+    s && phase === "trace"
+      ? { mode: "warm", tests: [[{}, s.out]], hint: s.hint }
+      : w
+        ? challenge(warmSpec(w))
+        : s && phase === "test"
+          ? testSpec(s, [caseIndex], 1)
+          : review === 2
+            ? challenge(codeSpec({ ...a, tests: batch(a.tests) }), 2)
+            : challenge(codeSpec(a), caseIndex);
   const text =
     review === 2
       ? "The input is one batch. Produce its results in the same order."
@@ -430,7 +445,7 @@ export function Workshop({
         : phase === "break"
           ? "Enter the correct result or write Python that produces it."
           : phase === "test"
-            ? "Catch the defect on this input. Your check should succeed on the correct result."
+            ? "Compare the result for this input with the rule. How would you detect the defect?"
             : "Use any Python solution that produces the required result.";
   const stageIndex = phases.findIndex((k) => k === phase);
   const title = isReview
@@ -468,14 +483,16 @@ export function Workshop({
         </details>
       )}
       {phase !== "trace" && <Snippet text={s.demo} />}
-      <h3>Walk through the example</h3>
       {phase === "trace" && (
         <div className="mobile-demo">
           <Snippet text={s.demo} />
         </div>
       )}
-      <Steps steps={s.steps} />
-      {phase !== "trace" && <pre>{s.out}</pre>}
+      <details className="steps">
+        <summary>Walk through the example</summary>
+        <Steps steps={s.steps} />
+        {phase !== "trace" && <pre>{s.out}</pre>}
+      </details>
     </>
   ) : w ? (
     <>
@@ -497,6 +514,12 @@ export function Workshop({
         </p>
       </div>
       <details className="steps">
+        <summary>Practice the lesson technique</summary>
+        <p>
+          <Rich s={labGuides[w.key][0]} />
+        </p>
+      </details>
+      <details className="steps">
         <summary>Review the previous example</summary>
         <Snippet text={anchor.demo} />
         <Steps steps={anchor.teaching!.steps} />
@@ -511,7 +534,7 @@ export function Workshop({
       <h3>{sub.name}</h3>
       <p>
         Start with the input contract. Work one example on paper and identify a
-        boundary case. Implement the rule, then run all checks.
+        boundary case. Implement the rule and check your result.
       </p>
       <p>
         A result that passes a sample may still fail when order, size or a
@@ -565,7 +588,7 @@ export function Workshop({
               : phase === "field"
                 ? "Keep your artifacts for the independent project review."
                 : phase === "test"
-                  ? "Your suite accepts the correct behavior and rejects the broken implementation."
+                  ? "Your check passed on this input. Keep it with your solution."
                   : s && phase === "implement" && !isReview
                     ? "Your code produced the required result. A fresh challenge will be ready in two days."
                     : node.title}
@@ -619,10 +642,13 @@ export function Workshop({
                     data={value}
                     update={update}
                     finish={finish}
-                    code={
-                      log["pass." + node.id.replace(/-field$/, "-implement")]
-                        ?.value?.code
+                    code={prior?.code}
+                    caseIndex={
+                      s!.wrong.includes(prior?.caseIndex)
+                        ? prior.caseIndex
+                        : caseIndex
                     }
+                    suite={suite}
                   />
                 </>
               ) : (
@@ -632,18 +658,7 @@ export function Workshop({
                     {labels[phase]}
                   </div>
                   {isReview && <h3>{node.title}</h3>}
-                  {w ? (
-                    <div className="warm-brief">
-                      <b>
-                        {w.starter
-                          ? "Repair the starter code"
-                          : "Write a complete program"}
-                      </b>
-                      <p>
-                        Suggested approach · <Rich s={action(node)!} />
-                      </p>
-                    </div>
-                  ) : (
+                  {!w && (
                     <p>
                       <Rich s={!isReview ? action(node) || text : text} />
                     </p>
@@ -665,13 +680,8 @@ export function Workshop({
                         hint={s.hint}
                         write={(text) => update({ text })}
                         acceptResult={(v) => check(v, s.out, true)}
-                        judge={(v) =>
-                          judge(v, {
-                            mode: "warm",
-                            tests: [[{}, s.out]],
-                            hint: s.hint,
-                          })
-                        }
+                        preview={(v) => answerPreview(v, spec)}
+                        judge={(v) => judge(v, spec)}
                         onGrade={(out) => {
                           if (out.trim() === "PASS") finish();
                         }}
@@ -711,6 +721,7 @@ export function Workshop({
                                 check(v, python(expected), true)
                               );
                             }}
+                            preview={(v) => answerPreview(v, spec)}
                             judge={(v) => judge(v, spec)}
                             onGrade={(out) => {
                               if (out.trim() === "PASS")
@@ -722,22 +733,19 @@ export function Workshop({
                         <>
                           {phase === "test" && s ? (
                             <>
-                              {!isReview && s.tests[defect] && (
+                              {!isReview && s.tests[caseIndex] && (
                                 <div className="jr-note">
                                   You found the failure on{" "}
                                   <code>
-                                    solve({python(s.tests[defect][0])})
+                                    solve({python(s.tests[caseIndex][0])})
                                   </code>
-                                  . Check that the test accepts a correct
-                                  implementation and rejects the defect.
+                                  . Which part of the result distinguishes the
+                                  working version from the faulty one?
                                 </div>
                               )}
                               <h3>Faulty version</h3>
                               <Snippet text={s.bad} />
-                              <details
-                                className="steps"
-                                open={node.si === 0 && !isReview}
-                              >
+                              <details className="steps">
                                 <summary>
                                   How to write a regression test
                                 </summary>
@@ -770,10 +778,17 @@ export function Workshop({
                               </small>
                             </>
                           )}
-                          <PythonChecks
-                            spec={spec}
-                            write={w ? <Rich s={w.task} /> : undefined}
-                          />
+                          {s && phase === "implement" && suite && (
+                            <details className="steps">
+                              <summary>Your saved regression check</summary>
+                              <p>
+                                Compare your solution with the behavior you
+                                checked earlier.
+                              </p>
+                              <Snippet text={suite} />
+                            </details>
+                          )}
+                          <PythonChecks spec={spec} />
                           {w && (
                             <>
                               <details className="work-tip">
@@ -804,13 +819,14 @@ export function Workshop({
                             write={(code) => update({ code })}
                             filename={node.id + ".py"}
                             hint={spec.hint}
+                            preview={(code) => judge(code, spec, true)}
                             judge={(code) => judge(code, spec)}
                             onGrade={(out, code) => {
                               if (out.trim() === "PASS")
                                 finish({ code, caseIndex, checks: 1 });
                               else
                                 setIssue(
-                                  "Edit the same program above and run the checks again. Your draft is saved.",
+                                  "Revise your program above and try again. Your draft is saved.",
                                 );
                             }}
                           />

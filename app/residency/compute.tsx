@@ -43,12 +43,16 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
             "Bounds check failed before dispatch. Trace the invocation with i equal to the length.",
         });
       }
-      const truth = reference(reduce, size);
+
       const start = performance.now();
       let mode = "CPU emulation · WebGPU unavailable",
         out: Float32Array;
       try {
-        const ran = await dispatch(shader, size, truth.length);
+        const ran = await dispatch(
+          shader,
+          size,
+          reduce ? Math.ceil(N / size) : N,
+        );
         if (ran) {
           out = ran.out;
           mode = ran.mode;
@@ -57,30 +61,43 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
         out = emulate(reduce, size, a, b);
         mode = "CPU emulation · device or pipeline failed";
       }
-      const missed = out.findIndex((v, i) => v !== truth[i]);
-      if (missed >= 0)
-        teacherHint(
-          "Compare the expression with the serial reference, including the last partial group.",
-          "At index " + missed + ", your shader produced " + out[missed] + ".",
-        );
       set({
         shader,
         mode,
         time: Math.round(performance.now() - start),
         preview: Array.from(out.slice(0, 5)),
-        status:
-          missed < 0
-            ? "All " + out.length + " outputs agree with the serial reference."
-            : "Mismatch at output " +
-              missed +
-              ". Your shader produced " +
-              out[missed] +
-              ". Check your expression and the final partial group.",
-        ok: missed < 0,
+        out,
       });
     } finally {
       wait(false);
     }
+  }
+  function submit() {
+    const { out, ...summary } = report;
+    const truth = reference(reduce, size);
+    const missed = out.findIndex((v: number, i: number) => v !== truth[i]);
+    if (missed >= 0 || out.length !== truth.length) {
+      const status =
+        missed < 0
+          ? "Check the number of workgroups."
+          : "Mismatch at output " +
+            missed +
+            ". Your shader produced " +
+            out[missed] +
+            ".";
+      set({ ...report, status });
+      teacherHint(
+        "Compare the expression with the serial reference, including the last partial group.",
+        status,
+      );
+      return;
+    }
+    finish({
+      ...summary,
+      ok: true,
+      status: "All " + out.length + " outputs agree with the serial reference.",
+      note: d.note,
+    });
   }
   const field = (label: string, k: string, opts: string[], value: string) => (
     <label className="wr-field">
@@ -146,6 +163,11 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
         WebGPU is attempted on this device. The CPU path checks the same
         arithmetic separately.
       </p>
+      <p>
+        {report?.out
+          ? "Part 2 of 2 · Inspect your outputs and submit this run for comparison."
+          : "Part 1 of 2 · Experiment with the kernel and inspect its output."}
+      </p>
       <div className="wr-team">
         {field(reduce ? "Pair operator" : "Output expression", "op", ops, a)}
         {field(reduce ? "Stride divisor" : "Bounds operator", "extra", opts, b)}
@@ -177,7 +199,7 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
       </button>
       {report && (
         <div role="status" className="wr-box">
-          <b>{report.status}</b>
+          {report.status && <b>{report.status}</b>}
           {report.mode && (
             <p>
               {report.mode} · {report.time} ms end to end
@@ -198,9 +220,9 @@ export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
         change={(note) => u({ note })}
       />
       <Confirm
-        label="Save computation"
-        yes={report?.ok && report.shader === shader}
-        submit={() => finish({ ...report, note: d.note })}
+        label="Submit computation"
+        yes={!busy && !!report?.out && report.shader === shader}
+        submit={submit}
       />
       <Tutor
         ask="How many values remain after the first round?"
@@ -318,25 +340,15 @@ export function Training({
       let out: any;
       try {
         out = JSON.parse(raw);
+        if (!Array.isArray(out) || !out.every(Array.isArray)) throw Error();
       } catch {
         throw Error(raw.slice(0, 170));
       }
-      const ok = matches(out, rows);
-      const target = central(rows).at(-1)!;
-      const message = ok
-        ? "The training run matched across all 24 updates."
-        : describeFailure(out, rows);
-      if (!ok)
-        teacherHint(
-          "Compare the update with the central run. Check each shard’s contribution.",
-          message,
-        );
       set({
-        ok,
-        message,
+        out,
+        rows,
         time: Math.round(performance.now() - start),
         w: Number(out.at(-1)?.[0]).toFixed(6),
-        expected: ok || practice ? target[0].toFixed(6) : undefined,
         loss: Number(out.at(-1)?.[1]).toFixed(5),
       });
     } catch (e) {
@@ -348,6 +360,29 @@ export function Training({
     } finally {
       if (active.current) wait(false);
     }
+  }
+  function submit() {
+    const { out, rows, ...summary } = report;
+    if (!matches(out, rows)) {
+      const message = describeFailure(out, rows);
+      teacherHint(
+        "Compare the update with the central run. Check each shard’s contribution.",
+        message,
+      );
+      set({ ...report, message });
+      return;
+    }
+    finish({
+      report: {
+        ...summary,
+        ok: true,
+        message: "The training run matched across all 24 updates.",
+        expected: central(rows).at(-1)![0].toFixed(6),
+      },
+      code,
+      events,
+      note: d.note,
+    });
   }
   return (
     <>
@@ -401,6 +436,11 @@ export function Training({
           ? "Restore the original partitions."
           : "Correct the reducer for unequal partitions."}
       </h3>
+      <p>
+        {report?.out
+          ? "Part 2 of 2 · Inspect your training history. Submit this run to compare it with the centralized calculation."
+          : "Part 1 of 2 · Train with your reducer and inspect the weight and loss."}
+      </p>
       {recovery && (
         <label className="wr-field">
           When shard 2 fails
@@ -435,7 +475,7 @@ export function Training({
         />
       </div>
       <button className="primary" disabled={busy} onClick={run}>
-        {busy ? "Computing…" : "Train & compare"}
+        {busy ? "Computing…" : "Run training"}
       </button>
       <div className="wr-box" role="status">
         {events.length
@@ -443,13 +483,24 @@ export function Training({
           : "Worker pool idle"}
         {report && (
           <>
-            <b>{report.message}</b>
-            {report.w && (
-              <p>
-                Fit {report.w}
-                {report.expected && " · centralized " + report.expected} · final
-                loss {report.loss} · {report.time} ms
-              </p>
+            {report.message && <b>{report.message}</b>}
+            {report.out && (
+              <>
+                <p>
+                  Fit {report.w} · final loss {report.loss} · {report.time} ms
+                </p>
+                <details>
+                  <summary>Your updates · weight and loss</summary>
+                  <pre>
+                    {report.out
+                      .map(
+                        (pair: number[], i: number) =>
+                          i + 1 + " · " + pair.join(" · "),
+                      )
+                      .join("\n")}
+                  </pre>
+                </details>
+              </>
             )}
           </>
         )}
@@ -461,9 +512,9 @@ export function Training({
         change={(note) => u({ note })}
       />
       <Confirm
-        yes={report?.ok}
-        label="Commit experiment"
-        submit={() => finish({ report, code, events, note: d.note })}
+        yes={!busy && !!report?.out}
+        label="Submit training run"
+        submit={submit}
       />
       <Tutor
         ask="What does a local mean discard?"

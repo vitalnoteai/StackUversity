@@ -111,6 +111,19 @@ const countLab = workfile({ id: "t04-06" });
 const alternative =
   "/* count each row */ WITH j AS (SELECT id FROM jobs) SELECT COUNT(1) FROM j";
 assert.equal(await execute("SQL", countLab.run(alternative)), "OK");
+// Exploring shows the actual result for the displayed input, including misses.
+// A dry run cannot return a passing verdict for any answer.
+for (const [id, program, want] of [
+  ["t04-06", "SELECT COUNT(label) FROM jobs", "[[3]]"],
+  ["t04-06", alternative, "[[7]]"],
+  ["t04-01", "print(saved + qty)", "6"],
+  ["t04-01", "def apply(saved, qty, seen):return saved", "4"],
+  ["t04-02", "console.log(id)", "01"],
+  ["t04-02", 'function save(){return "duplicate"}', "duplicate"],
+]) {
+  const lab = workfile({ id });
+  assert.equal(await execute(lab.engine, lab.run(program, true)), want, id);
+}
 const countMiss = await execute("SQL", countLab.run(countLab.source));
 assert.match(countMiss, /returned/i);
 assert.doesNotMatch(countMiss, /Expected|\[\[7\]\]/);
@@ -124,6 +137,29 @@ assert.equal(
   await execute("SQL", runNative(countExercise, alternative)),
   "PASS",
 );
+assert.equal(
+  await execute(
+    "SQL",
+    runNative(countExercise, alternative, countExercise.tests, true),
+  ),
+  "[[7]]",
+);
+for (const [lang, program] of [
+  ["Python", "print(x+1)"],
+  ["JavaScript", "console.log(x+1)"],
+]) {
+  const lab = {
+    lang,
+    hint: "Review the calculation.",
+    tests: [
+      [5, 91731],
+      [123456, "unused"],
+    ],
+  };
+  const preview = runNative(lab, program, lab.tests, true);
+  assert.doesNotMatch(preview, /91731|123456/);
+  assert.equal(await execute(lang, preview), "6");
+}
 const sqlMiss = await execute("SQL", runNative(countExercise, countLab.source));
 assert.match(sqlMiss, /Actual/);
 assert.doesNotMatch(sqlMiss, /Expected|\[\[7\]\]|should be 7/);
@@ -167,6 +203,10 @@ for (const [platform, name, script, wrong] of [
     ["2", " 4.00 "],
     ["3", "wrong on purpose"],
   ];
+  assert.match(
+    await run({ ...project, input: displayed[0][0] }, "run"),
+    /^OK\n4(?:\.0)?$/,
+  );
   assert.equal(await run(project, "challenge", displayed), "PASS");
   const miss = await run(
     { ...project, files: { [name]: wrong } },

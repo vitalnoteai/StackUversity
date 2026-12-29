@@ -1,7 +1,6 @@
 "use client";
 import { Cases, Requirements } from "./checks";
 import { sameOutput } from "../course/output";
-import { teacherHint } from "./teacher";
 import { Editor } from "./editor";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -20,6 +19,18 @@ import { buildProgram } from "../course/projects";
 import { newProject } from "../course/deployments";
 import Lab, { execute } from "./lab";
 import { Focus } from "./focus";
+// A review can also be answered with a literal. Echo it for the dry run
+// without consulting the answer key or evaluating it as a SQL statement.
+function previewReview(a: Native, text: string, suite: Native["tests"]) {
+  try {
+    if (!/^[a-zA-Z_]+$/.test(text.trim())) JSON.parse(text);
+    return a.lang === "Python"
+      ? "print(" + JSON.stringify(text) + ")"
+      : "self.onmessage=()=>self.postMessage(" + JSON.stringify(text) + ")";
+  } catch {
+    return runNative(a, text, suite, true);
+  }
+}
 function Demonstration({
   a,
   copy,
@@ -121,23 +132,14 @@ export function NativeLab({
     pk = again ? "review." + node.id + "-" + review : "pass." + node.id,
     dk = "draft." + pk;
   const [passed, pass] = useState(false),
-    [issue, setIssue] = useState(""),
     [hint, ask] = useState(false),
     [past] = useState(!!log[pk]);
-  function say(note: string) {
-    setIssue(note);
-    teacherHint(a.hint, note);
-  }
   const sql = a.lang === "SQL",
     pool = nativeCases(a, review),
     suite = [
       pool.find((row) => a.wrong.includes(a.tests.indexOf(row))) ?? pool[0],
     ],
     show = (x: any) => (a.lang === "Python" ? python(x) : JSON.stringify(x));
-  const [response, answer] = useState("");
-  const [checking, setChecking] = useState(false);
-  const cancelReview = useRef(() => {});
-  useEffect(() => () => cancelReview.current(), []);
   const pts = again ? 25 : node.xp;
   function finish(code?: string) {
     if (!past && !sandbox) {
@@ -245,61 +247,30 @@ export function NativeLab({
           <p>{a.task}</p>
           {review === 0 ? (
             <>
-              <pre>{a.bad}</pre>
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
+              <p>
+                What result should this input produce after the bug is fixed?
+              </p>
+              <pre>{show(suite[0][0])}</pre>
+              <Lab
+                hint={a.hint}
+                engine={a.lang}
+                filename={a.key + "." + ext(a)}
+                code={a.bad}
+                write={() => {}}
+                acceptResult={(response) => {
                   const expected = suite[0][1];
-                  if (
+                  return (
                     sameOutput(show(expected), response) ||
                     (typeof expected === "string" &&
                       sameOutput(expected, response))
-                  )
-                    return finish();
-                  if (checking) return;
-                  setChecking(true);
-                  cancelReview.current = execute(
-                    a.lang,
-                    runNative(a, response, suite),
-                    (result) => {
-                      setChecking(false);
-                      if (result.trim() === "PASS") finish(response);
-                      else
-                        say(
-                          "That result does not match. Trace the input through the rule in the task.",
-                        );
-                    },
-                    setIssue,
-                    (message) => {
-                      setChecking(false);
-                      setIssue(message);
-                    },
                   );
                 }}
-              >
-                <p>
-                  What result should this input produce after the bug is fixed?
-                </p>
-                <pre>{show(suite[0][0])}</pre>
-                <Editor
-                  label="Correct result or code"
-                  disabled={checking}
-                  value={response}
-                  rows={3}
-                  maxLength={4400}
-                  write={(value) => {
-                    answer(value);
-                    setIssue("");
-                  }}
-                />
-                <button
-                  className="primary"
-                  disabled={checking || !response.trim()}
-                >
-                  {checking ? "Checking…" : "Check result"}
-                </button>
-              </form>
-              {issue && <p role="status">{issue}</p>}
+                preview={(v) => previewReview(a, v, suite)}
+                judge={(v) => runNative(a, v, suite)}
+                onGrade={(result) => {
+                  if (result.trim() === "PASS") finish();
+                }}
+              />
             </>
           ) : (
             <>
@@ -342,6 +313,7 @@ export function NativeLab({
                 write={(code) => {
                   if (!past && !sandbox) save(dk, { code });
                 }}
+                preview={(v) => runNative(a, v, suite, true)}
                 judge={(v) => runNative(a, v, suite)}
                 onGrade={(msg, code) => {
                   if (msg.trim() === "PASS") finish(code);

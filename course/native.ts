@@ -33,8 +33,14 @@ export const fieldStarter = (n: Native) =>
       : "def solve(x):\n    ");
 export const ext = (n: Native) =>
   n.lang === "Python" ? "py" : n.lang === "SQL" ? "sql" : "js";
-export function runNative(n: Native, program: string, tests = n.tests) {
-  if (n.lang === "Python") return judge(program, codeSpec({ ...n, tests }));
+export function runNative(
+  n: Native,
+  program: string,
+  tests = n.tests,
+  preview = false,
+) {
+  if (n.lang === "Python")
+    return judge(program, codeSpec({ ...n, tests }), preview);
   const sql = n.lang === "SQL";
   const runner = sql
     ? `
@@ -82,21 +88,22 @@ export function runNative(n: Native, program: string, tests = n.tests) {
     if(!logs.length && typeof installed==="function")got=await installed(value);
     if(logs.length){
       got=logs.length===1?logs[0]:logs.join("\\n");
-      if(typeof got==="string"&&typeof expected!=="string"){
+      if(!preview&&typeof got==="string"&&typeof expected!=="string"){
         try{got=JSON.parse(got)}catch{}
       }
     }
     if(got===undefined)throw Error("No output. Return the result or print it with console.log.");
     if(got&&typeof got.arraySync==="function")got=got.arraySync();
     if(ArrayBuffer.isView(got)&&!(got instanceof DataView))got=Array.from(got);
-    if(typeof got==="string"&&typeof expected==="string"&&sameOutput(expected,got))return expected;
+    if(!preview&&typeof got==="string"&&typeof expected==="string"&&sameOutput(expected,got))return expected;
     return got;
   };`;
   return (
     `self.onmessage=async ({data})=>{
  ${javascriptOutput}
+ const preview=${preview};
  const cases=` +
-    JSON.stringify(tests) +
+    JSON.stringify(preview ? [[tests[0][0]]] : tests) +
     `;
  const hint=` +
     JSON.stringify(n.hint) +
@@ -133,6 +140,7 @@ export function runNative(n: Native, program: string, tests = n.tests) {
    const label="Case "+i+" of "+cases.length+" · Input "+show(input);
    try{
     const got=await run(input,expected)
+    if(preview)return self.postMessage(typeof got==="string"?got:show(got))
     if(!match(got,expected))issues.push(label+" · Actual "+show(got)+" · "+why(got,expected))
     else passed.push(i)
    }catch(err){issues.push(label+" · "+String(err.message||err).slice(0,240))}
