@@ -539,7 +539,18 @@ function normalizeRule(text: string) {
     .split(/\r?\n/)
     .map((line) => line.split("#")[0].trim())
     .filter(Boolean);
-  if (lines.at(-1) === "run") lines.pop();
+  // Saved worksheets can have predictions after the run. These are notes
+  // about other inputs, never part of the displayed calculation.
+  const run = lines.indexOf("run");
+  if (
+    run >= 0 &&
+    lines
+      .slice(run + 1)
+      .every((line) =>
+        /^trial\s+\d+(?:\s*,\s*\d+)*\s*=\s*-?(?:\d+\.?\d*|\.\d+)$/.test(line),
+      )
+  )
+    lines.splice(run);
   const expression = lines
     .join(" ")
     .replace(/^rule\b\s*/, "")
@@ -601,7 +612,7 @@ export function design(o: Subject, stage: number, legacy = false): Model {
     input,
     task: !legacy
       ? goal.split(". For this first build, fix ")[0] +
-        ". Produce the displayed result for this input."
+        ". Calculate the result for this input."
       : goal +
         ". " +
         [
@@ -636,21 +647,24 @@ export function design(o: Subject, stage: number, legacy = false): Model {
         if (first) {
           s.counterexample = {
             ...first[0],
-            expected: first[1],
+            ...(legacy ? { expected: first[1] } : {}),
             observed: evaluate(first[0]),
           };
-          s.diagnosis =
-            "Case " +
-            s.tested +
-            " of " +
-            tests.length +
-            " failed. For " +
-            JSON.stringify(first[0]) +
-            " expected " +
-            first[1] +
-            ", your rule returned " +
-            s.counterexample.observed +
-            ".";
+          s.diagnosis = !legacy
+            ? "Your rule returned " +
+              s.counterexample.observed +
+              ". Trace the expression with the supplied fields and check the order of operations."
+            : "Case " +
+              s.tested +
+              " of " +
+              tests.length +
+              " failed. For " +
+              JSON.stringify(first[0]) +
+              " expected " +
+              first[1] +
+              ", your rule returned " +
+              s.counterexample.observed +
+              ".";
         } else s.observed = rows.map((r) => r.at(-1));
       },
       ["trial " + keys.map(() => 1).join(",") + " = 0…"]: (s, a, b, c, raw) => {

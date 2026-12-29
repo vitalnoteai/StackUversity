@@ -43,6 +43,7 @@ export function reviewChapters(own: Entry[], variant = 2): Lab[] {
         type: "review",
         origin: first.id,
         answer: letter + "¬" + letter.toLowerCase(),
+        example: [input, expected],
       },
       title: "Chapter " + ch + " · " + s.title,
       refs: s.refs,
@@ -74,7 +75,13 @@ export function traceStage(course: Subject[], stage: number): Lab[] {
       );
       const [line, answer] = l.cases[row];
       return {
-        application: { type: "trace", origin: l.id, answer, line },
+        application: {
+          type: "trace",
+          origin: l.id,
+          answer,
+          line,
+          example: [line, answer],
+        },
         title: "Harbor · " + sub.project.title,
         refs: sub.lessons[0].refs,
         task:

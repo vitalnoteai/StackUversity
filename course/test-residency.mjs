@@ -189,6 +189,30 @@ const success = JSON.parse(
   trusted(trainProgram(rows, "const combine=" + weighted.toString())),
 );
 assert(matches(success, rows));
+assert.equal(success.length, 24);
+assert(!matches(success.slice(1), rows));
+assert(!matches([success, success], rows));
+// Both learner activities supply these four shards. Running any additional
+// dataset here would reject this valid solution to the displayed case.
+const oneRun = JSON.parse(
+  trusted(
+    trainProgram(
+      rows,
+      "function combine(r){if(r.length!==4)throw Error('extra case');return r.reduce((s,a)=>s+a.n*a.gradient,0)/29696}",
+    ),
+  ),
+);
+assert(matches(oneRun, rows));
+const wrongUpdate = structuredClone(oneRun);
+wrongUpdate[7][1] += 1;
+assert(!matches(wrongUpdate, rows));
+// Retain the three-shard variant as a separate curriculum diagnostic.
+const reversed = rows.slice().reverse().slice(1);
+const diagnostic = JSON.parse(
+  trusted(trainProgram(reversed, "const combine=" + weighted.toString())),
+);
+assert(matches(diagnostic, reversed));
+assert(!matches(oneRun, reversed));
 assert(
   !matches(
     JSON.parse(

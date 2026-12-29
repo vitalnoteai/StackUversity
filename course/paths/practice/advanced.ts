@@ -355,7 +355,15 @@ export function parallel(o: Subject, i: number) {
       [
         "Keep the 12-worker measurement and find a faster setup.",
         "workers 12|profile|workers 4|profile",
-        (s) => s.history[0]?.[0] === 12 && s.elapsed === 12,
+        (s) => {
+          const baseline = s.history.find(
+            ([workers]: number[]) => workers === 12,
+          );
+          return (
+            !!baseline &&
+            s.history.some(([, elapsed]: number[]) => elapsed < baseline[1])
+          );
+        },
         "workers 12|profile",
       ],
       [

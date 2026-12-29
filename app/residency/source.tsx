@@ -114,24 +114,15 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
       return remind(
         bad
           .map(
-            ([p, n, why]) =>
+            ([p]) =>
               p +
-              " · expected line " +
-              n +
-              ", selected " +
-              (citations[p] ?? "none") +
-              ". " +
-              why,
+              " · Revisit your citation. Locate where the behavior is decided.",
           )
           .join(" "),
       );
     if (d.answer !== t.claim)
       return remind(
-        "Your claim was " +
-          d.answer +
-          ". The selected source lines establish " +
-          t.claim +
-          ".",
+        "Reconsider the claim. Trace the value from the first cited line to the second.",
       );
     finish({
       answer: d.answer,

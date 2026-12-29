@@ -19,7 +19,7 @@ export function explainMiss(result: string, hint?: string) {
   const guidance =
     errorTip(result) ||
     hint ||
-    "Trace the supplied input once. Compare the expected value with the first place your result differs.";
+    "Trace the supplied input one step at a time. Check which value reaches the final operation.";
   const detail =
     hint && result.endsWith(hint)
       ? result.slice(0, -hint.length).trimEnd()

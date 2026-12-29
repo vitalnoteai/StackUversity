@@ -36,7 +36,7 @@ export function matchesConfiguration(
     if (key === "job") {
       return (
         data?.kind === "CronJob" &&
-        /^(?:@hourly|0+(?:\s+\*(?:\/1)?){4})$/.test(spec?.schedule?.trim()) &&
+        hourly(spec?.schedule) &&
         spec.concurrencyPolicy === "Forbid" &&
         Number(spec.startingDeadlineSeconds) === 120
       );
@@ -58,6 +58,23 @@ export function matchesConfiguration(
   });
 }
 
+// The minute must be zero. A wildcard and a range spanning a whole
+// field cover the same hours, dates, months and weekdays.
+function hourly(schedule: unknown) {
+  if (typeof schedule !== "string") return false;
+  const [minute, ...fields] = schedule.trim().split(/\s+/);
+  if (minute === "@hourly") return fields.length === 0;
+  const ranges = ["0-23", "1-31", "1-12", "0-6"];
+  return (
+    /^0+$/.test(minute) &&
+    fields.length === ranges.length &&
+    fields.every((field, i) => {
+      const span = field.replace(/\/1$/, "");
+      return span === "*" || span === "?" || span === ranges[i];
+    })
+  );
+}
+
 function service(body: string) {
   const settings = new Map<string, string>();
   let section = "";
@@ -66,12 +83,19 @@ function service(body: string) {
     const row = /^(\w+)\s*=\s*(.*)$/.exec(line);
     if (row) settings.set(section + row[1], row[2]);
   }
-  const delay = /^(\d+(?:\.\d+)?)\s*(ms|s|sec|seconds?)?$/.exec(
-    settings.get("[Service]RestartSec") ?? "",
-  );
+  const delay =
+    /^(\d+(?:\.\d+)?)\s*(us|µs|usec|microseconds?|ms|msec|milliseconds?|s|sec|seconds?)?$/.exec(
+      settings.get("[Service]RestartSec") ?? "",
+    );
+  if (!delay) return false;
+  const unit = delay[2] || "s";
+  const unitsPerSecond = /^(?:[uµ]|micro)/.test(unit)
+    ? 1_000_000
+    : /^m/.test(unit)
+      ? 1000
+      : 1;
   return (
-    !!delay &&
-    Number(delay[1]) === (delay[2] === "ms" ? 5000 : 5) &&
+    Number(delay[1]) === 5 * unitsPerSecond &&
     settings.get("[Unit]StartLimitBurst") === "3" &&
     settings.get("[Service]Restart") === "on-failure"
   );
@@ -82,6 +106,25 @@ const commands = (body: string) =>
     .replace(/^\s*#.*$/gm, "")
     .replace(/\\\r?\n/g, " ")
     .trim();
+function copiesInventory(line: string) {
+  if (!/^COPY\s/i.test(line) || /\s--from=/i.test(line)) return false;
+  const args = line.replace(/^COPY\s+(?:--\S+\s+)*/i, "");
+  const parts = args.startsWith("[")
+    ? JSON.parse(args)
+    : args.replace(/['"]/g, "").split(/\s+/);
+  // COPY takes one or more sources followed by the destination.
+  return (
+    Array.isArray(parts) &&
+    parts
+      .slice(0, -1)
+      .some(
+        (source) =>
+          typeof source === "string" &&
+          /^(?:\.\/?|(?:\.\/)?(?:inventory\.json|\*|\*\.json))$/.test(source),
+      )
+  );
+}
+
 function container(body: string, files: ProjectFiles) {
   const lines = commands(body)
     .split("\n")
@@ -89,7 +132,7 @@ function container(body: string, files: ProjectFiles) {
   const probe = lines.filter((s) => /^HEALTHCHECK\s/i.test(s)).at(-1) || "";
   if (
     !/^HEALTHCHECK\s+(?:--\S+\s+)*CMD\b/i.test(probe) ||
-    !lines.some((s) => /^COPY\s/i.test(s) && /\binventory\.json\b/.test(s)) ||
+    !lines.some(copiesInventory) ||
     !files["inventory.json"]?.trim()
   )
     return false;
@@ -105,8 +148,7 @@ function pipeline(steps: any[]) {
   const run = steps
     .filter((s) => typeof s?.run === "string")
     .map((s) => commands(s.run))
-    .join("\n")
-    .replace(/['"]/g, "");
+    .join("\n");
   const test = run.indexOf("checks.py");
   if (test === -1) return false;
   return run
@@ -115,10 +157,10 @@ function pipeline(steps: any[]) {
     .some(
       (line) =>
         /\b(?:python(?:3(?:\.\d+)?)?\s+-m\s+zipfile\s+(?:-c|--create)|zip)\s/.test(
-          line,
+          line.replace(/['"]/g, ""),
         ) &&
-        /\bmain\.py\b/.test(line) &&
-        /\bcli\.py\b/.test(line),
+        ((/\bmain\.py\b/.test(line) && /\bcli\.py\b/.test(line)) ||
+          /(?:^|\s)(?:\.\/)?\*\.py(?:\s|$)/.test(line)),
     );
 }
 

@@ -6,7 +6,7 @@ import { Grammar } from "./grammar";
 import { Focus } from "./focus";
 import { useState, useRef, useEffect } from "react";
 import { execute } from "./lab";
-import { judge } from "../course/grader";
+import { answerProgram, answerTarget } from "../course/answer-runner";
 import { teacherHint, explainMiss } from "./teacher";
 import {
   Check,
@@ -32,7 +32,6 @@ import {
   type Log,
   type Lab,
   problem,
-  expand,
   check,
   verifyProof,
 } from "../course/engine";
@@ -265,9 +264,7 @@ export function Play({
         ? 2
         : 6;
   const p = l && problem(l, variant);
-  const output = l?.runnable
-    ? expand(l.code, variant).split("⇒")[1]
-    : undefined;
+  const output = l && answerTarget(l, variant);
   const cancel = useRef(() => {});
   const [running, wait] = useState(false);
   const [diagnostic, report] = useState("");
@@ -288,11 +285,11 @@ export function Play({
           : "Predict the output"
         : "Fill the blank";
   const instruction = reviewPatch
-    ? "Trace the supplied input. Choose the correct result, A, B or C."
+    ? "Choose A, B or C, enter the correct result, or run code for the supplied input."
     : output !== undefined
       ? p.prediction
-        ? "Enter the result or write a Python program that prints it."
-        : "Fill the gap or submit a complete Python program that produces the required output."
+        ? "Enter the result or write a program that prints it."
+        : "Fill the gap or submit a complete program that produces the required output."
       : p?.prediction
         ? "Read the completed example. Type only the requested result in the answer box."
         : p?.repair
@@ -302,7 +299,7 @@ export function Play({
   const formatHint = () => {
     const v = typed.trim();
     if (reviewPatch && !/^[abc]$/i.test(v))
-      return "Use a single case letter from the list.";
+      return "Trace the input through the corrected rule before choosing a result.";
     if (p.prediction && !reviewPatch) {
       if (v.split("\n").length !== p.answer.split("\n").length)
         return p.answer.includes("\n")
@@ -346,7 +343,9 @@ export function Play({
     if (
       output !== undefined &&
       (!p.prediction ||
-        /[()=\n]|\b(?:def|import|from|for|while|if|with)\b/.test(typed))
+        /[()=\n]|\b(?:def|import|from|for|while|if|with|select|values)\b/i.test(
+          typed,
+        ))
     ) {
       // Accept a complete working program as well as a replacement fragment.
       // Never execute a student's answer in the page.
@@ -355,13 +354,15 @@ export function Play({
         p.prediction || replacement === typed ? [typed] : [typed, replacement];
       wait(true);
       const run = (index: number) => {
+        const { engine, program } = answerProgram(
+          l,
+          p.code,
+          programs[index],
+          output,
+        );
         cancel.current = execute(
-          "Python",
-          judge(programs[index], {
-            mode: "warm",
-            tests: [[{}, output]],
-            hint: l.hint,
-          }),
+          engine,
+          program,
           (message) => {
             if (message.trim() === "PASS") {
               wait(false);
@@ -559,8 +560,8 @@ export function Play({
                         </div>
                         {saved && (
                           <p className="success" role="status">
-                            <Check /> Previous answer correct. Read this new
-                            case.
+                            <Check /> Previous answer correct. Continue to the
+                            next part.
                           </p>
                         )}
                         {exam && <h3>{l.title}</h3>}
@@ -574,12 +575,6 @@ export function Play({
                           </div>
                           <b>How to answer · What to write</b>
                           {instruction}
-                          {output !== undefined && !p.prediction && (
-                            <div>
-                              <b>Required output</b>
-                              <pre>{output}</pre>
-                            </div>
-                          )}
                           {normal && node.si === 0 && (
                             <details>
                               <summary>Show a different example</summary>
@@ -639,7 +634,7 @@ export function Play({
                         >
                           <label htmlFor="solution">
                             {reviewPatch
-                              ? "Correct result · A, B or C"
+                              ? "Correct result · A, B, C or program"
                               : output !== undefined
                                 ? "Your answer or program"
                                 : p.repair
@@ -664,9 +659,9 @@ export function Play({
                             }
                             placeholder={
                               exercise?.type === "review"
-                                ? "Case letter"
+                                ? "Choice, result or code"
                                 : output !== undefined
-                                  ? "Write Python or enter the answer"
+                                  ? "Write code or enter the answer"
                                   : p.prediction
                                     ? "Type the result"
                                     : "Type the missing part"
@@ -881,14 +876,12 @@ function Project({
           <thead>
             <tr>
               <th>Input</th>
-              <th>Output</th>
             </tr>
           </thead>
           <tbody>
-            {b.cases.slice(0, 1).map(([k, v]) => (
+            {b.cases.slice(0, 1).map(([k]) => (
               <tr key={k}>
                 <td>{k}</td>
-                <td>{v}</td>
               </tr>
             ))}
           </tbody>
@@ -927,8 +920,8 @@ function Project({
           <summary>Run a first case by hand</summary>
           <p>
             In your project folder, run <code>{command(node)}</code> and enter{" "}
-            <code>{b.cases[0][0]}</code> as one line. Press Enter. Look for{" "}
-            <code>{b.cases[0][1]}</code> alone on the output line.
+            <code>{b.cases[0][0]}</code> as one line. Press Enter. Compare the
+            output with the rule in the project brief.
           </p>
           <p>
             Check for extra prompts or a different value. Once the result

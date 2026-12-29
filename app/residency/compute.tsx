@@ -19,7 +19,7 @@ import {
 import { dispatch } from "./device";
 import { execute } from "../lab";
 import { Note, Lesson, Confirm, Tutor, Refs, type Props } from "./shared";
-export function Shader({ work, draft: d, update: u, finish }: Props) {
+export function Shader({ work, draft: d, update: u, finish, practice }: Props) {
   const reduce = work.i === 2;
   const ops = reduce
       ? ["-", "+", "*"]
@@ -61,13 +61,7 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
       if (missed >= 0)
         teacherHint(
           "Compare the expression with the serial reference, including the last partial group.",
-          "At index " +
-            missed +
-            ", expected " +
-            truth[missed] +
-            " and received " +
-            out[missed] +
-            ".",
+          "At index " + missed + ", your shader produced " + out[missed] + ".",
         );
       set({
         shader,
@@ -79,9 +73,7 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
             ? "All " + out.length + " outputs agree with the serial reference."
             : "Mismatch at output " +
               missed +
-              ". Expected " +
-              truth[missed] +
-              ", received " +
+              ". Your shader produced " +
               out[missed] +
               ". Check your expression and the final partial group.",
         ok: missed < 0,
@@ -113,10 +105,7 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
         <Cpu size={16} /> WGSL · WebGPU + CPU reference
       </div>
       <details>
-        <summary>
-          Supplied input and all {reference(reduce, size).length} expected
-          outputs
-        </summary>
+        <summary>Supplied input and output requirements</summary>
         <p>
           Input i is (i % 37) − 18 for all {N} positions.{" "}
           {reduce
@@ -128,7 +117,9 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
         <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
           {JSON.stringify({
             input: Array.from(buffer()),
-            expected: Array.from(reference(reduce, size)),
+            expected: practice
+              ? Array.from(reference(reduce, size))
+              : undefined,
           })}
         </pre>
       </details>
@@ -232,31 +223,31 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
 const starter =
   "function combine(rows) {\n  // Each row has id, n (number of examples) and gradient (local mean).\n  let sum = 0\n  for (const row of rows) sum += row.gradient\n  return sum / rows.length\n}";
 function describeFailure(out: any, rows: Stats[]) {
-  for (const [i, group] of [rows, rows.slice().reverse().slice(1)].entries()) {
-    for (const [j, pair] of central(group).entries()) {
-      if (
-        pair.some(
-          (v, k) =>
-            typeof out?.[i]?.[j]?.[k] !== "number" ||
-            Math.abs(out[i][j][k] - v) >= 1e-6,
-        )
+  for (const [j, pair] of central(rows).entries()) {
+    if (
+      pair.some(
+        (v, k) =>
+          typeof out?.[j]?.[k] !== "number" || Math.abs(out[j][k] - v) >= 1e-6,
       )
-        return (
-          "Case " +
-          (i + 1) +
-          " · update " +
-          (j + 1) +
-          " expected [weight, loss] " +
-          JSON.stringify(pair) +
-          ", received " +
-          JSON.stringify(out?.[i]?.[j] ?? null) +
-          ". Check the contribution from each shard."
-        );
-    }
+    )
+      return (
+        "Update " +
+        (j + 1) +
+        " · Your [weight, loss] pair was " +
+        JSON.stringify(out?.[j] ?? null) +
+        ". Check the contribution from each shard."
+      );
   }
-  return "Return exactly two series of 24 weight and loss pairs.";
+  return "Expected one series of 24 weight and loss pairs.";
 }
-export function Training({ work, draft: d, update: u, finish, read }: Props) {
+export function Training({
+  work,
+  draft: d,
+  update: u,
+  finish,
+  read,
+  practice,
+}: Props) {
   const recovery = work.i === 3,
     code = d.code ?? (recovery ? read(3, 17, 1)?.code : undefined) ?? starter;
   const [report, set] = useState<any>(),
@@ -332,20 +323,21 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
       }
       const ok = matches(out, rows);
       const target = central(rows).at(-1)!;
+      const message = ok
+        ? "The training run matched across all 24 updates."
+        : describeFailure(out, rows);
       if (!ok)
         teacherHint(
           "Compare the update with the central run. Check each shard’s contribution.",
-          describeFailure(out, rows),
+          message,
         );
       set({
         ok,
-        message: ok
-          ? "Both trajectories matched across all 24 updates."
-          : describeFailure(out, rows),
+        message,
         time: Math.round(performance.now() - start),
-        w: Number(out[0]?.at(-1)?.[0]).toFixed(6),
-        expected: target[0].toFixed(6),
-        loss: Number(out[0]?.at(-1)?.[1]).toFixed(5),
+        w: Number(out.at(-1)?.[0]).toFixed(6),
+        expected: ok || practice ? target[0].toFixed(6) : undefined,
+        loss: Number(out.at(-1)?.[1]).toFixed(5),
       });
     } catch (e) {
       teacherHint(
@@ -363,27 +355,27 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
         <Cpu size={16} />4 local workers · 29,696 examples
       </div>
       <details>
-        <summary>All supplied shards and both expected training runs</summary>
+        <summary>Supplied shards and training requirements</summary>
         <p>
           Return a combined gradient. Compare every weight and loss to the
-          centralized calculation within 0.000001. Run 2 reverses the order and
-          drops the first shard after reversal.
+          centralized calculation within 0.000001.
         </p>
-        {(() => {
-          const parts = counts.map((n, id) => shard(id, n));
-          return [parts, parts.slice().reverse().slice(1)].map((group, j) => (
-            <details key={j}>
-              <summary>Case {j + 1} · 24 updates</summary>
-              <pre>
-                {JSON.stringify(
-                  { shards: group, expected: central(group) },
-                  null,
-                  2,
-                )}
-              </pre>
-            </details>
-          ));
-        })()}
+        <details>
+          <summary>Case 1 · 24 updates</summary>
+          <pre>
+            {(() => {
+              const parts = counts.map((n, id) => shard(id, n));
+              return JSON.stringify(
+                {
+                  shards: parts,
+                  expected: practice ? central(parts) : undefined,
+                },
+                null,
+                2,
+              );
+            })()}
+          </pre>
+        </details>
       </details>
       <Lesson
         why={
@@ -454,8 +446,9 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
             <b>{report.message}</b>
             {report.w && (
               <p>
-                Fit {report.w} · centralized {report.expected} · final loss{" "}
-                {report.loss} · {report.time} ms
+                Fit {report.w}
+                {report.expected && " · centralized " + report.expected} · final
+                loss {report.loss} · {report.time} ms
               </p>
             )}
           </>

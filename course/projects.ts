@@ -172,18 +172,18 @@ export function buildProgram(p: Project, cmd: Command, cases: string[][] = []) {
    const ids=result.values.map(row=>row[index<0?0:index]).sort((a,b)=>a-b);
    return ids.length===2&&ids[0]===1&&ids[1]===2;
  })
- if(!queried)throw Error("Return the north task IDs 1 and 2 in a result set. Received "+JSON.stringify(ans.map(r=>r.values)).slice(0,300))
+ if(!queried)throw Error("Check that the final query returns the IDs of all north tasks. Received "+JSON.stringify(ans.map(r=>r.values)).slice(0,300))
  if(` +
       challenge +
       `){db.close(); self.postMessage("PASS"); return}
  const rows=db.exec("SELECT id FROM tasks WHERE location='north' ORDER BY id")[0]?.values
- if(JSON.stringify(rows)!=="[[1],[2]]")throw Error("Expected north task IDs [[1],[2]], got "+JSON.stringify(rows||[]));
+ if(JSON.stringify(rows)!=="[[1],[2]]")throw Error("Verify that the migration preserved the original IDs. North task IDs returned "+JSON.stringify(rows||[]));
  const indexes=db.exec("SELECT name FROM pragma_index_list('tasks')")[0]?.values||[]
- if(!indexes.some(([key])=>db.exec("SELECT name FROM pragma_index_info('"+key.replaceAll("'","''")+"')")[0]?.values[0][0]?.toLowerCase()==="location"))throw Error("Expected an index starting with location on tasks. Found "+JSON.stringify(indexes))
+ if(!indexes.some(([key])=>db.exec("SELECT name FROM pragma_index_info('"+key.replaceAll("'","''")+"')")[0]?.values[0][0]?.toLowerCase()==="location"))throw Error("Check the leading column of the location index on tasks. Found "+JSON.stringify(indexes))
  db.run("SAVEPOINT sample; INSERT INTO tasks(id,name) VALUES (3,'C');")
  const value=db.exec("SELECT location FROM tasks WHERE id=3")[0]?.values[0][0]
  db.run("ROLLBACK TO sample; RELEASE sample;")
- if(value!=="north")throw Error("New tasks should default to north. Received "+JSON.stringify(value))
+ if(value!=="north")throw Error("Check the default location for a new task. Received "+JSON.stringify(value))
  }
  if(` +
       test +
@@ -230,18 +230,20 @@ export function buildProgram(p: Project, cmd: Command, cases: string[][] = []) {
  };
  const cases=${JSON.stringify(cases)};
  const first=${JSON.stringify(test && cases.length ? cases[0][0] : p.input)};
- const log=[], sink={log:(...args)=>log.push(args.map(text).join(" "))};
+ const log=[], sink={log:(...args)=>{log.push(args.map(text).join(" "))}, warn(){}, error(){}};
  const module=await install(first,sink);
  if(!module)throw Error("Print a result or define solve(input).");
+ const script=log.length>0 || !module.fn;
  let initial=log.slice();
  const call=async x=>{
    log.length=0;
    let result;
-   if(module.fn)result=await module.fn(x);
-   else if(initial && x===first){log.push(...initial); initial=null}
+   if(!script)result=await module.fn(x);
+   else if(initial && x===first){log.push(...initial);initial=null}
    else await install(x,sink);
-   if(result===undefined&&!log.length)throw Error("No output. Print the result or return it from solve.");
-   return result===undefined?log.join("\\n"):text(result);
+   if(log.length)return log.join("\\n");
+   if(result===undefined)throw Error("No output. Print the result or return it from solve.");
+   return text(result);
  };
  if(${cmd === "test"})await module.checks(module.fn || call);
  if(!${test}){
@@ -252,7 +254,7 @@ export function buildProgram(p: Project, cmd: Command, cases: string[][] = []) {
  const failures=[];
  ${cmd === "test" && p.variation && p.kit === "edge" ? edgeAdapterTests(files["routing.mjs"]) : ""}
  for(const [i,[x,y]] of cases.entries()){
-   const label="Case "+(i+1)+" · Input "+JSON.stringify(x)+" · Expected "+JSON.stringify(y);
+   const label="Case "+(i+1)+" · Input "+JSON.stringify(x);
    try{
      const got=await call(x);
      if(!sameOutput(y,got))failures.push(label+" · Actual "+JSON.stringify(got).slice(0,240));
@@ -264,7 +266,7 @@ export function buildProgram(p: Project, cmd: Command, cases: string[][] = []) {
   }
   return (
     studioPython +
-    `import os, sys, io, json, traceback, contextlib, pathlib, tempfile
+    `import os, sys, json, traceback, contextlib, pathlib, tempfile
 def run_studio():
     files, line, cases = json.loads(` +
     encode([files, p.input, cases]) +
@@ -283,7 +285,7 @@ def run_studio():
         scope={'__name__':'__main__','__file__':'main.py'}
         index=0
         try:
-            with contextlib.redirect_stdout(io.StringIO()):
+            with contextlib.redirect_stdout(capture_output()), contextlib.redirect_stderr(capture_output()):
                 fn=studio_solver(files['main.py'],scope,cases[0][0] if testing and cases else line)
                 if testing and not challenge:
                     if not files.get('checks.py','').strip():raise ValueError('Add assertions to checks.py first.')
@@ -303,7 +305,7 @@ def run_studio():
                 if testing:
                     failures=[]
                     for index,(given,want) in enumerate(cases,1):
-                        case='Case '+str(index)+' of '+str(len(cases))+' failed on '+repr(given)[:260]+'. Expected '+repr(want)[:300]+'. '
+                        case='Case '+str(index)+' of '+str(len(cases))+' failed on '+repr(given)[:260]+'. '
                         try:result=studio_call(fn,given)
                         except Exception as error:
                             frames=[r for r in traceback.extract_tb(error.__traceback__) if r.filename in files]
@@ -320,10 +322,9 @@ def run_studio():
         except Exception as err:
             rows=[r for r in traceback.extract_tb(err.__traceback__) if r.filename in files]
             loc=(rows[-1].filename+' line '+str(rows[-1].lineno)+'. ') if rows else ''
-            label=('Case '+str(index)+' failed on '+repr(given)[:160]+'. Expected '+repr(want)[:160]+'. ') if index else ''
+            label=('Case '+str(index)+' failed on '+repr(given)[:160]+'. ') if index else ''
             if isinstance(err,AssertionError) and rows:
-                src=files[rows[-1].filename].splitlines()
-                label+='Assertion failed · '+src[rows[-1].lineno-1].strip()[:240]+'. '
+                return label+loc+'Assertion failed. Review this check in the editor.'
             return label+loc+type(err).__name__+'. '+str(err)[:250]
         finally:
             sys.path.pop(0)
@@ -343,7 +344,7 @@ function edgeAdapterTests(source: string) {
       const router=await import(url);
       for(const [x,y] of [["/status","200"],["/missing","404"],...cases]){
         const actual=String(await router.solve(new URL(x,"https://example.test").href));
-        if(!sameOutput(y,actual))failures.push("routing.mjs · Input "+x+" · Expected "+y+" · Actual "+actual);
+        if(!sameOutput(y,actual))failures.push("routing.mjs · Input "+x+" · Actual "+actual);
       }
     }finally{if(browser)URL.revokeObjectURL(url)}
   }`;

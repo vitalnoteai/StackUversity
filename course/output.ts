@@ -51,7 +51,25 @@ export function sameOutput(expected: string, actual: string): boolean {
 export const javascriptOutput =
   "const sameOutput = " + sameOutput.toString() + ";\n";
 
-export const pythonOutput = String.raw`
+// Mirror Python's UTF-8 text streams, including .buffer, inside the sandbox.
+// A diagnostic written to stderr must never become part of the answer.
+export const pythonStreams = String.raw`
+def capture_input(values):
+    import io
+    data=''.join(str(value)+'\n' for value in values).encode('utf-8')
+    return io.TextIOWrapper(io.BytesIO(data), encoding='utf-8')
+
+def capture_output():
+    import io
+    class Output(io.TextIOWrapper):
+        def getvalue(self):
+            return self.buffer.getvalue().decode('utf-8', errors='replace')
+    return Output(io.BytesIO(), encoding='utf-8', write_through=True)
+`;
+
+export const pythonOutput =
+  pythonStreams +
+  String.raw`
 def same_output(expected, actual):
     import json, re, decimal
     if not isinstance(expected, str) or not isinstance(actual, str):return False
@@ -76,7 +94,7 @@ def same_output(expected, actual):
 `;
 
 // Shared by the lesson, regression checks and saved-work replay. A script
-// sees x just as solve(x) would. A returned value wins over diagnostic prints.
+// sees x just as solve(x) would. A matching printed answer is sufficient.
 export const pythonSolverBody = String.raw`
 def printed_value(text, expected):
     import ast, json
@@ -88,11 +106,11 @@ def printed_value(text, expected):
     except (SyntaxError,ValueError,RecursionError):return text
 
 def run_script(program, namespace, inputs):
-    import io, sys, contextlib
+    import sys, contextlib
     original=sys.stdin
     try:
-        sys.stdin=io.StringIO(''.join(str(value)+'\n' for value in inputs))
-        with contextlib.redirect_stdout(io.StringIO()) as out:
+        sys.stdin=capture_input(inputs)
+        with contextlib.redirect_stdout(capture_output()) as out, contextlib.redirect_stderr(capture_output()):
             try:exec(program,namespace)
             except SystemExit as stop:
                 if stop.code not in (None,0):raise ValueError('Exited with status '+str(stop.code))
@@ -101,18 +119,20 @@ def run_script(program, namespace, inputs):
         sys.stdin=original
 
 def make_solver(program, cases):
-    import contextlib, copy, io
-    if isinstance(program,str):program=compile(program,'your_code.py','exec')
+    import contextlib, copy
+    if isinstance(program,str):
+        with contextlib.redirect_stderr(capture_output()):
+            program=compile(program,'your_code.py','exec')
     def run(value):
         ctx={'__name__':'__main__','__file__':'your_code.py','x':copy.deepcopy(value)}
         result=None
         output=run_script(program,ctx,[value])
-        if not output and callable(ctx.get('solve')):
-            with contextlib.redirect_stdout(io.StringIO()) as log:
+        if not output.strip() and callable(ctx.get('solve')):
+            with contextlib.redirect_stdout(capture_output()) as log, contextlib.redirect_stderr(capture_output()):
                 result=ctx['solve'](copy.deepcopy(value))
             output=log.getvalue()
         expected=next((y for x,y in cases if type(x)==type(value) and x==value),None)
-        if result is None and output:
+        if output.strip() or (result is None and output):
             result=printed_value(output.rstrip('\n'),expected)
         if isinstance(result,str) and same_output(expected,result):return expected
         if result is None and not callable(ctx.get('solve')) and not output:

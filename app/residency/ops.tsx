@@ -19,7 +19,13 @@ const refs = [
   "https://sre.google/workbook/postmortem-culture/",
   "https://sre.google/sre-book/handling-overload/",
 ];
-export function Operations({ work, draft: d, update: u, finish }: Props) {
+export function Operations({
+  work,
+  draft: d,
+  update: u,
+  finish,
+  practice,
+}: Props) {
   const i = work.i,
     f = faults[i],
     h: Interval[] = d.history || [simulate(i, initial)],
@@ -52,19 +58,11 @@ export function Operations({ work, draft: d, update: u, finish }: Props) {
   function check() {
     if (d.cause !== f[4])
       return remind(
-        "Selected " +
-          d.cause +
-          ". Expected " +
-          f[4] +
-          ". Compare attempted load, deployed versions and regional health.",
+        "Revisit the root cause. Compare attempted load, deployed versions and regional health.",
       );
     if (Number(d.impact) !== b.lost)
       return remind(
-        "You entered " +
-          d.impact +
-          ". The recorded intervals total " +
-          b.lost +
-          " affected requests.",
+        "Recheck your impact estimate across the recorded intervals. Watch for overlapping counts.",
       );
     finish({
       incident: f[0],
@@ -118,8 +116,11 @@ export function Operations({ work, draft: d, update: u, finish }: Props) {
           ))}
         </div>
         <small>
-          Bars show error rate · {b.streak} green ·{" "}
-          {b.lost.toLocaleString("en-US")} requests affected (estimate)
+          Bars show error rate · {b.streak} green
+          {practice &&
+            " · " +
+              b.lost.toLocaleString("en-US") +
+              " requests affected (estimate)"}
         </small>
       </div>
       <p>
@@ -253,13 +254,15 @@ export function Operations({ work, draft: d, update: u, finish }: Props) {
         <p>
           For recovery, keep the queue empty, errors at or below 0.2%, p99 at or
           below 125 ms and cost at or below {f[5]}. Report the cause and total
-          affected requests.
+          affected requests. Each interval lasts 60 seconds. Apply the error
+          percentage to demand for that minute and round to a whole request
+          before adding intervals.
         </p>
         {h.map((row) => (
           <p key={row.t}>
             Interval {row.t} · demand {row.rate} · queue {row.lag} · errors{" "}
-            {row.errors}% · p99 {row.p99} ms · cost {row.cost} · cumulative
-            impact {row.lost}
+            {row.errors}% · p99 {row.p99} ms · cost {row.cost}
+            {practice && " · cumulative impact " + row.lost}
           </p>
         ))}
       </details>

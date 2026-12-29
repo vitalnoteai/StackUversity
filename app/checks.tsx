@@ -30,6 +30,7 @@ export function Cases({
   label = "Test cases",
   input = "Supplied input",
   target = "Expected result",
+  showResult = true,
   format = (v) => (typeof v === "string" ? v : JSON.stringify(v)),
   renderInput,
   open = rows.length <= 3,
@@ -38,6 +39,7 @@ export function Cases({
   label?: string;
   input?: string;
   target?: string;
+  showResult?: boolean;
   format?: (v: any) => string;
   renderInput?: (v: any, i: number) => string;
   open?: boolean;
@@ -54,8 +56,12 @@ export function Cases({
         Case {i + 1} of {rows.length} · {input}
       </small>
       <code style={wrap}>{renderInput ? renderInput(x, i) : format(x)}</code>
-      <small>{target}</small>
-      <code style={wrap}>{format(y) || "(empty)"}</code>
+      {showResult && (
+        <>
+          <small>{target}</small>
+          <code style={wrap}>{format(y) || "(empty)"}</code>
+        </>
+      )}
     </div>
   ));
   return open ? (
@@ -63,7 +69,8 @@ export function Cases({
   ) : (
     <details className="steps">
       <summary>
-        {label} · {rows.length} · Show all inputs and results
+        {label} · {rows.length} · Show all inputs
+        {showResult ? " and results" : ""}
       </summary>
       {list}
     </details>
@@ -124,15 +131,8 @@ export function PythonChecks({
       />
       <Cases
         rows={spec.tests}
+        showResult={false}
         input={warm ? "Supplied by the lab" : "Call"}
-        target={
-          warm
-            ? spec.key?.startsWith("basics-")
-              ? "Required output"
-              : "Expected output"
-            : "Expected result"
-        }
-        format={(v) => (warm ? String(v) : python(v))}
         renderInput={(v) =>
           warm
             ? Object.entries(v)
@@ -155,6 +155,7 @@ export function PythonChecks({
       {spec.regression && (
         <Cases
           rows={spec.regression.tests}
+          showResult={false}
           label="Inputs for your saved assertions"
           input="Saved test may call"
           target="Expected return"

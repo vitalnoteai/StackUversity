@@ -1,5 +1,5 @@
+"use client";
 import { teacherHint } from "../teacher";
-("use client");
 import { Cases } from "../checks";
 import { integrationChecks } from "../../course/journey/system";
 import { replayPlan } from "../../course/journey/originals";
@@ -46,9 +46,7 @@ function ReplayCases({ id, log }: { id: string; log: Log }) {
     : undefined;
   return (
     <details onToggle={(e) => show(e.currentTarget.open)}>
-      <summary>
-        Every integration test · module inputs, outputs and saved checks
-      </summary>
+      <summary>Every integration test · module inputs and saved checks</summary>
       {checks && (
         <>
           {checks.stages.map((m) => (
@@ -58,6 +56,7 @@ function ReplayCases({ id, log }: { id: string; log: Log }) {
                 {m.contract.length} project cases
               </summary>
               <Cases
+                showResult={!!log["pass." + m.id]?.value?.harbor}
                 rows={m.cases.map(([line, out], j) => [
                   inputsAt(m.id, j),
                   { line, out },
@@ -67,6 +66,7 @@ function ReplayCases({ id, log }: { id: string; log: Log }) {
                 open={false}
               />
               <Cases
+                showResult={!!log["pass." + m.id]}
                 rows={m.contract}
                 label="Project regression"
                 input="Input line"
@@ -173,10 +173,14 @@ export function Connection({
       <div className="jr-sample">
         <small>Incoming state</small>
         <pre>{JSON.stringify(input, null, 2)}</pre>
-        <small>Line your connection must return</small>
-        <code>{module.cases[i][0]}</code>
-        <small>Expected module output</small>
-        <code>{module.cases[i][1]}</code>
+        {log["pass." + node.id]?.value?.harbor && (
+          <>
+            <small>Line your connection must return</small>
+            <code>{module.cases[i][0]}</code>
+            <small>Expected module output</small>
+            <code>{module.cases[i][1]}</code>
+          </>
+        )}
       </div>
       <details>
         <summary>How to read a value</summary>

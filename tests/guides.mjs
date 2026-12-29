@@ -10,6 +10,7 @@ import {
   assignment,
   readResult,
   diagnose,
+  practiceHint,
 } from "../course/paths/sequence.ts";
 import { incident } from "../course/paths/labs.ts";
 const questions = new Set(),
@@ -72,13 +73,17 @@ for (const o of objectives) {
     for (const k in expected) {
       const bad = { ...expected, [k]: "incorrect" };
       assert.equal(diagnose(o, i, bad).length, 1);
-      assert(
-        diagnose(o, i, bad)[0].includes(JSON.stringify(String(expected[k]))) &&
-          diagnose(o, i, bad)[0].includes("incorrect"),
+      assert.doesNotMatch(
+        diagnose(o, i, bad)[0],
+        /\bExpected [^·]|correct answer/i,
         o.id + " " + k,
       );
       delete bad[k];
       assert.equal(diagnose(o, i, bad).length, 1);
+      assert.doesNotMatch(
+        diagnose(o, i, bad)[0],
+        /\bExpected [^·]|correct answer/i,
+      );
     }
   }
 }
@@ -284,3 +289,26 @@ for (const [id, answer, pass] of [
   ["t07-09", "31.0", false],
 ])
   assert.equal(correctAnswer(byID.get(id), answer), pass, id + " " + answer);
+{
+  const o = byID.get("t02-06");
+  for (const value of [
+    'r"it\'s ready"',
+    '"""it\'s ready"""',
+    "'''it's ready'''",
+    "'it\\x27s ready'",
+  ])
+    assert(correctAnswer(o, value), value);
+  for (const value of [
+    "'it's ready'",
+    'r"it\\\'s ready"',
+    "it's ready",
+    'b"it\'s ready"',
+    '"its ready"',
+  ])
+    assert(!correctAnswer(o, value), value);
+  const g = guide(byID.get("t15-02"));
+  assert(!practiceHint(g.hint, [g.answer]).includes(g.answer));
+  assert(
+    !evaluateLedger('{"units":1,"conflicts":[]}', 3).join(" ").includes("8"),
+  );
+}

@@ -135,8 +135,17 @@ export function correctAnswer(o: Objective, value: string) {
       );
   }
   if (o.id === "t02-08") return /^int\s+x\s*=\s*2\s*;$/.test(clean);
-  if (o.id === "t02-06")
-    return sameOutput(a, clean) || clean === "'it\\'s ready'";
+  if (o.id === "t02-06") {
+    // Recognize the requested literal without evaluating submitted Python.
+    const match = /^(r|u|f|fr|rf)?("""|'''|"|')(.*)\2$/i.exec(clean);
+    if (!match) return false;
+    const [, prefix = "", quote, body] = match;
+    if (quote === "'" && /(^|[^\\])'/.test(body)) return false;
+    const text = /r/i.test(prefix)
+      ? body
+      : body.replace(/\\(?:'|x27|u0027|U00000027|047)/g, "'");
+    return sameOutput(a.slice(1, -1), text);
+  }
   if (o.id === "x01-06") {
     try {
       return JSON.stringify(JSON.parse(clean)) === a;
@@ -183,6 +192,14 @@ export function correctAnswer(o: Objective, value: string) {
     /^(git |gh |python |.* --|\/|https:|\.|@)/.test(a);
   return same(a, clean, literal);
 }
+// Some older hints name a correct value directly. Keep a process hint
+// instead when the student still needs to derive that answer.
+export function practiceHint(hint: string, answers: (string | number)[]) {
+  const text = hint.toLowerCase().replace(/\s+/g, " ");
+  return !text || answers.some((v) => text.includes(String(v).toLowerCase()))
+    ? "Trace the supplied input one step at a time. Check which operation changes the result."
+    : hint;
+}
 export type Result = Record<string, string | number>;
 export function diagnose(
   o: Objective,
@@ -193,14 +210,12 @@ export function diagnose(
   const lab = incident(o, variant, legacy);
   const mistakes = Object.keys(lab.expected).flatMap((key, i) => {
     const value = lab.expected[key];
+    const hint = practiceHint(
+      lab.hints[i] || lab.rule,
+      Object.values(lab.expected),
+    );
     if (!Object.hasOwn(submitted, key) || String(submitted[key]).trim() === "")
-      return [
-        key +
-          " · missing value. Expected " +
-          JSON.stringify(value) +
-          ". " +
-          (lab.hints[i] || lab.rule),
-      ];
+      return [key + " · missing value. " + hint];
     return same(
       value,
       submitted[key],
@@ -220,13 +235,7 @@ export function diagnose(
       ].includes(key),
     )
       ? []
-      : [
-          key +
-            " · " +
-            difference(value, submitted[key]) +
-            " " +
-            (lab.hints[i] || lab.rule),
-        ];
+      : [key + " · " + difference(value, submitted[key]) + " " + hint];
   });
   for (const key of Object.keys(submitted))
     if (!Object.hasOwn(lab.expected, key))

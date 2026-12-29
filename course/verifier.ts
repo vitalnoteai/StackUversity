@@ -62,7 +62,7 @@ def run():
         except (OSError,subprocess.TimeoutExpired) as e:
             sys.exit(str(e))
         if r.returncode or not same_output(want, r.stdout):
-            sys.exit(f"Check {i} failed. Input {given!r}. Expected {want!r}, got {r.stdout[:300]!r}. "+r.stderr[-300:])
+            sys.exit(f"Check {i} failed. Input {given!r}. Received {r.stdout[:300]!r}. Check the project rule. "+r.stderr[-300:])
         outputs.append(r.stdout.strip())
         print("Passed",i)
     report.write_text(json.dumps(dict(version=1 if full else 2,id=identifier,ok=True,files=files,outputs=outputs)),encoding="utf-8")

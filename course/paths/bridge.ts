@@ -1,5 +1,11 @@
 import { sameOutput } from "../output.ts";
-import { links, shifts, inputsAt, findProject } from "../journey/system.ts";
+import {
+  links,
+  shifts,
+  inputsAt,
+  findProject,
+  harborPython,
+} from "../journey/system.ts";
 import type { Log } from "../engine.ts";
 import type { Objective } from "./program.ts";
 
@@ -24,7 +30,6 @@ export function portability(o: Objective, log?: Log) {
     name,
     input: inputsAt(link.id, i),
     request: link.cases[i][0],
-    expected: link.cases[i][1],
   }));
   files["module/inputs.json"] = JSON.stringify(
     { module: link.key, assignment: o.id, cases },
@@ -33,24 +38,26 @@ export function portability(o: Objective, log?: Log) {
   );
   files["module/README.txt"] = [
     link.instructions,
-    "This is the existing course project. Read the inputs in inputs.json. Your adapter converts each input object to the exact request string. Your implementation converts that request into an output string.",
-    "Use your own reviewed main.py with solve(request) and connect.py with connect(input). From the module directory, run python replay.py in your isolated environment. If you chose to include code, inspect both exported files first. Older submissions may require a new adapter.",
+    "This optional project replay checks every shift in inputs.json. For each shift, connect.py receives the input object as state or as a JSON line on stdin. Print the request or return it from connect(state). main.py receives the request as line or on stdin. Print your result or return it from solve(line).",
+    "Use your own reviewed main.py and connect.py. From the module directory, run python replay.py in your isolated environment. If you chose to include code, inspect both exported files first. Older submissions may require a new adapter.",
     "For a different language or product, emit the same JSON structure as replay.py. Keep the shift order and output values. Bring results.json back to Apply. A matching result tests the contract. Independent review establishes actual tool use.",
     "Do not publish learner code, data or private notes. Keep this transfer inside the training environment.",
   ].join("\n\n");
-  files["module/replay.py"] = `import io, json, sys, runpy, contextlib
+  files["module/replay.py"] = `import json
 from pathlib import Path
+${harborPython}
 data=json.loads(Path('inputs.json').read_text(encoding='utf8'))
 results=[]
-with contextlib.redirect_stdout(io.StringIO()):
-    sys.stdin=io.StringIO(data['cases'][0]['request']+'\\n')
-    solve=runpy.run_path('main.py',run_name='__main__')['solve']
-    connect=runpy.run_path('connect.py')['connect']
-    for row in data['cases']:
-        request=connect(row['input'].copy())
-        if request!=row['request']:
-            raise ValueError('Check the adapter for '+row['name'])
-        results.append(str(solve(request)))
+first=data['cases'][0]
+scope={'__name__':'__main__','__file__':'main.py'}
+solve=studio_solver(Path('main.py').read_text(encoding='utf8'),scope,first['request'])
+adapter=compile(Path('connect.py').read_text(encoding='utf8'),'connect.py','exec')
+for row in data['cases']:
+    request=row['request']
+    actual=harbor_connect(adapter,row['input'])
+    if not studio_equal(request,actual):
+        raise ValueError('Check the adapter for '+row['name']+'. It produced '+repr(actual))
+    results.append(studio_call(solve,request))
 Path('results.json').write_text(json.dumps(dict(assignment=data['assignment'],module=data['module'],results=results)),encoding='utf8')
 print('Return results.json to your course lesson.')
 `;
@@ -71,7 +78,11 @@ export function compare(o: Objective, raw: string) {
         " shifts.",
     );
   const failed = shifts
-    .map((s, i) => (!sameOutput(link.cases[i][1], v.results[i]) ? s.name : ""))
+    .map((s, i) => {
+      const value = v.results[i];
+      const text = Number.isFinite(value) ? String(value) : value;
+      return sameOutput(link.cases[i][1], text) ? "" : s.name;
+    })
     .filter(Boolean);
   return {
     passed: shifts.length - failed.length,

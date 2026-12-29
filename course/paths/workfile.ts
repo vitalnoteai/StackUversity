@@ -1,3 +1,4 @@
+import { javascriptBody, javascriptConsole } from "./practice/runtime.ts";
 import { pythonOutput } from "../output.ts";
 import type { Objective } from "./program.ts";
 export type Workfile = {
@@ -29,17 +30,11 @@ export function evaluateLedger(source: string, qty: number) {
     return ["Use a JSON object."];
   if (response.units !== qty + 5)
     issues.push(
-      "Expected units " +
-        (qty + 5) +
-        ", received " +
-        JSON.stringify(response.units) +
-        ". Count each literal ID once, including paid 02 after its void.",
+      "Check the units. Count each paid ID once, even if it first appeared as void.",
     );
   if (JSON.stringify(response.conflicts) !== '["01"]')
     issues.push(
-      'Expected conflicts ["01"], received ' +
-        JSON.stringify(response.conflicts) +
-        ". Preserve zero padding.",
+      "Check the conflict list. Compare later paid quantities with the first paid amount for each exact text ID.",
     );
   if (Object.keys(response).some((k) => !["units", "conflicts"].includes(k)))
     issues.push("Remove fields outside the output schema.");
@@ -133,7 +128,7 @@ export function checkFlow(source: string, key: string) {
     )
   )
     issues.push(
-      "Follow main output 0. Start must feed Map, then Map must feed Inspect exactly once.",
+      "Trace the main output of each node. Check for a skipped step or an extra connection.",
     );
   const fields = b.parameters?.assignments?.assignments;
   if (
@@ -143,7 +138,9 @@ export function checkFlow(source: string, key: string) {
     fields[0].type !== "string" ||
     fields[0].value !== key
   )
-    issues.push("Set one literal string field named route to " + key + ".");
+    issues.push(
+      "Check the route field against the supplied key and data type.",
+    );
   return issues;
 }
 export function checkCitations(source: string) {
@@ -294,7 +291,7 @@ export function workfile(o: Objective): Workfile | undefined {
    while(statement.step())rows.push(statement.get());
  }
  if(!rows)throw Error("No result set. Enter one read-only query.");
- if(JSON.stringify(rows)!==JSON.stringify([[n]])) results.push("For "+n+" jobs, returned "+JSON.stringify(rows).slice(0,160)+". Expected [["+n+"]]. Count rows, including NULLs.");
+ if(JSON.stringify(rows)!==JSON.stringify([[n]])) results.push("Your query returned "+JSON.stringify(rows).slice(0,160)+". Check how the aggregate handles missing labels.");
  db.close();
  }
  self.postMessage(results.join("\\n")||"OK")
@@ -316,18 +313,25 @@ export function workfile(o: Objective): Workfile | undefined {
       run: (s) =>
         pythonOutput +
         `
-import contextlib, io
+import contextlib, sys
 env = dict(__name__="__main__", __file__="handler.py", saved=4, qty=2, seen=True)
 result = None
-with contextlib.redirect_stdout(io.StringIO()) as output:
-    try:
-        exec(compile(${JSON.stringify(s)}, "handler.py", "exec"), env)
-        if callable(env.get("apply")) and not output.getvalue().strip():
-            result = env["apply"](4, 2, True)
-    except SystemExit as stop:
-        if stop.code not in (None,0): raise ValueError("Exited with status " + str(stop.code))
-actual = output.getvalue() if result is None else str(result)
-print("OK" if same_output("4", actual) else "Expected 4 on retry, received " + repr(actual.strip())[:160])
+original_stdin = sys.stdin
+try:
+    sys.stdin = capture_input([env["saved"], env["qty"], env["seen"]])
+    with contextlib.redirect_stdout(capture_output()) as output, contextlib.redirect_stderr(capture_output()):
+        try:
+            exec(compile(${JSON.stringify(s)}, "handler.py", "exec"), env)
+            if callable(env.get("apply")) and not output.getvalue().strip():
+                result = env["apply"](4, 2, True)
+        except SystemExit as stop:
+            if stop.code not in (None,0): raise ValueError("Exited with status " + str(stop.code))
+finally:
+    sys.stdin = original_stdin
+actual = output.getvalue()
+if result is not None and not actual.strip():
+    actual = str(result)
+print("OK" if same_output("4", actual) else "Check whether the request has already been processed. Your result was " + repr(actual.strip())[:160])
 `,
     };
   if (
@@ -346,11 +350,14 @@ print("OK" if same_output("4", actual) else "Expected 4 on retry, received " + r
       run: (s) => `self.onmessage=async()=>{try{
  const lines=[];
  const value=await (async function(store,role,id,console){
-   ${s}
-   if(typeof save==="function" && !lines.length) return save(store,role,id)
- })(new Set(["01"]),"editor","01",{log:(...args)=>lines.push(args.join(" "))})
- const actual=(value===undefined ? lines.join("\\n") : String(value)).trim()
- self.postMessage(actual==="duplicate" ? "OK" : "Expected duplicate, received "+JSON.stringify(actual).slice(0,160))
+   {
+     ${javascriptBody(s)}
+     if(typeof save==="function" && !lines.length) return save(store,role,id)
+   }
+ })(new Set(["01"]),"editor","01",${javascriptConsole})
+ const printed=lines.join("\\n").trim()
+ const actual=printed || (value===undefined ? "" : String(value).trim())
+ self.postMessage(actual==="duplicate" ? "OK" : "Check whether the supplied ID is already stored. Your result was "+JSON.stringify(actual).slice(0,160))
  }catch(e){self.postMessage("Action · "+e.message)}}`,
     };
 }
