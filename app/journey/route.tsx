@@ -37,12 +37,12 @@ function comingUp(n: Entry) {
         trace:
           "Trace the worked example before running it. Predict what the program will display.",
         break:
-          "Test the same requirement against a faulty implementation. Locate the case that makes it fail.",
+          "Trace the faulty implementation. Find the correct result for the supplied input.",
         test: "Turn the failure you found into a regression test that passes on a correct version and catches the bug.",
         implement:
-          "Implement the requirement. Your own regression test runs alongside the course checks.",
+          "Write a solution for the displayed input. You can print the result or return it from solve(x).",
         field:
-          "Predict a result from your saved function, verify it on a new input and record what you learned.",
+          "Verify the result from your saved code on the same input. Record what you learned.",
       } as Record<string, string>
     )[n.part!];
   if (n.kind === "exam")
@@ -217,7 +217,7 @@ export function Direction({ n, log }: { n: Entry; log: Log }) {
         </small>
       )}
       <ProfessionalNote n={n} />
-      <Linked anchor={n.id}/>
+      <Linked anchor={n.id} />
       {expanded && (
         <div className="jr-stack">
           <p>{plan.transfer}</p>
@@ -295,8 +295,8 @@ export function Finish({
         )}
         {n.ontology && (
           <div className="jr-note">
-            {n.ontology.name} passed {record?.checks} checks across your saved
-            files. You can inspect or export them in My Harbor build.
+            {n.ontology.name} passed the graph challenge. You can inspect or
+            export your files in My Harbor build.
           </div>
         )}
         {record?.graphChecks > 0 && (
@@ -310,14 +310,14 @@ export function Finish({
         )}
         {n.skill && n.part === "test" && (
           <p>
-            Your test caught the defect and accepted the correct result. It will
-            run again against your own implementation.
+            Your test caught the defect and accepted the correct result. Keep it
+            for future repairs.
           </p>
         )}
         {n.skill && n.part === "implement" && (
           <p>
-            Your code passed the checks. Next, use it to verify a new case. A
-            different challenge will return in two days.
+            Your result matched. Next, check your saved code on the same input.
+            A different challenge will return in two days.
           </p>
         )}
         {n.kind === "level" && !n.part && (
@@ -332,17 +332,19 @@ export function Finish({
         )}
         {n.independent && (
           <div className="jr-note">
-            Your release is saved. Its tests will run again when you submit the
-            capstone.
+            Your release is saved. You can replay it during optional capstone
+            checks.
           </div>
         )}
         {link && (
           <div className="jr-note">
             <b>{prize}</b>
             <p>
-              {record.systemTests || 0} integrated checks passed. This module
-              writes <code>{link.key}</code> into the dispatch record. Your work
-              is saved in Portfolio.
+              {record.systemTests
+                ? record.systemTests + " integrated checks passed."
+                : "Challenge passed."}{" "}
+              This module writes <code>{link.key}</code> into the dispatch
+              record. Your work is saved in Portfolio.
             </p>
           </div>
         )}
@@ -387,7 +389,7 @@ export function Finish({
             examiner reports to see what remains for mastery.
           </p>
         )}
-        <Linked anchor={n.id}/>
+        <Linked anchor={n.id} />
         <div className="jr-actions">
           <button className="primary" onClick={advance}>
             <Play size={16} fill="currentColor" />

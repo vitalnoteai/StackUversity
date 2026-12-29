@@ -258,7 +258,7 @@ for title,body,expected in json.load(sys.stdin):
         continue;
       }
       const b = n.build;
-      fs.writeFileSync(tmp + "/verify.py", verifier(n));
+      fs.writeFileSync(tmp + "/verify.py", verifier(n, true));
       function artifact(f) {
         if (f.endsWith(".py"))
           return "# " + f + "\ndef sample():\n    return 1\n";

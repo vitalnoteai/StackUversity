@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { loadPyodide } from "pyodide";
 import { sample, faults } from "./fixtures.mjs";
 import { files, checkpoint } from "./exercise.ts";
+import { graphCases } from "./checks.ts";
 import { assignmentProgram } from "./verify.ts";
 const py = await loadPyodide({ jsglobals: {} });
 py.unpackArchive(
@@ -12,15 +13,31 @@ py.unpackArchive(
 );
 py.runPython("import sys\nsys.path.insert(0,'/semantic')");
 const log = {};
-function test(f, code) {
-  py.globals.set("trusted", assignmentProgram(f, code, log));
+function test(f, code, full = false) {
+  py.globals.set("trusted", assignmentProgram(f, code, full ? log : {}, full));
   return py.runPython(
     "import contextlib,io\nwith contextlib.redirect_stdout(io.StringIO()) as c:\n    exec(trusted,{})\nc.getvalue().strip()",
   );
 }
 for (const [i, f] of files.entries()) {
   const outcome = test(f, sample[i]);
-  assert.match(outcome, /^PASS \d+$/, f.name + " " + outcome);
+  assert.equal(graphCases[f.name].length, 1);
+  assert.equal(outcome, "PASS 1", f.name + " " + outcome);
+  assert.match(test(f, sample[i], true), /^PASS \d+$/, f.name);
+  if (f.name === "shapes.ttl")
+    assert.equal(test(f, sample[i].replace("a sh:NodeShape ; ", "")), "PASS 1");
+  if (f.name === "devices.rq") {
+    assert.equal(
+      test(f, "# FROM this graph, list devices in service\n" + sample[i]),
+      "PASS 1",
+    );
+    for (const clause of [
+      "SELECT ?device FROM <urn:outside> WHERE { ?device ?p ?o }",
+      "SELECT ?device WHERE { GRAPH ?g { ?device ?p ?o } }",
+      "SELECT ?device WHERE { OPTIONAL { SERVICE <urn:outside> { ?device ?p ?o } } }",
+    ])
+      assert.match(test(f, clause), /supplied local graph/);
+  }
   if (f.name.endsWith(".rq") && sample[i].includes("SELECT DISTINCT"))
     assert.match(
       test(f, sample[i].replace("SELECT DISTINCT", "SELECT")),
@@ -30,7 +47,10 @@ for (const [i, f] of files.entries()) {
   assert(!test(f, f.starter).startsWith("PASS"), f.name + " accepts starter");
   const bad = sample[i].replace(...faults[i]);
   assert.notEqual(bad, sample[i]);
-  assert(!test(f, bad).startsWith("PASS"), f.name + " missed defect");
+  assert(
+    !test(f, bad, true).startsWith("PASS"),
+    f.name + " missed defect in full diagnostics",
+  );
   assert(
     !test(f, "not valid {").startsWith("PASS"),
     f.name + " accepts invalid syntax",

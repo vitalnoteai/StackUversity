@@ -1,3 +1,4 @@
+import { javascriptOutput } from "./output.ts";
 import { type Engine, initEngine } from "./projects.ts";
 import type { Case } from "./stack.ts";
 import { judge, codeSpec } from "./grader.ts";
@@ -65,15 +66,34 @@ export function runNative(n: Native, program: string, tests = n.tests) {
   ` +
       initEngine(n.lang) +
       `
-  const run=async value=>{
-  "use strict";
+  const run=async (value, expected)=>{
+    const logs=[];
+    const sink={log:(...v)=>logs.push(v.length===1?v[0]:v.join(" "))};
+    const installed=await (async (x,console)=>{
+      "use strict";
+      {
   ` +
       program +
       `
-  return await solve(value);
+        if(typeof solve==="function")return solve;
+      }
+    })(value,sink);
+    let got=typeof installed==="function"?await installed(value):installed;
+    if(got===undefined&&logs.length){
+      got=logs.length===1?logs[0]:logs.join("\\n");
+      if(typeof got==="string"&&typeof expected!=="string"){
+        try{got=JSON.parse(got)}catch{}
+      }
+    }
+    if(got===undefined)throw Error("No output. Return the result or print it with console.log.");
+    if(got&&typeof got.arraySync==="function")got=got.arraySync();
+    if(ArrayBuffer.isView(got)&&!(got instanceof DataView))got=Array.from(got);
+    if(typeof got==="string"&&typeof expected==="string"&&sameOutput(expected,got))return expected;
+    return got;
   };`;
   return (
     `self.onmessage=async ({data})=>{
+ ${javascriptOutput}
  const cases=` +
     JSON.stringify(tests) +
     `;
@@ -82,6 +102,7 @@ export function runNative(n: Native, program: string, tests = n.tests) {
     `;
  const match=(x,y)=> {
   if(x===y)return true;
+  if(Array.isArray(y)&&Array.isArray(x)&&x.length!==y.length)return false;
   if(typeof x==="number"&&typeof y==="number")return Number.isFinite(x)&&Math.abs(x-y)<=1e-9*Math.max(1,Math.abs(y));
   if(x&&y&&typeof x==="object"&&typeof y==="object"&&Array.isArray(x)===Array.isArray(y)){
    return Object.keys(x).length===Object.keys(y).length&&Object.keys(y).every(k=>Object.hasOwn(x,k)&&match(x[k],y[k]))
@@ -110,7 +131,7 @@ export function runNative(n: Native, program: string, tests = n.tests) {
    i++;
    const label="Case "+i+" of "+cases.length+" · Input "+show(input)+" · Expected "+show(expected);
    try{
-    const got=await run(input)
+    const got=await run(input,expected)
     if(!match(got,expected))issues.push(label+" · Actual "+show(got)+" · "+why(got,expected))
     else passed.push(i)
    }catch(err){issues.push(label+" · "+String(err.message||err).slice(0,240))}

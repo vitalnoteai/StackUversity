@@ -2,6 +2,12 @@
 
 This repository contains the independent Cloudflare edition. Read OPERATIONS.md before a release. Public source and enrollment are separate. Production credentials, email addresses and learner records stay outside Git.
 
+## Challenge grading
+
+Keep the same case in the interface, runner and saved result. The interactive Python path uses course/grader.ts and course/output.ts. Use the full banks only in authoring tests or separately labeled diagnostics. The test-writing task checks a correct and faulty implementation on the same input. A later implementation challenge must accept a correct result even if an old test is wrong. For an attempted miss, call explainMiss or teacherHint from app/teacher.tsx. Preserve the editor contents and keep startup errors distinct from grading failures.
+
+In Studio, challenge mode checks a single input or the requested configuration. Keep full checks available for diagnostics and preserve earlier release records. Local verify.py emits version 2 for a single case. Optional verify_all.py retains the original multi-case version 1 report. Tool lesson progress keeps the historical stage numbering for saved drafts. Walkthrough and Transfer are optional. Workbench archives store the source, input and observed result for local replay. They are learner-supplied evidence, not independently authenticated proof.
+
 ## Applied learning and review · December 28, 2026
 
 The existing course map, skill index, project, practice, mastery and portfolio all use the same fieldwork records. Preparation precedes first use of files, shell, Git, SQL, JavaScript and TypeScript. Existing passes and drafts retain their original checkpoints. Preparation uses stage.prep keys and applications use draft.field keys. Never create a pass from a file, checklist, delayed practice or choice response.

@@ -1,5 +1,6 @@
+import { sameOutput } from "../../output.ts";
 import { incident } from "../labs.ts";
-import { lab, must, same, type Subject } from "./machine.ts";
+import { lab, must, same, type Subject, type Model } from "./machine.ts";
 
 // Turn the original lesson's calculation into an executable acceptance test.
 // Try both variants and each exposed control. Scenarios may ignore some inputs.
@@ -37,9 +38,53 @@ function pair(o: Subject, i: number) {
   }
   throw Error("No distinct case for " + o.id);
 }
-export function acceptance(o: Subject, i: number) {
+export function acceptance(o: Subject, i: number, legacy = false): Model {
   const { first, next, key } = pair(o, i);
   const field = Object.keys(first.expected).find((k) => k !== key) ?? key;
+  if (!legacy) {
+    const sample = i === 2 ? next : first;
+    const name = i === 1 ? field : key;
+    const expected = sample.expected[name];
+    const value = display(expected);
+    return {
+      stage: i,
+      title: "Acceptance test · " + sample.title,
+      file: o.id + ".spec",
+      input: { input: sample.input, field: name, expected: value },
+      task: "Give the result for " + name + ".",
+      help: sample.rule + " " + sample.example,
+      starter:
+        i === 1
+          ? Number.isFinite(Number(value))
+            ? String(Number(value) + 1)
+            : "missing"
+          : "",
+      example: value,
+      normalize: (source) => {
+        const text = source
+          .split(/\r?\n/)
+          .filter((l) => !l.trim().startsWith("#"))
+          .join(" ")
+          .trim();
+        if (sameOutput(value, text)) return text;
+        // Keep the earlier single-case worksheet as an optional input form.
+        const parts = text.match(
+          /^(?:case\s+[AB]\s+)?expect\s+(\S+)\s+(.+?)(?:\s+test)?$/,
+        );
+        return parts && parts[1] === name ? parts[2] : text;
+      },
+      wholeLine: true,
+      commands: {
+        "result …": (s, a, b, c, raw) => {
+          s.output = raw;
+        },
+      },
+      check: (s) =>
+        typeof s.output === "string" &&
+        (sameOutput(value, s.output) ||
+          (typeof expected === "number" && matches(expected, s.output))),
+    };
+  }
   const a = display(first.expected[key]),
     b = display(next.expected[key]),
     c = display(first.expected[field]);

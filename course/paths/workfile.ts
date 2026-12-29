@@ -1,3 +1,4 @@
+import { pythonOutput } from "../output.ts";
 import type { Objective } from "./program.ts";
 export type Workfile = {
   name: string;
@@ -210,32 +211,13 @@ export function workfile(o: Objective): Workfile | undefined {
   const p = o.id.split("-")[0],
     j = Number(o.id.slice(-2));
   const qty = 2 + j;
-  const jobs = [0, 3, 7];
-  const calls = [
-    [4, 2, true],
-    [0, qty, true],
-    [qty, 0, false],
-    [13, qty, false],
-    [19, qty, true],
-  ] as const;
-  const actions = [
-    ["viewer", "01", "denied", 0],
-    ["editor", "01", "saved", 1],
-    ["editor", "01", "duplicate", 1],
-    ["viewer", "01", "denied", 1],
-    ["editor", "1", "saved", 2],
-  ];
+  const jobs = [7];
   if (["t07", "x01"].includes(p) && !["x01-13", "x01-14"].includes(o.id))
     return {
-      title: "Compare two responses",
+      title: "Correct a ledger response",
       name: "response.json",
-      instructions:
-        "Run the same brief through two simulated answers. Both contain mistakes. Edit the answers here. Compare failures, improve the brief and test again.",
-      compare: brief(qty),
-      cases: ["A", "B"].map((k) => [
-        "Response " + k + " to the supplied ledger",
-        { units: qty + 5, conflicts: ["01"] },
-      ]),
+      instructions: brief(qty),
+      cases: [["Ledger", { units: qty + 5, conflicts: ["01"] }]],
       source: pretty({ units: qty + 3, conflicts: ["01"] }),
       check: (s) => evaluateLedger(s, qty),
     };
@@ -293,7 +275,7 @@ export function workfile(o: Objective): Workfile | undefined {
       ]),
       engine: "SQL",
       instructions:
-        "Count every job, including those with a NULL label. Write one SELECT on jobs(id, label). Run it against three tables. An empty table should yield one row containing 0.",
+        "Count every job, including those with a NULL label. Return the count in one cell from this read-only jobs(id, label) table.",
       source: "SELECT COUNT(label) FROM jobs;",
       run: (s) => `self.onmessage=async ({data})=>{
  try{
@@ -324,36 +306,28 @@ export function workfile(o: Objective): Workfile | undefined {
     ["t04-01", "t03-03", "x10-08", "t15-01", "t15-02"].includes(o.id)
   )
     return {
-      title: "Repair the handler and its regression",
+      title: "Handle a retry",
       engine: "Python",
       name: "handler.py",
-      cases: calls.map(([a, b, c]) => [
-        "apply(" + a + ", " + b + ", " + (c ? "True" : "False") + ")",
-        c ? a : a + b,
-      ]),
+      cases: [["apply(4, 2, True)", 4]],
       instructions:
-        "Preserve the function signatures. A retry returns saved even when qty changes. A new request adds qty. Implement regression(fn) so it raises AssertionError on the original defect and accepts a correct function. The runner also tries zero and a changed quantity.",
-      source:
-        "def apply(saved, qty, seen):\n    return saved + qty\n\ndef regression(fn):\n    assert fn(4, 2, True) >= 4\n",
+        "The request was already processed. Return the saved amount on retry. The runner gives you saved = 4, qty = 2 and seen = True. Print the result or return it from apply(saved, qty, seen).",
+      source: "def apply(saved, qty, seen):\n    return saved + qty\n",
       run: (s) =>
-        s +
+        pythonOutput +
         `
-def _oracle(a,b,seen):
-    return a if seen else a+b
-def _repeat(a,b,seen):
-    return a+b
-for args in [${calls.map(([a, b, c]) => "(" + a + "," + b + "," + (c ? "True" : "False") + ")").join(",")}]:
-    result=apply(*args)
-    assert result == _oracle(*args), f"{args} expected {_oracle(*args)}, got {result}"
-try:
-    regression(_oracle)
-except AssertionError: raise AssertionError("Your regression rejected a correct retry. Check both the saved amount and seen flag.") from None
-try:
-    regression(_repeat)
-except AssertionError:
-    print("OK")
-else:
-    print("Your regression accepts the duplicate write. Assert the exact saved amount for a retry.")
+import contextlib, io
+env = dict(__name__="__main__", __file__="handler.py", saved=4, qty=2, seen=True)
+result = None
+with contextlib.redirect_stdout(io.StringIO()) as output:
+    try:
+        exec(compile(${JSON.stringify(s)}, "handler.py", "exec"), env)
+        if callable(env.get("apply")) and not output.getvalue().strip():
+            result = env["apply"](4, 2, True)
+    except SystemExit as stop:
+        if stop.code not in (None,0): raise ValueError("Exited with status " + str(stop.code))
+actual = output.getvalue() if result is None else str(result)
+print("OK" if same_output("4", actual) else "Expected 4 on retry, received " + repr(actual.strip())[:160])
 `,
     };
   if (
@@ -361,28 +335,22 @@ else:
     ["t04-02", "t10-01", "t11-01", "x10-06", "t15-04", "t15-05"].includes(o.id)
   )
     return {
-      title: "Replay the role and retry contract",
+      title: "Handle a duplicate save",
       name: "save.js",
-      cases: actions.map(([role, key, result, size]) => [
-        { role, key },
-        { result, size },
-      ]),
+      cases: [[{ store: ["01"], role: "editor", id: "01" }, "duplicate"]],
       engine: "JavaScript",
       instructions:
-        "Edit save in the local JavaScript action. Return denied before any write for viewers. For editors, return duplicate if the text ID exists. Otherwise add it to the Set and return saved. Replay a timeout without writing twice.",
+        'The supplied store is a Set containing "01". The editor tries to save "01" again. Log the result or return it from save(store, role, id).',
       source:
-        'function save(store, role, id) {\\n  store.add(id)\\n  return "saved"\\n}'.replaceAll(
-          "\\n",
-          "\n",
-        ),
-      run: (s) => `self.onmessage=()=>{try{
- ${s}
- const rows=new Set(), trace=[];
- for(const [role,key,result,n] of ${JSON.stringify(actions)}){
- const got=save(rows,role,key)
- if(got!==result||rows.size!==n||(n>0&&!rows.has("01"))||(n===2&&!rows.has("1")))trace.push(role+" "+key+" → "+got+" with "+rows.size+" rows, expected "+result+" with "+n+".")
- }
- self.postMessage(trace.join("\\n")||"OK")
+        'function save(store, role, id) {\n  store.add(id)\n  return "saved"\n}',
+      run: (s) => `self.onmessage=async()=>{try{
+ const lines=[];
+ const value=await (async function(store,role,id,console){
+   ${s}
+   if(typeof save==="function" && !lines.length) return save(store,role,id)
+ })(new Set(["01"]),"editor","01",{log:(...args)=>lines.push(args.join(" "))})
+ const actual=(value===undefined ? lines.join("\\n") : String(value)).trim()
+ self.postMessage(actual==="duplicate" ? "OK" : "Expected duplicate, received "+JSON.stringify(actual).slice(0,160))
  }catch(e){self.postMessage("Action · "+e.message)}}`,
     };
 }

@@ -1,8 +1,8 @@
+import { teacherHint } from "../teacher";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { strFromU8, gunzipSync } from "fflate";
 import { FileCode2, Check } from "lucide-react";
 import { traces } from "../../course/residency/traces";
-import { sufficient } from "../../course/residency/plan";
 import stats from "../../course/source-stats.json";
 import {
   Note,
@@ -101,10 +101,17 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
             .find((v) => v < line) ?? hits.at(-1)!),
     );
   };
+  function remind(detail: string) {
+    show(detail);
+    teacherHint(
+      "Compare the claim with the lines where the decision is made.",
+      detail,
+    );
+  }
   const check = () => {
     const bad = pins.filter(([p, n]) => citations[p] !== n);
     if (bad.length)
-      return show(
+      return remind(
         bad
           .map(
             ([p, n, why]) =>
@@ -119,7 +126,7 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
           .join(" "),
       );
     if (d.answer !== t.claim)
-      return show(
+      return remind(
         "Your claim was " +
           d.answer +
           ". The selected source lines establish " +
@@ -225,7 +232,7 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
                       className={hits.includes(number) ? "hit" : ""}
                       onClick={() => {
                         if (!pins.some(([p]) => p === file))
-                          return show(
+                          return remind(
                             "Attach a line from each of the two lead files.",
                           );
                         show("");
@@ -292,15 +299,14 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
         onSelect={(answer) => u({ answer })}
       />
       <Note
+        min={0}
         label="Propose a change and one test that could disprove your interpretation."
         v={d.note}
         change={(note) => u({ note })}
       />
       <Confirm
         label="Check citations & claim"
-        yes={
-          pins.every(([p]) => citations[p]) && !!d.answer && sufficient(d.note)
-        }
+        yes={pins.every(([p]) => citations[p]) && !!d.answer}
         submit={check}
       />
       {feedback && (

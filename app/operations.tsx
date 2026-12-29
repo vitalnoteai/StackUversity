@@ -1,3 +1,4 @@
+import { explainMiss } from "./teacher";
 import { Cases, Requirements } from "./checks";
 import { brief } from "../course/paths/practice/brief";
 import { missing } from "../course/paths/practice/continuity";
@@ -56,8 +57,14 @@ export function FirstFile() {
                 tests: [[{}, "Harbor"]],
                 hint: "Print Harbor on one line.",
               }),
-              (result) =>
-                tell(result.trim() === "PASS" ? "Passed · Harbor" : result),
+              (result) => {
+                if (result.trim() !== "PASS")
+                  explainMiss(
+                    result,
+                    "Print the word Harbor with a capital H.",
+                  );
+                tell(result.trim() === "PASS" ? "Passed · Harbor" : result);
+              },
               tell,
             );
           }}
@@ -246,6 +253,7 @@ function FileLab({
     const done = (answer: string) => {
       wait(false);
       passed(answer === "OK");
+      if (answer !== "OK") explainMiss(answer, f.instructions);
       say(
         answer === "OK"
           ? "Passed · " + f.name + " met the local checks."
@@ -325,11 +333,11 @@ function FileLab({
       <Requirements
         supplied={
           f.name === "save.js"
-            ? "An empty Set carried through all five calls in order."
+            ? "The set already contains the ID 01. The editor tries to save it again."
             : f.engine === "SQL"
-              ? "Fresh jobs(id, label) rows for each case."
+              ? "A fresh jobs(id, label) table with seven rows."
               : f.name === "handler.py"
-                ? "Five calls to apply and two functions for regression, one correct and one with a retry defect."
+                ? "One call to apply with saved=4, qty=2 and seen=True."
                 : "The " + f.name + " starter and the stated file requirements."
         }
         write={f.instructions}
@@ -572,23 +580,11 @@ export function Simulator({
       <h3>Explain your result</h3>
       <p>{brief(o)}</p>
       <small>
-        Use the last two trials below. Name the input you changed, explain why
-        the result changed and give one edge case or real constraint the model
-        leaves out. Describe a different test that could disprove your
-        explanation. The reviewer assesses your reasoning.
+        Describe what changed and a real constraint the model leaves out.
+        Include a test that could challenge your explanation.
       </small>
-      {finished && (
-        <code className="lesson-case">
-          {work.solutions
-            ?.at(-1)
-            ?.split("\n")
-            .filter((line) => line.trim().startsWith("trial "))
-            .slice(-2)
-            .join("\n")}
-        </code>
-      )}
       <label>
-        Lab notes · version, output, failure, repair and transfer
+        Optional notes · version, output, failure, repair and transfer
         <textarea
           maxLength={1500}
           rows={5}
@@ -629,9 +625,9 @@ export function Simulator({
                   runs: ready ? replay(o, history) : [],
                   workshop: finished
                     ? {
-                        format: "workshop-2",
+                        format: "workshop-3",
                         lesson: o.id,
-                        tasks: certify(o, work.solutions),
+                        tasks: certify(o, work.solutions, false, work.runs),
                       }
                     : undefined,
                   notes: String(d.note || "").slice(0, 1500),

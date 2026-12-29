@@ -532,28 +532,47 @@ function setup(o: Subject, stage: number) {
   }
   return cache.get(key)!;
 }
-export function design(o: Subject, stage: number): Model {
+// Accept a bare expression, including an optional output wrapper, as well
+// as the earlier "rule … / run" worksheet. Only the displayed row is graded.
+function normalizeRule(text: string) {
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.split("#")[0].trim())
+    .filter(Boolean);
+  if (lines.at(-1) === "run") lines.pop();
+  const expression = lines
+    .join(" ")
+    .replace(/^rule\b\s*/, "")
+    .replace(/;\s*$/, "")
+    .replace(/^return\s+/, "")
+    .replace(/^print\s*\((.*)\)$/, "$1");
+  return "rule " + expression + "\nrun";
+}
+export function design(o: Subject, stage: number, legacy = false): Model {
   const g = guide(o),
     {
       keys,
       formula,
       goal,
       decisive,
-      rows,
-      tests,
+      rows: allRows,
+      tests: allTests,
       faulty,
       control,
       changed,
       fn,
       valid,
     } = setup(o, stage);
+  const sample = stage === 2 ? changed : decisive;
+  const tests = legacy ? allTests : [[sample, fn(sample)] as const];
+  const rows = legacy ? allRows : [[...keys.map((k) => sample[k]), fn(sample)]];
   const values = (r: Row) => keys.map((k) => r[k]).join(",");
   const probe = (row: Row) => "trial " + values(row) + " = " + fn(row);
   const script = "rule " + formula + "\nrun";
   const input = {
     fields: keys,
     bounds: domains[o.id] ?? {},
-    examples: stage === 2 ? [] : rows,
+    examples: legacy && stage === 2 ? [] : rows,
     experiments: [],
   };
   const operators = Array.from(
@@ -577,16 +596,19 @@ export function design(o: Subject, stage: number): Model {
     stage,
     file: o.id + ".rule",
     cases: tests,
+    normalize: legacy ? undefined : normalizeRule,
     title: g.steps[1] + " · " + g.steps[2],
     input,
-    task:
-      goal +
-      ". " +
-      [
-        "Write a rule and run it on the guided input.",
-        "All fields may now change. Fix the rule and add one predicted trial that would have failed with the broken starter. The first example exposes the defect.",
-        "Develop the rule from scratch. Design two trials changing just one input so the outcome changes. Predict both results before testing.",
-      ][stage],
+    task: !legacy
+      ? goal.split(". For this first build, fix ")[0] +
+        ". Produce the displayed result for this input."
+      : goal +
+        ". " +
+        [
+          "Write a rule and run it on the guided input.",
+          "All fields may now change. Fix the rule and add one predicted trial that would have failed with the broken starter. The first example exposes the defect.",
+          "Develop the rule from scratch. Design two trials changing just one input so the outcome changes. Predict both results before testing.",
+        ][stage],
     help:
       "The columns are " +
       keys.join(", ") +
@@ -703,22 +725,27 @@ export function design(o: Subject, stage: number): Model {
         s.experiments = [...s.experiments, { inputs: row, result: actual }];
       },
     },
-    starter:
-      stage === 1
+    starter: !legacy
+      ? stage === 1
+        ? faulty
+        : ""
+      : stage === 1
         ? "rule " + faulty + "\nrun"
         : stage === 0
           ? "rule \nrun"
           : "",
-    example:
-      script +
-      (stage === 2
-        ? "\n" + probe(control) + "\n" + probe(changed)
-        : stage === 1
-          ? "\n" + probe(decisive)
-          : ""),
+    example: !legacy
+      ? formula
+      : script +
+        (stage === 2
+          ? "\n" + probe(control) + "\n" + probe(changed)
+          : stage === 1
+            ? "\n" + probe(decisive)
+            : ""),
     check: (s) =>
       s.passed === true &&
-      (stage !== 1 || !!s.regression) &&
-      (stage !== 2 || s.experiments.length >= 2),
+      (!legacy ||
+        ((stage !== 1 || !!s.regression) &&
+          (stage !== 2 || s.experiments.length >= 2))),
   };
 }

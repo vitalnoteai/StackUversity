@@ -1,5 +1,5 @@
 import type { Log } from "../engine.ts";
-import { briefs, readyOriginal, documentation } from "../independent.ts";
+import { briefs, readyOriginal } from "../independent.ts";
 import { buildProgram, type Project } from "../projects.ts";
 
 // A private release can be rolled back. Replay only the exact revision that
@@ -12,7 +12,7 @@ export function releasedOriginal(id: string, log: Log) {
     .map((k) => log[k]?.value as Project | undefined)
     .find((p) => p?.id === id && p.revision === receipt.version && p.original);
 }
-export function replayPlan(id: string, log: Log) {
+export function replayPlan(id: string, log: Log, full = false) {
   const prior = briefs.filter(
     (b) => id === parseInt(b.id) + "-cap-0" || id === "24-cap-0",
   );
@@ -25,16 +25,19 @@ export function replayPlan(id: string, log: Log) {
         : "";
       return { title: b.title, legacy: !error, error };
     }
-    const error = readyOriginal(p) || documentation(p);
+    const error = readyOriginal(p);
+    const rows = full ? p.specs : p.specs?.slice(0, 1);
     return {
       title: p.title,
       legacy: false,
       error,
       platform: p.platform,
       version: p.revision,
-      count: p.specs?.length,
-      rows: p.specs,
-      program: !error ? buildProgram(p, "test", p.specs) : undefined,
+      count: rows?.length,
+      rows,
+      program: !error
+        ? buildProgram(p, full ? "test" : "challenge", rows)
+        : undefined,
     };
   });
 }

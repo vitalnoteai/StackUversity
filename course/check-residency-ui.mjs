@@ -127,19 +127,8 @@ for (const [index, n] of path.entries()) {
   }
   if (!n.work) {
     const start = renderLesson(n, routeLog);
-    const expectedCount = n.native
-      ? n.native.tests.length - 2
-      : (n.warm?.tests.length ??
-        n.practical?.tests.length ??
-        (n.part === "implement"
-          ? n.skill.tests.length +
-            (routeLog["pass." + n.skill.s + "-" + n.skill.key + "-test"]?.value
-              ?.code
-              ? 3
-              : 0)
-          : n.part === "test"
-            ? 3
-            : 0));
+    const expectedCount = n.native || n.warm || n.practical || n.ontology ||
+      n.part === "implement" || n.part === "test" ? 1 : 0;
     if (expectedCount) {
       assert(
         start.includes("What’s supplied") && start.includes("What to write"),
@@ -184,7 +173,7 @@ for (const [index, n] of path.entries()) {
       );
       assert.equal(
         (edit.match(/data-test-case=/g) || []).length,
-        n.tests[0].primer.cases?.length ?? 1,
+        1,
         n.id + " edit cases",
       );
       assert(
@@ -233,7 +222,7 @@ for (const [index, n] of path.entries()) {
         assert(
           response.includes(
             l.application.type === "review"
-              ? "Failing case"
+              ? "Correct result · A, B or C"
               : "Your submitted module",
           ),
           n.id,
@@ -386,15 +375,17 @@ async function send(api, data, status = 200, site = origin) {
 }
 for (let i = 0; i < 6; i++) {
   const fresh = await send(exam, { i });
-  assert(!fresh.answers && fresh.inputs.length === 18);
+  assert(!fresh.answers && fresh.inputs.length === 1);
   const { answers } = makeForm(i, fresh.seed);
   assert((await send(exam, { i, seed: fresh.seed, outputs: answers })).ok);
   const incorrect = answers.slice();
-  incorrect[17]++;
+  incorrect[0]++;
   const report = await send(exam, { i, seed: fresh.seed, outputs: incorrect });
   assert.equal(report.ok, false);
-  assert.deepEqual(report.mismatches, [{ index: 17, expected: answers[17] }]);
-  assert(!(await send(exam, { i, seed: fresh.seed, outputs: [2] })).ok);
+  assert.deepEqual(report.mismatches, [{ index: 0, expected: answers[0] }]);
+  for (const outputs of [[], [2, 4], [null], ["0"], [false]]) {
+    assert.deepEqual(await send(exam, { i, seed: fresh.seed, outputs }), {ok:false});
+  }
 }
 await send(exam, { i: 0 }, 403, "https://other.invalid");
 await send(exam, { i: 6 }, 400);

@@ -1,3 +1,4 @@
+import { examples } from "./journey/cases.ts";
 import { evidence } from "./ontology/fixtures.mjs";
 // Run only curated test fixtures. Browser submissions never enter a server or CLI.
 import fs from "node:fs";
@@ -9,6 +10,7 @@ import { progress, problem, check } from "./engine.ts";
 import { blocks, syllabi, unlocked } from "./journey/curriculum.ts";
 import {
   links,
+  integrationChecks,
   keyFor,
   harness,
   report,
@@ -99,28 +101,23 @@ for (const n of path.filter((n) => ["exam", "final"].includes(n.kind))) {
         !check("wrong999", item.answer),
     );
     if (a.type === "review") {
-      const lines = item.code.split("\n").slice(-3);
-      const trial = lines
-        .map((line, i) => {
-          const [call, value] = line.slice(5).split(" should return ");
-          return (
-            "try:\n    if " +
-            call +
-            " != " +
-            value +
-            ": print('" +
-            "ABC"[i] +
-            "')\nexcept Exception:print('" +
-            "ABC"[i] +
-            "')"
-          );
-        })
-        .join("\n");
+      const skill = path[origin].skill;
+      const original = examples(skill, n.kind === "exam" ? 2 : 3);
+      const slot = original.findIndex((i) => skill.wrong.includes(i));
+      const [input, expected] = skill.tests[original[slot]];
+      const [given, ...options] = item.code.split("\n").slice(-4);
+      assert.equal(given, "x = " + python(input));
+      assert.equal(item.answer[0], "ABC"[slot]);
       assert.equal(
-        run(item.code + "\n" + trial),
-        item.answer[0],
-        n.id + " " + l.title,
+        options[slot],
+        "# " + item.answer[0] + ". " + python(expected),
       );
+      assert.equal(new Set(options.map((v) => v.slice(5))).size, 3);
+      const trial = [
+        "try: print(solve(x) != " + python(expected) + ")",
+        "except Exception: print(True)",
+      ].join("\n");
+      assert.equal(run(item.code + "\n" + trial), "True", n.id + " " + l.title);
       reviews++;
     } else {
       const raw = json("solutions").find((a0) => a0.id === a.origin).source;
@@ -192,6 +189,9 @@ log["pass." + tag(4, 21, 1)].value = {
     [12, 6],
   ],
 };
+// Authoring validation still covers every saved release and every shift.
+const complete = (id, log, project) => harness(id, log, project, true);
+const verified = (raw, id) => report(raw, id, true);
 let count = 0;
 for (const [j, n] of stages.entries()) {
   const a = answers[j],
@@ -203,8 +203,8 @@ for (const [j, n] of stages.entries()) {
     assert(
       Object.values(inputsAt(n.id, i)).every((x) => typeof x === "string"),
     );
-  const raw = run(harness(n.id, log, project));
-  const passed = report(raw, n.id);
+  const raw = run(complete(n.id, log, project));
+  const passed = verified(raw, n.id);
   assert(passed, n.id + " " + raw.slice(0, 220));
   assert.equal(passed.compat.length, 0);
   assert(new TextEncoder().encode(raw).length < 4000);
@@ -219,32 +219,80 @@ for (const [j, n] of stages.entries()) {
         "def connect(state):\n    return " + JSON.stringify(link.cases[0][0]),
     },
   };
-  const rejected = run(harness(n.id, log, bad));
-  assert(!report(rejected, n.id), link.key + " accepted a constant handoff");
+  const rejected = run(complete(n.id, log, bad));
+  assert(!verified(rejected, n.id), link.key + " accepted a constant handoff");
   log[keyFor(n.id)] = { at: j + 1, value: project };
   log["pass." + n.id].value = { harbor: true };
   console.log("PASS", n.id, link.key, passed.tests, "checks");
 }
 const last = stages.at(-1).id;
-assert(report(run(harness(last, log)), last));
+assert(verified(run(complete(last, log)), last));
 const brokenModel = structuredClone(log);
 brokenModel["pass.15-graph-model"].value.code = "";
-assert.match(run(harness(last, brokenModel)), /ontology.*model.ttl/);
+assert.match(run(complete(last, brokenModel)), /ontology.*model.ttl/);
 const modified = structuredClone(log);
 modified[keyFor(stages[0].id)].value.files["main.py"] =
   "def solve(line):return '1000'";
-assert.match(run(harness(last, modified)), /capacity.*main.py/);
+assert.match(run(complete(last, modified)), /capacity.*main.py/);
 const stale = structuredClone(log);
 delete stale[keyFor(stages[2].id)];
-assert.match(run(harness(last, stale)), /unavailable/);
+assert.match(run(complete(last, stale)), /unavailable/);
 stale["pass." + stages[2].id].value = true;
-assert(report(run(harness(last, stale)), last).compat.includes("coverage"));
+assert(verified(run(complete(last, stale)), last).compat.includes("coverage"));
 const revised = structuredClone(log);
 revised["pass." + tag(0, 1, 4)].value.code = "def solve(x): return False";
-assert.match(run(harness(last, revised)), /regression/);
+assert.match(run(complete(last, revised)), /regression/);
 assert.equal(provenance(last, log).length, 27);
 console.log(
   "PASS",
   count,
   "cumulative checks in 28 successive builds, 28 faulty adapters rejected, broken history and legacy compatibility verified",
 );
+
+// A single challenge can use a script or a printing function. The full
+// authoring suite above continues to reject constants on other shifts.
+const first = stages[0].id;
+const single = {
+  ["pass." + tag(0, 1, 4)]: {
+    value: { caseIndex: tickets[0].tests.length, code: "print([0, 0, 0])" },
+  },
+  ["pass." + tag(0, 1, 1)]: {
+    value: { caseIndex: 1, code: "raise AssertionError()" },
+  },
+  "pass.1-practical": {
+    value: {
+      caseIndex: 1,
+      code: "print(" + python(json("practicals")[0].tests[1][1]) + ")",
+    },
+  },
+};
+const checked = integrationChecks(first, single);
+assert.equal(checked.shifts.length, 1);
+assert.equal(checked.stages[0].cases.length, 1);
+assert.equal(checked.stages[0].contract.length, 0);
+assert(checked.replay.every((r) => r.cases.length === 1 && !r.suite));
+assert(
+  integrationChecks(first, single, undefined, true).replay.every(
+    (r) => r.cases.length === 1 && !r.suite,
+  ),
+);
+for (const src of [
+  "print(sum(map(int,input().split(','))))",
+  "def solve(x): print('  5.00  ')",
+]) {
+  const project = {
+    files: { "main.py": src, "connect.py": "print(state['changes'])" },
+  };
+  const raw = run(harness(first, single, project));
+  assert.deepEqual(report(raw, first)?.rows, [["5"]], raw);
+  assert(!report(raw, first, true));
+}
+assert.match(
+  run(
+    harness(first, single, {
+      files: { "main.py": "print(6)", "connect.py": "print(state['changes'])" },
+    }),
+  ),
+  /Expected '5'/,
+);
+console.log("PASS one-shift Harbor, printed outputs and single-case receipts");

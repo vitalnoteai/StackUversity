@@ -190,3 +190,21 @@ try {
 } finally {
   fs.rmSync(root, { force: true, recursive: true });
 }
+
+for (const [expected, answer, pass] of [
+  ['cd "North Bay"', "cd  'North Bay'", true],
+  ['cd "North Bay"', "cd  'North  Bay'", false],
+  ["git add notes.txt", 'git   add -- "notes.txt"', true],
+  ["git diff --staged", "git diff  --cached", true],
+  ["git diff --staged", "git diff", false],
+  ["git switch retry", "git checkout retry", true],
+  ["git switch retry", "git checkout main", false],
+  ["port=9000", "port='9000'", true],
+  ["port=9000", "port = 9000", false],
+  ["units IS NULL", "units is null;", true],
+  ["units IS NULL", "units = NULL", false],
+  ["[3,4]", " [3,   4.0]", true],
+  ["[3,4]", '["3", 4]', false],
+  ["7", " 7.0e0  ", true],
+])
+  assert.equal(correct(expected, answer), pass, answer);

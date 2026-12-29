@@ -98,10 +98,7 @@ export function startOriginal(
     ...project,
     id: b.id,
     original: true,
-    specs: Array.from({ length: b.id === "4-invention" ? 3 : 5 }, () => [
-      "",
-      "",
-    ]),
+    specs: [["", ""]],
     files: { ...project.files, ...files },
   };
 }
@@ -113,33 +110,17 @@ export function readyOriginal(p: Project) {
   // Project files and evidence are separate release requirements.
   if (!p.files[homefile(p.platform)]?.trim())
     return "Add the program to " + homefile(p.platform) + ".";
-  const pairs = p.specs || [];
-  if (
-    pairs.length < (b.id === "4-invention" ? 3 : 5) ||
-    new Set(pairs.map((a) => a[0])).size !== pairs.length ||
-    pairs.some((a) => !a[1].trim()) ||
-    new Set(pairs.map((a) => a[1])).size < 2
-  )
-    return "Declare distinct test inputs with expected output and at least two different results. One input may be empty.";
+  if (!p.specs?.[0]?.[1]?.trim())
+    return "Declare an expected output. The input may be empty.";
   return "";
 }
+// Optional portfolio guidance, separate from the executable challenge.
 export function documentation(p: Project) {
   const b = briefs.find((v) => v.id === p.id);
-  if (!b || !p.title.trim() || p.brief.trim().length < 60)
-    return "Name your project and write at least 60 characters explaining who needs it and why.";
-  const missing = b.files.find(
-    (f) =>
-      (p.files[f] || "").trim().length < (b.id === "24-invention" ? 140 : 65),
-  );
-  if (missing)
-    return (
-      "Complete " +
-      missing +
-      " in the editor. Use at least " +
-      (b.id === "24-invention" ? 140 : 65) +
-      " characters of concrete evidence."
-    );
-  if (p.notes.trim().length < 80)
-    return "Describe your results and limitations in at least 80 characters.";
+  if (!b || !p.title.trim() || !p.brief.trim())
+    return "Name your project and describe who needs it and why.";
+  const missing = b.files.find((file) => !p.files[file]?.trim());
+  if (missing) return "Add evidence to " + missing + " for your reviewer.";
+  if (!p.notes.trim()) return "Describe your results and limitations.";
   return "";
 }

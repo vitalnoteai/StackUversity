@@ -1,3 +1,4 @@
+import { teacherHint } from "./teacher";
 import { difference } from "../course/feedback";
 import { Cases } from "./checks";
 import { execute } from "./lab";
@@ -181,10 +182,17 @@ export function ToolLesson({
   const done: number = Number.isInteger(progress.done)
     ? Math.max(0, Math.min(4, progress.done))
     : 0;
+  // Keep the existing persisted stage numbers. The walkthrough and transfer
+  // exercise are optional. A saved transfer draft stays available on return.
   const [page, show] = useState(done);
   const [zone, focus] = useState(0);
-  const [feedback, set] = useState<string[]>([]),
+  const [feedback, setFeedback] = useState<string[]>([]),
     [loading, wait] = useState(false);
+  const set = (messages: string[]) => {
+    setFeedback(messages);
+    if (messages.length)
+      teacherHint(g.hint || g.example || g.steps[1], messages.join("\n"));
+  };
   const index = page === 3 ? 1 : 0;
   const legacy =
     !!d.sequence &&
@@ -216,8 +224,9 @@ export function ToolLesson({
         : page === 2 || page === 3
           ? { [key + "Passed"]: (p as Record<string, unknown>)[key] }
           : {};
-    save({ ...p, ...snapshot, done: Math.max(done, page + 1) }, extra);
-    move(page + 1);
+    const next = page >= 2 ? 4 : page + 1;
+    save({ ...p, ...snapshot, done: Math.max(done, next) }, extra);
+    move(next);
   };
   const options = o.right
     ? [o.wrong!, o.right]
@@ -320,12 +329,20 @@ export function ToolLesson({
         {sequenceNames.map((n, i) => (
           <button
             key={n}
-            disabled={loading || i > done}
+            disabled={loading || (i > 1 && i > done)}
             aria-pressed={page === i}
             onClick={() => move(i)}
           >
-            {i < done ? "✓ " : i + 1 + ". "}
-            {n}
+            {(
+              i === 0
+                ? progress.guided
+                : i === 3
+                  ? progress.transferPassed
+                  : i < done
+            )
+              ? "✓ "
+              : ""}
+            {i === 1 || i === 2 ? "Part " + i + " · " + n : n + " · optional"}
           </button>
         ))}
       </div>
@@ -347,6 +364,9 @@ export function ToolLesson({
             </details>
           )}
           <Surface o={o} active={zone} focus={focus} />
+          <button type="button" className="secondary" onClick={() => move(1)}>
+            Start two-part challenge
+          </button>
           {g.example && zone !== 1 && (
             <div className="jr-note">
               <strong>Try it first</strong>
@@ -416,9 +436,7 @@ export function ToolLesson({
       )}
       {page === 1 && (
         <>
-          <div className="jr-note">
-            ✓ {previous} · {g.steps.join(" → ")}
-          </div>
+          <div className="jr-note">{g.steps.join(" → ")}</div>
           <p>{g.question}</p>
           <form
             className="st-review"
@@ -443,7 +461,7 @@ export function ToolLesson({
               <>
                 <p>
                   Supply a SELECT query. Any query that returns the expected
-                  count for each jobs(id, label) dataset passes.
+                  count for the supplied jobs(id, label) table passes.
                 </p>
                 <Cases rows={query.cases} />
               </>
@@ -495,12 +513,11 @@ export function ToolLesson({
             </div>
           ) : (
             <p>
-              ✓ First case passed. Repeat with changed inputs and no worked
-              solution.
+              Optional extra practice. Try the same skill with changed inputs.
             </p>
           )}
           <small>
-            Pathway challenge · Case {index + 1} of 2 · {lab.title}
+            {index ? "Extra practice" : "Part 2 · One case"} · {lab.title}
           </small>
           <h3>{page === 2 ? "Repair the result" : "New input"}</h3>
           <p>{lab.rule}</p>
@@ -511,30 +528,17 @@ export function ToolLesson({
           <Figure title={lab.title} input={lab.input} />
           <code className="lesson-case">{lab.input}</code>
           <p>
-            <b>What to write</b> · Fill the named fields for case {index + 1}.
+            <b>What to write</b> · Fill the named fields for this input.
             Preserve spelling and leading zeros in identifiers. Use numbers
             without units for numeric fields.
           </p>
           <details className="steps">
-            <summary>Both test cases · inputs and expected fields</summary>
-            {[0, 1].map((i) => {
-              const row = incident(o, i, legacy);
-              return (
-                <div key={i} className="st-sample">
-                  <small>
-                    Case {i + 1} · {row.title}
-                  </small>
-                  <code className="lesson-case">{row.input}</code>
-                  <p>{row.rule}</p>
-                  <small>Expected fields</small>
-                  {Object.entries(row.expected).map(([k, v]) => (
-                    <code key={k}>
-                      {k} = {JSON.stringify(v)}
-                    </code>
-                  ))}
-                </div>
-              );
-            })}
+            <summary>Expected result</summary>
+            {Object.entries(lab.expected).map(([k, v]) => (
+              <code key={k} className="lesson-case">
+                {k} = {JSON.stringify(v)}
+              </code>
+            ))}
           </details>
           <form
             className="st-review"
@@ -609,24 +613,13 @@ export function ToolLesson({
       {page === 4 && (
         <>
           <p>
-            Both cases passed. These checks cover practice only. Apply the skill
-            in the free workspace and save its run record for independent
-            review.
+            Both parts passed. Apply the skill in the free workspace and save
+            the run record for independent review.
           </p>
           <details>
-            <summary>Review both runs</summary>
-            {[0, 1].map((i) => (
-              <div key={i}>
-                <code>{incident(o, i, legacy).input}</code>
-                <code>
-                  {JSON.stringify(
-                    i ? progress.transferPassed : progress.repairPassed,
-                    null,
-                    2,
-                  )}
-                </code>
-              </div>
-            ))}
+            <summary>Review the challenge</summary>
+            <code>{incident(o, 0, legacy).input}</code>
+            <pre>{JSON.stringify(progress.repairPassed, null, 2)}</pre>
           </details>
           <p>{carry(o)}</p>
           <div className="st-actions">
@@ -643,6 +636,17 @@ export function ToolLesson({
             )}
           </div>
         </>
+      )}
+      {done === 3 && progress.repairPassed && (
+        <button
+          className="primary"
+          onClick={() => {
+            save({ done: 4 });
+            move(4);
+          }}
+        >
+          Finish with saved challenge
+        </button>
       )}
       {done > page && (
         <button className="link" onClick={() => move(done)}>

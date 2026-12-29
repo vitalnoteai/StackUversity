@@ -1,3 +1,4 @@
+import { sameOutput } from "../output.ts";
 import { difference } from "../feedback.ts";
 import { brief } from "./practice/brief.ts";
 import { lesson, route as practiceRoute } from "./practice/route.ts";
@@ -101,11 +102,12 @@ export function same(expected: string | number, raw: unknown, strict = false) {
   if (!a) return false;
   if (typeof expected === "number") {
     return (
-      /^-?(?:\d+\.?\d*|\.\d+)$/.test(a) &&
+      /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(a) &&
       Math.abs(Number(a) - expected) < 0.000051
     );
   }
-  if (strict) return b === a;
+  if (strict) return b === a.replace(/\s+/g, " ");
+  if (sameOutput(b, a)) return true;
   if (/^-?(?:0|[1-9]\d*)\.\d+$/.test(b) && !b.endsWith(".0"))
     return same(Number(b), a);
   return a.replace(/\s+/g, " ").toLowerCase() === b.toLowerCase();
@@ -113,11 +115,12 @@ export function same(expected: string | number, raw: unknown, strict = false) {
 export function correctAnswer(o: Objective, value: string) {
   const a = guide(o).answer,
     clean = value.trim();
+  if (o.id === "t01-04") return clean === a; // version string
   if (o.id === "t04-06") {
     // This prompt requests a single aggregate on the named table.
     // Handle explicit and implicit column aliases, with or without SQL quotes.
     const hit =
-      /^select\s+count\s*\(\s*\*\s*\)(?:\s+(?:as\s+)?("[^"]+"|[a-z_][a-z0-9_]*))?\s+from\s+jobs(?:\s+(?:as\s+)?("[^"]+"|[a-z_][a-z0-9_]*))?\s*;?$/i.exec(
+      /^select\s+count\s*\(\s*(?:\*|[+-]?\d+)\s*\)(?:\s+(?:as\s+)?("[^"]+"|[a-z_][a-z0-9_]*))?\s+from\s+jobs(?:\s+(?:as\s+)?("[^"]+"|[a-z_][a-z0-9_]*))?\s*;?$/i.exec(
         clean,
       );
     if (!hit) return false;
@@ -132,6 +135,8 @@ export function correctAnswer(o: Objective, value: string) {
       );
   }
   if (o.id === "t02-08") return /^int\s+x\s*=\s*2\s*;$/.test(clean);
+  if (o.id === "t02-06")
+    return sameOutput(a, clean) || clean === "'it\\'s ready'";
   if (o.id === "x01-06") {
     try {
       return JSON.stringify(JSON.parse(clean)) === a;
@@ -139,17 +144,20 @@ export function correctAnswer(o: Objective, value: string) {
       return false;
     }
   }
-  if (o.id === "t05-08" && clean === "git lfs track '*.wav'") return true;
-  if (a === "git diff" && clean === "git diff --") return true;
+  if (o.id === "t05-08" && /^git\s+lfs\s+track\s+(['"])\*\.wav\1$/.test(clean))
+    return true;
+  if (a === "git diff" && /^git\s+diff\s+--$/.test(clean)) return true;
   if (
     a === "python -m pip show requests" &&
-    clean === "python3 -m pip show requests"
+    /^python3\s+-m\s+pip\s+show\s+requests$/.test(clean)
   )
     return true;
   if (a === "COMMIT;") return /^commit\s*;?$/i.test(clean);
   if (a === "[Title]") return /^\[(title|ti)\]$/i.test(clean);
   if (a === "&x") return /^&\s*x$/.test(clean);
-  if (a === "label.lower()") return /^label\.lower\(\s*\)$/.test(clean);
+  if (a === "label.lower()")
+    return /^label\s*\.\s*lower\s*\(\s*\)$/.test(clean);
+  if (/^-?(?:0|[1-9]\d*)$/.test(a) && sameOutput(a, clean)) return true;
   const literal =
     /^t0[126]-/.test(o.id) ||
     /^(:wq|npm |pio |php |npx |uv |yarn |ruff |make |cargo |tofu |packer |podman |docker |ollama |mkdocs |frame variable |print |exact |minikube |file:|is:|src$)/.test(
@@ -285,12 +293,12 @@ export function exercise(o: Objective) {
           return m.title + " (" + m.file + ") · " + m.task;
         })
         .join(" "),
-    "Select Run challenge after each edit. Trace the first unexpected effect. Use a fresh example to explain when the fix would fail.",
-    "For comparison, open Explore worked inputs · " +
+    "Select Run challenge to check the displayed input and required output.",
+    "For optional practice, open Explore worked inputs · " +
       model.title +
-      ". Predict " +
+      ". Inspect " +
       Object.keys(model.expected).join(", ") +
-      ", then select Run simulation. Change one input and compare the results.",
+      " in the simulation.",
     ...(workfile(o)
       ? [
           "Test the broken example in " +
@@ -299,7 +307,7 @@ export function exercise(o: Objective) {
         ]
       : []),
     brief(o),
-    "Use two predictions to explain your change in Lab notes. Propose a test that could refute your explanation. Save the run record. Ask your reviewer to reproduce it in Apply and choose an unseen variation. Explain one limitation of the model.",
+    "Save the run record. Lab notes are optional. For review, describe how you reached the outcome and one limitation of the model.",
   ];
 }
 export function carry(o: Objective) {

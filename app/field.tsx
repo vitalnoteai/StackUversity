@@ -1,4 +1,6 @@
 "use client";
+import { teacherHint } from "./teacher";
+import { sameOutput } from "../course/output";
 import { Cases } from "./checks";
 import { inputsAt } from "../course/journey/system";
 import { earned, total } from "./workbench";
@@ -103,7 +105,7 @@ function state(o: Objective, c: Context) {
       ? "Practice complete"
       : d.sequence.done === 4
         ? "Ready for Apply"
-        : "Practice " + d.sequence.done + "/4";
+        : d.sequence.done >= 2 ? "Part 1 passed · continue" : "Start challenge";
   if (d.fileCheck?.name) return "Artifact practiced";
   if (d.trials?.length) return "Simulation started";
   return o.retired
@@ -445,6 +447,7 @@ function Primer({
             return;
           }
           if (!correct(a, value)) {
+            teacherHint(hint);
             tell(hint);
             test(false);
             return;
@@ -570,7 +573,7 @@ function Application({
       const outcome = compare(o, raw);
       const { results } = JSON.parse(raw);
       const misses = module.cases.flatMap(([input, expected], i) =>
-        results[i] === expected
+        sameOutput(expected, results[i])
           ? []
           : [
               "Case " +
@@ -583,6 +586,7 @@ function Application({
                 String(JSON.stringify(results[i])).slice(0, 300),
             ],
       );
+      if (outcome.first) teacherHint("Check the first shift that returned a different result.", misses[0]);
       update({ contract: { ...outcome, at: Date.now(), module: module.id } });
       say(
         outcome.first
@@ -982,7 +986,7 @@ function Application({
                     " of " +
                     total(o) +
                     " passed"
-                : "Finish the four practice steps to submit"}
+                : "Pass the two challenge parts to submit"}
             </button>
           ) : (
             <SubmissionForm o={o} refresh={c.refresh} prior={fingerprint} />
