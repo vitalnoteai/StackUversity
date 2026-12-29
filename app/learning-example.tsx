@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { ChevronRight } from "lucide-react";
 import type { Lab } from "../course/engine";
 import { Editor } from "./editor";
+import { execute } from "./lab";
+import { terminalLesson } from "../course/playground";
 
 export function Rich({ s }: { s: string }) {
   return (
@@ -45,6 +47,58 @@ const python: Record<string, string> = {
     "Python checks the condition here. A false condition raises an AssertionError.",
   len: "This function counts the items in the value it receives.",
   range: "The stop value is excluded. Which number will the loop reach last?",
+  while:
+    "The body repeats while this condition stays true. Find the update that stops it.",
+  set: "Each distinct value appears once in the resulting set.",
+  not: "This reverses the truth value of the expression that follows.",
+  True: "This Boolean value marks a condition that holds.",
+  False: "This Boolean value marks a condition that does not hold.",
+  sum: "This adds values from an iterable, in order.",
+  class: "A class groups the behavior and data of the objects created from it.",
+  with: "Enter a context. A file opened here is closed when the indented block ends.",
+  except: "Match an exception from the preceding try block and handle it here.",
+  sorted: "Build a new sorted list. Ties retain their original order.",
+  zip: "Pair corresponding entries. By default, stop at the shortest input.",
+  lambda:
+    "Define a small function in place. The expression after the colon supplies its result.",
+  abs: "Return the distance from zero, ignoring the sign.",
+  max: "Select the greatest value or use a key function to compare items.",
+  __init__: "Initialize a new instance with its starting attributes.",
+};
+const tools: Record<string, string> = {
+  mkdir: "Create a directory. This alone does not change the current folder.",
+  cd: "Make the supplied directory your current working directory.",
+  pwd: "Print the current directory’s full path.",
+  cat: "Read the file and write its contents to standard output.",
+  chmod: "Change the access permissions for a file.",
+  git: "Git reads the subcommand that follows and acts on the current repository.",
+  SELECT: "Choose the expressions to include in each result row.",
+  WHERE: "Keep rows that satisfy the condition.",
+  FROM: "Identify the source relation or base image for the instruction.",
+  JOIN: "Combine rows from two tables using a matching condition.",
+  INSERT: "Add rows to a table.",
+  UPDATE: "Change existing rows. Check which ones the filter selects.",
+  COMMIT: "Make the changes in the current transaction permanent.",
+  BEGIN:
+    "Open a transaction so changes can be committed or rolled back together.",
+  GET: "Request a representation of the named resource.",
+  Host: "Name the HTTP server that should handle this request.",
+  PUT: "Supply a replacement representation for the resource at this path.",
+  const: "Introduce a binding that cannot be reassigned.",
+  await: "Pause this async operation until the promise settles.",
+  querySelector: "Find the first element that matches this selector.",
+  useState:
+    "Keep a component value across renders and provide a function for updating it.",
+  main: "Identify the main content of the page or the entry point of a C program.",
+  label:
+    "Give a form control an accessible name through the matching for and id values.",
+  color: "Choose the text color. A competing declaration may take precedence.",
+  printf: "The format string tells C how to display the following values.",
+  int: "Declare an integer value.",
+  backward:
+    "Propagate derivatives from this result to earlier tracked quantities.",
+  fit: "Learn model parameters from the supplied training examples.",
+  id: "This identifier distinguishes an item from the other items around it.",
 };
 
 // Match literal terms to the author's discussion. The number and order of
@@ -82,8 +136,8 @@ function inspect(l: Example) {
               .split(/[^a-z0-9_]+/)
               .includes(word),
           )));
-    const syntax =
-      l.runnable && Object.hasOwn(python, token) ? python[token] : undefined;
+    const glossary = l.runnable ? python : tools;
+    const syntax = Object.hasOwn(glossary, token) ? glossary[token] : undefined;
     const uses = pieces.filter((s) => s === token).length;
     const line = pieces
       .slice(0, pieces.indexOf(token))
@@ -205,45 +259,133 @@ export function ExampleInspector({ l }: { l: Example }) {
   );
 }
 
-export function Comparison({ l }: { l: Lab }) {
-  const t = l.teaching!;
-  const device = l.title === "Open Python on your device";
-  const [other, show] = useState(!device);
+function PromptComparison() {
+  const [shell, choose] = useState(true);
+  const [flag, change] = useState("--version");
   return (
     <>
-      <h3>
-        {device ? "Where does the command run?" : "Compare the situations"}
-      </h3>
+      <h3>Which program is listening?</h3>
+      <p>
+        At <code>PS&gt;</code>, PowerShell reads commands. The Python launcher
+        accepts <code>--version</code> or <code>-V</code> with a capital V. Both
+        report the version and leave you in the shell.
+      </p>
+      <p>
+        Launch <code>py</code> alone to enter the Python REPL. At{" "}
+        <code>&gt;&gt;&gt;</code> Python reads an expression, evaluates it,
+        prints its value and waits for another line. Use <code>quit()</code> or{" "}
+        <code>exit()</code> to return to the shell.
+      </p>
+      <div role="group" aria-label="Compare prompts" className="py-switch">
+        <button aria-pressed={shell} onClick={() => choose(true)}>
+          PS&gt; PowerShell
+        </button>
+        <button aria-pressed={!shell} onClick={() => choose(false)}>
+          &gt;&gt;&gt; Python
+        </button>
+      </div>
+      {shell && (
+        <div role="group" className="grammar-tabs" aria-label="Version flags">
+          {["--version", "-V"].map((f) => (
+            <button key={f} aria-pressed={flag === f} onClick={() => change(f)}>
+              {f}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="py-output" aria-live="polite">
+        <small>
+          {shell
+            ? "Example shell response · your version may differ"
+            : "Interactive session"}
+        </small>
+        <pre>
+          {shell
+            ? "PS> py " + flag + "\nPython 3.13.1\nPS>"
+            : "PS> py\n>>> 7 + 8\n15\n>>> quit()\nPS>"}
+        </pre>
+      </div>
+      <small>
+        Enter the commands only. The terminal supplies the prompts. On macOS or
+        Linux, use python3 as the launcher.
+      </small>
+    </>
+  );
+}
+export function RunExample({ l }: { l: Lab }) {
+  const [out, show] = useState("");
+  const [busy, wait] = useState(false);
+  const stop = useRef<() => void>(() => {});
+  useEffect(() => () => stop.current(), []);
+  if (!l.runnable) return null;
+  return (
+    <>
+      <button
+        className="secondary"
+        onClick={() => {
+          if (busy) {
+            stop.current();
+            wait(false);
+            show("Stopped.");
+            return;
+          }
+          wait(true);
+          stop.current = execute(
+            "Python",
+            l.demo,
+            (text) => {
+              show(text);
+              wait(false);
+            },
+            show,
+          );
+        }}
+      >
+        {busy ? "Stop" : "Run this example"}
+      </button>
+      {out && (
+        <div className="py-output" role="status">
+          <small>{busy ? "Python" : "Your run"}</small>
+          <pre>{out}</pre>
+        </div>
+      )}
+    </>
+  );
+}
+export function Comparison({ l }: { l: Lab }) {
+  const t = l.teaching!;
+  const [other, show] = useState(true);
+  if (l.title === terminalLesson) return <PromptComparison />;
+  return (
+    <>
+      <h3>Compare the situations</h3>
       <div className="py-switch" role="group" aria-label="Compare examples">
         <button aria-pressed={!other} onClick={() => show(false)}>
-          {device ? "In the browser" : "Original"}
+          Original
         </button>
         <button aria-pressed={other} onClick={() => show(true)}>
-          {device ? "In PowerShell" : "What if?"}
+          What if?
         </button>
       </div>
       <div aria-live="polite">
         {other ? (
           <>
-            {device && <pre className="py-pair">python --version</pre>}
             <p>
-              <Rich s={device ? t.steps[0] : t.question} />
+              <Rich s={t.question} />
             </p>
-            {!device && (
-              <details className="steps">
-                <summary>See the reasoning</summary>
-                <p>
-                  <Rich s={t.explanation} />
-                </p>
-              </details>
-            )}
+            <details className="steps">
+              <summary>See the reasoning</summary>
+              <p>
+                <Rich s={t.explanation} />
+              </p>
+            </details>
           </>
         ) : (
           <>
             <pre className="py-pair">{l.demo}</pre>
             <OriginalOutput l={l} />
             <p>
-              <Rich s={device ? t.steps[2] : t.steps[0]} />
+              <Rich s={t.steps[0]} />
             </p>
           </>
         )}

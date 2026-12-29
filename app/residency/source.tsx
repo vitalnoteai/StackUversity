@@ -26,6 +26,7 @@ export function Reader({
   draft: d,
   update: u,
   finish,
+  coach,
   practiceTrace,
 }: Props & { practiceTrace?: Trace }) {
   const t = practiceTrace ?? traces[work.i],
@@ -37,7 +38,11 @@ export function Reader({
     [line, go] = useState(1),
     [find, needle] = useState(""),
     [attempt, retry] = useState(0),
-    [feedback, show] = useState("");
+    [feedback, setFeedback] = useState("");
+  function show(message: string) {
+    setFeedback(message);
+    if (message) coach?.();
+  }
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let active = true;

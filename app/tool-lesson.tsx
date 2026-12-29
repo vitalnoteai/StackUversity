@@ -1,9 +1,14 @@
 import { ArrowRight, BookOpen, Lightbulb, Play } from "lucide-react";
 import {
   firstRun,
+  challengeInfo,
+  challengeParts,
+  changedExample,
+  controlOptions,
   practiceCases,
   walkthrough,
 } from "../course/paths/practice-lesson";
+import { useTeacher } from "./teacher";
 import { Figure } from "./operations";
 import { useMemo, useRef, useState } from "react";
 import { type Objective } from "../course/paths/program";
@@ -15,8 +20,6 @@ import {
   guide,
   pathway,
   readResult,
-  sequenceNames,
-  same,
   type Result,
 } from "../course/paths/sequence";
 import { incident } from "../course/paths/labs";
@@ -266,34 +269,90 @@ export function ToolGuide({
   return <Practice key={o.id} o={o} go={go} />;
 }
 
-// Local scratch work only. Practice has no access to the learner's saved
-// answers, the progression callbacks or the assessment records.
+function fieldName(k: string) {
+  return k.replace(/([A-Z])/g, " $1").replace("I D", "ID");
+}
+
+// Extra tool-specific exercises are available without leaving the sandbox.
+// They never gate the challenge or write into a saved task.
+function ToolDrills({ o }: { o: Objective }) {
+  const walk = walkthrough(o),
+    first = firstRun(o);
+  const [choice, pick] = useState("");
+  const [value, edit] = useState("");
+  const [checked, check] = useState(false);
+  const teacher = useTeacher();
+  return (
+    <details>
+      <summary>Optional · More with {o.name}</summary>
+      <p>{walk.prompt}</p>
+      {walk.question && <h3>{walk.question}</h3>}
+      <div className="st-actions">
+        {walk.options.map((item) => (
+          <button
+            className="secondary"
+            aria-pressed={choice === item}
+            key={item}
+            onClick={() => {
+              pick(item);
+              if (item !== walk.result)
+                teacher.hint([
+                  "Identify the starting state and what changed.",
+                  "Follow the operation once. Which option describes its effect?",
+                ]);
+              else teacher.clear();
+            }}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+      {choice === walk.result && <p>Correct.</p>}
+      <form
+        className="st-review"
+        onSubmit={(e) => {
+          e.preventDefault();
+          check(true);
+          if (!first.matches(value))
+            teacher.hint([
+              "Check the wording and the form of the requested result.",
+              "Compare the names, values and punctuation to the input. Preserve capitalization in identifiers.",
+            ]);
+          else teacher.clear();
+        }}
+      >
+        <label>
+          {first.prompt}
+          <input
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={value}
+            maxLength={180}
+            onChange={(e) => {
+              edit(e.target.value);
+              check(false);
+            }}
+          />
+        </label>
+        <button className="secondary" disabled={!value.trim()}>
+          Check extra exercise
+        </button>
+        {checked && first.matches(value) && <p>Correct.</p>}
+      </form>
+      {teacher.popup}
+    </details>
+  );
+}
+
 function Practice({ o, go }: { o: Objective; go: (part: number) => void }) {
-  const g = guide(o);
-  const walk = walkthrough(o);
-  const first = firstRun(o);
   const cases = useMemo(() => practiceCases(o), [o]);
-  const [page, move] = useState(0);
-  const [drafts, write] = useState<Result[]>([{}, {}, {}, {}]);
-  const [checked, check] = useState([false, false, false, false]);
-  const sample = cases[page - 2];
-  const answers = drafts[page];
-  const fields = sample ? Object.keys(sample.expected) : ["answer"];
-  const missed = sample
-    ? fields.filter((k) => !same(sample.expected[k], answers[k]))
-    : [];
-  const right =
-    page === 0
-      ? answers.answer === walk.result
-      : page === 1
-        ? first.matches(String(answers.answer ?? ""))
-        : !missed.length;
-  function mark(value: boolean) {
-    check(checked.map((v, i) => (i === page ? value : v)));
-  }
-  function edit(key: string, value: string) {
-    write(drafts.map((v, i) => (i === page ? { ...v, [key]: value } : v)));
-    mark(page === 0);
+  const [sample, setSample] = useState(cases[0]);
+  const [previous, compare] = useState<typeof sample>();
+  function change(next: typeof sample) {
+    compare(sample);
+    setSample(next);
   }
   return (
     <div className="split workbook basics">
@@ -301,127 +360,88 @@ function Practice({ o, go }: { o: Objective; go: (part: number) => void }) {
         <div className="tag">
           <Play /> Practice · Ungraded
         </div>
-        <div className="lesson-track" aria-label="Practice examples">
-          {sequenceNames.map((name, i) => (
+        <h2>{sample.title}</h2>
+        <p>{sample.rule}</p>
+        <div className="st-review">
+          <div className="st-actions">
+            {(["n", "b", "mode"] as const).map((key, i) => {
+              const options = controlOptions(cases, sample, key);
+              if (options.length < 2) return null;
+              return (
+                <label key={key}>
+                  {key === "mode"
+                    ? "Test condition"
+                    : sample.labels[i] || "Input " + (i + 1)}
+                  <select
+                    value={sample.controls[key]}
+                    onChange={(e) =>
+                      change(
+                        options.find(
+                          (v) => v.controls[key] === Number(e.target.value),
+                        )!,
+                      )
+                    }
+                  >
+                    {options.map((v) => (
+                      <option key={v.controls[key]} value={v.controls[key]}>
+                        {key === "mode"
+                          ? v.controls.mode
+                            ? "Changed"
+                            : "Baseline"
+                          : v.controls[key]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              );
+            })}
+          </div>
+          <Figure input={sample.input} title={sample.title} />
+          <code className="lesson-case">{sample.input}</code>
+          <div className="st-actions">
             <button
-              key={name}
-              aria-pressed={page === i}
-              onClick={() => move(i)}
+              className="secondary"
+              onClick={() => change(changedExample(cases, sample))}
             >
-              {i + 1}. {name}
+              Change input
             </button>
-          ))}
-        </div>
-        <h2>{sample?.title ?? sequenceNames[page]}</h2>
-        {page === 0 ? (
-          <>
-            <p>{walk.prompt}</p>
-            {walk.question && <h3>{walk.question}</h3>}
-            <div className="st-actions">
-              {walk.options.map((value) => (
-                <button
-                  className="secondary"
-                  key={value}
-                  aria-pressed={answers.answer === value}
-                  onClick={() => edit("answer", value)}
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
-          </>
-        ) : (
-          <>
-            {sample ? (
-              <>
-                <p>{sample.rule}</p>
-                <Figure input={sample.input} title={sample.title} />
-                <code className="lesson-case">{sample.input}</code>
-              </>
-            ) : (
-              <p>{first.prompt}</p>
-            )}
-            <form
-              key={page}
-              className="st-review"
-              onSubmit={(e) => {
-                e.preventDefault();
-                mark(true);
+            <button
+              className="link"
+              onClick={() => {
+                setSample(cases[0]);
+                compare(undefined);
               }}
             >
-              {fields.map((k) => (
-                <label key={k}>
-                  {sample
-                    ? k.replace(/([A-Z])/g, " $1").replace("I D", "ID")
-                    : "Your answer"}
-                  <input
-                    type="text"
-                    autoCorrect="off"
-                    autoComplete="off"
-                    spellCheck={false}
-                    autoCapitalize="off"
-                    maxLength={sample ? 120 : 180}
-                    value={answers[k] ?? ""}
-                    onChange={(e) => edit(k, e.target.value)}
-                  />
-                </label>
-              ))}
-              <button
-                className="primary"
-                disabled={fields.some((k) => !String(answers[k] ?? "").trim())}
-              >
-                Check practice
-              </button>
-            </form>
-          </>
-        )}
-        <div role="status">
-          {checked[page] &&
-            (right
-              ? "Correct. "
-              : sample
-                ? "Try again. Check " + missed.join(", ") + " against the rule."
-                : page === 0
-                  ? "Try again. Trace the input through the action and compare the possible outcomes."
-                  : "Try again. Check the example and the requested format.")}
+              Reset example
+            </button>
+          </div>
         </div>
-        {sample && checked[page] && (
-          <details key={page}>
-            <summary>Compare with the practice result</summary>
-            <pre className="py-output">
-              {Object.entries(sample.expected)
-                .map(([name, value]) => name + " = " + value)
-                .join("\n")}
-            </pre>
-          </details>
-        )}
-        {page < 3 && (
-          <button className="secondary" onClick={() => move(page + 1)}>
-            Next · {sequenceNames[page + 1]}
-          </button>
-        )}
       </section>
       <section className="card learn">
         <div className="tag">
-          <Lightbulb /> Pro tip
+          <Lightbulb /> Worked result
+        </div>
+        <div className="py-output" aria-live="polite">
+          {Object.entries(sample.expected).map(([field, value], i) => (
+            <div key={field}>
+              <strong>
+                {fieldName(field)} · {value}
+              </strong>
+              {previous && previous.expected[field] !== value && (
+                <small> Previously {previous.expected[field]}</small>
+              )}
+              <p>{sample.hints[i]}</p>
+            </div>
+          ))}
         </div>
         <p>
-          Use the same method on a different example. You can revisit any of the
-          four steps. These answers stay separate from the challenge.
-        </p>
-        <details>
-          <summary>Walk through a worked example</summary>
-          <p>{incident(o).example}</p>
-          <p>{g.steps.join(" → ")}</p>
-        </details>
-        <h3>Up next</h3>
-        <p>
-          Check your understanding, repair a result and try a new input. Then
-          apply the skill in the practical and collect evidence for review.
+          Change an input to see how it affects the result. Nothing here changes
+          your saved work.
         </p>
         <button className="primary advance" onClick={() => go(2)}>
           Start challenge <ArrowRight size={17} />
         </button>
+        <ToolDrills o={o} />
       </section>
     </div>
   );
@@ -436,91 +456,112 @@ export function ToolLesson({
   completed,
   previousNote,
 }: Props) {
-  const g = guide(o),
-    path = pathway(o),
-    heading = useRef<HTMLHeadingElement>(null);
   const progress = d.sequence || {};
-  const done: number = Number.isInteger(progress.done)
-    ? Math.max(0, Math.min(4, progress.done))
-    : 0;
-  const [page, show] = useState(done);
-  const [feedback, set] = useState<string[]>([]),
-    [loading, wait] = useState(false);
-  const index = page === 3 ? 1 : 0;
-  const legacy =
-    !!d.sequence &&
-    !progress.practiceVersion &&
-    !!(progress.repair || progress.done >= 3);
-  const lab = incident(o, index, legacy);
-  const key = index ? "transfer" : "repair",
-    answers: Result = progress[key] || {};
-  const current = useRef({ progress, d, update });
-  current.current = { progress, d, update };
-  const save = (p: any, extra = {}) =>
+  const {
+    variant,
+    legacy,
+    key,
+    step,
+    firstRun: resume,
+  } = challengeInfo(progress);
+  const lab = incident(o, variant, legacy);
+  const fields = Object.keys(lab.expected);
+  const answers: Result = progress[key] || {};
+  const [loading, wait] = useState(false);
+  const [error, report] = useState("");
+  const teacher = useTeacher();
+  const current = useRef(d);
+  current.current = d;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const path = pathway(o);
+  const completedCase = step === 2;
+  const savedShortAnswer =
+    resume || (completedCase && progress.finishedShortAnswer);
+  function save(p: Record<string, unknown>, extra = {}) {
     update({
       workspaceEdition: d.sequence ? d.workspaceEdition : 1,
-      sequence: { ...progress, practiceVersion: legacy ? undefined : 2, ...p },
+      sequence: {
+        ...progress,
+        ...(resume ? {} : { practiceVersion: 3, variant, legacy }),
+        ...p,
+      },
       ...extra,
     });
-  const move = (n: number) => {
-    set([]);
-    show(n);
+  }
+  function advance() {
+    teacher.clear();
+    report("");
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
       heading.current?.scrollIntoView({ block: "start" });
     });
-  };
-  const pass = (p = {}, extra = {}) => {
-    const snapshot =
-      page === 1
-        ? { passedAnswer: progress.answer }
-        : page === 2 || page === 3
-          ? { [key + "Passed"]: (p as Record<string, unknown>)[key] }
-          : {};
-    save({ ...p, ...snapshot, done: Math.max(done, page + 1) }, extra);
-    move(page + 1);
-  };
-  const options = o.right
-    ? [o.wrong!, o.right]
-    : [g.steps[0], g.steps[2], g.steps[1]];
-  if ((o.id.charCodeAt(o.id.length - 1) + o.area) % 2) options.reverse();
-  const previous = o.right || g.steps[1];
-  const wrong = () => {
-    const clue = g.hint.toLowerCase().includes(g.answer.trim().toLowerCase())
-      ? "Trace the example in Practice. Which input changed in this question?"
-      : g.hint;
-    set(["Try again. " + clue]);
-    save({ retries: (progress.retries || 0) + 1 });
-  };
-  const grade = (v: Result) => {
-    const misses = diagnose(o, index, v, legacy);
-    if (misses.length) {
-      set(misses);
-      save({ [key]: v, retries: (progress.retries || 0) + 1 });
-    } else pass({ [key]: v });
-  };
+  }
+  function check(values: Result, fromFile = false) {
+    const mistakes = diagnose(o, variant, values, legacy);
+    const firstMiss = mistakes.find((m) => m.startsWith(fields[0] + " · "));
+    // One exercise has two parts. The learner can also supply both in one file.
+    const finish = fromFile || step === 1;
+    const miss = finish ? mistakes[0] : firstMiss;
+    const submitted = { [key]: values };
+    const meta = { attempts: (d.attempts || 0) + 1 };
+    if (miss) {
+      const k = fields.findIndex((name) => miss.startsWith(name + " · "));
+      teacher.hint([
+        k === 0 && lab.title.endsWith("rebuild the target graph")
+          ? "Trace the requested chain from its oldest dependency toward the target. Look for the first outdated output."
+          : lab.hints[k] || "Compare the submitted fields with the input.",
+        "Trace the rule on the same input from the beginning. Check " +
+          fieldName(fields[k] || fields[0]) +
+          " before moving on.",
+        "Check the requested units and keep identifiers, path names and leading zeros exactly as written.",
+      ]);
+      save(
+        {
+          ...submitted,
+          retries: (progress.retries || 0) + 1,
+          interpreted: !firstMiss,
+          ...(!firstMiss ? { done: Math.max(progress.done || 0, 2) } : {}),
+        },
+        meta,
+      );
+      return;
+    }
+    save(
+      {
+        ...submitted,
+        guided: true,
+        interpreted: true,
+        done: finish ? 4 : Math.max(progress.done || 0, 2),
+        ...(finish ? { [key + "Passed"]: values } : {}),
+      },
+      { ...meta, correct: true },
+    );
+    advance();
+  }
   async function load(file?: File) {
     if (!file) return;
     wait(true);
     try {
       if (file.size > 8000) throw Error("Use just the small case JSON file.");
-      const v = readResult(o, index, await file.text(), legacy);
+      const v = readResult(o, variant, await file.text(), legacy);
       if (!heading.current) return;
-      if (current.current.progress !== progress && current.current.d !== d)
+      if (current.current !== d)
         throw Error(
           "The exercise changed while reading. Select your file again.",
         );
-      grade(v);
+      report("");
+      check(v, true);
     } catch (e) {
-      set([
+      report(
         e instanceof SyntaxError
           ? "Use valid JSON. Keep the assignment, scenario and input unchanged."
           : (e as Error).message,
-      ]);
+      );
     } finally {
       wait(false);
     }
   }
+  const g = guide(o);
   return (
     <>
       <Path
@@ -529,128 +570,99 @@ export function ToolLesson({
         completed={completed}
         previousNote={previousNote}
       />
-      <div className="lesson-track" aria-label="Practice stages">
-        {sequenceNames.map((n, i) => (
-          <button
-            key={n}
-            disabled={loading || i > done}
-            aria-pressed={page === i}
-            onClick={() => move(i)}
-          >
-            {i < done ? "✓ " : i + 1 + ". "}
-            {n}
-          </button>
-        ))}
-      </div>
       <h2 tabIndex={-1} ref={heading}>
-        {sequenceNames[page] || "Practice complete"}
+        {completedCase
+          ? "Challenge complete"
+          : savedShortAnswer
+            ? "Resume your saved answer"
+            : lab.title}
       </h2>
-      {page === 0 && (
+      {savedShortAnswer && !completedCase && (
         <>
-          <h3>{o.doc ? "Predict the outcome" : "Trace the method"}</h3>
           <p>
-            {o.doc
-              ? "Consider this scenario. No outside setup is needed. " + o.task
-              : "After “" +
-                g.steps[0] +
-                "”, which step prepares you for “" +
-                g.steps[2] +
-                "”?"}
+            You already completed the first part in an earlier lesson. Finish
+            the question you started.
           </p>
-          <div className="st-actions">
-            {options.map((v, i) => (
-              <button
-                key={i}
-                className="secondary"
-                onClick={() => {
-                  const attempt = {
-                    attempts: (d.attempts || 0) + 1,
-                    correct: !!d.correct || v === previous,
-                  };
-                  if (v === previous) pass({ guided: true }, attempt);
-                  else {
-                    save({ retries: (progress.retries || 0) + 1 }, attempt);
-                    set([
-                      "Trace the starting input and the requested result. Which action connects them?",
-                    ]);
-                  }
-                }}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-      {page === 1 && (
-        <>
-          <div className="jr-note">
-            ✓ {previous} · {g.steps.join(" → ")}
-          </div>
-          <p>{g.question}</p>
           <form
             className="st-review"
             onSubmit={(e) => {
               e.preventDefault();
-              correctAnswer(o, progress.answer || "") ? pass() : wrong();
+              if (correctAnswer(o, progress.answer || "")) {
+                save({
+                  passedAnswer: progress.answer,
+                  finishedShortAnswer: true,
+                  done: 4,
+                });
+                advance();
+              } else {
+                teacher.hint([
+                  "Identify the input in your saved question. Which operation does it request?",
+                  "Check the format and casing of your response. Keep only the requested value.",
+                ]);
+                save({ retries: (progress.retries || 0) + 1 });
+              }
             }}
           >
             <label>
-              Your answer
+              {g.question}
               <input
                 type="text"
-                autoCorrect="off"
                 autoComplete="off"
-                spellCheck={false}
                 autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
                 maxLength={180}
                 value={progress.answer ?? ""}
-                onChange={(e) => {
-                  set([]);
-                  save({ answer: e.target.value });
-                }}
+                onChange={(e) => save({ answer: e.target.value })}
               />
             </label>
-            <button disabled={!progress.answer?.trim()} className="primary">
+            <button className="primary" disabled={!progress.answer?.trim()}>
               Check answer
             </button>
           </form>
         </>
       )}
-      {(page === 2 || page === 3) && (
+      {!savedShortAnswer && !completedCase && (
         <>
-          {page === 2 ? (
-            <div className="jr-note">
-              ✓ {o.name} · {progress.passedAnswer || progress.answer} ·{" "}
-              {g.steps[2]}
-            </div>
-          ) : (
-            <p>
-              ✓ First case passed. Repeat with changed inputs and no worked
-              solution.
-            </p>
-          )}
-          <small>Pathway challenge · {lab.title}</small>
-          <h3>{page === 2 ? "Repair the result" : "New input"}</h3>
           <p>{lab.rule}</p>
-          {page === 2 && (
-            <details>
-              <summary>Review a worked example</summary>
-              <p>{lab.example}</p>
-            </details>
-          )}
           <Figure title={lab.title} input={lab.input} />
           <code className="lesson-case">{lab.input}</code>
+          <div className="lesson-track" aria-label="Challenge parts">
+            {challengeParts.map((part, i) => (
+              <button
+                key={part}
+                aria-pressed={i === step}
+                disabled={loading || i >= step}
+                onClick={() => {
+                  save({ interpreted: false });
+                  advance();
+                }}
+              >
+                {i < step ? "✓ " : i + 1 + ". "}
+                {part}
+              </button>
+            ))}
+          </div>
+          {step === 1 && (
+            <p>
+              ✓ {fieldName(fields[0])} · {answers[fields[0]]}
+            </p>
+          )}
+          <p>
+            {step === 0
+              ? "Read the input and work out the first value."
+              : "Use the same input to finish the result."}
+          </p>
           <form
             className="st-review"
             onSubmit={(e) => {
               e.preventDefault();
-              grade(answers);
+              check(answers);
             }}
           >
-            {Object.keys(lab.expected).map((k) => (
+            {(step === 0 ? fields.slice(0, 1) : fields.slice(1)).map((k) => (
               <label key={k}>
-                {k.replace(/([A-Z])/g, " $1").replace("I D", "ID")}
+                {fieldName(k)}
                 <input
                   type="text"
                   autoComplete="off"
@@ -661,29 +673,28 @@ export function ToolLesson({
                   value={answers[k] ?? ""}
                   disabled={loading}
                   onChange={(e) => {
-                    set([]);
+                    report("");
                     save({ [key]: { ...answers, [k]: e.target.value } });
                   }}
                 />
               </label>
             ))}
-            <button type="submit" disabled={loading} className="primary">
-              Run checks
+            <button className="primary" disabled={loading}>
+              {step === 0 ? "Check interpretation" : "Check result"}
             </button>
           </form>
           <details>
             <summary>Use the same case in a file</summary>
             <p>
-              Fill only the answers in the downloaded file. Keep IDs as strings,
-              including leading zeros. File checks run here. Your answer fields
-              save with your draft. Leave out private data.
+              Enter both parts in the downloaded file. Keep IDs as strings,
+              including leading zeros. Only your answers are saved.
             </p>
             <button
               className="secondary"
               onClick={() =>
                 download(
-                  o.id + "-case-" + index + ".json",
-                  JSON.stringify(assignment(o, index, legacy), null, 2),
+                  o.id + "-case-" + variant + ".json",
+                  JSON.stringify(assignment(o, variant, legacy), null, 2),
                 )
               }
             >
@@ -702,36 +713,39 @@ export function ToolLesson({
               />
             </label>
           </details>
+          {error && (
+            <div className="jr-note" role="alert">
+              {error}
+            </div>
+          )}
         </>
       )}
-      {feedback.length > 0 && (
-        <div className="jr-note" role="alert">
-          {feedback.map((m, i) => (
-            <div key={i}>{m}</div>
-          ))}
-        </div>
-      )}
-      {page === 4 && (
+      {completedCase && (
         <>
           <p>
-            Both cases passed. These checks cover practice only. Apply the skill
-            in the free workspace and save its run record for independent
-            review.
+            Your challenge is complete. Apply the skill in the free workspace
+            and save evidence for independent review.
           </p>
           <details>
-            <summary>Review both runs</summary>
-            {[0, 1].map((i) => (
-              <div key={i}>
-                <code>{incident(o, i, legacy).input}</code>
-                <code>
-                  {JSON.stringify(
-                    i ? progress.transferPassed : progress.repairPassed,
-                    null,
-                    2,
-                  )}
-                </code>
-              </div>
-            ))}
+            <summary>Review your work</summary>
+            {progress.passedAnswer && (
+              <>
+                <p>{g.question}</p>
+                <code>{progress.passedAnswer}</code>
+              </>
+            )}
+            {(["repair", "transfer"] as const).map((name, i) => {
+              const result = progress[name + "Passed"] || progress[name];
+              if (!result) return null;
+              return (
+                <div key={name}>
+                  <code className="lesson-case">
+                    {incident(o, i, legacy).input}
+                  </code>
+                  <pre>{JSON.stringify(result, null, 2)}</pre>
+                </div>
+              );
+            })}
           </details>
           <p>{carry(o)}</p>
           <div className="st-actions">
@@ -749,19 +763,13 @@ export function ToolLesson({
           </div>
         </>
       )}
-      {done > page && (
-        <button className="link" onClick={() => move(done)}>
-          {done === 4
-            ? "View completed practice"
-            : "Resume · " + sequenceNames[done]}
-        </button>
-      )}
-      {page < 4 && (
+      {!completedCase && (
         <details>
           <summary>Free setup and reference</summary>
           <Access o={o} />
         </details>
       )}
+      {teacher.popup}
     </>
   );
 }

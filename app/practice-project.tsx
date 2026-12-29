@@ -14,6 +14,7 @@ import { exampleKit } from "../course/deployments";
 import solutions from "../course/solutions.json";
 import { Editor } from "./editor";
 import { execute } from "./lab";
+import { usePracticeCoach } from "./teacher";
 
 type Drill = [goal: string, input: string, result: string];
 const extensions: Record<string, Drill> = {
@@ -262,6 +263,61 @@ const originals: Record<string, [string, string]> = {
   ],
 };
 
+const prototypes: Record<
+  string,
+  { python?: string; js?: string; note: string; expected: number }
+> = {
+  "4-invention": {
+    note: "The example totals the bins. Try a different number of bins, then explore your own restock rule.",
+    python: `def solve(line):
+    counts = [int(x) for x in line.split(",")]
+    return sum(counts)`,
+    expected: 13,
+  },
+  "11-invention": {
+    note: "The starting cart counts every event. Remove the second request and compare the totals.",
+    python: `def solve(line):
+    version, *events = line.split()
+    return sum(int(event.split(":")[1]) for event in events)`,
+    js: `function solve(line) {
+  const [version, ...events] = line.split(" ");
+  return events.reduce((sum, e) => sum + Number(e.split(":")[1]), 0);
+}`,
+    expected: 7,
+  },
+  "20-invention": {
+    note: "The example predicts the mean. Try a sudden spike in the last count and inspect its effect.",
+    js: `function solve(line) {
+  return tf.tidy(() => {
+    const history = tf.tensor1d(JSON.parse(line));
+    return history.mean().arraySync();
+  });
+}`,
+    expected: 5.5,
+  },
+  "24-invention": {
+    note: "The example measures mean wait in arrival order. Change the last job’s length and see who has to wait for it.",
+    python: `def solve(line):
+    jobs = [int(x) for x in line.split(",")]
+    time = 0
+    waits = []
+    for job in jobs:
+        waits.append(time)
+        time += job
+    return sum(waits) / len(waits)`,
+    js: `function solve(line) {
+  const jobs = line.split(",").map(Number);
+  let time = 0, total = 0;
+  for (const job of jobs) {
+    total += time;
+    time += job;
+  }
+  return total / jobs.length;
+}`,
+    expected: 9,
+  },
+};
+
 export function practiceProject(n: Entry, platform?: Platform) {
   let p: Project,
     cases: string[][] = [],
@@ -275,7 +331,6 @@ export function practiceProject(n: Entry, platform?: Platform) {
       "Extend the worked program. " +
       operation +
       " Follow the new command with one space and its arguments. Keep ordinary calls working and add a regression test in checks.py.";
-    p.input = x;
     cases = [[x, y]];
     p.files["main.py"] +=
       "\noriginal = solve\ndef solve(line):\n    # Add your new command here.\n    return original(line)\n";
@@ -285,7 +340,19 @@ export function practiceProject(n: Entry, platform?: Platform) {
     p = startOriginal(b, platform ?? b.languages[0], "Practice");
     [goal, p.input] = originals[b.id];
     start = homefile(p.platform);
-    p.files["checks." + (p.platform === "Python" ? "py" : "js")] = "";
+    // A runnable baseline lets the learner compare the change before writing
+    // independent tests. Each model uses practice inputs only.
+    const python = p.platform === "Python";
+    const model = prototypes[b.id];
+    p.files[start] = python ? model.python! : model.js!;
+    p.files[python ? "checks.py" : "checks.js"] = python
+      ? "assert solve(" + JSON.stringify(p.input) + ") == " + model.expected
+      : "if ((await solve(" +
+        JSON.stringify(p.input) +
+        ")) !== " +
+        model.expected +
+        ") throw Error('Review the baseline on the original input.')";
+    goal = model.note + " " + goal;
     if (b.id === "11-invention")
       p.files[p.platform === "Python" ? "requests_local.py" : "requests.js"] =
         "";
@@ -297,7 +364,6 @@ export function practiceProject(n: Entry, platform?: Platform) {
       if (d.key === "container") p.files["labels.json"] = "{}";
     } else {
       const [operation, x, y] = deployments[d.key];
-      p.input = x;
       cases = [[x, y]];
       start = homefile(p.platform);
       goal = operation + " Keep the original behavior and add a test.";
@@ -320,6 +386,7 @@ export function PracticeProject({ n, log, save }: Props) {
   const [output, show] = useState(""),
     [page, preview] = useState(""),
     [busy, wait] = useState(false);
+  const coach = usePracticeCoach();
   const stop = useRef(() => {});
   useEffect(() => () => stop.current(), []);
   function write(delta: Partial<Project>) {
@@ -343,6 +410,7 @@ export function PracticeProject({ n, log, save }: Props) {
       buildProgram(project, test ? "test" : "run", checks),
       (message) => {
         wait(false);
+        coach.inspect(message, p.platform, true);
         show(message.replace(/^OK\n/, ""));
       },
       show,
@@ -351,6 +419,7 @@ export function PracticeProject({ n, log, save }: Props) {
   const web = p.platform === "Web";
   return (
     <>
+      {coach.popup}
       <h2>
         {n.independent
           ? "Prototype a small project"
@@ -359,12 +428,26 @@ export function PracticeProject({ n, log, save }: Props) {
             : "Rehearse a deployment"}
       </h2>
       <p>{goal}</p>
+      {cases.length > 0 && (
+        <p>
+          Run the supplied example first. Explore another input, then try the
+          extension in this workspace.
+        </p>
+      )}
       {cases.map(([x, y]) => (
         <div className="st-sample" key={x}>
           <small>Practice input</small>
           <code>{x}</code>
           <small>Expected</small>
           <code>{y}</code>
+          <button
+            type="button"
+            className="link"
+            disabled={busy}
+            onClick={() => write({ input: x })}
+          >
+            Use this input
+          </button>
         </div>
       ))}
       {languages && languages.length > 1 && (
@@ -459,6 +542,21 @@ export function PracticeProject({ n, log, save }: Props) {
       <div className="actions">
         <button className="primary" disabled={busy} onClick={() => run(false)}>
           {web ? "Preview" : "Run code"}
+        </button>
+        <button
+          className="link"
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            edit({});
+            pick(start);
+            show("");
+            preview("");
+            coach.clear();
+            save(key, { ...saved, [p.platform]: {} });
+          }}
+        >
+          Reset practice
         </button>
         {!web && (
           <button

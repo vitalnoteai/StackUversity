@@ -51,7 +51,9 @@ import {
   planning,
   type Objective,
 } from "../course/paths/program";
-import { warmups } from "../course/paths/practice-lesson";
+import { experiments } from "../course/paths/practice-prep";
+import { challengeParts, challengeInfo } from "../course/paths/practice-lesson";
+import { useTeacher } from "./teacher";
 import { preparation, prepKey, correct } from "../course/paths/preparation";
 import { Examiner, SubmissionForm, type Summary } from "./field-review";
 import { api, dateText } from "./client";
@@ -67,7 +69,6 @@ import {
   exercise,
   pathway,
   carry,
-  sequenceNames,
   hasLegacyAccess,
 } from "../course/paths/sequence";
 type Context = {
@@ -99,7 +100,7 @@ function state(o: Objective, c: Context) {
     return n === total(o)
       ? d.sequence?.done === 4
         ? missing(o, d) || "Practice complete"
-        : "Apply complete · finish guided checks"
+        : "Apply complete · finish the challenge"
       : "Apply " + n + "/" + total(o);
   }
   if (
@@ -111,7 +112,12 @@ function state(o: Objective, c: Context) {
       ? "Practice complete"
       : d.sequence.done === 4
         ? "Ready for Apply"
-        : "Practice " + d.sequence.done + "/4";
+        : "Challenge · Part " +
+          (challengeInfo(d.sequence).firstRun ||
+          challengeInfo(d.sequence).step === 1
+            ? 2
+            : 1) +
+          " of 2";
   if (d.fileCheck?.name) return "Artifact practiced";
   if (d.trials?.length) return "Simulation started";
   return o.retired
@@ -291,8 +297,8 @@ export function ProgressWork({
             method: criteria(o, true),
             previousObjective: pathway(o).prior?.id,
             practice: {
-              stages: sequenceNames,
-              completed: attempt(o, c.log).sequence?.done || 0,
+              stages: challengeParts,
+              completed: challengeInfo(attempt(o, c.log).sequence).step,
               application: exercise(o),
               challengesPassed: earned(o, currentWork(o, c.log)),
               challengesAssigned: total(o),
@@ -430,11 +436,22 @@ function Primer({
     [placing, test] = useState(false);
   const [name, guide, q, a, hint] = p.steps[ix];
   const passed = result === "correct";
-  const [part, switchPart] = useState(() => (value ? 2 : 0));
-  const [prediction, predict] = useState("");
-  const [checked, check] = useState(false);
-  const [task, good, why] = warmups[p.id][ix];
+  // Existing placement and typed-answer drafts can resume the original
+  // question without having to repeat its interpretation.
+  const [interpreted, setInterpreted] = useState(
+    () =>
+      !!value || (!old?.done && pending?.step === ix && !!pending?.interpreted),
+  );
+  const [part, switchPart] = useState(() => (interpreted ? 2 : 0));
+  const teacher = useTeacher();
+  const [sample, choose] = useState(0);
+  const experiment = experiments[p.id][ix];
+  const [input, output] = experiment.run(experiment.values[sample]);
+  const why = experiment.method;
+  const choices =
+    ix % 2 ? [...experiment.choices].reverse() : experiment.choices;
   function navigate(next: number, placement = false) {
+    teacher.clear();
     switchPart(next);
     test(placement);
     window.scrollTo(0, 0);
@@ -482,8 +499,8 @@ function Primer({
               <strong>Try it in three steps</strong>
               <ol>
                 <li>Read the example.</li>
-                <li>Test your idea in practice.</li>
-                <li>Answer a new question to move on.</li>
+                <li>Change an input in practice.</li>
+                <li>Interpret and solve a new problem.</li>
               </ol>
             </div>
             <button className="primary advance" onClick={() => navigate(1)}>
@@ -504,51 +521,43 @@ function Primer({
               <Play /> Practice · Ungraded
             </div>
             <h2>{name}</h2>
-            <pre className="py-pair">{task}</pre>
-            <form
-              className="st-review"
-              onSubmit={(e) => {
-                e.preventDefault();
-                check(true);
-              }}
-            >
-              <label>
-                Your practice answer
-                <input
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  autoComplete="off"
-                  spellCheck={false}
-                  maxLength={250}
-                  value={prediction}
-                  onChange={(e) => {
-                    predict(e.target.value);
-                    check(false);
-                  }}
-                />
-              </label>
-              <button className="primary" disabled={!prediction.trim()}>
-                Check practice
+            <label className="st-review">
+              {experiment.label}
+              <select
+                value={sample}
+                onChange={(e) => choose(Number(e.target.value))}
+              >
+                {experiment.values.map((value, i) => (
+                  <option value={i} key={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <code className="lesson-case">{input}</code>
+            <div className="st-actions">
+              <button
+                className="secondary"
+                onClick={() => choose((sample + 1) % experiment.values.length)}
+              >
+                Change input
               </button>
-            </form>
-            <div role="status">
-              {checked &&
-                (correct(good, prediction) ? "Correct. " : "Try again. ") + why}
+              <button className="link" onClick={() => choose(0)}>
+                Reset example
+              </button>
             </div>
           </section>
           <section className="card learn">
             <div className="tag">
-              <Lightbulb /> Practice notes
+              <Lightbulb /> Worked result
             </div>
-            <details>
-              <summary>Review the explanation</summary>
-              <p>{guide}</p>
-            </details>
-            {p.id === "files" && ix === 0 && <FirstFile />}
-            <p>
-              Try as often as you like. Your answer to the challenge is saved
-              separately.
-            </p>
+            <pre className="py-output" aria-live="polite">
+              {output}
+            </pre>
+            <p>{why}</p>
+            {p.id === "files" && ix === 0 && (
+              <FirstFile filename={output} key={output} />
+            )}
             <button className="primary advance" onClick={() => navigate(2)}>
               Start challenge <ArrowRight size={17} />
             </button>
@@ -561,76 +570,120 @@ function Primer({
             {placing ? "Placement" : "Challenge"} · {ix + 1} of {p.steps.length}
           </div>
           <h2>{name}</h2>
-          <form
-            className="st-review"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (passed) {
-                if (ix === p.steps.length - 1) {
-                  finish();
-                  return;
-                }
-                move(ix + 1);
-                predict("");
-                check(false);
-                navigate(placing ? 2 : 0, placing);
-                tell("");
-                enter("");
-                return;
-              }
-              if (!correct(a, value)) {
-                tell("Try again. " + why);
-                test(false);
-                return;
-              }
-              tell("correct");
-              save(key, {
-                step: ix + 1,
-                done: old?.done || ix === p.steps.length - 1,
-                edition,
-              });
-            }}
-          >
-            <label>
-              {q}
-              <input
-                key={ix}
-                autoCapitalize="off"
-                autoCorrect="off"
-                disabled={passed}
-                value={value}
-                maxLength={250}
-                onChange={(e) => {
-                  const typed = e.target.value;
-                  enter(typed);
-                  if (!old?.done) save(draftKey, { step: ix, typed });
-                }}
-              />
-            </label>
-            <div role="status">{passed ? "Correct. " + hint : result}</div>
-            <div className="st-actions">
-              <button className="primary" disabled={!value.trim()}>
-                {passed
-                  ? ix === p.steps.length - 1
-                    ? "Continue"
-                    : "Next"
-                  : "Check"}
+          <p>{experiment.situation}</p>
+          {!placing && !interpreted && !passed ? (
+            <>
+              <h3>1. Interpret</h3>
+              <p>{experiment.question}</p>
+              <div className="st-actions">
+                {choices.map((choice) => (
+                  <button
+                    key={choice}
+                    className="secondary"
+                    onClick={() => {
+                      if (choice !== experiment.choices[0]) {
+                        teacher.hint([why, experiment.tip]);
+                        return;
+                      }
+                      teacher.clear();
+                      setInterpreted(true);
+                      if (!old?.done)
+                        save(draftKey, {
+                          step: ix,
+                          typed: value,
+                          interpreted: true,
+                        });
+                    }}
+                  >
+                    {choice}
+                  </button>
+                ))}
+              </div>
+              <button className="link" onClick={() => navigate(2, true)}>
+                Try placement without help
               </button>
-              {!passed && (
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => {
+            </>
+          ) : (
+            <>
+              {!placing && !passed && <h3>2. Perform</h3>}
+              <form
+                className="st-review"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (passed) {
+                    if (ix === p.steps.length - 1) {
+                      finish();
+                      return;
+                    }
+                    move(ix + 1);
+                    choose(0);
+                    setInterpreted(false);
+                    navigate(placing ? 2 : 0, placing);
                     tell("");
-                    if (placing) navigate(0);
-                    else test(true);
-                  }}
-                >
-                  {placing ? "Show instruction" : "Try placement without help"}
-                </button>
-              )}
-            </div>
-          </form>
+                    enter("");
+                    return;
+                  }
+                  if (!correct(a, value)) {
+                    teacher.hint([experiment.tip, why]);
+                    setInterpreted(true);
+                    test(false);
+                    return;
+                  }
+                  teacher.clear();
+                  tell("correct");
+                  save(key, {
+                    step: ix + 1,
+                    done: old?.done || ix === p.steps.length - 1,
+                    edition,
+                  });
+                }}
+              >
+                <label>
+                  {q}
+                  <input
+                    key={ix}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    disabled={passed}
+                    value={value}
+                    maxLength={250}
+                    onChange={(e) => {
+                      const typed = e.target.value;
+                      enter(typed);
+                      if (!old?.done)
+                        save(draftKey, { step: ix, typed, interpreted });
+                    }}
+                  />
+                </label>
+                <div role="status">{passed ? "Correct. " + hint : result}</div>
+                <div className="st-actions">
+                  <button className="primary" disabled={!value.trim()}>
+                    {passed
+                      ? ix === p.steps.length - 1
+                        ? "Continue"
+                        : "Next"
+                      : "Check"}
+                  </button>
+                  {!passed && (
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => {
+                        tell("");
+                        if (placing) navigate(0);
+                        else test(true);
+                      }}
+                    >
+                      {placing
+                        ? "Show instruction"
+                        : "Try placement without help"}
+                    </button>
+                  )}
+                </div>
+              </form>
+            </>
+          )}
+          {teacher.popup}
           {!placing && !passed && (
             <button className="link" onClick={() => navigate(1)}>
               Revisit practice
@@ -827,7 +880,7 @@ function Application({
       )}
       {stage === 2 && (
         <div className="py-switch" role="group" aria-label="Challenge sections">
-          {["Guided checks", "Apply", "Review"].map((label, i) => (
+          {["Two-part challenge", "Apply", "Review"].map((label, i) => (
             <button
               key={i}
               aria-pressed={part === i}
@@ -1127,7 +1180,7 @@ function Application({
                     " of " +
                     total(o) +
                     " passed"
-                : "Finish the four practice steps to submit"}
+                : "Finish both challenge parts to submit"}
             </button>
           ) : (
             <SubmissionForm o={o} refresh={c.refresh} prior={fingerprint} />

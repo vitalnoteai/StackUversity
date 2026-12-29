@@ -22,6 +22,7 @@ import {
 } from "../course/projects";
 import { Editor } from "./editor";
 import { execute } from "./lab";
+import { usePracticeCoach } from "./teacher";
 import { ExampleInspector, Rich } from "./learning-example";
 import { WorkPractice } from "./residency/work-practice";
 import { PairedPractice } from "./paired-practice";
@@ -562,6 +563,7 @@ function Notebook({
     [prior, compare] = useState("");
   const [busy, wait] = useState(false),
     [page, preview] = useState("");
+  const coach = usePracticeCoach();
   const stop = useRef(() => {});
   useEffect(() => () => stop.current(), []);
   function change(next: string, line: string) {
@@ -587,6 +589,7 @@ function Notebook({
       source,
       (v) => {
         wait(false);
+        coach.inspect(v, platform, !!p);
         show((p ? v.replace(/^OK\n/, "") : v) || "Finished without output.");
       },
       show,
@@ -594,6 +597,7 @@ function Notebook({
   }
   return (
     <>
+      {coach.popup}
       {p?.input && (
         <Editor
           label="Example input"
@@ -765,6 +769,20 @@ export function LessonContent({ n, part, log, save, go, resources }: Props) {
         </section>
       </div>
     );
+  const notebookFirst = !!(n.work || n.ontology);
+  const notebook = (
+    <>
+      <p>
+        <Rich s={sample.change} />
+      </p>
+      <Notebook key={n.id} sample={sample} id={n.id} log={log} save={save} />
+    </>
+  );
+  const activity = n.work ? (
+    <WorkPractice key={n.id} n={n} log={log} save={save} />
+  ) : (
+    <PairedPractice key={n.id} n={n} log={log} save={save} />
+  );
   return (
     <div className="split workbook basics">
       <section className="card learn">
@@ -772,10 +790,25 @@ export function LessonContent({ n, part, log, save, go, resources }: Props) {
           <Code2 />
           Practice · Ungraded
         </div>
-        {n.work ? (
-          <WorkPractice key={n.id} n={n} log={log} save={save} />
+        {notebookFirst ? (
+          <>
+            <h2>
+              {n.ontology
+                ? "Explore a working graph"
+                : "Run a small experiment"}
+            </h2>
+            {notebook}
+            <details className="steps">
+              <summary>
+                {n.ontology
+                  ? "Try another graph in the ontology editor"
+                  : "Open the practice workspace"}
+              </summary>
+              {activity}
+            </details>
+          </>
         ) : (
-          <PairedPractice key={n.id} n={n} log={log} save={save} />
+          activity
         )}
         <small>
           Your practice draft saves separately. Use fictional data only.
@@ -789,19 +822,12 @@ export function LessonContent({ n, part, log, save, go, resources }: Props) {
         <p>
           <Rich s={sample.notes.at(-1)!} />
         </p>
-        <details>
-          <summary>Explore the lesson example</summary>
-          <p>
-            <Rich s={sample.change} />
-          </p>
-          <Notebook
-            key={n.id}
-            sample={sample}
-            id={n.id}
-            log={log}
-            save={save}
-          />
-        </details>
+        {!notebookFirst && (
+          <details>
+            <summary>Explore the lesson example</summary>
+            {notebook}
+          </details>
+        )}
         {resources}
         <button className="primary advance" onClick={() => go(2)}>
           Start challenge <ArrowRight size={17} />

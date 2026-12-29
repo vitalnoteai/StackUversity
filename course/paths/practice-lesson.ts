@@ -1,122 +1,11 @@
 import type { Objective } from "./program.ts";
 import { guide } from "./guide.ts";
 import { incident } from "./labs.ts";
-import { inputs } from "./simulator.ts";
+import { inputs, type Controls } from "./simulator.ts";
+import names from "./controls.json" with { type: "json" };
 import { same, correctAnswer } from "./sequence.ts";
 import choices from "./practice-choices.json" with { type: "json" };
 import questions from "./practice-questions.json" with { type: "json" };
-
-// Parallel prompts use the same typed response as the placement checks.
-// Explanations describe the method so they also work as hints in Learn.
-export const warmups: Record<string, [string, string, string][]> = {
-  files: [
-    [
-      "Your editor saved rounds.py.txt. Correct the filename, keeping the stem rounds.",
-      "rounds.py",
-      "Look at the suffix after the final dot. A text editor can append its own extension.",
-    ],
-    [
-      "You are inside Harbor/logs. Enter the single character that names this directory.",
-      ".",
-      "Resolve relative paths from the current folder. A single dot refers to that folder.",
-    ],
-    [
-      "The interpreter finds rounds.py but reports Python 2 when the script needs Python 3. Check directory or version first?",
-      "version",
-      "The version command runs the interpreter without opening a script.",
-    ],
-    [
-      "You ran python3 -m venv .sandbox. Type the private environment directory, including the leading dot.",
-      ".sandbox",
-      "The directory follows venv. A path to its interpreter specifies which environment runs the module.",
-    ],
-  ],
-  shell: [
-    [
-      "Change into Red Oak using cd and double quotes.",
-      'cd "Red Oak"',
-      "Quotes keep the space inside one path.",
-    ],
-    [
-      "Type the single symbol to redirect a command’s output into a file, replacing its contents.",
-      ">",
-      "Redirection writes to a file. A pipe passes output to another command.",
-    ],
-    [
-      "Enter the Bash assignment for limit 30.",
-      "limit=30",
-      "Put the variable name on the left of the equals sign with no spaces.",
-    ],
-  ],
-  git: [
-    [
-      "Stage only log.txt.",
-      "git add log.txt",
-      "Name just the file you want. Staging takes a snapshot at that point.",
-    ],
-    [
-      "After editing a staged file, enter the Git command that previews only the unstaged edits.",
-      "git diff",
-      "The default comparison is between the working tree and the index.",
-    ],
-    [
-      "Switch to the existing branch named demo.",
-      "git switch demo",
-      "Only request branch creation when you need a new name.",
-    ],
-  ],
-  sql: [
-    [
-      "Complete WHERE state = ... with the quoted text ready, without a semicolon.",
-      "'ready'",
-      "Single quotes mark a string literal. A bare name can refer to a column.",
-    ],
-    [
-      "For qty NULL, 5, NULL enter COUNT(qty).",
-      "1",
-      "Missing entries do not contribute to the column count.",
-    ],
-    [
-      "Write the predicate for missing cost using uppercase SQL keywords.",
-      "cost IS NULL",
-      "A missing value needs a special predicate instead of an equality test.",
-    ],
-  ],
-  js: [
-    [
-      "For const names = ['Bay', 'Park'], enter the value of names[0] without quotes.",
-      "Bay",
-      "An array starts at index zero.",
-    ],
-    [
-      "Enter true or false for 8 === 8.",
-      "true",
-      "Compare the type and value of both operands.",
-    ],
-    [
-      "For [4, 8].map(x => x * 2), enter the resulting array without spaces.",
-      "[8,16]",
-      "Apply the arrow function to each original value in order.",
-    ],
-  ],
-  ts: [
-    [
-      "Which type replaces the question mark in const label: ? = 'open'?",
-      "string",
-      "Look at the value after the equals sign. Quotes make a text value.",
-    ],
-    [
-      "Complete number | ... to allow the value of a missing optional property.",
-      "undefined",
-      "A union permits either member. Think about reading an absent property.",
-    ],
-    [
-      "Enter yes or no. Does calling Number('8') convert the text to a number at runtime?",
-      "yes",
-      "Calling a conversion function runs code. A type assertion changes only the compiler’s view.",
-    ],
-  ],
-};
 
 export function firstRun(o: Objective) {
   const [prompt, answer] = (questions as Record<string, string[]>)[o.id];
@@ -137,7 +26,18 @@ export function firstRun(o: Objective) {
       }
     }
     if (o.id === "t05-08" && raw === "git lfs track '*.png'") return true;
-    return same(answer, raw, /^t0[126]-/.test(o.id));
+    if (o.id === "t06-01" && raw === "python3 -m pip show numpy") return true;
+    if (o.id === "t05-01" && raw === "git diff --cached") return true;
+    if (o.id === "t02-09" && /^city\.lower\(\s*\)$/.test(raw)) return true;
+    if (o.id === "t04-11" && /^&\s*total$/.test(raw)) return true;
+    const literal =
+      /^t0[126]-/.test(o.id) ||
+      /^(?:git |gh |python |npm |pio |php |npx |uv |yarn |ruff |make |cargo |tofu |packer |podman |docker |ollama |mkdocs |frame variable |print |exact |minikube |file:|is:|\/|\.|@|\\)/.test(
+        answer,
+      ) ||
+      /[.](?:py|o|html|qmd|yaml|json|txt|dvc|md|toml|lock)$/.test(answer) ||
+      /[A-Z_].*[A-Z_]/.test(answer);
+    return same(answer, raw, literal);
   }
   return { prompt, matches };
 }
@@ -158,61 +58,284 @@ export function walkthrough(o: Objective) {
   };
 }
 
-// Use the challenge's own model, variant, rule and field names. Exclude both
-// current and earlier graded inputs, including cases in a resumed draft.
-export function practiceCases(o: Objective) {
-  const fixed = [0, 1].flatMap((i) => [incident(o, i), incident(o, i, true)]);
-  const examples: ReturnType<typeof incident>[] = [];
-  for (const mode of inputs.mode) {
-    const lab = incident(o, mode);
-    // These two models have fixed fixtures independent of simulator controls.
-    if (lab.title === "Replay a bitwise testbench") {
-      const b = mode ? 3 : 2;
-      examples.push({
-        ...lab,
-        input: "A=11 B=" + b.toString(2).padStart(2, "0"),
-        expected: {
-          and: (3 & b).toString(2).padStart(2, "0"),
-          xor: (3 ^ b).toString(2).padStart(2, "0"),
-        },
-      });
-      continue;
-    }
-    if (lab.title === "Minimize the handoff") {
-      const remove = mode ? "address" : "name";
-      examples.push({
-        ...lab,
-        input:
-          "Columns category, count and " +
-          remove +
-          ". Approval " +
-          (mode ? "granted." : "pending."),
-        expected: { remove, aggregate: mode ? "send" : "hold" },
-      });
-      continue;
-    }
-    const candidates = inputs.b.flatMap((b) =>
-      inputs.n.map((n) => incident(o, mode, false, { n, b })),
-    );
-    const fresh = candidates.filter(
-      (c) =>
-        !fixed.some((v) => c.input === v.input) &&
-        !examples.some(
-          (v) =>
-            c.input === v.input ||
-            JSON.stringify(c.expected) === JSON.stringify(v.expected),
-        ),
-    );
-    // A binary decision can repeat even for a new input. Prefer a fresh
-    // outcome whenever the model allows it.
-    examples.push(
-      fresh.find(
-        (c) =>
-          !fixed.some(
-            (v) => JSON.stringify(c.expected) === JSON.stringify(v.expected),
-          ),
-      ) ?? fresh[0],
+export type Case = ReturnType<typeof incident>;
+export type PracticeCase = Case & { controls: Controls; labels: string[] };
+export const challengeParts = ["Interpret", "Perform"];
+
+// Most cases expose two numeric inputs and an optional condition. A few
+// fixtures intentionally ignore them or have only two possible decisions.
+// For those, use separate records so neither scored answer is the demo.
+function worked(o: Objective, c: Controls): PracticeCase {
+  const { n, b, mode } = c;
+  const lab = incident(o, mode, false, c);
+  function sample(
+    labels: string[],
+    input: string,
+    expected: Case["expected"],
+    hints = lab.hints,
+  ): PracticeCase {
+    return { ...lab, controls: c, labels, input, expected, hints };
+  }
+  if (lab.title === "Find the lost log") {
+    const parent = mode ? "Reports" : "Archive";
+    return sample(
+      ["Run directory", "Job number"],
+      lab.input.replace("/logs/", "/" + parent + "/"),
+      {
+        path: String(lab.expected.path).replace("/logs/", "/" + parent + "/"),
+        parent,
+      },
     );
   }
-  return examples;
+  if (lab.title === "Reconcile the result grid") {
+    const rows = mode ? [n, null, 0, b] : [null, n, b];
+    const known = rows.filter((v): v is number => v !== null);
+    return sample(
+      ["First quantity", "Second quantity"],
+      "visits.qty\n" + rows.map((v) => v ?? "NULL").join("\n"),
+      {
+        rows: rows.length,
+        known: known.length,
+        sum: known.reduce((a, b) => a + b, 0),
+      },
+    );
+  }
+  if (lab.title === "Repair an array boundary") {
+    const values = mode ? [n, n + b, b, 3, 2, 1] : [n, n + b, b, 1, 2];
+    return sample(
+      ["Starting value", "Increment"],
+      "values = [" +
+        values.join(", ") +
+        "]\nThe old loop reads through index length, causing an extra read.",
+      {
+        lastIndex: values.length - 1,
+        sumAfterFirst: values.slice(1).reduce((a, b) => a + b, 0),
+      },
+    );
+  }
+  if (lab.title === "Replay a bitwise testbench") {
+    const bits = (k: number) => k.toString(2).padStart(2, "0");
+    const a = n % 4,
+      right = b % 4;
+    return sample(
+      ["First value (decimal)", "Second value (decimal)"],
+      "A=" + bits(a) + " B=" + bits(right),
+      { and: bits(a & right), xor: bits(a ^ right) },
+    );
+  }
+  if (lab.title.endsWith("rebuild the target graph")) {
+    const leaf = n + b,
+      source = mode ? n - 1 : n + 1;
+    return sample(
+      ["Object time", "Bundle offset"],
+      "input @" +
+        source +
+        " → object @" +
+        n +
+        " → bundle @" +
+        (mode ? n - b : leaf) +
+        "\nmanual @1 → guide @2\nRequested target: bundle",
+      {
+        first: source > n ? "object" : "bundle",
+        targets: source > n ? 2 : 1,
+      },
+      [
+        "Compare input and object before checking the bundle.",
+        "Only walk the requested dependency chain.",
+      ],
+    );
+  }
+  if (lab.title === "Inspect a constrained design revision") {
+    const proposals = [
+      "square badge, " + (n + b) + " windows",
+      "square badge, " + n + " windows",
+      "circle badge, " + n + " windows",
+    ];
+    proposals.push("circle badge, " + (n + b) + " windows");
+    if (mode) proposals.reverse();
+    const labels = mode ? ["W", "X", "Y", "Z"] : ["D", "E", "F", "G"];
+    const rows = proposals.map((v, i) => labels[i] + " · blue sky, " + v);
+    return sample(
+      ["Window target", "Extra windows"],
+      "Fix the sky. Keep the square badge and exactly " +
+        n +
+        " windows.\n" +
+        rows.join("\n"),
+      { keep: labels[mode ? 2 : 1], rejected: rows.length - 1 },
+    );
+  }
+  if (lab.title === "Review an access decision") {
+    const rows = [
+      ["editor", n],
+      ["viewer", n],
+      ["editor", n + b],
+      ["viewer", n + b],
+      ["viewer", n],
+    ];
+    if (mode) rows.reverse();
+    return sample(
+      ["Target team", "Other team offset"],
+      "Target team " +
+        n +
+        "\n" +
+        rows
+          .map(([role, team], i) => i + 1 + " " + role + " / " + team)
+          .join("\n"),
+      {
+        allow:
+          1 + rows.findIndex(([role, team]) => role === "editor" && team === n),
+        denials: rows.length - 1,
+      },
+    );
+  }
+  if (lab.title === "Find the first impossible booking") {
+    const capacity = n + b;
+    const booked = mode ? b : n;
+    const left = capacity - booked + 1;
+    const cCount = mode ? left - 2 : left + 1;
+    const dCount = mode ? 3 : left - 2;
+    const remaining = left - (cCount <= left ? cCount : 0);
+    return sample(
+      ["Starting seats", "Additional seats"],
+      "Capacity " +
+        capacity +
+        "\nA book " +
+        booked +
+        "\nB release 1\nC book " +
+        cCount +
+        "\nD book " +
+        dCount,
+      {
+        rejected: cCount > left ? "C" : "D",
+        free: remaining - (dCount <= remaining ? dCount : 0),
+      },
+    );
+  }
+  if (lab.title === "Minimize the handoff") {
+    const remove = n % 2 ? "name" : "address";
+    return sample(
+      ["Field selection"],
+      "Columns category, count and " +
+        remove +
+        ". Approval " +
+        (mode ? "granted." : "pending."),
+      { remove, aggregate: mode ? "send" : "hold" },
+    );
+  }
+  if (lab.title === "Reconcile examiner records") {
+    const candidate = n + b;
+    const panel = mode ? [candidate, candidate] : [n, n];
+    const eligibleApprovals = panel.filter((v) => v === candidate).length;
+    return {
+      ...sample(
+        ["Earlier version", "Revision offset"],
+        "Candidate v" +
+          candidate +
+          " · all ran live\nA approved v" +
+          panel[0] +
+          "\nB approved v" +
+          panel[1] +
+          "\nC disclosed a conflict\nD " +
+          (mode ? "abstained" : "dissented"),
+        {
+          eligibleApprovals,
+          retainDissent: mode ? "none" : "yes",
+          decision: eligibleApprovals === 2 ? "approve" : "hold",
+        },
+        [
+          "Count panel decisions on the current revision.",
+          "Record any dissent. If nobody dissented, enter none.",
+          "Require both eligible approvals.",
+        ],
+      ),
+      rule: lab.rule + " Use none where there was no dissent.",
+    };
+  }
+  const labels = (names as Record<string, string[]>)[lab.title] || [
+    "Restore seconds",
+    "Compile seconds",
+  ];
+  return { ...lab, controls: c, labels };
+}
+
+function resultKey(value: Pick<Case, "expected">) {
+  return JSON.stringify(
+    Object.keys(value.expected)
+      .sort()
+      .map((key) => [key, String(value.expected[key]).trim().toLowerCase()]),
+  );
+}
+
+export function protectedCases(o: Objective) {
+  const fixed = [0, 1].flatMap((i) => [incident(o, i), incident(o, i, true)]);
+  const inputs = new Set(fixed.map((f) => f.input));
+  const results = new Set(fixed.map(resultKey));
+  return (value: Pick<Case, "input" | "expected">) =>
+    inputs.has(value.input) || results.has(resultKey(value));
+}
+
+// Build the actual, playable input space. Never fall back to a graded result.
+export function practiceCases(o: Objective) {
+  const reserved = protectedCases(o);
+  const cases: PracticeCase[] = [];
+  const bitwise = incident(o).title === "Replay a bitwise testbench";
+  const nValues = bitwise ? [0, 1, 2, 3] : inputs.n;
+  const bValues = bitwise ? [0, 1, 2, 3] : inputs.b;
+  for (const mode of inputs.mode)
+    for (const n of nValues)
+      for (const b of bValues) {
+        const variant = worked(o, { n, b, mode });
+        if (!reserved(variant)) cases.push(variant);
+      }
+  return cases;
+}
+
+// Only offer a choice if the other two controls can stay the same. This
+// keeps edits predictable, even around excluded challenge combinations.
+export function controlOptions(
+  cases: PracticeCase[],
+  current: PracticeCase,
+  key: keyof Controls,
+) {
+  const seen = new Set<string>();
+  return cases.filter((v) => {
+    if (
+      (["n", "b", "mode"] as const).some(
+        (k) => k !== key && v.controls[k] !== current.controls[k],
+      )
+    )
+      return false;
+    if (v !== current && (seen.has(v.input) || v.input === current.input))
+      return false;
+    seen.add(v.input);
+    return true;
+  });
+}
+export function changedExample(cases: PracticeCase[], current: PracticeCase) {
+  const position = cases.indexOf(current);
+  return [...cases.slice(position + 1), ...cases.slice(0, position)].find(
+    (v) => resultKey(v) !== resultKey(current),
+  )!;
+}
+
+export function challengeInfo(progress: any = {}) {
+  const { done, practiceVersion } = progress;
+  const paired = practiceVersion === 3;
+  const legacy = paired
+    ? !!progress.legacy
+    : !practiceVersion && !!(progress.repair || done >= 3);
+  const variant = paired
+    ? progress.variant === 1
+      ? 1
+      : 0
+    : done === 3
+      ? 1
+      : 0;
+  return {
+    variant,
+    legacy,
+    key: variant ? "transfer" : "repair",
+    firstRun: !paired && done === 1,
+    step: done === 4 ? 2 : (paired ? progress.interpreted : done === 1) ? 1 : 0,
+  };
 }

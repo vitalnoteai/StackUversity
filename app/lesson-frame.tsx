@@ -8,6 +8,9 @@ import { Focus } from "./focus";
 import { Journey } from "./teaching";
 import { LessonContent } from "./lesson-content";
 import { useLessonStep } from "./lesson-step";
+import { beginCase } from "../course/special-case";
+import { interpretation } from "./lesson-interpretation";
+import { Interpret } from "./interpret";
 
 // Specialized challenges keep their own editors, submissions and scoring.
 // Don't start a runner, timer or assessment until the learner opens it.
@@ -34,23 +37,32 @@ export function LessonFrame({
       : n.work
         ? "draft.task."
         : "draft.pass.";
-  const { part, go } = useLessonStep(
-    n.id,
-    log,
-    save,
-    !!log[draft + n.id]?.value,
-    done,
-  );
+  // Work saved before the interpretation step must still reopen in its editor.
+  const marker = "draft.interpret." + n.id;
+  const saved = log[draft + n.id]?.value;
+  const resume =
+    !done &&
+    (log[marker]?.value === "ready" || !!(saved && Object.keys(saved).length));
+  const [ready, apply] = useState(resume);
+  const { part, go } = useLessonStep(n.id, log, save, resume, done);
   const [started, start] = useState(part === 2);
   function select(i: number) {
-    if (i === 2) start(true);
+    if (i === 2 && !started) {
+      if (!ready) beginCase(n, log, save);
+      start(true);
+    }
     go(i);
   }
+  function proceed() {
+    if (!done) save(marker, "ready");
+    apply(true);
+  }
+  const prompt = part === 2 && !ready ? interpretation(n, log) : undefined;
   const project = !!(n.build || n.independent || n.deployment);
   return (
     <>
       <div
-        role={part === 2 ? undefined : "main"}
+        role={part === 2 && ready ? undefined : "main"}
         className={
           "wrap lesson intro-lesson" + (part === 2 ? " challenge-head" : "")
         }
@@ -76,6 +88,20 @@ export function LessonFrame({
           <Focus />
         </div>
         <Journey part={part} go={select} />
+        {prompt && (
+          <section className="card learn">
+            <div className="tag">Part 1 · Interpret</div>
+            <p>{prompt.task}</p>
+            <pre>{prompt.input}</pre>
+            <Interpret
+              question={prompt.question}
+              correct={prompt.correct}
+              contrast={prompt.contrast}
+              proceed={proceed}
+            />
+          </section>
+        )}
+        {part === 2 && ready && <div className="tag">Part 2 · Apply</div>}
         {part !== 2 && (
           <LessonContent
             n={n}
@@ -87,7 +113,7 @@ export function LessonFrame({
           />
         )}
       </div>
-      {started && (
+      {started && ready && (
         <Activity mode={part === 2 ? "visible" : "hidden"}>{children}</Activity>
       )}
     </>

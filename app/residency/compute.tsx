@@ -24,6 +24,7 @@ export function Shader({
   draft: d,
   update: u,
   finish,
+  coach,
   drill = false,
 }: Props & { drill?: boolean }) {
   const reduce = work.i === 2;
@@ -46,11 +47,13 @@ export function Shader({
   async function check() {
     wait(true);
     try {
-      if (!reduce && b === "<=")
+      if (!reduce && b === "<=") {
+        coach?.();
         return set({
           status:
             "Bounds check failed before dispatch. Trace the invocation with i equal to the length.",
         });
+      }
       const truth = drill
         ? reduce
           ? reference(true, size).map((v) => 2 * v)
@@ -70,6 +73,7 @@ export function Shader({
         mode = "CPU emulation · device or pipeline failed";
       }
       const missed = out.findIndex((v, i) => v !== truth[i]);
+      if (missed >= 0) coach?.();
       set({
         shader,
         mode,
@@ -216,6 +220,7 @@ export function Training({
   draft: d,
   update: u,
   finish,
+  coach,
   read,
   drill = false,
 }: Props & { drill?: boolean }) {
@@ -301,6 +306,7 @@ export function Training({
         throw Error(raw.slice(0, 170));
       }
       const ok = matches(out, rows);
+      if (!ok && active.current) coach?.();
       const target = central(rows).at(-1)!;
       set({
         ok,
@@ -313,6 +319,7 @@ export function Training({
         loss: Number(out[0]?.at(-1)?.[1]).toFixed(5),
       });
     } catch (e) {
+      if (active.current) coach?.();
       set({ message: (e as Error).message });
     } finally {
       if (active.current) wait(false);

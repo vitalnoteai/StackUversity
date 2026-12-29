@@ -23,6 +23,8 @@ import { buildProgram } from "../course/projects";
 import { newProject } from "../course/deployments";
 import Lab, { execute } from "./lab";
 import { Focus } from "./focus";
+import { lessonTests } from "../course/special-case";
+import { useTeacher } from "./teacher";
 function Demonstration({
   a,
   copy,
@@ -125,15 +127,16 @@ export function NativeLab({
     again = review !== undefined,
     pk = again ? "review." + node.id + "-" + review : "pass." + node.id,
     dk = "draft." + pk;
+  const teacher = useTeacher();
   const [passed, pass] = useState(false),
-    [issue, say] = useState(""),
     [hint, ask] = useState(false),
     [past] = useState(!!log[pk]);
   const sql = a.lang === "SQL",
-    suite = nativeCases(a, review),
+    suite = again ? nativeCases(a, review) : lessonTests(node, log),
     show = (x: any) => (a.lang === "Python" ? python(x) : JSON.stringify(x));
   const pts = again ? 25 : node.xp;
   function finish(code?: string) {
+    teacher.clear();
     if (!past && !sandbox) {
       save(pk, code ? { code } : true);
       save(dk, {});
@@ -143,6 +146,7 @@ export function NativeLab({
   }
   return (
     <main className="wrap studio st-native">
+      {teacher.popup}
       {!framed && (
         <div className="st-bar">
           <button className="link" onClick={exit}>
@@ -166,9 +170,7 @@ export function NativeLab({
             <CheckCircle2 />
             {past || sandbox ? "Practice passed" : "+" + pts + " XP"}
           </div>
-          <h1>
-            {review === 0 ? "Defect located" : suite.length + " checks passed"}
-          </h1>
+          <h1>{review === 0 ? "Defect located" : "Checks passed"}</h1>
           <p>{node.title}</p>
           <button
             className="primary"
@@ -255,7 +257,10 @@ export function NativeLab({
                     onClick={() =>
                       a.wrong.includes(i)
                         ? finish()
-                        : say("This input still works. " + a.hint)
+                        : teacher.hint([
+                            "Trace this input through the function and compare it with the rule.",
+                            a.hint,
+                          ])
                     }
                   >
                     <code>{show(a.tests[i][0])}</code>
@@ -263,7 +268,6 @@ export function NativeLab({
                   </button>
                 ))}
               </div>
-              {issue && <p role="status">{issue}</p>}
             </>
           ) : (
             <>
@@ -271,26 +275,34 @@ export function NativeLab({
                 {sql
                   ? "Enter one SELECT or WITH query. Each test starts from a fresh database."
                   : a.advanced && review !== 2
-                    ? "The starter contains a defect. Edit solve(x) and run the tests. Some inputs stay hidden."
-                    : "Write solve(x) and return the result. Other test inputs stay hidden."}
+                    ? "The starter contains a defect. Edit solve(x) and run the tests."
+                    : "Write solve(x) and return the result."}
               </p>
               {suite
-                .slice(review === 2 ? -2 : 0, review === 2 ? undefined : 2)
+                .slice(
+                  review === 2 ? -2 : 0,
+                  review === 2 ? undefined : again ? 2 : 1,
+                )
                 .map(([given, want], i) => (
                   <div className="st-sample" key={i}>
                     <small>{sql ? "DATASET" : "INPUT"}</small>
                     <code>{show(given)}</code>
-                    <small>EXPECTED</small>
-                    <code>{show(want)}</code>
+                    {again && (
+                      <>
+                        <small>EXPECTED</small>
+                        <code>{show(want)}</code>
+                      </>
+                    )}
                   </div>
                 ))}
               <div className="warm-brief">
                 <b>Pass criteria</b>
                 <p>
-                  Use the editor below. Choose Run tests to check {suite.length}{" "}
-                  cases. Match the expected values
-                  {sql ? " and row order" : " and return types"}, including the
-                  cases you cannot see.
+                  {again
+                    ? "Review checks exercise the original contract on multiple inputs."
+                    : sql
+                      ? "Return the required rows in order for the supplied dataset."
+                      : "Return the requested value for the supplied input. This run checks that call only."}
                 </p>
               </div>
               <Lab

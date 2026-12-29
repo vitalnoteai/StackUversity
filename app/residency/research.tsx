@@ -92,6 +92,7 @@ export function Research({
   draft: d,
   update: u,
   finish,
+  coach,
   read,
   jump,
   rehearsal = false,
@@ -104,9 +105,13 @@ export function Research({
     shift = saved(3),
     defense = saved(4);
   const [running, wait] = useState(false),
-    [warning, say] = useState(""),
+    [warning, setWarning] = useState(""),
     [result, set] = useState<number[][]>(),
     [blind, hide] = useState(false);
+  function say(message: string) {
+    setWarning(message);
+    if (message) coach?.();
+  }
   const stop = useRef(() => {});
   useEffect(() => () => stop.current(), []);
   const required = schedule.findIndex((_, j) => j < i && !saved(j));

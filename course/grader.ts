@@ -5,7 +5,6 @@ export type Spec = {
   regression?: Spec & { code: string };
   tests: Case[];
   key?: string;
-  needs?: string[];
   bad?: string;
   hint: string;
   minimum?: number;
@@ -13,8 +12,7 @@ export type Spec = {
 export const warmSpec = (w: Warm): Spec => ({
   mode: "warm",
   key: w.key,
-  needs: w.needs,
-  tests: w.tests,
+  tests: w.tests.slice(0, 1),
   hint: w.hint,
 });
 export const codeSpec = (w: Problem): Spec => ({
@@ -27,7 +25,7 @@ export const testSpec = (s: Skill, indices: number[], minimum = 2): Spec => ({
   bad: s.bad,
   tests: indices.map((i) => s.tests[i]),
   minimum,
-  hint: "Your checks should accept the contract, then fail when the defect occurs. Compare the input boundaries in the case table.",
+  hint: "Your checks should accept the contract, then fail when the defect occurs. Trace the supplied call through both versions.",
 });
 export const implementationSpec = (
   skill: Skill,
@@ -36,7 +34,7 @@ export const implementationSpec = (
 ): Spec => ({
   ...codeSpec(skill),
   ...(suite
-    ? { regression: { ...testSpec(skill, indices), code: suite } }
+    ? { regression: { ...testSpec(skill, indices, 1), code: suite } }
     : {}),
 });
 export const observeSpec = (s: Skill, saved: string): Spec => ({
@@ -64,10 +62,7 @@ def assess(spec):
     def clone(x):return json.loads(json.dumps(x,allow_nan=False))
     idx=0
     try:
-        nodes=list(ast.walk(ast.parse(code,filename="your_code.py")))
         prog=compile(code,'your_code.py','exec')
-        if any(not any(type(n).__name__==k for n in nodes) for k in spec.get('needs',[])):
-            return 'Use the programming construct requested in this task. '+hint
         if mode=='observe':
             val,expected=tests[0]
             try:target=ast.literal_eval(code.strip())
@@ -80,14 +75,13 @@ def assess(spec):
             if not same(clone(got),expected):return 'The saved function disagrees with this case. Revisit the implementation before continuing.'
             return 'PASS'
         if mode=='test':
-            if not any(isinstance(n,ast.Assert) for n in nodes):return 'Add an assert that compares the result with the requirement.'
             seen=set()
             def reference(x):
                 for index,(inp,out) in enumerate(tests):
                     if same(x,inp):
                         seen.add(index)
                         return clone(out)
-                raise ValueError("Use the exact inputs shown in the table.")
+                raise ValueError("Use the supplied input.")
             def trial(fn):
                 d={}
                 with contextlib.redirect_stdout(io.StringIO()):
@@ -96,7 +90,7 @@ def assess(spec):
                     d['test'](fn)
             try:trial(reference)
             except AssertionError:return 'An assertion rejected correct behavior. Recheck the expected result and its type.'
-            if len(seen)<spec['minimum']:return 'Exercise at least '+str(spec['minimum'])+' different inputs from the table.'
+            if len(seen)<spec['minimum']:return 'Call candidate with the supplied input.' if spec['minimum']==1 else 'Exercise at least '+str(spec['minimum'])+' different inputs from the table.'
             if spec.get('saved'):
                 saved={}
                 with contextlib.redirect_stdout(io.StringIO()):
@@ -105,36 +99,39 @@ def assess(spec):
                 except AssertionError:return 'These assertions reject your saved implementation. Check the assumptions of the experiment.'
             bad={}
             exec(spec['bad'],bad)
-            try:trial(bad['solve'])
-            except AssertionError:return 'PASS'
+            exposed=False
+            def defective(x):
+                nonlocal exposed
+                expected=reference(x)
+                result=bad['solve'](x)
+                if not same(clone(result),expected):exposed=True
+                return result
+            try:trial(defective)
+            except AssertionError:
+                if exposed:return 'PASS'
+                return 'Check the result of the supplied faulty call before raising an assertion.'
             return 'Your checks passed even on the faulty version. '+hint
         for idx,(val,expected) in enumerate(tests):
             d=clone(val) if mode=='warm' else {}
             name=spec.get('key')
             path=pathlib.Path('roster.txt')
             if 'file_contents' in d:path.write_text(d.pop('file_contents'))
-            with contextlib.redirect_stdout(io.StringIO()) as log:
-                exec(prog,d)
+            stream=io.BytesIO()
+            log=io.TextIOWrapper(stream,encoding='utf-8',write_through=True)
+            d.update(__name__='__main__',__file__='your_code.py')
+            with contextlib.redirect_stdout(log), contextlib.redirect_stderr(io.StringIO()):
+                try:exec(prog,d)
+                except SystemExit as stop:
+                    if mode!='warm' or stop.code not in (None,0):return 'The program stopped before completing successfully.'
                 if mode=='warm':
-                    got=log.getvalue().rstrip('\\n')
+                    got=stream.getvalue().decode('utf-8').replace('\\r\\n','\\n').rstrip('\\n')
                     if name=='lab23' and path.read_text()!=val['file_contents']+'Ready\\n':return 'The file changed unexpectedly. '+hint
-                    if name=='lab17' and (not callable(d.get('remaining')) or d['remaining'](11,15)!=-4):return 'Check the value your function returns for another caller. '+hint
-                    if name=='lab19' and not any(isinstance(n,ast.Name) and n.id=='range' for n in nodes):return 'Use range to generate the sequence.'
-                    if name=='lab25':
-                        if not isinstance(d.get('Unit'),type):return 'Define the requested Unit class.'
-                        a,b=d['Unit'](3),d['Unit'](8)
-                        a.count+=1
-                        if (a.count,b.count)!=(4,8):return 'Check whether your two instances are independent.'
-                    if name=='lab26' and not any(getattr(n,'attr',None)=='ceil' or getattr(n,'name',None)=='ceil' for n in nodes):return 'Use the ceiling operation from math.'
-                    if name=='lab27':
-                        a=getattr(d.get('size'),'__annotations__',{})
-                        if a.get('labels')!=list[str] or a.get('return')!=int or d['size'](['o','p'])!=2:return 'Check the parameter name, annotations and returned value.'
                 else:
                     if not callable(d.get('solve')):return 'Define solve(x) so the lab can call your program with each input.'
                     got=clone(d['solve'](clone(val)))
             if not same(got,expected):
-                msg='Case '+str(idx+1)+' of '+str(len(tests))+' failed. '
-                if mode=='warm' or idx<2:msg+='Your result was '+repr(got)[:180]+'. '
+                msg='The displayed result differs. ' if mode=='warm' else 'The function returned a different result. '
+                if mode=='warm' or idx==0:msg+='Your result was '+repr(got)[:180]+'. '
                 return msg+hint
         if spec.get('regression'):
             result=assess(dict(spec['regression'],saved=code))

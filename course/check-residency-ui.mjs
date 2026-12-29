@@ -7,7 +7,6 @@ import { build } from "esbuild";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { studyProject } from "./projects.ts";
-import { problem } from "./engine.ts";
 import { sequence } from "./stack.ts";
 import { readProgress } from "../db/records.ts";
 import { makeForm } from "../db/practicals.ts";
@@ -166,38 +165,53 @@ function checkFlow(n) {
   if (specialized) {
     assert(
       !practice.includes("Existing grader") &&
-        render(2).includes("Existing grader"),
+        render(2).includes("Part 1 · Interpret") &&
+        !render(2).includes("Existing grader") &&
+        render(2, {
+          ["draft.interpret." + n.id]: { at: 2, value: "ready" },
+        }).includes("Existing grader"),
       n.id,
     );
   } else {
     assert(
       learn.includes("Parts of this example") &&
-        learn.includes("Compare examples"),
+        (learn.includes("Compare examples") ||
+          learn.includes("Compare prompts")),
       n.id,
     );
     assert(render(2).includes('id="exercise"'), n.id);
     if (n.kind === "level" && !n.tests[0]?.primer) {
       assert(!learn.includes("Device setup and installation"), n.id);
-      const item = n.tests[0];
-      for (const i of [0, 1]) {
-        const screen = i
-          ? render(1, { ["draft.drill." + n.id]: { at: 1, value: i } })
-          : practice;
-        const mode = problem(item, i).prediction ? "prediction" : "gap";
-        assert(screen.includes('data-practice="' + mode + '"'), n.id);
-        assert(
-          screen.includes('id="practice-answer"') &&
-            !screen.includes('id="solution"'),
-          n.id,
-        );
-      }
+      assert(
+        practice.includes("data-playground=") && practice.includes("Reset"),
+        n.id,
+      );
+      assert(
+        !practice.includes('id="practice-answer"') &&
+          !practice.includes("Part 2 · Apply"),
+        n.id,
+      );
       assert(practice.includes("Device setup and installation"), n.id);
-      if (n.tests[0].runnable)
-        assert(
-          practice.includes("Run code") && practice.includes("Save .py"),
-          n.id,
-        );
-      else assert(practice.includes("Compare with original"), n.id);
+      const interpret = render(2);
+      assert(
+        interpret.includes("Part 1 · Interpret") &&
+          !interpret.includes("Part 2 · Apply"),
+        n.id,
+      );
+      const apply = render(2, {
+        ["draft.pass." + n.id]: {
+          at: 2,
+          value: { position: 1, program: "saved attempt" },
+        },
+      });
+      assert(
+        apply.includes("Part 2 · Apply") && apply.includes("saved attempt"),
+        n.id,
+      );
+      assert(
+        !apply.includes("Fill the blank") && apply.includes("Ask the tutor"),
+        n.id,
+      );
     }
   }
 }
@@ -263,10 +277,7 @@ for (const [index, n] of path.entries()) {
       );
     }
     if (n.warm)
-      assert(
-        start.includes("Expected output") && start.includes("Pro tip"),
-        n.id,
-      );
+      assert(start.includes("Run tests") && start.includes("Pro tip"), n.id);
     if (n.build) {
       const draft = studyProject(
         n,

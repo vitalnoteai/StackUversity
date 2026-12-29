@@ -40,8 +40,16 @@ export function runNative(n: Native, program: string, tests = n.tests) {
   const SQL=await initSqlJs({wasmBinary:new Uint8Array(data.bytes[0])});
   const query=` +
       JSON.stringify(program) +
-      `;
-  if(!/^\\s*(SELECT|WITH)\\b/i.test(query))throw Error("Begin with a SELECT or WITH query.");
+      String.raw`;
+  // Inspect the first SQL token, leaving the learner's text intact for SQLite.
+  let first=query.trimStart();
+  while(first.startsWith("--")||first.startsWith("/*")){
+    const stop=first.startsWith("--")?"\n":"*/";
+    const end=first.indexOf(stop,2);
+    if(end===-1)throw Error("Write a query after the comment.");
+    first=first.slice(end+stop.length).trimStart();
+  }
+  if(!/^(SELECT|WITH)\b/i.test(first))throw Error("Begin with a SELECT or WITH query.");
   const run=async tables=>{
    const db=new SQL.Database();
    try{
@@ -51,6 +59,7 @@ export function runNative(n: Native, program: string, tests = n.tests) {
     for(const [name,rows] of Object.entries(tables)){
      for(const values of rows)db.run("INSERT INTO "+name+" VALUES ("+values.map(()=>"?").join(",")+")",values)
     }
+    db.run("PRAGMA query_only=ON");
     const result=db.exec(query)
     if(result.length>1)throw Error('Return one result set.')
     return result[0]?.values||[]
@@ -93,7 +102,7 @@ export function runNative(n: Native, program: string, tests = n.tests) {
    const got=await run(input)
    if(!match(got,expected)){
     const result=String(JSON.stringify(got)).slice(0,140);
-    self.postMessage("Case "+i+" of "+cases.length+" failed. "+(i===1?"Your result was "+result+". ":"")+hint);return
+    self.postMessage((i===1?"Your result was "+result+". ":"The implementation did not generalize to another input. ")+hint);return
    }
   }
   self.postMessage("PASS")
