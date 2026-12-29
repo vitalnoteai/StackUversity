@@ -1,5 +1,5 @@
-import { difference } from "../course/feedback";
-("use client");
+"use client";
+import { answerDifference } from "../course/feedback";
 import { Editor } from "./editor";
 import { Beginner, EditCheck } from "./primer";
 import { Grammar } from "./grammar";
@@ -597,7 +597,7 @@ export function Play({
                             <div role="alert" className="warn">
                               <CircleAlert size={20} />
                               <span>
-                                {difference(p.answer, typed)} {formatHint()}
+                                {answerDifference(p.answer, typed)} {formatHint()}
                               </span>
                             </div>
                           )}

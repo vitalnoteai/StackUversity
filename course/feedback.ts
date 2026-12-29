@@ -1,3 +1,15 @@
+export function answerDifference(key: string, actual: string) {
+  const choices = key.split("¬");
+  if (choices.length === 1) return difference(key, actual);
+  return (
+    "Expected one of " +
+    choices.map((v) => JSON.stringify(v)).join(" or ") +
+    ". You entered " +
+    JSON.stringify(actual) +
+    "."
+  );
+}
+
 export function difference(want: unknown, got: unknown) {
   const expected = String(want),
     actual = String(got ?? "");

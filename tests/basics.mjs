@@ -6,6 +6,12 @@ import { fieldNotes, labGuides } from "../course/coach.ts";
 import warm from "../course/warm.json" with { type: "json" };
 import { problem, expand, check } from "../course/engine.ts";
 
+import { answerDifference } from "../course/feedback.ts";
+assert.match(
+  answerDifference("exit()¬quit()", "stop"),
+  /"exit\(\)" or "quit\(\)".*?"stop"/,
+);
+assert.match(answerDifference("Room 7", "Room7"), /character 5.*a space/);
 assert.equal(fieldNotes.length, 24);
 assert(check("3.0", "3") && !check("3.0", "3", true));
 assert(!check("03", "3", true));

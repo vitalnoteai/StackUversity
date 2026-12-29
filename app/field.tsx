@@ -1,3 +1,4 @@
+"use client";
 import { Cases } from "./checks";
 import { inputsAt } from "../course/journey/system";
 import { earned, total } from "./workbench";
@@ -17,7 +18,6 @@ import {
 } from "../course/paths/practice/route";
 
 import { FirstFile, Simulator } from "./operations";
-("use client");
 import {
   createContext,
   useContext,

@@ -53,10 +53,17 @@ export function Experiment({
     predict("");
     tell("Prediction added. Run the challenge when your trials are ready.");
   }
+  let evaluate: ReturnType<typeof compile> | undefined;
+  try {
+    evaluate = compile(rule, keys);
+  } catch {
+    // An incomplete expression is normal while typing.
+  }
   const preview = (r: number[]) => {
+    if (!evaluate) return "…";
     try {
       return String(
-        compile(rule, keys)(Object.fromEntries(keys.map((k, j) => [k, r[j]]))),
+        evaluate(Object.fromEntries(keys.map((k, j) => [k, r[j]]))),
       );
     } catch {
       return "…";

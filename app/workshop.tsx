@@ -1,6 +1,6 @@
+"use client";
 import { PythonChecks, Requirements } from "./checks";
 import { difference } from "../course/feedback";
-("use client");
 import { Editor } from "./editor";
 import { action, labGuides } from "../course/coach";
 import { Output } from "./primer";

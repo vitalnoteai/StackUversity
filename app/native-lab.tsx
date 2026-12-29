@@ -1,5 +1,5 @@
+"use client";
 import { Cases, Requirements } from "./checks";
-("use client");
 import { Editor } from "./editor";
 import { useEffect, useRef, useState } from "react";
 import {
