@@ -355,6 +355,20 @@ export function service(o: Subject, i: number) {
           s.rows[1]?.id === "1",
       ],
     ],
+    {
+      checkTrace(states) {
+        if (i === 1)
+          must(
+            states.some(
+              (s, k) =>
+                s.responses.length === 3 &&
+                states[k - 1]?.responses.length === 3 &&
+                s.count === 1,
+            ),
+            "Read back the count after retrying the lost write.",
+          );
+      },
+    },
   );
 }
 export function builder(o: Subject, i: number) {
@@ -436,6 +450,38 @@ export function builder(o: Subject, i: number) {
           s.writes.length === 1,
       ],
     ],
+    {
+      checkTrace(states) {
+        const saved = states.findIndex((s) => s.writes.length === 1);
+        const write = states[saved];
+        must(
+          write?.role === "editor",
+          "Switch to the editor before submitting the saved row.",
+        );
+        if (i === 2) {
+          must(
+            write.policy === "editor" &&
+              write.snapshot?.policy === "editor" &&
+              write.snapshot.controls.length === 2,
+            "Checkpoint the completed form. Keep the policy restricted until after the editor saves.",
+          );
+          const open = states.findIndex(
+            (s, n) => n > saved && s.policy === "open",
+          );
+          const restored = states.findIndex(
+            (s, n) =>
+              n > open &&
+              s.reverted &&
+              s.policy === "editor" &&
+              s.audit.length === 1,
+          );
+          must(
+            open > saved && restored > open,
+            "After the write, open the policy and roll it back before testing viewer access.",
+          );
+        }
+      },
+    },
   );
 }
 export function flow(o: Subject, i: number) {

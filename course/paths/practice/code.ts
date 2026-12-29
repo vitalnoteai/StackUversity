@@ -59,15 +59,19 @@ export function language(o: Subject, i: number) {
     );
   const [left, right] = pattern.split("@");
   const command = snippet("x + 2");
-  const key = command.split(" ")[0];
+
   const target = i === 2 ? [-4, 0, 3, 8] : [1, 2, 5];
   const parser: Action = (s, a, b, c, raw) => {
-    const expr = (key + " " + raw).trim();
+    const expr = raw.trim();
     must(
       expr.startsWith(left) && expr.endsWith(right),
       "Keep the exact output wrapper for " + o.name + ".",
     );
-    const core = expr.slice(left.length, right ? -right.length : undefined);
+    const core = expr
+      .slice(left.length, right ? -right.length : undefined)
+      .trim();
+    if (j === 16) must(core.startsWith("$x"), "PHP variables start with $.");
+    if (j === 24) must(core.startsWith("X"), "Use the variable X.");
     const match = /^x\s*([+*-])\s*(-?\d+)(?:\s*([+-])\s*(\d+))?$/.exec(
       j === 16
         ? core.replace(/^\$x/, "x")
@@ -80,7 +84,7 @@ export function language(o: Subject, i: number) {
       "Use x followed by an arithmetic operator and integer. You can add or subtract a final constant.",
     );
     const [, op, y, sign, z] = match;
-    const delta = (sign === "-" ? -1 : 1) * Number(z || 0);
+    const delta = (sign === "-" ? -1 : 1) * (z ? num(z) : 0);
     s.output = s.input.map(
       (x: number) =>
         (op === "+" ? x + num(y) : op === "-" ? x - num(y) : x * num(y)) +
@@ -115,6 +119,7 @@ export function language(o: Subject, i: number) {
         (s) => same(s.output, [-13, -1, 8, 23]),
       ],
     ],
+    { wholeLine: true },
   );
 }
 export function literacy(o: Subject, i: number) {

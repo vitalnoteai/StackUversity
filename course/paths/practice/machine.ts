@@ -19,6 +19,8 @@ export type Model = {
   check: (s: State) => boolean;
   starter: string;
   stage: number;
+  wholeLine?: boolean;
+  checkTrace?: (states: State[]) => void;
 };
 type Mission = [string, string, (s: State) => boolean, string?];
 export function lab(
@@ -29,9 +31,11 @@ export function lab(
   help: string,
   commands: Record<string, Action>,
   missions: [Mission, Mission, Mission],
+  options: Pick<Model, "wholeLine" | "checkTrace"> = {},
 ): Model {
   const [task, example, check, start] = missions[stage];
   return {
+    ...options,
     stage,
     title,
     file,
@@ -77,6 +81,7 @@ export const order = (o: Subject) => Number(o.id.slice(-2)) || 1;
 export function executeModel(m: Model, source: string) {
   let s: State = structuredClone(m.input);
   const history: { line: number; command: string; effect: string }[] = [];
+  const states: State[] = [];
   let safe = s;
   let failure = "",
     line = 0;
@@ -92,14 +97,18 @@ export function executeModel(m: Model, source: string) {
       line++;
       const cmd = row.trim();
       if (!cmd || cmd.startsWith("#")) continue;
-      const hit = operations.find(
-        ([signature]) => signature.split(" ")[0] === cmd.split(/\s/)[0],
-      );
+      const hit = m.wholeLine
+        ? operations[0]
+        : operations.find(
+            ([signature]) => signature.split(" ")[0] === cmd.split(/\s/)[0],
+          );
       must(
         hit,
         "Unknown action. Select an action from the toolbar and check capitalization.",
       );
-      const raw = cmd.slice(hit[0].split(" ")[0].length).trim();
+      const raw = m.wholeLine
+        ? cmd
+        : cmd.slice(hit[0].split(" ")[0].length).trim();
       const args = raw ? raw.split(/\s+/) : [];
       const count = hit[0].split(" ").length - 1;
       must(
@@ -118,6 +127,7 @@ export function executeModel(m: Model, source: string) {
         "The model is full. Reduce the number of steps.",
       );
       safe = s;
+      if (m.checkTrace) states.push(s);
       history.push({
         line,
         command: cmd,
@@ -129,6 +139,7 @@ export function executeModel(m: Model, source: string) {
       });
     }
     must(history.length, "Add a step before running.");
+    if (m.checkTrace && m.check(s)) m.checkTrace(states);
   } catch (e) {
     s = safe;
     failure = "Line " + Math.max(1, line) + " · " + (e as Error).message;

@@ -382,6 +382,7 @@ export function experiment(o: Subject, i: number) {
             sum(values.map((v: number) => (v - mean) ** 2)) /
               (values.length * (values.length - 1)),
           );
+        delete s.conclusion;
         s.chart = values;
         s.reports = [
           ...s.reports,

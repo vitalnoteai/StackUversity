@@ -132,3 +132,33 @@ check(
   true,
 );
 check("t19-01", 4, "case A\nexpect meanAbsoluteError 6.6666\ntest", false);
+
+check("t04-01", 0, "print(x+2)", true);
+check("t04-01", 0, "print( x+2 )", true);
+check("t04-01", 0, "print(x+3)", false);
+check("t04-01", 0, "print(x+2) garbage", false);
+check("t09-01", 0, "add units\nadd name\nsubmit Ada 3\nas editor", false);
+check(
+  "t09-01",
+  2,
+  "add units\nadd name\npolicy editor\ncheckpoint\nas editor\npolicy open\nsubmit Ada 4\nrollback\nas viewer\nsubmit Bob 3",
+  false,
+);
+check(
+  "t12-01",
+  2,
+  "BEGIN\ndebit 01 3\nCOMMIT\nBEGIN\ndebit 1 4\ndebit 01 9\nCOMMIT",
+  false,
+);
+check(
+  "defense",
+  2,
+  "register 1\nanalyze\nshift 2\nreport withhold\nanalyze",
+  false,
+);
+check(
+  "x05-16",
+  2,
+  "crude\nstandardize 20 80\nreport positive\nstandardize 80 20",
+  false,
+);

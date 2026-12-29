@@ -328,6 +328,7 @@ export function debug(o: Subject, i: number) {
     {
       "target app": (s, a) => {
         s.target = one(a, "app old");
+        delete s.captured;
         s.line = 1;
         s.x = null;
         s.output = null;
@@ -336,6 +337,11 @@ export function debug(o: Subject, i: number) {
         s.pause = num(a, 1, 3);
       },
       "patch +": (s, a) => {
+        if (i === 2)
+          must(
+            s.captured === 4 && s.line === 2,
+            "Pause at line 2 before editing the operator.",
+          );
         s.code = [s.code[0], "x = x " + one(a, "+ - *") + " 3", s.code[2]];
       },
       step: (s) => {

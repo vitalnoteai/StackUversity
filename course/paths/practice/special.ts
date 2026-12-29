@@ -235,6 +235,7 @@ export function causal(o: Subject, i: number) {
       crude: (s) => {
         const pooled = ([[x, n], [y, m]]: number[][]) => (x + y) / (n + m);
         s.delta = round(pooled(s.A) - pooled(s.B));
+        delete s.claim;
         s.history = [...s.history, s.delta];
       },
       "standardize 50 50": (s, a, b) => {
@@ -247,6 +248,7 @@ export function causal(o: Subject, i: number) {
         s.weights = [+a, +b];
         s.populations = [...(s.populations || []), s.weights];
         s.delta = round(weighted(s.A) - weighted(s.B));
+        delete s.claim;
         s.history = [...s.history, s.delta];
       },
       "report positive": (s, a) => {

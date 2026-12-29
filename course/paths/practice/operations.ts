@@ -445,5 +445,33 @@ export function transaction(o: Subject, i: number) {
           ),
       ],
     ],
+    {
+      checkTrace(states) {
+        if (i === 2)
+          must(
+            states.some(
+              (s) =>
+                s.commits === 1 &&
+                s.active &&
+                s.retry === "conflict" &&
+                s.records.length === 1 &&
+                s.snapshot[1].length === 1 &&
+                s.records[0].units === 3,
+            ),
+            "Commit 01 for three units, then cause a conflict in the new transaction before accepting the second key.",
+          );
+        if (i === 1)
+          must(
+            states.some(
+              (s) =>
+                s.active &&
+                s.commits === 1 &&
+                s.records.length === 2 &&
+                s.balance === 4,
+            ),
+            "The second debit must take place after the first commit.",
+          );
+      },
+    },
   );
 }
