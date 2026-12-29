@@ -322,3 +322,13 @@ for (const [id, op, wrong] of [
     assert(res.state.counterexample);
   }
 }
+
+for (const [id, op, wrong] of [
+  ["t03-10", ">", ">="],
+  ["t03-15", "<=", "<"],
+  ["x06-21", ">=", ">"],
+]) {
+  const o = byID.get(id),
+    m = lesson(o, (route(o).length - 1) * 3);
+  assert(!executeModel(m, m.example.replace(op, wrong)).pass, id);
+}

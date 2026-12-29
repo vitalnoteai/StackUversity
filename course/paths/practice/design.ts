@@ -477,11 +477,16 @@ function create(o: Subject, stage: number) {
         : "Keep the remaining field variable");
     for (const name of keys.filter((k) => !fixed.includes(k) && !binary(k))) {
       const [lo, hi] = domain(o.id, name);
+      // Sweep interior values and both sides of each fixed operand. An exact
+      // fit must differ from a strict inequality even far from either endpoint.
+      for (let value = lo; value <= Math.min(hi, lo + 128); value++)
+        add({ ...control, [name]: value });
       for (const value of [
-        lo,
-        lo + 1,
-        lo + 2,
-        lo + 3,
+        ...fixed.flatMap((k) => [
+          control![k] - 1,
+          control![k],
+          control![k] + 1,
+        ]),
         control[name] - 1,
         control[name] + 1,
         changed[name] - 1,
