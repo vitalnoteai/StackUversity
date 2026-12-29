@@ -30,6 +30,12 @@
 .practical-page .practical-lab,.practical-page .field-extension{margin-top:14px}
 .practical-page .celebration .link{margin:10px}
 .practical-page .celebration .steps{text-align:left}
+.project-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.project-actions :is(small,.lab){width:100%}
+.project-actions .lab .webframe{min-height:440px}
+.celebration .project-actions{justify-content:center}
+.practical-page .project-grid .panel{min-width:0}
+.practical-page .project-actions button{white-space:normal;max-width:100%}
 .elective-return{display:flex;align-items:center;padding-block:12px;border-bottom:1px solid var(--stroke);font-size:.93rem}
 @media(max-width:640px){
  .practical-page .activeflag{display:none}

@@ -1,0 +1,40 @@
+{
+  "product-brief": [
+    "Practice Planner",
+    "coaches",
+    "drill",
+    "Side step",
+    "Long pass",
+    "Search narrows results and clearing it restores both"
+  ],
+  "product-flow": [
+    "Empty + Add",
+    "List + search",
+    "Clear search"
+  ],
+  "product-tickets": [
+    "Store ID and label",
+    "React form and list",
+    "ADD FIND TEST SHIP"
+  ],
+  "record-fields": "type Entry={id:number,label:string,done:boolean};\nfunction create(id:number,label:string):Entry{\n return {id,label:label.trim(),done:false};\n}",
+  "filter-view": "function visible(rows,term){\n const q=term.trim().toLowerCase();\n return rows.filter(r=>r.label.toLowerCase().includes(q));\n}",
+  "release-one": "const product = {\"name\":\"Trail List\",\"audience\":\"hikers\",\"record\":\"trail\"};\nfunction App(){\n  const [rows,setRows]=React.useState([]);\n  const [label,setLabel]=React.useState(\"\");\n  const [query,setQuery]=React.useState(\"\");\n  const [next,setNext]=React.useState(1);\n  function add(){\n    if(!label.trim())return;\n    setRows([...rows,{id:next,label:label.trim(),done:false}]);\n    setNext(next+1);\n    setLabel(\"\");\n  }\n  const shown=rows.filter(r=>r.label.toLowerCase().includes(query.trim().toLowerCase()));\n  return <main>\n    <h1>{product.name}</h1>\n    <p>For {product.audience}</p>\n    <label>New {product.record} <input id=\"new\" value={label} onChange={e=>setLabel(e.target.value)}/></label>\n    <button id=\"add\" onClick={add}>Add</button>\n    <label>Search <input id=\"find\" value={query} onChange={e=>setQuery(e.target.value)}/></label>\n    <p id=\"summary\">{shown.length} of {rows.length}</p>\n    {shown.map(r=><article key={r.id}><span className=\"label\">{r.label}</span></article>)}\n  </main>;\n}",
+  "stable-edit": "function rename(rows,id,label){\n if(!label.trim())return rows;\n return rows.map(r=>r.id===id?{...r,label:label.trim()}:r);\n}",
+  "finish-test": "test(\"One\",()=>{\n const rows=[{id:1,label:\"A\",done:false},{id:2,label:\"A\",done:false}];\n const out=finish(rows,2);\n expect(out[0].done).toBe(false);\n expect(out[1].done).toBe(true);\n});",
+  "row-actions": "function App(){\n const [rows,setRows]=React.useState([{id:4,label:\"Bay\",done:false},{id:7,label:\"Bay\",done:false}]);\n function change(id,patch){setRows(rows.map(r=>r.id===id?{...r,...patch}:r))}\n return <div>{rows.map(r=><article key={r.id}><span>{r.label}</span>\n <button className=\"toggle\" onClick={()=>change(r.id,{done:!r.done})}>{r.done?\"Done\":\"Open\"}</button>\n <button className=\"rename\" onClick={()=>change(r.id,{label:\"Tide\"})}>Rename</button>\n </article>)}</div>;\n}",
+  "maintainer-docs": [
+    "Coaches can track practice drills.",
+    "index.html",
+    "Add two matching entries and finish the second",
+    "Open,Done",
+    "Closing the page can clear entries"
+  ],
+  "release-drill": [
+    "v3",
+    "Search and finish second duplicate",
+    "Restore v2",
+    "Preview"
+  ],
+  "build-product": "const product = {\"name\":\"Trail List\",\"audience\":\"hikers\",\"record\":\"trail\"};\nfunction App(){\n  const [rows,setRows]=React.useState([]);\n  const [label,setLabel]=React.useState(\"\");\n  const [query,setQuery]=React.useState(\"\");\n  const [next,setNext]=React.useState(1);\n  function add(){\n    if(!label.trim())return;\n    setRows([...rows,{id:next,label:label.trim(),done:false}]);\n    setNext(next+1);\n    setLabel(\"\");\n  }\n  const [edit,setEdit]=React.useState(\"\");\n  function change(id,patch){\n    setRows(rows.map(r=>r.id===id?{...r,...patch}:r));\n  }\n  function rename(id){\n    if(!edit.trim())return;\n    change(id,{label:edit.trim()});\n    setEdit(\"\");\n  }\n  const shown=rows.filter(r=>r.label.toLowerCase().includes(query.trim().toLowerCase()));\n  return <main>\n    <h1>{product.name}</h1>\n    <p>For {product.audience}</p>\n    <label>New {product.record} <input id=\"new\" value={label} onChange={e=>setLabel(e.target.value)}/></label>\n    <button id=\"add\" onClick={add}>Add</button>\n    <label>Search <input id=\"find\" value={query} onChange={e=>setQuery(e.target.value)}/></label>\n    <label>Replacement <input id=\"edit\" value={edit} onChange={e=>setEdit(e.target.value)}/></label>\n    <p id=\"summary\">{shown.length} of {rows.length}</p>\n    {shown.map(r=><article key={r.id}><span className=\"label\">{r.label}</span>\n      <button className=\"toggle\" onClick={()=>change(r.id,{done:!r.done})}>{r.done?\"Done\":\"Open\"}</button>\n      <button className=\"rename\" onClick={()=>rename(r.id)}>Rename</button>\n      </article>)}\n  </main>;\n}"
+}

@@ -8,6 +8,8 @@ import { useLessonStep } from "../lesson-step";
 import { Editor } from "../editor";
 import { Focus } from "../focus";
 import { Supplied, Exercise, exportWork, type Work } from "./exercise";
+import {personalize, notes} from "../../course/practical/handoff";
+import {ProjectActions} from "./project";
 import { Transfer } from "./transfer";
 
 type Props={node:Step;log:Log;save:Save;exit:()=>void;next:()=>void;review?:number;preview?:boolean};
@@ -39,7 +41,7 @@ function Learn({l,go}:{l:Lesson;go:(n:number)=>void}){
   </div>
 }
 export function PracticalLesson({node,log,save,exit,next,review,preview}:Props){
- const l=node.lesson!, tool=tools[l.tool], project=projects[node.si];
+ const l=personalize(node.lesson!,log), tool=tools[l.tool], project=projects[node.si];
  const recall=review!==undefined;
  const record=recall?"review."+node.id+"-"+review:"pass."+node.id;
  const past=!!log[record];
@@ -85,6 +87,7 @@ export function PracticalLesson({node,log,save,exit,next,review,preview}:Props){
     {l.project&&<p>{project.brief}</p>}
     <button className="primary" onClick={recall||replay||preview?exit:next}>{recall||replay||preview?"Back":"Continue"}<ArrowRight size={16}/></button>
     <button className="link" onClick={()=>exportWork(l,completed)}>Download my work</button>
+    {l.project&&typeof completed==="string"&&<ProjectActions l={l} source={completed} log={log}/>}
     <Transfer l={l} log={log} save={save}/>
    </section>:<>
     <h1>{node.title}</h1>
@@ -93,6 +96,7 @@ export function PracticalLesson({node,log,save,exit,next,review,preview}:Props){
       <span><Zap/>{preview||replay?"Practice":"+"+points+" XP"}</span><Focus/>
     </div>
     {preview&&<p className="py-note">Preview only. This activity earns credit when reached in the course.</p>}
+    {node.si===9&&notes(log)&&<details className="steps"><summary>My product brief and handoff</summary><pre>{notes(log)}</pre></details>}
     <Journey part={part} go={go}/>
     {part===0?<Learn l={l} go={go}/>:part===1?<div className="split workbook basics">
      <section className="card learn">

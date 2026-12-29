@@ -22,7 +22,7 @@ export function exportWork(l:Lesson,source:Work){
   download(l.key+"."+ext[l.lab.kind],Array.isArray(source)
     ?JSON.stringify(Object.fromEntries(l.parts.map((p,i)=>[p[1],source[i]])),null,2):source);
 }
-function Preview({html,receive}:{html:string;receive:(r:string)=>void}){
+export function Preview({html,receive}:{html:string;receive:(r:string)=>void}){
   const ref=useRef<HTMLIFrameElement>(null);
   useEffect(()=>{
     const hear=(e:MessageEvent)=>{

@@ -3,19 +3,31 @@ import { workerProgram, pageProgram, type Mode } from "../../course/practical/ru
 import { execute } from "../lab";
 
 let ui: Promise<string> | undefined;
-function renderLibrary() {
+export function renderLibrary() {
   return ui??=fetch("/engines/lesson-ui.js").then(r=>{
     if(!r.ok)throw Error("The component library is unavailable. Reconnect and run again.");
     return r.text();
   }).catch(e=>{ui=undefined;throw e});
 }
 let inventory:Promise<string>|undefined;
-function databaseLibrary(){
+export function databaseLibrary(){
  return inventory??=fetch("/sql/sql-asm.js").then(r=>{
    if(!r.ok)throw Error("The inventory database is unavailable. Reconnect and run again.");
    return r.text();
  }).catch(e=>{inventory=undefined;throw e});
 }
+export function compileInWorker(input:string,jsx:boolean,onStart:(stop:()=>void)=>void=()=>{}){
+ return new Promise<string>((resolve,reject)=>{
+   const worker=new Worker("/engines/lesson-compiler.js");
+   const stop=()=>{clearTimeout(timer);worker.terminate()};
+   const timer=setTimeout(()=>{stop();reject(Error("Compilation timed out. Check your connection and try again."))},20000);
+   onStart(stop);
+   worker.onmessage=e=>{stop();if(e.data.error)reject(Error(e.data.error));else resolve(e.data.code)};
+   worker.onerror=()=>{stop();reject(Error("Compiler unavailable. Reconnect and run again."))};
+   worker.postMessage({source:input,jsx});
+ });
+}
+
 export const languages: Record<Runtime,string> = {
   python:"Python",js:"JavaScript",ts:"TypeScript",react:"React · JSX",html:"Browser",sql:"SQLite",graphql:"GraphQL",pg:"PostgreSQL",inventory:"JavaScript + SQLite"
 };
@@ -42,14 +54,7 @@ export function runLab(
     if(lab.kind==="react"||lab.kind==="ts"){
       const jsx=lab.kind==="react";
       status("Compiling…");
-      code=await new Promise<string>((resolve,reject)=>{
-        const worker=new Worker("/engines/lesson-compiler.js");
-        const timer=setTimeout(()=>reject(Error("Compilation timed out. Check your connection and try again.")),20000);
-        dispose=()=>{clearTimeout(timer);worker.terminate()};
-        worker.onmessage=e=>{dispose();if(e.data.error)reject(Error(e.data.error));else resolve(e.data.code)};
-        worker.onerror=()=>reject(Error("Compiler unavailable. Reconnect and run again."));
-        worker.postMessage({source:input,jsx});
-      });
+      code=await compileInWorker(input,jsx,stop=>{dispose=stop});
     }
     if(stopped)return;
     if(lab.kind==="html"||lab.kind==="react"||lab.kind==="inventory"){

@@ -8,6 +8,7 @@ import {Play} from "./play";
 import {useLog} from "./sync";
 import {PracticalLesson} from "./practical/lesson";
 import {exportWork} from "./practical/exercise";
+import {ProjectActions} from "./practical/project";
 import {Transfer} from "./practical/transfer";
 import "./practical/course.css";
 
@@ -187,6 +188,7 @@ export default function Trail(props:AccountProps){
            {!portfolio&&<small>{recalls} of {levels.length*3} reviews passed</small>}
            {project?.lesson&&record?.source&&<>
              <button className="secondary" onClick={()=>exportWork(project.lesson!,record.source)}><FileDown size={16}/>Download passed version</button>
+             {typeof record.source==="string"&&<ProjectActions l={project.lesson} source={record.source} log={log}/>}
              <details className="steps"><summary>My submitted work</summary><pre>{String(record.source)}</pre></details>
              <Transfer l={project.lesson} log={log} save={save}/>
            </>}

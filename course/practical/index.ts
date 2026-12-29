@@ -26,6 +26,12 @@ import {chat} from "./chat.ts";
 import {plans} from "./plans.ts";
 import {cloud} from "./cloud.ts";
 
+import {evidence} from "./evidence.ts";
+import {assistants} from "./assistants.ts";
+import {support} from "./support.ts";
+
+import {capstone} from "./capstone.ts";
+
 // This is the required route. The earlier registered path is used only by the archive.
 export const modules:Module[][]=[
   [...reports,...desktop,...automation],
@@ -36,6 +42,8 @@ export const modules:Module[][]=[
   [...catalog,...payments],
   [...messaging,...chat],
   [...plans,...cloud],
+  [...evidence,...assistants,...support],
+  [...capstone],
 ];
 export function compilePath(paths:Module[][]):Step[]{
  const result:Step[]=basics.map((b,i)=>({
