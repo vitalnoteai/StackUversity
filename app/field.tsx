@@ -51,6 +51,7 @@ import {
   planning,
   type Objective,
 } from "../course/paths/program";
+import { warmups } from "../course/paths/practice-lesson";
 import { preparation, prepKey, correct } from "../course/paths/preparation";
 import { Examiner, SubmissionForm, type Summary } from "./field-review";
 import { api, dateText } from "./client";
@@ -403,136 +404,6 @@ export function ProgressWork({
     </>
   );
 }
-// Practice uses a parallel example. The placement questions and accepted
-// answers still come from the original preparation sequence.
-const warmups: Record<string, [string, string, string, string][]> = {
-  files: [
-    [
-      "Which file opens as Python source?",
-      "rounds.py",
-      "rounds.py.txt",
-      "Look at the suffix after the final dot. A text editor can append its own extension.",
-    ],
-    [
-      "You are in Harbor. Where does data/list.csv point?",
-      "Inside Harbor/data",
-      "Beside Harbor",
-      "Resolve a relative path starting from the current folder.",
-    ],
-    [
-      "python3 --version reports Python 3.12. What did you verify?",
-      "The interpreter starts",
-      "My script is correct",
-      "The version command runs the interpreter without opening a script.",
-    ],
-    [
-      "Which command uses the interpreter in the local env folder on Linux?",
-      "env/bin/python -m pip --version",
-      "python3 --version",
-      "A path to the interpreter specifies which environment runs the module.",
-    ],
-  ],
-  shell: [
-    [
-      'How many names does mkdir "Red Oak" receive?',
-      "One",
-      "Two",
-      "Quotes keep the space inside the argument.",
-    ],
-    [
-      "A command sends text to wc -c. What does wc count?",
-      "Bytes in that text",
-      "Files on disk",
-      "The second command reads the output of the first.",
-    ],
-    [
-      'After color=teal, what does echo "$color" print in Bash?',
-      "teal",
-      "$color",
-      "A dollar sign inside double quotes expands the variable.",
-    ],
-  ],
-  git: [
-    [
-      "Stage log.txt and then edit it again. What is staged?",
-      "The first version",
-      "The latest edit",
-      "The staging area holds a snapshot until you update it.",
-    ],
-    [
-      "What does git diff show after a staged file changes again?",
-      "The unstaged edits",
-      "The entire commit history",
-      "The default comparison is between the working tree and the index.",
-    ],
-    [
-      "What happens when you run git switch -c demo with a new name?",
-      "Create and select demo",
-      "Delete demo",
-      "The option requests creation before switching.",
-    ],
-  ],
-  sql: [
-    [
-      "Which SQL expression represents text?",
-      "'ready'",
-      "ready",
-      "Single quotes mark a string literal. A bare name can refer to a column.",
-    ],
-    [
-      "COUNT(qty) sees NULL, 5 and NULL. How many values are known?",
-      "1",
-      "3",
-      "Missing entries do not contribute to the column count.",
-    ],
-    [
-      "Which rows match WHERE cost IS NOT NULL?",
-      "Known prices",
-      "Missing prices",
-      "The predicate tests whether the value is present.",
-    ],
-  ],
-  js: [
-    [
-      "const names = ['Bay', 'Park']\nnames[0]",
-      "Bay",
-      "Park",
-      "An array starts at index zero.",
-    ],
-    [
-      "const n = 8\nn === 8",
-      "true",
-      "false",
-      "Both operands are numbers with the same value.",
-    ],
-    [
-      "[4, 8].map(x => x * 2)",
-      "[8, 16]",
-      "[6, 10]",
-      "The arrow function doubles each original value.",
-    ],
-  ],
-  ts: [
-    [
-      "Which type describes the value in const label = 'open'?",
-      "string",
-      "number",
-      "Quotes make this a text value.",
-    ],
-    [
-      "Can string | number hold the number 8?",
-      "Yes",
-      "No",
-      "Either member of a union is permitted.",
-    ],
-    [
-      "Which expression converts text to a number at runtime?",
-      "Number('8')",
-      "'8' as unknown as number",
-      "Calling Number performs a conversion. A type assertion changes only the compiler’s view.",
-    ],
-  ],
-};
 function Primer({
   p,
   finish,
@@ -561,7 +432,8 @@ function Primer({
   const passed = result === "correct";
   const [part, switchPart] = useState(() => (value ? 2 : 0));
   const [prediction, predict] = useState("");
-  const [task, good, other, why] = warmups[p.id][ix];
+  const [checked, check] = useState(false);
+  const [task, good, why] = warmups[p.id][ix];
   function navigate(next: number, placement = false) {
     switchPart(next);
     test(placement);
@@ -633,24 +505,35 @@ function Primer({
             </div>
             <h2>{name}</h2>
             <pre className="py-pair">{task}</pre>
-            <div
-              className="py-switch"
-              role="group"
-              aria-label="Choose a practice result"
+            <form
+              className="st-review"
+              onSubmit={(e) => {
+                e.preventDefault();
+                check(true);
+              }}
             >
-              {(ix % 2 ? [other, good] : [good, other]).map((v) => (
-                <button
-                  key={v}
-                  aria-pressed={prediction === v}
-                  onClick={() => predict(v)}
-                >
-                  {v}
-                </button>
-              ))}
-            </div>
+              <label>
+                Your practice answer
+                <input
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={250}
+                  value={prediction}
+                  onChange={(e) => {
+                    predict(e.target.value);
+                    check(false);
+                  }}
+                />
+              </label>
+              <button className="primary" disabled={!prediction.trim()}>
+                Check practice
+              </button>
+            </form>
             <div role="status">
-              {prediction &&
-                (prediction === good ? "Correct. " : "Try again. ") + why}
+              {checked &&
+                (correct(good, prediction) ? "Correct. " : "Try again. ") + why}
             </div>
           </section>
           <section className="card learn">
@@ -663,7 +546,7 @@ function Primer({
             </details>
             {p.id === "files" && ix === 0 && <FirstFile />}
             <p>
-              You can try both choices. Your answer to the challenge is saved
+              Try as often as you like. Your answer to the challenge is saved
               separately.
             </p>
             <button className="primary advance" onClick={() => navigate(2)}>
@@ -689,6 +572,7 @@ function Primer({
                 }
                 move(ix + 1);
                 predict("");
+                check(false);
                 navigate(placing ? 2 : 0, placing);
                 tell("");
                 enter("");

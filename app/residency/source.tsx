@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { strFromU8, gunzipSync } from "fflate";
 import { FileCode2, Check } from "lucide-react";
-import { traces } from "../../course/residency/traces";
+import { traces, type Trace } from "../../course/residency/traces";
 import { sufficient } from "../../course/residency/plan";
 import stats from "../../course/source-stats.json";
 import {
@@ -21,8 +21,14 @@ async function packed(file: string) {
   return JSON.parse(strFromU8(bytes[0] === 31 ? gunzipSync(bytes) : bytes));
 }
 let cache: Index[] | undefined;
-export function Reader({ work, draft: d, update: u, finish }: Props) {
-  const t = traces[work.i],
+export function Reader({
+  work,
+  draft: d,
+  update: u,
+  finish,
+  practiceTrace,
+}: Props & { practiceTrace?: Trace }) {
+  const t = practiceTrace ?? traces[work.i],
     [index, set] = useState<Index[]>(cache || []),
     [file, open] = useState(t.a[0]),
     [q, search] = useState(""),
@@ -258,7 +264,7 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
       <h3>Which claim can you defend?</h3>
       <Choice
         items={[t.claim, ...t.alternatives]}
-        seed={work.i}
+        seed={practiceTrace ? t.prompt.length : work.i}
         selected={d.answer}
         onSelect={(answer) => u({ answer })}
       />

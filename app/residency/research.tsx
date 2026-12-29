@@ -94,7 +94,8 @@ export function Research({
   finish,
   read,
   jump,
-}: Props) {
+  rehearsal = false,
+}: Props & { rehearsal?: boolean }) {
   const i = work.i,
     [why, er] = lessons[i];
   const saved = (v: number) => read(4, schedule[v], v);
@@ -208,7 +209,10 @@ export function Research({
       </div>
       <Lesson why={why} er={er} />
       <details open={i < 2}>
-        <summary>Study protocol · synthetic dispatch</summary>
+        <summary>
+          Study protocol ·{" "}
+          {rehearsal ? "print shop orders" : "synthetic dispatch"}
+        </summary>
         <p>
           One crew works through 18 available jobs without interruption. Each
           has id, duration, deadline and weight. Job loss is weight × max(0,
@@ -270,8 +274,14 @@ export function Research({
             />
           </label>
           <p>
-            The next step freezes these settings. A negative or inconclusive
-            result earns full credit when reported honestly.
+            {rehearsal ? (
+              "Submit a practice protocol to check the design. Later practice rounds supply their own frozen print-shop study."
+            ) : (
+              <>
+                The next step freezes these settings. A negative or inconclusive
+                result earns full credit when reported honestly.
+              </>
+            )}
           </p>
           <Confirm
             label="Register protocol"

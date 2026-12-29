@@ -6,6 +6,8 @@ import {
   initial,
   origin,
   simulate,
+  probe,
+  release,
   stable,
   type Interval,
   type Controls,
@@ -19,12 +21,19 @@ const refs = [
   "https://sre.google/workbook/postmortem-culture/",
   "https://sre.google/sre-book/handling-overload/",
 ];
-export function Operations({ work, draft: d, update: u, finish }: Props) {
+export function Operations({
+  work,
+  draft: d,
+  update: u,
+  finish,
+  handoff,
+}: Props & { handoff?: Controls & { page: string; report: string } }) {
   const i = work.i,
     f = faults[i],
-    h: Interval[] = d.history || [simulate(i, initial)],
+    startControls = handoff ?? initial,
+    h: Interval[] = d.history || [simulate(i, startControls)],
     b = h.at(-1)!,
-    c: Controls = d.control || initial;
+    c: Controls = d.control || startControls;
   const [live, start] = useState(false),
     [hint, show] = useState("");
   function tick() {
@@ -63,8 +72,8 @@ export function Operations({ work, draft: d, update: u, finish }: Props) {
         <Radio size={16} />
         Incident simulator · {live ? "Clock running" : "Clock paused"}
       </div>
-      <h2>Page · {f[0]}</h2>
-      <p>{f[1]}</p>
+      <h2>Page · {handoff?.page ?? f[0]}</h2>
+      <p>{handoff?.report ?? f[1]}</p>
       <Lesson why={f[2]} er={f[3]} />
       <div className="wr-box">
         <b>Recovery target · minute {b.t} / 24</b>
@@ -181,7 +190,7 @@ export function Operations({ work, draft: d, update: u, finish }: Props) {
           className="link"
           onClick={() => {
             start(false);
-            u({ control: initial, history: undefined, impact: "" });
+            u({ control: startControls, history: undefined, impact: "" });
           }}
         >
           Restart drill
@@ -282,13 +291,55 @@ export function Operations({ work, draft: d, update: u, finish }: Props) {
     </>
   );
 }
-export function Dispatch({ draft: d, update: u, finish, practice }: Props) {
-  const [r, set] = useState<Release>(origin),
-    [status, msg] = useState("Connecting to your endpoint…"),
+export function Dispatch({
+  draft: d,
+  update: u,
+  finish,
+  practice,
+  localDrill = false,
+}: Props & { localDrill?: boolean }) {
+  // Keep the practice order window separate from the hosted policy. Translate
+  // minutes at the UI boundary so both paths use the same release machine.
+  const offset = localDrill ? 4 : 0;
+  const [r, set] = useState<Release>(
+      localDrill ? (d.release ?? origin) : origin,
+    ),
+    [status, msg] = useState(
+      localDrill ? "Local simulator ready." : "Connecting to your endpoint…",
+    ),
     [busy, wait] = useState(false),
-    [mode, change] = useState("");
+    [mode, change] = useState(localDrill ? "Local rollout rehearsal" : "");
   const [receipt, record] = useState<any>();
   async function call(action: string) {
+    if (localDrill) {
+      const start = performance.now();
+      const next = action === "read" ? r : release(r, action, d.cut ?? 18);
+      if (next === r && action !== "read") {
+        msg(
+          "Release blocked. Probe the candidate and resolve any routing errors.",
+        );
+        return;
+      }
+      const sample =
+        action === "probe" || (action === "read" && next.checked)
+          ? probe(next)
+          : undefined;
+      const event =
+        action +
+        " · rev " +
+        next.rev +
+        " · " +
+        (performance.now() - start).toFixed(2) +
+        " ms" +
+        (sample ? " · " + sample.mismatches + " routing errors" : "");
+      set(next);
+      record(sample);
+      change("Local rollout rehearsal");
+      msg(event);
+      if (action !== "read")
+        u({ release: next, events: [...(d.events || []), event].slice(-14) });
+      return;
+    }
     wait(true);
     msg("Contacting /api/dispatch…");
     try {
@@ -346,25 +397,30 @@ export function Dispatch({ draft: d, update: u, finish, practice }: Props) {
         {mode || "Hosted release"}
       </div>
       <Lesson
-        why="A canary routes a fraction of requests through a new version. Stage the supplied faulty rule, inspect its outputs, roll back to the known version, then fix and promote it. This changes a private training endpoint. The server processes 100 synthetic orders per probe. Timings include your connection."
+        why={
+          localDrill
+            ? "Route a sample of warehouse pickups through a new cutoff. Probe, roll back, then correct and promote the policy. Timings here measure local work only."
+            : "A canary routes a fraction of requests through a new version. Stage the supplied faulty rule, inspect its outputs, roll back to the known version, then fix and promote it. This changes a private training endpoint. The server processes 100 synthetic orders per probe. Timings include your connection."
+        }
         er="Pilot a new intake rule on one desk and compare decisions against the established rule before adopting it throughout the unit."
       />
       <div className="wr-box">
-        <b>Contract · expedite when slack ≤ 15 minutes</b>
+        <b>Contract · expedite when slack ≤ {15 + offset} minutes</b>
         <p>
-          Other orders follow normal dispatch. Order 0 has ten minutes of slack.
-          Each subsequent order adds a minute through 20, then the cycle starts
+          Other orders follow normal dispatch. Order 0 has{" "}
+          {localDrill ? "fourteen" : "ten"} minutes of slack. Each subsequent
+          order adds a minute through {20 + offset}, then the cycle starts
           again. The first ten orders form the canary.
         </p>
-        <pre>{"expedite = slackMinutes <= " + (d.cut ?? 18)}</pre>
+        <pre>{"expedite = slackMinutes <= " + ((d.cut ?? 18) + offset)}</pre>
         <label className="wr-field">
-          Candidate threshold · {d.cut ?? 18} minutes
+          Candidate threshold · {(d.cut ?? 18) + offset} minutes
           <input
             type="range"
-            min={10}
-            max={20}
-            value={d.cut ?? 18}
-            onChange={(e) => u({ cut: +e.target.value })}
+            min={10 + offset}
+            max={20 + offset}
+            value={(d.cut ?? 18) + offset}
+            onChange={(e) => u({ cut: +e.target.value - offset })}
             disabled={r.share > 0}
           />
         </label>
@@ -379,7 +435,7 @@ export function Dispatch({ draft: d, update: u, finish, practice }: Props) {
           </div>
           <div>
             <small>Active cutoff</small>
-            <b>{r.cut} min</b>
+            <b>{r.cut + offset} min</b>
           </div>
         </div>
         <p>
@@ -423,7 +479,7 @@ export function Dispatch({ draft: d, update: u, finish, practice }: Props) {
                   "Order " +
                   id +
                   " · " +
-                  v +
+                  (v + offset) +
                   " min · " +
                   (a ? "expedited" : "normal"),
               )

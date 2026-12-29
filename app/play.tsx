@@ -1,4 +1,5 @@
 "use client";
+import { ExamPractice } from "./exam-practice";
 import { Editor } from "./editor";
 import { Beginner, EditCheck } from "./primer";
 import { Grammar } from "./grammar";
@@ -641,8 +642,7 @@ export function Play({
   );
 }
 
-// Study draws only on previously taught examples. Exam questions, grades and
-// in-progress answers belong exclusively to the existing challenge below.
+// The topic library and the ungraded parallel exam keep separate bookmarks.
 function ExamStudy({
   node,
   log,
@@ -669,23 +669,28 @@ function ExamStudy({
     Number.isInteger(saved) && topics[saved] ? saved : topics.length - 1;
   const { subject, lesson, i } = topics[index];
   const id = [node.id, "study", subject.id, i].join("-");
+  const topicsMenu = (
+    <label className="study-topic">
+      Review a topic before the exam
+      <select
+        value={index}
+        onChange={(e) => save(key, Number(e.currentTarget.value))}
+      >
+        {topics.map((item, k) => (
+          <option key={k} value={k}>
+            {item.subject.name} · {item.lesson.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
   return (
     <>
-      <label className="study-topic">
-        Review a topic before the exam
-        <select
-          value={index}
-          onChange={(e) => save(key, Number(e.currentTarget.value))}
-        >
-          {topics.map((item, k) => (
-            <option key={k} value={k}>
-              {item.subject.name} · {item.lesson.title}
-            </option>
-          ))}
-        </select>
-      </label>
+      {part === 0 && topicsMenu}
       <Teaching
         key={id}
+        practice={<ExamPractice node={node} log={log} save={save} />}
+        topics={topicsMenu}
         id={id}
         l={lesson}
         log={log}

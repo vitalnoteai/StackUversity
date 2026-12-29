@@ -11,7 +11,7 @@ Choose **Continue** to open the first unfinished level. The opening three chapte
 Every course lesson uses the same three steps.
 
 - **Learn** lets you explore a worked example and select its parts.
-- **Practice** lets you change the example without earning XP or changing your challenge answer. Look here for related tools, setup help and project context.
+- **Practice** keeps the original sandbox for the first 24 lessons. From lesson 25 onward, try a different problem using the same skill and answer format as the challenge. Practice drafts are separate and earn no XP. Look here for the lesson example, related tools, setup help and project context.
 - **Challenge** opens the original assessment or workspace. In an applied tool lesson, use **Guided checks**, **Apply** and **Review** here to continue work or submit evidence.
 
 The practice queue on the home screen is for scheduled reviews. Studio and the skill index remain available for independent work.

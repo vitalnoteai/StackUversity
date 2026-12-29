@@ -23,6 +23,8 @@ import {
 import { Editor } from "./editor";
 import { execute } from "./lab";
 import { ExampleInspector, Rich } from "./learning-example";
+import { WorkPractice } from "./residency/work-practice";
+import { PairedPractice } from "./paired-practice";
 import { exampleSource } from "../course/native";
 
 type Sample = [code: string, change: string];
@@ -770,11 +772,11 @@ export function LessonContent({ n, part, log, save, go, resources }: Props) {
           <Code2 />
           Practice · Ungraded
         </div>
-        <h2>Run it, then change one thing</h2>
-        <p>
-          <Rich s={sample.change} />
-        </p>
-        <Notebook key={n.id} sample={sample} id={n.id} log={log} save={save} />
+        {n.work ? (
+          <WorkPractice key={n.id} n={n} log={log} save={save} />
+        ) : (
+          <PairedPractice key={n.id} n={n} log={log} save={save} />
+        )}
         <small>
           Your practice draft saves separately. Use fictional data only.
         </small>
@@ -787,10 +789,19 @@ export function LessonContent({ n, part, log, save, go, resources }: Props) {
         <p>
           <Rich s={sample.notes.at(-1)!} />
         </p>
-        <p>
-          Keep the rest of the example fixed. Can you explain why the result
-          changed or stayed the same?
-        </p>
+        <details>
+          <summary>Explore the lesson example</summary>
+          <p>
+            <Rich s={sample.change} />
+          </p>
+          <Notebook
+            key={n.id}
+            sample={sample}
+            id={n.id}
+            log={log}
+            save={save}
+          />
+        </details>
         {resources}
         <button className="primary advance" onClick={() => go(2)}>
           Start challenge <ArrowRight size={17} />

@@ -8,6 +8,13 @@ import { byAnchor, byID, objectives } from "../course/paths/program.ts";
 import { preparation, prepKey } from "../course/paths/preparation.ts";
 import { incident } from "../course/paths/labs.ts";
 import { guide } from "../course/paths/sequence.ts";
+import {
+  firstRun,
+  practiceCases,
+  walkthrough,
+  warmups,
+} from "../course/paths/practice-lesson.ts";
+import questions from "../course/paths/practice-questions.json" with { type: "json" };
 
 const { window } = new JSDOM("<div id='root'></div>", {
   url: "https://example.test",
@@ -120,7 +127,46 @@ for (const o of objectives) {
   assert(byAnchor.get(o.anchor)?.includes(o), o.id);
   assert(matches(o, o.id, o.si), o.id);
 }
+// Check the entire bank, including legacy cases in drafts that can resume.
+assert.equal(Object.keys(questions).length, objectives.length);
+for (const o of objectives) {
+  const walk = walkthrough(o);
+  assert(walk.prompt && walk.prompt !== guide(o).example, o.id);
+  assert.notEqual(walk.prompt, firstRun(o).prompt, o.id);
+  if (o.right) assert.notEqual(walk.prompt, o.task, o.id);
+  else assert.notEqual(walk.result, guide(o).steps[1], o.id);
+  assert.equal(new Set(walk.options).size, walk.options.length, o.id);
+  assert(walk.options.includes(walk.result), o.id);
+  assert.equal(walk.options.length, o.right ? 2 : 3, o.id);
+  const first = firstRun(o);
+  assert(first.prompt && first.prompt !== guide(o).question, o.id);
+  assert(first.matches(questions[o.id][1]), o.id);
+  assert(!first.matches(guide(o).answer), o.id);
+  assert(!first.matches(""), o.id);
+  const fixed = [0, 1].flatMap((i) => [
+    incident(o, i).input,
+    incident(o, i, true).input,
+  ]);
+  const cases = practiceCases(o);
+  assert.equal(cases.length, 2, o.id);
+  assert.notEqual(cases[0].input, cases[1].input, o.id);
+  assert.notDeepEqual(cases[0].expected, cases[1].expected, o.id);
+  for (const [i, sample] of cases.entries()) {
+    const target = incident(o, i);
+    assert(!fixed.includes(sample.input), o.id);
+    assert.equal(sample.title, target.title, o.id);
+    assert.equal(sample.rule, target.rule, o.id);
+    assert.deepEqual(
+      Object.keys(sample.expected),
+      Object.keys(target.expected),
+      o.id,
+    );
+  }
+}
 const sql = byID.get("t04-06");
+assert(firstRun(sql).matches("select count(*) as total from visits"));
+assert(!firstRun(sql).matches("select count(*) from jobs"));
+assert(!firstRun(sql).matches("SELECT COUNT(id) FROM visits"));
 await open(sql.anchor);
 assert.match(one("summary").textContent, /Related tools/);
 await click(one("summary"));
@@ -132,24 +178,40 @@ assert(one('a[href="' + sql.doc + '"]'));
 await click("Open practice");
 step(1);
 async function tryExamples(o) {
-  const fixed = [0, 1].flatMap((i) => [
-    incident(o, i).input,
-    incident(o, i, true).input,
-  ]);
-  const cases = new Set(),
-    results = new Set();
-  for (let i = 0; i < 2; i++) {
-    if (i) await click("Try the changed input");
-    const input = one(".py-pair").textContent;
-    assert(!fixed.includes(input), o.id + " exposed a graded input");
-    cases.add(input);
+  const walk = walkthrough(o);
+  assert.equal(all('[aria-label="Practice examples"] button').length, 4);
+  assert(screen().textContent.includes(walk.prompt));
+  await click(walk.options.find((v) => v !== walk.result));
+  assert.match(one('[role="status"]').textContent, /Try again/);
+  await click(walk.result);
+  assert.match(one('[role="status"]').textContent, /Correct/);
+  await click("Next · First run");
+  assert(screen().textContent.includes(firstRun(o).prompt));
+  assert(!screen().textContent.includes(guide(o).question));
+  await type(guide(o).answer);
+  await click("Check practice");
+  assert.match(one('[role="status"]').textContent, /Try again/);
+  await type(questions[o.id][1]);
+  await click("Check practice");
+  assert.match(one('[role="status"]').textContent, /Correct/);
+  for (const [i, sample] of practiceCases(o).entries()) {
+    await click(i ? "Next · Transfer" : "Next · Repair");
+    assert.equal(one(".lesson-case").textContent, sample.input);
+    const fields = all("form input");
+    assert.equal(fields.length, Object.keys(sample.expected).length);
+    assert(fields.every((v) => v.value === ""));
     assert(!one(".py-output"));
-    await type("practice only", one("input"));
-    await click("Run example");
-    results.add(one(".py-output pre").textContent);
+    for (const field of fields) await type("incorrect", field);
+    await click("Check practice");
+    assert.match(one('[role="status"]').textContent, /Try again/);
+    assert(one(".py-output"));
+    for (const [index, value] of Object.values(sample.expected).entries())
+      await type(value, fields[index]);
+    await click("Check practice");
+    assert.match(one('[role="status"]').textContent, /Correct/);
   }
-  assert.equal(cases.size, 2);
-  assert.equal(results.size, 2);
+  await click("2. First run");
+  assert.equal(one("form input").value, questions[o.id][1]);
   assert.deepEqual(log, {});
 }
 await tryExamples(sql);
@@ -177,7 +239,9 @@ step(2);
 assert.equal(one("form input").value, "SELECT 0");
 const snapshot = structuredClone(log);
 await click(one(".journey button:nth-child(2)"));
-await click("Run example");
+await click("Next · First run");
+await type(questions[sql.id][1]);
+await click("Check practice");
 await click("Start challenge");
 assert.deepEqual(log, snapshot);
 await type(guide(sql).answer);
@@ -200,7 +264,7 @@ await click("Check evidence");
 assert.match(screen().textContent, /Finish Apply to submit/);
 
 // These tools have fixed simulator fixtures, so check their practice variants too.
-for (const id of ["t04-33", "x01-31"]) {
+for (const id of ["t04-33", "x01-31", "t05-01", "x01-06"]) {
   const o = byID.get(id);
   await open(o.anchor, o.id);
   await click("Open practice");
@@ -237,8 +301,17 @@ for (const p of preparation) {
     const before = structuredClone(log);
     await click("Open practice");
     step(1);
-    await click(one('[aria-label="Choose a practice result"] button'));
-    assert(one('[role="status"]').textContent.trim());
+    const [task, answer] = warmups[p.id][i];
+    assert.notEqual(task, row[2]);
+    assert.notEqual(answer, row[3]);
+    assert.equal(one(".py-pair").textContent, task);
+    assert.equal(one("form input").value, "");
+    await type(row[3]);
+    await click("Check practice");
+    assert.match(one('[role="status"]').textContent, /Try again/);
+    await type(answer);
+    await click("Check practice");
+    assert.match(one('[role="status"]').textContent, /Correct/);
     assert.deepEqual(log, before);
     await click("Start challenge");
     step(2);
@@ -256,5 +329,5 @@ for (const p of preparation) {
 await act(async () => root.unmount());
 window.close();
 console.log(
-  "PASS fieldwork links, practice isolation, challenge progression, review gates, placement and draft recovery",
+  "PASS 812 parallel tool lessons, typed preparation, fieldwork links, practice isolation, challenge progression, review gates, placement and draft recovery",
 );

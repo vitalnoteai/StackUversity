@@ -14,6 +14,7 @@ import {
   Copy,
 } from "lucide-react";
 import type { Lab, Log } from "../course/engine";
+import { LessonPractice } from "./practice-questions";
 import LabEditor from "./lab";
 import { Snippet } from "./snippet";
 import {
@@ -145,6 +146,8 @@ export function Teaching({
   go,
   setup,
   resources,
+  practice,
+  topics,
 }: {
   l: Lab;
   log: Log;
@@ -154,6 +157,8 @@ export function Teaching({
   go: (n: number) => void;
   setup: Lab;
   resources?: ReactNode;
+  practice?: ReactNode;
+  topics?: ReactNode;
 }) {
   const t = l.teaching!,
     d = t.phone?.length ? t : setup.teaching!;
@@ -270,71 +275,77 @@ export function Teaching({
             <div className="tag">
               <Code2 /> Practice · Ungraded
             </div>
-            {!l.runnable && <CopyExample text={code} />}
           </div>
-          {l.runnable ? (
-            <>
-              <h2>Run it, then change one thing</h2>
-              <p>
-                {l.title === "Open Python on your device"
-                  ? "Run the message here. Change the words inside the quotes and run it again. Which part of the message changes?"
-                  : "Run the original example. Change one value or word, predict the effect and run your version to check."}
-              </p>
-              <OriginalOutput l={l} />
-              <LabEditor
-                key={id}
-                code={l.demo}
-                draft={code}
-                write={write}
-                onGrade={() => record(true)}
-                filename={
-                  l.title === "Save and run a Python file"
-                    ? "handoff.py"
-                    : l.title === "Build a handoff display"
-                      ? "availability.py"
-                      : "practice.py"
-                }
-              />
-              {ran && (
-                <small>
-                  Compare your result with the original above. You can keep
-                  experimenting or move on.
-                </small>
-              )}
-            </>
-          ) : (
-            <>
-              <h2>Change one thing</h2>
-              <p>
-                Try a different value, name or option. Compare the two versions
-                and predict the effect. This editor shows your edits without
-                running external tools.
-              </p>
-              <OriginalOutput l={l} />
-              <PracticePad original={l.demo} value={code} write={write} />
-            </>
+          {practice ?? (
+            <LessonPractice key={id} id={id} l={l} log={log} save={save} />
           )}
-          {notes}
+          <details className="steps extra-editor">
+            <summary>Explore the lesson example</summary>
+            {topics}
+            {!l.runnable && <CopyExample text={code} />}
+            {l.runnable ? (
+              <>
+                <p>
+                  Run the example from Learn or use this editor to try your own
+                  Python code.
+                </p>
+                <OriginalOutput l={l} />
+                <LabEditor
+                  key={id}
+                  code={l.demo}
+                  draft={code}
+                  write={write}
+                  onGrade={() => record(true)}
+                  filename={
+                    l.title === "Save and run a Python file"
+                      ? "handoff.py"
+                      : l.title === "Build a handoff display"
+                        ? "availability.py"
+                        : "practice.py"
+                  }
+                />
+                {ran && (
+                  <small>
+                    Compare your result with the original above. You can keep
+                    experimenting or move on.
+                  </small>
+                )}
+              </>
+            ) : (
+              <>
+                <h2>Change one thing</h2>
+                <p>
+                  Try a different value, name or option. Compare the two
+                  versions and predict the effect. This editor shows your edits
+                  without running external tools.
+                </p>
+                <OriginalOutput l={l} />
+                <PracticePad original={l.demo} value={code} write={write} />
+              </>
+            )}
+            {notes}
+            <div className="tag">
+              <MessagesSquare /> Think it through
+            </div>
+            <p>
+              <Rich s={t.question} />
+            </p>
+            <details className="steps">
+              <summary>See the reasoning</summary>
+              <p>
+                <Rich s={t.explanation} />
+              </p>
+            </details>
+            <div className="callout pitfall">
+              <div className="tag">Easy to miss</div>
+              <p>
+                <Rich s={t.trap} />
+              </p>
+            </div>
+          </details>
         </section>
         <section className="card learn">
-          <div className="tag">
-            <MessagesSquare /> Think it through
-          </div>
-          <p>
-            <Rich s={t.question} />
-          </p>
-          <details className="steps">
-            <summary>See the reasoning</summary>
-            <p>
-              <Rich s={t.explanation} />
-            </p>
-          </details>
-          <div className="callout pitfall">
-            <div className="tag">Easy to miss</div>
-            <p>
-              <Rich s={t.trap} />
-            </p>
-          </div>
+          <h3>Lesson tools</h3>
           {references}
           {resources}
           <button className="primary advance" onClick={() => go(2)}>
