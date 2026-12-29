@@ -163,6 +163,7 @@ export function OntologyLab({
               setDone(false);
             }}
             hint={f.checks}
+            preview={(src) => assignmentProgram(f, src, log, false, true)}
             judge={(src) => assignmentProgram(f, src, log)}
             onGrade={(out, code) => {
               const m = out.match(/^PASS (\d+)$/);

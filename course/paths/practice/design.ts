@@ -1,3 +1,4 @@
+import { normalizeRule } from "./worksheet.ts";
 import { contracts } from "./contracts.ts";
 import { compile, variables } from "./expression.ts";
 import { must, same, type Subject, type Model } from "./machine.ts";
@@ -532,33 +533,6 @@ function setup(o: Subject, stage: number) {
   }
   return cache.get(key)!;
 }
-// Accept a bare expression, including an optional output wrapper, as well
-// as the earlier "rule … / run" worksheet. Only the displayed row is graded.
-function normalizeRule(text: string) {
-  const lines = text
-    .split(/\r?\n/)
-    .map((line) => line.split("#")[0].trim())
-    .filter(Boolean);
-  // Saved worksheets can have predictions after the run. These are notes
-  // about other inputs, never part of the displayed calculation.
-  const run = lines.indexOf("run");
-  if (
-    run >= 0 &&
-    lines
-      .slice(run + 1)
-      .every((line) =>
-        /^trial\s+\d+(?:\s*,\s*\d+)*\s*=\s*-?(?:\d+\.?\d*|\.\d+)$/.test(line),
-      )
-  )
-    lines.splice(run);
-  const expression = lines
-    .join(" ")
-    .replace(/^rule\b\s*/, "")
-    .replace(/;\s*$/, "")
-    .replace(/^return\s+/, "")
-    .replace(/^print\s*\((.*)\)$/, "$1");
-  return "rule " + expression + "\nrun";
-}
 export function design(o: Subject, stage: number, legacy = false): Model {
   const g = guide(o),
     {
@@ -608,6 +582,7 @@ export function design(o: Subject, stage: number, legacy = false): Model {
     file: o.id + ".rule",
     cases: tests,
     normalize: legacy ? undefined : normalizeRule,
+    validTrial: (row) => allowed(o.id, row),
     title: g.steps[1] + " · " + g.steps[2],
     input,
     task: !legacy

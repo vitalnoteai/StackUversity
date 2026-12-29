@@ -375,6 +375,11 @@ export function Research({
           </details>
           {i === 1 ? (
             <div className="wr-field">
+              <p>
+                {result
+                  ? "Part 2 of 2 · Review the same run, revise your policy or freeze the results."
+                  : "Part 1 of 2 · Run your policy on the registered workload and inspect the result."}
+              </p>
               <Editor
                 label="policy.js · return a finite priority for each job"
                 language="braces"

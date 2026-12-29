@@ -1,5 +1,8 @@
 "use client";
 import { answerDifference } from "../course/feedback";
+import { lessonPart } from "../course/challenge";
+import { editSpec } from "../course/primer-grader";
+import { PythonChecks } from "./checks";
 import { Editor } from "./editor";
 import { Beginner, EditCheck } from "./primer";
 import { Grammar } from "./grammar";
@@ -256,15 +259,11 @@ export function Play({
         ? "Review"
         : "Level " + node.ordinal;
   const l = node.tests[normal ? 0 : pos];
-  const variant = isRev
-    ? [3, 4, 5][review!]
-    : normal
-      ? pos
-      : node.kind === "exam"
-        ? 2
-        : 6;
-  const p = l && problem(l, variant);
-  const output = l && answerTarget(l, variant);
+  const variant = isRev ? [3, 4, 5][review!] : node.kind === "exam" ? 2 : 6;
+  const paired = normal && l ? lessonPart(l, pos) : undefined;
+  const p = paired ?? (l && problem(l, variant));
+  const output = paired ? paired.output : l && answerTarget(l, variant);
+  const clue = paired?.hint ?? l?.hint;
   const cancel = useRef(() => {});
   const [running, wait] = useState(false);
   const [diagnostic, report] = useState("");
@@ -275,50 +274,44 @@ export function Play({
     past ? undefined : log[draft]?.value?.program,
   );
   const reviewPatch = exercise?.type === "review";
-  const modeLabel = reviewPatch
-    ? "Choose the correct result"
-    : p?.repair
-      ? "Replace the marked code"
-      : p?.prediction
-        ? output !== undefined
-          ? "Produce the output"
-          : "Predict the output"
-        : "Fill the blank";
-  const instruction = reviewPatch
-    ? "Choose A, B or C, enter the correct result, or run code for the supplied input."
-    : output !== undefined
-      ? p.prediction
-        ? "Enter the result or write a program that prints it."
-        : "Fill the gap or submit a complete program that produces the required output."
-      : p?.prediction
-        ? "Read the completed example. Type only the requested result in the answer box."
-        : p?.repair
-          ? "Find the code between ⟦ and ⟧. Type only its replacement, leaving out the marks."
-          : "Find ____. In the answer box, type only the code that belongs in that gap.";
+  const modeLabel = normal
+    ? pos
+      ? "Solve the case"
+      : "Investigate the case"
+    : reviewPatch
+      ? "Choose the correct result"
+      : p?.repair
+        ? "Replace the marked code"
+        : p?.prediction
+          ? output !== undefined
+            ? "Produce the output"
+            : "Predict the output"
+          : "Fill the blank";
+  const instruction =
+    normal && pos === 0 && p.prediction
+      ? "Use the data in the starter. Enter your result or write a program that prints it."
+      : reviewPatch
+        ? "Choose A, B or C, enter the correct result, or run code for the supplied input."
+        : output !== undefined
+          ? p.prediction
+            ? "Enter the result or write a program that prints it."
+            : "Enter the result, fill the gap or write your own program."
+          : p?.prediction
+            ? "Read the completed example. Type only the requested result in the answer box."
+            : p?.repair
+              ? "Find the code between ⟦ and ⟧. Type only its replacement, leaving out the marks."
+              : p?.code.includes("…")
+                ? "What belongs at ____? The ellipsis marks work for later. You can enter the term or print it."
+                : "What belongs at ____? You can enter the term or print it.";
   const taskText = p?.task;
   const formatHint = () => {
     const v = typed.trim();
     if (reviewPatch && !/^[abc]$/i.test(v))
       return "Trace the input through the corrected rule before choosing a result.";
-    if (p.prediction && !reviewPatch) {
-      if (v.split("\n").length !== p.answer.split("\n").length)
-        return p.answer.includes("\n")
-          ? "Check the line breaks. Use Return or New line between the printed lines."
-          : "This question asks for one line. Check which part of the output it wants.";
-      if (output === undefined && /^print\s*\(|^console\.log\(/.test(v))
-        return "You entered code. Read what the program would display and enter that result alone.";
-      if (/^['"“‘].+['"”’]$/.test(v) && !/^['"]/.test(p.answer))
-        return "Check whether the surrounding quotes are actually printed or just mark the string.";
-      if (l.primer && check(v, p.answer))
-        return "The number has the right value. Check how it prints. Does the output include a decimal point or extra digits?";
-      if (v.toLowerCase() === p.answer.toLowerCase())
-        return "The letters are right. Check which ones are uppercase.";
-      if (v.replace(/\s/g, "") === p.answer.replace(/\s/g, ""))
-        return "Check the spaces between characters. Count the ones inside strings and between printed arguments.";
-    }
-    if (!p.prediction && (/____|⟦|⟧/.test(v) || v.length > p.answer.length + 3))
-      return "Use only the part that replaces the marked section. Leave the surrounding code in place.";
-    return l.hint;
+    if (output !== undefined) return clue;
+    if (!p.prediction && /____|⟦|⟧/.test(v))
+      return "Which part of the example would fill the gap?";
+    return clue;
   };
   const files =
     exercise?.type === "trace"
@@ -338,20 +331,28 @@ export function Play({
   }
   function submit() {
     if (running) return;
-    if (check(typed, p.answer, !!l.primer && p.prediction)) return advance();
+    if (
+      check(
+        typed,
+        p.answer,
+        p.prediction && output !== undefined && !reviewPatch,
+      )
+    )
+      return advance();
     if (output !== undefined && check(typed, output, true)) return advance();
     if (
-      output !== undefined &&
-      (!p.prediction ||
-        /[()=\n]|\b(?:def|import|from|for|while|if|with|select|values)\b/i.test(
-          typed,
-        ))
+      (output !== undefined && !p.prediction) ||
+      /[()=\n]|\b(?:def|import|from|for|while|if|with|select|values)\b/i.test(
+        typed,
+      )
     ) {
       // Accept a complete working program as well as a replacement fragment.
       // Never execute a student's answer in the page.
       const replacement = p.code.replace(/____|⟦[^⟧]+⟧/, () => typed);
       const programs =
-        p.prediction || replacement === typed ? [typed] : [typed, replacement];
+        output === undefined || p.prediction || replacement === typed
+          ? [typed]
+          : [typed, replacement];
       wait(true);
       const run = (index: number) => {
         const { engine, program } = answerProgram(
@@ -359,12 +360,17 @@ export function Play({
           p.code,
           programs[index],
           output,
+          primer ? editSpec(primer).tests[0][0] : undefined,
         );
         cancel.current = execute(
           engine,
           program,
           (message) => {
-            if (message.trim() === "PASS") {
+            if (
+              output === undefined
+                ? check(message, p.answer)
+                : message.trim() === "PASS"
+            ) {
               wait(false);
               advance();
             } else if (
@@ -376,7 +382,7 @@ export function Play({
               wait(false);
               miss(true);
               report(message);
-              explainMiss(message, l.hint);
+              explainMiss(message, clue);
             }
           },
           report,
@@ -395,7 +401,7 @@ export function Play({
   function advance() {
     report("");
     if (pos + 1 === count) {
-      finish();
+      finish(normal ? { parts: 2, caseIndex: 0 } : true);
       return;
     }
     if (exam && (pos + 1) % 3 === 0) {
@@ -544,9 +550,7 @@ export function Play({
                             save(draft, { position: 1, typed: "", program });
                         }}
                         finish={finish}
-                        tutor={
-                          <Guide l={l} task={primer.change} predict={false} />
-                        }
+                        tutor={<Guide l={l} task={p.task} predict={false} />}
                       />
                     ) : (
                       <section className="card learn" id="exercise">
@@ -555,44 +559,45 @@ export function Play({
                             <FlaskConical /> {modeLabel}
                           </div>
                           <small>
-                            Check {pos + 1} of {count}
+                            {normal ? "Part" : "Check"} {pos + 1} of {count}
                           </small>
                         </div>
                         {saved && (
                           <p className="success" role="status">
-                            <Check /> Previous answer correct. Continue to the
-                            next part.
+                            <Check />{" "}
+                            {normal
+                              ? "Part 1 passed. Keep working with the same case."
+                              : "Previous answer correct."}
                           </p>
                         )}
                         {exam && <h3>{l.title}</h3>}
                         <h2>{taskText}</h2>
-                        <div className="check-instruction">
-                          <b>What’s supplied</b>
-                          <div>
-                            {reviewPatch
-                              ? "One input and three possible results."
-                              : "The example below is the input for this check."}
-                          </div>
-                          <b>How to answer · What to write</b>
-                          {instruction}
-                          {normal && node.si === 0 && (
-                            <details>
-                              <summary>Show a different example</summary>
-                              {p.prediction ? (
-                                <span>
-                                  For <code>print("Go")</code> you would type{" "}
-                                  <code>Go</code> without the surrounding
-                                  quotation marks.
-                                </span>
-                              ) : (
-                                <span>
-                                  For <code>2 ____ 1</code> with the instruction
-                                  to add, type only <code>+</code>.
-                                </span>
+                        {primer ? (
+                          <PythonChecks
+                            spec={editSpec(primer)}
+                            write={instruction}
+                          />
+                        ) : (
+                          <div className="check-instruction">
+                            <b>{normal ? "One case" : "What’s supplied"}</b>
+                            <div>
+                              {reviewPatch
+                                ? "One input and three possible results."
+                                : normal &&
+                                    !pos &&
+                                    p.prediction &&
+                                    p.code.includes("____")
+                                  ? "The gap belongs to part 2. Use the information already shown here."
+                                  : instruction}
+                            </div>
+                            {normal &&
+                              !pos &&
+                              p.prediction &&
+                              p.code.includes("____") && (
+                                <div>{instruction}</div>
                               )}
-                            </details>
-                          )}
-                        </div>
+                          </div>
+                        )}
                         {exercise?.type === "trace" && (
                           <details className="steps" key={exercise.origin} open>
                             <summary>
@@ -641,7 +646,7 @@ export function Play({
                                   ? "Your replacement"
                                   : p.prediction
                                     ? "Your prediction · Result only"
-                                    : "Your answer · Missing code only"}
+                                    : "Your answer or program"}
                           </label>
                           <Editor
                             key={pos}
@@ -652,7 +657,7 @@ export function Play({
                               Math.max(2, typed.split("\n").length),
                             )}
                             id="solution"
-                            maxLength={output !== undefined ? 4400 : 220}
+                            maxLength={4400}
                             disabled={running}
                             language={
                               output !== undefined ? "python" : undefined
@@ -664,7 +669,7 @@ export function Play({
                                   ? "Write code or enter the answer"
                                   : p.prediction
                                     ? "Type the result"
-                                    : "Type the missing part"
+                                    : "Enter the term or print it"
                             }
                           />
                           {typed &&
@@ -711,7 +716,7 @@ export function Play({
                         {(!exam || fail) && (
                           <Guide
                             key={pos}
-                            l={l}
+                            l={{ ...l, hint: clue }}
                             task={p.task}
                             predict={p.prediction}
                           />

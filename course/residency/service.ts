@@ -20,21 +20,34 @@ export function source(t: Ticket, code: string) {
 export function ticketCase(t: Ticket, upgrade = false) {
   return upgrade ? t.later[0] : t.tests[1];
 }
-export function regression(t: Ticket, code: string) {
-  return judge(code, {
-    mode: "test",
-    tests: [ticketCase(t)],
-    bad: source(t, t.starter),
-    minimum: 1,
-    hint: t.hint,
-  });
+export function regression(t: Ticket, code: string, preview = false) {
+  return judge(
+    code,
+    {
+      mode: "test",
+      tests: [ticketCase(t)],
+      bad: source(t, t.starter),
+      minimum: 1,
+      hint: t.hint,
+    },
+    preview,
+  );
 }
-export function patch(t: Ticket, code: string, upgrade: boolean) {
-  return judge(source(t, code), {
-    mode: "code",
-    tests: [ticketCase(t, upgrade)],
-    hint: upgrade ? "Inspect the fields in this client's request." : t.hint,
-  });
+export function patch(
+  t: Ticket,
+  code: string,
+  upgrade: boolean,
+  preview = false,
+) {
+  return judge(
+    source(t, code),
+    {
+      mode: "code",
+      tests: [ticketCase(t, upgrade)],
+      hint: upgrade ? "Inspect the fields in this client's request." : t.hint,
+    },
+    preview,
+  );
 }
 export function examProgram(code: string, inputs: number[][][]) {
   return (
@@ -145,6 +158,7 @@ export function followupProgram(
   accepted: string,
   code: string,
   original = accepted,
+  preview = false,
 ) {
   // Each version was graded on its own input. Reuse the right version for
   // that request, even if the newer submission only supports the new format.
@@ -159,13 +173,17 @@ _current=make_solver(${JSON.stringify(source(t, accepted))},_cases)
 def service(request):
     return (_previous if request == _cases[0][0] else _current)(request)
 exec(compile(${JSON.stringify(code)},'your_code.py','exec'),globals())`;
-  return judge(combined, {
-    mode: "code",
-    tests: followups(t, r),
-    hint: [
-      "Track the order and number of results.",
-      "Compare the ordering of equal sequence numbers.",
-      "Try a newer revision followed by an older one and then a tie.",
-    ][r],
-  });
+  return judge(
+    combined,
+    {
+      mode: "code",
+      tests: followups(t, r),
+      hint: [
+        "Track the order and number of results.",
+        "Compare the ordering of equal sequence numbers.",
+        "Try a newer revision followed by an older one and then a tie.",
+      ][r],
+    },
+    preview,
+  );
 }

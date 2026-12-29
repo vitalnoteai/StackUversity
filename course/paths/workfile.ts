@@ -7,7 +7,7 @@ export type Workfile = {
   instructions: string;
   source: string;
   engine?: "Python" | "JavaScript" | "SQL";
-  run?: (source: string) => string;
+  run?: (source: string, preview?: boolean) => string;
   cases?: unknown[][];
   check?: (source: string) => string[];
   compare?: string;
@@ -274,7 +274,7 @@ export function workfile(o: Objective): Workfile | undefined {
       instructions:
         "Count every job, including those with a NULL label. Return the count in one cell from this read-only jobs(id, label) table.",
       source: "SELECT COUNT(label) FROM jobs;",
-      run: (s) => `self.onmessage=async ({data})=>{
+      run: (s, preview = false) => `self.onmessage=async ({data})=>{
  try{
  const SQL=await initSqlJs({wasmBinary:new Uint8Array(data.bytes[0])});
  const text=${JSON.stringify(s)};
@@ -291,8 +291,9 @@ export function workfile(o: Objective): Workfile | undefined {
    while(statement.step())rows.push(statement.get());
  }
  if(!rows)throw Error("No result set. Enter one read-only query.");
- if(JSON.stringify(rows)!==JSON.stringify([[n]])) results.push("Your query returned "+JSON.stringify(rows).slice(0,160)+". Check how the aggregate handles missing labels.");
  db.close();
+ if(${preview})return self.postMessage(JSON.stringify(rows));
+ if(JSON.stringify(rows)!==JSON.stringify([[n]])) results.push("Your query returned "+JSON.stringify(rows).slice(0,160)+". Check how the aggregate handles missing labels.");
  }
  self.postMessage(results.join("\\n")||"OK")
  } catch(e){self.postMessage("SQLite · "+e.message)}
@@ -310,7 +311,7 @@ export function workfile(o: Objective): Workfile | undefined {
       instructions:
         "The request was already processed. Return the saved amount on retry. The runner gives you saved = 4, qty = 2 and seen = True. Print the result or return it from apply(saved, qty, seen).",
       source: "def apply(saved, qty, seen):\n    return saved + qty\n",
-      run: (s) =>
+      run: (s, preview = false) =>
         pythonOutput +
         `
 import contextlib, sys
@@ -331,7 +332,7 @@ finally:
 actual = output.getvalue()
 if result is not None and not actual.strip():
     actual = str(result)
-print("OK" if same_output("4", actual) else "Check whether the request has already been processed. Your result was " + repr(actual.strip())[:160])
+print(actual if ${preview ? "True" : "False"} else "OK" if same_output("4", actual) else "Check whether the request has already been processed. Your result was " + repr(actual.strip())[:160])
 `,
     };
   if (
@@ -347,7 +348,7 @@ print("OK" if same_output("4", actual) else "Check whether the request has alrea
         'The supplied store is a Set containing "01". The editor tries to save "01" again. Log the result or return it from save(store, role, id).',
       source:
         'function save(store, role, id) {\n  store.add(id)\n  return "saved"\n}',
-      run: (s) => `self.onmessage=async()=>{try{
+      run: (s, preview = false) => `self.onmessage=async()=>{try{
  const lines=[];
  const value=await (async function(store,role,id,console){
    {
@@ -357,7 +358,7 @@ print("OK" if same_output("4", actual) else "Check whether the request has alrea
  })(new Set(["01"]),"editor","01",${javascriptConsole})
  const printed=lines.join("\\n").trim()
  const actual=printed || (value===undefined ? "" : String(value).trim())
- self.postMessage(actual==="duplicate" ? "OK" : "Check whether the supplied ID is already stored. Your result was "+JSON.stringify(actual).slice(0,160))
+ self.postMessage(${preview} ? actual : actual==="duplicate" ? "OK" : "Check whether the supplied ID is already stored. Your result was "+JSON.stringify(actual).slice(0,160))
  }catch(e){self.postMessage("Action · "+e.message)}}`,
     };
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { guide } from "../course/paths/guide";
+import { guide, practiceHint } from "../course/paths/sequence";
+import { ruleSource } from "../course/paths/practice/worksheet";
 import type { Objective } from "../course/paths/program";
 import {
   completed,
@@ -295,16 +296,25 @@ export function Workbench({
     : [];
   const tries = Array.isArray(work.tries) ? work.tries.slice(0, count) : [];
   const prior = step < done ? solutions[step] : undefined;
+  // Keep unsubmitted experiments in memory. Previously saved worksheets can
+  // still be opened and edited, including their personal trial rows.
+  const [scratch, edit] = useState<Record<number, string>>({});
   const source =
-    typeof drafts[step] === "string" ? drafts[step] : (prior ?? m.starter);
+    scratch[step] ??
+    (typeof drafts[step] === "string" ? drafts[step] : (prior ?? m.starter));
+  const rule = m.file.endsWith(".rule");
+  const submission = rule ? ruleSource(source) : source;
   const [run, show] = useState<{
     value: ReturnType<typeof executeModel>;
     until: number;
     full: boolean;
+    graded: boolean;
   }>();
   const runs = { ...work.runs };
   const stop = useRef<() => void>(() => {});
   const [busy, wait] = useState(false);
+  const [explored, remember] = useState<number>();
+  const readyToSubmit = explored === step || prior !== undefined;
   useEffect(() => () => stop.current(), [o.id, step]);
   function cancel() {
     stop.current();
@@ -321,8 +331,7 @@ export function Workbench({
     }
     tell("");
     show(undefined);
-    drafts[step] = v;
-    write(step);
+    edit((current) => ({ ...current, [step]: v }));
   }
   function move(n: number) {
     cancel();
@@ -334,7 +343,9 @@ export function Workbench({
       heading.current?.scrollIntoView({ block: "start" });
     });
   }
-  function check(part: boolean) {
+  function check(mode: "line" | "preview" | "submit") {
+    const part = mode === "line",
+      graded = mode === "submit";
     const lines = source.trimEnd().split("\n");
     let until = part ? (run?.until || 0) + 1 : lines.length;
     while (
@@ -349,12 +360,13 @@ export function Workbench({
     ) {
       wait(false);
       tell("");
-      show({ value, until, full });
-      if (full || value.failure) {
-        drafts[step] = source;
+      show({ value, until, full, graded });
+      if (full && !graded) remember(step);
+      if (graded) {
+        drafts[step] = submission;
         tries[step] = (tries[step] || 0) + 1;
         if (full && value.pass) {
-          solutions[step] = source;
+          solutions[step] = submission;
           if (receipt) runs[step] = receipt;
           else delete runs[step];
         } else {
@@ -383,16 +395,17 @@ export function Workbench({
         (reason) => {
           wait(false);
           tell(reason);
-          explainMiss(reason);
         },
       );
       return;
     }
-    finish(executeModel(m, full ? source : lines.slice(0, until).join("\n")));
+    finish(
+      executeModel(m, full ? submission : lines.slice(0, until).join("\n")),
+    );
   }
-  const good = run?.full && run.value.pass;
-  const solved = good || (!run && prior === source);
-  const rule = m.file.endsWith(".rule");
+  const good = run?.graded && run.value.pass;
+  const matchesPrior = prior === source || prior === submission;
+  const solved = good || (!run && matchesPrior);
   const expression = m.file === "expression.txt";
   const direct = !!m.wholeLine || !!m.normalize;
   // Preserve the full model state for replay. A learner sees only supplied
@@ -485,11 +498,21 @@ export function Workbench({
             ),
         )}
       </div>
-      <p>
-        <strong>{stages[m.stage]} · What to write</strong>
-        <br />
-        {m.task}
-      </p>
+      <h4>
+        Part 1 ·{" "}
+        {
+          [
+            "Explore the input",
+            "Investigate the fault",
+            "Try the method on this input",
+          ][m.stage]
+        }
+      </h4>
+      <p>{m.task}</p>
+      <small>
+        Try changes privately on this input. Only a submission is saved to
+        progress.
+      </small>
       {expression ? (
         <p>
           <strong>Input</strong> · x = {m.input.input[0]}
@@ -498,7 +521,7 @@ export function Workbench({
         !rule &&
         !m.wholeLine && (
           <details className="steps">
-            <summary>What’s supplied and how this run is checked</summary>
+            <summary>Inspect the starting values</summary>
             <small>Starting values · {m.file}</small>
             <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
               {JSON.stringify(m.input, null, 2)}
@@ -529,7 +552,19 @@ export function Workbench({
           </details>
         )
       )}
-      <small>{m.help}</small>
+      <details>
+        <summary>Help with this exercise</summary>
+        <p>{m.help}</p>
+        {!direct && (
+          <p>
+            Use one model action per line. Select an action to insert it, then
+            edit the values.
+          </p>
+        )}
+        <small>
+          Each run starts from the same input. Use fictional data only.
+        </small>
+      </details>
       <details>
         <summary>Where this fits in {o.name}</summary>
         <p>{g.about}</p>
@@ -539,14 +574,8 @@ export function Workbench({
           ))}
         </ol>
         <p>{g.example}</p>
-        <p>{g.hint}</p>
+        <p>{practiceHint(g.hint, [g.answer])}</p>
       </details>
-      <small>
-        {!direct &&
-          "Use one model action per line. Select an action to insert it, then edit the values. "}
-        Each run starts from the same input. Use fictional data only. Your
-        practice text saves with your progress.
-      </small>
       {rule && (
         <Experiment key={step} model={m} source={source} change={change} />
       )}
@@ -556,10 +585,14 @@ export function Workbench({
           {expression ? (
             <code>x = {m.input.input[0]}</code>
           ) : rule ? (
-            <>
-              <p>{g.steps.join(" → ")}</p>
-              <small>{g.example}</small>
-            </>
+            <Preview
+              state={Object.fromEntries(
+                m.input.fields.map((name: string, i: number) => [
+                  name,
+                  m.input.examples[0][i],
+                ]),
+              )}
+            />
           ) : (
             <Preview state={visibleState(m.input)} />
           )}
@@ -571,7 +604,7 @@ export function Workbench({
           {run ? (
             <Preview state={visibleState(run.value.state)} />
           ) : (
-            <small>Run the challenge to see your result.</small>
+            <small>Run privately to see the effect of your changes.</small>
           )}
         </div>
       </div>
@@ -600,7 +633,13 @@ export function Workbench({
       )}
       <label>
         {m.runtime?.engine ?? m.file} ·{" "}
-        {m.runtime ? "code" : direct ? "your answer" : "editable actions"}
+        {m.runtime
+          ? "code"
+          : rule
+            ? "editable worksheet"
+            : direct
+              ? "your answer"
+              : "editable actions"}
         <textarea
           ref={editor}
           rows={Math.min(11, Math.max(4, source.split("\n").length + 1))}
@@ -615,17 +654,17 @@ export function Workbench({
       </label>
       <div className="st-actions">
         <button
-          className="primary"
+          className={readyToSubmit ? "secondary" : "primary"}
           disabled={busy}
-          onClick={() => check(false)}
+          onClick={() => check("preview")}
         >
-          Run challenge
+          Run privately
         </button>
         {!direct && (
           <button
             className="secondary"
             disabled={run?.full || !!run?.value.failure}
-            onClick={() => check(true)}
+            onClick={() => check("line")}
           >
             Step one line
           </button>
@@ -641,7 +680,7 @@ export function Workbench({
         <button className="link" onClick={() => change(m.starter)}>
           Restore starter
         </button>
-        {prior !== undefined && prior !== source && (
+        {prior !== undefined && !matchesPrior && (
           <button className="link" onClick={() => change(prior)}>
             Restore passed work
           </button>
@@ -652,30 +691,11 @@ export function Workbench({
             download(o.id + "-" + (step + 1) + "-" + m.file + ".txt", source)
           }
         >
-          Save actions
+          Download draft
         </button>
       </div>
-      <div role="status" className="jr-note">
-        {notice ||
-          (run?.value.failure &&
-            [run.value.failure, run.value.state.diagnosis]
-              .filter(Boolean)
-              .join(" ")) ||
-          (good
-            ? "Passed · saved for replay."
-            : run?.full
-              ? hint()
-              : run
-                ? "Line applied. Continue stepping or run the full challenge."
-                : prior !== undefined
-                  ? prior === source
-                    ? "Passed · ready to replay."
-                    : "Editing a new draft. Your last passing work is retained."
-                  : m.stage === 1
-                    ? "Run the broken starter first to see what fails."
-                    : "Ready to run.")}
-      </div>
       {run &&
+        !direct &&
         run.value.history.map((r) => (
           <div key={r.line} className="desk-trace">
             <code>
@@ -684,6 +704,48 @@ export function Workbench({
             <span>{r.effect}</span>
           </div>
         ))}
+      {run && !run.graded && (
+        <div role="status" className="jr-note">
+          {run.value.failure && !(m.runtime && run.value.state.output?.length)
+            ? run.value.failure
+            : run.full
+              ? "Private run · inspect your output above and revise the editor as needed."
+              : "Line applied. Continue stepping or run the entire draft."}
+        </div>
+      )}
+      <h4>Part 2 · Submit your result</h4>
+      <p>
+        {readyToSubmit
+          ? "How does your result compare with the goal? Revise or submit this version on the same input."
+          : "Run your draft privately to inspect its result first."}
+      </p>
+      <button
+        className="primary"
+        disabled={busy || !readyToSubmit}
+        onClick={() => check("submit")}
+      >
+        Run challenge
+      </button>
+      {(!run || run.graded) && (
+        <div role="status" className="jr-note">
+          {notice ||
+            (run?.value.failure &&
+              [run.value.failure, run.value.state.diagnosis]
+                .filter(Boolean)
+                .join(" ")) ||
+            (good
+              ? "Passed · saved for replay."
+              : run?.full
+                ? hint()
+                : prior !== undefined
+                  ? matchesPrior
+                    ? "Passed · ready to replay."
+                    : "Editing a new draft. Your last passing work is retained."
+                  : m.stage === 1
+                    ? "Try the broken starter privately to see what changes."
+                    : "Ready to run.")}
+        </div>
+      )}
       {m.stage === 0 && solved && (
         <details>
           <summary>Show a guided build</summary>

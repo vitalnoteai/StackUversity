@@ -28,7 +28,37 @@ export function FirstFile() {
   const stop = useRef(() => {});
   useEffect(() => () => stop.current(), []);
   const [text, edit] = useState('print("Harbor")\n'),
+    [explored, observe] = useState(false),
     [status, tell] = useState("");
+  function runFile(preview: boolean) {
+    stop.current();
+    stop.current = execute(
+      "Python",
+      judge(
+        text,
+        {
+          mode: "warm",
+          tests: [[{}, "Harbor"]],
+          hint: "Check the spelling, capitalization and quotes in your print statement.",
+        },
+        preview,
+      ),
+      (result) => {
+        if (preview) {
+          observe(true);
+          tell("Your output · " + (result || "No output."));
+        } else if (result.trim() === "PASS") tell("Passed · Harbor");
+        else {
+          explainMiss(
+            result,
+            "Check the spelling, capitalization and quotes in your print statement.",
+          );
+          tell(result);
+        }
+      },
+      tell,
+    );
+  }
   return (
     <details>
       <summary>Create and inspect first.py here</summary>
@@ -46,33 +76,14 @@ export function FirstFile() {
             }}
           />
         </label>
-        <button
-          className="primary"
-          onClick={() => {
-            stop.current();
-            stop.current = execute(
-              "Python",
-              judge(text, {
-                mode: "warm",
-                tests: [[{}, "Harbor"]],
-                hint: "Print Harbor on one line.",
-              }),
-              (result) => {
-                if (result.trim() === "PASS") {
-                  tell("Passed · Harbor");
-                  return;
-                }
-                const hint =
-                  "Check the spelling, capitalization and quotes in your print statement.";
-                explainMiss(hint, hint);
-                tell(hint);
-              },
-              tell,
-            );
-          }}
-        >
-          Run file
+        <button className="primary" onClick={() => runFile(true)}>
+          Part 1 · Run file
         </button>
+        {explored && (
+          <button className="primary" onClick={() => runFile(false)}>
+            Part 2 · Check file
+          </button>
+        )}
         <button
           className="secondary"
           onClick={() => download("first.py", text)}
@@ -93,6 +104,8 @@ export function FirstFile() {
                     "Use a Python practice file of up to 2,000 bytes.",
                   );
                 const program = await file.text();
+                stop.current();
+                observe(false);
                 edit(program);
                 tell("Loaded. Choose Run file to compare the printed output.");
               } catch (x) {
@@ -231,6 +244,7 @@ function FileLab({
         '{\n  "units": 0,\n  "conflicts": []\n}',
     ),
     [status, say] = useState(""),
+    [explored, observe] = useState(false),
     [busy, wait] = useState(false),
     [ok, passed] = useState(false);
   const cancel = useRef<(() => void) | undefined>(undefined);
@@ -250,10 +264,15 @@ function FileLab({
     say("");
     passed(false);
   }
-  function grade() {
+  function grade(preview = false) {
     reset();
     const done = (answer: string) => {
       wait(false);
+      if (preview) {
+        observe(true);
+        say("Your result · " + (answer || "No output."));
+        return;
+      }
       passed(answer === "OK");
       if (answer === "OK") {
         say("Passed · " + f.name + " met the local checks.");
@@ -279,7 +298,31 @@ function FileLab({
     };
     if (f.engine && f.run) {
       wait(true);
-      cancel.current = execute(f.engine, f.run(source), done, say);
+      cancel.current = execute(
+        f.engine,
+        f.run(source, preview),
+        done,
+        say,
+        (error) => {
+          wait(false);
+          say(error);
+        },
+      );
+    } else if (preview) {
+      try {
+        if (f.name === "triangle.obj") {
+          const vertices = source.match(/^\s*v\s+/gm)?.length || 0;
+          const faces = source.match(/^\s*f\s+/gm)?.length || 0;
+          done(
+            vertices +
+              " vertices · " +
+              faces +
+              " faces. Inspect the mesh above.",
+          );
+        } else done(JSON.stringify(JSON.parse(source), null, 2));
+      } catch {
+        done("Check the JSON syntax and try again.");
+      }
     } else {
       const issues = (s: string) => {
         try {
@@ -387,12 +430,30 @@ function FileLab({
           ? "File edits recover in this tab for this account. Save a copy before closing the tab."
           : "Tab storage unavailable. Save a copy before leaving."}
       </small>
+      <p>
+        {explored
+          ? "Part 2 of 2 · Review your result, revise if needed and submit this file."
+          : "Part 1 of 2 · Try your idea and inspect the result before submitting."}
+      </p>
       {input(f.compare ? "Response A" : f.name, source, edit)}
       {f.compare && input("Response B", other, change)}
       <div className="st-actions">
-        <button className="primary" disabled={busy} onClick={grade}>
-          {busy ? "Checking…" : f.engine ? "Run " + f.engine : "Check artifact"}
+        <button
+          className={explored ? "secondary" : "primary"}
+          disabled={busy}
+          onClick={() => grade(true)}
+        >
+          {busy
+            ? "Working…"
+            : f.engine
+              ? "Run " + f.engine
+              : "Preview artifact"}
         </button>
+        {explored && (
+          <button className="primary" disabled={busy} onClick={() => grade()}>
+            {f.engine ? "Submit solution" : "Check artifact"}
+          </button>
+        )}
         <button className="secondary" onClick={() => download(f.name, source)}>
           Save {f.name}
         </button>

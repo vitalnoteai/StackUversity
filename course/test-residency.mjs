@@ -282,6 +282,11 @@ for (const [j, t] of tickets.entries()) {
   const [x, y] = ticketCase(t);
   const check = "assert candidate(" + python(x) + ") == " + python(y);
   const suite = "def test(candidate):\n    " + check;
+  assert.match(
+    grade(regression(t, suite, true)),
+    /rejected the supplied version/,
+  );
+  assert.equal(grade(patch(t, "print(53721)", false, true)), "53721");
   assert.equal(grade(regression(t, suite)), "PASS", t.service + " checks");
   assert.equal(grade(regression(t, check)), "PASS", t.service + " direct test");
   assert.notEqual(grade(regression(t, "assert True")), "PASS");
@@ -412,6 +417,10 @@ for (const [i, t] of tickets.entries()) {
     const old = authored[i].upgrade.replaceAll(
       "dockcache_policy",
       t.service + "_policy",
+    );
+    assert.equal(
+      grade(followupProgram(t, r, old, "print(53721)", old, true)),
+      "53721",
     );
     assert.equal(
       grade(followupProgram(t, r, old, src)),

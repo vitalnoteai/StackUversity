@@ -36,7 +36,11 @@ def results(g,q,field,bindings):
     compare('Query result type',ans.type,'SELECT')
     compare('Result columns',[str(k) for k in ans.vars],[field])
     return sorted(str(row[0]) for row in ans)
-def check_files(text,order,full=True):
+def classify(item):
+    a=item+graph('<urn:m> a <urn:harbor:Monitor> . <urn:box> <urn:harbor:installedIn> <urn:r> .')
+    DeductiveClosure(OWLRL_Semantics).expand(a)
+    return a
+def check_files(text,order,full=True,preview=False):
     def cases(rows):return rows if full else rows[:1]
     tools={}
     total=0
@@ -47,14 +51,20 @@ def check_files(text,order,full=True):
             require(src,'Open this checkpoint from the map and save your work first.')
             item=local_query(src) if current.endswith('.rq') else graph(src)
             tools[current]=item
+            if preview and current=='model.ttl':
+                a=classify(item)
+                return tools,{name:sorted(str(k) for k in a.objects(URIRef('urn:'+name),RDF.type)
+                                  if str(k).startswith(str(H))) for name in ('m','box','r')}
+            # Inspect the parsed triples before checking a student's assertions.
+            if preview and isinstance(item,Graph) and current not in ('shapes.ttl','coverage.ttl'):
+                return tools, item.serialize(format='nt').strip() or 'No triples.'
             if current=='model.ttl':
                 for term in (H.Monitor,H.Device,H.Room):
                     require((term,RDF.type,OWL.Class) in item,'Missing OWL class declaration for '+str(term)+'.')
                 require((H.Monitor,RDFS.subClassOf,H.Device) in item,'Trace the subclass arrow from specific to general.')
                 require((H.Device,OWL.disjointWith,H.Room) in item or (H.Room,OWL.disjointWith,H.Device) in item,'Which two classes cannot have a shared instance?')
                 require((H.installedIn,RDF.type,OWL.ObjectProperty) in item and (H.installedIn,RDFS.domain,H.Device) in item and (H.installedIn,RDFS.range,H.Room) in item,'Check the property type and what each endpoint means.')
-                a=item+graph('<urn:m> a <urn:harbor:Monitor> . <urn:box> <urn:harbor:installedIn> <urn:r> .')
-                DeductiveClosure(OWLRL_Semantics).expand(a)
+                a=classify(item)
                 require(all((URIRef('urn:'+t),RDF.type,k) in a for t,k in [('m',H.Device),('box',H.Device),('r',H.Room)]) and (URIRef('urn:r'),RDF.type,H.Device) not in a and (URIRef('urn:box'),RDF.type,H.Room) not in a,'A fresh instance acquired the wrong type. Check domain, range and class direction.')
                 total+=7
             if current=='shapes.ttl':
@@ -69,6 +79,7 @@ def check_files(text,order,full=True):
                         a.add((focus,RDF.type,H.Device))
                         for room in rooms:a.add((focus,H.installedIn,room))
                     ok,details,msg=validate(a,shacl_graph=item,inference='none',advanced=False,js=False,do_owl_imports=False)
+                    if preview:return tools,msg
                     expected={d for d,_ in group if d in (H.missing,H.many,H.untyped)}
                     compare('Devices failing validation',sorted(map(str,set(details.objects(None,SH.focusNode)))),sorted(map(str,expected)))
                     compare('Registry valid',bool(ok),not expected)
@@ -82,16 +93,19 @@ def check_files(text,order,full=True):
                 a.add((H.cart,H.installedIn,H.x4))
                 a.add((H.d1,H.tag,Literal(1)));a.add((H.d1,H.tag,Literal(2)))
                 for room,expected in cases([(H.x4,[H.d1,H.d2]),(H.y5,[H.d3]),(H.empty,[])]):
-                    compare('room '+str(room),results(a,item,'device',{'room':room}),sorted(map(str,expected)))
+                    rows=results(a,item,'device',{'room':room})
+                    if preview:return tools,rows
+                    compare('room '+str(room),rows,sorted(map(str,expected)))
                     total+=1
             if current=='coverage.ttl':
-                require((H.assignedTeam,RDF.type,OWL.ObjectProperty) in item,'Declare the relationship that the rule derives.')
+                if not preview:require((H.assignedTeam,RDF.type,OWL.ObjectProperty) in item,'Declare the relationship that the rule derives.')
                 a=item+tools.get('model.ttl',Graph())
                 for d,r in [(H.a,H.b),(H.empty,H.e),(H.other,H.x)]:a.add((d,H.installedIn,r))
                 for r,t in [(H.b,H.t1),(H.b,H.t2),(H.x,H.tx)]:a.add((r,H.coveredBy,t))
                 a.add((H.empty,H.coveredBy,H.rev))
                 a.add((H.rev,H.installedIn,H.wrong))
                 DeductiveClosure(OWLRL_Semantics).expand(a)
+                if preview:return tools,sorted((str(d),str(t)) for d,t in a.subject_objects(H.assignedTeam))
                 for d,want in [(H.a,{H.t1,H.t2}),(H.empty,set()),(H.other,{H.tx})]:
                     compare('Assigned teams for '+str(d),sorted(map(str,a.objects(d,H.assignedTeam))),sorted(map(str,want)))
                     total+=1
@@ -102,7 +116,9 @@ def check_files(text,order,full=True):
                     for d,t in [(H.a,H.t1),(H.a,H.t2),(H.other,H.tx)]:a.add((d,H.assignedTeam,t))
                 a.add((H.direct,H.assignedTeam,H.explicitTeam))
                 for d,want in cases([(H.a,[H.t1,H.t2]),(H.empty,[]),(H.other,[H.tx]),(H.direct,[H.explicitTeam])]):
-                    compare('device '+str(d),results(a,item,'team',{'device':d}),sorted(map(str,want)))
+                    rows=results(a,item,'team',{'device':d})
+                    if preview:return tools,rows
+                    compare('device '+str(d),rows,sorted(map(str,want)))
                     total+=1
             if current=='guard.rq':
                 a=Graph()
@@ -112,6 +128,7 @@ def check_files(text,order,full=True):
                 c=Graph();c.add((H.m,H.assignedTeam,H.u))
                 for idx,(g,flag) in enumerate(cases([(a,False),(b,True),(c,True),(Graph(),False)]),1):
                     answer=g.query(item)
+                    if preview:return tools,bool(answer) if answer.type=='ASK' else answer.type
                     compare('Case '+str(idx),bool(answer) if answer.type=='ASK' else answer.type,flag)
                     total+=1
             if current=='study.ttl':
@@ -126,7 +143,9 @@ def check_files(text,order,full=True):
                     for source in [H.P,H.R,H.T]:a.add((H.run,PROV.used,source))
                 a.add((H.alt,PROV.wasGeneratedBy,H.other));a.add((H.other,PROV.used,H.F))
                 for who,want in cases([(H.claim,[H.P,H.R,H.T]),(H.alt,[H.F]),(H.unknown,[])]):
-                    compare('claim '+str(who),results(a,item,'source',{'claim':who}),sorted(map(str,want)))
+                    rows=results(a,item,'source',{'claim':who})
+                    if preview:return tools,rows
+                    compare('claim '+str(who),rows,sorted(map(str,want)))
                     total+=1
             if current=='release.ttl':
                 require((H.registry,RDF.type,OWL.Ontology) in item and set(item.objects(H.registry,OWL.versionIRI))=={H.registryV2},'Keep one stable ontology identifier and a distinct version IRI.')
@@ -160,21 +179,24 @@ export function assignmentProgram(
   src: string,
   log: Log,
   full = false,
+  preview = false,
 ) {
-  const order = full
-    ? files
-        .slice(0, files.findIndex((a) => a.key === f.key) + 1)
-        .map((t) => t.name)
-    : [f.name];
-  const saved = { ...(full ? graphFiles(log) : {}), [f.name]: src };
+  const order =
+    full && !preview
+      ? files
+          .slice(0, files.findIndex((a) => a.key === f.key) + 1)
+          .map((t) => t.name)
+      : [f.name];
+  const saved = { ...(full && !preview ? graphFiles(log) : {}), [f.name]: src };
   return (
     validator +
     "\ntry:\n    _,count=check_files(json.loads(" +
     JSON.stringify(JSON.stringify(saved)) +
     ")," +
     JSON.stringify(order) +
-    (full ? ",True" : ",False") +
-    ")\n    print('PASS',count)\nexcept Exception as error: print(str(error))"
+    (preview ? ",False,True" : full ? ",True" : ",False") +
+    (preview ? ")\n    print(count)" : ")\n    print('PASS',count)") +
+    "\nexcept Exception as error: print(str(error))"
   );
 }
 export function suite(log: Log, s: number) {

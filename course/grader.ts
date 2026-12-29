@@ -23,12 +23,16 @@ export const codeSpec = (w: Problem): Spec => ({
   tests: w.tests,
   hint: w.hint,
 });
-export const testSpec = (s: Skill, indices: number[], minimum = 2): Spec => ({
+export const testSpec = (
+  s: Skill,
+  indices: number[],
+  minimum = Math.min(2, indices.length),
+): Spec => ({
   mode: "test",
   bad: s.bad,
   tests: indices.map((i) => s.tests[i]),
   minimum,
-  hint: "Your checks should accept the contract, then fail when the defect occurs. Compare the input boundaries in the case table.",
+  hint: "Trace the supplied input through the rule. If you use an assertion, check that it distinguishes the working version from the faulty one.",
 });
 export const implementationSpec = (
   skill: Skill,
@@ -59,8 +63,21 @@ export function challenge(spec: Spec, index = 0): Spec {
   };
 }
 
-export function judge(code: string, spec: Spec) {
-  const data = JSON.stringify(JSON.stringify({ code, ...spec }));
+// Trace and repair editors accept plain answers too. Echo text and literal
+// values without consulting the key. Calls still run in the Python sandbox.
+export function answerPreview(code: string, spec: Spec) {
+  return code.trim() && !/[()]/.test(code)
+    ? "print(" + JSON.stringify(code) + ")"
+    : judge(code, spec, true);
+}
+
+export function judge(code: string, spec: Spec, preview = false) {
+  // The experiment runs only the displayed input. Keep the reference output
+  // and saved regression assertions out of the preview program.
+  const payload = preview
+    ? { code, ...challenge(spec), tests: [[spec.tests[0][0], null]], preview }
+    : { code, ...spec };
+  const data = JSON.stringify(JSON.stringify(payload));
   return (
     pythonSolver +
     `import json, ast, io, math, os, contextlib, traceback, pathlib, tempfile
@@ -70,6 +87,7 @@ def assess(spec):
     code=spec['code']
     mode=spec['mode']
     hint=spec['hint']
+    preview=spec.get('preview',False)
     def same(a,b):
         if isinstance(a,bool) or isinstance(b,bool):return a is b
         if isinstance(a,(int,float)) and isinstance(b,(int,float)):return math.isclose(a,b,rel_tol=1e-9,abs_tol=1e-9)
@@ -116,7 +134,33 @@ def assess(spec):
             if not same(clone(got),expected):return case(0)+'. Your saved function returned '+display(got)+'. Revisit the implementation.'
             return 'PASS'
         prog=compile(code,'your_code.py','exec')
+        # Run a script once. Only call a named entry point if the script
+        # hasn't already produced output. A silent test still takes the
+        # assertion path below, including the known-defect check.
+        def trial(fn=None):
+            x=clone(tests[0][0])
+            d={'x':x,'__name__':'__main__','__file__':'your_code.py'}
+            if fn is not None:d['candidate']=fn
+            text=run_script(prog,d,[clone(x)])
+            testing=fn is not None and callable(d.get('test'))
+            entry=d.get('test' if testing else 'solve')
+            if text.strip() or not callable(entry):return text,None,bool(text)
+            with contextlib.redirect_stdout(capture_output()) as log:
+                result=entry(fn if testing else clone(tests[0][0]))
+                text=log.getvalue()
+            return text,result,bool(text) or result is not None or not testing
+        def show(text,result,produced):
+            if text:return text.rstrip('\\n') or '(blank line)'
+            if produced:return str(result)
+            return 'No output.'
         if mode=='test':
+            if preview:
+                candidate=make_solver(spec.get('saved') or spec['bad'],tests)
+                try:text,result,produced=trial(candidate)
+                except AssertionError:
+                    return 'Your check rejected the supplied version. Compare the result with the requirement.'
+                if not produced:return 'Your check ran without printing a result or raising an assertion.'
+                return show(text,result,produced)
             seen=set()
             def reference(x):
                 for index,(inp,out) in enumerate(tests):
@@ -125,17 +169,22 @@ def assess(spec):
                         seen.add(index)
                         return clone(out)
                 raise ValueError("Input "+display(x)+" is outside the supplied cases. Use an exact input shown above.")
-            def trial(fn):
-                d={'candidate':fn,'__name__':'__main__'}
-                with contextlib.redirect_stdout(io.StringIO()):
-                    exec(prog,d)
-                    if callable(d.get('test')):d['test'](fn)
             def rejected(err,version):
                 places=[r.lineno for r in traceback.extract_tb(err.__traceback__) if r.filename=='your_code.py']
                 line=(' on line '+str(places[-1])) if places else ''
                 return 'Assertion'+line+' rejected '+version+'. '+(('Last call · '+case(active[0])+'. ') if active else 'No listed input reached candidate. ')+'Check the comparison and type.'
-            try:trial(reference)
+            try:text,result,produced=trial(reference)
             except AssertionError as err:return rejected(err,'correct behavior')
+            except Exception as err:
+                if not active:raise
+                # Do not echo a reference value embedded in an exception.
+                return type(err).__name__+' while checking candidate. '+hint
+            if len(tests)==1 and produced:
+                expected=tests[0][1]
+                if text:result=printed_value(text.rstrip('\\n'),expected)
+                if isinstance(result,str) and same_output(expected,result):return 'PASS'
+                if same(clone(result),expected):return 'PASS'
+                return case(0)+' · The output differs. '+hint
             if len(seen)<spec['minimum']:return 'You tested '+str(len(seen))+' distinct inputs. Exercise at least '+str(spec['minimum'])+'. Untested cases '+', '.join(str(i+1) for i in range(len(tests)) if i not in seen)+'.'
             if spec.get('saved'):
                 solve_saved=make_solver(spec['saved'],tests)
@@ -169,6 +218,9 @@ def assess(spec):
                     inputs=list(d.values())
                     d.update(__name__='__main__',__file__='your_code.py')
                     got=run_script(prog,d,inputs).rstrip('\\n')
+                    if preview:return got or 'No output.'
+                elif preview:
+                    return show(*trial())
                 else:
                     got=clone(make_solver(prog,tests)(clone(val)))
             except Exception as err:

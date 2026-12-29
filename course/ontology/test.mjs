@@ -13,20 +13,50 @@ py.unpackArchive(
 );
 py.runPython("import sys\nsys.path.insert(0,'/semantic')");
 const log = {};
-function test(f, code, full = false) {
-  py.globals.set("trusted", assignmentProgram(f, code, full ? log : {}, full));
+function test(f, code, full = false, preview = false) {
+  py.globals.set(
+    "trusted",
+    assignmentProgram(f, code, full ? log : {}, full, preview),
+  );
   return py.runPython(
     "import contextlib,io\nwith contextlib.redirect_stdout(io.StringIO()) as c:\n    exec(trusted,{})\nc.getvalue().strip()",
   );
 }
 for (const [i, f] of files.entries()) {
+  const preview = test(f, sample[i], false, true);
+  assert(
+    preview && !preview.startsWith("PASS") && !preview.startsWith(f.name),
+    f.name + " " + preview,
+  );
   const outcome = test(f, sample[i]);
   assert.equal(graphCases[f.name].length, 1);
   assert.equal(outcome, "PASS 1", f.name + " " + outcome);
   assert.match(test(f, sample[i], true), /^PASS \d+$/, f.name);
+  if (f.name === "model.ttl") {
+    assert.match(preview, /'box': \['urn:harbor:Device'\]/);
+    assert.match(test(f, f.starter, false, true), /'box': \[\]/);
+  }
   if (f.name === "shapes.ttl")
     assert.equal(test(f, sample[i].replace("a sh:NodeShape ; ", "")), "PASS 1");
   if (f.name === "devices.rq") {
+    assert.equal(
+      test(
+        f,
+        "SELECT ?device WHERE { VALUES ?device { <urn:mine> } }",
+        false,
+        true,
+      ),
+      "['urn:mine']",
+    );
+    assert.match(
+      test(
+        f,
+        "SELECT ?device FROM <urn:outside> WHERE { ?device ?p ?o }",
+        false,
+        true,
+      ),
+      /supplied local graph/,
+    );
     assert.equal(
       test(f, "# FROM this graph, list devices in service\n" + sample[i]),
       "PASS 1",

@@ -24,6 +24,7 @@ export type Model = {
   wholeLine?: boolean;
   runtime?: Runtime;
   normalize?: (source: string) => string;
+  validTrial?: (row: Record<string, number>) => boolean;
   checkTrace?: (states: State[]) => void;
 };
 type Mission = [string, string, (s: State) => boolean, string?];

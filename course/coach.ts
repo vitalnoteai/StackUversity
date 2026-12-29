@@ -158,7 +158,7 @@ export const labGuides: Record<string, [string, string]> = {
     "A stored count of zero is a real count. Test missing and zero as separate cases.",
   ],
   lab17: [
-    "Define the named function with the requested inputs. Return its result inside the definition. Call and display it at the left margin.",
+    "Try defining remaining(limit, used). Return the value inside the definition. Call it and display its result outside the definition.",
     "A real caller may use other values. Keep it independent of variables outside the definition.",
   ],
   lab18: [
@@ -190,7 +190,7 @@ export const labGuides: Record<string, [string, string]> = {
     "Keep the protected block narrow so an unrelated calculation error does not get mistaken for bad input.",
   ],
   lab25: [
-    "Define the class. Store the starting count on each new instance. Update only the first object, then display both counts.",
+    "Try a Unit class with a count attribute. Store the starting count on each new instance. Update only the first object, then display both counts.",
     "Use two different starting values to catch state accidentally shared between instances.",
   ],
   lab26: [
@@ -198,22 +198,22 @@ export const labGuides: Record<string, [string, string]> = {
     "Test a full box and one extra item. Exact multiples can hide an incorrect rounding rule.",
   ],
   lab27: [
-    "Define the requested function with the exact parameter name. Annotate both input and result. Call it and display the returned number.",
+    "Try defining size(labels). Annotate the input as list[str] and the result as int. Call it and display the returned number.",
     "Annotations describe a contract. The function body still needs to produce the promised type.",
   ],
 };
 export function action(n: Entry) {
-  if (n.warm) return labGuides[n.warm.key]?.[0];
+  if (n.warm) return n.warm.task;
   if (n.part === "trace")
     return "Read the sample. Enter its output or write Python that prints the same result.";
   if (n.part === "break")
     return "Trace the faulty code on the supplied input. Enter the correct result or submit a working Python solution.";
   if (n.part === "test")
-    return "Check candidate on the displayed input. Your assertion should catch the fault and accept the correct result.";
+    return "What changes when the defect is fixed? Try the supplied input and compare the result with the rule.";
   if (n.part === "implement")
-    return "Write your solution, then run it on the supplied input. You can print the result or return it from solve(x).";
+    return "Turn the rule into a working solution. Trace how each step changes the supplied input.";
   if (n.part === "field")
-    return "Check your saved code against the expected result and record what happened.";
+    return "Predict what your saved code will produce. Run the comparison and record what the result tells you.";
   if (n.practical)
     return "Use x as your input. Print the result or return it from solve(x).";
 }

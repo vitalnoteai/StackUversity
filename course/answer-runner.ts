@@ -18,9 +18,15 @@ export function answerProgram(
   lesson: Lab,
   question: string,
   source: string,
-  target: string,
+  target: string | undefined,
+  inputs: Record<string, unknown> = {},
 ) {
-  const report = `
+  // Concept questions have a set of valid terms, not a program output
+  // fixture. Capture stdout once and use the same comparison as typed terms.
+  const report =
+    target === undefined
+      ? "self.postMessage(actual);"
+      : `
     ${javascriptOutput}
     const expected = ${JSON.stringify(target)};
     self.postMessage(sameOutput(expected, actual) ? "PASS" :
@@ -68,18 +74,22 @@ export function answerProgram(
   const example = lesson.application?.example;
   return {
     engine: "Python" as const,
-    program: judge(source, {
-      mode: example ? "code" : "warm",
-      tests: [example ?? [{}, target]],
-      hint: lesson.hint,
-      ...(match
-        ? {
-            fixture: {
-              name: match[1],
-              contents: "line\n".repeat(Number(match[2])),
-            },
-          }
-        : {}),
-    }),
+    program: judge(
+      source,
+      {
+        mode: example ? "code" : "warm",
+        tests: [example ?? [inputs, target ?? ""]],
+        hint: lesson.hint,
+        ...(match
+          ? {
+              fixture: {
+                name: match[1],
+                contents: "line\n".repeat(Number(match[2])),
+              },
+            }
+          : {}),
+      },
+      target === undefined,
+    ),
   };
 }

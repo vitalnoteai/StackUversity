@@ -59,10 +59,10 @@ export function execute(
     window.removeEventListener("message", listener);
     frame.remove();
   }
-  function finish(text: string) {
+  function finish(text: string, callback = done) {
     if (!dead) {
       stop();
-      done(text.slice(0, 4096));
+      callback(text.slice(0, 4096));
     }
   }
   function listener(e: MessageEvent) {
@@ -73,6 +73,7 @@ export function execute(
     () =>
       finish(
         "The lab could not load in time. Check the connection and try again.",
+        failed,
       ),
     45000,
   );
@@ -82,7 +83,8 @@ export function execute(
       if (dead) return;
       clearTimeout(timer);
       timer = setTimeout(
-        () => finish("The lab stopped responding. Try running it again."),
+        () =>
+          finish("The lab stopped responding. Try running it again.", failed),
         16000,
       );
       frame.onload = () => {
@@ -92,7 +94,10 @@ export function execute(
       window.addEventListener("message", listener);
       document.body.appendChild(frame);
     } catch {
-      finish(engine + " could not load. Check your connection and try again.");
+      finish(
+        engine + " could not load. Check your connection and try again.",
+        failed,
+      );
     }
   })();
   return stop;
@@ -103,6 +108,7 @@ export default function Lab({
   draft,
   write,
   judge,
+  preview,
   onGrade,
   acceptResult,
   hint,
@@ -118,6 +124,9 @@ export default function Lab({
   draft?: string;
   write: (v: string) => void;
   judge?: (code: string) => string;
+  // For standalone challenges, run the same case privately before submitting.
+  // A lab embedded in part two (e.g. a primer repair) only needs judge.
+  preview?: (code: string) => string;
   onGrade?: (result: string, code: string) => void;
 }) {
   const semantic = filename.endsWith(".rq")
@@ -128,6 +137,8 @@ export default function Lab({
   const [program, edit] = useState(draft ?? code),
     [result, display] = useState(""),
     [busy, pending] = useState(false);
+  const [explored, observe] = useState(false);
+  const [submitted, mark] = useState(false);
   const python = engine === "Python" && !semantic;
   const help = python ? errorTip(result) : "";
   const dispose = useRef(() => {});
@@ -144,9 +155,10 @@ export default function Lab({
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
-  function run() {
+  function run(trial = false) {
     dispose.current();
-    if (acceptResult?.(program)) {
+    mark(!trial && !!judge);
+    if (!trial && acceptResult?.(program)) {
       display("PASS");
       onGrade?.("PASS", program);
       return;
@@ -155,10 +167,14 @@ export default function Lab({
     display("Starting " + engine + "…");
     dispose.current = execute(
       engine,
-      judge ? judge(program) : program,
+      trial && preview ? preview(program) : judge ? judge(program) : program,
       (out) => {
-        display(out);
+        display(trial && !out ? "No output." : out);
         pending(false);
+        if (trial) {
+          observe(true);
+          return;
+        }
         if (judge && !/^PASS(?: \d+)?$/.test(out.trim()))
           explainMiss(out, hint);
         else if (
@@ -179,10 +195,24 @@ export default function Lab({
   }
   return (
     <div className="lab">
+      {preview && (
+        <div aria-live="polite">
+          <strong>
+            {explored
+              ? "Part 2 of 2 · Solve the case"
+              : "Part 1 of 2 · Explore the case"}
+          </strong>
+          <p>
+            {explored
+              ? "How does your result compare with the goal? Try another idea or submit this version on the same input."
+              : "Run your own idea on the supplied input. What does the result tell you? Practice runs do not affect your grade."}
+          </p>
+        </div>
+      )}
       <Editor
         label={
           acceptResult
-            ? "Your answer or Python program"
+            ? "Your answer or " + engine + " program"
             : simple
               ? judge
                 ? "Your code · Edit here"
@@ -228,19 +258,31 @@ export default function Lab({
       )}
       <div className="between actions">
         <button
-          className={judge ? "primary" : "secondary"}
+          className={judge && !(preview && explored) ? "primary" : "secondary"}
           disabled={busy || !program.trim()}
-          onClick={run}
+          onClick={() => run(!!preview)}
         >
           <Play size={15} fill="currentColor" />
           {busy
             ? "Running…"
-            : acceptResult
-              ? "Check answer"
-              : judge
-                ? "Run tests"
-                : "Run code"}
+            : preview
+              ? "Run code"
+              : acceptResult
+                ? "Check answer"
+                : judge
+                  ? "Run tests"
+                  : "Run code"}
         </button>
+        {preview && explored && (
+          <button
+            className="primary"
+            type="button"
+            disabled={busy || !program.trim()}
+            onClick={() => run()}
+          >
+            Submit solution
+          </button>
+        )}
         {busy && (
           <button
             type="button"
@@ -267,7 +309,7 @@ export default function Lab({
       </div>
       {result && (
         <>
-          <h3>{judge ? "Test results" : "Output"}</h3>
+          <h3>{submitted ? "Test results" : "Output"}</h3>
           <pre role="status">{result}</pre>
           {help && (
             <div className="py-note">
