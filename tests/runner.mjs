@@ -106,3 +106,13 @@ assert.deepEqual(order, ["ready", "run", "printed"]);
 console.log(
   "PASS separate Python startup and execution clocks, runtime limits, single completion and loader errors",
 );
+order.length = 0;
+const waiting = self.onmessage({
+  data: { bytes: [null, null, new Uint8Array()], waitForProgram: true },
+});
+await new Promise((resolve) => setImmediate(resolve));
+assert.deepEqual(order, ["ready"]);
+self.onmessage({ data: { program: "print(42)" } });
+await waiting;
+assert.deepEqual(order, ["ready", "run", "printed"]);
+await import("./python-recovery.mjs");

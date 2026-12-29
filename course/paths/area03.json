@@ -1,0 +1,18 @@
+[
+["Visual Studio Code","code.visualstudio.com/docs","Open a folder, choose the interpreter and break on total += 1 after total=4. Inspect total before stepping.","4","5"],
+["Visual Studio","learn.microsoft.com/visualstudio/","Choose a startup project and use Step Into on a method with source and symbols. Where should execution pause?","Inside the method","After the caller returns"],
+["PyCharm","jetbrains.com/help/pycharm/","Create a virtual environment. Compare sys.executable in the run configuration and terminal. What indicates parity?","Resolved executable paths match","Tab titles match"],
+["IntelliJ IDEA","jetbrains.com/help/idea/","Use Rename on a Java method and preview usages. Which respects symbol identity?","Rename refactoring","Global text replacement"],
+["WebStorm","jetbrains.com/help/webstorm/","Select Node and run a test script from package.json. What confirms its result?","Output and exit status","Highlight color"],
+["CLion","jetbrains.com/help/clion/","Choose Debug, add a source to a target and reload CMake. What defines membership?","Build configuration","Editor layout"],
+["Rider","jetbrains.com/help/rider/","Debug a failing .NET test and inspect the stack. What identifies the calling method?","Caller frame","Package feed"],
+["Android Studio","developer.android.com/studio","Rotate an emulator after entering text. Compare remember with rememberSaveable for a string.","Saveable state can survive activity recreation","All local variables persist"],
+["Xcode","developer.apple.com/documentation/xcode","Select a simulator, build a SwiftUI view and inspect the hierarchy. What remains unverified?","Physical device speed","Whether the simulator launched"],
+["JupyterLab","jupyterlab.readthedocs.io","Restart the kernel and run a cell using a variable defined earlier. Why does it fail?","Kernel memory was cleared","The notebook was deleted"],
+["Google Colab","colab.research.google.com","Save a notebook with output then delete the test runtime. What survives?","Saved cell source","Guaranteed local runtime files"],
+["Neovim","neovim.io/doc/","Open a scratch file. Press i, type dock, Escape, then :w and Enter. What mode follows Escape?","Normal","Insert"],
+["Zed","zed.dev/docs","Go to Definition from a call in another file. What enables semantic navigation?","Language service with project context","Tree sort order"],
+["Eclipse","help.eclipse.org","Compare a missing JRE with a failed Java assertion. Which reached the test?","Assertion failure","Missing runtime"],
+["Arduino IDE","docs.arduino.cc/software/ide/","Choose a board, open Blink and use Verify. What did that establish?","Compilation for the board","The LED flashed"],
+["PlatformIO","docs.platformio.org","Define a board in platformio.ini and run pio run. What should you inspect before flashing?","Built firmware for that environment","Workspace name"]
+]

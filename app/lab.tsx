@@ -3,28 +3,7 @@ import { Editor } from "./editor";
 import { useEffect, useRef, useState } from "react";
 import { Grammar, errorTip } from "./grammar";
 import { FileDown, Play, RotateCcw } from "lucide-react";
-let loaded: Promise<ArrayBuffer[]> | undefined;
-function runtime() {
-  if (!loaded)
-    loaded = Promise.all(
-      [
-        "python/pyodide.js",
-        "python/pyodide.asm.js",
-        "python-lab.js?startup=2",
-        "python/pyodide.asm.wasm",
-        "python/python_stdlib.zip",
-        "python/pyodide-lock.json",
-      ].map(async (path) => {
-        const r = await fetch("/" + path);
-        if (!r.ok) throw Error("Missing runtime file");
-        return r.arrayBuffer();
-      }),
-    ).catch((e) => {
-      loaded = undefined;
-      throw e;
-    });
-  return loaded;
-}
+import { executePython } from "./python";
 import type { Engine } from "../course/projects";
 const bundles: Record<string, string> = {
   "TensorFlow.js": "tf.js",
@@ -32,19 +11,9 @@ const bundles: Record<string, string> = {
   WebAssembly: "wabt.js",
 };
 const libraries = new Map<string, ArrayBuffer>();
-async function getRuntime(engine: Engine, program: string) {
+async function getRuntime(engine: Engine) {
   if (engine === "SQL") return sqlRuntime();
   if (engine === "JavaScript") return [];
-  if (engine === "Python") {
-    if (!/\b(?:rdflib|owlrl|pyshacl|pyparsing)\b/.test(program))
-      return runtime();
-    if (!libraries.has("ontology")) {
-      const response = await fetch("/ontology.zip");
-      if (!response.ok) throw Error("Missing ontology runtime");
-      libraries.set("ontology", await response.arrayBuffer());
-    }
-    return [...(await runtime()), libraries.get("ontology")!];
-  }
   if (!libraries.has(engine)) {
     const res = await fetch("/engines/" + bundles[engine]);
     if (!res.ok) throw Error("Missing runtime");
@@ -72,7 +41,11 @@ export function execute(
   engine: Engine,
   program: string,
   done: (v: string) => void,
+  progress: (v: string) => void = () => {},
+  failed = done,
 ) {
+  if (engine === "Python")
+    return executePython(program, done, progress, failed);
   const frame = document.createElement("iframe");
   frame.sandbox.add("allow-scripts");
   frame.hidden = true;
@@ -104,12 +77,12 @@ export function execute(
   );
   (async () => {
     try {
-      const assets = await getRuntime(engine, program);
+      const assets = await getRuntime(engine);
       if (dead) return;
       clearTimeout(timer);
       timer = setTimeout(
         () => finish("The lab stopped responding. Try running it again."),
-        engine === "Python" ? 70000 : 16000,
+        16000,
       );
       frame.onload = () => {
         if (!dead)
@@ -180,6 +153,11 @@ export default function Lab({
         display(out);
         pending(false);
         onGrade?.(out, program);
+      },
+      display,
+      (message) => {
+        display(message);
+        pending(false);
       },
     );
   }
