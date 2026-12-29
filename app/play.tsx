@@ -1,16 +1,9 @@
 "use client";
-import { answerDifference } from "../course/feedback";
-import { lessonPart } from "../course/challenge";
-import { editSpec } from "../course/primer-grader";
-import { PythonChecks } from "./checks";
 import { Editor } from "./editor";
 import { Beginner, EditCheck } from "./primer";
 import { Grammar } from "./grammar";
 import { Focus } from "./focus";
-import { useState, useRef, useEffect } from "react";
-import { execute } from "./lab";
-import { answerProgram, answerTarget } from "../course/answer-runner";
-import { teacherHint, explainMiss } from "./teacher";
+import { useState } from "react";
 import {
   Check,
   CircleAlert,
@@ -236,8 +229,6 @@ export function Play({
             : 0,
   );
   function go(i: number) {
-    cancel.current();
-    wait(false);
     setPart(i);
     if (!past) save(guideKey, i);
     window.scrollTo(0, 0);
@@ -259,59 +250,56 @@ export function Play({
         ? "Review"
         : "Level " + node.ordinal;
   const l = node.tests[normal ? 0 : pos];
-  const variant = isRev ? [3, 4, 5][review!] : node.kind === "exam" ? 2 : 6;
-  const paired = normal && l ? lessonPart(l, pos) : undefined;
-  const p = paired ?? (l && problem(l, variant));
-  const output = paired ? paired.output : l && answerTarget(l, variant);
-  const clue = paired?.hint ?? l?.hint;
-  const cancel = useRef(() => {});
-  const [running, wait] = useState(false);
-  const [diagnostic, report] = useState("");
-  useEffect(() => () => cancel.current(), []);
+  const p =
+    l &&
+    problem(
+      l,
+      isRev ? [3, 4, 5][review!] : normal ? pos : node.kind === "exam" ? 2 : 6,
+    );
   const exercise = l?.application;
   const primer = normal && l?.primer;
   const [submission, keep] = useState<string | undefined>(() =>
     past ? undefined : log[draft]?.value?.program,
   );
   const reviewPatch = exercise?.type === "review";
-  const modeLabel = normal
-    ? pos
-      ? "Solve the case"
-      : "Investigate the case"
-    : reviewPatch
-      ? "Choose the correct result"
+  const modeLabel = reviewPatch
+    ? "Choose the failing case"
+    : p?.repair
+      ? "Replace the marked code"
+      : p?.prediction
+        ? "Predict the output"
+        : "Fill the blank";
+  const instruction = reviewPatch
+    ? "Trace each candidate. Type one letter, A, B or C."
+    : p?.prediction
+      ? "Read the completed example. Type only the requested result in the answer box."
       : p?.repair
-        ? "Replace the marked code"
-        : p?.prediction
-          ? output !== undefined
-            ? "Produce the output"
-            : "Predict the output"
-          : "Fill the blank";
-  const instruction =
-    normal && pos === 0 && p.prediction
-      ? "Use the data in the starter. Enter your result or write a program that prints it."
-      : reviewPatch
-        ? "Choose A, B or C, enter the correct result, or run code for the supplied input."
-        : output !== undefined
-          ? p.prediction
-            ? "Enter the result or write a program that prints it."
-            : "Enter the result, fill the gap or write your own program."
-          : p?.prediction
-            ? "Read the completed example. Type only the requested result in the answer box."
-            : p?.repair
-              ? "Find the code between ⟦ and ⟧. Type only its replacement, leaving out the marks."
-              : p?.code.includes("…")
-                ? "What belongs at ____? The ellipsis marks work for later. You can enter the term or print it."
-                : "What belongs at ____? You can enter the term or print it.";
+        ? "Find the code between ⟦ and ⟧. Type only its replacement, leaving out the marks."
+        : "Find ____. In the answer box, type only the code that belongs in that gap.";
   const taskText = p?.task;
   const formatHint = () => {
     const v = typed.trim();
     if (reviewPatch && !/^[abc]$/i.test(v))
-      return "Trace the input through the corrected rule before choosing a result.";
-    if (output !== undefined) return clue;
-    if (!p.prediction && /____|⟦|⟧/.test(v))
-      return "Which part of the example would fill the gap?";
-    return clue;
+      return "Use a single case letter from the list.";
+    if (p.prediction && !reviewPatch) {
+      if (v.split("\n").length !== p.answer.split("\n").length)
+        return p.answer.includes("\n")
+          ? "Check the line breaks. Use Return or New line between the printed lines."
+          : "This question asks for one line. Check which part of the output it wants.";
+      if (/^print\s*\(|^console\.log\(/.test(v))
+        return "You entered code. Read what the program would display and enter that result alone.";
+      if (/^['"“‘].+['"”’]$/.test(v) && !/^['"]/.test(p.answer))
+        return "Check whether the surrounding quotes are actually printed or just mark the string.";
+      if (l.primer && check(v, p.answer))
+        return "The number has the right value. Check how it prints. Does the output include a decimal point or extra digits?";
+      if (v.toLowerCase() === p.answer.toLowerCase())
+        return "The letters are right. Check which ones are uppercase.";
+      if (v.replace(/\s/g, "") === p.answer.replace(/\s/g, ""))
+        return "Check the spaces between characters. Count the ones inside strings and between printed arguments.";
+    }
+    if (!p.prediction && (/____|⟦|⟧/.test(v) || v.length > p.answer.length + 3))
+      return "Use only the part that replaces the marked section. Leave the surrounding code in place.";
+    return l.hint;
   };
   const files =
     exercise?.type === "trace"
@@ -324,84 +312,17 @@ export function Play({
       : undefined;
   function change(s: string) {
     edit(s);
-    report("");
     miss(false);
     success(false);
     if (!past) save(draft, { position: pos, typed: s });
   }
   function submit() {
-    if (running) return;
-    if (
-      check(
-        typed,
-        p.answer,
-        p.prediction && output !== undefined && !reviewPatch,
-      )
-    )
-      return advance();
-    if (output !== undefined && check(typed, output, true)) return advance();
-    if (
-      (output !== undefined && !p.prediction) ||
-      /[()=\n]|\b(?:def|import|from|for|while|if|with|select|values)\b/i.test(
-        typed,
-      )
-    ) {
-      // Accept a complete working program as well as a replacement fragment.
-      // Never execute a student's answer in the page.
-      const replacement = p.code.replace(/____|⟦[^⟧]+⟧/, () => typed);
-      const programs =
-        output === undefined || p.prediction || replacement === typed
-          ? [typed]
-          : [typed, replacement];
-      wait(true);
-      const run = (index: number) => {
-        const { engine, program } = answerProgram(
-          l,
-          p.code,
-          programs[index],
-          output,
-          primer ? editSpec(primer).tests[0][0] : undefined,
-        );
-        cancel.current = execute(
-          engine,
-          program,
-          (message) => {
-            if (
-              output === undefined
-                ? check(message, p.answer)
-                : message.trim() === "PASS"
-            ) {
-              wait(false);
-              advance();
-            } else if (
-              index + 1 < programs.length &&
-              !/\bprint\s*\(/.test(typed)
-            ) {
-              run(index + 1);
-            } else {
-              wait(false);
-              miss(true);
-              report(message);
-              explainMiss(message, clue);
-            }
-          },
-          report,
-          (failure) => {
-            wait(false);
-            report(failure);
-          },
-        );
-      };
-      run(0);
+    if (!check(typed, p.answer, !!l.primer && p.prediction)) {
+      miss(true);
       return;
     }
-    miss(true);
-    teacherHint(formatHint(), answerDifference(p.answer, typed));
-  }
-  function advance() {
-    report("");
     if (pos + 1 === count) {
-      finish(normal ? { parts: 2, caseIndex: 0 } : true);
+      finish();
       return;
     }
     if (exam && (pos + 1) % 3 === 0) {
@@ -550,7 +471,9 @@ export function Play({
                             save(draft, { position: 1, typed: "", program });
                         }}
                         finish={finish}
-                        tutor={<Guide l={l} task={p.task} predict={false} />}
+                        tutor={
+                          <Guide l={l} task={primer.change} predict={false} />
+                        }
                       />
                     ) : (
                       <section className="card learn" id="exercise">
@@ -559,45 +482,38 @@ export function Play({
                             <FlaskConical /> {modeLabel}
                           </div>
                           <small>
-                            {normal ? "Part" : "Check"} {pos + 1} of {count}
+                            Check {pos + 1} of {count}
                           </small>
                         </div>
                         {saved && (
                           <p className="success" role="status">
-                            <Check />{" "}
-                            {normal
-                              ? "Part 1 passed. Keep working with the same case."
-                              : "Previous answer correct."}
+                            <Check /> Previous answer correct. Read this new
+                            case.
                           </p>
                         )}
                         {exam && <h3>{l.title}</h3>}
                         <h2>{taskText}</h2>
-                        {primer ? (
-                          <PythonChecks
-                            spec={editSpec(primer)}
-                            write={instruction}
-                          />
-                        ) : (
-                          <div className="check-instruction">
-                            <b>{normal ? "One case" : "What’s supplied"}</b>
-                            <div>
-                              {reviewPatch
-                                ? "One input and three possible results."
-                                : normal &&
-                                    !pos &&
-                                    p.prediction &&
-                                    p.code.includes("____")
-                                  ? "The gap belongs to part 2. Use the information already shown here."
-                                  : instruction}
-                            </div>
-                            {normal &&
-                              !pos &&
-                              p.prediction &&
-                              p.code.includes("____") && (
-                                <div>{instruction}</div>
+                        <div className="check-instruction">
+                          <b>How to answer</b>
+                          {instruction}
+                          {normal && node.si === 0 && (
+                            <details>
+                              <summary>Show a different example</summary>
+                              {p.prediction ? (
+                                <span>
+                                  For <code>print("Go")</code> you would type{" "}
+                                  <code>Go</code> without the surrounding
+                                  quotation marks.
+                                </span>
+                              ) : (
+                                <span>
+                                  For <code>2 ____ 1</code> with the instruction
+                                  to add, type only <code>+</code>.
+                                </span>
                               )}
-                          </div>
-                        )}
+                            </details>
+                          )}
+                        </div>
                         {exercise?.type === "trace" && (
                           <details className="steps" key={exercise.origin} open>
                             <summary>
@@ -607,10 +523,6 @@ export function Play({
                                   ? "Your module with a supplied input"
                                   : "Earlier credit · reference module"}
                             </summary>
-                            <p>
-                              The call illustrates the interface. A script can
-                              read the input and print the same result.
-                            </p>
                             {files?.["connect.py"] ? (
                               <Snippet text={files["connect.py"]} />
                             ) : (
@@ -639,14 +551,12 @@ export function Play({
                         >
                           <label htmlFor="solution">
                             {reviewPatch
-                              ? "Correct result · A, B, C or program"
-                              : output !== undefined
-                                ? "Your answer or program"
-                                : p.repair
-                                  ? "Your replacement"
-                                  : p.prediction
-                                    ? "Your prediction · Result only"
-                                    : "Your answer or program"}
+                              ? "Failing case · A, B or C"
+                              : p.repair
+                                ? "Your replacement"
+                                : p.prediction
+                                  ? "Your prediction · Result only"
+                                  : "Your answer · Missing code only"}
                           </label>
                           <Editor
                             key={pos}
@@ -657,66 +567,46 @@ export function Play({
                               Math.max(2, typed.split("\n").length),
                             )}
                             id="solution"
-                            maxLength={4400}
-                            disabled={running}
-                            language={
-                              output !== undefined ? "python" : undefined
-                            }
+                            maxLength={220}
                             placeholder={
                               exercise?.type === "review"
-                                ? "Choice, result or code"
-                                : output !== undefined
-                                  ? "Write code or enter the answer"
-                                  : p.prediction
-                                    ? "Type the result"
-                                    : "Enter the term or print it"
+                                ? "Case letter"
+                                : p.prediction
+                                  ? "Type the result"
+                                  : "Type the missing part"
                             }
                           />
-                          {typed &&
-                            !p.prediction &&
-                            !typed.includes("\n") &&
-                            !/\bprint\s*\(/.test(typed) && (
-                              <div className="gap-preview">
-                                <small>Preview with your edit</small>
-                                <pre>
-                                  {p.code.split(/____|⟦[^⟧]+⟧/)[0]}
-                                  <mark>{typed}</mark>
-                                  {p.code.split(/____|⟦[^⟧]+⟧/)[1]}
-                                </pre>
-                              </div>
-                            )}
-                          {diagnostic && <pre role="status">{diagnostic}</pre>}
-                          {fail && !diagnostic && (
-                            <div role="alert" className="warn">
-                              <CircleAlert size={20} />
-                              <span>
-                                {answerDifference(p.answer, typed)}{" "}
-                                {formatHint()}
-                              </span>
+                          {typed && !p.prediction && (
+                            <div className="gap-preview">
+                              <small>Preview with your edit</small>
+                              <pre>
+                                {p.code.split(/____|⟦[^⟧]+⟧/)[0]}
+                                <mark>{typed}</mark>
+                                {p.code.split(/____|⟦[^⟧]+⟧/)[1]}
+                              </pre>
                             </div>
                           )}
-                          <button
-                            className="primary"
-                            disabled={running || !typed.trim()}
-                          >
-                            {running
-                              ? "Running…"
-                              : output !== undefined
-                                ? "Check answer"
-                                : reviewPatch
-                                  ? "Check case"
-                                  : p.prediction
-                                    ? "Check prediction"
-                                    : p.repair
-                                      ? "Check repair"
-                                      : "Check answer"}
+                          {fail && (
+                            <div role="alert" className="warn">
+                              <CircleAlert size={20} />
+                              <span>{formatHint()}</span>
+                            </div>
+                          )}
+                          <button className="primary" disabled={!typed.trim()}>
+                            {reviewPatch
+                              ? "Check case"
+                              : p.prediction
+                                ? "Check prediction"
+                                : p.repair
+                                  ? "Check repair"
+                                  : "Check answer"}
                           </button>
                         </form>
                         {normal && node.si === 0 && <Grammar />}
                         {(!exam || fail) && (
                           <Guide
                             key={pos}
-                            l={{ ...l, hint: clue }}
+                            l={l}
                             task={p.task}
                             predict={p.prediction}
                           />
@@ -783,16 +673,9 @@ function Project({
       const data = JSON.parse(await f.text());
       if (!verifyProof(node, data)) throw Error();
       accept(
-        Object.fromEntries(
-          node
-            .build!.files.filter((k) => data.files[k])
-            .map((k) => [k, data.files[k]]),
-        ),
+        Object.fromEntries(node.build!.files.map((k) => [k, data.files[k]])),
       );
     } catch {
-      teacherHint(
-        "Run verify.py on the displayed input and import the new report from the same folder.",
-      );
       error(
         "This report did not pass. Re-run verify.py for this project and import its stackuversity.json.",
       );
@@ -813,7 +696,7 @@ function Project({
         )}
         <h3>{b.tools}</h3>
         <p>{b.brief}</p>
-        <h3>Optional project checklist</h3>
+        <h3>Build in three steps</h3>
         <p>
           Work in 5–10 minute sessions. Choose one small change or one test at a
           time. Check off each milestone only when its evidence is ready. Your
@@ -867,26 +750,31 @@ function Project({
           />
         </details>
         <p>
-          These files help a reviewer reproduce your work. Use distinct UTF-8
-          files and synthetic records only.
+          Include these files at the project root with at least 20 bytes of
+          content each. Use distinct UTF-8 files and synthetic records only.
+          Give each Markdown document at least 20 words. Include working code
+          cells in notebooks, headers and data in CSVs, and unified patches in
+          diff files.
         </p>
         <pre>{b.files.join("\n")}</pre>
         <h3>Acceptance checks</h3>
         <p>
           Read one line from standard input and print only the expected result.
-          The verifier grades the single case below. For apps, use a test
-          adapter that calls the real implementation.
+          The verifier runs {b.cases.length} cases, including these examples.
+          For apps, use a test adapter that calls the real implementation.
         </p>
         <table>
           <thead>
             <tr>
               <th>Input</th>
+              <th>Output</th>
             </tr>
           </thead>
           <tbody>
-            {b.cases.slice(0, 1).map(([k]) => (
+            {b.cases.slice(0, node.si === 21 ? 4 : 3).map(([k, v]) => (
               <tr key={k}>
                 <td>{k}</td>
+                <td>{v}</td>
               </tr>
             ))}
           </tbody>
@@ -908,35 +796,23 @@ function Project({
         </button>
         <pre>python verify.py -- {command(node)}</pre>
         <details className="steps">
-          <summary>Optional full project checks</summary>
-          <p>
-            Check all {b.cases.length} examples and review the evidence files.
-            This diagnostic does not change existing credit.
-          </p>
-          <button
-            className="link"
-            onClick={() => download("verify_all.py", verifier(node, true))}
-          >
-            Download verify_all.py
-          </button>
-          <pre>python verify_all.py -- {command(node)}</pre>
-        </details>
-        <details className="steps">
           <summary>Run a first case by hand</summary>
           <p>
             In your project folder, run <code>{command(node)}</code> and enter{" "}
-            <code>{b.cases[0][0]}</code> as one line. Press Enter. Compare the
-            output with the rule in the project brief.
+            <code>{b.cases[0][0]}</code> as one line. Press Enter. Look for{" "}
+            <code>{b.cases[0][1]}</code> alone on the output line.
           </p>
           <p>
-            Check for extra prompts or a different value. Once the result
-            matches, import the report from the same folder.
+            The verifier repeats this for every case. A mismatch identifies a
+            case to inspect. Check for extra prompts, spaces, rounding and old
+            state between runs. After all checks pass, import the new report
+            from the same folder.
           </p>
         </details>
         <p>
           Use python3 or py instead of python if needed. The checker compares
-          the result and fingerprints project files when present. It cannot
-          assess originality or research quality.
+          outputs and fingerprints required files. It cannot assess originality
+          or research quality.
         </p>
         <label className="file">
           <Upload />
@@ -951,7 +827,13 @@ function Project({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (file) finish({ url: form.url, notes: form.notes, files: file });
+            if (
+              file &&
+              form.progress.length === 3 &&
+              form.checked &&
+              form.notes.trim().length >= 30
+            )
+              finish({ url: form.url, notes: form.notes, files: file });
           }}
         >
           <label>
@@ -966,9 +848,11 @@ function Project({
             />
           </label>
           <label>
-            What did you build and how did you test it? (optional)
+            What did you build and how did you test it?
             <textarea
+              minLength={30}
               maxLength={1000}
+              required
               value={form.notes}
               onChange={(e) => change("notes", e.target.value)}
               placeholder="Describe the results and one limitation."
@@ -983,7 +867,15 @@ function Project({
             I completed the brief, tested the actual implementation and reviewed
             the evidence.
           </label>
-          <button disabled={!file} className="primary">
+          <button
+            disabled={
+              !file ||
+              form.progress.length < 3 ||
+              !form.checked ||
+              form.notes.trim().length < 30
+            }
+            className="primary"
+          >
             {revision ? "Save revised project" : "Add to portfolio"}
           </button>
         </form>

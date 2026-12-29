@@ -1,4 +1,3 @@
-import { normalizeRule } from "./worksheet.ts";
 import { contracts } from "./contracts.ts";
 import { compile, variables } from "./expression.ts";
 import { must, same, type Subject, type Model } from "./machine.ts";
@@ -533,31 +532,28 @@ function setup(o: Subject, stage: number) {
   }
   return cache.get(key)!;
 }
-export function design(o: Subject, stage: number, legacy = false): Model {
+export function design(o: Subject, stage: number): Model {
   const g = guide(o),
     {
       keys,
       formula,
       goal,
       decisive,
-      rows: allRows,
-      tests: allTests,
+      rows,
+      tests,
       faulty,
       control,
       changed,
       fn,
       valid,
     } = setup(o, stage);
-  const sample = stage === 2 ? changed : decisive;
-  const tests = legacy ? allTests : [[sample, fn(sample)] as const];
-  const rows = legacy ? allRows : [[...keys.map((k) => sample[k]), fn(sample)]];
   const values = (r: Row) => keys.map((k) => r[k]).join(",");
   const probe = (row: Row) => "trial " + values(row) + " = " + fn(row);
   const script = "rule " + formula + "\nrun";
   const input = {
     fields: keys,
     bounds: domains[o.id] ?? {},
-    examples: legacy && stage === 2 ? [] : rows,
+    examples: stage === 2 ? [] : rows,
     experiments: [],
   };
   const operators = Array.from(
@@ -580,21 +576,16 @@ export function design(o: Subject, stage: number, legacy = false): Model {
   return {
     stage,
     file: o.id + ".rule",
-    cases: tests,
-    normalize: legacy ? undefined : normalizeRule,
-    validTrial: (row) => allowed(o.id, row),
     title: g.steps[1] + " · " + g.steps[2],
     input,
-    task: !legacy
-      ? goal.split(". For this first build, fix ")[0] +
-        ". Calculate the result for this input."
-      : goal +
-        ". " +
-        [
-          "Write a rule and run it on the guided input.",
-          "All fields may now change. Fix the rule and add one predicted trial that would have failed with the broken starter. The first example exposes the defect.",
-          "Develop the rule from scratch. Design two trials changing just one input so the outcome changes. Predict both results before testing.",
-        ][stage],
+    task:
+      goal +
+      ". " +
+      [
+        "Write a rule and run it on the guided input.",
+        "All fields may now change. Fix the rule and add one predicted trial that would have failed with the broken starter. The first example exposes the defect.",
+        "Develop the rule from scratch. Design two trials changing just one input so the outcome changes. Predict both results before testing.",
+      ][stage],
     help:
       "The columns are " +
       keys.join(", ") +
@@ -620,26 +611,8 @@ export function design(o: Subject, stage: number, legacy = false): Model {
         s.tested = first ? tests.indexOf(first) + 1 : tests.length;
         s.passed = !first;
         if (first) {
-          s.counterexample = {
-            ...first[0],
-            ...(legacy ? { expected: first[1] } : {}),
-            observed: evaluate(first[0]),
-          };
-          s.diagnosis = !legacy
-            ? "Your rule returned " +
-              s.counterexample.observed +
-              ". Trace the expression with the supplied fields and check the order of operations."
-            : "Case " +
-              s.tested +
-              " of " +
-              tests.length +
-              " failed. For " +
-              JSON.stringify(first[0]) +
-              " expected " +
-              first[1] +
-              ", your rule returned " +
-              s.counterexample.observed +
-              ".";
+          s.counterexample = { ...first[0], observed: evaluate(first[0]) };
+          s.diagnosis = "Recalculate this row against the stated requirement.";
         } else s.observed = rows.map((r) => r.at(-1));
       },
       ["trial " + keys.map(() => 1).join(",") + " = 0…"]: (s, a, b, c, raw) => {
@@ -674,23 +647,11 @@ export function design(o: Subject, stage: number, legacy = false): Model {
         const actual = compile(s.rule, keys)(row);
         must(
           actual === fn(row),
-          "Trial " +
-            JSON.stringify(row) +
-            " expected " +
-            fn(row) +
-            ", your rule returned " +
-            actual +
-            ". Check edge cases and precedence.",
+          "A new case broke your rule. Revisit edge cases and operator precedence.",
         );
         must(
           Math.abs(Number(match[2]) - actual) < 0.000051,
-          "You predicted " +
-            match[2] +
-            " for " +
-            JSON.stringify(row) +
-            ". The rule produced " +
-            actual +
-            ".",
+          "Your prediction differs. Trace the computation independently.",
         );
         if (stage === 1) {
           const before = compile(faulty, keys)(row);
@@ -714,27 +675,22 @@ export function design(o: Subject, stage: number, legacy = false): Model {
         s.experiments = [...s.experiments, { inputs: row, result: actual }];
       },
     },
-    starter: !legacy
-      ? stage === 1
-        ? faulty
-        : ""
-      : stage === 1
+    starter:
+      stage === 1
         ? "rule " + faulty + "\nrun"
         : stage === 0
           ? "rule \nrun"
           : "",
-    example: !legacy
-      ? formula
-      : script +
-        (stage === 2
-          ? "\n" + probe(control) + "\n" + probe(changed)
-          : stage === 1
-            ? "\n" + probe(decisive)
-            : ""),
+    example:
+      script +
+      (stage === 2
+        ? "\n" + probe(control) + "\n" + probe(changed)
+        : stage === 1
+          ? "\n" + probe(decisive)
+          : ""),
     check: (s) =>
       s.passed === true &&
-      (!legacy ||
-        ((stage !== 1 || !!s.regression) &&
-          (stage !== 2 || s.experiments.length >= 2))),
+      (stage !== 1 || !!s.regression) &&
+      (stage !== 2 || s.experiments.length >= 2),
   };
 }

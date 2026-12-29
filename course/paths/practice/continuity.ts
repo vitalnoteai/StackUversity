@@ -1,14 +1,19 @@
-import { replayModel, type Runs } from "./runtime.ts";
 import { byID, type Objective } from "../program.ts";
 import type { Log } from "../../engine.ts";
-import { original, route, lesson, certify, completed } from "./route.ts";
+import {
+  original,
+  route,
+  lesson,
+  executeModel,
+  certify,
+  completed,
+} from "./route.ts";
 import { workfile } from "../workfile.ts";
 export type Work = {
   step?: number;
   drafts?: string[];
   solutions?: string[];
   tries?: number[];
-  runs?: Runs;
   reused?: Record<string, string>;
 };
 const old = "draft.studio.ops-",
@@ -59,7 +64,6 @@ export function prepare(o: Objective, log: Log): Work {
     ? prior.solutions.slice()
     : [];
   const reused = { ...prior.reused };
-  const runs = { ...prior.runs };
   const need = new Set(
     goal.map((x) => x.code).filter((x) => x !== "@" && x !== "!"),
   );
@@ -92,26 +96,24 @@ export function prepare(o: Objective, log: Log): Work {
           return (
             typeof donor[j + t] === "string" &&
             signature(a) === signature(b) &&
-            replayModel(a, donor[j + t], record?.value?.runs?.[j + t]).pass
+            executeModel(a, donor[j + t]).pass
           );
         })
       )
         continue;
-      for (let t = 0; t < 3; t++) {
-        solutions[target + t] = donor[j + t];
-        const run = record.value.runs?.[j + t];
-        if (run) runs[target + t] = run;
-      }
+      for (let t = 0; t < 3; t++) solutions[target + t] = donor[j + t];
       reused[target] = other.id;
       need.delete(code);
     }
   }
-  const done = completed(o, solutions, runs);
-  return { ...prior, solutions, runs, reused, step: prior.step ?? done };
+  const done = completed(o, solutions);
+  return { ...prior, solutions, reused, step: prior.step ?? done };
 }
 export function missing(o: Objective, d: any) {
   const f = workfile(o);
   if (f && d.fileCheck?.name !== f.name)
     return "Check " + f.name + " and select Keep check in lesson";
+  if (typeof d.note !== "string" || d.note.trim().length < 20)
+    return "Add your explanation in Lab notes (20 characters minimum)";
   return "";
 }

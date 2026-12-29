@@ -8,9 +8,9 @@ Start with 24 Python grammar lessons in three chapters. Use node tests/basics.mj
 
 All 24 subjects have curriculum in sequence. 2102 short levels and 60 exams, projects and capstones across 2162 checkpoints. 641 skills receive three delayed challenges each. Original progress IDs and XP retained.
 
-The program includes 25 Python labs, 314 workshops of five levels, 60 applied coding levels, 18 deployment checkpoints, four original builds and 24 independent coding practicals. 5136 positive and negative grading runs in packaged Pyodide. The workshop suite checks authored demonstrations, reference and faulty programs, learner test fixtures and delayed variants. Portfolio criteria require separate human review. Field tasks and professional outcomes were not certified automatically.
+The program includes 25 Python labs, 314 workshops of five levels, 60 applied coding levels, 18 deployment checkpoints, four original builds and 24 independent coding practicals. 5123 positive and negative grading runs in packaged Pyodide. The workshop suite checks authored demonstrations, reference and faulty programs, learner test fixtures and delayed variants. Portfolio criteria require separate human review. Field tasks and professional outcomes were not certified automatically.
 
-The 145 teaching chapters group activities by dependency. Learners can replay their regression tests separately from the graded result in all 314 workshops. Projects connect to the same Harbor dispatch record. Run node course/check-journey.mjs for 28 successive builds across 12 synthetic scenarios, progress migrations, exam checks and fault injection.
+The 145 teaching chapters group activities by dependency. A learner’s own regression tests run again during implementation in all 314 workshops. Projects connect to the same Harbor dispatch record. Run node course/check-journey.mjs for 28 successive builds across 12 synthetic scenarios, progress migrations, exam checks and fault injection.
 
 Ontology engineering spans 27 five-step workshops and nine linked file assignments. Validate RDF, OWL RL, SPARQL, SHACL and PROV-O in the packaged worker. Run node course/ontology/test.mjs before release.
 

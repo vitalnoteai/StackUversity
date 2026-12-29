@@ -1,9 +1,6 @@
 "use client";
-import { explainMiss } from "./teacher";
-import { Cases, Requirements } from "./checks";
 import { languageFor } from "./editing";
 import { Editor } from "./editor";
-import { parseAllDocuments } from "yaml";
 import { zipSync, strToU8 } from "fflate";
 import { graphProject } from "../course/ontology/project";
 import { useEffect, useRef, useState } from "react";
@@ -72,12 +69,7 @@ import {
   inputLabels,
   type Brief,
 } from "../course/independent";
-import {
-  configurationCheck,
-  preflight,
-  drills,
-  connections,
-} from "../course/flight";
+import { preflight, drills, connections } from "../course/flight";
 const platforms: Platform[] = [
   "Python",
   "Web",
@@ -643,28 +635,6 @@ type DeskProps = Props & {
   ) => void;
   change: (p: Project) => void;
 };
-// Inspect a deployment file without ever running its commands or starting a
-// service. Keep YAML aliases as references in the preview.
-function inspectConfiguration(name: string, source: string) {
-  if (!source.trim()) return "No settings yet in " + name + ".";
-  if (/\.ya?ml$/.test(name)) {
-    const docs = parseAllDocuments(source);
-    return docs
-      .map((doc) =>
-        doc.errors.length ? doc.errors[0].message : doc.toString(),
-      )
-      .join("\n---\n");
-  }
-  return (
-    source
-      .replace(/\\\r?\n/g, " ")
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line && !/^[#;]/.test(line))
-      .join("\n") || "No active settings."
-  );
-}
-
 function Desk({
   p,
   log,
@@ -683,10 +653,7 @@ function Desk({
     draft = version === "draft",
     editing = draft && !example,
     web = p.platform === "Web";
-  const [file, open] = useState(() => {
-      const taskFile = p.variation && p.kit && drills[p.kit]?.file;
-      return taskFile && taskFile in p.files ? taskFile : homefile(p.platform);
-    }),
+  const [file, open] = useState(homefile(p.platform)),
     [adding, add] = useState(false),
     [notice, say] = useState(""),
     [output, result] = useState(""),
@@ -694,7 +661,6 @@ function Desk({
     [integrated, record] = useState<Report>(),
     [checked, approve] = useState(""),
     [preview, render] = useState(0),
-    [explored, observe] = useState(false),
     [hint, reveal] = useState(false),
     [entry, setEntry] = useState(p.input);
   const [remove, confirmRemove] = useState(false),
@@ -719,11 +685,6 @@ function Desk({
   const deploy = kit && p.variation && p.id === deployID(kit),
     eligible =
       (deploy || !!original) && (current?.id === p.id || !!log["pass." + p.id]);
-  const all =
-    p.specs ??
-    (node
-      ? [...node.build!.cases, ...(mission ? a!.cases : [])]
-      : (p.variation ? drill?.cases : undefined) || []);
   const sample =
     p.variation && drill?.cases
       ? drill.cases[0]
@@ -741,8 +702,6 @@ function Desk({
       );
       return false;
     }
-    if (patch.specs && patch.specs[0]?.[0] !== p.specs?.[0]?.[0])
-      observe(false);
     if (patch.files || patch.specs) {
       cancel.current();
       busy(false);
@@ -772,42 +731,24 @@ function Desk({
       choose(prior || scenarioKit(kit, drill!.goal), prior ? "draft" : "new");
     }
   }
-  const guided = !!(mission || deploy || original);
-  const single = original ? p.specs?.[0] : sample;
-  const settings = guided && !web && p.kit !== "db" && drill?.file;
-  function run(test = false, diagnostics = false) {
-    const grade = test && guided && !diagnostics;
-    const fail = (text: string) => {
-      result(text);
-      explainMiss(text, a?.hint || drill?.goal);
-    };
+  function run(test = false) {
     cancel.current();
     say("");
     result("");
-    if (test && !diagnostics) approve("");
+    if (test) approve("");
     if (test && original) {
       const bad = readyOriginal(p);
       if (bad) {
-        fail(bad);
+        result(bad);
         return;
       }
     }
     const finish = (msg: string) => {
       busy(false);
-      if (!test && guided) observe(true);
       if (test && msg.trim() === "PASS") {
-        if (grade) {
-          approve(signature);
-          result(
-            web
-              ? "Page check passed."
-              : "Challenge passed. Your result matches the supplied case.",
-          );
-          return;
-        }
         const issue = preflight(p);
         if (issue) {
-          fail(issue);
+          result(issue);
           return;
         }
         if (mission && node) {
@@ -815,15 +756,17 @@ function Desk({
           cancel.current = integrate(node.id, log, p, (raw, receipt) => {
             busy(false);
             if (!receipt) {
+              approve("");
               record(undefined);
-              fail(
+              result(
                 "Module checks passed. The dispatch run stopped. " +
-                  (raw.slice(0, 3600) || "Run the checks again."),
+                  (raw.slice(0, 470) || "Run the checks again."),
               );
               if (raw.includes("connect.py")) open(wireFile);
               return;
             }
             record(receipt);
+            approve(signature);
             result(
               node.build!.cases.length +
                 a!.cases.length +
@@ -839,7 +782,7 @@ function Desk({
           });
           return;
         }
-        if (!diagnostics) approve(signature);
+        approve(signature);
         result(
           web
             ? "Structure checks passed. Try the controls in Preview before release."
@@ -852,58 +795,28 @@ function Desk({
                   ? " Package checks cover files and selected settings. Rehearse the remaining steps manually."
                   : ""),
         );
-      } else if (test) fail(msg);
-      else if (msg.startsWith("OK\n")) result(msg.slice(3));
-      else fail(msg);
+      } else result(msg.startsWith("OK\n") ? msg.slice(3) : msg);
     };
-    if (grade) {
-      const check = configurationCheck(p);
-      if (check !== undefined) {
-        finish(check);
-        return;
-      }
-    }
-    if (!test && settings) {
-      observe(true);
-      try {
-        result(
-          "Local preview · " +
-            settings +
-            "\n" +
-            inspectConfiguration(settings, p.files[settings] || ""),
-        );
-      } catch (error) {
-        result("Check " + settings + ". " + String(error).slice(0, 300));
-      }
-      return;
-    }
     if (p.platform === "Web") {
       if (test) finish(checkPage(p.files));
-      else {
-        observe(true);
-        render((v) => v + 1);
-      }
+      else render((v) => v + 1);
       return;
     }
+    const all =
+      p.specs ??
+      (node
+        ? [...node.build!.cases, ...(mission ? a!.cases : [])]
+        : (p.variation ? drill?.cases : undefined) || []);
     busy(true);
     cancel.current = execute(
       p.platform,
-      buildProgram(
-        { ...p, input: guided ? (single?.[0] ?? "") : entry },
-        grade ? "challenge" : test ? "test" : "run",
-        !test ? [] : grade ? (single ? [single] : []) : all,
-      ),
+      buildProgram({ ...p, input: entry }, test ? "test" : "run", all),
       finish,
-      result,
-      (message) => {
-        busy(false);
-        result(message);
-      },
     );
   }
   function release(forCourse = false) {
     if (!passed || !editing) return;
-    if (forCourse && eligible && original) {
+    if (forCourse && eligible && original && !docIssue) {
       const version = Math.max(live?.revision || 0, prev?.revision || 0) + 1;
       save(originalKey(p.id), { ...p, revision: version });
       save("pass." + p.id, {
@@ -912,11 +825,10 @@ function Desk({
         pinned: true,
         notes: p.notes,
         version,
-        tests: 1,
-        challenge: true,
+        tests: p.specs?.length,
       });
     }
-    if (forCourse && eligible && deploy)
+    if (forCourse && eligible && deploy && p.notes.trim().length >= 40)
       save("pass." + p.id, {
         studio: p.id,
         mode: "deployment",
@@ -932,25 +844,28 @@ function Desk({
     choose(snapshot, "live");
   }
   function submit() {
-    if (!node || !mission || locked || !passed) return;
+    if (
+      !node ||
+      !mission ||
+      locked ||
+      !passed ||
+      !integrated ||
+      p.notes.trim().length < 40
+    )
+      return;
     save("proof.studio.submitted." + p.id, p);
     save("pass." + node.id, {
       notes: p.notes,
       url: "",
       studio: p.id,
       mode: "browser",
-      challenge: true,
-      tests: 1,
-      ...(integrated
-        ? {
-            harbor: true,
-            graphChecks: integrated.ontology,
-            originals: integrated.originals,
-            systemTests: integrated.tests,
-            dependencies: signatureFor(node.id, log),
-            compat: integrated.compat,
-          }
-        : {}),
+      harbor: true,
+      graphChecks: integrated.ontology,
+      originals: integrated.originals,
+      systemTests: integrated.tests,
+      dependencies: signatureFor(node.id, log),
+      compat: integrated.compat,
+      tests: node.build!.cases.length + a!.cases.length,
     });
     say(
       "Scenario passed. " +
@@ -1107,17 +1022,14 @@ function Desk({
             <details open>
               <summary>Define your own checks</summary>
               <p>
-                Enter one input and its expected output. Additional saved
-                examples and your own tests are available in the optional
-                project checks.
+                Each row calls solve(line) with one input string. Return a
+                string or number. Use plain text for the exact result. Include
+                an independent test in{" "}
+                {p.platform === "Python" ? "checks.py" : "checks.js"} too.
               </p>
               {p.specs?.map((pair, i) => (
                 <div className="st-sample" style={{ marginTop: 12 }} key={i}>
-                  <small>
-                    {i === 0
-                      ? "Challenge case"
-                      : "Optional · " + inputLabels[i]}
-                  </small>
+                  <small>{inputLabels[i]}</small>
                   {pair.map((v, k) => (
                     <Editor
                       key={k}
@@ -1188,7 +1100,7 @@ function Desk({
               )}
             </>
           )}
-          {sample && !drill?.file && !guided && (
+          {sample && (
             <div className="st-sample">
               {sample[0] && (
                 <>
@@ -1214,6 +1126,14 @@ function Desk({
                   <li key={i}>{v}</li>
                 ))}
               </ol>
+              <details>
+                <summary>Original test cases</summary>
+                {node!.build!.cases.map(([x, y], i) => (
+                  <code key={i}>
+                    {x} → {y}
+                  </code>
+                ))}
+              </details>
             </details>
           )}
           {kit && (
@@ -1399,7 +1319,7 @@ function Desk({
             {info[p.platform]} Use fictional data and keep secrets out of saved
             work.
           </small>
-          {!guided && !web && p.platform !== "SQL" && (
+          {!web && p.platform !== "SQL" && (
             <Editor
               label="Run input"
               rows={2}
@@ -1408,117 +1328,23 @@ function Desk({
               write={input}
             />
           )}
-          <Requirements
-            supplied={
-              guided && drill?.file && p.kit !== "db"
-                ? "Edit " +
-                  drill.file +
-                  " in this project. The challenge checks the requested settings."
-                : web
-                  ? "The preview uses the files in this project."
-                  : p.platform === "SQL"
-                    ? "A fresh database starts with schema.sql and seed.sql."
-                    : guided
-                      ? "Run and submit use the same challenge input below."
-                      : "Run uses your input. Run tests executes the project checks."
-            }
-            write={
-              guided && drill?.file && p.kit !== "db"
-                ? drill.goal
-                : web
-                  ? "Give the page a language, title, mobile viewport and main region. Include every referenced local file."
-                  : p.platform === "SQL"
-                    ? guided
-                      ? "Return the IDs of the north tasks in the final result."
-                      : "Write query.sql and a checks.sql that returns 1 for every assertion."
-                    : (p.platform === "Python"
-                        ? "Use solve(line) in main.py, or read input() and print the result."
-                        : "Use solve(line) or log the result in main.js.") +
-                      (guided
-                        ? " Additional checks and notes are optional."
-                        : " Keep your assertions in the checks file.")
-            }
-          />
-          {kit && (
-            <details className="steps">
-              <summary>Optional package review · {kit.title}</summary>
-              <p>
-                For the complete package, supply nonempty files for{" "}
-                {Object.keys(kit.files)
-                  .filter((k) => k !== "README.md")
-                  .join(", ")}
-                . JSON and manifest files must parse.
-              </p>
-              {p.variation && drill && (
-                <>
-                  <p>{drill.goal}</p>
-                </>
-              )}
-            </details>
-          )}
-          {!web && (
-            <details className="steps">
-              <summary>Checks in this draft</summary>
-              <pre>
-                {p.files[
-                  p.platform === "SQL"
-                    ? "checks.sql"
-                    : p.platform === "Python"
-                      ? "checks.py"
-                      : "checks.js"
-                ] || "No additional project checks yet."}
-              </pre>
-            </details>
-          )}
-          {!web && p.platform !== "SQL" && !(p.variation && drill?.file) && (
-            <Cases
-              rows={guided && single ? [single] : all}
-              showResult={!guided || !!original}
-              label="Project cases"
-              input="Supplied text"
-              target="Expected result as text"
-              format={(v) => JSON.stringify(v)}
-            />
-          )}
-          {guided && (
-            <p>
-              {explored
-                ? "Part 2 of 2 · Inspect the result, revise if needed and submit this version on the same case."
-                : settings
-                  ? "Part 1 of 2 · Preview your configuration locally. No commands will run."
-                  : web
-                    ? "Part 1 of 2 · Preview your page and try its controls."
-                    : "Part 1 of 2 · Run your code on the supplied input and inspect the result."}
-            </p>
-          )}
           <div className="st-actions" id="project-checks">
             <button
-              className={guided && explored ? "secondary" : "primary"}
+              className="primary"
               onClick={() => run()}
               disabled={running}
             >
               <Play size={16} fill="currentColor" />
-              {web || settings ? "Preview" : "Run"}
+              {web ? "Preview" : "Run"}
             </button>
-            {(!guided || explored) && (
-              <button
-                className={guided ? "primary" : "secondary"}
-                onClick={() => run(true)}
-                disabled={running}
-              >
-                <FlaskConical size={17} />
-                {guided ? "Submit solution" : web ? "Check page" : "Run tests"}
-              </button>
-            )}
-            {guided && (
-              <button
-                className="link"
-                onClick={() => run(true, true)}
-                disabled={running}
-              >
-                Run full project checks · optional
-              </button>
-            )}
+            <button
+              className="secondary"
+              onClick={() => run(true)}
+              disabled={running}
+            >
+              <FlaskConical size={17} />
+              {web ? "Check page" : "Run tests"}
+            </button>
             {running && (
               <button
                 className="link"
@@ -1535,9 +1361,7 @@ function Desk({
           {preview > 0 && <Frame p={p} key={preview} />}
           {(output || running) && (
             <pre role="status" className="st-output">
-              {running && p.platform !== "Python"
-                ? "Running " + p.platform + "…"
-                : output}
+              {running ? "Running " + p.platform + "…" : output}
             </pre>
           )}
           {notice && (
@@ -1585,13 +1409,8 @@ function Desk({
               </div>
               {!passed && (
                 <small>
-                  Pass{" "}
-                  {guided
-                    ? "the challenge"
-                    : web
-                      ? "the page checks"
-                      : "the tests"}{" "}
-                  on this draft to release it.
+                  Pass {web ? "the page checks" : "the tests"} on this draft to
+                  release it.
                 </small>
               )}
               {original && (
@@ -1600,13 +1419,12 @@ function Desk({
                   {eligible ? (
                     <>
                       <small>
-                        {docIssue
-                          ? "For mentor review · " + docIssue
-                          : "Your documentation is ready for mentor review."}
+                        {docIssue ||
+                          "Pass your declared cases and regression tests to submit this release."}
                       </small>
                       <button
                         className="primary"
-                        disabled={!passed}
+                        disabled={!passed || !!docIssue}
                         onClick={() => release(true)}
                       >
                         {log["pass." + p.id]
@@ -1627,12 +1445,17 @@ function Desk({
                   {eligible ? (
                     <>
                       <p>
-                        Pass the challenge and save a private release. You can
-                        record a failure and recovery plan in the notes.
+                        Run the checks. Describe a failure and how to recover in
+                        at least 40 characters. A tested private release records
+                        this checkpoint.
                       </p>
                       <button
                         className="primary"
-                        disabled={!passed}
+                        disabled={
+                          !passed ||
+                          !p.title.trim() ||
+                          p.notes.trim().length < 40
+                        }
                         onClick={() => release(true)}
                       >
                         {log["pass." + p.id]
@@ -1660,13 +1483,14 @@ function Desk({
                   ) : (
                     <>
                       <p>
-                        Pass the challenge to submit. Full dispatch checks and
-                        engineering notes are optional.
+                        Pass the project tests and the linked dispatch
+                        scenarios. Explain your change in at least 40
+                        characters.
                       </p>
                       <div className="st-actions">
                         <button
                           className="primary"
-                          disabled={!passed}
+                          disabled={!passed || p.notes.trim().length < 40}
                           onClick={submit}
                         >
                           {log["pass." + node!.id]

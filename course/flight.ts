@@ -1,10 +1,10 @@
-import { matchesConfiguration } from "./configuration.ts";
 import type { Project } from "./projects.ts";
 import { recipes } from "./deployments.ts";
 type Drill = {
   goal: string;
   cases?: string[][];
   file?: string;
+  need?: RegExp[];
 };
 export const drills: Record<string, Drill> = {
   cli: {
@@ -29,10 +29,16 @@ export const drills: Record<string, Drill> = {
   static: {
     goal: "Use an article for each case study and a labeled select for the status filter. Verify keyboard access and filtering in Preview.",
     file: "index.html",
+    need: [
+      /<article\b[\s\S]*<article\b/i,
+      /<select\b/i,
+      /<label\b|aria-label/i,
+    ],
   },
   pwa: {
     goal: "Include a second button labeled Undo and a visible pending count. Test the interactions in Preview. Describe the merge policy in your notes.",
     file: "index.html",
+    need: [/<button\b[\s\S]*<button\b/i, /undo/i, /pending/i],
   },
   api: {
     goal: "For a batch id:quantity|id:quantity, return the sum of unique reservations as text. If a repeated ID changes its quantity return CONFLICT. Preserve two-number requests.",
@@ -46,18 +52,34 @@ export const drills: Record<string, Drill> = {
   container: {
     goal: "In Dockerfile add a HEALTHCHECK that verifies both the inventory file and the /health endpoint. Include inventory.json via COPY. Rehearse a failure by removing that file.",
     file: "Dockerfile",
+    need: [/HEALTHCHECK/i, /COPY[^\n]*inventory\.json/i, /\/health/i],
   },
   compose: {
     goal: "In compose.yaml declare a service called report with depends_on, a service_healthy condition and its own command.",
     file: "compose.yaml",
+    need: [
+      /\breport\s*:[\s\S]*depends_on:[\s\S]*service_healthy/,
+      /\breport\s*:[\s\S]*command:/,
+    ],
   },
   kubernetes: {
     goal: "In service.yaml declare a RollingUpdate with maxUnavailable set to 0 and maxSurge to 1. Keep readinessProbe in place.",
     file: "service.yaml",
+    need: [
+      /RollingUpdate/,
+      /maxUnavailable:\s*0\b/,
+      /maxSurge:\s*1\b/,
+      /readinessProbe:/,
+    ],
   },
   vm: {
     goal: "In capacity.service add RestartSec=5s and a StartLimitBurst of 3 in the Unit section. Preserve on-failure. Document a durable duplicate check.",
     file: "capacity.service",
+    need: [
+      /RestartSec\s*=\s*5s\b/,
+      /\[Unit\][^\[]*StartLimitBurst\s*=\s*3\b/,
+      /Restart\s*=\s*on-failure/,
+    ],
   },
   lambda: {
     goal: "Also accept a JSON array of events, each with id and input. Return compact JSON listing remaining spaces as numbers or null on malformed input. Skip a repeated id after its first occurrence.",
@@ -87,6 +109,11 @@ export const drills: Record<string, Drill> = {
   job: {
     goal: "In cron.yaml use minute zero of every hour, retain Forbid, and add a 120-second startingDeadlineSeconds. Record where the last completed partition would live.",
     file: "cron.yaml",
+    need: [
+      /schedule:\s*["']0 \* \* \* \*["']/,
+      /concurrencyPolicy:\s*Forbid/,
+      /startingDeadlineSeconds:\s*120\b/,
+    ],
   },
   queue: {
     goal: "For comma-separated id:value events, preserve the first pair per ID and return accepted pairs followed by | and a comma-separated list of unique conflicting IDs in conflict order. Keep plain ID mode.",
@@ -99,7 +126,11 @@ export const drills: Record<string, Drill> = {
   db: {
     goal: "Add a location column with the default north and create an index on location. Retain both IDs and query the north records.",
     file: "query.sql",
-    // The worker checks the actual query result, default and index in SQLite.
+    need: [
+      /ADD\s+(COLUMN\s+)?location\b/i,
+      /CREATE\s+INDEX\b[^;]*\(\s*location\s*\)/i,
+      /WHERE\s+location\s*=\s*'north'/i,
+    ],
   },
   model: {
     goal: "For v2,number use the same center and scale with weight 3 and bias 0. Return v2 followed by a colon, one space and the prediction with two decimal places. Keep v1 unchanged for plain numbers.",
@@ -121,20 +152,9 @@ export const drills: Record<string, Drill> = {
   pipeline: {
     goal: "In ci.yml add a packaging step after the checks. Use python -m zipfile -c to package main.py and cli.py. Verify a failed test blocks Studio release.",
     file: "ci.yml",
+    need: [/checks\.py[\s\S]*python -m zipfile -c[^\n]*main\.py[^\n]*cli\.py/],
   },
 };
-export function configurationCheck(p: Project): string | undefined {
-  if (!p.variation || !p.kit || p.kit === "db") return;
-  const drill = drills[p.kit];
-  if (!drill?.file) return;
-  try {
-    const body = p.files[drill.file];
-    if (body && matchesConfiguration(p.kit, body, p.files)) return "PASS";
-    return "Review " + drill.file + ". " + drill.goal;
-  } catch (e) {
-    return "Check " + drill.file + ". " + String(e).slice(0, 300);
-  }
-}
 export function preflight(p: Project) {
   if (!p.kit) return "";
   const k = recipes.find((x) => x.key === p.kit);
@@ -150,8 +170,24 @@ export function preflight(p: Project) {
         return "Check JSON syntax in " + file + ".";
       }
   }
-  const result = configurationCheck(p);
-  return result && result !== "PASS" ? result : "";
+  if (!p.variation) return "";
+  const d = drills[k.key];
+  if (d.file && d.need && !d.need.every((rule) => rule.test(p.files[d.file!])))
+    return (
+      "Review the requested changes in " +
+      d.file +
+      ". Check the scenario brief for the required entries."
+    );
+  if (k.key === "container" && !p.files["inventory.json"])
+    return "Add the inventory file used in your image.";
+  if (k.key === "edge" && !p.files["routing.mjs"].includes("/v2/status"))
+    return "Apply the new path to the exported adapter too.";
+  if (
+    ["static", "pwa"].includes(k.key) &&
+    p.files["app.js"] === k.files["app.js"]
+  )
+    return "Wire the new interaction in app.js, then exercise it in Preview.";
+  return "";
 }
 
 export const connections: Record<string, string> = {

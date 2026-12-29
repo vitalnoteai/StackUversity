@@ -51,7 +51,7 @@ export const files = [
       query +
       "SELECT DISTINCT ?device WHERE {\n  # Add both triple patterns.\n}\n",
     checks:
-      "Find only the devices assigned to the specified room. Do not count an untyped cart.",
+      "Test empty rooms, unrelated types, multiple devices and several rooms. The query’s row count must agree with the data engineering project.",
     refs: ["sparql11-query", "rdf11-concepts"],
   },
   {
@@ -66,7 +66,8 @@ export const files = [
     starter:
       prefixes +
       "h:coveredBy a owl:ObjectProperty .\nh:assignedTeam a owl:ObjectProperty .\n",
-    checks: "An OWL RL reasoner checks the coverage map for one shift.",
+    checks:
+      "An OWL RL reasoner loads your earlier schema and tests a covered room, an unstaffed room and two possible teams.",
     refs: ["owl2-profiles", "owl2-syntax"],
   },
   {
@@ -98,7 +99,7 @@ export const files = [
       query +
       "ASK {\n  ?d h:assignedTeam ?team .\n  # Exclude supported assertions.\n}\n",
     checks:
-      "Check whether this graph contains an assignment without a supporting path.",
+      "The agent must fail on a single fabricated link mixed with legitimate claims. The empty graph and valid paths must pass.",
     refs: ["sparql11-query", "prov-o"],
   },
   {
@@ -129,7 +130,8 @@ export const files = [
     starter:
       query +
       "PREFIX prov: <http://www.w3.org/ns/prov#>\nSELECT DISTINCT ?source WHERE {\n  # Follow the selected claim to its source entities.\n}\n",
-    checks: "Follow one claim and ignore evidence from a different run.",
+    checks:
+      "Test a different claim, a missing source and a distracting run. The answer must agree with the dissertation audit under every shift.",
     refs: ["prov-o", "sparql11-query"],
   },
   {
@@ -145,7 +147,7 @@ export const files = [
       prefixes +
       "@prefix dct: <http://purl.org/dc/terms/> .\nh:registry a owl:Ontology .\n",
     checks:
-      "The challenge validates your migration record. Earlier files can be revisited in the full Harbor run.",
+      "The release validates your migration record and replays the earlier competency queries, constraints, inference rules and research evidence.",
     refs: ["owl2-syntax", "dw-bp"],
   },
 ];

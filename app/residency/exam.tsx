@@ -4,8 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { ShieldCheck } from "lucide-react";
 import { execute } from "../lab";
 import { Note, Confirm, type Props } from "./shared";
-import { teacherHint } from "../teacher";
-import { areas, signed } from "../../course/residency/plan";
+import { areas, sufficient, signed } from "../../course/residency/plan";
 import { examProgram } from "../../course/residency/service";
 import type { Entry } from "../../course/stack";
 import type { Log } from "../../course/engine";
@@ -28,10 +27,7 @@ async function request(data: any): Promise<any> {
 }
 export function Blind({ work, draft: d, update: u, finish }: Props) {
   const i = work.i;
-  // Older saved forms contained the whole bank. Keep the same seed and draft.
-  const inputs = d.form?.inputs.slice(-1);
-  const [explored, observe] = useState(false),
-    [status, say] = useState(""),
+  const [status, say] = useState(""),
     [busy, wait] = useState(false);
   const stop = useRef(() => {});
   useEffect(() => () => stop.current(), []);
@@ -40,7 +36,6 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
     say("");
     try {
       const form = await request({ i });
-      observe(false);
       u({ form, code: "def solve(x):\n    ", note: "" });
     } catch {
       say("The exam service is unavailable. Reconnect and try again.");
@@ -48,58 +43,36 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
       wait(false);
     }
   }
-  function test(preview = false) {
+  function test() {
     wait(true);
-    say("Running your code on this input…");
+    say("Running 18 cases on your device…");
     stop.current = execute(
       "Python",
-      examProgram(d.code, inputs),
+      examProgram(d.code, d.form.inputs),
       async (value) => {
         try {
-          if (preview) observe(true);
           let outputs;
           try {
             outputs = JSON.parse(value);
           } catch {
-            say(value.slice(-1200));
-            teacherHint(
-              "Check that your code runs and produces one integer for x.",
-              value,
+            say(
+              "The program could not return a complete set of results. Check your Python and return types.",
             );
             return;
           }
-          if (!Array.isArray(outputs) || outputs.length !== inputs.length) {
-            say("Expected one integer for this input.");
-            teacherHint("Print or return the integer result for x.", value);
-            return;
-          }
-          if (preview) {
-            say("Your output · " + outputs[0]);
-            return;
-          }
-          const { ok } = await request({
-            i,
-            seed: d.form.seed,
-            outputs,
-          });
+          const { ok } = await request({ i, seed: d.form.seed, outputs });
           if (ok)
             finish({
               code: d.code,
               note: d.note,
               form: d.form.seed,
               task: d.form.task,
-              tests: 1,
+              tests: 18,
               attempts: (d.attempts || 0) + 1,
             });
           else {
-            const message =
-              "Your program returned " +
-              outputs[0] +
-              ". Check how the rule applies to each row.";
-            say(message);
-            teacherHint(
-              "Trace a few rows by hand. Check which rows count and how the rule handles equality.",
-              message,
+            say(
+              "The submission did not pass the blind cases. Revisit the contract or draw a new form.",
             );
             u({ attempts: (d.attempts || 0) + 1 });
           }
@@ -108,11 +81,6 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
         } finally {
           wait(false);
         }
-      },
-      say,
-      (message) => {
-        wait(false);
-        say(message);
       },
     );
   }
@@ -123,35 +91,20 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
         Individual examination · {areas[i]}
       </div>
       <p>
-        The input is shown below. Work through the rule and check your result.
-        Your submitted work is saved privately for a separate oral examination.
+        Work unaided. The examiner supplies fresh inputs. Expected outputs stay
+        on the server. The Python runner sends the results for grading. Your
+        submitted work is saved privately for a separate oral examination.
       </p>
       {d.form ? (
         <>
           <div className="wr-box">
-            <b>Form {d.form.seed}</b>
+            <b>Form {d.form.seed} · no hints</b>
             <p>{d.form.task}</p>
             <p>
-              Input x is a list of integer rows. Print one integer or return it
-              from solve(x).
+              Implement solve(x). Input x is a list of integer rows. Return one
+              integer.
             </p>
           </div>
-          <details open>
-            <summary>Supplied input</summary>
-            <div className="st-sample">
-              <small>x</small>
-              <code
-                style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-              >
-                {JSON.stringify(inputs[0])}
-              </code>
-            </div>
-          </details>
-          <p>
-            {explored
-              ? "Part 2 of 2 · Check your result, revise or submit on this same input."
-              : "Part 1 of 2 · Run your code locally to see the result before submitting."}
-          </p>
           <div className="wr-field">
             <Editor
               label="answer.py"
@@ -162,36 +115,21 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
               maxLength={4000}
               value={d.code ?? ""}
               disabled={busy}
-              write={(code) => {
-                say("");
-                u({ code });
-              }}
+              write={(code) => u({ code })}
             />
           </div>
-          <label className="wr-field">
-            Optional note for review · Explain your method and its cost.
-            <textarea
-              rows={3}
-              maxLength={900}
-              value={d.note || ""}
-              onChange={(e) => u({ note: e.target.value })}
-            />
-          </label>
+          <Note
+            label="Justify your method, its cost and the hardest edge case."
+            v={d.note}
+            change={(note) => u({ note })}
+            min={60}
+          />
           <div className="wr-row">
-            <button
-              className={explored ? "secondary" : "primary"}
-              disabled={busy || !d.code?.trim()}
-              onClick={() => test(true)}
-            >
-              Run code
-            </button>
-            {explored && (
-              <Confirm
-                label="Submit blind exam"
-                yes={!busy && !!d.code?.trim()}
-                submit={() => test()}
-              />
-            )}
+            <Confirm
+              label="Submit blind exam"
+              yes={!busy && sufficient(d.note, 60) && d.code.trim().length > 14}
+              submit={test}
+            />
             <button
               disabled={busy}
               className="link"

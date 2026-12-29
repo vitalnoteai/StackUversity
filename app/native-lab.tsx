@@ -1,6 +1,4 @@
 "use client";
-import { Cases, Requirements } from "./checks";
-import { sameOutput } from "../course/output";
 import { Editor } from "./editor";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -12,25 +10,19 @@ import {
 } from "lucide-react";
 import type { Log } from "../course/engine";
 import { type Entry, python } from "../course/stack";
-import { runNative, nativeCases, ext, fieldStarter } from "../course/native";
+import {
+  runNative,
+  nativeCases,
+  demoCases,
+  ext,
+  fieldStarter,
+} from "../course/native";
 import { Rich, Sources } from "./teaching";
 import { type Native, workedFiles } from "../course/native";
 import { buildProgram } from "../course/projects";
 import { newProject } from "../course/deployments";
 import Lab, { execute } from "./lab";
 import { Focus } from "./focus";
-// A review can also be answered with a literal. Echo it for the dry run
-// without consulting the answer key or evaluating it as a SQL statement.
-function previewReview(a: Native, text: string, suite: Native["tests"]) {
-  try {
-    if (!/^[a-zA-Z_]+$/.test(text.trim())) JSON.parse(text);
-    return a.lang === "Python"
-      ? "print(" + JSON.stringify(text) + ")"
-      : "self.onmessage=()=>self.postMessage(" + JSON.stringify(text) + ")";
-  } catch {
-    return runNative(a, text, suite, true);
-  }
-}
 function Demonstration({
   a,
   copy,
@@ -53,15 +45,10 @@ function Demonstration({
   function run() {
     wait(true);
     display("");
-    stop.current = execute(
-      a.lang,
-      buildProgram(project(), "run"),
-      (v) => {
-        wait(false);
-        display(v.startsWith("OK\n") ? v.slice(3) : v);
-      },
-      display,
-    );
+    stop.current = execute(a.lang, buildProgram(project(), "run"), (v) => {
+      wait(false);
+      display(v.startsWith("OK\n") ? v.slice(3) : v);
+    });
   }
   return (
     <>
@@ -132,21 +119,16 @@ export function NativeLab({
     pk = again ? "review." + node.id + "-" + review : "pass." + node.id,
     dk = "draft." + pk;
   const [passed, pass] = useState(false),
+    [issue, say] = useState(""),
     [hint, ask] = useState(false),
     [past] = useState(!!log[pk]);
   const sql = a.lang === "SQL",
-    pool = nativeCases(a, review),
-    suite = [
-      pool.find((row) => a.wrong.includes(a.tests.indexOf(row))) ?? pool[0],
-    ],
+    suite = nativeCases(a, review),
     show = (x: any) => (a.lang === "Python" ? python(x) : JSON.stringify(x));
   const pts = again ? 25 : node.xp;
   function finish(code?: string) {
     if (!past && !sandbox) {
-      save(
-        pk,
-        code ? { code, caseIndex: a.tests.indexOf(suite[0]), checks: 1 } : true,
-      );
+      save(pk, code ? { code } : true);
       save(dk, {});
     }
     pass(true);
@@ -175,7 +157,9 @@ export function NativeLab({
             <CheckCircle2 />
             {past || sandbox ? "Practice passed" : "+" + pts + " XP"}
           </div>
-          <h1>{review === 0 ? "Defect located" : "Challenge passed"}</h1>
+          <h1>
+            {review === 0 ? "Defect located" : suite.length + " checks passed"}
+          </h1>
           <p>{node.title}</p>
           <button
             className="primary"
@@ -233,7 +217,7 @@ export function NativeLab({
           )}
           <h2>
             {review === 0
-              ? "Correct the faulty result"
+              ? "Find the counterexample"
               : review === 1
                 ? "Repair the implementation"
                 : review === 2
@@ -247,59 +231,56 @@ export function NativeLab({
           <p>{a.task}</p>
           {review === 0 ? (
             <>
+              <pre>{a.bad}</pre>
               <p>
-                What result should this input produce after the bug is fixed?
+                Which input makes this code disagree with the required result?
               </p>
-              <pre>{show(suite[0][0])}</pre>
-              <Lab
-                hint={a.hint}
-                engine={a.lang}
-                filename={a.key + "." + ext(a)}
-                code={a.bad}
-                write={() => {}}
-                acceptResult={(response) => {
-                  const expected = suite[0][1];
-                  return (
-                    sameOutput(show(expected), response) ||
-                    (typeof expected === "string" &&
-                      sameOutput(expected, response))
-                  );
-                }}
-                preview={(v) => previewReview(a, v, suite)}
-                judge={(v) => runNative(a, v, suite)}
-                onGrade={(result) => {
-                  if (result.trim() === "PASS") finish();
-                }}
-              />
+              <div className="choices">
+                {demoCases(a).map((i) => (
+                  <button
+                    key={i}
+                    onClick={() =>
+                      a.wrong.includes(i)
+                        ? finish()
+                        : say("This input still works. " + a.hint)
+                    }
+                  >
+                    <code>{show(a.tests[i][0])}</code>
+                    <small>Expected {show(a.tests[i][1])}</small>
+                  </button>
+                ))}
+              </div>
+              {issue && <p role="status">{issue}</p>}
             </>
           ) : (
             <>
-              <Requirements
-                supplied={
-                  sql
-                    ? "The schema above and a fresh database with the listed rows for each case."
-                    : "The runner passes each input to solve(x). It supplies the " +
-                      a.lang +
-                      " runtime."
-                }
-                write={
-                  sql
-                    ? "Write one SELECT or WITH query. Match every row, column and row order."
-                    : (a.advanced && review !== 2
-                        ? "Repair the starter. "
-                        : "") +
-                      "Produce the result described in the task for this input. You can use solve(x)."
-                }
-              />
-              <Cases
-                showResult={false}
-                rows={suite}
-                input={sql ? "Rows by table" : "Argument x"}
-                target={sql ? "Expected rows in order" : "Expected return"}
-                format={show}
-              />
+              <p>
+                {sql
+                  ? "Enter one SELECT or WITH query. Each test starts from a fresh database."
+                  : a.advanced && review !== 2
+                    ? "The starter contains a defect. Edit solve(x) and run the tests. Some inputs stay hidden."
+                    : "Write solve(x) and return the result. Other test inputs stay hidden."}
+              </p>
+              {suite
+                .slice(review === 2 ? -2 : 0, review === 2 ? undefined : 2)
+                .map(([given, want], i) => (
+                  <div className="st-sample" key={i}>
+                    <small>{sql ? "DATASET" : "INPUT"}</small>
+                    <code>{show(given)}</code>
+                    <small>EXPECTED</small>
+                    <code>{show(want)}</code>
+                  </div>
+                ))}
+              <div className="warm-brief">
+                <b>Pass criteria</b>
+                <p>
+                  Use the editor below. Choose Run tests to check {suite.length}{" "}
+                  cases. Match the expected values
+                  {sql ? " and row order" : " and return types"}, including the
+                  cases you cannot see.
+                </p>
+              </div>
               <Lab
-                hint={a.hint}
                 engine={a.lang}
                 filename={a.key + "." + ext(a)}
                 code={
@@ -313,7 +294,6 @@ export function NativeLab({
                 write={(code) => {
                   if (!past && !sandbox) save(dk, { code });
                 }}
-                preview={(v) => runNative(a, v, suite, true)}
                 judge={(v) => runNative(a, v, suite)}
                 onGrade={(msg, code) => {
                   if (msg.trim() === "PASS") finish(code);

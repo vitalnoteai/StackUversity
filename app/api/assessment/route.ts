@@ -30,6 +30,5 @@ export async function POST(req: Request) {
   if (!Number.isInteger(data.seed) || data.seed < 0 || data.seed > 4294967295)
     return reply({}, 400);
   const { answers } = makeForm(i, data.seed);
-  // The browser only needs a verdict. Keep the answer key on the server.
   return reply({ ok: accepted(answers, data.outputs) });
 }

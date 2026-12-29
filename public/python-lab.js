@@ -31,15 +31,8 @@ self.onmessage = async ({ data }) => {
       });
       py.runPython("import sys\nsys.path.insert(0,'/semantic')");
     }
-    let program = data.program;
-    if (data.waitForProgram) {
-      // A failed startup can be retried safely before the host releases code.
-      program = await new Promise((resolve) => {
-        self.onmessage = (event) => resolve(event.data.program);
-        self.postMessage({ pythonReady: true });
-      });
-    } else if (data.notifyReady) self.postMessage({ pythonReady: true });
-    py.runPython(program);
+    if (data.notifyReady) self.postMessage({ pythonReady: true });
+    py.runPython(data.program);
     self.postMessage(
       output.trimEnd().slice(0, 4000) ||
         "Ran successfully. Use print() to show a value.",

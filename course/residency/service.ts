@@ -1,6 +1,5 @@
 import type { Ticket } from "./plan.ts";
 import { judge } from "../grader.ts";
-import { pythonSolver } from "../output.ts";
 export function source(t: Ticket, code: string) {
   const name = t.service + "_policy";
   return (
@@ -15,58 +14,47 @@ export function source(t: Ticket, code: string) {
     ",'your_code.py','exec'),globals())"
   );
 }
-// The second authored input exposes the defect in each of the 24 starter
-// services. The first change request exercises the new client contract.
-export function ticketCase(t: Ticket, upgrade = false) {
-  return upgrade ? t.later[0] : t.tests[1];
-}
-export function regression(t: Ticket, code: string, preview = false) {
-  return judge(
-    code,
-    {
-      mode: "test",
-      tests: [ticketCase(t)],
-      bad: source(t, t.starter),
-      minimum: 1,
-      hint: t.hint,
-    },
-    preview,
-  );
+export function regression(t: Ticket, code: string, saved?: string) {
+  return judge(code, {
+    mode: "test",
+    tests: t.tests.slice(0, 3),
+    bad: source(t, t.starter),
+    saved: saved && source(t, saved),
+    minimum: 2,
+    hint: t.hint,
+  });
 }
 export function patch(
   t: Ticket,
   code: string,
+  suite: string,
   upgrade: boolean,
-  preview = false,
 ) {
-  return judge(
-    source(t, code),
-    {
-      mode: "code",
-      tests: [ticketCase(t, upgrade)],
-      hint: upgrade ? "Inspect the fields in this client's request." : t.hint,
-    },
-    preview,
+  if (!code.includes("from " + t.service + "_policy import"))
+    return "print('Keep the import from the shared policy module.')";
+  const src = source(t, code);
+  const main = judge(src, {
+    mode: "code",
+    tests: upgrade ? t.tests.concat(t.later) : t.tests,
+    hint: upgrade
+      ? "Separate the new request format from the existing contract."
+      : t.hint,
+  });
+  return (
+    "import contextlib, io\nwith contextlib.redirect_stdout(io.StringIO()) as _result:\n    exec(" +
+    JSON.stringify(main) +
+    ",{})\nif _result.getvalue().strip()=='PASS':\n    exec(" +
+    JSON.stringify(regression(t, suite, src)) +
+    ",{})\nelse: print(_result.getvalue().strip())"
   );
 }
 export function examProgram(code: string, inputs: number[][][]) {
   return (
-    pythonSolver +
-    `
-import json,decimal
-answer=make_solver(${JSON.stringify(code)},[])
-outs=[]
-for x in ${JSON.stringify(inputs)}:
-    v=answer(x)
-    try:
-        n=decimal.Decimal(str(v).strip())
-        if not n.is_finite() or abs(n)>9007199254740991 or n!=n.to_integral_value():
-            raise ValueError()
-        outs.append(int(n))
-    except (decimal.DecimalException,ValueError):
-        raise ValueError('Expected one integer, received '+repr(v)[:100]) from None
-print(json.dumps(outs))
-`
+    "import json,contextlib,io\nd={}\nwith contextlib.redirect_stdout(io.StringIO()):\n    exec(compile(" +
+    JSON.stringify(code) +
+    ",'answer.py','exec'),d)\n    outs=[d['solve'](x) for x in " +
+    JSON.stringify(inputs) +
+    "]\nprint(json.dumps(outs,allow_nan=False))"
   );
 }
 export function diff(base: string, next: string) {
@@ -121,69 +109,68 @@ export const recall = [
   ],
 ];
 export function followups(t: Ticket, r: number): Ticket["tests"] {
-  // One batch containing the same requests seen in the two ticket rounds.
-  const old = ticketCase(t),
-    next = ticketCase(t, true);
-  const batch = [old, next, next, old, next];
-  if (r === 0) return [[batch.map((c) => c[0]), batch.map((c) => c[1])]];
-  const records = batch.map(([request, out], k) => ({
-    request,
-    out,
-    client: ["B", "A", "B", "C", "A"][k],
-    rev: [2, 3, 2, 4, 4][k],
-  }));
-  if (r === 1)
-    return [
-      [
+  const cases = [
+    t.tests[0],
+    t.later[0],
+    t.tests[1],
+    t.later[1],
+    t.tests.at(-1)!,
+    t.later.at(-1)!,
+  ];
+  return [
+    [],
+    [2],
+    [0, 3, 1],
+    [1, 2, 3, 0, 1],
+    [0, 1, 0, 4, 5, 3],
+    [3, 4, 5, 1, 2, 3, 5, 0, 4],
+  ].map((row) => {
+    if (!r) return [row.map((j) => cases[j][0]), row.map((j) => cases[j][1])];
+    const records = row.map((j, k) => ({
+      request: cases[j][0],
+      out: cases[j][1],
+      client: ["B", "A", "B", "C", "A", "B", "A", "B", "C"][k],
+      rev: [2, 3, 1, 4, 4, 2, 1, 5, 4][k],
+    }));
+    if (r === 1)
+      return [
         records.map((x) => [x.rev, x.request]),
         records
           .slice()
           .sort((a, b) => a.rev - b.rev)
           .map((x) => x.out),
-      ],
-    ];
-  const latest: Record<string, (typeof records)[0]> = {};
-  for (const x of records)
-    if (!latest[x.client] || x.rev > latest[x.client].rev) latest[x.client] = x;
-  return [
-    [
+      ];
+    const latest: Record<string, (typeof records)[0]> = {};
+    for (const x of records)
+      if (!latest[x.client] || x.rev > latest[x.client].rev)
+        latest[x.client] = x;
+    return [
       records.map((x) => [x.client, x.rev, x.request]),
       Object.fromEntries(Object.entries(latest).map(([k, x]) => [k, x.out])),
-    ],
-  ];
+    ];
+  });
 }
 export function followupProgram(
   t: Ticket,
   r: number,
   accepted: string,
   code: string,
-  original = accepted,
-  preview = false,
 ) {
-  // Each version was graded on its own input. Reuse the right version for
-  // that request, even if the newer submission only supports the new format.
-  const cases = [ticketCase(t), ticketCase(t, true)];
   const combined =
-    pythonSolver +
-    `
-import json
-_cases=json.loads(${JSON.stringify(JSON.stringify(cases))})
-_previous=make_solver(${JSON.stringify(source(t, original))},_cases)
-_current=make_solver(${JSON.stringify(source(t, accepted))},_cases)
-def service(request):
-    return (_previous if request == _cases[0][0] else _current)(request)
-exec(compile(${JSON.stringify(code)},'your_code.py','exec'),globals())`;
-  return judge(
-    combined,
-    {
-      mode: "code",
-      tests: followups(t, r),
-      hint: [
-        "Track the order and number of results.",
-        "Compare the ordering of equal sequence numbers.",
-        "Try a newer revision followed by an older one and then a tie.",
-      ][r],
-    },
-    preview,
-  );
+    "_scope={}\nexec(" +
+    JSON.stringify(source(t, accepted)) +
+    ",_scope)\nservice=_scope['solve']\nexec(compile(" +
+    JSON.stringify(code) +
+    ",'your_code.py','exec'),globals())";
+  if (!code.includes("service("))
+    return "print('Reuse the service(request) function from your saved release.')";
+  return judge(combined, {
+    mode: "code",
+    tests: followups(t, r),
+    hint: [
+      "Track the order and number of results.",
+      "Compare the ordering of equal sequence numbers.",
+      "Try a newer revision followed by an older one and then a tie.",
+    ][r],
+  });
 }

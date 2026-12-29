@@ -54,11 +54,9 @@ export function checkedFile(o: Objective, record: { file?: WorkCopy }) {
     f.name !== spec.name ||
     typeof f.source !== "string" ||
     f.source.length > 32000 ||
-    // Only older ledger exports included a second response.
-    (f.second !== undefined &&
-      (spec.name !== "response.json" ||
-        typeof f.second !== "string" ||
-        f.second.length > 32000))
+    (spec.compare
+      ? typeof f.second !== "string" || f.second.length > 32000
+      : f.second !== undefined)
   )
     throw Error("This work file does not belong to the current exercise.");
   if (

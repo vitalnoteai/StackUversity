@@ -1,4 +1,3 @@
-import { sameOutput } from "./output.ts";
 import { mistake } from "./review.ts";
 export const stages = ["Foundations", "Bachelor’s", "Master’s", "Doctoral"];
 export type Teaching = {
@@ -20,7 +19,6 @@ export type Lab = {
     origin: string;
     answer: string;
     line?: string;
-    example?: import("./stack.ts").Case;
   };
   teaching?: Teaching;
   addition?: number;
@@ -205,14 +203,14 @@ export function problem(l: Lab, v: number) {
 export function check(typed: string, key: string, exactOutput = false) {
   const norm = (s: string) =>
     s.trim().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
-  if (exactOutput) return sameOutput(norm(key), norm(typed));
+  if (exactOutput) return norm(typed) === norm(key);
   return key.split("¬").some((k) => {
-    if (sameOutput(norm(k), norm(typed))) return true;
+    if (norm(k) === norm(typed)) return true;
     if (
       /^(SELECT|FROM|WHERE|JOIN|INSERT|COUNT|GROUP BY|COMMIT|ROLLBACK|BEGIN|EXPLAIN|ANALYZE|MATCH|RETURN|ORDER BY|CREATE INDEX|ADD COLUMN|PRIMARY KEY|FOREIGN KEY|ALTER TABLE|UNIQUE|NOT NULL|HAVING|REFERENCES|SET|EX|ASC|DESC|VACUUM|AVG|LIMIT|CHECK|INNER JOIN|DISTINCT|ON)$/i.test(
         k,
       ) &&
-      norm(typed).replace(/\s+/g, " ").toUpperCase() === k
+      norm(typed).toUpperCase() === k
     )
       return true;
     return (
@@ -262,30 +260,14 @@ export function progress(path: Node[], log: Log) {
   return { index: i, xp, rank: targets.filter((t) => t <= xp).length - 1 };
 }
 export function verifyProof(node: Node, data: any) {
-  const build = node.build;
-  if (
-    !build ||
-    data?.id !== node.id ||
-    data.ok !== true ||
-    !Array.isArray(data.outputs) ||
-    !data.files ||
-    typeof data.files !== "object" ||
-    Array.isArray(data.files)
-  )
-    return false;
-  const validDigest = (file: string) => /^[0-9a-f]{64}$/.test(data.files[file]);
-  if (data.version === 2)
-    return (
-      data.outputs.length === 1 &&
-      sameOutput(build.cases[0][1], data.outputs[0]) &&
-      Object.keys(data.files).every(
-        (file) => build.files.includes(file) && validDigest(file),
-      )
-    );
   return (
-    data.version === 1 &&
-    data.outputs.length === build.cases.length &&
-    build.cases.every((c, i) => sameOutput(c[1], data.outputs[i])) &&
-    build.files.every(validDigest)
+    !!node.build &&
+    data?.id === node.id &&
+    data?.version === 1 &&
+    data?.ok === true &&
+    Array.isArray(data.outputs) &&
+    data.outputs.length === node.build.cases.length &&
+    node.build.cases.every((c, i) => data.outputs[i] === c[1]) &&
+    node.build.files.every((f) => /^[0-9a-f]{64}$/.test(data.files?.[f]))
   );
 }

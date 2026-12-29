@@ -1,8 +1,3 @@
-"use client";
-import { teacherHint } from "./teacher";
-import { sameOutput } from "../course/output";
-import { Cases } from "./checks";
-import { inputsAt } from "../course/journey/system";
 import { earned, total } from "./workbench";
 import {
   resume as currentWork,
@@ -20,6 +15,7 @@ import {
 } from "../course/paths/practice/route";
 
 import { FirstFile, Simulator } from "./operations";
+("use client");
 import {
   createContext,
   useContext,
@@ -105,7 +101,7 @@ function state(o: Objective, c: Context) {
       ? "Practice complete"
       : d.sequence.done === 4
         ? "Ready for Apply"
-        : d.sequence.done >= 2 ? "Part 1 passed · continue" : "Start challenge";
+        : "Practice " + d.sequence.done + "/4";
   if (d.fileCheck?.name) return "Artifact practiced";
   if (d.trials?.length) return "Simulation started";
   return o.retired
@@ -447,7 +443,6 @@ function Primer({
             return;
           }
           if (!correct(a, value)) {
-            teacherHint(hint);
             tell(hint);
             test(false);
             return;
@@ -569,26 +564,11 @@ function Application({
     try {
       if (file.size > 32000)
         throw Error("Select the small results.json file only.");
-      const raw = await file.text();
-      const outcome = compare(o, raw);
-      const { results } = JSON.parse(raw);
-      const misses = module.cases.flatMap(([input, expected], i) =>
-        sameOutput(expected, results[i])
-          ? []
-          : [
-              "Case " +
-                (i + 1) +
-                " on " +
-                JSON.stringify(input) +
-                " · received " +
-                String(JSON.stringify(results[i])).slice(0, 300),
-            ],
-      );
-      if (outcome.first) teacherHint("Check the first shift that returned a different result.", misses[0]);
+      const outcome = compare(o, await file.text());
       update({ contract: { ...outcome, at: Date.now(), module: module.id } });
       say(
         outcome.first
-          ? misses.join(" · ")
+          ? "Check the connection and output for " + outcome.first
           : "All shifts match. This checks project behavior only. A reviewer must verify tool use.",
       );
     } catch (e) {
@@ -818,15 +798,6 @@ function Application({
             <ProjectDrawer log={c.log} />
             <h3>Harbor · {module.key}</h3>
             <p>{module.instructions}</p>
-            <Cases
-              label="Module replay"
-              showResult={false}
-              rows={module.cases.map(([request, result], j) => [
-                inputsAt(module.id, j),
-                { request, result },
-              ])}
-              target="Expected request and result"
-            />
             <p>
               Use module/inputs.json to take your current project into the tool.
               Read module/README.txt to replay its contract. The shared release
@@ -985,7 +956,7 @@ function Application({
                     " of " +
                     total(o) +
                     " passed"
-                : "Pass the two challenge parts to submit"}
+                : "Finish the four practice steps to submit"}
             </button>
           ) : (
             <SubmissionForm o={o} refresh={c.refresh} prior={fingerprint} />

@@ -1,4 +1,3 @@
-import { replayModel, type Runs } from "./runtime.ts";
 import { vault, invoke, payoff, chain, bisect, study } from "./depth.ts";
 import { contract, design } from "./design.ts";
 import {
@@ -197,80 +196,41 @@ export function route(o: Subject) {
     return { code, create };
   });
 }
-export function lesson(
-  o: Subject,
-  step: number,
-  prior = false,
-  legacy = prior,
-) {
+export function lesson(o: Subject, step: number, prior = false) {
   const units = prior ? original(o) : route(o);
   must(
     Number.isInteger(step) && step >= 0 && step < units.length * 3,
     "Unknown operation",
   );
   const unit = units[Math.floor(step / 3)];
-  return unit.create(o, step % 3, legacy);
+  return unit.create(o, step % 3);
 }
-// Synchronous progress checks revalidate recorded output, never execute imported code.
-function replay(
-  o: Subject,
-  step: number,
-  source: string,
-  run: Runs[number] | undefined,
-  prior = false,
-  legacy = prior,
-) {
-  const m = lesson(o, step, prior, legacy);
-  const result = replayModel(m, source, run);
-  if (
-    result.pass ||
-    legacy ||
-    run !== undefined ||
-    !(
-      m.wholeLine ||
-      m.file.endsWith(".rule") ||
-      m.file.endsWith(".spec") ||
-      m.file === "input.json"
-    )
-  )
-    return result;
-  // Older exports required several predictions and additional trial commands.
-  return executeModel(lesson(o, step, false, true), source);
-}
-export function certify(
-  o: Subject,
-  solutions: unknown,
-  prior = false,
-  runs?: Runs,
-  legacy = prior,
-) {
+export function certify(o: Subject, solutions: unknown, prior = false) {
   must(
     Array.isArray(solutions) &&
       solutions.length === (prior ? original(o) : route(o)).length * 3,
     "Complete every build, repair and transfer.",
   );
   return Array.from(solutions, (source, index) => {
-    const m = lesson(o, index, prior, legacy);
-    const run = runs?.[index];
-    const result = replay(o, index, source, run, prior, legacy);
+    const m = lesson(o, index, prior);
+    const result = executeModel(m, source);
     must(result.pass, "Replay failed on " + m.title + " · " + stages[m.stage]);
     return {
       scenario: m.title,
       stage: stages[m.stage],
       source,
       effect: result.state,
-      ...(run ? { run } : {}),
     };
   });
 }
-export function completed(o: Subject, sources: unknown, runs?: Runs) {
+export function completed(o: Subject, sources: unknown) {
   if (!Array.isArray(sources)) return 0;
   let i = 0;
   while (
     i < route(o).length * 3 &&
     i < sources.length &&
     typeof sources[i] === "string" &&
-    replay(o, i, sources[i], runs?.[i]).pass
+    executeModel(lesson(o, i), sources[i]).pass
   )
     i++;
   return i;
@@ -278,7 +238,7 @@ export function completed(o: Subject, sources: unknown, runs?: Runs) {
 export function inspectBench(o: Subject, payload: any) {
   must(
     payload?.lesson === o.id &&
-      ["workshop-1", "workshop-2", "workshop-3"].includes(payload.format) &&
+      ["workshop-1", "workshop-2"].includes(payload.format) &&
       Array.isArray(payload.tasks),
     "Open a practice archive for this lesson.",
   );
@@ -286,31 +246,7 @@ export function inspectBench(o: Subject, payload: any) {
     o,
     payload.tasks.map((r: any) => r?.source),
     payload.format === "workshop-1",
-    payload.tasks.map((r: any) => r?.run),
-    payload.format !== "workshop-3",
   );
-  // Early workshop-3 downloads could include an older rule worksheet
-  // whose effect recorded the entire trial history. Verify that history
-  // under its original rubric only when reading such a download.
-  if (payload.format === "workshop-3") {
-    for (const [step, task] of result.entries()) {
-      const recorded = payload.tasks[step]?.effect;
-      if (
-        !task.run &&
-        recorded?.tested > 1 &&
-        "tested" in task.effect &&
-        task.effect.tested === 1 &&
-        typeof task.source === "string" &&
-        /^trial\s/m.test(task.source)
-      ) {
-        const prior = lesson(o, step, false, true);
-        if (prior.file.endsWith(".rule")) {
-          const historical = executeModel(prior, task.source);
-          if (historical.pass) task.effect = historical.state;
-        }
-      }
-    }
-  }
   must(same(result, payload.tasks), "Recorded effects differ from the replay.");
   return result.length;
 }

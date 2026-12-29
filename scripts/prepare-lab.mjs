@@ -1,6 +1,4 @@
-import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from "node:fs";
-import { createHash } from "node:crypto";
-import { launcher } from "../app/python-frame.ts";
+import { mkdirSync, copyFileSync } from "node:fs";
 const src = new URL("../node_modules/pyodide/", import.meta.url);
 const dest = new URL("../public/python/", import.meta.url);
 mkdirSync(dest, { recursive: true });
@@ -12,30 +10,6 @@ for (const name of [
   "pyodide-lock.json",
 ])
   copyFileSync(new URL(name, src), new URL(name, dest));
-// Generate the same integrity metadata for the page, frame and Worker CSP.
-const files = [
-  "python/pyodide.js",
-  "python/pyodide.asm.js",
-  "python-lab.js",
-  "python/pyodide.asm.wasm",
-  "python/python_stdlib.zip",
-  "python/pyodide-lock.json",
-  "ontology.zip",
-].map((path) => {
-  const data = readFileSync(new URL("../" + path, dest));
-  return {
-    path,
-    size: data.length,
-    hash: createHash("sha256").update(data).digest("hex"),
-  };
-});
-writeFileSync(
-  new URL("../app/python-integrity.json", import.meta.url),
-  JSON.stringify({
-    pin: "sha256-" + createHash("sha256").update(launcher).digest("base64"),
-    files,
-  }),
-);
 // SQLite runs in an isolated local worker and never opens the Site database.
 const sql = new URL("../node_modules/sql.js/", import.meta.url);
 const sqlite = new URL("../public/sql/", import.meta.url);

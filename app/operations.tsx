@@ -1,5 +1,3 @@
-import { explainMiss } from "./teacher";
-import { Cases, Requirements } from "./checks";
 import { brief } from "../course/paths/practice/brief";
 import { missing } from "../course/paths/practice/continuity";
 import { Composer, Repository, Mesh, Wiring } from "./models";
@@ -21,69 +19,27 @@ import {
 import { workfile, type Workfile } from "../course/paths/workfile";
 import names from "../course/paths/controls.json";
 import { execute } from "./lab";
-import { judge } from "../course/grader";
 import { download } from "./play";
 
 export function FirstFile() {
-  const stop = useRef(() => {});
-  useEffect(() => () => stop.current(), []);
   const [text, edit] = useState('print("Harbor")\n'),
-    [explored, observe] = useState(false),
     [status, tell] = useState("");
-  function runFile(preview: boolean) {
-    stop.current();
-    stop.current = execute(
-      "Python",
-      judge(
-        text,
-        {
-          mode: "warm",
-          tests: [[{}, "Harbor"]],
-          hint: "Check the spelling, capitalization and quotes in your print statement.",
-        },
-        preview,
-      ),
-      (result) => {
-        if (preview) {
-          observe(true);
-          tell("Your output · " + (result || "No output."));
-        } else if (result.trim() === "PASS") tell("Passed · Harbor");
-        else {
-          explainMiss(
-            result,
-            "Check the spelling, capitalization and quotes in your print statement.",
-          );
-          tell(result);
-        }
-      },
-      tell,
-    );
-  }
   return (
     <details>
       <summary>Create and inspect first.py here</summary>
       <div className="st-review">
         <label>
-          first.py · No supplied input. Print Harbor on one line.
+          first.py
           <textarea
             value={text}
             maxLength={500}
             spellCheck={false}
             onChange={(e) => {
-              stop.current();
               edit(e.target.value);
               tell("");
             }}
           />
         </label>
-        <button className="primary" onClick={() => runFile(true)}>
-          Part 1 · Run file
-        </button>
-        {explored && (
-          <button className="primary" onClick={() => runFile(false)}>
-            Part 2 · Check file
-          </button>
-        )}
         <button
           className="secondary"
           onClick={() => download("first.py", text)}
@@ -99,15 +55,22 @@ export function FirstFile() {
               e.target.value = "";
               if (!file) return;
               try {
-                if (file.size > 2000)
+                if (file.name !== "first.py")
                   throw Error(
-                    "Use a Python practice file of up to 2,000 bytes.",
+                    "Keep the full name first.py. Remove any .txt suffix.",
                   );
-                const program = await file.text();
-                stop.current();
-                observe(false);
-                edit(program);
-                tell("Loaded. Choose Run file to compare the printed output.");
+                if (
+                  file.size > 2000 ||
+                  !/^\s*print\s*\(\s*(["'])Harbor\1\s*\)\s*$/.test(
+                    await file.text(),
+                  )
+                )
+                  throw Error(
+                    "Put Harbor in quotes inside print(). Save the plain text file again.",
+                  );
+                tell(
+                  "Checked name and print statement. Expected output · Harbor",
+                );
               } catch (x) {
                 tell((x as Error).message);
               }
@@ -244,7 +207,6 @@ function FileLab({
         '{\n  "units": 0,\n  "conflicts": []\n}',
     ),
     [status, say] = useState(""),
-    [explored, observe] = useState(false),
     [busy, wait] = useState(false),
     [ok, passed] = useState(false);
   const cancel = useRef<(() => void) | undefined>(undefined);
@@ -264,65 +226,20 @@ function FileLab({
     say("");
     passed(false);
   }
-  function grade(preview = false) {
+  function grade() {
     reset();
     const done = (answer: string) => {
       wait(false);
-      if (preview) {
-        observe(true);
-        say("Your result · " + (answer || "No output."));
-        return;
-      }
       passed(answer === "OK");
-      if (answer === "OK") {
-        say("Passed · " + f.name + " met the local checks.");
-        return;
-      }
-      const hints: Record<string, string> = {
-        "handler.py":
-          "Trace what happens to the saved quantity when a request is retried.",
-        "save.js": "Inspect the IDs already in the store before changing it.",
-        "jobs.sql":
-          "Compare counting rows with counting values in a nullable column.",
-        "response.json":
-          "Trace paid rows in order. Which IDs repeat, and which quantities change?",
-      };
-      const hint =
-        hints[f.name] ||
-        "Review the file against the task and check its structure.";
-      const details = /\bexpected\b/i.test(answer)
-        ? "The output does not match the task."
-        : answer;
-      explainMiss(details, hint);
-      say(details === answer ? details : hint);
+      say(
+        answer === "OK"
+          ? "Passed · " + f.name + " met the local checks."
+          : answer,
+      );
     };
     if (f.engine && f.run) {
       wait(true);
-      cancel.current = execute(
-        f.engine,
-        f.run(source, preview),
-        done,
-        say,
-        (error) => {
-          wait(false);
-          say(error);
-        },
-      );
-    } else if (preview) {
-      try {
-        if (f.name === "triangle.obj") {
-          const vertices = source.match(/^\s*v\s+/gm)?.length || 0;
-          const faces = source.match(/^\s*f\s+/gm)?.length || 0;
-          done(
-            vertices +
-              " vertices · " +
-              faces +
-              " faces. Inspect the mesh above.",
-          );
-        } else done(JSON.stringify(JSON.parse(source), null, 2));
-      } catch {
-        done("Check the JSON syntax and try again.");
-      }
+      cancel.current = execute(f.engine, f.run(source), done);
     } else {
       const issues = (s: string) => {
         try {
@@ -390,19 +307,7 @@ function FileLab({
   return (
     <div className="st-review">
       <h3>{f.title}</h3>
-      <Requirements
-        supplied={
-          f.name === "save.js"
-            ? "The set already contains the ID 01. The editor tries to save it again."
-            : f.engine === "SQL"
-              ? "A fresh jobs(id, label) table with seven rows."
-              : f.name === "handler.py"
-                ? "One call to apply with saved=4, qty=2 and seen=True."
-                : "The " + f.name + " starter and the stated file requirements."
-        }
-        write={f.instructions}
-      />
-      {f.cases && <Cases rows={f.cases} showResult={false} />}
+      <p>{f.instructions}</p>
       {f.compare && (
         <>
           <code className="lesson-case">{f.compare}</code>
@@ -430,30 +335,12 @@ function FileLab({
           ? "File edits recover in this tab for this account. Save a copy before closing the tab."
           : "Tab storage unavailable. Save a copy before leaving."}
       </small>
-      <p>
-        {explored
-          ? "Part 2 of 2 · Review your result, revise if needed and submit this file."
-          : "Part 1 of 2 · Try your idea and inspect the result before submitting."}
-      </p>
       {input(f.compare ? "Response A" : f.name, source, edit)}
       {f.compare && input("Response B", other, change)}
       <div className="st-actions">
-        <button
-          className={explored ? "secondary" : "primary"}
-          disabled={busy}
-          onClick={() => grade(true)}
-        >
-          {busy
-            ? "Working…"
-            : f.engine
-              ? "Run " + f.engine
-              : "Preview artifact"}
+        <button className="primary" disabled={busy} onClick={grade}>
+          {busy ? "Checking…" : f.engine ? "Run " + f.engine : "Check artifact"}
         </button>
-        {explored && (
-          <button className="primary" disabled={busy} onClick={() => grade()}>
-            {f.engine ? "Submit solution" : "Check artifact"}
-          </button>
-        )}
         <button className="secondary" onClick={() => download(f.name, source)}>
           Save {f.name}
         </button>
@@ -658,11 +545,23 @@ export function Simulator({
       <h3>Explain your result</h3>
       <p>{brief(o)}</p>
       <small>
-        Describe what changed and a real constraint the model leaves out.
-        Include a test that could challenge your explanation.
+        Use the last two trials below. Name the input you changed, explain why
+        the result changed and give one edge case or real constraint the model
+        leaves out. Describe a different test that could disprove your
+        explanation. The reviewer assesses your reasoning.
       </small>
+      {finished && (
+        <code className="lesson-case">
+          {work.solutions
+            ?.at(-1)
+            ?.split("\n")
+            .filter((line) => line.trim().startsWith("trial "))
+            .slice(-2)
+            .join("\n")}
+        </code>
+      )}
       <label>
-        Optional notes · version, output, failure, repair and transfer
+        Lab notes · version, output, failure, repair and transfer
         <textarea
           maxLength={1500}
           rows={5}
@@ -703,9 +602,9 @@ export function Simulator({
                   runs: ready ? replay(o, history) : [],
                   workshop: finished
                     ? {
-                        format: "workshop-3",
+                        format: "workshop-2",
                         lesson: o.id,
-                        tasks: certify(o, work.solutions, false, work.runs),
+                        tasks: certify(o, work.solutions),
                       }
                     : undefined,
                   notes: String(d.note || "").slice(0, 1500),

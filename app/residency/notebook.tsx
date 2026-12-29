@@ -1,4 +1,3 @@
-import { teacherHint } from "../teacher";
 import { Editor } from "../editor";
 import { useState, useRef, useEffect } from "react";
 import { NotebookPen } from "lucide-react";
@@ -56,10 +55,6 @@ export function Notebook({ log, save }: { log: Log; save: Props["save"] }) {
         });
         say("Run recorded · " + project.title);
       } catch (e) {
-        teacherHint(
-          "Check that trial returns one pair of losses for the supplied seed.",
-          e instanceof SyntaxError ? raw : (e as Error).message,
-        );
         say(
           e instanceof SyntaxError ? raw.slice(0, 120) : (e as Error).message,
         );
@@ -70,7 +65,7 @@ export function Notebook({ log, save }: { log: Log; save: Props["save"] }) {
     sufficient(d.question) &&
     sufficient(d.prior) &&
     d.title?.trim().length >= 4 &&
-    (d.code ?? demo).trim() &&
+    (d.code ?? demo).includes("trial") &&
     Number.isFinite(d.threshold ?? 0);
   return (
     <details className="wr-tool">

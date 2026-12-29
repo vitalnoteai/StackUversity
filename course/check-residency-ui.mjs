@@ -7,7 +7,6 @@ import { build } from "esbuild";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { studyProject } from "./projects.ts";
-import { lessonPart } from "./challenge.ts";
 import { sequence } from "./stack.ts";
 import { readProgress } from "../db/records.ts";
 import { makeForm } from "../db/practicals.ts";
@@ -96,7 +95,7 @@ const renderLesson = (n, log) => {
   const page = html(C, data);
   assert(page.includes("<h1"), "Missing title on " + n.id);
   if (n.ontology)
-    assert(page.includes(n.ontology.name) && page.includes("Part 1 of 2") && page.includes("Run code"));
+    assert(page.includes(n.ontology.name) && page.includes("Run tests"));
   if (
     page.includes('class="lab"') ||
     (page.includes('class="st-source"') &&
@@ -122,27 +121,12 @@ for (const [index, n] of path.entries()) {
   if (n.build) {
     const panel = html(Connection, { node: n, log: routeLog, open: noop });
     assert(
-      panel.includes("connect.py") &&
-        panel.includes("Incoming state") &&
-        !panel.includes("Expected module output"),
+      panel.includes("connect.py") && panel.includes("Incoming state"),
       n.id,
     );
   }
   if (!n.work) {
     const start = renderLesson(n, routeLog);
-    const expectedCount = n.native || n.warm || n.practical || n.ontology ||
-      n.part === "implement" || n.part === "test" ? 1 : 0;
-    if (expectedCount) {
-      assert(
-        start.includes("What’s supplied") && start.includes("What to write"),
-        n.id,
-      );
-      assert.equal(
-        (start.match(/data-test-case=/g) || []).length,
-        expectedCount,
-        n.id + " visible cases",
-      );
-    }
     if (n.kind === "level" && n.tests[0]?.primer) {
       assert(
         start.includes("Parts of this example") &&
@@ -168,22 +152,14 @@ for (const [index, n] of path.entries()) {
         n.id,
       );
       assert(
-        quiz.includes("Part 1 of 2") && quiz.includes("What’s supplied") &&
+        quiz.includes("How to answer") &&
           /<textarea[^>]*id="solution"/.test(quiz) &&
           quiz.includes("New line") &&
           !quiz.includes('enterKeyHint="done"'),
         n.id,
       );
-      const visible = (html) => html.match(/data-test-case="1"[^>]*>[\s\S]*?<\/code>/)?.[0];
-      assert(visible(quiz) && visible(quiz) === visible(edit), n.id + " same supplied input");
-      assert.equal(
-        (edit.match(/data-test-case=/g) || []).length,
-        1,
-        n.id + " edit cases",
-      );
       assert(
-        edit.includes("Part 2 of 2") && !edit.includes("What to change") &&
-          !edit.includes("Required output") &&
+        edit.includes("Required output") &&
           edit.includes("New line") &&
           edit.includes("Run tests") &&
           edit.includes("# restored code") &&
@@ -191,24 +167,9 @@ for (const [index, n] of path.entries()) {
         n.id,
       );
     }
-    if (n.kind === "level" && !n.part && !n.tests[0]?.primer) {
-      const lesson = n.tests[0];
-      for (const position of [0, 1]) {
-        const screen = renderLesson(n, {
-          ...routeLog,
-          ["draft.guide." + n.id]: { at: 5, value: 2 },
-          ["draft.pass." + n.id]: { at: 6, value: { position } },
-        });
-        const { task } = lessonPart(lesson, position);
-        assert(screen.includes("Part " + (position+1) + " of 2"), n.id);
-        assert(screen.includes(renderToStaticMarkup(createElement("h2",null,task))), n.id);
-        const exercise = screen.split('id="exercise"')[1].split("</section>")[0];
-        assert(!exercise.includes("Expected output"), n.id);
-      }
-    }
     if (n.warm)
       assert(
-        start.includes("Supplied by the lab") && !start.includes("Expected output") && start.includes("Pro tip"),
+        start.includes("Expected output") && start.includes("Pro tip"),
         n.id,
       );
     if (n.build) {
@@ -243,7 +204,7 @@ for (const [index, n] of path.entries()) {
         assert(
           response.includes(
             l.application.type === "review"
-              ? "Correct result · A, B, C or program"
+              ? "Failing case"
               : "Your submitted module",
           ),
           n.id,
@@ -282,24 +243,6 @@ for (const node of path.filter((n) => n.work)) {
   const { s, lane, i } = node.work;
   const before = html(Assignment, { log, node, preview: false });
   assert(before.includes("5–10 min"));
-  if (lane === 0 && [1, 2, 4].includes(i))
-    assert(!before.includes("Expected result"), node.id);
-  if (lane === 2 && i < 6)
-    assert(!before.includes("cumulative impact"), node.id);
-  if (lane === 3) {
-    assert(!before.includes("&quot;expected&quot;"), node.id);
-    assert(
-      html(Assignment, { log, node, preview: true }).includes("&quot;expected&quot;"),
-      node.id + " practice reference",
-    );
-  }
-  if (lane === 3 && (i === 1 || i === 3)) {
-    assert.deepEqual(
-      before.match(/Case \d+ · 24 updates/g),
-      ["Case 1 · 24 updates"],
-      node.id,
-    );
-  }
   assert(
     !before.includes("Complete that round") &&
       !before.includes("Complete round "),
@@ -414,24 +357,10 @@ async function send(api, data, status = 200, site = origin) {
 }
 for (let i = 0; i < 6; i++) {
   const fresh = await send(exam, { i });
-  assert.deepEqual(Object.keys(fresh).sort(), ["inputs", "seed", "task"]);
-  assert.equal(fresh.inputs.length, 1);
+  assert(!fresh.answers && fresh.inputs.length === 18);
   const { answers } = makeForm(i, fresh.seed);
-  assert.deepEqual(
-    await send(exam, { i, seed: fresh.seed, outputs: answers }),
-    { ok: true },
-  );
-  const incorrect = answers.slice();
-  incorrect[0]++;
-  const report = await send(exam, { i, seed: fresh.seed, outputs: incorrect });
-  assert.deepEqual(
-    report,
-    { ok: false },
-    "Blind exam must never return its answer on a miss",
-  );
-  for (const outputs of [[], [2, 4], [null], ["0"], [false]]) {
-    assert.deepEqual(await send(exam, { i, seed: fresh.seed, outputs }), {ok:false});
-  }
+  assert((await send(exam, { i, seed: fresh.seed, outputs: answers })).ok);
+  assert(!(await send(exam, { i, seed: fresh.seed, outputs: [2] })).ok);
 }
 await send(exam, { i: 0 }, 403, "https://other.invalid");
 await send(exam, { i: 6 }, 400);

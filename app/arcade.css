@@ -155,24 +155,3 @@ svg.lucide { stroke-linejoin:miter; stroke-width:2 }
   .mast nav button.selected { color:#111; background:var(--mint) }
 }
 @media(max-width:390px) { .mast .wordmark span { font-size:1.18em } }
-
-dialog.teacher-card {
-  width: min(28rem, calc(100vw - 2rem));
-  max-height: 85dvh;
-  margin: auto;
-  padding: 1.25rem;
-  border: 1px solid var(--stroke);
-  border-radius: 14px;
-  background: var(--raised);
-  color: var(--white);
-  box-shadow: 0 24px 64px #0009;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.teacher-card::backdrop { background: #000a }
-.teacher-card header, .teacher-card strong { display:flex; gap:.55rem; align-items:center }
-.teacher-card header { justify-content:space-between }
-.teacher-card strong { color:var(--mint); font-size:1rem }
-.teacher-card p, .teacher-card pre { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55 }
-.teacher-card pre { max-height:32dvh; margin:1rem 0; background:var(--bg); padding:.875rem; border-radius:8px; font-size:.85rem }
-.teacher-card .primary { width:100%; margin-top:.35rem }

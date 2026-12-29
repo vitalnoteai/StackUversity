@@ -3,7 +3,7 @@
   "key": "lab1",
   "title": "Write your first line",
   "base": "Your first Python program",
-  "task": "Announce the start of a shift in two words. Use the word shift with an initial capital, followed by the past tense of start. Leave off punctuation.",
+  "task": "Start in the empty editor. Make Python display the exact words Shift started on one line. Try a different word first. Observe how a program can run but still fail the requirement, then fix the message.",
   "hint": "Check the function name, paired parentheses and straight quotes. The capital S and the space are part of the message.",
   "starter": "",
   "tests": [
@@ -18,7 +18,7 @@
   "key": "lab3",
   "title": "Show two lines in order",
   "base": "Use the interactive prompt",
-  "task": "Show two status updates on separate lines. The first is the word ready with an initial capital. The second begins with Report and ends with the past tense of send. Leave off punctuation.",
+  "task": "On one run display Ready on the first line and Report sent on the second. Supply both instructions. The lab executes a script, so an expression on a line by itself is silent.",
   "hint": "A normal display call ends its line. How many separate messages must appear?",
   "starter": "",
   "tests": [
@@ -33,7 +33,7 @@
   "key": "lab4",
   "title": "Repair the handoff label",
   "base": "Read Python’s basic rules",
-  "task": "The room label in the editor should end with an exclamation mark. Keep the room number and its hash sign visible, and leave out the private note.",
+  "task": "Fix the two mistakes. Display Room #7 followed by an exclamation point on the same line. Keep the final comment outside the message.",
   "hint": "Look at the exact case of the operation and where the quoted text ends.",
   "starter": "Print(\"Room #7!)  # first label",
   "tests": [
@@ -48,7 +48,7 @@
   "key": "lab5",
   "title": "Place the parentheses",
   "base": "Calculate with expressions",
-  "task": "A cart holds two trays. Each tray has three packs and one spare. How many packs are on the cart, including the spares?",
+  "task": "A cart holds two trays. Each tray has three packs and one spare. Use arithmetic with parentheses and display the total number of packs and spares.",
   "hint": "Calculate the contents of a single tray before counting both trays.",
   "starter": "",
   "tests": [
@@ -65,7 +65,7 @@
   "key": "lab7",
   "title": "Get both lines to run",
   "base": "Read the first error",
-  "task": "The first line announces the start using the message in the editor. The next line should show how many of 12 supplies each of three teams gets in an equal split.",
+  "task": "The script should display Start and then the result of dividing 12 by 3. Repair the parse error and the arithmetic fault. Keep division in the expression.",
   "hint": "Start with the first missing delimiter. A divisor must be nonzero.",
   "starter": "print(\"Start\"\nprint(12 / 0)",
   "tests": [
@@ -82,7 +82,7 @@
   "key": "lab8",
   "title": "Assemble a board from memory",
   "base": "Build a handoff display",
-  "task": "The board for Unit West has two lines. The first shows the unit name. The second reports the number of available spaces out of 18 staffed spaces, with 9 occupied and 2 others blocked.",
+  "task": "Make a two-line display. Show Unit West first. Then use a calculation to show the number of available spaces from 18 staffed, 9 occupied and 2 temporarily blocked. Second line should contain just the number.",
   "hint": "Start by separating the label from the arithmetic. Both unavailable groups need to come out of the total.",
   "starter": "",
   "tests": [
@@ -99,8 +99,8 @@
   "key": "lab9",
   "title": "Work with changing inputs",
   "base": "Values & variables",
-  "task": "The number of open spaces starts at rooms. Two more spaces open and one closes. How many are open now?",
-  "hint": "Which changes make the number go up and which make it go down?",
+  "task": "The lab assigns an integer to rooms before every run. Two more spaces open, then one closes. Assign the resulting count to a name and print the number. Do not hardcode the initial count.",
+  "hint": "The box above the editor supplies the initial name. Which value should be on the right of your assignment?",
   "starter": "",
   "tests": [
    [
@@ -136,7 +136,7 @@
   "key": "lab10",
   "title": "Make text usable",
   "base": "Numbers & text",
-  "task": "The text in raw records a count, possibly with leading zeroes. Three more items arrive. What is the new total?",
+  "task": "A text count arrives in the variable raw. Convert it to a whole number, add three and display the answer. Leading zeroes are valid.",
   "hint": "Which built-in conversion should run before addition?",
   "starter": "",
   "tests": [
@@ -177,8 +177,8 @@
   "key": "lab11",
   "title": "Print a changing label",
   "base": "Format a useful report",
-  "task": "A sign reports how many spaces are available. Show the label Open and the count n with a space between them.",
-  "hint": "Which part of the sign stays the same when the count changes?",
+  "task": "Use a formatted string with the provided integer n. Print the word Open followed by one space and the value of n.",
+  "hint": "A formatted string needs a prefix before the quote and braces around the changing name.",
   "starter": "",
   "tests": [
    [
@@ -214,7 +214,7 @@
   "key": "lab12",
   "title": "Test an exact threshold",
   "base": "Booleans",
-  "task": "A group needs at least five spaces. Does capacity meet that requirement? Report the answer as a Python Boolean.",
+  "task": "Use the supplied integer capacity. Print a Python Boolean indicating whether there are at least five spaces.",
   "hint": "Try the value exactly equal to five. Should it qualify?",
   "starter": "",
   "tests": [
@@ -257,7 +257,7 @@
   "key": "lab13",
   "title": "Write a routing decision",
   "base": "Branching",
-  "task": "Report the dispatch status for waiting. The status is Standby when nobody is waiting and Queue when at least one person is waiting.",
+  "task": "Given the integer waiting, use an if statement. Display Standby when waiting is zero and Queue when it is positive. Inputs are nonnegative.",
   "hint": "What belongs on each side of the branch? Check the indentation under both labels.",
   "starter": "",
   "tests": [
@@ -294,7 +294,7 @@
   "key": "lab14",
   "title": "Read both ends of a list",
   "base": "Lists & positions",
-  "task": "Report the last entry in ids, then the first entry on the next line. A single entry occupies both positions.",
+  "task": "The list ids is always nonempty. Print its last entry, followed by its first entry on the next line. The list may contain only one item.",
   "hint": "Think of the start as offset zero and count backward from the end for the other lookup.",
   "starter": "",
   "tests": [
@@ -345,7 +345,7 @@
   "key": "lab15",
   "title": "Split a supply record",
   "base": "Read and split an input line",
-  "task": "The three counts in row are separated by commas. What is the combined total of the first and third counts?",
+  "task": "The string row contains three comma-separated integer fields. Display the sum of the first and third as a number. Ignore the middle one.",
   "hint": "Separate the fields before converting them. Check the zero-based positions.",
   "starter": "",
   "tests": [
@@ -380,7 +380,7 @@
   "key": "lab16",
   "title": "Look up a missing unit",
   "base": "Dictionaries",
-  "task": "What count does census report for ER? A missing unit is Unknown. A count of zero is a valid reading.",
+  "task": "The dictionary census maps unit codes to numbers. Print the count for ER. If the ER key is absent, display Unknown. Preserve a real zero.",
   "hint": "Missing and zero are different. Which lookup accepts a fallback only when the key is missing?",
   "starter": "",
   "tests": [
@@ -430,8 +430,8 @@
   "key": "lab17",
   "title": "Write a callable function",
   "base": "Reusable functions",
-  "task": "A unit has a capacity of limit and has already filled used places. How many places remain? A negative result indicates overcapacity.",
-  "hint": "Which quantity is the starting capacity and which one has already been used?",
+  "task": "Define remaining(limit, used) to return the difference, even if it is negative. Below the definition, call it on the supplied limit and used and display the returned value.",
+  "hint": "The definition has a local job. Printing is the caller’s job. Check which line must be outside the definition.",
   "starter": "",
   "tests": [
    [
@@ -472,7 +472,7 @@
   "key": "lab18",
   "title": "Accumulate a filtered count",
   "base": "For loops",
-  "task": "The entries in changes include gains and losses. How much was gained in total, without deducting any losses?",
+  "task": "Use a for loop to add only strictly positive integers from changes. Display the resulting sum once, even for an empty list.",
   "hint": "Initialize your total before iteration. Where should the final display happen?",
   "starter": "",
   "tests": [
@@ -528,7 +528,7 @@
   "key": "lab19",
   "title": "Sum a sequence",
   "base": "Repeat a known number of times",
-  "task": "On day one a team receives one pack, on day two it receives two, and so on. How many packs has it received by the end of day n?",
+  "task": "Use range and the provided positive integer n. Display the sum from 1 through n, including n.",
   "hint": "What is the first integer beyond the value you must include?",
   "starter": "",
   "tests": [
@@ -563,7 +563,7 @@
   "key": "lab20",
   "title": "Drain the work queue",
   "base": "While loops",
-  "task": "A team can clear up to two pending items per pass. How many passes will it take to clear all the work in pending?",
+  "task": "Each pass of a while loop handles up to two pending items. Start with the supplied nonnegative integer pending and display the number of passes required to finish.",
   "hint": "An odd remainder still needs its own turn. Which value changes the loop condition?",
   "starter": "",
   "tests": [
@@ -606,7 +606,7 @@
   "key": "lab21",
   "title": "Count distinct contacts",
   "base": "Tuples & sets",
-  "task": "How many different contact IDs appear more than once in calls? Count each returning contact only once.",
+  "task": "Use the supplied list of ID strings calls. Display how many different IDs appear more than once by comparing two collections of unique values. Count each repeating ID only once.",
   "hint": "Keep one collection for IDs encountered so far. Which IDs also belong in the second collection?",
   "starter": "",
   "tests": [
@@ -663,7 +663,7 @@
   "key": "lab22",
   "title": "Read a practice file",
   "base": "Reading files",
-  "task": "How many lines in roster.txt contain an entry? Blank lines and lines containing only whitespace do not count.",
+  "task": "The lab creates roster.txt before each run. Use a with block to read it as UTF-8 text. Display the number of nonblank lines, ignoring lines containing only whitespace.",
   "hint": "Try stripping a line before you decide to count it. Empty files must still yield one printed number.",
   "starter": "",
   "tests": [
@@ -700,7 +700,7 @@
   "key": "lab23",
   "title": "Append the next record",
   "base": "Save a running log",
-  "task": "A new entry named Ready belongs on its own line at the end of roster.txt. How many lines will the roster contain after this addition?",
+  "task": "The lab seeds roster.txt. Append the text Ready and one newline, preserving every earlier entry. Reopen it and display the total line count. The grader checks the actual file contents too.",
   "hint": "Make sure the write adds one complete line at the end. Close the writing block before reading.",
   "starter": "",
   "tests": [
@@ -737,7 +737,7 @@
   "key": "lab24",
   "title": "Recover from a bad entry",
   "base": "Handling errors",
-  "task": "The entry raw should contain a whole number. Report twice the number if the entry is valid. An invalid entry needs the status REVIEW.",
+  "task": "Try to convert the supplied string raw to an integer and display twice its value. Handle ValueError and display REVIEW when conversion fails.",
   "hint": "Protect the conversion itself and keep a successful result separate from the error message.",
   "starter": "",
   "tests": [
@@ -780,8 +780,8 @@
   "key": "lab25",
   "title": "Give objects independent state",
   "base": "Classes & instances",
-  "task": "Two units start with counts a and b. Only the first unit gains one. Report both updated counts in the original order, separated by a space.",
-  "hint": "Which unit receives the new item? What should happen to the other count?",
+  "task": "Define a Unit class with an initializer receiving a count. Store it in the count attribute. Create two instances from the supplied integers a and b. Increment the first object’s count by 1 and print both counts separated by one space.",
+  "hint": "Check the object named by each assignment. Does the initializer store the count on this instance?",
   "starter": "",
   "tests": [
    [
@@ -814,7 +814,7 @@
   "key": "lab26",
   "title": "Import a rounding rule",
   "base": "Modules",
-  "task": "Each box holds up to four items. What is the smallest number of boxes that will hold the entire count in items?",
+  "task": "The nonnegative integer items must fit in boxes of four. Use the math module and its ceiling function to display the number of boxes needed. The last one may be partly filled.",
   "hint": "Divide items by the box size. Which integer is at least as large as the result? The module calls that function ceil.",
   "starter": "",
   "tests": [
@@ -855,8 +855,8 @@
   "key": "lab27",
   "title": "State a return contract",
   "base": "Type hints",
-  "task": "How many entries are in labels? Each entry counts, even if a label appears more than once.",
-  "hint": "Would a duplicate label take up another position in the list?",
+  "task": "Write size(labels) with labels annotated as list[str] and a return annotation of int. Return the number of items. Call it on the supplied labels and display the result.",
+  "hint": "Put one annotation after the parameter name and another after the arrow, before the final colon.",
   "starter": "",
   "tests": [
    [

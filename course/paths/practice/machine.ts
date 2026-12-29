@@ -1,4 +1,3 @@
-import type { Runtime } from "./runtime.ts";
 import type { Objective } from "../program.ts";
 export type Subject = Objective;
 export type State = Record<string, any>;
@@ -20,11 +19,7 @@ export type Model = {
   check: (s: State) => boolean;
   starter: string;
   stage: number;
-  cases?: readonly (readonly [State, number])[];
   wholeLine?: boolean;
-  runtime?: Runtime;
-  normalize?: (source: string) => string;
-  validTrial?: (row: Record<string, number>) => boolean;
   checkTrace?: (states: State[]) => void;
 };
 type Mission = [string, string, (s: State) => boolean, string?];
@@ -36,10 +31,7 @@ export function lab(
   help: string,
   commands: Record<string, Action>,
   missions: [Mission, Mission, Mission],
-  options: Pick<
-    Model,
-    "wholeLine" | "checkTrace" | "runtime" | "normalize"
-  > = {},
+  options: Pick<Model, "wholeLine" | "checkTrace"> = {},
 ): Model {
   const [task, example, check, start] = missions[stage];
   return {
@@ -98,7 +90,7 @@ export function executeModel(m: Model, source: string) {
       typeof source === "string" && source.length <= 1000,
       "Use up to 1,000 characters.",
     );
-    const rows = (m.normalize?.(source) ?? source).split(/\r?\n/);
+    const rows = source.split(/\r?\n/);
     must(rows.length <= 26, "Use up to 26 lines.");
     const operations = Object.entries(m.commands);
     for (const row of rows) {
