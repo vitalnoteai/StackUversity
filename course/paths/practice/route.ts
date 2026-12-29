@@ -1,5 +1,3 @@
-import { vault, invoke, payoff, chain, bisect, study } from "./depth.ts";
-import { contract, design } from "./design.ts";
 import {
   serving,
   vector,
@@ -49,12 +47,6 @@ import {
 } from "./machine.ts";
 export { executeModel, type Model };
 const blocks = {
-  "1": vault,
-  "2": invoke,
-  "3": payoff,
-  "4": chain,
-  "5": bisect,
-  "6": study,
   i: serving,
   e: vector,
   z: entropy,
@@ -148,7 +140,7 @@ const boards: Record<string, string> = {
   defense: "rb",
 };
 export const stages = ["Build", "Repair", "Transfer"];
-export function original(o: Subject) {
+export function route(o: Subject) {
   const [board, no] = o.id.split("-");
   const codes = boards[board]?.split(" ")[Number(no || 1) - 1];
   must(codes, "No operation map for " + o.id);
@@ -182,22 +174,8 @@ export function original(o: Subject) {
     return { code, create };
   });
 }
-// Only use the original assignment map to recognize past work and replay old records.
-export function route(o: Subject) {
-  const { codes } = contract(o);
-  return [...codes, "!", "@"].map((code) => {
-    const create =
-      code === "!"
-        ? acceptance
-        : code === "@"
-          ? design
-          : blocks[code as keyof typeof blocks];
-    must(create, "Unknown exercise " + o.id + " " + code);
-    return { code, create };
-  });
-}
-export function lesson(o: Subject, step: number, prior = false) {
-  const units = prior ? original(o) : route(o);
+export function lesson(o: Subject, step: number) {
+  const units = route(o);
   must(
     Number.isInteger(step) && step >= 0 && step < units.length * 3,
     "Unknown operation",
@@ -205,14 +183,13 @@ export function lesson(o: Subject, step: number, prior = false) {
   const unit = units[Math.floor(step / 3)];
   return unit.create(o, step % 3);
 }
-export function certify(o: Subject, solutions: unknown, prior = false) {
+export function certify(o: Subject, solutions: unknown) {
   must(
-    Array.isArray(solutions) &&
-      solutions.length === (prior ? original(o) : route(o)).length * 3,
+    Array.isArray(solutions) && solutions.length === route(o).length * 3,
     "Complete every build, repair and transfer.",
   );
-  return Array.from(solutions, (source, index) => {
-    const m = lesson(o, index, prior);
+  return solutions.map((source, index) => {
+    const m = lesson(o, index);
     const result = executeModel(m, source);
     must(result.pass, "Replay failed on " + m.title + " · " + stages[m.stage]);
     return {
@@ -238,14 +215,13 @@ export function completed(o: Subject, sources: unknown) {
 export function inspectBench(o: Subject, payload: any) {
   must(
     payload?.lesson === o.id &&
-      ["workshop-1", "workshop-2"].includes(payload.format) &&
+      payload.format === "workshop-1" &&
       Array.isArray(payload.tasks),
     "Open a practice archive for this lesson.",
   );
   const result = certify(
     o,
     payload.tasks.map((r: any) => r?.source),
-    payload.format === "workshop-1",
   );
   must(same(result, payload.tasks), "Recorded effects differ from the replay.");
   return result.length;

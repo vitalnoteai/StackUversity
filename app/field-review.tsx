@@ -1,4 +1,3 @@
-import { brief } from "../course/paths/practice/brief";
 import { inspect } from "../course/paths/simulator";
 import {
   thesis,
@@ -442,12 +441,9 @@ export function SubmissionForm({
           {panel && (
             <>
               <p>
-                Compare your claim with its strongest rival. State what each
-                predicts under the same conditions and name the result that
-                would change your decision. Write at least 20 characters per
-                field. Answer each examiner on this revision, then meet for the
-                oral examination. Changes require a new archive and fresh
-                decisions.
+                Write at least 20 characters per field. Answer each examiner on
+                this revision, then meet for the oral examination. Changes
+                require a new archive and fresh decisions.
               </p>
               {(Object.keys(thesis) as (keyof Statement)[]).map((k) => (
                 <label key={k}>
@@ -560,19 +556,6 @@ function Decision({ r }: { r: Submission }) {
           ))}
         </ol>
       </details>
-      {r.studio && (
-        <div className="jr-note">
-          <strong>Independent check</strong>
-          <p>{brief(o)}</p>
-          <small>
-            For this edition, reproduce both predictions and record the result
-            on an unseen input. Check the explanation, compare the proposed
-            failure with the actual behavior and verify any required file
-            independently. Request revision if the output is right for the wrong
-            reason. For older work, use its original brief.
-          </small>
-        </div>
-      )}
       <Result r={r} />
       {!r.decisions.length && (
         <>

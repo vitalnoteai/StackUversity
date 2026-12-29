@@ -172,16 +172,6 @@ export function files(o: Objective, log?: Log) {
           String(i + 1) + " · " + stages[m.stage] + " · " + m.title,
           m.task,
           m.help,
-          ...(m.file.endsWith(".rule")
-            ? [
-                "Put rule and its expression on one line, run on the next, then one trial per line. Example with different fields",
-                "rule base + extra",
-                "run",
-                "trial 2,3 = 5",
-                "trial 2,4 = 6",
-                "Use == for equality, != for inequality, && for both, || for either, ! for negation, * for multiplication, / for division, % for remainder. Change one input at a time.",
-              ]
-            : []),
           "Initial state",
           JSON.stringify(m.input, null, 2),
           "Available actions",
