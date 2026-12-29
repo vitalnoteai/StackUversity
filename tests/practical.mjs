@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {JSDOM,VirtualConsole} from "jsdom";
 import {loadPyodide} from "pyodide";
+import * as graphModule from "graphql";
 import initSqlJs from "sql.js";
 import * as dbModule from "@electric-sql/pglite";
 import {compile} from "../course/practical/compiler.ts";
@@ -42,7 +43,7 @@ async function run(l,source,mode){
  if(lab.kind==="sql")sql??=await initSqlJs();
  let value;
  const self={postMessage:s=>{value=s}};
- new Function("self","initSqlJs","LessonPG",sourceCode)(self,()=>sql,dbModule);
+ new Function("self","initSqlJs","LessonPG","LessonGraph",sourceCode)(self,()=>sql,dbModule,graphModule);
  await self.onmessage({data:{bytes:lab.kind==="pg"?[]:[new ArrayBuffer(0)]}});
  return value;
 }

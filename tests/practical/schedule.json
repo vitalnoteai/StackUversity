@@ -1,0 +1,44 @@
+{
+  "session-view": "async function screen(client){\n  const result=await client.auth.getSession();\n  if (!result.data.session) return \"Sign in\";\n  return result.data.session.user.id;\n}",
+  "booking-role": "function canCancel(user, owner) {\n  if (!user) return false;\n  return user.id === owner || user.role === \"admin\";\n}",
+  "slot-time": "function sameSlot(a,b){\n  return new Date(a).toISOString() === new Date(b).toISOString();\n}",
+  "manual-place": "function locationLabel(pin, manual) {\n  if (pin) return pin.label;\n  return manual.trim() || \"Choose place\";\n}",
+  "calendar-scope": [
+    "event.write",
+    "Allow",
+    "Create event"
+  ],
+  "calendar-decline": "async function sync(id) {\n  const access = await calendar.authorize();\n  if (!access.granted) return \"Retry\";\n  await calendar.add(id);\n  return \"Synced\";\n}",
+  "book-confirm": "function notify(result){\n  if(!result.saved)return;\n  outbox.push({to:result.to,body:\"Confirmed \"+result.slot});\n}",
+  "queue-jobs": "function next(queue){\n  if (!queue.length) return \"Idle\";\n  return queue.shift();\n}",
+  "redis-expire": [
+    "SET slots:B free EX 15",
+    "GET slots:B",
+    "10"
+  ],
+  "redis-delete": [
+    "B",
+    "DEL slots:B",
+    "B"
+  ],
+  "actions-trigger": [
+    ".github/workflows/booking.yml",
+    "on: pull_request",
+    "pull_request"
+  ],
+  "actions-test": [
+    "- run: npm ci",
+    "- run: npm test",
+    "Allows duplicates"
+  ],
+  "railway-env": [
+    "staging",
+    "DISPLAY_NAME=West Desk",
+    "Deploy and restart"
+  ],
+  "railway-undo": [
+    "v3",
+    "Roll back to v2",
+    "Health and booking"
+  ]
+}

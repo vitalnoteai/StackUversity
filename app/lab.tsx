@@ -9,11 +9,12 @@ import type { Engine } from "../course/projects";
 const bundles: Record<string, string> = {
   "TensorFlow.js": "tf.js",
   Yjs: "yjs.js",
+  GraphQL: "lesson-graphql.js",
   WebAssembly: "wabt.js",
 };
 const libraries = new Map<string, ArrayBuffer>();
 let postgres: Promise<ArrayBuffer[]> | undefined;
-async function getRuntime(engine: Engine | "PostgreSQL") {
+async function getRuntime(engine: Engine | "PostgreSQL" | "GraphQL") {
   if (engine === "PostgreSQL")
     return postgres ??= Promise.all(["lesson-db.js", "pglite.wasm", "initdb.wasm", "pglite.data"].map(async file=>{
       const res=await fetch("/engines/"+file);
@@ -46,7 +47,7 @@ function sqlRuntime() {
 }
 
 export function execute(
-  engine: Engine | "PostgreSQL",
+  engine: Engine | "PostgreSQL" | "GraphQL",
   program: string,
   done: (v: string) => void,
   progress: (v: string) => void = () => {},

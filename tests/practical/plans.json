@@ -1,0 +1,21 @@
+{
+  "linear-report": [
+    "Pine",
+    "Billing shows the old plan after refresh",
+    "Upgrade to Pro, then reload Billing",
+    "Free",
+    "Pro"
+  ],
+  "linear-fix": [
+    "BILL-18",
+    "Upgrade and refresh",
+    "Pro",
+    "Done"
+  ],
+  "team-role": "function isAdmin(rows,user,team){\n const row=rows.find(r=>r.user===user&&r.team===team);\n if(!row)return false;\n return row.role===\"admin\";\n}",
+  "team-plan": "function change(teams,id,plan){\n if(!teams[id])return teams;\n return {...teams,[id]:{...teams[id],plan}};\n}",
+  "stripe-recurring": "async function annual(team,seats){\n return await stripe.checkout.sessions.create({mode:\"subscription\",client_reference_id:team,line_items:[{price:prices.yearly,quantity:seats}]});\n}",
+  "cycle-end": "function access(sub,day){\n if(sub.cancelAtEnd&&day>=sub.endDay)return \"Free\";\n return sub.plan;\n}",
+  "plan-feature": "function report(team,user){\n if(team.access===\"Pro\"&&team.members.includes(user))return team.usage;\n return \"Denied\";\n}",
+  "usage-chart": "function Usage({team}){\n return <label>{team.name} {team.used}/{team.limit}<meter min=\"0\" max={team.limit} value={team.used}/></label>;\n}\nfunction App(){\n return <div><Usage team={{name:\"Pine\",used:5,limit:9}}/><Usage team={{name:\"Lake\",used:2,limit:8}}/></div>;\n}"
+}

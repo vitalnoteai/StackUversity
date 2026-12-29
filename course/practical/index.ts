@@ -13,12 +13,29 @@ import {inventory} from "./inventory.ts";
 import {api} from "./api.ts";
 import {postgres} from "./postgres.ts";
 
+import {accounts} from "./accounts.ts";
+import {schedule} from "./schedule.ts";
+import {booking} from "./booking.ts";
+
+import {catalog} from "./catalog.ts";
+import {payments} from "./payments.ts";
+
+import {messaging} from "./messaging.ts";
+import {chat} from "./chat.ts";
+
+import {plans} from "./plans.ts";
+import {cloud} from "./cloud.ts";
+
 // This is the required route. The earlier registered path is used only by the archive.
 export const modules:Module[][]=[
   [...reports,...desktop,...automation],
   portfolio,
   tasks,
   [...stock,...postgres,...api,...containers,...languages,...inventory],
+  [...accounts,...schedule,...booking],
+  [...catalog,...payments],
+  [...messaging,...chat],
+  [...plans,...cloud],
 ];
 export function compilePath(paths:Module[][]):Step[]{
  const result:Step[]=basics.map((b,i)=>({

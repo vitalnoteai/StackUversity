@@ -1,0 +1,22 @@
+{
+  "next-route": [
+    "app/bookings/[id]/page.js",
+    "/bookings/42"
+  ],
+  "js-await": "async function label(id) {\n  const row = await lookup(id);\n  return row.name;\n}",
+  "next-page": "async function Page({params}) {\n  const route = await params;\n  return (await lookup(route.id)) || \"Missing\";\n}",
+  "sign-up": [
+    "sam@example.test",
+    "sam@example.test",
+    "Open confirmation link"
+  ],
+  "login-result": "async function enter(email, password) {\n  const result = await supabase.auth.signInWithPassword({email, password});\n  if (result.error) return \"Sign in failed\";\n  return result.data.user.id;\n}",
+  "recover-account": [
+    "alex",
+    "Newest link",
+    "Update password"
+  ],
+  "profile-name": "async function rename(id,label){\n  await supabase.from(\"profiles\").update({name:label}).eq(\"id\",id);\n}",
+  "private-notes": "ALTER TABLE notes ENABLE ROW LEVEL SECURITY;\nCREATE POLICY own_notes ON notes FOR SELECT USING (owner_id = auth.uid());",
+  "unique-slot": "ALTER TABLE bookings ADD CONSTRAINT once_per_slot UNIQUE (room,slot);"
+}

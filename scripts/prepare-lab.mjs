@@ -100,6 +100,8 @@ const local=async (contents,file,globalName)=>build({
   globalName,define:{"process.env.NODE_ENV":'"production"'},
   outfile:fileURLToPath(new URL(file,advanced)),minify:true,legalComments:"inline",
 });
+await local('export {buildSchema,graphql} from "graphql"', "lesson-graphql.js", "LessonGraph");
+copyFileSync(new URL("../node_modules/graphql/LICENSE",import.meta.url),new URL("graphql-license.txt",advanced));
 import { compile as compileStyles } from "tailwindcss";
 const utilitySheet = await compileStyles("@theme { --breakpoint-md: 48rem; --spacing: 0.25rem; } @tailwind utilities;");
 const utilities=utilitySheet.build(["flex","grid","gap-2","gap-4","grid-cols-1","grid-cols-2","grid-cols-3","md:grid-cols-2","md:grid-cols-3","p-2","p-4","text-left","text-center","underline","font-bold","hidden"]);

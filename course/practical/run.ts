@@ -93,6 +93,7 @@ export function workerProgram(l:Lesson,code:string,mode:Mode) {
     case "python": return python(lab,code,mode);
     case "js": case "ts": return js(lab,code,mode);
     case "sql": return sql(lab,code,mode);
+    case "graphql": return graphql(lab,code,mode);
     case "pg": return postgres(lab,code,mode);
     default: throw Error("This activity needs the visual workspace.");
   }
@@ -129,6 +130,26 @@ export function pageProgram(lab:Code, source:string, mode:Mode, runtime=""){
   const page=react||stock?(lab.page??'<div id="app"></div>')+'<script>'+escapeScript(runtime)+'</script>':source;
   // The trusted observer is placed after the rendered page, in the same opaque frame.
   return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;color:#1a2530;background:white;overflow-wrap:anywhere}button,input,select{font:inherit;margin:.25rem;padding:.35rem}button{cursor:pointer}</style><body>'+page+'\n<script>'+escapeScript(driver)+'</script>';
+}
+
+function graphql(lab:Code,code:string,mode:Mode){
+ return `self.onmessage=async()=>{
+   const send=self.postMessage.bind(self);
+   try {
+     const schema=LessonGraph.buildSchema("type Product { id: ID!, name: String!, price: Int! } type Query { product(id: ID!): Product, products: [Product!]! }");
+     const cases=${json(trials(lab,mode))};
+     const normalize=obj=>JSON.stringify(obj,(_,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v);
+     for(const [i,c] of cases.entries()){
+       const products=JSON.parse(c.before);
+       const result=await LessonGraph.graphql({schema,source:${json(code)},variableValues:JSON.parse(c.after||"{}"),rootValue:{products,product:({id})=>products.find(p=>p.id===id)}});
+       if(result.errors)return send(result.errors[0].message);
+       const out=JSON.stringify(result.data);
+       if(${mode==="demo"})return send(out);
+       if(normalize(result.data)!==normalize(JSON.parse(c.want)))return send("Catalog "+(i+1)+"\\nExpected "+c.want+"\\nReceived "+out);
+     }
+     send(${json(success)})
+   }catch(error){send("GraphQL · "+String(error).slice(0,400))}
+ }`;
 }
 
 function postgres(lab:Code,code:string,mode:Mode){

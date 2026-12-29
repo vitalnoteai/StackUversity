@@ -15,7 +15,7 @@ export function Supplied({title,value}:{title:string;value:string}){
     <><h3>{title}</h3><pre className="py-pair">{value}</pre></>
 }
 export type Work = string|string[];
-export const ext={python:"py",html:"html",react:"jsx",js:"js",ts:"ts",sql:"sql",pg:"sql",inventory:"js",workbench:"json"};
+export const ext={python:"py",html:"html",react:"jsx",js:"js",ts:"ts",sql:"sql",pg:"sql",graphql:"graphql",inventory:"js",workbench:"json"};
 export function exportWork(l:Lesson,source:Work){
   const native=Array.isArray(source)?nativeFile(l.key,source):undefined;
   if(native)return download(native.name,native.source);

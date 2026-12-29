@@ -5,7 +5,7 @@ import type { Primer } from "../basics.ts";
 
 export { tools, projects };
 export type Tool = keyof typeof tools;
-export type Runtime = "python" | "js" | "ts" | "sql" | "pg" | "html" | "react" | "inventory";
+export type Runtime = "python" | "js" | "ts" | "sql" | "pg" | "html" | "react" | "inventory" | "graphql";
 export type Case = {
   // Authored setup and observations are run only in the disposable lab.
   before?: string;

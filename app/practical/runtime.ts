@@ -17,7 +17,7 @@ function databaseLibrary(){
  }).catch(e=>{inventory=undefined;throw e});
 }
 export const languages: Record<Runtime,string> = {
-  python:"Python",js:"JavaScript",ts:"TypeScript",react:"React · JSX",html:"Browser",sql:"SQLite",pg:"PostgreSQL",inventory:"JavaScript + SQLite"
+  python:"Python",js:"JavaScript",ts:"TypeScript",react:"React · JSX",html:"Browser",sql:"SQLite",graphql:"GraphQL",pg:"PostgreSQL",inventory:"JavaScript + SQLite"
 };
 export function runLab(
   lesson: Lesson,
@@ -60,7 +60,7 @@ export function runLab(
       dispose=()=>clearTimeout(clock);
       show(pageProgram(lab,code,mode,runtime),finish);
     }else{
-      const engine=lab.kind==="python"?"Python":lab.kind==="sql"?"SQL":lab.kind==="pg"?"PostgreSQL":"JavaScript";
+      const engine=lab.kind==="python"?"Python":lab.kind==="sql"?"SQL":lab.kind==="pg"?"PostgreSQL":lab.kind==="graphql"?"GraphQL":"JavaScript";
       dispose=execute(engine,workerProgram(lesson,code,mode),finish,status,finish);
     }
   }

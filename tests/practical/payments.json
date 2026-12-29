@@ -1,0 +1,14 @@
+{
+  "stripe-session": "async function order(qty){\n  return await stripe.checkout.sessions.create({mode:\"payment\",line_items:[{price:prices.pin,quantity:qty}]});\n}",
+  "stripe-cancel": [
+    "Cancel",
+    "Saved cart",
+    "Read stored status"
+  ],
+  "stripe-return": "function banner(order,page){\n if(order.paid)return \"Paid\";\n if(page===\"cancel\")return \"Retry\";\n return \"Pending\";\n}",
+  "stripe-event": "function payment(event){\n  if (!event || event.type !== \"checkout.session.completed\")return \"Ignore\";\n  const session=event.data.object;\n  if(session.payment_status!==\"paid\")return \"Ignore\";\n  return session.client_reference_id;\n}",
+  "stripe-retry": "function apply(order,id){\n if(order.paid||order.id!==id)return;\n order.stock-=order.qty;\n order.paid=true;\n}",
+  "cart-step": "function App(){\n  const [cart,setCart]=React.useState({name:\"Pin\",price:125,qty:1});\n  function add(){setCart({...cart,qty:cart.qty+1})}\n  function remove(){if(cart.qty>1)setCart({...cart,qty:cart.qty-1})}\n  return <div><button id=\"plus\" onClick={add}>Add</button><button id=\"minus\" onClick={remove}>Remove</button>\n    <output>{cart.name} {cart.price*cart.qty}</output></div>;\n}",
+  "checkout-stage": "function next(stage,action){\n if(stage===\"cart\"&&action===\"open\")return \"pending\";\n if(stage===\"pending\"&&action===\"cancel\")return \"cart\";\n if(stage===\"pending\"&&action===\"verified\")return \"paid\";\n return stage;\n}",
+  "build-store": "function App(){\n  const [order,setOrder]=React.useState({qty:1,price:125,stock:5,stage:\"cart\",paid:0});\n  function add(){\n    if(order.stage===\"cart\" && order.qty<order.stock) setOrder({...order,qty:order.qty+1});\n  }\n  function open(){\n    if(order.stage===\"cart\") setOrder({...order,stage:\"pending\"});\n  }\n  function cancel(){\n    if(order.stage===\"pending\") setOrder({...order,stage:\"cart\"});\n  }\n  function confirm(){\n    if(order.stage===\"pending\") setOrder({...order,stage:\"paid\",stock:order.stock-order.qty,paid:order.paid+1});\n  }\n  return <div>\n    <h2>Enamel pin · 125 cents</h2>\n    <button id=\"add\" onClick={add}>Add one</button>\n    <button id=\"open\" onClick={open}>Checkout</button>\n    <button id=\"cancel\" onClick={cancel}>Cancel</button>\n    <button id=\"confirm\" onClick={confirm}>Deliver confirmed event</button>\n    <p>Stage / Quantity / Cents / Stock / Paid orders</p>\n    <output>{[order.stage,order.qty,order.qty*order.price,order.stock,order.paid].join(\" / \")}</output>\n  </div>;\n}"
+}
