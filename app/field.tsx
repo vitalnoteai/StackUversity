@@ -1,3 +1,4 @@
+import { earned, total, deskKey } from "./workbench";
 import { FirstFile, Simulator } from "./operations";
 ("use client");
 import {
@@ -45,6 +46,7 @@ import {
   hasLegacyAccess,
 } from "../course/paths/sequence";
 type Context = {
+  account: string;
   log: Log;
   save: (k: string, v: any) => void;
   latest?: Summary;
@@ -60,15 +62,26 @@ function state(o: Objective, c: Context) {
   const submitted = c.latest?.[o.id];
   if (submitted) return submitted.state;
   const d = attempt(o, c.log);
+  const work = c.log[deskKey(o)]?.value;
+  if (work) {
+    const n = earned(o, work);
+    return n === total(o)
+      ? d.sequence?.done === 4
+        ? "Practice complete"
+        : "Apply complete · finish Learn"
+      : "Apply " + n + "/" + total(o);
+  }
   if (
     d.sequence?.done &&
     (!d.mode ||
       (d.mode === "actual" && d.practiceEdition && d.sequence.done < 4)) &&
     !o.retired
   )
-    return d.sequence.done === 4
+    return d.sequence.done === 4 && !d.workspaceEdition
       ? "Practice complete"
-      : "Practice " + d.sequence.done + "/4";
+      : d.sequence.done === 4
+        ? "Ready for Apply"
+        : "Practice " + d.sequence.done + "/4";
   if (d.fileCheck?.name) return "Artifact practiced";
   if (d.trials?.length) return "Simulation started";
   return o.retired
@@ -214,7 +227,9 @@ export function ProgressWork({
   const c = useContext(Course);
   const [filter, pick] = useState("");
   if (!c) return null;
-  const rows = objectives.filter((o) => c.latest?.[o.id] || c.log[logKey(o)]);
+  const rows = objectives.filter(
+    (o) => c.latest?.[o.id] || c.log[logKey(o)] || c.log[deskKey(o)],
+  );
   const now = Date.now();
   const due = rows.filter((o) => {
     const d = attempt(o, c.log);
@@ -243,6 +258,8 @@ export function ProgressWork({
               stages: sequenceNames,
               completed: attempt(o, c.log).sequence?.done || 0,
               application: exercise(o),
+              challengesPassed: earned(o, c.log[deskKey(o)]?.value),
+              challengesAssigned: total(o),
               simulatorRuns: attempt(o, c.log).trials?.length || 0,
               fileCheck: attempt(o, c.log).fileCheck,
               exportRequested: attempt(o, c.log).recordExport,
@@ -293,7 +310,8 @@ export function ProgressWork({
                 {subjects.map((subject, si) => {
                   const list = objectives.filter((x) => x.si === si);
                   const started = list.filter(
-                    (x) => c.log[logKey(x)] || c.latest?.[x.id],
+                    (x) =>
+                      c.log[logKey(x)] || c.latest?.[x.id] || c.log[deskKey(x)],
                   );
                   const reviewed = list.filter(
                     (x) => c.latest?.[x.id]?.state === "Verified",
@@ -480,18 +498,27 @@ function Application({
 }) {
   const c = useContext(Course),
     d = attempt(o, c.log);
+  const bench = c.log[deskKey(o)]?.value || {};
+  const finished = earned(o, bench) === total(o);
   const [error, tell] = useState(""),
     [part, tab] = useState(
       (d.mode === "actual" && (hasLegacyAccess(d) || d.sequence?.done === 4)) ||
         c.latest?.[o.id]
         ? 2
-        : d.trials?.length && d.sequence?.done === 4
+        : (d.trials?.length || c.log[deskKey(o)]) && d.sequence?.done === 4
           ? 1
           : 0,
     );
   const work = typeof d.note === "string" ? d.note : "";
   const update = (patch: Record<string, unknown>) =>
-    c.save(logKey(o), { ...d, edition, ...patch });
+    c.save(logKey(o), {
+      ...d,
+      edition,
+      ...(!d.sequence && !d.trials?.length && !d.mode
+        ? { workspaceEdition: 1 }
+        : {}),
+      ...patch,
+    });
 
   const [include, optIn] = useState(false),
     [message, say] = useState("");
@@ -523,7 +550,14 @@ function Application({
   }
   const path = pathway(o);
   const priorNote = path.prior && attempt(path.prior, c.log).note;
-  const progress = (v: Objective) => attempt(v, c.log).sequence?.done === 4;
+  const progress = (v: Objective) => {
+    const old = attempt(v, c.log);
+    return (
+      old.sequence?.done === 4 &&
+      (!old.workspaceEdition ||
+        earned(v, c.log[deskKey(v)]?.value) === total(v))
+    );
+  };
   const wasInReview = !!c.latest?.[o.id];
   const isLegacy = hasLegacyAccess(d);
   const authorized = wasInReview || isLegacy || progress(o);
@@ -612,7 +646,15 @@ function Application({
       {part === 1 && (
         <section className="panel st-guide">
           <h2>{o.name} · practical</h2>
-          <Simulator key={o.id} o={o} d={d} update={update} />
+          <Simulator
+            key={o.id}
+            o={o}
+            d={d}
+            update={update}
+            work={bench}
+            save={(v) => c.save(deskKey(o), v)}
+            account={c.account}
+          />
           <h3>Independent assignment</h3>
           <ol>
             {exercise(o).map((step, i) => (
@@ -757,6 +799,14 @@ function Application({
             <button className="primary" onClick={() => tab(2)}>
               Check evidence
             </button>
+            {finished && d.sequence?.done === 4 && path.next && (
+              <button
+                className="secondary"
+                onClick={() => c.select(path.next!.id)}
+              >
+                Next · {path.next.name}
+              </button>
+            )}
           </div>
           {other.length > 0 && (
             <details>
@@ -781,8 +831,17 @@ function Application({
             </small>
           </div>
           {!authorized ? (
-            <button className="secondary" onClick={() => tab(0)}>
-              Finish the four practice steps to submit
+            <button
+              className="secondary"
+              onClick={() => tab(d.sequence?.done === 4 ? 1 : 0)}
+            >
+              {d.sequence?.done === 4
+                ? "Finish Apply to submit · " +
+                  earned(o, bench) +
+                  " of " +
+                  total(o) +
+                  " passed"
+                : "Finish the four practice steps to submit"}
             </button>
           ) : (
             <SubmissionForm o={o} refresh={c.refresh} prior={fingerprint} />
@@ -842,6 +901,7 @@ export function FieldProvider({
     };
   }, [account, count]);
   const context: Context = {
+    account,
     log,
     save,
     owner,

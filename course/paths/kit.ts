@@ -1,3 +1,4 @@
+import { lesson, route, stages } from "./practice/route.ts";
 import { workfile } from "./workfile.ts";
 import { exercise, carry, guide, assignment } from "./sequence.ts";
 import type { Log } from "../engine.ts";
@@ -163,6 +164,23 @@ export function files(o: Objective, log?: Log) {
     ...portability(o, log),
     ...(work ? { ["practice/" + work.name]: work.source } : {}),
     "ASSIGNMENT.txt": brief,
+    "practice/CHALLENGES.txt": Array.from(
+      { length: route(o).length * 3 },
+      (_, i) => {
+        const m = lesson(o, i);
+        return [
+          String(i + 1) + " · " + stages[m.stage] + " · " + m.title,
+          m.task,
+          m.help,
+          "Initial state",
+          JSON.stringify(m.input, null, 2),
+          "Available actions",
+          ...Object.keys(m.commands),
+          "Starter · " + m.file,
+          m.starter || "(empty)",
+        ].join("\n");
+      },
+    ).join("\n\n"),
     "practice/case-0.json": JSON.stringify(assignment(o, 0), null, 2),
     "practice/case-1.json": JSON.stringify(assignment(o, 1), null, 2),
     "README.txt": readme,

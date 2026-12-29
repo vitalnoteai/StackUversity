@@ -1,3 +1,4 @@
+import { lesson, route as practiceRoute } from "./practice/route.ts";
 import { workfile } from "./workfile.ts";
 import { guide } from "./guide.ts";
 export { guide, sequenceNames } from "./guide.ts";
@@ -254,8 +255,7 @@ export function readResult(
 }
 
 export function exercise(o: Objective) {
-  const spec = incident(o),
-    fields = Object.keys(spec.expected).join(", ");
+  const model = incident(o);
   if (o.id === "defense")
     return [
       o.task,
@@ -263,13 +263,19 @@ export function exercise(o: Objective) {
       "Package your claim, baseline, reproducible work, evidence and limits in one revision. Respond to both examiners under Review.",
     ];
   return [
-    "In Apply, open “" +
-      spec.title +
-      "”. Predict " +
-      fields +
-      " before running the simulation.",
-    "Select Run simulation. Check the result against this rule. " + spec.rule,
-    "Change a control, predict what will differ and run again. Keep two different outcomes. Explain one failed prediction or counterexample.",
+    "In Apply, build, repair and transfer in order. " +
+      practiceRoute(o)
+        .map((_, j) => {
+          const m = lesson(o, j * 3);
+          return m.title + " (" + m.file + ") · " + m.task;
+        })
+        .join(" "),
+    "Select Run challenge after each edit. Trace the first unexpected effect. Use a fresh example to explain when the fix would fail.",
+    "For comparison, open Explore worked inputs · " +
+      model.title +
+      ". Predict " +
+      Object.keys(model.expected).join(", ") +
+      ", then select Run simulation. Change one input and compare the results.",
     ...(workfile(o)
       ? [
           "Test the broken example in " +

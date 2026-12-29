@@ -1,6 +1,7 @@
 import { Composer, Repository, Mesh, Wiring } from "./models";
 import { useRef, useEffect, useState } from "react";
-import { guide } from "../course/paths/guide";
+import { Workbench, total, earned, type Work } from "./workbench";
+import { certify } from "../course/paths/practice/route";
 import type { Objective } from "../course/paths/program";
 import {
   run,
@@ -170,24 +171,55 @@ export function Figure({ input, title }: { input: string; title: string }) {
     );
   return null;
 }
+function loadPractice(key: string) {
+  try {
+    const data = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (
+      typeof data?.source === "string" &&
+      typeof data?.second === "string" &&
+      data.source.length <= 32000 &&
+      data.second.length <= 32000
+    )
+      return data as { source: string; second: string };
+  } catch {}
+}
 function FileLab({
+  draftKey,
   f,
   record,
   loaded,
 }: {
+  draftKey: string;
   f: Workfile;
   record: (v: WorkCopy) => void;
   loaded?: WorkCopy;
 }) {
-  const [source, edit] = useState(loaded?.source ?? f.source),
+  const [retained] = useState(() => loadPractice(draftKey));
+  const [stored, mark] = useState(true);
+  const [source, edit] = useState(
+      loaded?.source ?? retained?.source ?? f.source,
+    ),
     [other, change] = useState(
-      loaded?.second ?? '{\n  "units": 0,\n  "conflicts": []\n}',
+      loaded?.second ??
+        retained?.second ??
+        '{\n  "units": 0,\n  "conflicts": []\n}',
     ),
     [status, say] = useState(""),
     [busy, wait] = useState(false),
     [ok, passed] = useState(false);
   const cancel = useRef<(() => void) | undefined>(undefined);
   useEffect(() => () => cancel.current?.(), []);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({ source, second: other }),
+      );
+      mark(true);
+    } catch {
+      mark(false);
+    }
+  }, [draftKey, source, other]);
   function reset() {
     say("");
     passed(false);
@@ -296,8 +328,10 @@ function FileLab({
       )}
       {f.name === "triangle.obj" && <Mesh source={source} />}
       <small>
-        Only use synthetic data and code you understand. Edits stay in memory
-        here. Download your file to resume later.
+        Only use synthetic data and code you understand.{" "}
+        {stored
+          ? "File edits recover in this tab for this account. Save a copy before closing the tab."
+          : "Tab storage unavailable. Save a copy before leaving."}
       </small>
       {input(f.compare ? "Response A" : f.name, source, edit)}
       {f.compare && input("Response B", other, change)}
@@ -340,10 +374,16 @@ function FileLab({
   );
 }
 export function Simulator({
+  work,
+  save,
+  account,
   o,
   d,
   update,
 }: {
+  account: string;
+  work: Work;
+  save: (v: Work) => void;
   o: Objective;
   d: any;
   update: (patch: Record<string, unknown>) => void;
@@ -353,7 +393,7 @@ export function Simulator({
     [pending, offer] = useState<WorkCopy>(),
     [loaded, restore] = useState<WorkCopy>(),
     [loadVersion, bump] = useState(0);
-  const g = guide(o),
+  const finished = earned(o, work) === total(o),
     f = workfile(o);
   const c: Controls = valid(d.controls) ? d.controls : initial;
   const current = run(o, c);
@@ -373,89 +413,97 @@ export function Simulator({
   const recorded = prior && prior.input === current.input;
   return (
     <div className="st-review">
-      <h3>{current.scenario}</h3>
-      <small>
-        Free simulation · {g.steps[0]} → {g.steps[1]} → {g.steps[2]}
-      </small>
-      <p>{current.rule}</p>
-      <div className="lesson-surface">
-        <strong>{g.steps[0]}</strong>
-        <code className="lesson-case">{current.input}</code>
-        <Figure input={current.input} title={current.scenario} />
-        <div className="st-actions">
-          {(["n", "b", "mode"] as const).map((k, i) => {
-            const options = inputs[k];
-            if (
-              !options.some(
-                (value) => run(o, { ...c, [k]: value }).input !== current.input,
-              )
-            )
-              return null;
-            return (
-              <label key={k}>
-                {i === 2 ? "Test condition" : labels[i] || "Input " + (i + 1)}
-                <select
-                  value={c[k]}
-                  onChange={(e) => {
-                    say("");
-                    update({ controls: { ...c, [k]: Number(e.target.value) } });
-                  }}
-                >
-                  {options.map((value) => (
-                    <option key={value} value={value}>
-                      {i === 2 ? (value ? "Changed" : "Baseline") : value}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            );
-          })}
+      <Workbench o={o} work={work} save={save} />
+      <details>
+        <summary>Explore worked inputs · {current.scenario}</summary>
+        <div className="st-review">
+          <p>{current.rule}</p>
+          <div className="lesson-surface">
+            <strong>Scenario input</strong>
+            <code className="lesson-case">{current.input}</code>
+            <Figure input={current.input} title={current.scenario} />
+            <div className="st-actions">
+              {(["n", "b", "mode"] as const).map((k, i) => {
+                const options = inputs[k];
+                if (
+                  !options.some(
+                    (value) =>
+                      run(o, { ...c, [k]: value }).input !== current.input,
+                  )
+                )
+                  return null;
+                return (
+                  <label key={k}>
+                    {i === 2
+                      ? "Test condition"
+                      : labels[i] || "Input " + (i + 1)}
+                    <select
+                      value={c[k]}
+                      onChange={(e) => {
+                        say("");
+                        update({
+                          controls: { ...c, [k]: Number(e.target.value) },
+                        });
+                      }}
+                    >
+                      {options.map((value) => (
+                        <option key={value} value={value}>
+                          {i === 2 ? (value ? "Changed" : "Baseline") : value}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+          <div className="st-actions">
+            <button
+              className="primary"
+              onClick={() => {
+                say("");
+                update({ controls: c, trials: [...history, c].slice(-8) });
+              }}
+            >
+              Run simulation
+            </button>
+            <button
+              className="secondary"
+              onClick={() => {
+                say("");
+                update({ controls: initial });
+              }}
+            >
+              Restore inputs
+            </button>
+          </div>
+          <div className="jr-note" role="status">
+            {recorded ? (
+              <>
+                <strong>{current.scenario} · result</strong>
+                {Object.entries(prior.output).map(([k, v]) => (
+                  <code key={k}>
+                    {k} ·{" "}
+                    {before && before.output[k] !== v
+                      ? String(before.output[k]) + " → "
+                      : ""}
+                    {String(v)}
+                  </code>
+                ))}
+              </>
+            ) : (
+              <span>Predict the result, then run the current input.</span>
+            )}
+            {recorded && !ready && (
+              <p>Change one setting and run again to compare effects.</p>
+            )}
+          </div>
         </div>
-      </div>
-      <div className="st-actions">
-        <button
-          className="primary"
-          onClick={() => {
-            say("");
-            update({ controls: c, trials: [...history, c].slice(-8) });
-          }}
-        >
-          Run simulation
-        </button>
-        <button
-          className="secondary"
-          onClick={() => {
-            say("");
-            update({ controls: initial });
-          }}
-        >
-          Restore inputs
-        </button>
-      </div>
-      <div className="jr-note" role="status">
-        {recorded ? (
-          <>
-            <strong>{g.steps[2]}</strong>
-            {Object.entries(prior.output).map(([k, v]) => (
-              <code key={k}>
-                {k} ·{" "}
-                {before && before.output[k] !== v
-                  ? String(before.output[k]) + " → "
-                  : ""}
-                {String(v)}
-              </code>
-            ))}
-          </>
-        ) : (
-          <span>Predict the result, then run the current input.</span>
-        )}
-        {recorded && !ready && (
-          <p>Change one setting and run again to compare effects.</p>
-        )}
-      </div>
+      </details>
       {(/^(x03|t05)-/.test(o.id) || o.id === "x10-04") && <Repository />}
       {f && (
         <FileLab
+          draftKey={"su.tab.file:" + account + ":" + o.id}
           f={f}
           key={loadVersion}
           loaded={loaded}
@@ -503,7 +551,7 @@ export function Simulator({
       )}
       <div className="st-actions">
         <button
-          disabled={!ready}
+          disabled={!finished && (!ready || !!d.workspaceEdition)}
           className="secondary"
           onClick={() => {
             download(
@@ -511,9 +559,16 @@ export function Simulator({
               JSON.stringify(
                 {
                   lesson: o.id,
-                  format: "studio-1",
+                  format: finished ? "studio-2" : "studio-1",
                   file: include ? copy : undefined,
-                  runs: replay(o, history),
+                  runs: ready ? replay(o, history) : [],
+                  workshop: finished
+                    ? {
+                        format: "workshop-1",
+                        lesson: o.id,
+                        tasks: certify(o, work.solutions),
+                      }
+                    : undefined,
                   notes: String(d.note || "").slice(0, 1500),
                 },
                 null,
@@ -523,6 +578,7 @@ export function Simulator({
             update({
               recordExport: {
                 at: Date.now(),
+                workshop: finished,
                 included: include ? copy?.name : undefined,
               },
             });
@@ -532,17 +588,22 @@ export function Simulator({
         </button>
       </div>
       <small>
-        Run two different outcomes to export inputs, results and your current
-        lab notes. To include your work file, pass its checks, select Keep check
-        in lesson and tick the box before downloading. Only share synthetic
-        evidence.
+        {finished
+          ? "The record includes all passed actions, their effects and current notes."
+          : ready && !d.workspaceEdition
+            ? "This partial record includes worked inputs and notes. Finish the challenges to include your actions."
+            : "Complete the challenges to export passed actions, effects and notes."}{" "}
+        To include your work file, pass its checks, select Keep check in lesson
+        and tick the box before downloading. Only share synthetic evidence.
       </small>
       {d.recordExport?.at && (
         <small role="status">
           Last download requested ·{" "}
           {d.recordExport.included
             ? "included " + d.recordExport.included
-            : "runs and notes only"}
+            : d.recordExport.workshop
+              ? "challenge actions and notes"
+              : "worked inputs and notes only"}
           . Confirm the saved copy on your device before review.
         </small>
       )}
@@ -567,7 +628,7 @@ export function Simulator({
                   " runs reproduced. " +
                   (fileCopy
                     ? "Review the attached source before running any code."
-                    : "No work file attached. Verify the reasoning separately."),
+                    : "No extra file attached. Verify the reasoning separately."),
               );
             } catch (err) {
               say(

@@ -1,0 +1,134 @@
+import assert from "node:assert/strict";
+import { objectives, byID } from "../course/paths/program.ts";
+import {
+  lesson,
+  certify,
+  completed,
+  executeModel,
+  route,
+} from "../course/paths/practice/route.ts";
+import { inspect } from "../course/paths/simulator.ts";
+const coverage = new Set(),
+  models = new Set(),
+  solutions = new Set();
+let tasks = 0;
+for (const o of objectives) {
+  const units = route(o),
+    plan = [];
+  assert(units.length >= 2, o.id);
+  assert.equal(units.at(-1).code, "!");
+  units.forEach((u) => coverage.add(u.code));
+  for (let i = 0; i < units.length * 3; i++) {
+    const m = lesson(o, i),
+      before = JSON.stringify(m.input);
+    const key = o.id + " " + m.title + " " + i;
+    assert.equal(m.stage, i % 3);
+    assert(m.help && m.file && m.task && Object.keys(m.commands).length, key);
+    assert(!executeModel(m, "").pass, key);
+    assert(!executeModel(m, m.starter).pass, key);
+    assert(!executeModel(m, "invalid-action").pass, key);
+    const result = executeModel(m, m.example);
+    assert(result.pass, key + " " + result.failure);
+    assert(result.history.length, key);
+    assert.equal(JSON.stringify(m.input), before);
+    assert(!executeModel(m, m.example + "\ninvalid-action").pass, key);
+    assert.deepEqual(
+      executeModel(m, "# independent rerun\n" + m.example).state,
+      result.state,
+    );
+    plan.push(m.example);
+    models.add(m.title);
+    solutions.add(m.example);
+    tasks++;
+  }
+  const end = lesson(o, plan.length - 1);
+  assert.notEqual(end.input.A, end.input.B);
+  const packet = {
+    format: "studio-2",
+    lesson: o.id,
+    runs: [],
+    workshop: { lesson: o.id, format: "workshop-1", tasks: certify(o, plan) },
+  };
+  const saved = JSON.stringify(packet);
+  assert.equal(inspect(o, saved), plan.length);
+  assert.equal(completed(o, plan), plan.length);
+  assert.throws(() =>
+    inspect(o, JSON.stringify({ ...packet, workshop: undefined })),
+  );
+  const broken = JSON.parse(saved);
+  broken.workshop.tasks[0].effect.changed = true;
+  assert.throws(() => inspect(o, JSON.stringify(broken)), /effects differ/);
+  broken.workshop.tasks.pop();
+  assert.throws(() => inspect(o, JSON.stringify(broken)), /Complete every/);
+  plan[1] = "";
+  assert.equal(completed(o, plan), 1);
+  assert.throws(() => certify(o, plan));
+}
+function check(id, i, code, pass) {
+  const r = executeModel(lesson(byID.get(id), i), code);
+  assert.equal(r.pass, pass, [id, i, r.failure, code].join(" "));
+}
+check(
+  "t05-01",
+  1,
+  "checkout feature\nedit D\nadd\ncommit\nedit E\nstatus",
+  true,
+);
+check(
+  "t05-01",
+  1,
+  "checkout feature\nedit D\nadd\ncommit\nedit E\nstatus\nadd",
+  false,
+);
+check("t09-01", 0, "add units\nas editor\nadd name\nsubmit Ada 3", true);
+check("t09-01", 4, "preview v2\npeer\nsync", false);
+check(
+  "t09-14",
+  2,
+  "filter enabled\nkey text\ndeduplicate\ndeliver 1\ndeliver 2\nack\ndeliver 3\ndeliver 4\nack",
+  false,
+);
+check("t07-01", 1, "scope approved\nask Please give capacity\nanswer", true);
+check("t04-01", 2, "print(x * 3 + 1)", false);
+check("t04-01", 2, "print(x * 3 - 1)", true);
+check("t21-25", 1, "metric cosine\nquery 1,0 2", true);
+check("t21-25", 1, "metric dot\nquery 1,0 2", false);
+check(
+  "x05-16",
+  2,
+  "crude\nstandardize 80 20\nstandardize 80 20\nreport positive",
+  false,
+);
+check("t14-01", 0, "x".repeat(1001), false);
+check("t14-01", 0, "\n".repeat(27), false);
+console.log("PASS local challenge replay", {
+  objectives: objectives.length,
+  tasks,
+  engines: coverage.size,
+  scenarioTitles: models.size,
+  distinctReferenceScripts: solutions.size,
+});
+
+check(
+  "t10-01",
+  2,
+  "open help\nfetch B\nreply B ready\nreply A error\npersist\nrotate\nannounce",
+  false,
+);
+check("t12-01", 1, "BEGIN\ndebit 01 3\nCOMMIT\nBEGIN\nROLLBACK", false);
+check(
+  "t12-01",
+  1,
+  "BEGIN\ndebit 01 3\nCOMMIT\nBEGIN\ndebit 33 5\nROLLBACK",
+  true,
+);
+check("t14-01", 1, "override 2 blue\nmain gold", false);
+check("t14-04", 1, "link A B\ncut C B\nlink B C\nwalk A C", false);
+check("t19-01", 4, "case A\nexpect meanAbsoluteError 6.6667\ntest", true);
+check(
+  "t19-01",
+  4,
+  "case A\nexpect meanAbsoluteError 6.666666666666667\ntest",
+  true,
+);
+check("t19-01", 4, "case A\nexpect meanAbsoluteError 6.6666\ntest", false);

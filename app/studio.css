@@ -839,3 +839,13 @@ button.st-card:hover,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.desk,.desk > *,.desk-split > *{min-width:0;overflow-wrap:anywhere}
+.desk h3{scroll-margin-top:70px}
+.desk-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.desk-view{font-size:.91rem;display:grid;gap:6px;margin-top:6px}
+.desk-view svg{width:100%;max-width:360px}
+.desk .desk-view code,.desk .desk-trace code{display:inline;white-space:pre-wrap;font-size:.9rem;overflow-wrap:anywhere}
+.desk .desk-keys button,.desk textarea{font: .98rem/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.desk .desk-keys button{padding:8px 12px;min-height:44px}
+.desk-trace{display:grid;gap:4px;border-left:2px solid #51cfc2;padding-left:12px;font-size:.91rem}
+@media(max-width:680px){.desk-split{grid-template-columns:minmax(0,1fr)}}

@@ -1,3 +1,4 @@
+import { inspectBench } from "./practice/route.ts";
 import { workfile } from "./workfile.ts";
 import { incident } from "./labs.ts";
 import type { Objective } from "./program.ts";
@@ -70,19 +71,25 @@ export function inspect(o: Objective, s: string) {
   const packet = JSON.parse(s);
   if (
     packet.lesson !== o.id ||
-    packet.format !== "studio-1" ||
+    !["studio-1", "studio-2"].includes(packet.format) ||
+    (packet.format === "studio-2" && !packet.workshop) ||
     !Array.isArray(packet.runs) ||
     packet.runs.length > 8
   )
     throw Error("Choose the run record from this lesson.");
-  const results = replay(
-    o,
-    packet.runs.map((r: any) => r.controls),
-  );
+  const tasks =
+    packet.workshop === undefined ? 0 : inspectBench(o, packet.workshop);
+  const results =
+    tasks && !packet.runs.length
+      ? []
+      : replay(
+          o,
+          packet.runs.map((r: any) => r.controls),
+        );
   if (JSON.stringify(results) !== JSON.stringify(packet.runs))
     throw Error(
       "Replay differs. Check the inputs, outputs and lesson version.",
     );
   checkedFile(o, packet);
-  return results.length;
+  return results.length + tasks;
 }

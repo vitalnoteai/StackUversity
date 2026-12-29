@@ -192,6 +192,7 @@ export function ToolLesson({
   current.current = { progress, d, update };
   const save = (p: any, extra = {}) =>
     update({
+      workspaceEdition: d.sequence ? d.workspaceEdition : 1,
       sequence: { ...progress, practiceVersion: legacy ? undefined : 2, ...p },
       ...extra,
     });
@@ -566,7 +567,7 @@ export function ToolLesson({
             <button className="primary" onClick={apply}>
               Start practical
             </button>
-            {path.next && (
+            {path.next && completed(o) && (
               <button
                 className="secondary"
                 onClick={() => select(path.next!.id)}

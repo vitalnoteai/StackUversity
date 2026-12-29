@@ -1,3 +1,4 @@
+import "./practice.mjs";
 import assert from "node:assert/strict";
 import { objectives, byID, teaching } from "../course/paths/program.ts";
 import {

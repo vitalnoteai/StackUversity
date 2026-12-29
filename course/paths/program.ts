@@ -257,7 +257,7 @@ export function teaching(o: Objective) {
   const g = guide(o);
   const spec = incident(o);
   const [first, action, result] = [
-    spec.title,
+    "Explore worked inputs · " + spec.title,
     "Run simulation",
     Object.keys(spec.expected).join(", "),
   ];

@@ -89,11 +89,14 @@ function Artifact({
             if (objective && f.size <= 512000 && f.name.endsWith(".json")) {
               const raw = await f.text();
               try {
-                if (JSON.parse(raw)?.format === "studio-1")
+                if (["studio-1", "studio-2"].includes(JSON.parse(raw)?.format))
                   outcome +=
                     " · " +
                     inspect(objective, raw) +
                     " runs matched" +
+                    (JSON.parse(raw).workshop
+                      ? " · challenge actions verified"
+                      : " · worked inputs only") +
                     (JSON.parse(raw).file
                       ? " · attached " +
                         JSON.parse(raw).file.name +
