@@ -62,15 +62,31 @@ export function Experiment({
       return "…";
     }
   };
-  const examples: number[][] = m.input.examples;
+  const [expanded, expand] = useState(false);
+  const all = m.cases ?? [];
+  const examples: number[][] = expanded
+    ? all.map(([r, y]) => [...keys.map((k) => r[k]), y])
+    : m.input.examples;
   return (
     <div className="lesson-surface st-review">
       <strong>Test a decision</strong>
       <small>
         This is a local model of a specific behavior. Use the field names
         exactly as shown. Build the rule in the editor below or tap the keys to
-        append terms. Run challenge checks it on more inputs.
+        append terms. Each case supplies the field values. The last two columns
+        compare the required number with your rule.
       </small>
+      {all.length > 0 && (
+        <button
+          className="link"
+          aria-expanded={expanded}
+          onClick={() => expand(!expanded)}
+        >
+          {expanded
+            ? "Collapse test cases"
+            : "Show all " + all.length + " test cases"}
+        </button>
+      )}
       {examples.length > 0 && (
         <div
           style={{ overflowX: "auto", maxWidth: "100%" }}
@@ -81,10 +97,12 @@ export function Experiment({
           <table
             style={{ width: "100%", textAlign: "left", fontSize: "0.85rem" }}
           >
-            <caption>Example cases</caption>
+            <caption>
+              {expanded ? "All tests in run order" : "Example cases"}
+            </caption>
             <thead>
               <tr>
-                {[...keys, "Expected", "Yours"].map((k, j) => (
+                {["Case", ...keys, "Expected", "Yours"].map((k, j) => (
                   <th key={j} scope="col" style={{ padding: "4px" }}>
                     {k}
                   </th>
@@ -94,11 +112,13 @@ export function Experiment({
             <tbody>
               {examples.map((r, i) => (
                 <tr key={i}>
-                  {[...r, preview(r)].map((x, j) => (
-                    <td key={j} style={{ padding: "4px" }}>
-                      {x}
-                    </td>
-                  ))}
+                  {[expanded ? i + 1 : "Example", ...r, preview(r)].map(
+                    (x, j) => (
+                      <td key={j} style={{ padding: "4px" }}>
+                        {x}
+                      </td>
+                    ),
+                  )}
                 </tr>
               ))}
             </tbody>

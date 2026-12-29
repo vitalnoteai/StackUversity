@@ -5,7 +5,6 @@ export type Spec = {
   regression?: Spec & { code: string };
   tests: Case[];
   key?: string;
-  needs?: string[];
   bad?: string;
   hint: string;
   minimum?: number;
@@ -13,7 +12,6 @@ export type Spec = {
 export const warmSpec = (w: Warm): Spec => ({
   mode: "warm",
   key: w.key,
-  needs: w.needs,
   tests: w.tests,
   hint: w.hint,
 });
@@ -62,80 +60,132 @@ def assess(spec):
         if isinstance(a,dict) and isinstance(b,dict):return a.keys()==b.keys() and all(same(a[k],b[k]) for k in a)
         return type(a)==type(b) and a==b
     def clone(x):return json.loads(json.dumps(x,allow_nan=False))
+    def display(v):
+        text=repr(v)
+        return text if len(text)<=270 else text[:267]+'…'
+    def why(got,want,at="result"):
+        if type(got)!=type(want) and not (type(got) in (float,int) and type(want) in (float,int)):
+            return at+' should be '+type(want).__name__+' but was '+type(got).__name__+'.'
+        if isinstance(want,str):
+            if not got and want:return 'No text was produced.'
+            i=next((i for i,(a,b) in enumerate(zip(got,want)) if a!=b),min(len(got),len(want)))
+            letter=lambda s:repr(s[i]) if i<len(s) else 'end of text'
+            return at+' differs at character '+str(i+1)+'. Expected '+letter(want)+', got '+letter(got)+'.'
+        if isinstance(want,list):
+            if len(got)!=len(want):return at+' needs '+str(len(want))+' items. Received '+str(len(got))+'.'
+            for i,(x,y) in enumerate(zip(got,want)):
+                if not same(x,y):return why(x,y,at+'['+str(i)+']')
+        if isinstance(want,dict):
+            if got.keys()!=want.keys():return 'Missing keys '+display(sorted(want.keys()-got.keys()))+'. Extra keys '+display(sorted(got.keys()-want.keys()))+'.'
+            for k in want:
+                if not same(got[k],want[k]):return why(got[k],want[k],at+'['+repr(k)+']')
+        return at+' should be '+display(want)+', got '+display(got)+'.'
+    def case(i):
+        given,want=tests[i]
+        return 'Case '+str(i+1)+' of '+str(len(tests))+' · '+('No supplied variables' if mode=='warm' and not given else 'Input '+display(given))+' · Expected '+display(want)
     idx=0
+    reports=[]
+    active=[]
     try:
-        nodes=list(ast.walk(ast.parse(code,filename="your_code.py")))
+        nodes=list(ast.walk(ast.parse(code,filename="your_code.py"))) if mode=="warm" else []
         prog=compile(code,'your_code.py','exec')
-        if any(not any(type(n).__name__==k for n in nodes) for k in spec.get('needs',[])):
-            return 'Use the programming construct requested in this task. '+hint
         if mode=='observe':
             val,expected=tests[0]
             try:target=ast.literal_eval(code.strip())
             except (SyntaxError,ValueError):return 'Enter just a Python value. Put quotes around text and use True, False or None where needed.'
-            if not same(target,expected):return 'That prediction does not match the input. '+hint
+            if not same(target,expected):return case(0)+'. You predicted '+display(target)+'. '+hint
             d={}
             with contextlib.redirect_stdout(io.StringIO()):
                 exec(compile(spec['saved'],'solution.py','exec'),d)
                 got=d['solve'](clone(val))
-            if not same(clone(got),expected):return 'The saved function disagrees with this case. Revisit the implementation before continuing.'
+            if not same(clone(got),expected):return case(0)+'. Your saved function returned '+display(got)+'. Revisit the implementation.'
             return 'PASS'
         if mode=='test':
-            if not any(isinstance(n,ast.Assert) for n in nodes):return 'Add an assert that compares the result with the requirement.'
             seen=set()
             def reference(x):
                 for index,(inp,out) in enumerate(tests):
                     if same(x,inp):
+                        active[:]=[index]
                         seen.add(index)
                         return clone(out)
-                raise ValueError("Use the exact inputs shown in the table.")
+                raise ValueError("Input "+display(x)+" is outside the supplied cases. Use an exact input shown above.")
             def trial(fn):
                 d={}
                 with contextlib.redirect_stdout(io.StringIO()):
                     exec(prog,d)
                     if not callable(d.get('test')):raise ValueError('Keep the test(candidate) definition.')
                     d['test'](fn)
+            def rejected(err,version):
+                places=[r.lineno for r in traceback.extract_tb(err.__traceback__) if r.filename=='your_code.py']
+                line=(' on line '+str(places[-1])) if places else ''
+                return 'Assertion'+line+' rejected '+version+'. '+(('Last call · '+case(active[0])+'. ') if active else 'No listed input reached candidate. ')+'Check the comparison and type.'
             try:trial(reference)
-            except AssertionError:return 'An assertion rejected correct behavior. Recheck the expected result and its type.'
-            if len(seen)<spec['minimum']:return 'Exercise at least '+str(spec['minimum'])+' different inputs from the table.'
+            except AssertionError as err:return rejected(err,'correct behavior')
+            if len(seen)<spec['minimum']:return 'You tested '+str(len(seen))+' distinct inputs. Exercise at least '+str(spec['minimum'])+'. Untested cases '+', '.join(str(i+1) for i in range(len(tests)) if i not in seen)+'.'
             if spec.get('saved'):
                 saved={}
                 with contextlib.redirect_stdout(io.StringIO()):
                     exec(compile(spec['saved'],'solution.py','exec'),saved)
-                try:trial(saved['solve'])
-                except AssertionError:return 'These assertions reject your saved implementation. Check the assumptions of the experiment.'
+                def recorded(x):
+                    active[:]=[j for j,(v,w) in enumerate(tests) if same(x,v)]
+                    value=saved['solve'](x)
+                    observed[:]=[value]
+                    return value
+                observed=[]
+                active.clear()
+                try:trial(recorded)
+                except AssertionError as err:return rejected(err,'your saved implementation')+(' Last return '+display(observed[0])+'.' if observed else '')
             bad={}
             exec(spec['bad'],bad)
             try:trial(bad['solve'])
             except AssertionError:return 'PASS'
+            for j,(v,w) in enumerate(tests):
+                try:actual=bad['solve'](clone(v))
+                except Exception:continue
+                if not same(actual,w):return 'Your checks passed even on the faulty version. '+case(j)+'. Faulty return '+display(actual)+'. Assert this difference.'
             return 'Your checks passed even on the faulty version. '+hint
         for idx,(val,expected) in enumerate(tests):
             d=clone(val) if mode=='warm' else {}
-            name=spec.get('key')
             path=pathlib.Path('roster.txt')
             if 'file_contents' in d:path.write_text(d.pop('file_contents'))
-            with contextlib.redirect_stdout(io.StringIO()) as log:
-                exec(prog,d)
-                if mode=='warm':
-                    got=log.getvalue().rstrip('\\n')
-                    if name=='lab23' and path.read_text()!=val['file_contents']+'Ready\\n':return 'The file changed unexpectedly. '+hint
-                    if name=='lab17' and (not callable(d.get('remaining')) or d['remaining'](11,15)!=-4):return 'Check the value your function returns for another caller. '+hint
-                    if name=='lab19' and not any(isinstance(n,ast.Name) and n.id=='range' for n in nodes):return 'Use range to generate the sequence.'
-                    if name=='lab25':
-                        if not isinstance(d.get('Unit'),type):return 'Define the requested Unit class.'
-                        a,b=d['Unit'](3),d['Unit'](8)
-                        a.count+=1
-                        if (a.count,b.count)!=(4,8):return 'Check whether your two instances are independent.'
-                    if name=='lab26' and not any(getattr(n,'attr',None)=='ceil' or getattr(n,'name',None)=='ceil' for n in nodes):return 'Use the ceiling operation from math.'
-                    if name=='lab27':
-                        a=getattr(d.get('size'),'__annotations__',{})
-                        if a.get('labels')!=list[str] or a.get('return')!=int or d['size'](['o','p'])!=2:return 'Check the parameter name, annotations and returned value.'
-                else:
-                    if not callable(d.get('solve')):return 'Define solve(x) so the lab can call your program with each input.'
-                    got=clone(d['solve'](clone(val)))
-            if not same(got,expected):
-                msg='Case '+str(idx+1)+' of '+str(len(tests))+' failed. '
-                if mode=='warm' or idx<2:msg+='Your result was '+repr(got)[:180]+'. '
-                return msg+hint
+            try:
+                with contextlib.redirect_stdout(io.StringIO()) as log:
+                    exec(prog,d)
+                    if mode=='warm':
+                        got=log.getvalue().rstrip('\\n')
+                    else:
+                        if not callable(d.get('solve')):return 'Define solve(x) so the lab can call your program with each input.'
+                        got=clone(d['solve'](clone(val)))
+            except Exception as err:
+                lines=[t.lineno for t in traceback.extract_tb(err.__traceback__) if t.filename=='your_code.py']
+                error=type(err).__name__+(' on line '+str(lines[-1]) if lines else '')+' · '+str(err)[:180]
+                reports.append((False,case(idx)+' · Failed · '+error,display(expected),error))
+                continue
+            correct=same(got,expected)
+            detail=''
+            if not correct:
+                # Source locations explain a mismatch, never decide whether a case passes.
+                changes=[]
+                for node in nodes:
+                    if not isinstance(node,(ast.Assign,ast.AnnAssign)) or not isinstance(node.value,ast.Constant):continue
+                    for dest in node.targets if isinstance(node,ast.Assign) else [node.target]:
+                        if not isinstance(dest,ast.Name):continue
+                        k=dest.id
+                        if mode=='warm' and k in val and k in d and same(d[k],node.value.value) and not same(val[k],d[k]):
+                            changes.append('Line '+str(node.lineno)+' sets '+k+' to '+display(d[k])+' over the supplied '+display(val[k])+'.')
+                if changes:detail=' '.join(changes)+' Remove the fixed assignments and use the supplied names.'
+                elif mode=='code' and got is None and log.getvalue():detail='The function returned None. You printed text. Use return inside solve.'
+                else:detail=why(got,expected)
+            reports.append((correct,case(idx)+' · '+('Passed' if correct else 'Failed')+' · Actual '+display(got)+(' · '+detail if detail else ''),display(expected),display(got)))
+        if any(not row[0] for row in reports):
+            failed=[row for row in reports if not row[0]]
+            header=str(len(failed))+' of '+str(len(tests))+' cases failed.'
+            report='\\n'.join([header]+[row[1] for row in failed]+[row[1] for row in reports if row[0]]+[hint])
+            if len(report)<3800:return report
+            # Keep every case within the isolated runner's bounded output.
+            width=max(12,min(100,1450//len(tests)))
+            def short(s):return s if len(s)<=width else s[:width-1]+'…'
+            return '\\n'.join([header]+[str(j)+(' · Passed' if ok else ' · Expected '+short(want)+' · Actual '+short(got)) for j,(ok,_,want,got) in enumerate(reports,1)]+[failed[0][1][:360]])
         if spec.get('regression'):
             result=assess(dict(spec['regression'],saved=code))
             if result!='PASS': return 'Your saved regression test failed. '+result+' Review the test in the previous step or revise solve.'
@@ -143,7 +193,7 @@ def assess(spec):
     except SyntaxError as exc:return type(exc).__name__+' on line '+str(exc.lineno)+'. '+str(exc.msg)+'. '+hint
     except Exception as exc:
         lines=[t.lineno for t in traceback.extract_tb(exc.__traceback__) if t.filename=='your_code.py']
-        return type(exc).__name__+(' on line '+str(lines[-1]) if lines else '')+' in case '+str(idx+1)+'. '+str(exc)[:180]+' '+hint
+        return type(exc).__name__+(' on line '+str(lines[-1]) if lines else '')+' · '+(case(idx) if mode!='test' else 'Regression test')+'. '+str(exc)[:180]+' '+hint
 with tempfile.TemporaryDirectory() as _folder, contextlib.chdir(_folder):
     print(assess(json.loads(` +
     data +

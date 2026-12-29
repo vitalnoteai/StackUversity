@@ -45,10 +45,20 @@ export function Operations({ work, draft: d, update: u, finish }: Props) {
   function check() {
     if (d.cause !== f[4])
       return show(
-        "Look at attempted load, deployed versions and regional health before naming the cause.",
+        "Selected " +
+          d.cause +
+          ". Expected " +
+          f[4] +
+          ". Compare attempted load, deployed versions and regional health.",
       );
     if (Number(d.impact) !== b.lost)
-      return show("Use the estimated affected requests across all intervals.");
+      return show(
+        "You entered " +
+          d.impact +
+          ". The recorded intervals total " +
+          b.lost +
+          " affected requests.",
+      );
     finish({
       incident: f[0],
       history: h,
@@ -231,6 +241,21 @@ export function Operations({ work, draft: d, update: u, finish }: Props) {
                     ? "High tail latency"
                     : "Observe more intervals"}
       </div>
+      <details>
+        <summary>Checks for this run · {h.length} intervals</summary>
+        <p>
+          For recovery, keep the queue empty, errors at or below 0.2%, p99 at or
+          below 125 ms and cost at or below {f[5]}. Report the cause and total
+          affected requests.
+        </p>
+        {h.map((row) => (
+          <p key={row.t}>
+            Interval {row.t} · demand {row.rate} · queue {row.lag} · errors{" "}
+            {row.errors}% · p99 {row.p99} ms · cost {row.cost} · cumulative
+            impact {row.lost}
+          </p>
+        ))}
+      </details>
       <h3>Incident review</h3>
       <label className="wr-field">
         Root cause

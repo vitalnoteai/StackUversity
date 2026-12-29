@@ -1,3 +1,4 @@
+import { PythonChecks } from "./checks";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -12,7 +13,7 @@ import {
 } from "lucide-react";
 import type { Lab, Log } from "../course/engine";
 import type { Primer } from "../course/basics";
-import { checkEdit } from "../course/primer-grader";
+import { checkEdit, editSpec } from "../course/primer-grader";
 import { Rich, Sources } from "./teaching";
 import { Grammar } from "./grammar";
 import LabEditor from "./lab";
@@ -285,7 +286,7 @@ export function EditCheck({
   finish: (x: any) => void;
 }) {
   const b = l.primer!;
-  const input = b.cases?.[0][0];
+
   return (
     <section className="card learn basics" id="exercise">
       <div className="between">
@@ -300,32 +301,9 @@ export function EditCheck({
         First check passed
       </p>
       <h2>What to change</h2>
+      <PythonChecks spec={editSpec(b)} write={<Rich s={b.change} />} />
       <p>
-        <Rich s={b.change} />
-      </p>
-      {input && (
-        <>
-          <h3>Inputs supplied by the lab</h3>
-          <pre>
-            {Object.entries(input)
-              .map(([k, v]) => k + " = " + JSON.stringify(v))
-              .join("\n")}
-          </pre>
-          <small>
-            These names are already available. The remaining checks change their
-            values.
-          </small>
-        </>
-      )}
-      <Output
-        value={b.target}
-        label={
-          input ? "Required output for the first input" : "Required output"
-        }
-      />
-      <p>
-        Make your edit below. Tap <b>Run tests</b> to check{" "}
-        {input ? "every input" : "the code and its output"}.
+        Tap <b>Run tests</b> to compare your output with every case.
       </p>
       <LabEditor
         key={b.key}

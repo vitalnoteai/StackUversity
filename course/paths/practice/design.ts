@@ -576,6 +576,7 @@ export function design(o: Subject, stage: number): Model {
   return {
     stage,
     file: o.id + ".rule",
+    cases: tests,
     title: g.steps[1] + " · " + g.steps[2],
     input,
     task:
@@ -611,8 +612,23 @@ export function design(o: Subject, stage: number): Model {
         s.tested = first ? tests.indexOf(first) + 1 : tests.length;
         s.passed = !first;
         if (first) {
-          s.counterexample = { ...first[0], observed: evaluate(first[0]) };
-          s.diagnosis = "Recalculate this row against the stated requirement.";
+          s.counterexample = {
+            ...first[0],
+            expected: first[1],
+            observed: evaluate(first[0]),
+          };
+          s.diagnosis =
+            "Case " +
+            s.tested +
+            " of " +
+            tests.length +
+            " failed. For " +
+            JSON.stringify(first[0]) +
+            " expected " +
+            first[1] +
+            ", your rule returned " +
+            s.counterexample.observed +
+            ".";
         } else s.observed = rows.map((r) => r.at(-1));
       },
       ["trial " + keys.map(() => 1).join(",") + " = 0…"]: (s, a, b, c, raw) => {
@@ -647,11 +663,23 @@ export function design(o: Subject, stage: number): Model {
         const actual = compile(s.rule, keys)(row);
         must(
           actual === fn(row),
-          "A new case broke your rule. Revisit edge cases and operator precedence.",
+          "Trial " +
+            JSON.stringify(row) +
+            " expected " +
+            fn(row) +
+            ", your rule returned " +
+            actual +
+            ". Check edge cases and precedence.",
         );
         must(
           Math.abs(Number(match[2]) - actual) < 0.000051,
-          "Your prediction differs. Trace the computation independently.",
+          "You predicted " +
+            match[2] +
+            " for " +
+            JSON.stringify(row) +
+            ". The rule produced " +
+            actual +
+            ".",
         );
         if (stage === 1) {
           const before = compile(faulty, keys)(row);

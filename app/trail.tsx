@@ -169,7 +169,7 @@ const describe = (n: Entry) =>
         break: "Identify a case that makes an implementation fail.",
         test: "Write a regression test that exposes a real defect.",
         implement:
-          "Write a working function and check it against unseen inputs.",
+          "Write a working function and check it against every listed input.",
         field: "Run a regression experiment and save your findings.",
       } as any
     )[n.part!]) ||

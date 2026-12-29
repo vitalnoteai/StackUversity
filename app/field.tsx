@@ -1,3 +1,5 @@
+import { Cases } from "./checks";
+import { inputsAt } from "../course/journey/system";
 import { earned, total } from "./workbench";
 import {
   resume as currentWork,
@@ -564,11 +566,27 @@ function Application({
     try {
       if (file.size > 32000)
         throw Error("Select the small results.json file only.");
-      const outcome = compare(o, await file.text());
+      const raw = await file.text();
+      const outcome = compare(o, raw);
+      const { results } = JSON.parse(raw);
+      const misses = module.cases.flatMap(([input, expected], i) =>
+        results[i] === expected
+          ? []
+          : [
+              "Case " +
+                (i + 1) +
+                " on " +
+                JSON.stringify(input) +
+                " · expected " +
+                JSON.stringify(expected) +
+                ", received " +
+                String(JSON.stringify(results[i])).slice(0, 300),
+            ],
+      );
       update({ contract: { ...outcome, at: Date.now(), module: module.id } });
       say(
         outcome.first
-          ? "Check the connection and output for " + outcome.first
+          ? misses.join(" · ")
           : "All shifts match. This checks project behavior only. A reviewer must verify tool use.",
       );
     } catch (e) {
@@ -798,6 +816,14 @@ function Application({
             <ProjectDrawer log={c.log} />
             <h3>Harbor · {module.key}</h3>
             <p>{module.instructions}</p>
+            <Cases
+              label="Module replay"
+              rows={module.cases.map(([request, result], j) => [
+                inputsAt(module.id, j),
+                { request, result },
+              ])}
+              target="Expected request and result"
+            />
             <p>
               Use module/inputs.json to take your current project into the tool.
               Read module/README.txt to replay its contract. The shared release

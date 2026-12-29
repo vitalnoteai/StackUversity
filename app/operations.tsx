@@ -1,3 +1,4 @@
+import { Cases, Requirements } from "./checks";
 import { brief } from "../course/paths/practice/brief";
 import { missing } from "../course/paths/practice/continuity";
 import { Composer, Repository, Mesh, Wiring } from "./models";
@@ -19,9 +20,12 @@ import {
 import { workfile, type Workfile } from "../course/paths/workfile";
 import names from "../course/paths/controls.json";
 import { execute } from "./lab";
+import { judge } from "../course/grader";
 import { download } from "./play";
 
 export function FirstFile() {
+  const stop = useRef(() => {});
+  useEffect(() => () => stop.current(), []);
   const [text, edit] = useState('print("Harbor")\n'),
     [status, tell] = useState("");
   return (
@@ -29,17 +33,37 @@ export function FirstFile() {
       <summary>Create and inspect first.py here</summary>
       <div className="st-review">
         <label>
-          first.py
+          first.py · No supplied input. Print Harbor on one line.
           <textarea
             value={text}
             maxLength={500}
             spellCheck={false}
             onChange={(e) => {
+              stop.current();
               edit(e.target.value);
               tell("");
             }}
           />
         </label>
+        <button
+          className="primary"
+          onClick={() => {
+            stop.current();
+            stop.current = execute(
+              "Python",
+              judge(text, {
+                mode: "warm",
+                tests: [[{}, "Harbor"]],
+                hint: "Print Harbor on one line.",
+              }),
+              (result) =>
+                tell(result.trim() === "PASS" ? "Passed · Harbor" : result),
+              tell,
+            );
+          }}
+        >
+          Run file
+        </button>
         <button
           className="secondary"
           onClick={() => download("first.py", text)}
@@ -55,22 +79,13 @@ export function FirstFile() {
               e.target.value = "";
               if (!file) return;
               try {
-                if (file.name !== "first.py")
+                if (file.size > 2000)
                   throw Error(
-                    "Keep the full name first.py. Remove any .txt suffix.",
+                    "Use a Python practice file of up to 2,000 bytes.",
                   );
-                if (
-                  file.size > 2000 ||
-                  !/^\s*print\s*\(\s*(["'])Harbor\1\s*\)\s*$/.test(
-                    await file.text(),
-                  )
-                )
-                  throw Error(
-                    "Put Harbor in quotes inside print(). Save the plain text file again.",
-                  );
-                tell(
-                  "Checked name and print statement. Expected output · Harbor",
-                );
+                const program = await file.text();
+                edit(program);
+                tell("Loaded. Choose Run file to compare the printed output.");
               } catch (x) {
                 tell((x as Error).message);
               }
@@ -307,7 +322,19 @@ function FileLab({
   return (
     <div className="st-review">
       <h3>{f.title}</h3>
-      <p>{f.instructions}</p>
+      <Requirements
+        supplied={
+          f.name === "save.js"
+            ? "An empty Set carried through all five calls in order."
+            : f.engine === "SQL"
+              ? "Fresh jobs(id, label) rows for each case."
+              : f.name === "handler.py"
+                ? "Five calls to apply and two functions for regression, one correct and one with a retry defect."
+                : "The " + f.name + " starter and the stated file requirements."
+        }
+        write={f.instructions}
+      />
+      {f.cases && <Cases rows={f.cases} />}
       {f.compare && (
         <>
           <code className="lesson-case">{f.compare}</code>

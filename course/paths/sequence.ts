@@ -1,3 +1,4 @@
+import { difference } from "../feedback.ts";
 import { brief } from "./practice/brief.ts";
 import { lesson, route as practiceRoute } from "./practice/route.ts";
 import { workfile } from "./workfile.ts";
@@ -185,7 +186,13 @@ export function diagnose(
   const mistakes = Object.keys(lab.expected).flatMap((key, i) => {
     const value = lab.expected[key];
     if (!Object.hasOwn(submitted, key) || String(submitted[key]).trim() === "")
-      return [key + " · missing value"];
+      return [
+        key +
+          " · missing value. Expected " +
+          JSON.stringify(value) +
+          ". " +
+          (lab.hints[i] || lab.rule),
+      ];
     return same(
       value,
       submitted[key],
@@ -205,7 +212,13 @@ export function diagnose(
       ].includes(key),
     )
       ? []
-      : [key + " · " + lab.hints[i]];
+      : [
+          key +
+            " · " +
+            difference(value, submitted[key]) +
+            " " +
+            (lab.hints[i] || lab.rule),
+        ];
   });
   for (const key of Object.keys(submitted))
     if (!Object.hasOwn(lab.expected, key))

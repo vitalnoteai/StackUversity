@@ -176,7 +176,13 @@ export function preflight(p: Project) {
     return (
       "Review the requested changes in " +
       d.file +
-      ". Check the scenario brief for the required entries."
+      ". Missing package requirements · " +
+      d.need
+        .filter((rule) => !rule.test(p.files[d.file!]))
+        .map((rule) => rule.source)
+        .join(" · ") +
+      ". " +
+      d.goal
     );
   if (k.key === "container" && !p.files["inventory.json"])
     return "Add the inventory file used in your image.";

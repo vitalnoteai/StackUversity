@@ -30,8 +30,6 @@ export function patch(
   suite: string,
   upgrade: boolean,
 ) {
-  if (!code.includes("from " + t.service + "_policy import"))
-    return "print('Keep the import from the shared policy module.')";
   const src = source(t, code);
   const main = judge(src, {
     mode: "code",
@@ -52,9 +50,9 @@ export function examProgram(code: string, inputs: number[][][]) {
   return (
     "import json,contextlib,io\nd={}\nwith contextlib.redirect_stdout(io.StringIO()):\n    exec(compile(" +
     JSON.stringify(code) +
-    ",'answer.py','exec'),d)\n    outs=[d['solve'](x) for x in " +
+    ",'answer.py','exec'),d)\n    outs=[]\n    for i,x in enumerate(" +
     JSON.stringify(inputs) +
-    "]\nprint(json.dumps(outs,allow_nan=False))"
+    ",1):\n        try:\n            v=d['solve'](x)\n            if type(v) is not int: raise ValueError('Expected an integer, returned '+repr(v)[:100])\n            outs.append(v)\n        except Exception as err:raise ValueError('Case '+str(i)+' on '+repr(x)[:150]+' · '+str(err)) from None\nprint(json.dumps(outs,allow_nan=False))"
   );
 }
 export function diff(base: string, next: string) {
@@ -162,8 +160,6 @@ export function followupProgram(
     ",_scope)\nservice=_scope['solve']\nexec(compile(" +
     JSON.stringify(code) +
     ",'your_code.py','exec'),globals())";
-  if (!code.includes("service("))
-    return "print('Reuse the service(request) function from your saved release.')";
   return judge(combined, {
     mode: "code",
     tests: followups(t, r),

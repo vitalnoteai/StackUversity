@@ -1,4 +1,5 @@
 "use client";
+import { Cases, Requirements } from "./checks";
 import { languageFor } from "./editing";
 import { Editor } from "./editor";
 import { zipSync, strToU8 } from "fflate";
@@ -685,6 +686,11 @@ function Desk({
   const deploy = kit && p.variation && p.id === deployID(kit),
     eligible =
       (deploy || !!original) && (current?.id === p.id || !!log["pass." + p.id]);
+  const all =
+    p.specs ??
+    (node
+      ? [...node.build!.cases, ...(mission ? a!.cases : [])]
+      : (p.variation ? drill?.cases : undefined) || []);
   const sample =
     p.variation && drill?.cases
       ? drill.cases[0]
@@ -760,7 +766,7 @@ function Desk({
               record(undefined);
               result(
                 "Module checks passed. The dispatch run stopped. " +
-                  (raw.slice(0, 470) || "Run the checks again."),
+                  (raw.slice(0, 3600) || "Run the checks again."),
               );
               if (raw.includes("connect.py")) open(wireFile);
               return;
@@ -802,11 +808,6 @@ function Desk({
       else render((v) => v + 1);
       return;
     }
-    const all =
-      p.specs ??
-      (node
-        ? [...node.build!.cases, ...(mission ? a!.cases : [])]
-        : (p.variation ? drill?.cases : undefined) || []);
     busy(true);
     cancel.current = execute(
       p.platform,
@@ -1127,14 +1128,6 @@ function Desk({
                   <li key={i}>{v}</li>
                 ))}
               </ol>
-              <details>
-                <summary>Original test cases</summary>
-                {node!.build!.cases.map(([x, y], i) => (
-                  <code key={i}>
-                    {x} → {y}
-                  </code>
-                ))}
-              </details>
             </details>
           )}
           {kit && (
@@ -1327,6 +1320,74 @@ function Desk({
               maxLength={1800}
               value={entry}
               write={input}
+            />
+          )}
+          <Requirements
+            supplied={
+              web
+                ? "The preview uses the files in this project."
+                : p.platform === "SQL"
+                  ? "A fresh database starts with schema.sql and seed.sql."
+                  : "Run uses the current input. Run tests executes the checks file" +
+                    (all.length ? " and each listed case in order." : ".")
+            }
+            write={
+              web
+                ? "Give the page a language, title, mobile viewport and main region. Include every referenced local file."
+                : p.platform === "SQL"
+                  ? "Write query.sql and a checks.sql that returns 1 for every assertion."
+                  : "Implement solve in " +
+                    (p.platform === "Python" ? "main.py" : "main.js") +
+                    " and put your assertions in " +
+                    (p.platform === "Python" ? "checks.py." : "checks.js.") +
+                    (mission
+                      ? " Also implement connect(state) in connect.py for the dispatch scenarios."
+                      : "")
+            }
+          />
+          {kit && (
+            <details className="steps">
+              <summary>Package checks · {kit.title}</summary>
+              <p>
+                Supply nonempty files for{" "}
+                {Object.keys(kit.files)
+                  .filter((k) => k !== "README.md")
+                  .join(", ")}
+                . JSON and manifest files must parse.
+              </p>
+              {p.variation && drill && (
+                <>
+                  <p>{drill.goal}</p>
+                  {drill.need?.map((rule, j) => (
+                    <code key={j}>
+                      {drill.file} · {rule.source}
+                    </code>
+                  ))}
+                </>
+              )}
+            </details>
+          )}
+          {!web && (
+            <details className="steps">
+              <summary>Checks in this draft</summary>
+              <pre>
+                {p.files[
+                  p.platform === "SQL"
+                    ? "checks.sql"
+                    : p.platform === "Python"
+                      ? "checks.py"
+                      : "checks.js"
+                ] || "No checks yet. Add a checks file before testing."}
+              </pre>
+            </details>
+          )}
+          {!web && p.platform !== "SQL" && (
+            <Cases
+              rows={all}
+              label="Project cases"
+              input="Supplied text"
+              target="Expected result as text"
+              format={(v) => JSON.stringify(v)}
             />
           )}
           <div className="st-actions" id="project-checks">

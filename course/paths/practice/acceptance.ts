@@ -84,7 +84,16 @@ export function acceptance(o: Subject, i: number) {
         const index = Object.keys(current.expected).indexOf(k);
         must(
           index >= 0 && matches(current.expected[k], v),
-          "Recalculate " + k + ". " + (current.hints[index] || current.rule),
+          "Case " +
+            s.active +
+            " · " +
+            k +
+            " expected " +
+            JSON.stringify(current.expected[k]) +
+            ", you predicted " +
+            JSON.stringify(v) +
+            ". " +
+            (current.hints[index] || current.rule),
         );
         s.tests = {
           ...s.tests,

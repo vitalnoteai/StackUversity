@@ -43,6 +43,21 @@ for (const o of objectives) {
     const result = executeModel(m, m.example);
     assert(result.pass, key + " " + result.failure);
     assert(result.history.length, key);
+    if (m.file.endsWith(".rule")) {
+      assert.equal(m.cases.length, result.state.tested, key);
+      assert(
+        m.cases.every(
+          ([x, y]) => Object.keys(x).length > 0 && Number.isFinite(y),
+        ),
+        key,
+      );
+      if (m.stage === 1) {
+        const bad = executeModel(m, m.starter).state;
+        const [given, expected] = m.cases[bad.tested - 1];
+        assert.equal(bad.counterexample.expected, expected, key);
+        assert(bad.diagnosis.includes(JSON.stringify(given)), key);
+      }
+    }
     assert.equal(JSON.stringify(m.input), before);
     assert(!executeModel(m, m.example + "\ninvalid-action").pass, key);
     assert.deepEqual(

@@ -1078,7 +1078,7 @@ export const basics: Primer[] = [
     hint: "Compute the count, then include the label and the space supplied by print.",
     starter: 'free = staffed - used\nprint("Open", Free',
     change:
-      "The lab supplies `staffed` and `used`. Run the broken program. Repair one error at a time on line 2. Keep the calculation and print the label with the changing count.",
+      "Print `Open`, a space and the number of free places (`staffed` minus `used`). The starter has two errors on line 2. Fix it or write your own solution.",
     target: "Open 5",
     cases: [
       [{ staffed: 8, used: 3 }, "Open 5"],

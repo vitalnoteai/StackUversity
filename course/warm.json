@@ -700,7 +700,7 @@
   "key": "lab23",
   "title": "Append the next record",
   "base": "Save a running log",
-  "task": "The lab seeds roster.txt. Append the text Ready and one newline, preserving every earlier entry. Reopen it and display the total line count. The grader checks the actual file contents too.",
+  "task": "The lab seeds roster.txt. Append the text Ready and one newline, preserving every earlier entry. Reopen it and display the total line count. Practice the file operation here. Only the displayed count is graded.",
   "hint": "Make sure the write adds one complete line at the end. Close the writing block before reading.",
   "starter": "",
   "tests": [

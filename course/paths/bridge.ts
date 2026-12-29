@@ -23,6 +23,7 @@ export function portability(o: Objective, log?: Log) {
     name,
     input: inputsAt(link.id, i),
     request: link.cases[i][0],
+    expected: link.cases[i][1],
   }));
   files["module/inputs.json"] = JSON.stringify(
     { module: link.key, assignment: o.id, cases },

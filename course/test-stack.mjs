@@ -127,7 +127,7 @@ for (const [si, subject] of subjects.entries()) {
         result(
           'with open("roster.txt") as f:\n    print(len(f.readlines())+1)',
           spec,
-          false,
+          true,
         );
     }
     const a = n.skill;

@@ -157,13 +157,14 @@ export function buildProgram(p: Project, cmd: Command, cases: string[][] = []) {
       `){
  const rows=db.exec("SELECT id FROM tasks WHERE location='north' ORDER BY id")[0]?.values
  const indexes=db.exec("SELECT name FROM pragma_index_list('tasks')")[0]?.values||[]
- if(JSON.stringify(rows)!=="[[1],[2]]"||!indexes.some(([key])=>db.exec("SELECT name FROM pragma_index_info('"+key.replaceAll("'","''")+"')")[0]?.values[0][0]==="location"))throw Error("Verify original IDs, location defaults and the new index.")
+ if(JSON.stringify(rows)!=="[[1],[2]]")throw Error("Expected north task IDs [[1],[2]], got "+JSON.stringify(rows||[]));
+ if(!indexes.some(([key])=>db.exec("SELECT name FROM pragma_index_info('"+key.replaceAll("'","''")+"')")[0]?.values[0][0]==="location"))throw Error("Expected an index starting with location on tasks. Found "+JSON.stringify(indexes))
  }
  if(` +
       test +
       `){
  const checks=db.exec(files["checks.sql"]||"")
- if(!checks.length||!checks.every(c=>c.values.length>0&&c.values.every(r=>r.every(v=>v===1))))throw Error("Write checks.sql so every selected assertion returns 1.")
+ if(!checks.length||!checks.every(c=>c.values.length>0&&c.values.every(r=>r.every(v=>v===1))))throw Error("Each checks.sql assertion must return 1. Received "+JSON.stringify(checks.map(c=>c.values)).slice(0,600))
  self.postMessage("PASS")
  }else{
  const render=ans.map(t=>[t.columns,...t.values.slice(0,100)].map(r=>r.map(v=>v===null?"NULL":v).join("  |  ")).join("\\n")).join("\\n\\n");self.postMessage("OK\\n"+(render||"Query complete. No rows returned."))}
@@ -197,9 +198,18 @@ export function buildProgram(p: Project, cmd: Command, cases: string[][] = []) {
       (test
         ? (files["checks.js"]?.trim() ||
             'throw Error("Add a checks.js file first.")') +
-          "\nfor (const [x,y] of " +
+          `
+ const failures=[];
+ for(const [i,[x,y]] of ` +
           JSON.stringify(cases) +
-          ") if(String(await solve(x))!==y)throw Error('Check the scenario on '+x)"
+          `.entries()){
+   const label="Case "+(i+1)+" · Input "+JSON.stringify(x)+" · Expected "+JSON.stringify(y);
+   try{
+     const got=String(await solve(x));
+     if(got!==y)failures.push(label+" · Actual "+JSON.stringify(got).slice(0,240));
+   }catch(e){failures.push(label+" · "+String(e.message||e).slice(0,180))}
+ }
+ if(failures.length)throw Error(failures.join("\\n").slice(0,3600));`
         : 'return typeof solve==="function"?await solve(input):undefined;') +
       `
  })()
@@ -235,10 +245,18 @@ def run_studio():
                 if testing:
                     if not files.get('checks.py','').strip():raise ValueError('Add assertions to checks.py first.')
                     exec(compile(files.get('checks.py',''),'checks.py','exec'),scope)
+                    failures=[]
                     for index,(given,want) in enumerate(cases,1):
-                        result=str(scope['solve'](given))
+                        case='Case '+str(index)+' of '+str(len(cases))+' failed on '+repr(given)[:260]+'. Expected '+repr(want)[:300]+'. '
+                        try:result=str(scope['solve'](given))
+                        except Exception as error:
+                            frames=[r for r in traceback.extract_tb(error.__traceback__) if r.filename in files]
+                            loc=(frames[-1].filename+' line '+str(frames[-1].lineno)+'. ') if frames else ''
+                            failures.append(case+loc+type(error).__name__+'. '+str(error)[:180])
+                            continue
                         if result!=want:
-                            return 'Case '+str(index)+' failed on '+repr(given)[:140]+'. Your result was '+repr(result)[:130]+'. Compare your logic to the requirement.'
+                            failures.append(case+'Actual '+repr(result)[:300]+'. First difference at character '+str(1+next((j for j,(a,b) in enumerate(zip(result,want)) if a!=b),min(len(result),len(want))))+'.')
+                    if failures:return '\\n'.join(failures)[:3600]
                 elif callable(scope.get('solve')):
                     result=scope['solve'](line)
                     if result is not None:print(result)
@@ -247,7 +265,10 @@ def run_studio():
         except Exception as err:
             rows=[r for r in traceback.extract_tb(err.__traceback__) if r.filename in files]
             loc=(rows[-1].filename+' line '+str(rows[-1].lineno)+'. ') if rows else ''
-            label=('Case '+str(index)+' failed. ') if index else ''
+            label=('Case '+str(index)+' failed on '+repr(given)[:160]+'. Expected '+repr(want)[:160]+'. ') if index else ''
+            if isinstance(err,AssertionError) and rows:
+                src=files[rows[-1].filename].splitlines()
+                label+='Assertion failed · '+src[rows[-1].lineno-1].strip()[:240]+'. '
             return label+loc+type(err).__name__+'. '+str(err)[:250]
         finally:
             sys.path.pop(0)

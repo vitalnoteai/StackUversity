@@ -345,7 +345,7 @@ export function Workbench({
     if (rule) {
       const data = run?.value.state;
       return data?.counterexample
-        ? "Trace the first mismatched case in Output. Check inclusive bounds and the order of operations."
+        ? data.diagnosis
         : data?.passed
           ? m.stage === 1
             ? "Use Add trial to show a case the faulty starter gets wrong. Predict the corrected result."
@@ -362,9 +362,14 @@ export function Workbench({
         (k) => JSON.stringify(expected[k]) !== JSON.stringify(m.input[k]),
       ) || keys[0];
     return key
-      ? "Compare “" +
+      ? "The required outcome was not reached. For “" +
           key +
-          "” with the task. Trace the first step that changes it."
+          "” your run produced " +
+          (JSON.stringify(run?.value.state[key]) ?? "no value") +
+          ". A passing run has " +
+          JSON.stringify(expected[key]) +
+          ". " +
+          m.task
       : "Check the order of operations against the task.";
   }
   return (
@@ -413,9 +418,40 @@ export function Workbench({
         )}
       </div>
       <p>
-        <strong>{stages[m.stage]} · </strong>
+        <strong>{stages[m.stage]} · What to write</strong>
+        <br />
         {m.task}
       </p>
+      {rule ? (
+        <p>
+          <b>What’s supplied</b> · Use the named input fields in one rule. Each
+          test supplies new values.
+        </p>
+      ) : (
+        <details className="steps">
+          <summary>What’s supplied and how this run is checked</summary>
+          <small>Starting values · {m.file}</small>
+          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            {JSON.stringify(m.input, null, 2)}
+          </pre>
+          <small>Expected outcome · one passing example</small>
+          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            {JSON.stringify(
+              Object.fromEntries(
+                Object.entries(executeModel(m, m.example).state).filter(
+                  ([k, v]) => JSON.stringify(m.input[k]) !== JSON.stringify(v),
+                ),
+              ),
+              null,
+              2,
+            )}
+          </pre>
+          <small>
+            {m.checkTrace ? "The intermediate steps are also checked. " : ""}The
+            task above defines success. Your steps can differ from this example.
+          </small>
+        </details>
+      )}
       <small>{m.help}</small>
       <details>
         <summary>Where this fits in {o.name}</summary>
@@ -535,7 +571,10 @@ export function Workbench({
       </div>
       <div role="status" className="jr-note">
         {notice ||
-          run?.value.failure ||
+          (run?.value.failure &&
+            [run.value.failure, run.value.state.diagnosis]
+              .filter(Boolean)
+              .join(" ")) ||
           (good
             ? "Passed · saved for replay."
             : run?.full

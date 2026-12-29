@@ -5,6 +5,8 @@ import {
   N,
   emulate,
   reference,
+  buffer,
+  shard,
   kernel,
   counts,
   shardCode,
@@ -62,6 +64,10 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
             ? "All " + out.length + " outputs agree with the serial reference."
             : "Mismatch at output " +
               missed +
+              ". Expected " +
+              truth[missed] +
+              ", received " +
+              out[missed] +
               ". Check your expression and the final partial group.",
         ok: missed < 0,
       });
@@ -91,6 +97,26 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
       <div className="wr-label">
         <Cpu size={16} /> WGSL · WebGPU + CPU reference
       </div>
+      <details>
+        <summary>
+          Supplied input and all {reference(reduce, size).length} expected
+          outputs
+        </summary>
+        <p>
+          Input i is (i % 37) − 18 for all {N} positions.{" "}
+          {reduce
+            ? "Return one sum per group of " +
+              size +
+              " including the partial group."
+            : "Write 2 × input + 1 at each valid index."}
+        </p>
+        <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+          {JSON.stringify({
+            input: Array.from(buffer()),
+            expected: Array.from(reference(reduce, size)),
+          })}
+        </pre>
+      </details>
       <Lesson
         why={
           reduce
@@ -189,6 +215,31 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
 }
 const starter =
   "function combine(rows) {\n  // Each row has id, n (number of examples) and gradient (local mean).\n  let sum = 0\n  for (const row of rows) sum += row.gradient\n  return sum / rows.length\n}";
+function describeFailure(out: any, rows: Stats[]) {
+  for (const [i, group] of [rows, rows.slice().reverse().slice(1)].entries()) {
+    for (const [j, pair] of central(group).entries()) {
+      if (
+        pair.some(
+          (v, k) =>
+            typeof out?.[i]?.[j]?.[k] !== "number" ||
+            Math.abs(out[i][j][k] - v) >= 1e-6,
+        )
+      )
+        return (
+          "Case " +
+          (i + 1) +
+          " · update " +
+          (j + 1) +
+          " expected [weight, loss] " +
+          JSON.stringify(pair) +
+          ", received " +
+          JSON.stringify(out?.[i]?.[j] ?? null) +
+          ". Check the contribution from each shard."
+        );
+    }
+  }
+  return "Return exactly two series of 24 weight and loss pairs.";
+}
 export function Training({ work, draft: d, update: u, finish, read }: Props) {
   const recovery = work.i === 3,
     code = d.code ?? (recovery ? read(3, 17, 1)?.code : undefined) ?? starter;
@@ -250,7 +301,11 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
         !rows.every((r, i) => r.id === i && r.count === counts[i])
       )
         throw Error(
-          "Incomplete or duplicate partition. Every original ID must be represented exactly once.",
+          "Expected one of each shard 0–3 with counts " +
+            counts.join(", ") +
+            ". Received " +
+            rows.map((r) => r.id + " (" + r.count + ")").join(", ") +
+            ".",
         );
       const raw = await job(trainProgram(rows, code));
       let out: any;
@@ -265,7 +320,7 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
         ok,
         message: ok
           ? "Both trajectories matched across all 24 updates."
-          : "The distributed updates diverged from the single-worker reference. Look at shard counts.",
+          : describeFailure(out, rows),
         time: Math.round(performance.now() - start),
         w: Number(out[0]?.at(-1)?.[0]).toFixed(6),
         expected: target[0].toFixed(6),
@@ -282,6 +337,29 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
       <div className="wr-label">
         <Cpu size={16} />4 local workers · 29,696 examples
       </div>
+      <details>
+        <summary>All supplied shards and both expected training runs</summary>
+        <p>
+          Return a combined gradient. Compare every weight and loss to the
+          centralized calculation within 0.000001. Run 2 reverses the order and
+          drops the first shard after reversal.
+        </p>
+        {(() => {
+          const parts = counts.map((n, id) => shard(id, n));
+          return [parts, parts.slice().reverse().slice(1)].map((group, j) => (
+            <details key={j}>
+              <summary>Case {j + 1} · 24 updates</summary>
+              <pre>
+                {JSON.stringify(
+                  { shards: group, expected: central(group) },
+                  null,
+                  2,
+                )}
+              </pre>
+            </details>
+          ));
+        })()}
+      </details>
       <Lesson
         why={
           recovery

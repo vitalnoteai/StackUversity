@@ -1,3 +1,4 @@
+import { Cases, Requirements } from "../checks";
 import { useState } from "react";
 import { GitBranch, Users } from "lucide-react";
 import { python } from "../../course/stack";
@@ -51,7 +52,7 @@ export function Team({
   const choose = () => {
     if (d.option !== t.plan[0])
       warn(
-        "That plan sacrifices part of the contract. Which input makes the two proposals disagree?",
+        "You chose " + d.option + ". Expected " + t.plan[0] + ". " + t.decision,
       );
     else finish({ plan: d.option, note: d.note, feedback: t.decision });
   };
@@ -143,13 +144,30 @@ export function Team({
           )}
           {canEdit && (
             <>
-              <h3>{i === 4 ? "New client examples" : "Published examples"}</h3>
-              <pre>
-                {(i === 4 ? t.later : t.tests)
-                  .slice(0, 3)
-                  .map(([x, y]) => "solve(" + python(x) + ") → " + python(y))
-                  .join("\n\n")}
-              </pre>
+              <Requirements
+                supplied={
+                  i === 1
+                    ? "A candidate function and its three permitted inputs."
+                    : "The shared policy module, the values of x and the regression you saved."
+                }
+                write={
+                  i === 1
+                    ? "Write assertions inside test(candidate)."
+                    : "Implement solve(x) and return the listed values. Use the policy module if helpful."
+                }
+              />
+              <Cases
+                rows={
+                  i === 1
+                    ? t.tests.slice(0, 3)
+                    : i === 4
+                      ? t.tests.concat(t.later)
+                      : t.tests
+                }
+                input={i === 1 ? "candidate argument" : "solve argument"}
+                format={python}
+                target="Expected return"
+              />
               {i === 1 ? (
                 <p>
                   Write test(candidate) with assertions for at least two
@@ -163,7 +181,7 @@ export function Team({
                     <pre>{suite?.code}</pre>
                   </details>
                   <p>
-                    Keep the import and solve(x). All{" "}
+                    Keep the solve(x) interface. All{" "}
                     {t.tests.length + (i === 4 ? t.later.length : 0)} service
                     cases and your saved regression must pass.
                   </p>
@@ -286,6 +304,11 @@ export function Team({
                     Revision requested. Respond, then return this screen to the
                     reviewer for another decision.
                   </p>
+                  <Requirements
+                    supplied="The previous patch, service inputs and saved regression."
+                    write="Revise the patch in response to the reviewer. Return the results for each call to solve(x)."
+                  />
+                  <Cases rows={t.tests} format={python} />
                   <Lab
                     code={prior.code}
                     draft={d.revision}
@@ -422,12 +445,12 @@ export function Maintenance({
           <pre>{t.helper}</pre>
           <pre>{accepted}</pre>
         </details>
-        <pre>
-          {followups(t, r)
-            .slice(1, 3)
-            .map(([x, y]) => "solve(" + python(x) + ") → " + python(y))
-            .join("\n\n")}
-        </pre>
+        <Cases
+          rows={followups(t, r)}
+          format={python}
+          input="Argument x"
+          target="Expected return"
+        />
         {log["review." + ref] ? (
           <>
             <h3>All six cases passed · +25 XP</h3>

@@ -33,6 +33,7 @@ export function replayPlan(id: string, log: Log) {
       platform: p.platform,
       version: p.revision,
       count: p.specs?.length,
+      rows: p.specs,
       program: !error ? buildProgram(p, "test", p.specs) : undefined,
     };
   });

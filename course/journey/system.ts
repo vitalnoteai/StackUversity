@@ -91,13 +91,17 @@ export type Report = {
   study?: string;
   compat: string[];
 };
-export function harness(id: string, log: Log, working?: Project) {
+export function integrationChecks(
+  id: string,
+  log: Log,
+  working?: Pick<Project, "files">,
+) {
   const last = links.findIndex((x) => x.id === id);
   if (last < 0) throw Error("Unknown Harbor module");
   const replay: {
     key: string;
     src: string;
-    cases: unknown[];
+    cases: unknown[][];
     suite?: string;
   }[] = [];
   const stages = links.slice(0, last + 1).map((a, j) => {
@@ -143,7 +147,11 @@ export function harness(id: string, log: Log, working?: Project) {
   });
   const study = last >= 23 ? log["pass." + tag(4, 21, 1)]?.value?.data : null;
   const graph = suite(log, parseInt(id));
-  const payload = { stages, replay, shifts, study, graph };
+  return { stages, replay, shifts, study, graph };
+}
+export function harness(id: string, log: Log, working?: Project) {
+  const payload = integrationChecks(id, log, working);
+  const { graph } = payload;
   return (
     "import contextlib,os,tempfile,sys,io,pathlib,json,copy,statistics,traceback,math\n" +
     (graph.order.length ? validator + "\n" : "") +
@@ -181,9 +189,10 @@ export function harness(id: string, log: Log, working?: Project) {
                     exec(item['suite'],tests)
                     tests['test'](ctx['solve'])
                     total+=1
-                for raw,expected in item['cases']:
+                for number,(raw,expected) in enumerate(item['cases'],1):
+                    label=item['key']+' regression · case '+str(number)+' · input '+repr(raw)[:210]
                     got=ctx['solve'](copy.deepcopy(raw))
-                    if not same(json.loads(json.dumps(got,allow_nan=False)),expected): return 'A previous check failed in '+label+'. Inspect the saved work before integrating.'
+                    if not same(json.loads(json.dumps(got,allow_nan=False)),expected): return 'A previous check failed in '+label+'. Expected '+repr(expected)[:180]+', received '+repr(got)[:180]+'. Inspect the saved work before integrating.'
                     total+=1
             for stage in bundle['stages']:
                 name=stage['key']
@@ -214,10 +223,10 @@ export function harness(id: string, log: Log, working?: Project) {
                             request,expected=stage['cases'][i]
                             actual=request if stage['compatibility'] else bridge['connect'](dict(arg))
                             if actual!=request:
-                                return label+' · connect.py returned '+repr(actual)[:150]+'. Check the incoming fields '+', '.join(arg)+' and the input format. Keep the return type as text.'
+                                return label+' · connect.py returned '+repr(actual)[:150]+'. Expected '+repr(request)[:160]+'. Check the incoming fields '+repr(arg)[:180]+' and the input format. Keep the return type as text.'
                             got=str(ctx['solve'](actual))
                             if got!=expected:
-                                return label+' · main.py returned '+repr(got)[:120]+'. Check how solve handles the input from connect.py.'
+                                return label+' · main.py returned '+repr(got)[:120]+'. Expected '+repr(expected)[:160]+' on '+repr(actual)[:180]+'. Check how solve handles the input from connect.py.'
                             if linked:
                                 verified=crosscheck(linked,name,actual,got)
                                 graph_count+=verified
@@ -225,9 +234,10 @@ export function harness(id: string, log: Log, working?: Project) {
                             outputs[i].append(got)
                             record[name]=got
                             total+=1
-                        for raw,needed in stage['contract']:
-                            label=name+' project regression'
-                            if str(ctx['solve'](raw))!=needed:return label+' failed. Check main.py on '+repr(raw)[:120]
+                        for number,(raw,needed) in enumerate(stage['contract'],1):
+                            label=name+' project regression · case '+str(number)+' · main.py on '+repr(raw)[:180]
+                            observed=str(ctx['solve'](raw))
+                            if observed!=needed:return label+' expected '+repr(needed)[:180]+', returned '+repr(observed)[:180]
                             total+=1
                         if name=='gain' and bundle.get('study') and not stage['compatibility']:
                             label='your frozen experiment'
@@ -236,7 +246,7 @@ export function harness(id: string, log: Log, working?: Project) {
                             actual=bridge['connect']({'evidence':'SERVE','candidate':line,'control':'0:0'})
                             study=str(ctx['solve'](actual))
                             if actual!=line or study!=format(statistics.mean(a-b for a,b in pairs),'.2f'):
-                                return 'The study result disagrees with your paired observations. Check the sign of the change.'
+                                return 'Study connection expected '+repr(line)[:160]+', got '+repr(actual)[:160]+'. Expected mean '+format(statistics.mean(a-b for a,b in pairs),'.2f')+', got '+repr(study)[:160]+'.'
                             total+=1
                     finally:
                         sys.path[:]=prior_path

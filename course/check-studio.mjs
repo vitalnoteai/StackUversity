@@ -15,6 +15,7 @@ import {
 } from "./projects.ts";
 import { recipes, exampleKit, newProject } from "./deployments.ts";
 import { drills, preflight } from "./flight.ts";
+import { workfile } from "./paths/workfile.ts";
 import { workedFiles, runNative, nativeCases, demoCases } from "./native.ts";
 import * as tf from "@tensorflow/tfjs";
 import * as Y from "yjs";
@@ -56,7 +57,51 @@ async function execute(lang, program) {
   assert.equal(typeof out, "string");
   return out;
 }
+const countLab = workfile({ id: "t04-06" });
+const alternative =
+  "/* count each row */ WITH j AS (SELECT id FROM jobs) SELECT COUNT(1) FROM j";
+assert.equal(await execute("SQL", countLab.run(alternative)), "OK");
+assert.match(await execute("SQL", countLab.run(countLab.source)), /Expected/);
+const countExercise = {
+  lang: "SQL",
+  schema: "CREATE TABLE jobs(id integer, label text)",
+  tests: countLab.cases.map(([jobs, y]) => [{ jobs }, y]),
+  hint: "Count all rows.",
+};
+assert.equal(
+  await execute("SQL", runNative(countExercise, alternative)),
+  "PASS",
+);
+assert.match(
+  await execute("SQL", runNative(countExercise, countLab.source)),
+  /Expected.*Actual/,
+);
+assert.notEqual(await execute("SQL", runNative(countExercise, "")), "PASS");
 const run = (p, cmd, cases) => execute(p.platform, buildProgram(p, cmd, cases));
+for (const [platform, files] of [
+  [
+    "JavaScript",
+    {
+      "main.js": "function solve(x){return x}",
+      "checks.js": "if(solve('a')!=='a')throw Error()",
+    },
+  ],
+  [
+    "Python",
+    {
+      "main.py": "def solve(x):return x",
+      "checks.py": "assert solve('a')=='a'",
+    },
+  ],
+]) {
+  const report = await run({ platform, files, input: "a" }, "test", [
+    ["a", "a"],
+    ["b", "B"],
+    ["c", "C"],
+  ]);
+  assert.match(report, /Case 2.*Expected.*B.*Actual.*b/);
+  assert.match(report, /Case 3.*Expected.*C.*Actual.*c/);
+}
 function validateZip(p) {
   const files = Object.keys(p.files);
   assert(files.every(usableName));

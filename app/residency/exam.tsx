@@ -27,11 +27,13 @@ async function request(data: any): Promise<any> {
 }
 export function Blind({ work, draft: d, update: u, finish }: Props) {
   const i = work.i;
+  const [marks, mark] = useState<{ actual: unknown; expected: number }[]>([]);
   const [status, say] = useState(""),
     [busy, wait] = useState(false);
   const stop = useRef(() => {});
   useEffect(() => () => stop.current(), []);
   async function fresh() {
+    mark([]);
     wait(true);
     say("");
     try {
@@ -44,6 +46,7 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
     }
   }
   function test() {
+    mark([]);
     wait(true);
     say("Running 18 cases on your device…");
     stop.current = execute(
@@ -55,12 +58,23 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
           try {
             outputs = JSON.parse(value);
           } catch {
+            say("No complete submission. " + value.slice(-1200));
+            return;
+          }
+          if (
+            !Array.isArray(outputs) ||
+            outputs.length !== d.form.inputs.length
+          ) {
             say(
-              "The program could not return a complete set of results. Check your Python and return types.",
+              "Return exactly one integer per case. Received an incomplete set of results.",
             );
             return;
           }
-          const { ok } = await request({ i, seed: d.form.seed, outputs });
+          const { ok, mismatches } = await request({
+            i,
+            seed: d.form.seed,
+            outputs,
+          });
           if (ok)
             finish({
               code: d.code,
@@ -71,8 +85,23 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
               attempts: (d.attempts || 0) + 1,
             });
           else {
+            if (!Array.isArray(mismatches)) {
+              say("The grader could not compare this submission. Try again.");
+              return;
+            }
+            mark(
+              outputs.map((actual, index) => ({
+                actual,
+                expected:
+                  mismatches.find((m: any) => m.index === index)?.expected ??
+                  actual,
+              })),
+            );
             say(
-              "The submission did not pass the blind cases. Revisit the contract or draw a new form.",
+              mismatches.length +
+                " of " +
+                outputs.length +
+                " cases failed. Compare the marked rows with your rule.",
             );
             u({ attempts: (d.attempts || 0) + 1 });
           }
@@ -91,9 +120,9 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
         Individual examination · {areas[i]}
       </div>
       <p>
-        Work unaided. The examiner supplies fresh inputs. Expected outputs stay
-        on the server. The Python runner sends the results for grading. Your
-        submitted work is saved privately for a separate oral examination.
+        Work unaided. All inputs are shown below. After a complete attempt,
+        failed rows show the expected and actual results. Your submitted work is
+        saved privately for a separate oral examination.
       </p>
       {d.form ? (
         <>
@@ -105,6 +134,37 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
               integer.
             </p>
           </div>
+          <details key={marks.length} open={marks.length > 0}>
+            <summary>
+              Supplied inputs · {d.form.inputs.length} cases in run order
+            </summary>
+            {d.form.inputs.map((rows: unknown, j: number) => {
+              const m = marks[j];
+              return (
+                <div key={j} className="st-sample">
+                  <small>Case {j + 1} · solve(x)</small>
+                  <code
+                    style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                  >
+                    {JSON.stringify(rows)}
+                  </code>
+                  {m && (
+                    <span>
+                      {m.actual === m.expected
+                        ? "Passed · " + m.expected
+                        : "Failed · Expected " +
+                          m.expected +
+                          ", returned " +
+                          JSON.stringify(m.actual) +
+                          (Number.isInteger(m.actual)
+                            ? ". Recheck how the rule applies to these rows."
+                            : ". Return an integer.")}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </details>
           <div className="wr-field">
             <Editor
               label="answer.py"
@@ -115,7 +175,11 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
               maxLength={4000}
               value={d.code ?? ""}
               disabled={busy}
-              write={(code) => u({ code })}
+              write={(code) => {
+                mark([]);
+                say("");
+                u({ code });
+              }}
             />
           </div>
           <Note

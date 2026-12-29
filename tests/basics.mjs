@@ -85,19 +85,37 @@ for (const b of basics) {
   const grade = (src) => run(checkEdit(b, src));
   assert.equal(grade(fixes[b.key]), "PASS", b.key);
   assert.notEqual(grade(b.starter), "PASS", b.key);
-  if (basics.indexOf(b) >= 6)
-    assert.notEqual(
-      grade("print(" + JSON.stringify(b.target) + ")"),
-      "PASS",
-      b.key,
+  // A constant is correct only if every listed input has that same target.
+  const constant = grade("print(" + JSON.stringify(b.target) + ")");
+  const matchesEveryCase = (b.cases ?? []).every(([, y]) => y === b.target);
+  assert.equal(constant === "PASS", matchesEveryCase, b.key);
+  if (b.key === "repair") {
+    assert.equal(grade('print("Open", sum([staffed, -used]))'), "PASS");
+    const partial = grade('print("Open", 5 // (staffed - used))');
+    assert.match(partial, /Case 2 of 3.*ZeroDivisionError on line 1/);
+    assert.match(partial, /Case 3 of 3.*Actual 'Open 0'/);
+    const result = grade(
+      'staffed = 8\nused = 3\nfree = staffed - used\nprint("Open", free)',
     );
+    for (const text of [
+      "Case 1 of 3",
+      "Case 2 of 3",
+      "Case 3 of 3",
+      "Expected 'Open 0'",
+      "Expected 'Open 9'",
+      "Actual 'Open 5'",
+      "Line 1 sets staffed",
+      "Line 2 sets used",
+    ])
+      assert(result.includes(text), text + " " + result);
+  }
   assert.match(grade('print("broken"'), /SyntaxError on line 1/);
   assert(b.change.length > 35 && b.tip.length > 50 && b.hint.length > 30);
 }
 console.log(
   "PASS",
   basics.length,
-  "Python grammar lessons, runnable comparisons, starter failures, successful edits, method checks and",
+  "Python grammar lessons, runnable comparisons, starter failures, successful edits, output-only grading and",
   forms,
   "quiz variants",
 );

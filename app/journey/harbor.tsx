@@ -1,4 +1,7 @@
 "use client";
+import { Cases } from "../checks";
+import { integrationChecks } from "../../course/journey/system";
+import { replayPlan } from "../../course/journey/originals";
 import { GraphFiles } from "./ontology";
 import { useEffect, useState, useRef } from "react";
 import { Boxes, CheckCircle2, Layers3, Play, ShieldCheck } from "lucide-react";
@@ -32,6 +35,82 @@ function Selector({ i, pick }: { i: number; pick: (n: number) => void }) {
         ))}
       </select>
     </label>
+  );
+}
+function ReplayCases({ id, log }: { id: string; log: Log }) {
+  const [visible, show] = useState(false);
+  // Supply only the current editing slot. Earlier modules use the same version selection as Run tests.
+  const checks = visible
+    ? integrationChecks(id, log, { files: {} })
+    : undefined;
+  return (
+    <details onToggle={(e) => show(e.currentTarget.open)}>
+      <summary>
+        Every integration test · module inputs, outputs and saved checks
+      </summary>
+      {checks && (
+        <>
+          {checks.stages.map((m) => (
+            <details key={m.id}>
+              <summary>
+                {m.key} · {m.cases.length} dispatch cases and{" "}
+                {m.contract.length} project cases
+              </summary>
+              <Cases
+                rows={m.cases.map(([line, out], j) => [
+                  inputsAt(m.id, j),
+                  { line, out },
+                ])}
+                input="Incoming state"
+                target="Expected connect line and solve output"
+                open={false}
+              />
+              <Cases
+                rows={m.contract}
+                label="Project regression"
+                input="Input line"
+                target="Expected return"
+                open={false}
+              />
+            </details>
+          ))}
+          {checks.replay.map((r) => (
+            <div key={r.key}>
+              <Cases
+                rows={r.cases}
+                label={r.key + " · saved implementation"}
+                open={false}
+              />
+              {r.suite && (
+                <details>
+                  <summary>{r.key} · saved regression</summary>
+                  <pre>{r.suite}</pre>
+                </details>
+              )}
+            </div>
+          ))}
+          {checks.study && (
+            <details>
+              <summary>
+                Saved study · mean of paired differences to two decimals
+              </summary>
+              <pre>{JSON.stringify(checks.study)}</pre>
+            </details>
+          )}
+          {id.includes("-cap-") &&
+            replayPlan(id, log).map((r) =>
+              r.rows?.length ? (
+                <Cases
+                  key={r.title}
+                  rows={r.rows}
+                  label={r.title + " · original release"}
+                  open={false}
+                />
+              ) : null,
+            )}
+        </>
+      )}
+    </details>
   );
 }
 export function Connection({
@@ -88,6 +167,7 @@ export function Connection({
           <GraphFiles log={log} through={node.si + 1} />
         </>
       )}
+      <ReplayCases id={node.id} log={log} />
       <Selector i={i} pick={pick} />
       <div className="jr-sample">
         <small>Incoming state</small>

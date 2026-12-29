@@ -1,3 +1,8 @@
+import { difference } from "../course/feedback";
+import { Cases } from "./checks";
+import { execute } from "./lab";
+import { workfile } from "../course/paths/workfile";
+import { useEffect } from "react";
 import { Figure } from "./operations";
 import { useRef, useState } from "react";
 import { type Objective } from "../course/paths/program";
@@ -231,9 +236,12 @@ export function ToolLesson({
         "” before reading “" +
         g.steps[2] +
         "”.";
-    set(["Try again. " + hints]);
+    set([difference(correct, progress.answer) + " " + hints]);
     save({ retries: (progress.retries || 0) + 1 });
   };
+  const stopQuery = useRef(() => {});
+  useEffect(() => () => stopQuery.current(), []);
+  const query = o.id === "t04-06" ? workfile(o) : undefined;
   const grade = (v: Result) => {
     const misses = diagnose(o, index, v, legacy);
     if (misses.length) {
@@ -371,7 +379,11 @@ export function ToolLesson({
                     save({ retries: (progress.retries || 0) + 1 }, attempt);
                     focus(2);
                     set([
-                      "Revisit “" +
+                      "You selected “" +
+                        v +
+                        "”. Expected “" +
+                        previous +
+                        "”. Revisit “" +
                         g.steps[1] +
                         "”. " +
                         (g.hint ||
@@ -412,9 +424,30 @@ export function ToolLesson({
             className="st-review"
             onSubmit={(e) => {
               e.preventDefault();
-              correctAnswer(o, progress.answer || "") ? pass() : wrong();
+              if (query?.run) {
+                wait(true);
+                stopQuery.current = execute(
+                  "SQL",
+                  query.run(progress.answer || ""),
+                  (result) => {
+                    wait(false);
+                    if (current.current.progress !== progress) return;
+                    if (result === "OK") pass();
+                    else set([result]);
+                  },
+                );
+              } else correctAnswer(o, progress.answer || "") ? pass() : wrong();
             }}
           >
+            {query?.cases && (
+              <>
+                <p>
+                  Supply a SELECT query. Any query that returns the expected
+                  count for each jobs(id, label) dataset passes.
+                </p>
+                <Cases rows={query.cases} />
+              </>
+            )}
             <label>
               Your answer
               <input
@@ -424,6 +457,7 @@ export function ToolLesson({
                 spellCheck={false}
                 autoCapitalize="off"
                 maxLength={180}
+                disabled={loading}
                 value={progress.answer ?? ""}
                 onChange={(e) => {
                   set([]);
@@ -431,7 +465,10 @@ export function ToolLesson({
                 }}
               />
             </label>
-            <button disabled={!progress.answer?.trim()} className="primary">
+            <button
+              disabled={loading || !progress.answer?.trim()}
+              className="primary"
+            >
               Check answer
             </button>
           </form>
@@ -462,14 +499,43 @@ export function ToolLesson({
               solution.
             </p>
           )}
-          <small>Pathway challenge · {lab.title}</small>
+          <small>
+            Pathway challenge · Case {index + 1} of 2 · {lab.title}
+          </small>
           <h3>{page === 2 ? "Repair the result" : "New input"}</h3>
           <p>{lab.rule}</p>
           {page === 2 && (
             <div className="jr-note">Worked example · {lab.example}</div>
           )}
+          <h3>What’s supplied</h3>
           <Figure title={lab.title} input={lab.input} />
           <code className="lesson-case">{lab.input}</code>
+          <p>
+            <b>What to write</b> · Fill the named fields for case {index + 1}.
+            Preserve spelling and leading zeros in identifiers. Use numbers
+            without units for numeric fields.
+          </p>
+          <details className="steps">
+            <summary>Both test cases · inputs and expected fields</summary>
+            {[0, 1].map((i) => {
+              const row = incident(o, i, legacy);
+              return (
+                <div key={i} className="st-sample">
+                  <small>
+                    Case {i + 1} · {row.title}
+                  </small>
+                  <code className="lesson-case">{row.input}</code>
+                  <p>{row.rule}</p>
+                  <small>Expected fields</small>
+                  {Object.entries(row.expected).map(([k, v]) => (
+                    <code key={k}>
+                      {k} = {JSON.stringify(v)}
+                    </code>
+                  ))}
+                </div>
+              );
+            })}
+          </details>
           <form
             className="st-review"
             onSubmit={(e) => {

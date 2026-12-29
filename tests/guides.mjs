@@ -72,6 +72,11 @@ for (const o of objectives) {
     for (const k in expected) {
       const bad = { ...expected, [k]: "incorrect" };
       assert.equal(diagnose(o, i, bad).length, 1);
+      assert(
+        diagnose(o, i, bad)[0].includes(JSON.stringify(String(expected[k]))) &&
+          diagnose(o, i, bad)[0].includes("incorrect"),
+        o.id + " " + k,
+      );
       delete bad[k];
       assert.equal(diagnose(o, i, bad).length, 1);
     }

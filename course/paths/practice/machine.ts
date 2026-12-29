@@ -19,6 +19,7 @@ export type Model = {
   check: (s: State) => boolean;
   starter: string;
   stage: number;
+  cases?: readonly (readonly [State, number])[];
   wholeLine?: boolean;
   checkTrace?: (states: State[]) => void;
 };

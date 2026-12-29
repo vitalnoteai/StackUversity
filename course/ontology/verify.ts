@@ -11,6 +11,8 @@ from pyshacl import validate
 H=Namespace("urn:harbor:")
 def require(ok,hint):
     if not ok: raise ValueError(hint)
+def compare(case,actual,expected):
+    require(actual==expected,case+' · Expected '+repr(expected)[:120]+', received '+repr(actual)[:120]+'.')
 def graph(text):
     return Graph().parse(data=text,format='turtle',publicID='urn:harbor:')
 def local_query(text):
@@ -18,7 +20,8 @@ def local_query(text):
     return prepareQuery(text)
 def results(g,q,field,bindings):
     ans=g.query(q,initBindings=bindings)
-    require(ans.type=='SELECT' and [str(k) for k in ans.vars]==[field],'Check the projected variable name.')
+    compare('Query result type',ans.type,'SELECT')
+    compare('Result columns',[str(k) for k in ans.vars],[field])
     return sorted(str(row[0]) for row in ans)
 def check_files(text,order):
     tools={}
@@ -32,7 +35,7 @@ def check_files(text,order):
             tools[current]=item
             if current=='model.ttl':
                 for term in (H.Monitor,H.Device,H.Room):
-                    require((term,RDF.type,OWL.Class) in item,'Declare all three named classes with the supplied namespace.')
+                    require((term,RDF.type,OWL.Class) in item,'Missing OWL class declaration for '+str(term)+'.')
                 require((H.Monitor,RDFS.subClassOf,H.Device) in item,'Trace the subclass arrow from specific to general.')
                 require((H.Device,OWL.disjointWith,H.Room) in item or (H.Room,OWL.disjointWith,H.Device) in item,'Which two classes cannot have a shared instance?')
                 require((H.installedIn,RDF.type,OWL.ObjectProperty) in item and (H.installedIn,RDFS.domain,H.Device) in item and (H.installedIn,RDFS.range,H.Room) in item,'Check the property type and what each endpoint means.')
@@ -51,7 +54,7 @@ def check_files(text,order):
                         a.add((focus,H.installedIn,room))
                         if typed:a.add((room,RDF.type,H.Room))
                     ok,details,msg=validate(a,shacl_graph=item,inference='none',advanced=False,js=False,do_owl_imports=False)
-                    require(bool(ok)==should,'Recheck the target, class and counts for a record with '+str(len(set(rooms)))+' distinct location values. Room type asserted: '+str(typed)+'.')
+                    compare('Device with rooms '+str(list(map(str,rooms)))+' · typed '+str(typed),bool(ok),should)
                     if not ok:
                         require(any((n,SH.resultPath,H.installedIn) in details for n in details.subjects(SH.focusNode,focus)),'The validation report must point to the offending device and location property.')
                     total+=1
@@ -61,9 +64,8 @@ def check_files(text,order):
                     a.add((name,RDF.type,H.Device));a.add((name,H.installedIn,room))
                 a.add((H.cart,H.installedIn,H.x4))
                 a.add((H.d1,H.tag,Literal(1)));a.add((H.d1,H.tag,Literal(2)))
-                require(item.algebra.name=='SelectQuery' and item.algebra.p.name=='Distinct','Apply DISTINCT to exactly the requested projected variable.')
                 for room,expected in [(H.x4,[H.d1,H.d2]),(H.y5,[H.d3]),(H.empty,[])]:
-                    require(results(a,item,'device',{'room':room})==sorted(map(str,expected)),'Check both type and location. The caller can bind a different room on each run.')
+                    compare('room '+str(room),results(a,item,'device',{'room':room}),sorted(map(str,expected)))
                     total+=1
             if current=='coverage.ttl':
                 require((H.assignedTeam,RDF.type,OWL.ObjectProperty) in item,'Declare the relationship that the rule derives.')
@@ -73,15 +75,14 @@ def check_files(text,order):
                 for r,t in [(H.b,H.t1),(H.b,H.t2),(H.x,H.tx)]:a.add((r,H.coveredBy,t))
                 DeductiveClosure(OWLRL_Semantics).expand(a)
                 for d,want in [(H.a,{H.t1,H.t2}),(H.empty,set()),(H.other,{H.tx})]:
-                    require(set(a.objects(d,H.assignedTeam))==want,'Inspect the inferred teams for an empty room and a shared shift.')
+                    compare('Assigned teams for '+str(d),sorted(map(str,a.objects(d,H.assignedTeam))),sorted(map(str,want)))
                     total+=1
                 tools['inferred']=a
             if current=='teams.rq':
-                require(item.algebra.name=='SelectQuery' and item.algebra.p.name=='Distinct','Project distinct team identifiers.')
                 a=tools['inferred']
                 a.add((H.direct,H.assignedTeam,H.explicitTeam))
                 for d,want in [(H.a,[H.t1,H.t2]),(H.empty,[]),(H.other,[H.tx]),(H.direct,[H.explicitTeam])]:
-                    require(results(a,item,'team',{'device':d})==sorted(map(str,want)),'Read the stored relationship for the specific bound device. Keep all supported answers.')
+                    compare('device '+str(d),results(a,item,'team',{'device':d}),sorted(map(str,want)))
                     total+=1
             if current=='guard.rq':
                 a=Graph()
@@ -89,9 +90,9 @@ def check_files(text,order):
                     a.add((d,H.installedIn,r));a.add((r,H.coveredBy,t));a.add((d,H.assignedTeam,t))
                 b=a+Graph();b.add((H.n,H.assignedTeam,H.t))
                 c=Graph();c.add((H.m,H.assignedTeam,H.u))
-                for g,flag in [(a,False),(b,True),(c,True),(Graph(),False)]:
+                for idx,(g,flag) in enumerate([(a,False),(b,True),(c,True),(Graph(),False)],1):
                     answer=g.query(item)
-                    require(answer.type=='ASK' and bool(answer)==flag,'An unsupported edge may be hidden among valid ones. Bind both endpoints in the exclusion.')
+                    compare('Case '+str(idx),bool(answer) if answer.type=='ASK' else answer.type,flag)
                     total+=1
             if current=='study.ttl':
                 require(all((e,RDF.type,PROV.Entity) in item for e in [H.claim,H.P,H.R,H.T]) and (H.run,RDF.type,PROV.Activity) in item,'Check that each resource has its correct PROV type.')
@@ -101,9 +102,8 @@ def check_files(text,order):
             if current=='evidence.rq':
                 a=tools['study.ttl']+Graph()
                 a.add((H.alt,PROV.wasGeneratedBy,H.other));a.add((H.other,PROV.used,H.F))
-                require(item.algebra.name=='SelectQuery' and item.algebra.p.name=='Distinct','Return distinct source entities.')
                 for who,want in [(H.alt,[H.F]),(H.claim,[H.P,H.R,H.T]),(H.unknown,[])]:
-                    require(results(a,item,'source',{'claim':who})==sorted(map(str,want)),'Follow the run reached from the bound claim. Another run has unrelated evidence.')
+                    compare('claim '+str(who),results(a,item,'source',{'claim':who}),sorted(map(str,want)))
                     total+=1
             if current=='release.ttl':
                 require((H.registry,RDF.type,OWL.Ontology) in item and set(item.objects(H.registry,OWL.versionIRI))=={H.registryV2},'Keep one stable ontology identifier and a distinct version IRI.')

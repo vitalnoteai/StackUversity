@@ -127,6 +127,30 @@ for (const [index, n] of path.entries()) {
   }
   if (!n.work) {
     const start = renderLesson(n, routeLog);
+    const expectedCount = n.native
+      ? n.native.tests.length - 2
+      : (n.warm?.tests.length ??
+        n.practical?.tests.length ??
+        (n.part === "implement"
+          ? n.skill.tests.length +
+            (routeLog["pass." + n.skill.s + "-" + n.skill.key + "-test"]?.value
+              ?.code
+              ? 3
+              : 0)
+          : n.part === "test"
+            ? 3
+            : 0));
+    if (expectedCount) {
+      assert(
+        start.includes("What’s supplied") && start.includes("What to write"),
+        n.id,
+      );
+      assert.equal(
+        (start.match(/data-test-case=/g) || []).length,
+        expectedCount,
+        n.id + " visible cases",
+      );
+    }
     if (n.kind === "level" && n.tests[0]?.primer) {
       assert(
         start.includes("Parts of this example") &&
@@ -157,6 +181,11 @@ for (const [index, n] of path.entries()) {
           quiz.includes("New line") &&
           !quiz.includes('enterKeyHint="done"'),
         n.id,
+      );
+      assert.equal(
+        (edit.match(/data-test-case=/g) || []).length,
+        n.tests[0].primer.cases?.length ?? 1,
+        n.id + " edit cases",
       );
       assert(
         edit.includes("Required output") &&
@@ -360,6 +389,11 @@ for (let i = 0; i < 6; i++) {
   assert(!fresh.answers && fresh.inputs.length === 18);
   const { answers } = makeForm(i, fresh.seed);
   assert((await send(exam, { i, seed: fresh.seed, outputs: answers })).ok);
+  const incorrect = answers.slice();
+  incorrect[17]++;
+  const report = await send(exam, { i, seed: fresh.seed, outputs: incorrect });
+  assert.equal(report.ok, false);
+  assert.deepEqual(report.mismatches, [{ index: 17, expected: answers[17] }]);
   assert(!(await send(exam, { i, seed: fresh.seed, outputs: [2] })).ok);
 }
 await send(exam, { i: 0 }, 403, "https://other.invalid");

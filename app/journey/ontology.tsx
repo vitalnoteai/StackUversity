@@ -1,4 +1,6 @@
 "use client";
+import { Cases, Requirements } from "../checks";
+import { graphCases } from "../../course/ontology/checks";
 import { useState } from "react";
 import {
   FileCode2,
@@ -142,7 +144,26 @@ export function OntologyLab({
             {f.name}
           </div>
           <h2>Change the graph</h2>
-          <p>{f.task}</p>
+          <Requirements
+            supplied={
+              "Local graphs and bindings below, plus earlier saved files. The editor starts from " +
+              f.name +
+              "."
+            }
+            write={f.task}
+          />
+          {files
+            .slice(0, position + 1)
+            .reverse()
+            .map((row) => (
+              <details key={row.key} className="steps">
+                <summary>
+                  {row.name} · {graphCases[row.name].length} cases
+                </summary>
+                <p>{row.checks}</p>
+                <Cases rows={graphCases[row.name]} open />
+              </details>
+            ))}
           {position > 0 && <GraphFiles log={log} through={f.s} />}
           <Lab
             code={f.starter}

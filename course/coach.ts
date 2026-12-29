@@ -183,7 +183,7 @@ export const labGuides: Record<string, [string, string]> = {
   ],
   lab23: [
     "Preserve the file’s existing contents, write one complete new line and close the file before reading the new count.",
-    "A line count can be correct even when the file is wrong. The checks also inspect the saved content.",
+    "A count can be correct even when the file is wrong. Check the file contents yourself after the count passes.",
   ],
   lab24: [
     "Try the conversion. Give an invalid value its own path and keep unexpected failures visible.",
@@ -211,7 +211,7 @@ export function action(n: Entry) {
   if (n.part === "test")
     return "Keep the test(candidate) header. Write indented assertions for at least two different inputs below, including the failing case. Run tests to check both implementations.";
   if (n.part === "implement")
-    return "Edit the body of solve(x). Return a value for each input and choose Run tests. Hidden inputs check that your rule generalizes.";
+    return "Edit the body of solve(x). Return a value for each input and choose Run tests. Check the rule against every listed input.";
   if (n.part === "field")
     return "Predict what your saved code will return. Run the comparison and record what the result tells you.";
   if (n.practical)

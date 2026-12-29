@@ -6,6 +6,7 @@ export type Workfile = {
   source: string;
   engine?: "Python" | "JavaScript" | "SQL";
   run?: (source: string) => string;
+  cases?: unknown[][];
   check?: (source: string) => string[];
   compare?: string;
 };
@@ -27,10 +28,18 @@ export function evaluateLedger(source: string, qty: number) {
     return ["Use a JSON object."];
   if (response.units !== qty + 5)
     issues.push(
-      "Sum the first paid row for each literal ID. Count the paid 02 after its void.",
+      "Expected units " +
+        (qty + 5) +
+        ", received " +
+        JSON.stringify(response.units) +
+        ". Count each literal ID once, including paid 02 after its void.",
     );
   if (JSON.stringify(response.conflicts) !== '["01"]')
-    issues.push("Preserve zero padding. Report each changed quantity once.");
+    issues.push(
+      'Expected conflicts ["01"], received ' +
+        JSON.stringify(response.conflicts) +
+        ". Preserve zero padding.",
+    );
   if (Object.keys(response).some((k) => !["units", "conflicts"].includes(k)))
     issues.push("Remove fields outside the output schema.");
   return issues;
@@ -201,6 +210,21 @@ export function workfile(o: Objective): Workfile | undefined {
   const p = o.id.split("-")[0],
     j = Number(o.id.slice(-2));
   const qty = 2 + j;
+  const jobs = [0, 3, 7];
+  const calls = [
+    [4, 2, true],
+    [0, qty, true],
+    [qty, 0, false],
+    [13, qty, false],
+    [19, qty, true],
+  ] as const;
+  const actions = [
+    ["viewer", "01", "denied", 0],
+    ["editor", "01", "saved", 1],
+    ["editor", "01", "duplicate", 1],
+    ["viewer", "01", "denied", 1],
+    ["editor", "1", "saved", 2],
+  ];
   if (["t07", "x01"].includes(p) && !["x01-13", "x01-14"].includes(o.id))
     return {
       title: "Compare two responses",
@@ -208,6 +232,10 @@ export function workfile(o: Objective): Workfile | undefined {
       instructions:
         "Run the same brief through two simulated answers. Both contain mistakes. Edit the answers here. Compare failures, improve the brief and test again.",
       compare: brief(qty),
+      cases: ["A", "B"].map((k) => [
+        "Response " + k + " to the supplied ledger",
+        { units: qty + 5, conflicts: ["01"] },
+      ]),
       source: pretty({ units: qty + 3, conflicts: ["01"] }),
       check: (s) => evaluateLedger(s, qty),
     };
@@ -259,6 +287,10 @@ export function workfile(o: Objective): Workfile | undefined {
     return {
       title: "Run on SQLite",
       name: "jobs.sql",
+      cases: jobs.map((n) => [
+        Array.from({ length: n }, (_, i) => [i, i % 2 ? "held" : null]),
+        [[n]],
+      ]),
       engine: "SQL",
       instructions:
         "Count every job, including those with a NULL label. Write one SELECT on jobs(id, label). Run it against three tables. An empty table should yield one row containing 0.",
@@ -267,15 +299,20 @@ export function workfile(o: Objective): Workfile | undefined {
  try{
  const SQL=await initSqlJs({wasmBinary:new Uint8Array(data.bytes[0])});
  const text=${JSON.stringify(s)};
- if(!/^\\s*select\\b/i.test(text)||text.trim().replace(/;$/,"").includes(";")) throw Error("Use a single SELECT.");
  const results=[];
- for(const n of [0,3,7]){
+ for(const n of ${JSON.stringify(jobs)}){
  const db=new SQL.Database();
  db.run("CREATE TABLE jobs(id integer, label text)");
  for(let i=0;i<n;i++)db.run("INSERT INTO jobs VALUES (?,?)",[i,i%2?"held":null]);
  db.run("PRAGMA query_only=ON");
- const rows=db.exec(text);
- if(rows.length!==1||JSON.stringify(rows[0].values)!==JSON.stringify([[n]])) results.push("For "+n+" jobs, returned "+JSON.stringify(rows[0]?.values)+". Count rows, including NULLs.");
+ let rows;
+ for(const statement of db.iterateStatements(text)){
+   if(rows||!statement.getColumnNames().length)throw Error("Return one read-only result set.");
+   rows=[];
+   while(statement.step())rows.push(statement.get());
+ }
+ if(!rows)throw Error("No result set. Enter one read-only query.");
+ if(JSON.stringify(rows)!==JSON.stringify([[n]])) results.push("For "+n+" jobs, returned "+JSON.stringify(rows).slice(0,160)+". Expected [["+n+"]]. Count rows, including NULLs.");
  db.close();
  }
  self.postMessage(results.join("\\n")||"OK")
@@ -290,6 +327,10 @@ export function workfile(o: Objective): Workfile | undefined {
       title: "Repair the handler and its regression",
       engine: "Python",
       name: "handler.py",
+      cases: calls.map(([a, b, c]) => [
+        "apply(" + a + ", " + b + ", " + (c ? "True" : "False") + ")",
+        c ? a : a + b,
+      ]),
       instructions:
         "Preserve the function signatures. A retry returns saved even when qty changes. A new request adds qty. Implement regression(fn) so it raises AssertionError on the original defect and accepts a correct function. The runner also tries zero and a changed quantity.",
       source:
@@ -301,9 +342,12 @@ def _oracle(a,b,seen):
     return a if seen else a+b
 def _repeat(a,b,seen):
     return a+b
-for args in [(4,2,True),(0,${qty},True),(${qty},0,False),(13,${qty},False),(19,${qty},True)]:
-    assert apply(*args) == _oracle(*args), f"{args} expected {_oracle(*args)}, got {apply(*args)}"
-regression(_oracle)
+for args in [${calls.map(([a, b, c]) => "(" + a + "," + b + "," + (c ? "True" : "False") + ")").join(",")}]:
+    result=apply(*args)
+    assert result == _oracle(*args), f"{args} expected {_oracle(*args)}, got {result}"
+try:
+    regression(_oracle)
+except AssertionError: raise AssertionError("Your regression rejected a correct retry. Check both the saved amount and seen flag.") from None
 try:
     regression(_repeat)
 except AssertionError:
@@ -319,6 +363,10 @@ else:
     return {
       title: "Replay the role and retry contract",
       name: "save.js",
+      cases: actions.map(([role, key, result, size]) => [
+        { role, key },
+        { result, size },
+      ]),
       engine: "JavaScript",
       instructions:
         "Edit save in the local JavaScript action. Return denied before any write for viewers. For editors, return duplicate if the text ID exists. Otherwise add it to the Set and return saved. Replay a timeout without writing twice.",
@@ -330,7 +378,7 @@ else:
       run: (s) => `self.onmessage=()=>{try{
  ${s}
  const rows=new Set(), trace=[];
- for(const [role,key,result,n] of [["viewer","01","denied",0],["editor","01","saved",1],["editor","01","duplicate",1],["viewer","01","denied",1],["editor","1","saved",2]]){
+ for(const [role,key,result,n] of ${JSON.stringify(actions)}){
  const got=save(rows,role,key)
  if(got!==result||rows.size!==n||(n>0&&!rows.has("01"))||(n===2&&!rows.has("1")))trace.push(role+" "+key+" → "+got+" with "+rows.size+" rows, expected "+result+" with "+n+".")
  }

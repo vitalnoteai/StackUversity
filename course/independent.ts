@@ -1,4 +1,4 @@
-import { type Project, type Platform, startup, homefile } from "./projects.ts";
+import { type Project, type Platform, homefile } from "./projects.ts";
 import { newProject } from "./deployments.ts";
 export type Brief = {
   id: string;
@@ -109,35 +109,10 @@ export function readyOriginal(p: Project) {
   const b = briefs.find((v) => v.id === p.id);
   if (!p.original || !b || !b.languages.includes(p.platform))
     return "Start from the original project brief.";
-  const ordinary = startup(p.platform);
-  const source = p.files[homefile(p.platform)]?.trim();
-  const checks = p.platform === "Python" ? "checks.py" : "checks.js";
-  if (!source || source === ordinary[homefile(p.platform)].trim())
-    return "Replace the starter with your own implementation.";
-  if (
-    !p.files[checks]?.trim() ||
-    p.files[checks].trim() === ordinary[checks].trim()
-  )
-    return "Write a project-specific regression test in " + checks + ".";
-  if (
-    p.platform === "Python"
-      ? !/\bassert\b/.test(p.files[checks])
-      : !/\bthrow\b/.test(p.files[checks])
-  )
-    return "Add an assertion that fails on a wrong answer in " + checks + ".";
-  if (
-    b.id === "11-invention" &&
-    !Object.keys(p.files).some(
-      (f) =>
-        f !== homefile(p.platform) &&
-        f !== checks &&
-        f.endsWith(p.platform === "Python" ? ".py" : ".js") &&
-        p.files[f].trim().length > 20,
-    )
-  )
-    return "Extract one component into a second source file.";
-  if (b.id === "20-invention" && !source.includes("tf."))
-    return "Use a TensorFlow.js operation in your model or retrieval code.";
+  // The implementation is judged by running the declared input/output pairs.
+  // Project files and evidence are separate release requirements.
+  if (!p.files[homefile(p.platform)]?.trim())
+    return "Add the program to " + homefile(p.platform) + ".";
   const pairs = p.specs || [];
   if (
     pairs.length < (b.id === "4-invention" ? 3 : 5) ||

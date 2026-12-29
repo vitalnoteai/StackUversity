@@ -1,4 +1,5 @@
-"use client";
+import { difference } from "../course/feedback";
+("use client");
 import { Editor } from "./editor";
 import { Beginner, EditCheck } from "./primer";
 import { Grammar } from "./grammar";
@@ -494,7 +495,13 @@ export function Play({
                         {exam && <h3>{l.title}</h3>}
                         <h2>{taskText}</h2>
                         <div className="check-instruction">
-                          <b>How to answer</b>
+                          <b>What’s supplied</b>
+                          <div>
+                            {reviewPatch
+                              ? "The candidate cases and the code to review."
+                              : "The example below is the input for this check."}
+                          </div>
+                          <b>How to answer · What to write</b>
                           {instruction}
                           {normal && node.si === 0 && (
                             <details>
@@ -589,7 +596,9 @@ export function Play({
                           {fail && (
                             <div role="alert" className="warn">
                               <CircleAlert size={20} />
-                              <span>{formatHint()}</span>
+                              <span>
+                                {difference(p.answer, typed)} {formatHint()}
+                              </span>
                             </div>
                           )}
                           <button className="primary" disabled={!typed.trim()}>

@@ -102,11 +102,29 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
     );
   };
   const check = () => {
-    const bad = pins.find(([p, n]) => citations[p] !== n);
-    if (bad) return show(bad[0] + " · " + bad[2]);
+    const bad = pins.filter(([p, n]) => citations[p] !== n);
+    if (bad.length)
+      return show(
+        bad
+          .map(
+            ([p, n, why]) =>
+              p +
+              " · expected line " +
+              n +
+              ", selected " +
+              (citations[p] ?? "none") +
+              ". " +
+              why,
+          )
+          .join(" "),
+      );
     if (d.answer !== t.claim)
       return show(
-        "Read the operands in each selected line. What can those lines establish directly?",
+        "Your claim was " +
+          d.answer +
+          ". The selected source lines establish " +
+          t.claim +
+          ".",
       );
     finish({
       answer: d.answer,
@@ -255,6 +273,17 @@ export function Reader({ work, draft: d, update: u, finish }: Props) {
           </>
         )}
       </div>
+      <details>
+        <summary>Supplied source files · {pins.length} citation checks</summary>
+        {pins.map(([path, , why]) => (
+          <p key={path}>
+            {path} · {why}
+          </p>
+        ))}
+        <p>
+          Choose one source line per file and the claim those lines support.
+        </p>
+      </details>
       <h3>Which claim can you defend?</h3>
       <Choice
         items={[t.claim, ...t.alternatives]}

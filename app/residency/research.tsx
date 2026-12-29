@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { FlaskConical } from "lucide-react";
 import {
   interval,
+  experiment,
   program,
   schedule,
   verdicts,
@@ -87,6 +88,40 @@ function Table({ data, plan }: { data: number[][]; plan: Plan }) {
     </div>
   );
 }
+function StudyInputs({
+  plan,
+  shifted,
+  expected,
+}: {
+  plan: Plan;
+  shifted: boolean;
+  expected?: number[][];
+}) {
+  const jobs: unknown[] = [];
+  const baseline = experiment(
+    shifted ? (plan.seed ^ 0xa37280c) >>> 0 : plan.seed,
+    plan.n,
+    plan.baseline,
+    shifted,
+    (job) => {
+      jobs.push(job);
+      return 0;
+    },
+  );
+  return (
+    <>
+      {baseline.map(([b], j) => (
+        <details key={j}>
+          <summary>
+            Shift {j + 1} · baseline {b}
+            {expected && " · expected pair " + JSON.stringify(expected[j])}
+          </summary>
+          <pre>{JSON.stringify(jobs.slice(18 * j, 18 * j + 18), null, 2)}</pre>
+        </details>
+      ))}
+    </>
+  );
+}
 export function Research({
   work,
   draft: d,
@@ -141,7 +176,22 @@ export function Research({
               JSON.stringify(i === 2 ? base.data : shift.data)
           )
             throw Error(
-              "Replay differs. Revisit the policy and check for uncontrolled randomness.",
+              (() => {
+                const expected = i === 2 ? base.data : shift.data;
+                const j = data.findIndex(
+                  (row: unknown, k: number) =>
+                    JSON.stringify(row) !== JSON.stringify(expected[k]),
+                );
+                return (
+                  "Replay differed on shift " +
+                  (j + 1) +
+                  ". Expected " +
+                  JSON.stringify(expected[j]) +
+                  ", got " +
+                  JSON.stringify(data[j]) +
+                  ". Check for uncontrolled randomness."
+                );
+              })(),
             );
           set(data);
         } catch (e) {
@@ -191,7 +241,11 @@ export function Research({
   const validate = () => {
     if (d.decision !== interval(shift.data, plan).verdict)
       return say(
-        "Compare both endpoints of the shifted interval with the registered target.",
+        "Your decision was " +
+          d.decision +
+          ". Expected " +
+          interval(shift.data, plan).verdict +
+          ". Compare both endpoints of the shifted interval with the registered target.",
       );
     finish({
       decision: d.decision,
@@ -304,6 +358,21 @@ export function Research({
             <p>{plan.note}</p>
             {i !== 5 && <small>Alternative · {plan.confound}</small>}
           </div>
+          <details>
+            <summary>All {plan.n} supplied shifts and comparison rules</summary>
+            <p>
+              Return one finite priority per job. Compare weighted delay with
+              the baseline. A replay must reproduce the saved pair for each
+              shift.
+            </p>
+            <StudyInputs
+              plan={plan}
+              shifted={i >= 3}
+              expected={
+                i === 2 ? base?.data : i === 5 ? shift?.data : undefined
+              }
+            />
+          </details>
           {i === 1 ? (
             <div className="wr-field">
               <Editor

@@ -41,7 +41,6 @@ export function runNative(n: Native, program: string, tests = n.tests) {
   const query=` +
       JSON.stringify(program) +
       `;
-  if(!/^\\s*(SELECT|WITH)\\b/i.test(query))throw Error("Begin with a SELECT or WITH query.");
   const run=async tables=>{
    const db=new SQL.Database();
    try{
@@ -51,9 +50,15 @@ export function runNative(n: Native, program: string, tests = n.tests) {
     for(const [name,rows] of Object.entries(tables)){
      for(const values of rows)db.run("INSERT INTO "+name+" VALUES ("+values.map(()=>"?").join(",")+")",values)
     }
-    const result=db.exec(query)
-    if(result.length>1)throw Error('Return one result set.')
-    return result[0]?.values||[]
+    db.run("PRAGMA query_only=ON");
+    let result;
+    for(const statement of db.iterateStatements(query)){
+      if(result||!statement.getColumnNames().length)throw Error("Return one read-only result set.");
+      result=[];
+      while(statement.step())result.push(statement.get());
+    }
+    if(!result)throw Error("No result set. Enter one read-only query.");
+    return result
    }finally{db.close()}
   };`
     : `
@@ -88,16 +93,30 @@ export function runNative(n: Native, program: string, tests = n.tests) {
   ` +
     runner +
     `
+  const show=v=>{try{return String(JSON.stringify(v)).slice(0,300)}catch{return "unserializable value"}}
+  const why=(x,y,path="result")=>{
+   if(typeof x!==typeof y||Array.isArray(x)!==Array.isArray(y)||x===null||y===null)return path+" has the wrong type. Expected "+(Array.isArray(y)?"an array":y===null?"null":typeof y)+".";
+   if(Array.isArray(y)&&x.length!==y.length)return path+" needs "+y.length+" items, got "+x.length+".";
+   if(y&&typeof y==="object")for(const k of new Set([...Object.keys(y),...Object.keys(x)])){
+    if(!Object.hasOwn(y,k))return path+" has an extra key "+k+".";
+    if(!Object.hasOwn(x,k))return path+" is missing "+k+".";
+    if(!match(x[k],y[k]))return why(x[k],y[k],path+"["+k+"]")
+   }
+   if(typeof y==="string"){let j=0;while(j<y.length&&x[j]===y[j])j++;return path+" differs at character "+(j+1)+"."}
+   return path+" should be "+show(y)+", got "+show(x)+"."
+  }
+  const issues=[],passed=[];
   for(const [input,expected] of cases){
    i++;
-   const got=await run(input)
-   if(!match(got,expected)){
-    const result=String(JSON.stringify(got)).slice(0,140);
-    self.postMessage("Case "+i+" of "+cases.length+" failed. "+(i===1?"Your result was "+result+". ":"")+hint);return
-   }
+   const label="Case "+i+" of "+cases.length+" · Input "+show(input)+" · Expected "+show(expected);
+   try{
+    const got=await run(input)
+    if(!match(got,expected))issues.push(label+" · Actual "+show(got)+" · "+why(got,expected))
+    else passed.push(i)
+   }catch(err){issues.push(label+" · "+String(err.message||err).slice(0,240))}
   }
-  self.postMessage("PASS")
- }catch(err){self.postMessage(String(err.message||err).slice(0,200)+". "+hint)}
+  self.postMessage(issues.length?[...issues,...(passed.length?["Passed cases "+passed.join(", ")]:[]),hint].join("\\n"):"PASS")
+ }catch(err){self.postMessage("Setup failed before case 1. "+String(err.message||err).slice(0,200)+". "+hint)}
 }`
   );
 }

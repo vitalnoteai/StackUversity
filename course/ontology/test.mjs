@@ -21,6 +21,12 @@ function test(f, code) {
 for (const [i, f] of files.entries()) {
   const outcome = test(f, sample[i]);
   assert.match(outcome, /^PASS \d+$/, f.name + " " + outcome);
+  if (f.name.endsWith(".rq") && sample[i].includes("SELECT DISTINCT"))
+    assert.match(
+      test(f, sample[i].replace("SELECT DISTINCT", "SELECT")),
+      /^PASS /,
+      f.name,
+    );
   assert(!test(f, f.starter).startsWith("PASS"), f.name + " accepts starter");
   const bad = sample[i].replace(...faults[i]);
   assert.notEqual(bad, sample[i]);

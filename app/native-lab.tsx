@@ -1,4 +1,5 @@
-"use client";
+import { Cases, Requirements } from "./checks";
+("use client");
 import { Editor } from "./editor";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -247,7 +248,14 @@ export function NativeLab({
                     onClick={() =>
                       a.wrong.includes(i)
                         ? finish()
-                        : say("This input still works. " + a.hint)
+                        : say(
+                            "For " +
+                              show(a.tests[i][0]) +
+                              ", the faulty version already gives " +
+                              show(a.tests[i][1]) +
+                              ". Choose a case where it differs. " +
+                              a.hint,
+                          )
                     }
                   >
                     <code>{show(a.tests[i][0])}</code>
@@ -259,32 +267,29 @@ export function NativeLab({
             </>
           ) : (
             <>
-              <p>
-                {sql
-                  ? "Enter one SELECT or WITH query. Each test starts from a fresh database."
-                  : a.advanced && review !== 2
-                    ? "The starter contains a defect. Edit solve(x) and run the tests. Some inputs stay hidden."
-                    : "Write solve(x) and return the result. Other test inputs stay hidden."}
-              </p>
-              {suite
-                .slice(review === 2 ? -2 : 0, review === 2 ? undefined : 2)
-                .map(([given, want], i) => (
-                  <div className="st-sample" key={i}>
-                    <small>{sql ? "DATASET" : "INPUT"}</small>
-                    <code>{show(given)}</code>
-                    <small>EXPECTED</small>
-                    <code>{show(want)}</code>
-                  </div>
-                ))}
-              <div className="warm-brief">
-                <b>Pass criteria</b>
-                <p>
-                  Use the editor below. Choose Run tests to check {suite.length}{" "}
-                  cases. Match the expected values
-                  {sql ? " and row order" : " and return types"}, including the
-                  cases you cannot see.
-                </p>
-              </div>
+              <Requirements
+                supplied={
+                  sql
+                    ? "The schema above and a fresh database with the listed rows for each case."
+                    : "The runner passes each input to solve(x). It supplies the " +
+                      a.lang +
+                      " runtime."
+                }
+                write={
+                  sql
+                    ? "Write one SELECT or WITH query. Match every row, column and row order."
+                    : (a.advanced && review !== 2
+                        ? "Repair the starter. "
+                        : "") +
+                      "Implement solve(x) and return the required value and type for each case."
+                }
+              />
+              <Cases
+                rows={suite}
+                input={sql ? "Rows by table" : "Argument x"}
+                target={sql ? "Expected rows in order" : "Expected return"}
+                format={show}
+              />
               <Lab
                 engine={a.lang}
                 filename={a.key + "." + ext(a)}

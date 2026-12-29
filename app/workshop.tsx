@@ -1,4 +1,6 @@
-"use client";
+import { PythonChecks, Requirements } from "./checks";
+import { difference } from "../course/feedback";
+("use client");
 import { Editor } from "./editor";
 import { action, labGuides } from "../course/coach";
 import { Output } from "./primer";
@@ -43,21 +45,6 @@ import { Sources, Steps, Rich } from "./teaching";
 import { Snippet } from "./snippet";
 import course from "../course/content.json";
 
-function Examples({ rows, fn = "solve" }: { rows: Case[]; fn?: string }) {
-  return (
-    <div className="fixtures">
-      {rows.map(([v, y], i) => (
-        <div key={i}>
-          <code>
-            {fn}({python(v)})
-          </code>
-          <small>Expected return</small>
-          <code>{python(y)}</code>
-        </div>
-      ))}
-    </div>
-  );
-}
 function Field({
   skill,
   code,
@@ -171,7 +158,14 @@ function Field({
         code against this case. Use a Python value, including quotes around
         text.
       </p>
-      <Snippet text={"solve(" + python(skill.tests.at(-1)![0]) + ")"} />
+      <Requirements
+        supplied={
+          "Your saved function and one input, solve(" +
+          python(skill.tests.at(-1)![0]) +
+          ")"
+        }
+        write="Predict its return value as a Python literal."
+      />
       {data.checked ? (
         <p className="success">
           <CheckCircle2 size={17} />
@@ -209,7 +203,9 @@ function Field({
             catch the defect. For a function that doubles a number, an assertion
             could be <code>assert candidate(3) == 6</code>.
           </p>
-          <Examples rows={fixture.map((i) => skill.tests[i])} fn="candidate" />
+          <PythonChecks
+            spec={{ ...testSpec(skill, fixture, 3), saved: code }}
+          />
           {data.checked && code ? (
             <LabEditor
               code={"def test(candidate):\n    "}
@@ -479,7 +475,7 @@ export function Workshop({
               (isReview ? "all three" : "at least two") +
               " of the cases."
             : phase === "implement" || p
-              ? "Write solve(x) in Python. Return the result instead of printing it. Some test inputs stay hidden."
+              ? "Write solve(x) in Python. Return the result instead of printing it. All test inputs are listed below."
               : w
                 ? "Write a script and run it against the lab checks."
                 : "Check your saved work against a known defect.";
@@ -704,14 +700,17 @@ export function Workshop({
                       <div className="desk-demo">
                         <Snippet text={s.demo} />
                       </div>
+                      <Requirements
+                        supplied="The complete program above is one test case."
+                        write="Enter only its printed output, preserving spaces and line breaks."
+                      />
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
                           if (check(value.text || "", s.out)) finish();
                           else
                             setIssue(
-                              "Follow the operations in order. Check punctuation, spaces and letter case. " +
-                                s.hint,
+                              difference(s.out, value.text) + " " + s.hint,
                             );
                         }}
                       >
@@ -765,7 +764,11 @@ export function Workshop({
                               s.wrong.includes(value.answer)
                                 ? finish({ exposed: value.answer })
                                 : setIssue(
-                                    "That input already returns the required result. " +
+                                    "For solve(" +
+                                      python(s.tests[value.answer][0]) +
+                                      "), the faulty version already returns " +
+                                      python(s.tests[value.answer][1]) +
+                                      ". Choose an input where it differs. " +
                                       s.hint,
                                   )
                             }
@@ -816,33 +819,6 @@ export function Workshop({
                                   Include a case that exposes the problem.
                                 </p>
                               </details>
-                              <Examples
-                                rows={indices.map((i) => s.tests[i])}
-                                fn="candidate"
-                              />
-                            </>
-                          ) : w ? (
-                            <>
-                              {Object.keys(w.tests[0][0]).length > 0 && (
-                                <>
-                                  <small>
-                                    The first run supplies these inputs. Later
-                                    runs may change them.
-                                  </small>
-                                  <Snippet
-                                    text={Object.entries(w.tests[0][0])
-                                      .map(
-                                        ([k, v]) =>
-                                          (k === "file_contents"
-                                            ? "roster.txt contents"
-                                            : k) +
-                                          " = " +
-                                          python(v),
-                                      )
-                                      .join("\n")}
-                                  />
-                                </>
-                              )}
                             </>
                           ) : (
                             <>
@@ -855,7 +831,7 @@ export function Workshop({
                                   <Snippet text={suite} />
                                 </details>
                               )}
-                              <Examples rows={tests.slice(0, p ? 1 : 2)} />
+
                               <small>
                                 Use True, False and None for Boolean values and
                                 null. The editor accepts Python’s standard
@@ -863,25 +839,12 @@ export function Workshop({
                               </small>
                             </>
                           )}
+                          <PythonChecks
+                            spec={spec}
+                            write={w ? <Rich s={w.task} /> : undefined}
+                          />
                           {w && (
                             <>
-                              <Output
-                                label={
-                                  w.tests.length > 1
-                                    ? "Expected output · First case"
-                                    : "Expected output"
-                                }
-                                value={w.tests[0][1]}
-                              />
-                              <p>
-                                Type Python in the editor below. Choose{" "}
-                                <strong>Run tests</strong> to compare the
-                                printed result with the target
-                                {w.tests.length > 1
-                                  ? " and try other inputs automatically"
-                                  : ""}
-                                .
-                              </p>
                               <details className="work-tip">
                                 <summary>Pro tip · What to watch for</summary>
                                 <p>{labGuides[w.key][1]}</p>
@@ -894,10 +857,8 @@ export function Workshop({
                               Python 3
                             </span>
                             <small>
-                              {phase === "test"
-                                ? "2 implementations"
-                                : tests.length +
-                                  (tests.length === 1 ? " check" : " checks")}
+                              {spec.tests.length}{" "}
+                              {spec.tests.length === 1 ? "case" : "cases"}
                             </small>
                           </div>
                           <LabEditor

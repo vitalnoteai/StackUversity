@@ -30,5 +30,12 @@ export async function POST(req: Request) {
   if (!Number.isInteger(data.seed) || data.seed < 0 || data.seed > 4294967295)
     return reply({}, 400);
   const { answers } = makeForm(i, data.seed);
-  return reply({ ok: accepted(answers, data.outputs) });
+  const ok = accepted(answers, data.outputs);
+  // Keep the drawn form blind. Only a complete attempted run gets diagnostics.
+  if (!Array.isArray(data.outputs) || data.outputs.length !== answers.length)
+    return reply({ ok });
+  const mismatches = answers.flatMap((expected, index) =>
+    data.outputs[index] === expected ? [] : [{ index, expected }],
+  );
+  return reply({ ok, mismatches });
 }
