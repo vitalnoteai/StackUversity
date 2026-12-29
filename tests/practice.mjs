@@ -119,6 +119,34 @@ for (const o of objectives) {
     o.id,
   );
   uniqueSpecs.add(lines[0]);
+  const repair = lesson(o, plan.length - 2);
+  assert(!executeModel(repair, plan.at(-3)).pass, o.id);
+  assert(
+    !executeModel(repair, repair.example.split("\n").slice(0, 2).join("\n"))
+      .pass,
+    o.id,
+  );
+  assert(!executeModel(task, repair.example).pass, o.id);
+  assert.notEqual(
+    executeModel(repair, repair.example).state.regression.before,
+    executeModel(repair, repair.example).state.regression.after,
+  );
+  for (const [k, [low, high]] of Object.entries(task.input.bounds)) {
+    const idx = task.input.fields.indexOf(k);
+    assert(idx >= 0, o.id + " " + k);
+    const attempt = lines[2].split(" = ")[0].slice(6).split(",");
+    for (const v of [low - 1, high + 1].filter((n) => n >= 0)) {
+      attempt[idx] = String(v);
+      const bad = executeModel(
+        task,
+        lines.slice(0, 2).join("\n") + "\ntrial " + attempt.join(",") + " = 0",
+      );
+      assert(
+        !bad.pass && bad.failure.includes(k + " must be between"),
+        o.id + " " + k,
+      );
+    }
+  }
   const packet = {
     format: "studio-2",
     lesson: o.id,
@@ -262,3 +290,35 @@ assert.equal(
 donor[0] = "invalid";
 assert.equal(completed(match, prepare(match, donorLog).solutions), 0);
 assert.equal(completed(match, carried.solutions), 3);
+
+for (const [id, i, src] of [
+  ["t17-01", 1, "burst 1 5|finish 8|retry|finish 13"],
+  [
+    "t17-01",
+    2,
+    "reserve 2|deduplicate|burst 7 3|finish 8|retry|burst 8 1|finish 16",
+  ],
+  [
+    "t16-12",
+    1,
+    "create v2|test v2|promote v2|refresh web|retire v1|refresh worker|request web|request worker",
+  ],
+])
+  assert(
+    !executeModel(lesson(byID.get(id), i), src.replaceAll("|", "\n")).pass,
+    id,
+  );
+
+for (const [id, op, wrong] of [
+  ["t11-16", "<=", "<"],
+  ["x01-03", "<=", "<"],
+  ["x08-12", ">", ">="],
+]) {
+  for (const i of [0, 1, 2]) {
+    const o = byID.get(id),
+      m = lesson(o, (route(o).length - 1) * 3 + i);
+    const res = executeModel(m, m.example.replace(op, wrong));
+    assert(!res.pass);
+    assert(res.state.counterexample);
+  }
+}

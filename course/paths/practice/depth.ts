@@ -57,6 +57,10 @@ export function vault(o: Subject, i: number) {
           a !== s[selector] && s.versions[a] === "enabled",
           "Keep the active version enabled.",
         );
+        must(
+          !Object.values(s.clients).includes(a),
+          "A client still uses this version. Refresh every affected client before retiring it.",
+        );
         s.versions[a] = "retired";
       },
       rollback: (s) => {
@@ -82,6 +86,8 @@ export function vault(o: Subject, i: number) {
         "create v2|test v2|promote v2|refresh web|refresh worker|retire v1|request worker|request web",
         (s) =>
           s.versions.v1 === "retired" &&
+          s[selector] === "v2" &&
+          Object.values(s.clients).every((v) => v === "v2") &&
           ["web", "worker"].every((client) =>
             s.requests.some(
               ([who, v, status]: string[]) =>
@@ -96,6 +102,8 @@ export function vault(o: Subject, i: number) {
         "create v3|test v3|promote v3|refresh web|request web|rollback|refresh web|retire v3|request web|request worker",
         (s) =>
           s.rolledBack &&
+          s.clients.web === "v1" &&
+          s.clients.worker === "v1" &&
           s.versions.v3 === "retired" &&
           s[selector] === "v1" &&
           same(s.requests[0], ["web", "v3", "ok"]) &&
@@ -124,6 +132,8 @@ export function invoke(o: Subject, i: number) {
       throttled: [],
       effects: [],
       billableMs: 0,
+      batches: [],
+      bursts: [],
     },
     "A burst takes a starting event ID and a count. Each invocation occupies one slot until finish, which bills the supplied duration per invocation. Automatic retries here are explicit. Deduplicate writes by event ID at the sink.",
     {
@@ -135,6 +145,7 @@ export function invoke(o: Subject, i: number) {
         const start = num(a, 1, 20),
           n = num(b, 1, 8);
         must([start, n].every(Number.isInteger), "Use integer IDs and counts.");
+        s.bursts.push([start, n, s.reserved]);
         for (let k = 0; k < n; k++) {
           const id = start + k;
           if (s.inflight >= s.reserved) s.throttled.push(id);
@@ -159,7 +170,9 @@ export function invoke(o: Subject, i: number) {
         must(s.inflight, "Start a burst first.");
         for (const id of s.accepted.slice(s.settled))
           if (!s.unique || !s.effects.includes(id)) s.effects.push(id);
-        s.billableMs += s.inflight * num(a, 1, 100);
+        const ms = num(a, 1, 100);
+        s.batches.push({ ids: s.accepted.slice(s.settled), ms });
+        s.billableMs += s.inflight * ms;
         s.settled += s.inflight;
         s.inflight = 0;
       },
@@ -169,6 +182,10 @@ export function invoke(o: Subject, i: number) {
         "Invoke events 1 through 3. Finish each in 10 ms with no throttling.",
         "burst 1 3|finish 10",
         (s) =>
+          !s.inflight &&
+          !s.retries &&
+          s.settled === 3 &&
+          s.batches.every((b: { ms: number }) => b.ms === 10) &&
           s.billableMs === 30 &&
           same(s.effects, [1, 2, 3]) &&
           !s.throttled.length,
@@ -177,6 +194,13 @@ export function invoke(o: Subject, i: number) {
         "Keep the three-slot limit. Invoke 1–5 at once and retry both throttled events after the first batch finishes. Each call lasts 10 ms.",
         "burst 1 5|finish 10|retry|finish 10",
         (s) =>
+          !s.inflight &&
+          !s.throttled.length &&
+          same(s.bursts, [[1, 5, 3]]) &&
+          same(s.batches, [
+            { ids: [1, 2, 3], ms: 10 },
+            { ids: [4, 5], ms: 10 },
+          ]) &&
           s.reserved === 3 &&
           s.retries === 2 &&
           same(s.effects, [1, 2, 3, 4, 5]) &&
@@ -187,6 +211,11 @@ export function invoke(o: Subject, i: number) {
         "Set a two-slot limit. Process 7,8,9 in order plus a second delivery of 8. Retry one throttle. Bill 4 calls at 12 ms but produce exactly 3 effects.",
         "reserve 2|deduplicate|burst 7 3|finish 12|retry|burst 8 1|finish 12",
         (s) =>
+          !s.inflight &&
+          !s.throttled.length &&
+          s.settled === 4 &&
+          s.bursts.every((a: number[]) => a[2] === 2) &&
+          s.batches.every((b: { ms: number }) => b.ms === 12) &&
           s.reserved === 2 &&
           same(s.accepted, [7, 8, 9, 8]) &&
           s.retries === 1 &&

@@ -753,7 +753,7 @@ p Compute the valid convolution output length for unit dilation and positive str
 y Update a linear recurrent state from previous state and current input|recurrent*previous+incoming*input
 y Blend retained state and candidate with a percentage update gate|(previous*(100-gate)+candidate*gate)/100
 n Return a normalized weighted average of two value vectors in one coordinate|(a*v1+b*v2)/(a+b)
-nk Count attention score entries across heads for a square sequence per layer|heads*tokens*tokens*layers
+nk Count all attention score entries across all heads and layers for a square sequence|heads*tokens*tokens*layers
 a Compute squared reconstruction error over two coordinates|(x-a)*(x-a)+(y-b)*(y-b)
 O Reparameterize a one-dimensional latent with a supplied noise draw|mean+deviation*noise
 E Count discriminator steps across cycles with a fixed ratio per generator update|cycles*updates*ratio

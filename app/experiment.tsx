@@ -11,9 +11,10 @@ export function Experiment({
   change: (s: string) => void;
 }) {
   const keys: string[] = m.input.fields;
+  const limits = (k: string) => m.input.bounds[k] ?? [0, 10000];
   const flag = (k: string) => /^[A-Z]/.test(k);
   const [values, set] = useState<string[]>(
-    keys.map((k) => (flag(k) ? "0" : "1")),
+    keys.map((k) => (flag(k) ? "0" : String(Math.max(1, limits(k)[0])))),
   );
   const [guess, predict] = useState("");
   const [message, tell] = useState("");
@@ -50,9 +51,7 @@ export function Experiment({
       return tell("Remove earlier trials before adding another.");
     change(code);
     predict("");
-    tell(
-      "Prediction added. Change one input for the next trial or select Run challenge.",
-    );
+    tell("Prediction added. Run the challenge when your trials are ready.");
   }
   const preview = (r: number[]) => {
     try {
@@ -149,7 +148,7 @@ export function Experiment({
           Clear rule
         </button>
       </div>
-      <details open={m.stage === 2}>
+      <details open={m.stage > 0}>
         <summary>Design a trial</summary>
         <small>
           Enter the inputs and predict the result before testing. Add each
@@ -181,8 +180,8 @@ export function Experiment({
                 <input
                   type="number"
                   inputMode="numeric"
-                  min={0}
-                  max={10000}
+                  min={limits(k)[0]}
+                  max={limits(k)[1]}
                   value={values[i]}
                   onChange={(e) => {
                     set(values.with(i, e.currentTarget.value));

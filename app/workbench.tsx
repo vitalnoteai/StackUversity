@@ -347,7 +347,9 @@ export function Workbench({
       return data?.counterexample
         ? "Trace the first mismatched case in Output. Check inclusive bounds and the order of operations."
         : data?.passed
-          ? "Add two predicted trials with different outputs and change only one input."
+          ? m.stage === 1
+            ? "Use Add trial to show a case the faulty starter gets wrong. Predict the corrected result."
+            : "Add two predicted trials with different outputs and change only one input."
           : "Define one rule and include run on a separate line.";
     }
     const expected = executeModel(m, m.example).state;
