@@ -45,10 +45,15 @@ function Demonstration({
   function run() {
     wait(true);
     display("");
-    stop.current = execute(a.lang, buildProgram(project(), "run"), (v) => {
-      wait(false);
-      display(v.startsWith("OK\n") ? v.slice(3) : v);
-    });
+    stop.current = execute(
+      a.lang,
+      buildProgram(project(), "run"),
+      (v) => {
+        wait(false);
+        display(v.startsWith("OK\n") ? v.slice(3) : v);
+      },
+      display,
+    );
   }
   return (
     <>

@@ -265,6 +265,212 @@ try {
   });
   assert.equal((await call(b, "session")).user.owner, false);
   assert.equal((await call(b, "session")).user.name, "Sam");
+  const field = (device, data, status) =>
+    call(device, "fieldwork", data, status);
+  const submission = {
+    op: "submit",
+    id: "t07-01",
+    edition: "2026.12.1",
+    digest: "a".repeat(64),
+    version: "lab v1",
+    note: "Repaired duplicate handling in lab copy.",
+    reviewers: [1],
+    revision: 1,
+  };
+  await field(anonymous, submission, 401);
+  await field(b, { ...submission, reviewers: [2] }, 400);
+  await field(b, { ...submission, id: "t08-12" }, 400);
+  await field(b, { ...submission, id: "defense", reviewers: [1, 1] }, 400);
+  const r1 = await field(b, submission);
+  await field(b, submission, 409);
+  const invitation = {
+    op: "read",
+    id: submission.id,
+    author: 2,
+    revision: 1,
+    token: r1.token,
+  };
+  await field(b, invitation, 404);
+  await field(a, { ...invitation, token: "wrong" }, 404);
+  assert.equal((await field(a, invitation)).digest, submission.digest);
+  const verdict = {
+    ...invitation,
+    op: "decide",
+    digest: submission.digest,
+    result: "pass",
+    checks: [0, 1, 2, 3, 4, 5],
+    rerun: "Reran in a separate lab",
+    finding: "All validation steps reproduced",
+  };
+  await field(a, { ...verdict, checks: [0] }, 400);
+  await field(a, { ...verdict, digest: "b".repeat(64) }, 400);
+  await field(a, verdict);
+  await field(a, verdict, 409);
+  assert.equal(
+    (await field(b, { op: "summary" })).latest[submission.id].state,
+    "Verified",
+  );
+  assert.deepEqual((await field(a, { op: "summary" })).latest, {});
+  const r2 = await field(b, { ...submission, revision: 2 });
+  await field(b, { ...submission, revision: 3 });
+  await field(a, { ...verdict, revision: 2, token: r2.token }, 409);
+  const hist = await field(b, { op: "history", id: submission.id });
+  assert.equal(hist.records.length, 3);
+  assert.equal(hist.records[2].decisions.length, 1);
+  assert.equal(
+    (await field(b, { op: "summary" })).latest[submission.id].state,
+    "Under review",
+  );
+  await call(
+    b,
+    "progress",
+    { "ops.field.t07-01.000001": { at: 100, value: "spoof" } },
+    400,
+  );
+  await field(
+    b,
+    { op: "approve", person: 1, enable: true, note: "Test qualification." },
+    403,
+  );
+  console.log(
+    "PASS independent fieldwork, revision isolation, supersession and forged progress",
+  );
+  const thirdDevice = ctx();
+  await db.prepare("UPDATE settings SET enrollment=1").run();
+  await pending(thirdDevice, other);
+  const third = await verify(thirdDevice, other);
+  await db.prepare("UPDATE settings SET enrollment=0").run();
+  const panel = {
+    ...submission,
+    id: "defense",
+    statement: {
+      claim: "Batching reduces the mean delay by at least 5 ms.",
+      priorArt: "Baseline from the registered single-thread experiment.",
+      protocol: "Run python verify.py for the untouched baseline and variant.",
+      threshold: "Paired difference with a lower bound above 5 ms.",
+      contribution:
+        "A new batching control with no benefit under light traffic.",
+    },
+    reviewers: [2, third.id],
+  };
+  await field(a, panel, 400);
+  for (const person of panel.reviewers)
+    await field(a, {
+      op: "approve",
+      person,
+      enable: true,
+      note: "Independent test supervisor",
+    });
+  await field(a, { ...panel, statement: {}, protocol: 1 }, 400);
+  const defense = await field(a, panel);
+  assert.equal(defense.protocol, 2);
+  const ruling = {
+    ...verdict,
+    id: "defense",
+    token: defense.token,
+    author: 1,
+    defense: "Prior result reproduced. Oral reasoning tested.",
+    checks: Array.from({ length: 23 }, (_, i) => i),
+  };
+  const objection = {
+    ...ruling,
+    op: "challenge",
+    independent: true,
+    expertise: "Independent lab instructor",
+    replication: "python verify.py in fresh checkout",
+    observation: "Lower confidence limit 8 ms",
+    question: "Does the effect persist under sparse traffic?",
+  };
+  const reply = {
+    ...ruling,
+    op: "respond",
+    reviewer: 2,
+    reply: "No, the sparse traffic control falls below the margin.",
+  };
+  await field(b, { ...objection, independent: false }, 400);
+  await field(b, { ...objection, digest: "c".repeat(64) }, 400);
+  await field(b, objection);
+  await field(b, objection, 409);
+  await field(b, { ...ruling, oral: true }, 400);
+  await field(b, reply, 404);
+  await field(a, reply);
+  await field(a, reply, 409);
+  await field(b, ruling, 400);
+  ruling.oral = true;
+  await field(b, { ...ruling, defense: "" }, 400);
+  await field(b, ruling);
+  assert.equal(
+    (await field(a, { op: "summary" })).latest.defense.state,
+    "Under review",
+  );
+  assert.deepEqual(
+    (await field(thirdDevice, { ...ruling, op: "read" })).decisions,
+    [],
+  );
+  assert.deepEqual(
+    (await field(thirdDevice, { ...ruling, op: "read" })).exchanges,
+    [],
+  );
+  await field(thirdDevice, objection, 400);
+  await field(
+    thirdDevice,
+    { ...objection, question: objection.question.toUpperCase() + "!" },
+    400,
+  );
+  await field(thirdDevice, {
+    ...objection,
+    question: "What independent control was used for queue depth?",
+  });
+  await field(a, {
+    ...reply,
+    reviewer: third.id,
+    reply: "We held queue depth at ten for the paired trials.",
+  });
+  await field(thirdDevice, ruling);
+  assert.equal(
+    (await field(a, { op: "summary" })).latest.defense.state,
+    "Verified",
+  );
+  const changed = await field(a, {
+    ...panel,
+    revision: 2,
+    digest: "f".repeat(64),
+  });
+  assert.equal(changed.exchanges.length, 0);
+  const objection2 = {
+    ...objection,
+    token: changed.token,
+    revision: 2,
+    digest: changed.digest,
+  };
+  await field(b, objection2);
+  await field(thirdDevice, {
+    ...ruling,
+    ...objection2,
+    op: "decide",
+    result: "revise",
+    finding: "Unable to reproduce the changed baseline.",
+  });
+  assert.equal(
+    (await field(a, { op: "summary" })).latest.defense.state,
+    "Revise",
+  );
+  await field(a, { ...panel, revision: 3, digest: "e".repeat(64) });
+  await field(
+    a,
+    { ...reply, revision: 2, digest: changed.digest, token: changed.token },
+    409,
+  );
+  const history = (await field(a, { op: "history", id: "defense" })).records;
+  assert.equal(history[2].decisions.length, 2);
+  assert.equal(history[1].decisions[0].result, "revise");
+  await call(thirdDevice, "account/delete", {
+    password: pw,
+    confirm: "DELETE",
+  });
+  console.log(
+    "PASS approved independent panel, hidden peer findings, reruns and defense criteria",
+  );
   await call(a, "admin/registration", { open: false, password: pw });
   await call(c, "auth/register", { name: "Another", email: other }, 403);
   await login(c, learner);

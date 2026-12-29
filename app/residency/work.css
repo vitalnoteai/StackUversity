@@ -6,9 +6,9 @@
   text-align: left;
   gap: 16px;
   padding: 18px 22px;
-  border: 1px solid #31515a;
+  border: 1px solid #565656;
   border-radius: 17px;
-  background: linear-gradient(105deg, #11242f, #101e2d 65%, #152535);
+  background: linear-gradient(105deg, #151515, #151515 65%, #1c1c1c);
   overflow: hidden;
 }
 .wr-banner .wr-symbol {
@@ -16,9 +16,9 @@
   height: 44px;
   display: grid;
   place-items: center;
-  background: #183c41;
+  background: #3b3b3b;
   color: var(--mint);
-  border: 1px solid #295758;
+  border: 1px solid #565656;
   border-radius: 12px;
   flex: none;
 }
@@ -28,7 +28,7 @@
   flex: 1;
 }
 .wr-banner small {
-  color: #b1c4d7;
+  color: #d7d7d7;
   line-height: 1.4;
 }
 .wr-banner strong {
@@ -37,7 +37,7 @@
 }
 .wr-banner svg[viewBox="0 0 205 40"] {
   width: 19%;
-  color: #5de3bb;
+  color: #c6ff00;
   opacity: 0.73;
 }
 .wr-banner em {
@@ -46,7 +46,7 @@
   font-style: normal;
 }
 .wr-banner:hover {
-  border-color: #4a8c86;
+  border-color: #c6ff00;
 }
 .wr {
   line-height: 1.55;
@@ -83,11 +83,11 @@
 .wr p {
   font-size: 1rem;
   line-height: 1.66;
-  color: #bdc8da;
+  color: #d7d7d7;
   white-space: pre-line;
 }
 .wr small {
-  color: #a4b1c9;
+  color: #d7d7d7;
   font-size: 0.825rem;
   line-height: 1.47;
 }
@@ -127,14 +127,14 @@
   justify-content: space-between;
 }
 .wr-tabs {
-  background: #101823;
+  background: #0b0b0b;
   padding: 6px;
   border: 1px solid var(--stroke);
   border-radius: 15px;
   gap: 4px;
 }
 .wr-tabs button {
-  color: #b1bfd2;
+  color: #d7d7d7;
   padding: 12px 10px;
   min-height: 45px;
   flex: auto;
@@ -145,8 +145,8 @@
 .wr-tabs button:hover,
 .wr button[aria-pressed="true"]:not(.wr-code button) {
   color: var(--mint);
-  background: #163534;
-  box-shadow: inset 0 0 0 1px #285658;
+  background: #3b3b3b;
+  box-shadow: inset 0 0 0 1px #565656;
 }
 .wr .secondary {
   font-size: 0.9rem;
@@ -182,17 +182,17 @@
 .wr-team > div {
   padding: 16px;
   border-radius: 12px;
-  background: #101723;
+  background: #0b0b0b;
 }
 .wr-team > div b {
   color: #ffcb78;
 }
 .wr-team > div + div b {
-  color: #89bff7;
+  color: #f5f1e6;
 }
 .wr-link:hover,
 .wr-score:hover {
-  border-color: #417b78;
+  border-color: #565656;
 }
 .wr-link em,
 .wr-score span {
@@ -226,7 +226,7 @@
   font-size: 0.875rem;
   font-weight: 665;
   padding: 11px 3px;
-  background: #1b2534;
+  background: #1c1c1c;
 }
 .wr-steps small {
   font-size: 0.76rem;
@@ -234,12 +234,12 @@
 }
 .wr-steps span {
   font-family: var(--mono);
-  color: #8dc9f7;
+  color: #f5f1e6;
   height: 21px;
 }
 .wr-steps .active,
 .wr-steps button:hover {
-  background: #193a3c;
+  background: #3b3b3b;
   color: var(--mint);
 }
 .wr-sheet {
@@ -253,7 +253,7 @@
   min-width: 0;
 }
 .wr-sheet .wr-box {
-  background: #101722;
+  background: #0b0b0b;
 }
 .wr-sheet > .primary,
 .wr-sheet > .secondary {
@@ -279,8 +279,8 @@
   font:
     400 1rem/1.45 "Inter Variable",
     sans-serif;
-  background: #0b111c;
-  border: 1px solid #334157;
+  background: #0b0b0b;
+  border: 1px solid #565656;
   border-radius: 10px;
   min-height: 45px;
   padding: 11px 13px;
@@ -308,12 +308,12 @@
 }
 .wr-er {
   padding: 14px 18px;
-  border-left: 3px solid #78bafa;
-  background: #192638;
+  border-left: 3px solid #f5f1e6;
+  background: #1c1c1c;
   border-radius: 0 11px 11px 0;
 }
 .wr-er strong {
-  color: #9bccff;
+  color: #f5f1e6;
   font-size: 0.85rem;
 }
 .wr-er p {
@@ -328,7 +328,7 @@
 }
 .wr summary {
   font-weight: 620;
-  color: #c6dcf4;
+  color: #f5f1e6;
   font-size: 0.93rem;
   cursor: pointer;
 }
@@ -340,10 +340,10 @@
   margin: 0;
   max-height: 440px;
   overflow: auto;
-  background: #090e17;
+  background: #0b0b0b;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #d3e9ff;
+  color: #f5f1e6;
   font: 0.9rem/1.66 var(--mono);
   padding: 16px;
 }
@@ -354,7 +354,7 @@
 .wr-links a {
   display: block;
   margin-top: 10px;
-  color: #87c9ff;
+  color: #f5f1e6;
   font-size: 0.85rem;
 }
 .wr-choices {
@@ -364,8 +364,8 @@
 .wr-choices button {
   justify-content: flex-start;
   text-align: left;
-  color: #d3dfee;
-  border: 1px solid #344256;
+  color: #f5f1e6;
+  border: 1px solid #565656;
   padding: 14px;
   border-radius: 12px;
   gap: 15px;
@@ -385,9 +385,9 @@
 }
 .wr-sheet .lab textarea {
   width: 100%;
-  background: #090e17;
+  background: #0b0b0b;
   min-height: 170px;
-  color: #e0edff;
+  color: #f5f1e6;
 }
 .wr-files {
   display: grid;
@@ -399,7 +399,7 @@
   justify-content: start;
   text-align: left;
   padding: 8px;
-  background: #151f31;
+  background: #1c1c1c;
   font: 0.86rem/1.5 var(--mono);
 }
 .wr-find input {
@@ -413,11 +413,11 @@
   max-width: 102px;
 }
 .wr-code {
-  background: #080d15;
+  background: #0b0b0b;
   border-radius: 10px;
   max-height: 390px;
   overflow: auto;
-  border: 1px solid #2f4053;
+  border: 1px solid #565656;
 }
 .wr-code button {
   display: flex;
@@ -428,12 +428,12 @@
   min-width: 100%;
   padding: 4px 12px 4px 0;
   text-align: left;
-  border-bottom: 1px solid #18222e;
-  color: #d6e6fd;
+  border-bottom: 1px solid #151515;
+  color: #f5f1e6;
 }
 .wr-code b {
-  color: #a1c1db;
-  background: #121c2b;
+  color: #d7d7d7;
+  background: #151515;
   position: sticky;
   left: 0;
   min-width: 60px;
@@ -445,7 +445,7 @@
 }
 .wr-code button:hover,
 .wr-code button[aria-pressed="true"] {
-  background: #174440;
+  background: #3b3b3b;
   color: var(--mint);
 }
 .wr-metrics > div {
@@ -456,7 +456,7 @@
   font: 680 clamp(1rem, 2vw, 1.33rem) var(--face);
 }
 .wr-chart {
-  background: repeating-linear-gradient(#273144 0px 1px, #0e1521 1px 24px);
+  background: repeating-linear-gradient(#3b3b3b 0px 1px, #0b0b0b 1px 24px);
   height: 100px;
   display: flex;
   align-items: end;
@@ -569,9 +569,9 @@
   }
 }
 .wr details.wr-tool {
-  background: linear-gradient(120deg, #122d38, #102132 62%);
+  background: linear-gradient(120deg, #1c1c1c, #1c1c1c 62%);
   padding: 18px 20px;
-  border-color: #2f555e;
+  border-color: #565656;
 }
 .wr .wr-tool > summary {
   color: var(--mint);
@@ -597,7 +597,7 @@ body:has(.wr-blind) .mast {
 .wr .wr-field select {
   appearance: none;
   padding-right: 36px;
-  background: #0b111c
+  background: #0b0b0b
     url("data:image/svg+xml,%3Csvg width='15' height='12' viewBox='0 0 15 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 3L7.5 8.5L13 3' fill='none' stroke='%23adc7dc' stroke-width='1.7'/%3E%3C/svg%3E")
     no-repeat right 13px center;
 }
@@ -609,7 +609,7 @@ body:has(.wr-blind) .mast {
   overflow-wrap: anywhere;
 }
 .wr .wr-sheet .lab pre {
-  color: #b6f5e9;
+  color: #c6ff00;
 }
 .wr-label {
   overflow-wrap: anywhere;

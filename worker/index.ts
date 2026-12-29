@@ -1,3 +1,5 @@
+import python from "../app/python-integrity.json" with { type: "json" };
+import { fieldwork } from "./fieldwork";
 import { type Env, Failure, reject, expired } from "./identity";
 import { access, account, admin, info, session } from "./accounts";
 import { github } from "./github";
@@ -93,6 +95,7 @@ async function routes(request: Request, env: Env) {
     return method === "GET"
       ? readProgress(u.uid, env.DB)
       : writeProgress(u.uid, env.DB, req);
+  if (path === "/api/fieldwork") return fieldwork(env, u, data);
   if (path === "/api/assessment") return exam(req);
   if (path === "/api/dispatch") return dispatch(req, u.uid, env.DB);
   return reject(404, "Endpoint not found.");
@@ -124,7 +127,7 @@ export default {
     h.set("Cross-Origin-Resource-Policy", "same-origin");
     h.set(
       "Content-Security-Policy",
-      "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; manifest-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'",
+      `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' '${python.pin}'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; manifest-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'`,
     );
     h.set(
       "Cache-Control",

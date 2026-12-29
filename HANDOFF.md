@@ -2,7 +2,17 @@
 
 This repository contains the independent Cloudflare edition. Read OPERATIONS.md before a release. Public source and enrollment are separate. Production credentials, email addresses and learner records stay outside Git.
 
-## Current release · One course from Python to research · December 26, 2026
+## Applied learning and review · December 28, 2026
+
+The existing course map, skill index, project, practice, mastery and portfolio all use the same fieldwork records. Preparation precedes first use of files, shell, Git, SQL, JavaScript and TypeScript. Existing passes and drafts retain their original checkpoints. Preparation uses stage.prep keys and applications use draft.field keys. Never create a pass from a file, checklist, delayed practice or choice response.
+
+The 24 area files in course/paths represent 608 audit entries. Some entries describe concepts or repeat a product in a different discipline. Keep the task, correct prediction, plausible error, reference and anchor together. The files in this edition use append-only positions to derive IDs. Preserve existing positions and retired rows. For a change of edition, migrate deliberately, retain all old reviews and compare the frozen ID and name pairs in tests/paths.mjs. Update groups, registry, reference links and tests together. Check live availability, model or interface changes, quotas and export options during the regular course review. An unavailable service earns migration or local practice only.
+
+The 203 seminar objectives cover AI interaction, agent operation, Git, architecture, mathematics, neural models, advanced theory, capability levels, doctoral work, cross-subject assignments and the practical agent exam. One separate defense uses two independent examiners. The 20 teaching steps and 22 planning ranges guide authoring. Do not multiply them into challenge totals. An approved defense is a recorded decision on the submitted work. It does not confer a degree or establish that the entire course has been passed.
+
+The local ZIP includes the current subject’s Harbor contract. Only an explicit selection copies the learner’s own main.py and connect.py into it. Never include learner data in the repository. Run npm run verify. The coverage test verifies all original ordered IDs, scores, subject links, every returned contract, a real Python replay, a local Git correction and rollback, HTTP and SQLite. The Worker tests exercise session isolation, forged items, supersession, decisions and both panel members. External products and hosted release runs require separate authorized environments and evidence.
+
+## Course foundation · One course from Python to research · December 26, 2026
 
 Each subject teaches a change to Harbor, a synthetic dispatch system. The skill index, standalone Studio and practice labs remain available for rehearsal. The required work uses one next step, shared between the campus, the map and activity completion. Open the next unfinished entry, even when an older account has credit for steps further ahead. Preserve old IDs, earned XP, drafts, credit and prior project evidence. Never infer that an older credit proves completion of a newly added check.
 

@@ -1,0 +1,17 @@
+[
+["ChatGPT","help.openai.com/en/collections/3742473-chatgpt","Start a fresh chat. Attach the Harbor CSV, request grouped totals and export the calculation. Which check catches an invented row?","Recompute unique IDs from the file","Ask for confidence"],
+["Claude","support.claude.com","Add the brief to a Project. Ask for a table with supporting quotes and revise one clause. What proves grounding?","Match each quote to the revised source","Accept the polished artifact"],
+["Gemini","support.google.com/gemini","Supply two conflicting notes. Ask for dated claims in separate columns. What breaks a tie?","An authoritative dated correction","The longest answer"],
+["Grok","help.x.com/en/using-x/about-grok","Compare a public trend claim with a dated release notice. Save a claim ledger. Which is direct evidence?","The original release notice","The number of reposts"],
+["Microsoft Copilot","support.microsoft.com/copilot","Summarize a synthetic document then remove a policy paragraph. Retest in a clean chat. Which answer is acceptable now?","Flags the missing policy","Recites the deleted paragraph"],
+["Perplexity","www.perplexity.ai/help","Ask a factual question with two citations. Open each link and mark exact support. What constitutes a hit?","Passage entails the claim","Domain looks relevant"],
+["NotebookLM","support.google.com/notebooklm","Load two notes into a notebook, select only one and query for the excluded fact. What should you accept?","An explicit gap","An uncited guess"],
+["DeepSeek","api-docs.deepseek.com","Run the same classification with two prompts. Save final labels only. Which comparison controls input drift?","Paired results on identical cases","Different examples per prompt"],
+["Mistral Le Chat","help.mistral.ai","Upload a synthetic table, request CSV and round-trip the result through a parser. Which test catches dropped leading zeros?","Compare IDs as strings","Compare totals alone"],
+["Meta AI","www.meta.ai","Ask for two plain-language summaries under the same constraints. What protects a crucial exception?","A must-include checklist scored against both","Shortest word count"],
+["Qwen","qwen.readthedocs.io","Request bilingual structured labels. Round-trip accents and empty fields. Which is a schema failure?","Missing required key","Different key order"],
+["HuggingChat","github.com/huggingface/chat-ui","Check service availability. Migrate an archived conversation to Chat UI and compare settings. Which credit can this support alone?","Migration practice","Use of the original service"],
+["Poe","help.poe.com","Send one fixed case to two named bots. Record bot configuration and usage units. What must stay fixed?","Evidence packet","Vendor-specific phrasing of the answer"],
+["OpenRouter","openrouter.ai/docs","In an approved sandbox inspect routing and fallback. Match a receipt to the requested model. Which identifies the actual provider?","Returned routing metadata","Preferred provider list"],
+["LM Arena","lmarena.ai","Blind-rank two synthetic answers using a frozen rubric. Reveal names after voting. Which reduces prestige bias?","Mask identifiers before scoring","Choose a familiar model first"]
+]

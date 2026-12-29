@@ -812,6 +812,7 @@ function Desk({
       p.platform,
       buildProgram({ ...p, input: entry }, test ? "test" : "run", all),
       finish,
+      result,
     );
   }
   function release(forCourse = false) {
@@ -1361,7 +1362,9 @@ function Desk({
           {preview > 0 && <Frame p={p} key={preview} />}
           {(output || running) && (
             <pre role="status" className="st-output">
-              {running ? "Running " + p.platform + "…" : output}
+              {running && p.platform !== "Python"
+                ? "Running " + p.platform + "…"
+                : output}
             </pre>
           )}
           {notice && (

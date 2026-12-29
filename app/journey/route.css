@@ -40,12 +40,12 @@
 .jr-direction p {
   font-size: 0.96rem;
   line-height: 1.6;
-  color: #bcc9de;
+  color: #f5f1e6;
   margin: 0;
 }
 .jr-route .jr-artifact {
   border-left: 1px solid var(--stroke);
-  background: linear-gradient(112deg, #101823, #131b2a);
+  background: linear-gradient(112deg, #0b0b0b, #151515);
   min-height: 100%;
 }
 .jr-artifact p {
@@ -114,8 +114,8 @@
 }
 .jr-drawer {
   width: 100%;
-  border: 1px solid #304056;
-  background: #101722;
+  border: 1px solid #565656;
+  background: #0b0b0b;
   border-radius: 12px;
   color: var(--white);
   text-align: left;
@@ -191,7 +191,7 @@
 .jr-track span {
   display: block;
   height: 15px;
-  background: #324056;
+  background: #565656;
   border-radius: 3px;
   flex: 1;
 }
@@ -219,7 +219,7 @@
 .jr-context {
   margin: 3px 18px 10px;
   padding: 0 0 0 13px;
-  border-left: 2px solid #526077;
+  border-left: 2px solid #969696;
 }
 .jr-context strong {
   font-size: 0.97rem;
@@ -250,7 +250,7 @@
   flex: 1;
   min-width: 45px;
   max-width: 185px;
-  background: #263044;
+  background: #3b3b3b;
   overflow: hidden;
   border-radius: 8px;
 }
@@ -283,17 +283,17 @@
 .jr-finish .panel.jr-stack {
   padding: clamp(18px, 4vw, 40px);
   background:
-    radial-gradient(ellipse at 100% -30%, #19403e, transparent 59%),
+    radial-gradient(ellipse at 100% -30%, #3b3b3b, transparent 59%),
     var(--surface);
 }
 .jr-win {
-  background: #163630;
+  background: #3b3b3b;
   color: var(--mint);
   width: 56px;
   height: 56px;
   display: grid;
   place-items: center;
-  border: 1px solid #276654;
+  border: 1px solid #565656;
   border-radius: 50%;
 }
 .jr-finish h1 {
@@ -301,12 +301,12 @@
 }
 .jr-finish h1 + p {
   font-size: 1.05rem;
-  color: #dee4f7;
+  color: #f5f1e6;
 }
 .jr-note,
 .jr-preview,
 .jr-sample {
-  background: #0a101c;
+  background: #0b0b0b;
   padding: 15px;
   border-radius: 12px;
   line-height: 1.55;
@@ -336,8 +336,8 @@
   gap: 12px;
   grid-template-columns: minmax(0, 1fr);
   padding: 15px;
-  background: #111c2b;
-  border: 1px solid #30455a;
+  background: #151515;
+  border: 1px solid #565656;
   border-radius: 13px;
 }
 .jr-linkbox h3,
@@ -368,7 +368,7 @@
   display: block;
   max-width: 100%;
   margin: 0;
-  color: #cfe5fe;
+  color: #f5f1e6;
 }
 .jr-linkbox pre,
 .jr-drawer pre {
@@ -384,7 +384,7 @@
 }
 .jr-sample code,
 .jr-log code {
-  color: #9df4e0;
+  color: #c6ff00;
 }
 .jr-log > details {
   border-top: 1px solid var(--stroke);
@@ -407,8 +407,8 @@
   font-size: 1rem;
   line-height: 1.4;
   color: var(--white);
-  background: #0b121e;
-  border: 1px solid #3a4863;
+  background: #0b0b0b;
+  border: 1px solid #565656;
   border-radius: 10px;
   width: 100%;
   min-height: 44px;
@@ -439,8 +439,8 @@
 }
 .jr-filebar button[aria-pressed="true"] {
   color: var(--mint);
-  background: #14312f;
-  border-color: #3f8676;
+  background: #3b3b3b;
+  border-color: #565656;
 }
 .jr-editor-hint {
   font-size: 0.9rem;
