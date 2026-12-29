@@ -239,7 +239,7 @@ function FileLab({
     };
     if (f.engine && f.run) {
       wait(true);
-      cancel.current = execute(f.engine, f.run(source), done);
+      cancel.current = execute(f.engine, f.run(source), done, say);
     } else {
       const issues = (s: string) => {
         try {
