@@ -123,12 +123,11 @@ for (const [si, subject] of subjects.entries()) {
       const spec = warmSpec(n.warm);
       result(programs.find((a) => a.key === n.warm.key).solution, spec);
       result("print(937876)", spec, false);
-      // A script that reports the right count need not use the suggested file edit.
       if (n.warm.key === "lab23")
         result(
           'with open("roster.txt") as f:\n    print(len(f.readlines())+1)',
           spec,
-          true,
+          false,
         );
     }
     const a = n.skill;

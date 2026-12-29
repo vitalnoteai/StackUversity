@@ -2,21 +2,11 @@ import { useState } from "react";
 import { workflow } from "../course/paths/workfile";
 import { download } from "./play";
 
-type Revision = { head: number; staged: number; work: number; log: number[] };
-export function Repository({
-  value,
-  onChange,
-}: {
-  value?: Revision;
-  onChange: (r: Revision) => void;
-}) {
-  const { head, staged, work, log } = Array.isArray(value?.log)
-    ? value!
-    : { head: 10, staged: 10, work: 10, log: [10] };
-  const change = (patch: Partial<Revision>) =>
-    onChange({ head, staged, work, log, ...patch });
-  const edit = (work: number) => change({ work }),
-    stage = (staged: number) => change({ staged });
+export function Repository() {
+  const [head, commit] = useState(10),
+    [staged, stage] = useState(10),
+    [work, edit] = useState(10),
+    [log, append] = useState<number[]>([10]);
   return (
     <div className="st-review">
       <h3>Stage a partial change</h3>
@@ -49,7 +39,8 @@ export function Repository({
           className="secondary"
           disabled={head === staged}
           onClick={() => {
-            change({ head: staged, log: [...log, staged].slice(-12) });
+            commit(staged);
+            append([...log, staged].slice(-12));
           }}
         >
           git commit

@@ -1,5 +1,3 @@
-import { brief } from "../course/paths/practice/brief";
-import { missing } from "../course/paths/practice/continuity";
 import { Composer, Repository, Mesh, Wiring } from "./models";
 import { useRef, useEffect, useState } from "react";
 import { Workbench, total, earned, type Work } from "./workbench";
@@ -502,9 +500,7 @@ export function Simulator({
           </div>
         </div>
       </details>
-      {(/^(x03|t05)-/.test(o.id) || o.id === "x10-04") && (
-        <Repository value={d.repo} onChange={(repo) => update({ repo })} />
-      )}
+      {(/^(x03|t05)-/.test(o.id) || o.id === "x10-04") && <Repository />}
       {f && (
         <FileLab
           draftKey={"su.tab.file:" + account + ":" + o.id}
@@ -541,40 +537,6 @@ export function Simulator({
           ))}
         </details>
       )}
-      {d.mode && <small>Previous work setting · {d.mode}</small>}
-      <h3>Explain your result</h3>
-      <p>{brief(o)}</p>
-      <small>
-        Use the last two trials below. Name the input you changed, explain why
-        the result changed and give one edge case or real constraint the model
-        leaves out. Describe a different test that could disprove your
-        explanation. The reviewer assesses your reasoning.
-      </small>
-      {finished && (
-        <code className="lesson-case">
-          {work.solutions
-            ?.at(-1)
-            ?.split("\n")
-            .filter((line) => line.trim().startsWith("trial "))
-            .slice(-2)
-            .join("\n")}
-        </code>
-      )}
-      <label>
-        Lab notes · version, output, failure, repair and transfer
-        <textarea
-          maxLength={1500}
-          rows={5}
-          value={typeof d.note === "string" ? d.note : ""}
-          onChange={(e) => update({ note: e.target.value })}
-        />
-      </label>
-      {finished && (
-        <small role="status">
-          {missing(o, d) ||
-            "Checks and explanation recorded. Save the evidence for review."}
-        </small>
-      )}
       {copy && (
         <label>
           <input
@@ -602,7 +564,7 @@ export function Simulator({
                   runs: ready ? replay(o, history) : [],
                   workshop: finished
                     ? {
-                        format: "workshop-2",
+                        format: "workshop-1",
                         lesson: o.id,
                         tasks: certify(o, work.solutions),
                       }
@@ -627,7 +589,7 @@ export function Simulator({
       </div>
       <small>
         {finished
-          ? "The record includes your passing actions, effects and any current notes. Review requires your explanation and any assigned file check."
+          ? "The record includes all passed actions, their effects and current notes."
           : ready && !d.workspaceEdition
             ? "This partial record includes worked inputs and notes. Finish the challenges to include your actions."
             : "Complete the challenges to export passed actions, effects and notes."}{" "}
