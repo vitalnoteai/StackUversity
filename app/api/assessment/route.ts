@@ -30,16 +30,6 @@ export async function POST(req: Request) {
   if (!Number.isInteger(data.seed) || data.seed < 0 || data.seed > 4294967295)
     return reply({}, 400);
   const { answers } = makeForm(i, data.seed);
-  const ok = accepted(answers, data.outputs);
-  // Reveal the answer only after one numeric result is submitted.
-  if (
-    !Array.isArray(data.outputs) ||
-    data.outputs.length !== answers.length ||
-    !Number.isSafeInteger(data.outputs[0])
-  )
-    return reply({ ok });
-  const mismatches = answers.flatMap((expected, index) =>
-    data.outputs[index] === expected ? [] : [{ index, expected }],
-  );
-  return reply({ ok, mismatches });
+  // The browser only needs a verdict. Keep the answer key on the server.
+  return reply({ ok: accepted(answers, data.outputs) });
 }

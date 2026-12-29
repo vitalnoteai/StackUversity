@@ -6,6 +6,8 @@ import {
   javascriptOutput,
   pythonOutput,
 } from "../course/output.ts";
+import { answerProgram, answerTarget } from "../course/answer-runner.ts";
+import initSqlJs from "sql.js";
 import { judge, challenge } from "../course/grader.ts";
 import { editSpec, checkEdit } from "../course/primer-grader.ts";
 import { fieldNotes, labGuides } from "../course/coach.ts";
@@ -13,11 +15,9 @@ import warm from "../course/warm.json" with { type: "json" };
 import { problem, expand, check } from "../course/engine.ts";
 
 import { answerDifference } from "../course/feedback.ts";
-assert.match(
-  answerDifference("exit()¬quit()", "stop"),
-  /"exit\(\)" or "quit\(\)".*?"stop"/,
-);
-assert.match(answerDifference("Room 7", "Room7"), /character 5.*a space/);
+assert.doesNotMatch(answerDifference("exit()¬quit()", "stop"), /exit|quit/);
+assert.match(answerDifference("Room 7", "Room7"), /spacing/);
+assert.doesNotMatch(answerDifference("Room 7", "Room7"), /Room 7/);
 assert.equal(fieldNotes.length, 24);
 assert(check("3.0", "3") && check("3.0", "3", true));
 assert(!check("03", "3", true));
@@ -123,6 +123,10 @@ for (const code of [
   "def solve(a): return sum((a,a))",
   "print(6); raise SystemExit(0)",
   "def solve(x): return 6.0",
+  "import sys\nprint('trace', file=sys.stderr)\nprint(6)",
+  "import sys\nsys.stdout.buffer.write(str(2*int(sys.stdin.buffer.readline())).encode())",
+  "import sys\ndef solve(n): return sys.stdout.write(str(n*2))",
+  "def solve(n): print(n*2); return 0",
 ]) {
   assert.equal(run(judge(code, spec)), "PASS", code);
 }
@@ -132,9 +136,65 @@ for (const code of [
   "print(6);1/0",
   "print(",
   "def solve(x): return True",
+  "def solve(n): print(7); return 6",
+  "import sys\ndef solve(n): return sys.stdout.write('abcdef')",
 ]) {
   assert.notEqual(run(judge(code, spec)), "PASS", code);
 }
+// Short-answer, repair and assessment fields must also accept an equivalent
+// executable solution. Run only trusted fixtures in this test harness.
+const question = {
+  code: 'print("Unit %n open")⇒Unit %n open',
+  hint: "Follow the print call.",
+};
+assert.equal(answerTarget(question, 0), "Unit 3 open");
+const answer = (source, target, q = question) =>
+  answerProgram(q, q.code, source, target);
+const programResult = (source) => run(answer(source, "Unit 3 open").program);
+assert.equal(programResult("print(' Unit ', 3, 'open')"), "PASS");
+assert.equal(
+  programResult('values = ["Unit", 3, "open"]\nprint(*values)'),
+  "PASS",
+);
+const miss = programResult("print('different')");
+assert.match(miss, /Actual 'different'/);
+assert.doesNotMatch(miss, /Unit 3 open|Expected /);
+const file = { ...question, code: "# bay.txt contains 3 lines" };
+assert.equal(
+  run(
+    answer("with open('bay.txt') as f: print(len(f.readlines()))", "3", file)
+      .program,
+  ),
+  "PASS",
+);
+const review = {
+  ...question,
+  application: { type: "review", answer: "B", example: [5, 10] },
+};
+assert.equal(answerTarget(review, 0), "10");
+assert.equal(run(answer("print(2 * x)", "10", review).program), "PASS");
+const SQL = await initSqlJs();
+for (const [src, pass] of [
+  ["const a = 2; console.log(a * 3)", true],
+  ["console.log(7)", false],
+  ["SELECT 2 * 3 AS answer", true],
+  ["WITH t AS (SELECT 2 AS n) SELECT 3*n FROM t", true],
+  ["SELECT 5", false],
+]) {
+  const { engine, program } = answer(src, "6");
+  assert.notEqual(engine, "Python");
+  let response;
+  const worker = {
+    postMessage: (result) => {
+      response = result;
+    },
+  };
+  new Function("self", "initSqlJs", program)(worker, async () => SQL);
+  await worker.onmessage({ data: { bytes: [] } });
+  assert.equal(response === "PASS", pass, src);
+  if (!pass) assert.doesNotMatch(response, /Expected|\b6\b/);
+}
+
 const test = {
   mode: "test",
   minimum: 1,
@@ -194,12 +254,12 @@ for (const b of basics) {
     const result = diagnose(
       'staffed = 8\nused = 3\nfree = staffed - used\nprint("Open", free)',
     );
+    assert.doesNotMatch(result, /Expected|Open 0|Open 9/);
     for (const text of [
       "Case 1 of 3",
       "Case 2 of 3",
       "Case 3 of 3",
-      "Expected 'Open 0'",
-      "Expected 'Open 9'",
+
       "Actual 'Open 5'",
       "Line 1 sets staffed",
       "Line 2 sets used",

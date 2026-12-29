@@ -444,6 +444,9 @@ for (const [id, sources, bad] of [
       "print(x+1)",
       "print(3)\nprint('extra')",
       "print('OK')",
+      "__import__('sys').stdout.write('bad')",
+      "def solve(x):\n    print(9)\n    return 3",
+      "import sys\nsys.stderr.buffer.write(b'3')",
       "print(3)\nraise ValueError()",
     ],
   ],
@@ -454,7 +457,13 @@ for (const [id, sources, bad] of [
       "const solve = n => n << 1;",
       "console.log('  -13  ');",
     ],
-    ["console.log(x+1)", "console.log(3); console.log(4)", "console.log('OK')"],
+    [
+      "console.log(x+1)",
+      "console.log(3); console.log(4)",
+      "console.log('OK')",
+      "function solve(){console.log(9);return 3}",
+      "Math.abs(x+3)",
+    ],
   ],
 ]) {
   const o = byID.get(id);
@@ -467,9 +476,32 @@ for (const [id, sources, bad] of [
         : await worker(program);
     return runtimeResult(model, source, text);
   };
+  const alternatives =
+    id === "t04-01"
+      ? [
+          "__import__('sys').stdout.write(str(x+2))",
+          "__import__('sys').stdout.buffer.write(b'3')",
+          "import sys\nprint('details', file=sys.stderr)\nsys.stdout.buffer.write(str(int(sys.stdin.buffer.readline())+2).encode())",
+          "def solve(x):\n    print(3)\n    return 0",
+        ]
+      : [
+          "const x = 1; console.log(x+2);",
+          "Math.abs(x+2)",
+          "(x +\n 2)",
+          "(x << 1) + 1",
+          "3e0",
+          "console.log('%d', 3)",
+          "function solve(n){console.log(3);return 0}",
+        ];
+  for (const source of alternatives) {
+    const { value, receipt } = await run(0, source);
+    assert(value.pass && receipt, source + " " + value.failure);
+    assert.deepEqual(receipt.outputs, ["3"]);
+  }
   for (const source of bad) {
     const { value, receipt } = await run(0, source);
     assert(!value.pass && value.failure && !receipt, source);
+    assert.doesNotMatch(value.failure, /expected 3|correct answer/i);
   }
   const runs = {};
   for (const [step, source] of sources.entries()) {
@@ -516,16 +548,29 @@ for (const [id, pass, fail] of [
       "print(4.0)",
       "def apply(saved,qty,seen):\n    return saved",
       "print(' ',saved,' ')",
+      "import sys\nsys.stderr.write('diagnostic')\nsys.stdout.buffer.write(sys.stdin.buffer.readline())",
+      "def apply(saved, qty, seen):\n    print(saved)\n    return 6",
     ],
-    ["print(6)", "print('OK')", "print(4)\nprint(5)"],
+    [
+      "print(6)",
+      "print('OK')",
+      "print(4)\nprint(5)",
+      "def apply(a,b,c):\n    return __import__('sys').stdout.write('oops')",
+    ],
   ],
   [
     "t04-02",
     [
       'console.log(" duplicate ")',
       'function save(s,r,k){return s.has(k)?"duplicate":"saved"}',
+      'const id = "01"; console.log(store.has(id) ? "duplicate" : "saved")',
+      'function save(){console.log("duplicate");return "saved"}',
     ],
-    ['console.log("saved")', 'console.log("OK")'],
+    [
+      'console.log("saved")',
+      'console.log("OK")',
+      'function save(){console.log("saved");return "duplicate"}',
+    ],
   ],
   [
     "t04-06",
@@ -546,6 +591,7 @@ for (const [id, pass, fail] of [
     const program = file.run(source);
     const result =
       file.engine === "Python" ? python(program) : await worker(program);
+    assert.doesNotMatch(result, /expected (4|duplicate|\[\[7\]\])/i);
     assert.equal(
       result === "OK",
       pass.includes(source),
@@ -576,3 +622,52 @@ liveCheck("t04-01", 5, "accept", false);
 liveCheck("t04-07", 0, "System . out . println (\n ( 2 + x )\n ) ;", true);
 liveCheck("t04-07", 0, "System.out.println (3.00001);", false);
 liveCheck("t04-07", 0, "System.out.println (3e0);", true);
+
+// These simulations check the requested effects. Unspecified order and
+// alternative measurements should not force a match to the reference script.
+liveCheck("t10-23", 1, "workers 12\nprofile\nworkers 8\nprofile", true);
+liveCheck("t10-23", 1, "workers 12\nprofile\nworkers 1\nprofile", false);
+liveCheck("t10-23", 1, "workers 8\nprofile", false);
+liveCheck(
+  "t07-04",
+  0,
+  "search arrival\nsave\nsearch delay experiment\nsave",
+  true,
+);
+liveCheck("t07-04", 0, "search arrival\nsave", false);
+liveCheck("t07-04", 0, "search harbor\nsave", false);
+liveCheck("t19-14", 1, "step 18\nsample 31 90 2000\nsample 17 20 2000", true);
+liveCheck("t19-14", 1, "step 18\nsample 31 90 2000\nsample 31 20 2000", false);
+liveCheck("t19-14", 1, "step 18\nsample 31 90 2000\nsample 17 80 2000", false);
+
+// Worksheets saved before the one-input change can still be run directly
+// and verified, with the new or old stored effect.
+{
+  const o = byID.get("t04-01");
+  const step = route(o).length * 3 - 1;
+  const current = currentLesson(o, step);
+  const past = lesson(o, step);
+  const source = past.example;
+  const fixed = executeModel(current, source);
+  assert(fixed.pass && fixed.state.tested === 1);
+  assert(executeModel(current, source.replace(/ = [^\n]+$/, " = 999")).pass);
+  const miss = executeModel(current, source.replace(/^rule .+/, "rule 999"));
+  assert(!miss.pass && !("expected" in miss.state.counterexample));
+  assert.doesNotMatch(miss.state.diagnosis, /expected/i);
+  assert(!executeModel(current, source + "\ninvalid-action").pass);
+  const solutions = Array.from({ length: step + 1 }, (_, i) =>
+    i === step ? source : currentLesson(o, i).example,
+  );
+  const tasks = currentCertify(o, solutions);
+  const data = {
+    format: "studio-2",
+    lesson: o.id,
+    runs: [],
+    workshop: { lesson: o.id, format: "workshop-3", tasks },
+  };
+  assert.equal(inspect(o, JSON.stringify(data)), tasks.length);
+  tasks[step].effect = executeModel(past, source).state;
+  assert.equal(inspect(o, JSON.stringify(data)), tasks.length);
+  tasks[step].effect.changed = true;
+  assert.throws(() => inspect(o, JSON.stringify(data)), /effects differ/);
+}

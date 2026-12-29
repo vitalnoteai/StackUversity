@@ -8,6 +8,8 @@ export type Spec = {
   key?: string;
   bad?: string;
   hint: string;
+  // Supplied text fixtures for short-answer examples that read a named file.
+  fixture?: { name: string; contents: string };
   minimum?: number;
 };
 export const warmSpec = (w: Warm): Spec => ({
@@ -83,21 +85,21 @@ def assess(spec):
             return at+' should be '+type(want).__name__+' but was '+type(got).__name__+'.'
         if isinstance(want,str):
             if not got and want:return 'No text was produced.'
-            i=next((i for i,(a,b) in enumerate(zip(got,want)) if a!=b),min(len(got),len(want)))
-            letter=lambda s:repr(s[i]) if i<len(s) else 'end of text'
-            return at+' differs at character '+str(i+1)+'. Expected '+letter(want)+', got '+letter(got)+'.'
+            if got.lower()==want.lower():return 'Check the capital letters in your output.'
+            if ''.join(got.split())==''.join(want.split()):return 'Check spaces between words.'
+            return 'Trace the values used to build the final message.'
         if isinstance(want,list):
             if len(got)!=len(want):return at+' needs '+str(len(want))+' items. Received '+str(len(got))+'.'
             for i,(x,y) in enumerate(zip(got,want)):
                 if not same(x,y):return why(x,y,at+'['+str(i)+']')
         if isinstance(want,dict):
-            if got.keys()!=want.keys():return 'Missing keys '+display(sorted(want.keys()-got.keys()))+'. Extra keys '+display(sorted(got.keys()-want.keys()))+'.'
+            if got.keys()!=want.keys():return 'Compare the fields you returned with the ones in the task.'
             for k in want:
                 if not same(got[k],want[k]):return why(got[k],want[k],at+'['+repr(k)+']')
-        return at+' should be '+display(want)+', got '+display(got)+'.'
+        return at+' differs. Trace each operation on the supplied input.'
     def case(i):
-        given,want=tests[i]
-        return 'Case '+str(i+1)+' of '+str(len(tests))+' · '+('No supplied variables' if mode=='warm' and not given else 'Input '+display(given))+' · Expected '+display(want)
+        given,_=tests[i]
+        return 'Case '+str(i+1)+' of '+str(len(tests))+' · '+('No supplied variables' if mode=='warm' and not given else 'Input '+display(given))
     idx=0
     reports=[]
     active=[]
@@ -159,6 +161,9 @@ def assess(spec):
             d=clone(val) if mode=='warm' else {}
             path=pathlib.Path('roster.txt')
             if 'file_contents' in d:path.write_text(d.pop('file_contents'))
+            fixture=spec.get('fixture')
+            if fixture and pathlib.Path(fixture['name']).name==fixture['name']:
+                pathlib.Path(fixture['name']).write_text(fixture['contents'])
             try:
                 if mode=='warm':
                     inputs=list(d.values())
@@ -169,7 +174,7 @@ def assess(spec):
             except Exception as err:
                 lines=[t.lineno for t in traceback.extract_tb(err.__traceback__) if t.filename=='your_code.py']
                 error=type(err).__name__+(' on line '+str(lines[-1]) if lines else '')+' · '+str(err)[:180]
-                reports.append((False,case(idx)+' · Failed · '+error,display(expected),error))
+                reports.append((False,case(idx)+' · Failed · '+error,error))
                 continue
             correct=same_output(expected,got) if mode=='warm' else same(got,expected)
             detail=''
@@ -185,7 +190,7 @@ def assess(spec):
                             changes.append('Line '+str(node.lineno)+' sets '+k+' to '+display(d[k])+' over the supplied '+display(val[k])+'.')
                 if changes:detail=' '.join(changes)+' Remove the fixed assignments and use the supplied names.'
                 else:detail=why(got,expected)
-            reports.append((correct,case(idx)+' · '+('Passed' if correct else 'Failed')+' · Actual '+display(got)+(' · '+detail if detail else ''),display(expected),display(got)))
+            reports.append((correct,case(idx)+' · '+('Passed' if correct else 'Failed')+' · Actual '+display(got)+(' · '+detail if detail else ''),display(got)))
         if any(not row[0] for row in reports):
             failed=[row for row in reports if not row[0]]
             header=str(len(failed))+' of '+str(len(tests))+' cases failed.'
@@ -194,7 +199,7 @@ def assess(spec):
             # Keep every case within the isolated runner's bounded output.
             width=max(12,min(100,1450//len(tests)))
             def short(s):return s if len(s)<=width else s[:width-1]+'…'
-            return '\\n'.join([header]+[str(j)+(' · Passed' if ok else ' · Expected '+short(want)+' · Actual '+short(got)) for j,(ok,_,want,got) in enumerate(reports,1)]+[failed[0][1][:360]])
+            return '\\n'.join([header]+[str(j)+(' · Passed' if ok else ' · Actual '+short(got)) for j,(ok,_,got) in enumerate(reports,1)]+[failed[0][1][:360]])
         if spec.get('regression'):
             result=assess(dict(spec['regression'],saved=code))
             if result!='PASS': return 'Your saved regression test failed. '+result+' Review the test in the previous step or revise solve.'
@@ -203,7 +208,7 @@ def assess(spec):
     except Exception as exc:
         lines=[t.lineno for t in traceback.extract_tb(exc.__traceback__) if t.filename=='your_code.py']
         return type(exc).__name__+(' on line '+str(lines[-1]) if lines else '')+' · '+(case(idx) if mode!='test' else 'Regression test')+'. '+str(exc)[:180]+' '+hint
-with tempfile.TemporaryDirectory() as _folder, contextlib.chdir(_folder):
+with tempfile.TemporaryDirectory() as _folder, contextlib.chdir(_folder), contextlib.redirect_stderr(capture_output()):
     print(assess(json.loads(` +
     data +
     `)))`

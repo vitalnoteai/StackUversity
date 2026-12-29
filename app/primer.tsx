@@ -300,21 +300,22 @@ export function EditCheck({
         <Check size={18} />
         First check passed
       </p>
-      <h2>Write your solution</h2>
+      <h2>What to change</h2>
       <PythonChecks
         spec={editSpec(b)}
         write={
-          <>
-            Produce the required output below.{" "}
-            <details>
-              <summary>One way to solve it</summary>
-              <Rich s={b.change} />
-            </details>
-          </>
+          b.key === "read" ? (
+            <>
+              The door is no longer closed. Display the opposite of{" "}
+              <code>Closed</code> in one word, starting with a capital letter.
+            </>
+          ) : (
+            <Rich s={b.change} />
+          )
         }
       />
       <p>
-        Tap <b>Run tests</b> to check the output shown above.
+        Tap <b>Run tests</b> to check your output on the supplied case.
       </p>
       <LabEditor
         key={b.key}

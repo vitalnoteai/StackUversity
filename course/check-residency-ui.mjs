@@ -121,7 +121,9 @@ for (const [index, n] of path.entries()) {
   if (n.build) {
     const panel = html(Connection, { node: n, log: routeLog, open: noop });
     assert(
-      panel.includes("connect.py") && panel.includes("Incoming state"),
+      panel.includes("connect.py") &&
+        panel.includes("Incoming state") &&
+        !panel.includes("Expected module output"),
       n.id,
     );
   }
@@ -177,7 +179,8 @@ for (const [index, n] of path.entries()) {
         n.id + " edit cases",
       );
       assert(
-        edit.includes("Required output") &&
+        edit.includes("What to change") &&
+          !edit.includes("Required output") &&
           edit.includes("New line") &&
           edit.includes("Run tests") &&
           edit.includes("# restored code") &&
@@ -187,7 +190,7 @@ for (const [index, n] of path.entries()) {
     }
     if (n.warm)
       assert(
-        start.includes("Expected output") && start.includes("Pro tip"),
+        start.includes("Supplied by the lab") && !start.includes("Expected output") && start.includes("Pro tip"),
         n.id,
       );
     if (n.build) {
@@ -222,7 +225,7 @@ for (const [index, n] of path.entries()) {
         assert(
           response.includes(
             l.application.type === "review"
-              ? "Correct result · A, B or C"
+              ? "Correct result · A, B, C or program"
               : "Your submitted module",
           ),
           n.id,
@@ -261,6 +264,24 @@ for (const node of path.filter((n) => n.work)) {
   const { s, lane, i } = node.work;
   const before = html(Assignment, { log, node, preview: false });
   assert(before.includes("5–10 min"));
+  if (lane === 0 && [1, 2, 4].includes(i))
+    assert(!before.includes("Expected result"), node.id);
+  if (lane === 2 && i < 6)
+    assert(!before.includes("cumulative impact"), node.id);
+  if (lane === 3) {
+    assert(!before.includes("&quot;expected&quot;"), node.id);
+    assert(
+      html(Assignment, { log, node, preview: true }).includes("&quot;expected&quot;"),
+      node.id + " practice reference",
+    );
+  }
+  if (lane === 3 && (i === 1 || i === 3)) {
+    assert.deepEqual(
+      before.match(/Case \d+ · 24 updates/g),
+      ["Case 1 · 24 updates"],
+      node.id,
+    );
+  }
   assert(
     !before.includes("Complete that round") &&
       !before.includes("Complete round "),
@@ -375,14 +396,21 @@ async function send(api, data, status = 200, site = origin) {
 }
 for (let i = 0; i < 6; i++) {
   const fresh = await send(exam, { i });
-  assert(!fresh.answers && fresh.inputs.length === 1);
+  assert.deepEqual(Object.keys(fresh).sort(), ["inputs", "seed", "task"]);
+  assert.equal(fresh.inputs.length, 1);
   const { answers } = makeForm(i, fresh.seed);
-  assert((await send(exam, { i, seed: fresh.seed, outputs: answers })).ok);
+  assert.deepEqual(
+    await send(exam, { i, seed: fresh.seed, outputs: answers }),
+    { ok: true },
+  );
   const incorrect = answers.slice();
   incorrect[0]++;
   const report = await send(exam, { i, seed: fresh.seed, outputs: incorrect });
-  assert.equal(report.ok, false);
-  assert.deepEqual(report.mismatches, [{ index: 0, expected: answers[0] }]);
+  assert.deepEqual(
+    report,
+    { ok: false },
+    "Blind exam must never return its answer on a miss",
+  );
   for (const outputs of [[], [2, 4], [null], ["0"], [false]]) {
     assert.deepEqual(await send(exam, { i, seed: fresh.seed, outputs }), {ok:false});
   }

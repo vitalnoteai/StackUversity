@@ -103,7 +103,7 @@ function Field({
   ] as const;
   const internal = data.mode === "studio" || (!data.mode && !data.file);
   const fixture = [skill.wrong[0]];
-  const [given, expected] = skill.tests[fixture[0]];
+  const [given] = skill.tests[fixture[0]];
   const valid = internal
     ? data.verified && !!data.script && !!data.file?.hash
     : skill.field.every((_, i) => data["step" + i]) &&
@@ -220,9 +220,7 @@ function Field({
       ) : (
         <>
           <Requirements
-            supplied={
-              "Input " + python(given) + " · Expected " + python(expected)
-            }
+            supplied={"Input " + python(given)}
             write="Run your saved solution on this input and compare the result."
           />
           <p>
@@ -433,7 +431,7 @@ export function Workshop({
           ? "Enter the correct result or write Python that produces it."
           : phase === "test"
             ? "Catch the defect on this input. Your check should succeed on the correct result."
-            : "Use any Python solution that produces the result shown.";
+            : "Use any Python solution that produces the required result.";
   const stageIndex = phases.findIndex((k) => k === phase);
   const title = isReview
     ? [

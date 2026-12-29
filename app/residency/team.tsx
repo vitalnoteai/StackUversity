@@ -35,6 +35,7 @@ export function Team({
   finish,
   read,
   jump,
+  practice,
 }: Props) {
   const { s, i } = work,
     prior = read(0, s, 2),
@@ -53,9 +54,10 @@ export function Team({
   const ref = "HBR-" + String(s).padStart(3, "0");
   const choose = () => {
     if (d.option !== t.plan[0]) {
-      const detail = "You chose " + d.option + ". Expected " + t.plan[0] + ".";
-      warn(detail + " " + t.decision);
-      teacherHint(t.decision, detail);
+      const detail =
+        "This plan leaves a requirement unmet. Compare each lead’s request with the service contract.";
+      warn(detail);
+      teacherHint("Which tradeoff would both leads accept?", detail);
     } else finish({ plan: d.option, note: d.note, feedback: t.decision });
   };
   const submit = (code: string) =>
@@ -164,6 +166,7 @@ export function Team({
                 }
               />
               <Cases
+                showResult={practice}
                 rows={[row]}
                 input={i === 1 ? "candidate argument" : "x"}
                 format={python}
@@ -278,7 +281,11 @@ export function Team({
                     supplied="The previous patch and the supplied request."
                     write="Address the review. Print the result for x or return it from solve(x)."
                   />
-                  <Cases rows={[ticketCase(t)]} format={python} />
+                  <Cases
+                    showResult={practice}
+                    rows={[ticketCase(t)]}
+                    format={python}
+                  />
                   <Lab
                     code={prior.code}
                     draft={d.revision}
@@ -414,6 +421,7 @@ export function Maintenance({
           <pre>{accepted}</pre>
         </details>
         <Cases
+          showResult={false}
           rows={followups(t, r)}
           format={python}
           input="Argument x"

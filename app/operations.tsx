@@ -58,12 +58,14 @@ export function FirstFile() {
                 hint: "Print Harbor on one line.",
               }),
               (result) => {
-                if (result.trim() !== "PASS")
-                  explainMiss(
-                    result,
-                    "Print the word Harbor with a capital H.",
-                  );
-                tell(result.trim() === "PASS" ? "Passed · Harbor" : result);
+                if (result.trim() === "PASS") {
+                  tell("Passed · Harbor");
+                  return;
+                }
+                const hint =
+                  "Check the spelling, capitalization and quotes in your print statement.";
+                explainMiss(hint, hint);
+                tell(hint);
               },
               tell,
             );
@@ -253,12 +255,27 @@ function FileLab({
     const done = (answer: string) => {
       wait(false);
       passed(answer === "OK");
-      if (answer !== "OK") explainMiss(answer, f.instructions);
-      say(
-        answer === "OK"
-          ? "Passed · " + f.name + " met the local checks."
-          : answer,
-      );
+      if (answer === "OK") {
+        say("Passed · " + f.name + " met the local checks.");
+        return;
+      }
+      const hints: Record<string, string> = {
+        "handler.py":
+          "Trace what happens to the saved quantity when a request is retried.",
+        "save.js": "Inspect the IDs already in the store before changing it.",
+        "jobs.sql":
+          "Compare counting rows with counting values in a nullable column.",
+        "response.json":
+          "Trace paid rows in order. Which IDs repeat, and which quantities change?",
+      };
+      const hint =
+        hints[f.name] ||
+        "Review the file against the task and check its structure.";
+      const details = /\bexpected\b/i.test(answer)
+        ? "The output does not match the task."
+        : answer;
+      explainMiss(details, hint);
+      say(details === answer ? details : hint);
     };
     if (f.engine && f.run) {
       wait(true);
@@ -342,7 +359,7 @@ function FileLab({
         }
         write={f.instructions}
       />
-      {f.cases && <Cases rows={f.cases} />}
+      {f.cases && <Cases rows={f.cases} showResult={false} />}
       {f.compare && (
         <>
           <code className="lesson-case">{f.compare}</code>

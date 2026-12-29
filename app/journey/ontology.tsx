@@ -152,7 +152,7 @@ export function OntologyLab({
             }
             write={f.task}
           />
-          <Cases rows={graphCases[f.name]} open />
+          <Cases rows={graphCases[f.name]} showResult={false} open />
           {position > 0 && <GraphFiles log={log} through={f.s} />}
           <Lab
             code={f.starter}

@@ -580,9 +580,7 @@ function Application({
                 (i + 1) +
                 " on " +
                 JSON.stringify(input) +
-                " · expected " +
-                JSON.stringify(expected) +
-                ", received " +
+                " · received " +
                 String(JSON.stringify(results[i])).slice(0, 300),
             ],
       );
@@ -822,6 +820,7 @@ function Application({
             <p>{module.instructions}</p>
             <Cases
               label="Module replay"
+              showResult={false}
               rows={module.cases.map(([request, result], j) => [
                 inputsAt(module.id, j),
                 { request, result },

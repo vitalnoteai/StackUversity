@@ -1378,7 +1378,7 @@ function Desk({
                   ? "Give the page a language, title, mobile viewport and main region. Include every referenced local file."
                   : p.platform === "SQL"
                     ? guided
-                      ? "Return the north task IDs 1 and 2 in the final result."
+                      ? "Return the IDs of the north tasks in the final result."
                       : "Write query.sql and a checks.sql that returns 1 for every assertion."
                     : (p.platform === "Python"
                         ? "Use solve(line) in main.py, or read input() and print the result."
@@ -1422,6 +1422,7 @@ function Desk({
           {!web && p.platform !== "SQL" && !(p.variation && drill?.file) && (
             <Cases
               rows={guided && single ? [single] : all}
+              showResult={!guided || !!original}
               label="Project cases"
               input="Supplied text"
               target="Expected result as text"

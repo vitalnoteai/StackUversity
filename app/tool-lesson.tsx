@@ -14,6 +14,7 @@ import {
   diagnose,
   guide,
   pathway,
+  practiceHint,
   readResult,
   sequenceNames,
   type Result,
@@ -129,15 +130,7 @@ function Surface({
   const text = [
     g.about,
     g.example || o.task,
-    g.hint ||
-      "Look for “" +
-        result +
-        "” after “" +
-        action +
-        "”. " +
-        (o.right
-          ? "Compare the two possible outcomes below."
-          : "Work out the example before changing its inputs."),
+    practiceHint(g.hint, [o.right || action, g.answer]),
   ];
   return (
     <div className={"lesson-surface " + style}>
@@ -191,7 +184,12 @@ export function ToolLesson({
   const set = (messages: string[]) => {
     setFeedback(messages);
     if (messages.length)
-      teacherHint(g.hint || g.example || g.steps[1], messages.join("\n"));
+      teacherHint(
+        page < 2
+          ? practiceHint(g.hint, [previous, g.answer])
+          : "Check the indicated fields against the supplied rule.",
+        messages.join("\n"),
+      );
   };
   const index = page === 3 ? 1 : 0;
   const legacy =
@@ -233,19 +231,8 @@ export function ToolLesson({
     : [g.steps[0], g.steps[2], g.steps[1]];
   if ((o.id.charCodeAt(o.id.length - 1) + o.area) % 2) options.reverse();
   const previous = o.right || g.steps[1];
-  const correct = page === 0 ? previous : g.answer;
   const wrong = () => {
-    const hints =
-      g.hint ||
-      g.example ||
-      "Start with “" +
-        g.steps[0] +
-        "”. Check “" +
-        g.steps[1] +
-        "” before reading “" +
-        g.steps[2] +
-        "”.";
-    set([difference(correct, progress.answer) + " " + hints]);
+    set([difference(g.answer, progress.answer)]);
     save({ retries: (progress.retries || 0) + 1 });
   };
   const stopQuery = useRef(() => {});
@@ -399,17 +386,7 @@ export function ToolLesson({
                     save({ retries: (progress.retries || 0) + 1 }, attempt);
                     focus(2);
                     set([
-                      "You selected “" +
-                        v +
-                        "”. Expected “" +
-                        previous +
-                        "”. Revisit “" +
-                        g.steps[1] +
-                        "”. " +
-                        (g.hint ||
-                          "Use the output at “" +
-                            g.steps[2] +
-                            "” to check your choice."),
+                      "Review how the action changes the starting state before choosing again.",
                     ]);
                   }
                 }}
@@ -418,20 +395,22 @@ export function ToolLesson({
               </button>
             ))}
           </div>
-          <details>
-            <summary>Walk through the answer</summary>
-            <p>{g.steps.join(" → ")}</p>
-            <p>
-              {o.right
-                ? "Expected result · " +
-                  o.right +
-                  ". Check this against “" +
-                  o.wrong +
-                  "” using the same input."
-                : g.about}
-            </p>
-            {g.hint && <p>{g.hint}</p>}
-          </details>
+          {progress.guided && (
+            <details>
+              <summary>Walk through the answer</summary>
+              <p>{g.steps.join(" → ")}</p>
+              <p>
+                {o.right
+                  ? "Expected result · " +
+                    o.right +
+                    ". Check this against “" +
+                    o.wrong +
+                    "” using the same input."
+                  : g.about}
+              </p>
+              {g.hint && <p>{practiceHint(g.hint, [g.answer])}</p>}
+            </details>
+          )}
         </>
       )}
       {page === 1 && (
@@ -463,7 +442,7 @@ export function ToolLesson({
                   Supply a SELECT query. Any query that returns the expected
                   count for the supplied jobs(id, label) table passes.
                 </p>
-                <Cases rows={query.cases} />
+                <Cases rows={query.cases} showResult={false} />
               </>
             )}
             <label>
@@ -490,18 +469,6 @@ export function ToolLesson({
               Check answer
             </button>
           </form>
-          {feedback.length > 0 && (
-            <details>
-              <summary>Show the correction</summary>
-              <code>{correct}</code>
-              <p>
-                {g.hint ||
-                  "Recreate the case at “" +
-                    g.steps[1] +
-                    "”, then compare the output before retrying."}
-              </p>
-            </details>
-          )}
         </>
       )}
       {(page === 2 || page === 3) && (
@@ -532,14 +499,6 @@ export function ToolLesson({
             Preserve spelling and leading zeros in identifiers. Use numbers
             without units for numeric fields.
           </p>
-          <details className="steps">
-            <summary>Expected result</summary>
-            {Object.entries(lab.expected).map(([k, v]) => (
-              <code key={k} className="lesson-case">
-                {k} = {JSON.stringify(v)}
-              </code>
-            ))}
-          </details>
           <form
             className="st-review"
             onSubmit={(e) => {

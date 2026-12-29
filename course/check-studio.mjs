@@ -86,7 +86,8 @@ async function execute(lang, program) {
   if (lang === "Python") {
     py.globals.set("fixture", program);
     return py.runPython(
-      "import io,contextlib\nwith contextlib.redirect_stdout(io.StringIO()) as cap:\n    exec(fixture,{})\ncap.getvalue().strip()",
+      // The browser worker collects both streams into its final message.
+      "import io,contextlib\nwith contextlib.redirect_stdout(io.StringIO()) as cap, contextlib.redirect_stderr(cap):\n    exec(fixture,{})\ncap.getvalue().strip()",
     );
   }
   let out;
@@ -110,7 +111,9 @@ const countLab = workfile({ id: "t04-06" });
 const alternative =
   "/* count each row */ WITH j AS (SELECT id FROM jobs) SELECT COUNT(1) FROM j";
 assert.equal(await execute("SQL", countLab.run(alternative)), "OK");
-assert.match(await execute("SQL", countLab.run(countLab.source)), /Expected/);
+const countMiss = await execute("SQL", countLab.run(countLab.source));
+assert.match(countMiss, /returned/i);
+assert.doesNotMatch(countMiss, /Expected|\[\[7\]\]/);
 const countExercise = {
   lang: "SQL",
   schema: "CREATE TABLE jobs(id integer, label text)",
@@ -121,10 +124,9 @@ assert.equal(
   await execute("SQL", runNative(countExercise, alternative)),
   "PASS",
 );
-assert.match(
-  await execute("SQL", runNative(countExercise, countLab.source)),
-  /Expected.*Actual/,
-);
+const sqlMiss = await execute("SQL", runNative(countExercise, countLab.source));
+assert.match(sqlMiss, /Actual/);
+assert.doesNotMatch(sqlMiss, /Expected|\[\[7\]\]|should be 7/);
 assert.notEqual(await execute("SQL", runNative(countExercise, "")), "PASS");
 const run = (p, cmd, cases) => execute(p.platform, buildProgram(p, cmd, cases));
 for (const [platform, files] of [
@@ -148,8 +150,9 @@ for (const [platform, files] of [
     ["b", "B"],
     ["c", "C"],
   ]);
-  assert.match(report, /Case 2.*Expected.*B.*Actual.*b/);
-  assert.match(report, /Case 3.*Expected.*C.*Actual.*c/);
+  assert.match(report, /Case 2.*Actual.*b/);
+  assert.match(report, /Case 3.*Actual.*c/);
+  assert.doesNotMatch(report, /Expected|["'][BC]["']/);
 }
 // The one displayed challenge has its own verdict. Broken checks files
 // and unrelated cases still fail the separate full project test.
@@ -165,10 +168,13 @@ for (const [platform, name, script, wrong] of [
     ["3", "wrong on purpose"],
   ];
   assert.equal(await run(project, "challenge", displayed), "PASS");
-  assert.match(
-    await run({ ...project, files: { [name]: wrong } }, "challenge", displayed),
-    /Case 1.*Expected.*4\.00.*Actual.*5/,
+  const miss = await run(
+    { ...project, files: { [name]: wrong } },
+    "challenge",
+    displayed,
   );
+  assert.match(miss, /Case 1.*Actual.*5/);
+  assert.doesNotMatch(miss, /Expected|4\.00|wrong on purpose/);
   files[regression] =
     platform === "Python" ? "assert False" : 'throw Error("regression failed")';
   assert.match(
@@ -204,6 +210,65 @@ assert.equal(
   ),
   "PASS",
 );
+// A script can call its own helper named solve. A correct print must not
+// trigger a second invocation or get overwritten by an unrelated return.
+for (const [platform, code] of [
+  [
+    "Python",
+    "def solve():\n    total,used,reserved=map(int,input().split(','))\n    return total-used-reserved\nprint(solve())",
+  ],
+  [
+    "Python",
+    "import sys, warnings\nwarnings.warn('note')\nsys.stderr.buffer.write(b'log')\nprint(int(sys.stdin.buffer.read().split(b',')[0])-7)",
+  ],
+  [
+    "Python",
+    "import sys\ndef solve(line):\n    sys.stdout.buffer.write(b'5')\n    return 4",
+  ],
+  ["Python", "def solve(line):\n    return 5"],
+  [
+    "JavaScript",
+    "function solve(){throw Error('called twice')} console.log(5);",
+  ],
+  [
+    "JavaScript",
+    "console.warn('note'); console.error('log'); function solve(){console.log(5);return 4}",
+  ],
+  ["JavaScript", "function solve(){return 5}"],
+]) {
+  const name = platform === "Python" ? "main.py" : "main.js";
+  const p = { platform, input: "12,4,3", files: { [name]: code } };
+  assert.equal(await run(p, "challenge", drills.cli.cases), "PASS", code);
+}
+const edge = exampleKit(recipes.find((r) => r.key === "edge"));
+edge.files["main.js"] += "\nconsole.log(solve(input.replace('/v2/', '/')))";
+assert.equal(await run(edge, "challenge", drills.edge.cases), "PASS");
+for (const [platform, name, code] of [
+  ["Python", "main.py", "import sys\nprint(5, file=sys.stderr)\nprint(4)"],
+  ["JavaScript", "main.js", "console.error(5); console.log(4)"],
+  ["Python", "main.py", "def solve(line):\n    print(4)\n    return 5"],
+  ["Python", "main.py", "def solve(line):return 5\nprint(4)"],
+  ["JavaScript", "main.js", "function solve(){console.log(4);return 5}"],
+  ["JavaScript", "main.js", "function solve(){return 5} console.log(4)"],
+  ["Python", "main.py", "print(5)\nraise ValueError()"],
+  ["JavaScript", "main.js", "console.log(5); throw Error()"],
+]) {
+  const p = { platform, input: "", files: { [name]: code } };
+  assert.notEqual(await run(p, "challenge", drills.cli.cases), "PASS", code);
+}
+const nativeMiss = await execute(
+  "JavaScript",
+  runNative(
+    {
+      lang: "JavaScript",
+      tests: [["query", 91731]],
+      hint: "Revisit the input.",
+    },
+    "console.log(9)",
+  ),
+);
+assert.match(nativeMiss, /Actual 9/);
+assert.doesNotMatch(nativeMiss, /91731|Expected/);
 const jsLab = {
   lang: "JavaScript",
   tests: [
@@ -216,6 +281,9 @@ const jsLab = {
 };
 for (const program of [
   "console.log(x.slice().reverse())",
+  "function solve(){throw Error('called twice')} console.log([...x].reverse())",
+  "function solve(x){console.warn('note'); console.error('log'); console.log([2,1]); return x}",
+  "function solve(x){return [2,1]}",
   "const x = 'local'; function solve(input){ return input.reverse() }",
   "console.log(JSON.stringify([...x].reverse()))",
   "const solve = x => new Uint8Array([x[1], x[0]])",
@@ -228,6 +296,9 @@ for (const program of [
   );
 for (const program of [
   "console.log(x)",
+  "console.error([2,1]); console.log(x)",
+  "function solve(x){console.log(x); return [2,1]}",
+  "function solve(x){return [2,1]} console.log(x)",
   "const solve = () => [2,1,,]",
   "const solve = () => [2,'1']",
   "const solve = () => undefined",
@@ -239,6 +310,18 @@ for (const program of [
   );
 assert.notEqual(
   await execute("SQL", runNative(countExercise, "DELETE FROM jobs; SELECT 1")),
+  "PASS",
+);
+// console.log has no return value. Do not grade the sink's internal push count.
+assert.notEqual(
+  await run(
+    {
+      platform: "JavaScript",
+      files: { "main.js": "const solve = () => console.log(9)" },
+    },
+    "challenge",
+    [["", "1"]],
+  ),
   "PASS",
 );
 const migration = {
@@ -367,12 +450,49 @@ for (const l of [
   else assert.equal(await run(p, "test"), "PASS", l);
 }
 await checkVariations(run, validateZip);
-const configuration = (kit, text) =>
+const configuration = (kit, text, files = {}) =>
   configurationCheck({
     kit,
     variation: true,
-    files: { [drills[kit].file]: text },
+    files: { [drills[kit].file]: text, ...files },
   });
+for (const [key, files, valid, before, invalid] of [
+  [
+    "job",
+    {},
+    'kind: CronJob\nspec: {schedule: "0 0-23 * * *", startingDeadlineSeconds: 120, concurrencyPolicy: Forbid}',
+    "0 0-23 * * *",
+    "0 0-22 * * *",
+  ],
+  [
+    "vm",
+    {},
+    "[Service]\nRestart=on-failure\nRestartSec=5000000us\n[Unit]\nStartLimitBurst=3",
+    "5000000us",
+    "5000001us",
+  ],
+  [
+    "container",
+    { "inventory.json": "{}" },
+    "COPY . ./\nHEALTHCHECK CMD test -f inventory.json && curl localhost/health",
+    "COPY . ./",
+    "COPY server.py ./",
+  ],
+  [
+    "pipeline",
+    {},
+    "jobs:\n  package:\n    steps:\n      - run: python checks.py\n      - run: python -m zipfile -c app.zip *.py",
+    "*.py",
+    "main.py",
+  ],
+]) {
+  assert.equal(configuration(key, valid, files), "PASS", key);
+  assert.notEqual(
+    configuration(key, valid.replace(before, invalid), files),
+    "PASS",
+    key,
+  );
+}
 const compose =
   "services: {report: {command: [python, -V], depends_on: {api: {condition: service_healthy}}}}";
 assert.equal(configuration("compose", compose), "PASS");

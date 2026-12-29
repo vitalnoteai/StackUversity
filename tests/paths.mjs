@@ -142,6 +142,11 @@ try {
   };
   const pkg = portability(first, record);
   assert(!pkg["module/private.txt"]);
+  assert(
+    JSON.parse(pkg["module/inputs.json"]).cases.every(
+      (row) => !("expected" in row),
+    ),
+  );
   assert(!portability(first)["module/main.py"]);
   for (const [name, value] of Object.entries(pkg))
     fs.writeFileSync(join(root, name.split("/")[1]), value);
@@ -150,6 +155,44 @@ try {
     compare(first, fs.readFileSync(join(root, "results.json"), "utf8")).passed,
     12,
   );
+  // The portable diagnostic exercises all shifts with the same script,
+  // function, stdin and stdout conventions as the in-browser Harbor replay.
+  const replay = (main, adapter) => {
+    fs.writeFileSync(join(root, "main.py"), main);
+    fs.writeFileSync(join(root, "connect.py"), adapter);
+    return spawnSync("python3", ["replay.py"], { cwd: root, encoding: "utf8" });
+  };
+  const report = () => fs.readFileSync(join(root, "results.json"), "utf8");
+  for (const [main, adapter] of [
+    ["print(sum(map(int,input().split(','))))", "print(state['changes'])"],
+    [
+      "def solve(raw): print(float(sum(map(int,raw.split(',')))))",
+      "def connect(state): print(' ', state['changes'], ' ')",
+    ],
+    [
+      "def solve(): return sum(map(int,line.split(',')))\nprint(solve())",
+      "def connect(): return state['changes']\nprint(connect())",
+    ],
+    [
+      "import sys\ndef solve(x): print('debug',file=sys.stderr); return sum(map(int,x.split(',')))",
+      "import json,sys\nprint(json.loads(sys.stdin.buffer.readline())['changes'])",
+    ],
+  ]) {
+    const result = replay(main, adapter);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(compare(first, report()).passed, 12);
+  }
+  const numeric = JSON.parse(report());
+  numeric.results = numeric.results.map(Number);
+  assert.equal(compare(first, JSON.stringify(numeric)).passed, 12);
+  assert.equal(replay("print(999)", "print(state['changes'])").status, 0);
+  assert.equal(compare(first, report()).passed, 0);
+  const wrong = replay(
+    "print(5)",
+    "def connect(state): print('wrong'); return state['changes']",
+  );
+  assert.notEqual(wrong.status, 0);
+  assert.match(wrong.stderr, /Check the adapter/);
   const opts = { cwd: root, encoding: "utf8", timeout: 12000 };
   const git = (...args) => execFileSync("git", args, opts);
   git("init", "-q");

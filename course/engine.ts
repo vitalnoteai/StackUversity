@@ -20,6 +20,7 @@ export type Lab = {
     origin: string;
     answer: string;
     line?: string;
+    example?: import("./stack.ts").Case;
   };
   teaching?: Teaching;
   addition?: number;

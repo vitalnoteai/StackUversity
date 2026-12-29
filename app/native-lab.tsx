@@ -135,6 +135,9 @@ export function NativeLab({
     ],
     show = (x: any) => (a.lang === "Python" ? python(x) : JSON.stringify(x));
   const [response, answer] = useState("");
+  const [checking, setChecking] = useState(false);
+  const cancelReview = useRef(() => {});
+  useEffect(() => () => cancelReview.current(), []);
   const pts = again ? 25 : node.xp;
   function finish(code?: string) {
     if (!past && !sandbox) {
@@ -252,8 +255,26 @@ export function NativeLab({
                     (typeof expected === "string" &&
                       sameOutput(expected, response))
                   )
-                    finish();
-                  else say("The corrected result is " + show(expected) + ".");
+                    return finish();
+                  if (checking) return;
+                  setChecking(true);
+                  cancelReview.current = execute(
+                    a.lang,
+                    runNative(a, response, suite),
+                    (result) => {
+                      setChecking(false);
+                      if (result.trim() === "PASS") finish(response);
+                      else
+                        say(
+                          "That result does not match. Trace the input through the rule in the task.",
+                        );
+                    },
+                    setIssue,
+                    (message) => {
+                      setChecking(false);
+                      setIssue(message);
+                    },
+                  );
                 }}
               >
                 <p>
@@ -261,7 +282,8 @@ export function NativeLab({
                 </p>
                 <pre>{show(suite[0][0])}</pre>
                 <Editor
-                  label="Correct result"
+                  label="Correct result or code"
+                  disabled={checking}
                   value={response}
                   rows={3}
                   maxLength={4400}
@@ -270,7 +292,12 @@ export function NativeLab({
                     setIssue("");
                   }}
                 />
-                <button className="primary">Check result</button>
+                <button
+                  className="primary"
+                  disabled={checking || !response.trim()}
+                >
+                  {checking ? "Checking…" : "Check result"}
+                </button>
               </form>
               {issue && <p role="status">{issue}</p>}
             </>
@@ -290,10 +317,11 @@ export function NativeLab({
                     : (a.advanced && review !== 2
                         ? "Repair the starter. "
                         : "") +
-                      "Produce the displayed result for the supplied input. You can use solve(x)."
+                      "Produce the result described in the task for this input. You can use solve(x)."
                 }
               />
               <Cases
+                showResult={false}
                 rows={suite}
                 input={sql ? "Rows by table" : "Argument x"}
                 target={sql ? "Expected rows in order" : "Expected return"}

@@ -358,7 +358,12 @@ export function Workbench({
           if (receipt) runs[step] = receipt;
           else delete runs[step];
         } else {
-          explainMiss(value.failure || hint(value), m.help);
+          explainMiss(
+            value.failure || hint(value),
+            m.wholeLine
+              ? "Trace the input through the operation and check the value your answer produces."
+              : m.help,
+          );
         }
         write(step);
       }
@@ -386,9 +391,24 @@ export function Workbench({
     finish(executeModel(m, full ? source : lines.slice(0, until).join("\n")));
   }
   const good = run?.full && run.value.pass;
+  const solved = good || (!run && prior === source);
   const rule = m.file.endsWith(".rule");
   const expression = m.file === "expression.txt";
   const direct = !!m.wholeLine || !!m.normalize;
+  // Preserve the full model state for replay. A learner sees only supplied
+  // inputs and observations until they have solved this challenge.
+  const visibleState = (state: Record<string, any>) => {
+    if (rule)
+      return {
+        output: state.counterexample?.observed ?? state.observed?.[0] ?? "",
+      };
+    if (expression) return { output: state.output?.[0] ?? "" };
+    if (m.wholeLine && m.file.endsWith(".spec")) {
+      const { expected, ...supplied } = state;
+      return supplied;
+    }
+    return state;
+  };
   function hint(value = run?.value) {
     if (rule)
       return (
@@ -399,9 +419,7 @@ export function Workbench({
       return (
         "For x = " +
         m.input.input[0] +
-        ", expected " +
-        executeModel(m, m.example).state.output[0] +
-        ", received " +
+        ", your output was " +
         (value?.state.output?.[0] ?? "no output") +
         "."
       );
@@ -418,10 +436,7 @@ export function Workbench({
           key +
           "” your run produced " +
           (JSON.stringify(value?.state[key]) ?? "no value") +
-          ". A passing run has " +
-          JSON.stringify(expected[key]) +
-          ". " +
-          m.task
+          ". Check how this value changed during your run."
       : "Check the order of operations against the task.";
   }
   return (
@@ -478,9 +493,6 @@ export function Workbench({
       {expression ? (
         <p>
           <strong>Input</strong> · x = {m.input.input[0]}
-          <br />
-          <strong>Required output</strong> ·{" "}
-          {m.runtime?.expected[0] ?? executeModel(m, m.example).state.output[0]}
         </p>
       ) : (
         !rule &&
@@ -491,23 +503,28 @@ export function Workbench({
             <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
               {JSON.stringify(m.input, null, 2)}
             </pre>
-            <small>Expected outcome · one passing example</small>
-            <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-              {JSON.stringify(
-                Object.fromEntries(
-                  Object.entries(executeModel(m, m.example).state).filter(
-                    ([k, v]) =>
-                      JSON.stringify(m.input[k]) !== JSON.stringify(v),
-                  ),
-                ),
-                null,
-                2,
-              )}
-            </pre>
+            {solved && (
+              <>
+                <small>Expected outcome · one passing example</small>
+                <pre
+                  style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                >
+                  {JSON.stringify(
+                    Object.fromEntries(
+                      Object.entries(executeModel(m, m.example).state).filter(
+                        ([k, v]) =>
+                          JSON.stringify(m.input[k]) !== JSON.stringify(v),
+                      ),
+                    ),
+                    null,
+                    2,
+                  )}
+                </pre>
+              </>
+            )}
             <small>
               {m.checkTrace ? "The intermediate steps are also checked. " : ""}
-              The task above defines success. Your steps can differ from this
-              example.
+              The task above defines success. You can use your own approach.
             </small>
           </details>
         )
@@ -544,7 +561,7 @@ export function Workbench({
               <small>{g.example}</small>
             </>
           ) : (
-            <Preview state={m.input} />
+            <Preview state={visibleState(m.input)} />
           )}
         </div>
         <div className="lesson-surface" aria-live="polite">
@@ -552,13 +569,7 @@ export function Workbench({
             {run && !direct ? "After line " + run.until : "Output"}
           </strong>
           {run ? (
-            <Preview
-              state={
-                expression
-                  ? { output: run.value.state.output?.[0] ?? "" }
-                  : run.value.state
-              }
-            />
+            <Preview state={visibleState(run.value.state)} />
           ) : (
             <small>Run the challenge to see your result.</small>
           )}
@@ -673,7 +684,7 @@ export function Workbench({
             <span>{r.effect}</span>
           </div>
         ))}
-      {m.stage === 0 && (
+      {m.stage === 0 && solved && (
         <details>
           <summary>Show a guided build</summary>
           <code className="lesson-case">{m.example}</code>

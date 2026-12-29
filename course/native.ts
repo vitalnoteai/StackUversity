@@ -68,7 +68,7 @@ export function runNative(n: Native, program: string, tests = n.tests) {
       `
   const run=async (value, expected)=>{
     const logs=[];
-    const sink={log:(...v)=>logs.push(v.length===1?v[0]:v.join(" "))};
+    const sink={log:(...v)=>{logs.push(v.length===1?v[0]:v.join(" "))}, warn(){}, error(){}};
     const installed=await (async (x,console)=>{
       "use strict";
       {
@@ -78,8 +78,9 @@ export function runNative(n: Native, program: string, tests = n.tests) {
         if(typeof solve==="function")return solve;
       }
     })(value,sink);
-    let got=typeof installed==="function"?await installed(value):installed;
-    if(got===undefined&&logs.length){
+    let got=installed;
+    if(!logs.length && typeof installed==="function")got=await installed(value);
+    if(logs.length){
       got=logs.length===1?logs[0]:logs.join("\\n");
       if(typeof got==="string"&&typeof expected!=="string"){
         try{got=JSON.parse(got)}catch{}
@@ -116,20 +117,20 @@ export function runNative(n: Native, program: string, tests = n.tests) {
     `
   const show=v=>{try{return String(JSON.stringify(v)).slice(0,300)}catch{return "unserializable value"}}
   const why=(x,y,path="result")=>{
-   if(typeof x!==typeof y||Array.isArray(x)!==Array.isArray(y)||x===null||y===null)return path+" has the wrong type. Expected "+(Array.isArray(y)?"an array":y===null?"null":typeof y)+".";
-   if(Array.isArray(y)&&x.length!==y.length)return path+" needs "+y.length+" items, got "+x.length+".";
+   if(typeof x!==typeof y||Array.isArray(x)!==Array.isArray(y)||x===null||y===null)return path+" has the wrong type. Check the output format in the task.";
+   if(Array.isArray(y)&&x.length!==y.length)return path+" has the wrong number of items. Review which entries belong in the result.";
    if(y&&typeof y==="object")for(const k of new Set([...Object.keys(y),...Object.keys(x)])){
     if(!Object.hasOwn(y,k))return path+" has an extra key "+k+".";
-    if(!Object.hasOwn(x,k))return path+" is missing "+k+".";
+    if(!Object.hasOwn(x,k))return path+" is missing a field.";
     if(!match(x[k],y[k]))return why(x[k],y[k],path+"["+k+"]")
    }
    if(typeof y==="string"){let j=0;while(j<y.length&&x[j]===y[j])j++;return path+" differs at character "+(j+1)+"."}
-   return path+" should be "+show(y)+", got "+show(x)+"."
+   return path+" does not match. Trace this value through the calculation."
   }
   const issues=[],passed=[];
   for(const [input,expected] of cases){
    i++;
-   const label="Case "+i+" of "+cases.length+" · Input "+show(input)+" · Expected "+show(expected);
+   const label="Case "+i+" of "+cases.length+" · Input "+show(input);
    try{
     const got=await run(input,expected)
     if(!match(got,expected))issues.push(label+" · Actual "+show(got)+" · "+why(got,expected))

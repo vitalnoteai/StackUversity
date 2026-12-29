@@ -289,6 +289,28 @@ export function inspectBench(o: Subject, payload: any) {
     payload.tasks.map((r: any) => r?.run),
     payload.format !== "workshop-3",
   );
+  // Early workshop-3 downloads could include an older rule worksheet
+  // whose effect recorded the entire trial history. Verify that history
+  // under its original rubric only when reading such a download.
+  if (payload.format === "workshop-3") {
+    for (const [step, task] of result.entries()) {
+      const recorded = payload.tasks[step]?.effect;
+      if (
+        !task.run &&
+        recorded?.tested > 1 &&
+        "tested" in task.effect &&
+        task.effect.tested === 1 &&
+        typeof task.source === "string" &&
+        /^trial\s/m.test(task.source)
+      ) {
+        const prior = lesson(o, step, false, true);
+        if (prior.file.endsWith(".rule")) {
+          const historical = executeModel(prior, task.source);
+          if (historical.pass) task.effect = historical.state;
+        }
+      }
+    }
+  }
   must(same(result, payload.tasks), "Recorded effects differ from the replay.");
   return result.length;
 }

@@ -186,12 +186,28 @@ export function integrationChecks(
     graph,
   };
 }
+// Share the adapter runner with the optional exported replay so a script or
+// a connecting function sees the same input and output rules in both places.
+export const harborPython =
+  studioPython +
+  String.raw`
+def harbor_connect(program, state):
+    import json
+    scope={'__name__':'__main__','__file__':'connect.py','state':dict(state)}
+    line=json.dumps(state)
+    _,output=studio_capture(lambda: exec(program,scope),line)
+    if output:return output.rstrip('\n')
+    if callable(scope.get('connect')):
+        return studio_call(lambda _: scope['connect'](dict(state)),line)
+    raise ValueError('Print the handoff for state or define connect(state).')
+`;
+
 export function harness(id: string, log: Log, working?: Project, full = false) {
   const payload = integrationChecks(id, log, working, full);
   const { graph } = payload;
   return (
     "import contextlib,os,tempfile,sys,io,pathlib,json,copy,statistics,traceback,math\n" +
-    studioPython +
+    harborPython +
     pythonSolverBody +
     (graph.order.length ? validator + "\n" : "") +
     "_bundle=json.loads(" +
@@ -230,14 +246,14 @@ export function harness(id: string, log: Log, working?: Project, full = false) {
                 for number,(raw,expected) in enumerate(item['cases'],1):
                     label=item['key']+' regression · case '+str(number)+' · input '+repr(raw)[:210]
                     got=solve(raw)
-                    if not same(json.loads(json.dumps(got,allow_nan=False)),expected): return 'A previous check failed in '+label+'. Expected '+repr(expected)[:180]+', received '+repr(got)[:180]+'. Inspect the saved work before integrating.'
+                    if not same(json.loads(json.dumps(got,allow_nan=False)),expected): return 'A previous check failed in '+label+'. Your code produced '+repr(got)[:180]+'. Inspect the saved work before integrating.'
                     total+=1
             for stage in bundle['stages']:
                 name=stage['key']
                 label=name
                 files=stage['files']
                 if stage['missing']:return 'Saved files for '+name+' are unavailable. Sync the device with the original submission or resubmit the module.'
-                if not stage['compatibility'] and not files.get('connect.py','').strip():return 'Add connect.py to '+name+' and define connect(state).'
+                if not stage['compatibility'] and not files.get('connect.py','').strip():return 'Add connect.py to '+name+' and print the handoff or define connect(state).'
                 if stage['compatibility']:compat.append(name)
                 with tempfile.TemporaryDirectory() as folder,contextlib.chdir(folder):
                     for filename,body in files.items():
@@ -252,25 +268,18 @@ export function harness(id: string, log: Log, working?: Project, full = false) {
                         solve=studio_solver(files['main.py'],ctx,stage['cases'][0][0])
                         if not stage['compatibility']:
                             adapter=compile(files['connect.py'],'connect.py','exec')
-                            def connect(state):
-                                bridge={'__name__':'__main__','__file__':'connect.py','state':dict(state)}
-                                with contextlib.redirect_stdout(io.StringIO()) as stream:
-                                    exec(adapter,bridge)
-                                if callable(bridge.get('connect')):return studio_call(bridge['connect'],dict(state))
-                                if stream.getvalue():return stream.getvalue().rstrip('\n')
-                                raise ValueError('Print the handoff for state or define connect(state).')
                         for i,record in enumerate(shift_inputs):
                             label=name+' · '+bundle['shifts'][i]['name']
                             arg={k:record[k] for k in stage['needs']}
                             request,expected=stage['cases'][i]
-                            actual=request if stage['compatibility'] else connect(arg)
+                            actual=request if stage['compatibility'] else harbor_connect(adapter,arg)
                             if not studio_equal(request,actual):
-                                return label+' · connect.py produced '+repr(actual)[:150]+'. Expected '+repr(request)[:160]+'. Check the incoming fields '+repr(arg)[:180]+'.'
+                                return label+' · connect.py produced '+repr(actual)[:150]+'. Check the incoming fields '+repr(arg)[:180]+'.'
                             # Pass the canonical text across each boundary only after
                             # the learner's output matches its observable contract.
                             got=studio_call(solve,request)
                             if not studio_equal(expected,got):
-                                return label+' · main.py produced '+repr(got)[:120]+'. Expected '+repr(expected)[:160]+' on '+repr(request)[:180]+'. Check how your program handles the input from connect.py.'
+                                return label+' · main.py produced '+repr(got)[:120]+'. Check how your program handles the input from connect.py.'
                             if linked:
                                 verified=crosscheck(linked,name,request,expected)
                                 graph_count+=verified
@@ -281,19 +290,19 @@ export function harness(id: string, log: Log, working?: Project, full = false) {
                         for number,(raw,needed) in enumerate(stage['contract'],1):
                             label=name+' project regression · case '+str(number)+' · main.py on '+repr(raw)[:180]
                             observed=studio_call(solve,raw)
-                            if not studio_equal(needed,observed):return label+' expected '+repr(needed)[:180]+', received '+repr(observed)[:180]
+                            if not studio_equal(needed,observed):return label+' produced '+repr(observed)[:180]+'. Review the project rule.'
                             total+=1
                         if name=='gain' and bundle.get('study') and not stage['compatibility']:
                             label='your frozen experiment'
                             pairs=bundle['study']
                             line=','.join(str(a)+':'+str(b) for a,b in pairs)
-                            actual=connect({'evidence':'SERVE','candidate':line,'control':'0:0'})
+                            actual=harbor_connect(adapter,{'evidence':'SERVE','candidate':line,'control':'0:0'})
                             if not studio_equal(line,actual):
-                                return 'Study connection expected '+repr(line)[:160]+', got '+repr(actual)[:160]+'.'
+                                return 'The study handoff does not match your frozen experiment. Check how you order the pairs.'
                             study=format(statistics.mean(a-b for a,b in pairs),'.2f')
                             observed=studio_call(solve,line)
                             if not studio_equal(study,observed):
-                                return 'Expected mean '+study+', got '+repr(observed)[:160]+'.'
+                                return 'Recheck the mean of the paired differences for your frozen experiment.'
                             total+=1
                     finally:
                         sys.path[:]=prior_path

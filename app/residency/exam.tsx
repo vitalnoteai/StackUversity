@@ -30,13 +30,11 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
   const i = work.i;
   // Older saved forms contained the whole bank. Keep the same seed and draft.
   const inputs = d.form?.inputs.slice(-1);
-  const [marks, mark] = useState<{ actual: unknown; expected: number }[]>([]);
   const [status, say] = useState(""),
     [busy, wait] = useState(false);
   const stop = useRef(() => {});
   useEffect(() => () => stop.current(), []);
   async function fresh() {
-    mark([]);
     wait(true);
     say("");
     try {
@@ -49,7 +47,6 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
     }
   }
   function test() {
-    mark([]);
     wait(true);
     say("Running your code on this input…");
     stop.current = execute(
@@ -73,7 +70,7 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
             teacherHint("Print or return the integer result for x.", value);
             return;
           }
-          const { ok, mismatches } = await request({
+          const { ok } = await request({
             i,
             seed: d.form.seed,
             outputs,
@@ -88,27 +85,13 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
               attempts: (d.attempts || 0) + 1,
             });
           else {
-            if (!Array.isArray(mismatches)) {
-              say("The grader could not compare this submission. Try again.");
-              return;
-            }
-            mark(
-              outputs.map((actual, index) => ({
-                actual,
-                expected:
-                  mismatches.find((m: any) => m.index === index)?.expected ??
-                  actual,
-              })),
-            );
             const message =
-              "Expected " +
-              mismatches[0].expected +
-              ", received " +
+              "Your program returned " +
               outputs[0] +
-              ".";
+              ". Check how the rule applies to each row.";
             say(message);
             teacherHint(
-              "Trace the rows in order and check the threshold in the rule.",
+              "Trace a few rows by hand. Check which rows count and how the rule handles equality.",
               message,
             );
             u({ attempts: (d.attempts || 0) + 1 });
@@ -128,9 +111,8 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
         Individual examination · {areas[i]}
       </div>
       <p>
-        The input is shown below. After an attempt, compare your result with the
-        expected value. Your submitted work is saved privately for a separate
-        oral examination.
+        The input is shown below. Work through the rule and check your result.
+        Your submitted work is saved privately for a separate oral examination.
       </p>
       {d.form ? (
         <>
@@ -144,32 +126,14 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
           </div>
           <details open>
             <summary>Supplied input</summary>
-            {inputs.map((rows: unknown, j: number) => {
-              const m = marks[j];
-              return (
-                <div key={j} className="st-sample">
-                  <small>x</small>
-                  <code
-                    style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-                  >
-                    {JSON.stringify(rows)}
-                  </code>
-                  {m && (
-                    <span>
-                      {m.actual === m.expected
-                        ? "Passed · " + m.expected
-                        : "Failed · Expected " +
-                          m.expected +
-                          ", returned " +
-                          JSON.stringify(m.actual) +
-                          (Number.isInteger(m.actual)
-                            ? ". Recheck how the rule applies to these rows."
-                            : ". Return an integer.")}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
+            <div className="st-sample">
+              <small>x</small>
+              <code
+                style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+              >
+                {JSON.stringify(inputs[0])}
+              </code>
+            </div>
           </details>
           <div className="wr-field">
             <Editor
@@ -182,7 +146,6 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
               value={d.code ?? ""}
               disabled={busy}
               write={(code) => {
-                mark([]);
                 say("");
                 u({ code });
               }}

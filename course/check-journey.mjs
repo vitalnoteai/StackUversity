@@ -276,13 +276,26 @@ assert(
     (r) => r.cases.length === 1 && !r.suite,
   ),
 );
-for (const src of [
-  "print(sum(map(int,input().split(','))))",
-  "def solve(x): print('  5.00  ')",
+for (const [main, adapter] of [
+  ["print(sum(map(int,input().split(','))))", "print(state['changes'])"],
+  [
+    "def solve(x): print('  5.00  ')",
+    "def connect(state): print(state['changes'])",
+  ],
+  [
+    "def solve(): return sum(map(int,input().split(',')))\nprint(solve())",
+    "def connect(): return state['changes']\nprint(connect())",
+  ],
+  [
+    "def solve(x): print(5); return 6",
+    "def connect(state): print(' ', state['changes']); return 'wrong'",
+  ],
+  [
+    "import sys\ndef solve(x): print('debug',file=sys.stderr); return 5",
+    "import json,sys\nprint(json.loads(sys.stdin.buffer.readline())['changes'])",
+  ],
 ]) {
-  const project = {
-    files: { "main.py": src, "connect.py": "print(state['changes'])" },
-  };
+  const project = { files: { "main.py": main, "connect.py": adapter } };
   const raw = run(harness(first, single, project));
   assert.deepEqual(report(raw, first)?.rows, [["5"]], raw);
   assert(!report(raw, first, true));
@@ -293,6 +306,18 @@ assert.match(
       files: { "main.py": "print(6)", "connect.py": "print(state['changes'])" },
     }),
   ),
-  /Expected '5'/,
+  /main.py produced '6'/,
+);
+assert.match(
+  run(
+    harness(first, single, {
+      files: {
+        "main.py": "print(5)",
+        "connect.py":
+          "def connect(state): return state['changes']\nprint('wrong')",
+      },
+    }),
+  ),
+  /connect.py produced 'wrong'/,
 );
 console.log("PASS one-shift Harbor, printed outputs and single-case receipts");

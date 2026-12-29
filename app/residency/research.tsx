@@ -193,11 +193,7 @@ export function Research({
                 return (
                   "Replay differed on shift " +
                   (j + 1) +
-                  ". Expected " +
-                  JSON.stringify(expected[j]) +
-                  ", got " +
-                  JSON.stringify(data[j]) +
-                  ". Check for uncontrolled randomness."
+                  ". Check the seed and look for uncontrolled randomness."
                 );
               })(),
             );
@@ -249,11 +245,7 @@ export function Research({
   const validate = () => {
     if (d.decision !== interval(shift.data, plan).verdict)
       return remind(
-        "Your decision was " +
-          d.decision +
-          ". Expected " +
-          interval(shift.data, plan).verdict +
-          ". Compare both endpoints of the shifted interval with the registered target.",
+        "Reconsider your decision. Compare both endpoints of the shifted interval with the registered target.",
       );
     finish({
       decision: d.decision,

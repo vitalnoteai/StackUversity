@@ -15,7 +15,7 @@ H=Namespace("urn:harbor:")
 def require(ok,hint):
     if not ok: raise ValueError(hint)
 def compare(case,actual,expected):
-    require(actual==expected,case+' · Expected '+repr(expected)[:120]+', received '+repr(actual)[:120]+'.')
+    require(actual==expected,case+' · Recheck the graph and the bindings for this result.')
 def graph(text):
     return Graph().parse(data=text,format='turtle',publicID='urn:harbor:')
 def local_query(text):

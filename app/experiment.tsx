@@ -33,7 +33,7 @@ export function Experiment({
   const examples: number[][] = m.input.examples;
   return (
     <div className="lesson-surface st-review">
-      <strong>Input and required output</strong>
+      <strong>Input and rule preview</strong>
       <small>
         Enter an expression in the editor or tap the field names to build one.
         The last column previews your result.
@@ -51,7 +51,7 @@ export function Experiment({
             <caption>Challenge input and output</caption>
             <thead>
               <tr>
-                {[...keys, "Expected", "Yours"].map((k, j) => (
+                {[...keys, "Yours"].map((k, j) => (
                   <th key={j} scope="col" style={{ padding: "4px" }}>
                     {k}
                   </th>
@@ -61,7 +61,7 @@ export function Experiment({
             <tbody>
               {examples.map((r, i) => (
                 <tr key={i}>
-                  {[...r, preview(r)].map((x, j) => (
+                  {[...r.slice(0, keys.length), preview(r)].map((x, j) => (
                     <td key={j} style={{ padding: "4px" }}>
                       {x}
                     </td>
