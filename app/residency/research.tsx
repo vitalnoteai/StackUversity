@@ -1,3 +1,4 @@
+import { teacherHint } from "../teacher";
 import { Editor } from "../editor";
 import { useState, useEffect, useRef } from "react";
 import { FlaskConical } from "lucide-react";
@@ -158,6 +159,13 @@ export function Research({
       </div>
     );
   const code = i === 1 ? (d.code ?? starter) : base?.code;
+  function remind(detail: string) {
+    say(detail);
+    teacherHint(
+      "Check the paired results and the decision rule you chose before the run.",
+      detail,
+    );
+  }
   const run = () => {
     wait(true);
     say("");
@@ -195,7 +203,7 @@ export function Research({
             );
           set(data);
         } catch (e) {
-          say(
+          remind(
             e instanceof SyntaxError ? v.slice(0, 230) : (e as Error).message,
           );
         }
@@ -206,7 +214,7 @@ export function Research({
     if (!result) return;
     if (i === 1) {
       if (result.every(([a, b]) => a === b))
-        return say(
+        return remind(
           "The policy made exactly the baseline decisions in every shift. Try a different ordering.",
         );
       wait(true);
@@ -220,7 +228,7 @@ export function Research({
               throw Error();
             finish({ code, data: result, note: d.note });
           } catch {
-            say(
+            remind(
               "Two executions produced different results. Make the policy deterministic.",
             );
           }
@@ -240,7 +248,7 @@ export function Research({
   };
   const validate = () => {
     if (d.decision !== interval(shift.data, plan).verdict)
-      return say(
+      return remind(
         "Your decision was " +
           d.decision +
           ". Expected " +
@@ -453,9 +461,7 @@ export function Research({
             <>
               <button
                 className="primary"
-                disabled={
-                  running || (i === 1 && (!code?.trim() || code === starter))
-                }
+                disabled={running || (i === 1 && !code?.trim())}
                 onClick={run}
               >
                 {running
@@ -492,6 +498,7 @@ export function Research({
                 </>
               )}
               <Note
+                min={0}
                 label={
                   [
                     "",
@@ -513,7 +520,7 @@ export function Research({
                       ? "Archive replication"
                       : "Record result"
                 }
-                yes={!!result && !running && sufficient(d.note)}
+                yes={!!result && !running}
                 submit={check}
               />
             </>

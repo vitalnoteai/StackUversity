@@ -146,24 +146,13 @@ export function OntologyLab({
           <h2>Change the graph</h2>
           <Requirements
             supplied={
-              "Local graphs and bindings below, plus earlier saved files. The editor starts from " +
+              "The supplied graph and bindings below. The editor starts from " +
               f.name +
               "."
             }
             write={f.task}
           />
-          {files
-            .slice(0, position + 1)
-            .reverse()
-            .map((row) => (
-              <details key={row.key} className="steps">
-                <summary>
-                  {row.name} · {graphCases[row.name].length} cases
-                </summary>
-                <p>{row.checks}</p>
-                <Cases rows={graphCases[row.name]} open />
-              </details>
-            ))}
+          <Cases rows={graphCases[f.name]} open />
           {position > 0 && <GraphFiles log={log} through={f.s} />}
           <Lab
             code={f.starter}
@@ -173,6 +162,7 @@ export function OntologyLab({
               save(dk, { code });
               setDone(false);
             }}
+            hint={f.checks}
             judge={(src) => assignmentProgram(f, src, log)}
             onGrade={(out, code) => {
               const m = out.match(/^PASS (\d+)$/);

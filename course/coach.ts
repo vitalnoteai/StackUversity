@@ -159,7 +159,7 @@ export const labGuides: Record<string, [string, string]> = {
   ],
   lab17: [
     "Define the named function with the requested inputs. Return its result inside the definition. Call and display it at the left margin.",
-    "A grader may call the function again with other values. Keep it independent of variables outside the definition.",
+    "A real caller may use other values. Keep it independent of variables outside the definition.",
   ],
   lab18: [
     "Set a starting total before the loop. Update it only for qualifying items. Display once after leaving the loop.",
@@ -205,15 +205,15 @@ export const labGuides: Record<string, [string, string]> = {
 export function action(n: Entry) {
   if (n.warm) return labGuides[n.warm.key]?.[0];
   if (n.part === "trace")
-    return "Read the sample. Enter only its printed line in Printed output, then choose Check prediction.";
+    return "Read the sample. Enter its output or write Python that prints the same result.";
   if (n.part === "break")
-    return "Compare the actual result of each call with its expected return. Select the single mismatched case, then choose Check case.";
+    return "Trace the faulty code on the supplied input. Enter the correct result or submit a working Python solution.";
   if (n.part === "test")
-    return "Keep the test(candidate) header. Write indented assertions for at least two different inputs below, including the failing case. Run tests to check both implementations.";
+    return "Check candidate on the displayed input. Your assertion should catch the fault and accept the correct result.";
   if (n.part === "implement")
-    return "Edit the body of solve(x). Return a value for each input and choose Run tests. Check the rule against every listed input.";
+    return "Write your solution, then run it on the supplied input. You can print the result or return it from solve(x).";
   if (n.part === "field")
-    return "Predict what your saved code will return. Run the comparison and record what the result tells you.";
+    return "Check your saved code against the expected result and record what happened.";
   if (n.practical)
-    return "Write a complete solve(x) function. Return the requested value for each input, then run the full test set.";
+    return "Use x as your input. Print the result or return it from solve(x).";
 }

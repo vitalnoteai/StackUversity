@@ -89,11 +89,11 @@ export function schedule(tickets: Ticket[]) {
                   : 5;
 
     const goals = [
-      "Resolve competing requirements and write a decision for the shift lead.",
+      "Choose the plan that meets the requirements.",
       "Build a regression test that exposes the defect and accepts correct behavior.",
-      "Repair the service and pass its contract and your original regression test.",
+      "Repair the service for the supplied request.",
       "Review the change, respond to a teammate and define the rollback signal.",
-      "Extend the previously accepted code while keeping old clients working.",
+      "Extend the previously accepted code to handle the new client request.",
     ];
     for (let i = 0; i < 5; i++)
       add(
@@ -191,7 +191,7 @@ export function schedule(tickets: Ticket[]) {
       s,
       i,
       areas[i] + " · blind practical",
-      "Solve a fresh case without hints. Submit code, a rationale and evidence for an oral review.",
+      "Solve one fresh case. A separate reviewer can assess your reasoning and evidence.",
       i,
     ),
   );

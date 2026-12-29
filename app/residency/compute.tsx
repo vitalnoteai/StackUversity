@@ -1,3 +1,4 @@
+import { teacherHint } from "../teacher";
 import { Editor } from "../editor";
 import { useState, useEffect, useRef } from "react";
 import { Cpu, Play } from "lucide-react";
@@ -18,7 +19,6 @@ import {
 import { dispatch } from "./device";
 import { execute } from "../lab";
 import { Note, Lesson, Confirm, Tutor, Refs, type Props } from "./shared";
-import { sufficient } from "../../course/residency/plan";
 export function Shader({ work, draft: d, update: u, finish }: Props) {
   const reduce = work.i === 2;
   const ops = reduce
@@ -34,11 +34,15 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
   async function check() {
     wait(true);
     try {
-      if (!reduce && b === "<=")
+      if (!reduce && b === "<=") {
+        teacherHint(
+          "The last index is one less than the length. Check which indices your condition allows.",
+        );
         return set({
           status:
             "Bounds check failed before dispatch. Trace the invocation with i equal to the length.",
         });
+      }
       const truth = reference(reduce, size);
       const start = performance.now();
       let mode = "CPU emulation · WebGPU unavailable",
@@ -54,6 +58,17 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
         mode = "CPU emulation · device or pipeline failed";
       }
       const missed = out.findIndex((v, i) => v !== truth[i]);
+      if (missed >= 0)
+        teacherHint(
+          "Compare the expression with the serial reference, including the last partial group.",
+          "At index " +
+            missed +
+            ", expected " +
+            truth[missed] +
+            " and received " +
+            out[missed] +
+            ".",
+        );
       set({
         shader,
         mode,
@@ -182,6 +197,7 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
         </div>
       )}
       <Note
+        min={0}
         label={
           reduce
             ? "Why would skipping a barrier invalidate the result?"
@@ -192,7 +208,7 @@ export function Shader({ work, draft: d, update: u, finish }: Props) {
       />
       <Confirm
         label="Save computation"
-        yes={report?.ok && report.shader === shader && sufficient(d.note)}
+        yes={report?.ok && report.shader === shader}
         submit={() => finish({ ...report, note: d.note })}
       />
       <Tutor
@@ -286,7 +302,7 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
         counts.map((_, i) => worker(i, recovery && i === 2)),
       );
       if (recovery) {
-        if (d.recovery === "drop")
+        if ((d.recovery ?? "drop") === "drop")
           throw Error(
             "A worker was lost. Compare the received row counts with the manifest.",
           );
@@ -316,6 +332,11 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
       }
       const ok = matches(out, rows);
       const target = central(rows).at(-1)!;
+      if (!ok)
+        teacherHint(
+          "Compare the update with the central run. Check each shard’s contribution.",
+          describeFailure(out, rows),
+        );
       set({
         ok,
         message: ok
@@ -327,6 +348,10 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
         loss: Number(out[0]?.at(-1)?.[1]).toFixed(5),
       });
     } catch (e) {
+      teacherHint(
+        "Check the shard counts and the returned values.",
+        (e as Error).message,
+      );
       set({ message: (e as Error).message });
     } finally {
       if (active.current) wait(false);
@@ -437,12 +462,13 @@ export function Training({ work, draft: d, update: u, finish, read }: Props) {
         )}
       </div>
       <Note
+        min={0}
         label="Explain a wrong result that could look plausible. How did you test for it?"
         v={d.note}
         change={(note) => u({ note })}
       />
       <Confirm
-        yes={report?.ok && sufficient(d.note)}
+        yes={report?.ok}
         label="Commit experiment"
         submit={() => finish({ report, code, events, note: d.note })}
       />

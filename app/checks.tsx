@@ -91,10 +91,9 @@ export function PythonChecks({
               <>
                 {names.length > 0 && (
                   <>
-                    The lab sets <code>{names.join(", ")}</code> before each
-                    run. Use {names.length === 1 ? "this name" : "these names"}{" "}
-                    directly. Assigning the example values again replaces the
-                    test inputs.{" "}
+                    The lab sets <code>{names.join(", ")}</code> before the run.
+                    You can also read the values with <code>input()</code>, one
+                    per line, in the order shown.{" "}
                   </>
                 )}
                 {fields.includes("file_contents") && (
@@ -111,18 +110,16 @@ export function PythonChecks({
             "The lab supplies candidate and runs your test against a correct function, a faulty one" +
             (spec.saved ? " and your saved function." : ".")
           ) : (
-            "The lab calls solve(x) once per case and supplies x. Keep the function header and use the argument."
+            "The input is available as x or as one line from input(). You can write a script or define solve(x)."
           )
         }
         write={
           write ??
           (test
-            ? "Write test(candidate) with assertions for at least " +
-              (spec.minimum ?? 2) +
-              " distinct inputs. Accept correct behavior and catch the defect."
+            ? "Check candidate on the input below. Use an assertion directly or put it in test(candidate). Accept the correct result and catch the defect."
             : warm
-              ? "Write a Python script that prints each required result."
-              : "Return the value shown for each input. Printing alone does not return a value.")
+              ? "Print the required output."
+              : "Print the result or return it from solve(x).")
         }
       />
       <Cases
@@ -133,7 +130,7 @@ export function PythonChecks({
             ? spec.key?.startsWith("basics-")
               ? "Required output"
               : "Expected output"
-            : "Expected return"
+            : "Expected result"
         }
         format={(v) => (warm ? String(v) : python(v))}
         renderInput={(v) =>
@@ -151,8 +148,8 @@ export function PythonChecks({
       />
       {warm && (
         <small>
-          Only printed output is graded. Any method that matches every case
-          passes.
+          Any Python code that prints the required result passes. The suggested
+          method is optional.
         </small>
       )}
       {spec.regression && (

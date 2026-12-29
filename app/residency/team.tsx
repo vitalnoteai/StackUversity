@@ -2,8 +2,14 @@ import { Cases, Requirements } from "../checks";
 import { useState } from "react";
 import { GitBranch, Users } from "lucide-react";
 import { python } from "../../course/stack";
-import { steps, sufficient } from "../../course/residency/plan";
-import { diff, regression, patch } from "../../course/residency/service";
+import { steps, sufficient, tag } from "../../course/residency/plan";
+import { teacherHint } from "../teacher";
+import {
+  diff,
+  regression,
+  patch,
+  ticketCase,
+} from "../../course/residency/service";
 import {
   Note,
   Lesson,
@@ -16,10 +22,10 @@ import {
 import Lab from "../lab";
 const prompts = [
   "An acceptance criterion describes an observable result. Convert a request like “make the report easier” into an input, a required outcome and a cost you refuse to hide.",
-  "A regression test records behavior that must survive future edits. The test receives a function called candidate. An assertion such as assert candidate([1]) == 2 fails if the result is different. Choose an ordinary input and an input that separates the requirements.",
-  "A repair changes implementation while preserving the public contract. Read the policy file to see how raw values are interpreted. Edit only the service. Compare added (+) and removed (−) lines, then run the entire contract plus your test.",
+  "A regression test records behavior that must survive future edits. The test receives a function called candidate. An assertion such as assert candidate([1]) == 2 fails if the result is different. Use the supplied input to distinguish the working version from the faulty one.",
+  "A repair changes implementation while preserving the public contract. Read the policy file to see how raw values are interpreted. Compare added (+) and removed (−) lines, then check the output on this request.",
   "A review should catch failures that a passing test missed. Read the actual diff. State a risk, cite a changed line and give the team a measurable condition for rollback. A colleague can request changes on this device.",
-  "Migrate the smallest possible interface. Start from your accepted repair. Branch on the new request format, reuse the existing behavior and test both clients. If both formats include an empty list, make its meaning unambiguous.",
+  "Migrate the smallest possible interface. Start from your accepted repair. Reuse existing behavior where helpful and handle the new request. If both formats include an empty list, make its meaning unambiguous.",
 ];
 export function Team({
   work,
@@ -36,31 +42,28 @@ export function Team({
     review = read(0, s, 3);
   const [error, warn] = useState("");
   const base = i === 4 ? review?.code || prior?.code || t.starter : t.starter;
+  const row = ticketCase(t, i === 4);
   const template =
-    "def test(candidate):\n    # Cover two different published inputs. Expose the broken case.\n    assert candidate(" +
-    python(t.tests[0][0]) +
-    ") == " +
-    python(t.tests[0][1]) +
-    "\n    ";
+    "def test(candidate):\n    assert candidate(" + python(row[0]) + ") == ...";
   const starter = i === 1 ? template : base;
   const code = d.code ?? starter;
   const canEdit = i === 1 || i === 2 || i === 4;
   const need =
     i === 2 && !suite ? 1 : i >= 3 && !prior ? 2 : i === 4 && !review ? 3 : -1;
-  const version = d.tested === code;
   const ref = "HBR-" + String(s).padStart(3, "0");
   const choose = () => {
-    if (d.option !== t.plan[0])
-      warn(
-        "You chose " + d.option + ". Expected " + t.plan[0] + ". " + t.decision,
-      );
-    else finish({ plan: d.option, note: d.note, feedback: t.decision });
+    if (d.option !== t.plan[0]) {
+      const detail = "You chose " + d.option + ". Expected " + t.plan[0] + ".";
+      warn(detail + " " + t.decision);
+      teacherHint(t.decision, detail);
+    } else finish({ plan: d.option, note: d.note, feedback: t.decision });
   };
-  const submit = () =>
+  const submit = (code: string) =>
     finish({
       code,
-      summary: d.note,
-      tests: i === 1 ? 2 : t.tests.length + (i === 4 ? t.later.length : 0),
+      summary: d.note?.trim() || t.title,
+      tests: 1,
+      caseIndex: i === 4 ? t.tests.length : 1,
       service: t.service,
     });
   return (
@@ -130,14 +133,18 @@ export function Team({
                   u({ option });
                 }}
               />
-              <Note
-                label="Write a message to both leads. What tradeoff are you accepting?"
-                v={d.note}
-                change={(note) => u({ note })}
-              />
+              <label className="wr-field">
+                Optional note to both leads · What tradeoff are you accepting?
+                <textarea
+                  rows={3}
+                  maxLength={900}
+                  value={d.note || ""}
+                  onChange={(e) => u({ note: e.target.value })}
+                />
+              </label>
               <Confirm
                 label="Send to the simulated team"
-                yes={!!d.option && sufficient(d.note)}
+                yes={!!d.option}
                 submit={choose}
               />
             </>
@@ -147,57 +154,39 @@ export function Team({
               <Requirements
                 supplied={
                   i === 1
-                    ? "A candidate function and its three permitted inputs."
-                    : "The shared policy module, the values of x and the regression you saved."
+                    ? "One input and a candidate function. Your test runs on the correct and faulty implementations."
+                    : "The input x and a shared policy module."
                 }
                 write={
                   i === 1
-                    ? "Write assertions inside test(candidate)."
-                    : "Implement solve(x) and return the listed values. Use the policy module if helpful."
+                    ? "Check the expected result. Your test must accept the correct behavior and reject the original defect."
+                    : "Print the result for x or return it from solve(x)."
                 }
               />
               <Cases
-                rows={
-                  i === 1
-                    ? t.tests.slice(0, 3)
-                    : i === 4
-                      ? t.tests.concat(t.later)
-                      : t.tests
-                }
-                input={i === 1 ? "candidate argument" : "solve argument"}
+                rows={[row]}
+                input={i === 1 ? "candidate argument" : "x"}
                 format={python}
-                target="Expected return"
+                target="Expected result"
               />
-              {i === 1 ? (
-                <p>
-                  Write test(candidate) with assertions for at least two
-                  different inputs shown above. The suite must accept the
-                  contract and fail on the original code.
-                </p>
-              ) : (
-                <>
-                  <details>
-                    <summary>Your regression test</summary>
-                    <pre>{suite?.code}</pre>
-                  </details>
-                  <p>
-                    Keep the solve(x) interface. All{" "}
-                    {t.tests.length + (i === 4 ? t.later.length : 0)} service
-                    cases and your saved regression must pass.
-                  </p>
-                </>
+              {i !== 1 && (
+                <details>
+                  <summary>Your earlier regression test</summary>
+                  <pre>{suite?.code}</pre>
+                </details>
               )}
               <Lab
                 code={starter}
                 draft={d.code}
-                write={(code) => u({ code, tested: undefined })}
+                write={(code) => u({ code })}
                 filename={(i === 1 ? "test_" : "") + t.service + ".py"}
+                hint={i === 4 ? t.change : t.hint}
                 judge={(v) =>
-                  i === 1 ? regression(t, v) : patch(t, v, suite.code, i === 4)
+                  i === 1 ? regression(t, v) : patch(t, v, i === 4)
                 }
-                onGrade={(out, code) =>
-                  u({ code, tested: out.trim() === "PASS" ? code : undefined })
-                }
+                onGrade={(out, code) => {
+                  if (out.trim() === "PASS") submit(code);
+                }}
               />
               {i !== 1 && (
                 <details>
@@ -207,25 +196,6 @@ export function Team({
                   <pre>{diff(base, code)}</pre>
                 </details>
               )}
-              <Note
-                label={
-                  i === 1
-                    ? "What failure does your test isolate?"
-                    : "Commit message · explain why the change is safe"
-                }
-                v={d.note}
-                change={(note) => u({ note })}
-                min={25}
-              />
-              <Confirm
-                label={
-                  i === 1
-                    ? "Save regression"
-                    : "Commit revision " + (i === 2 ? 1 : 2)
-                }
-                yes={version && sufficient(d.note, 25)}
-                submit={submit}
-              />
             </>
           )}
           {i === 3 && (
@@ -305,30 +275,27 @@ export function Team({
                     reviewer for another decision.
                   </p>
                   <Requirements
-                    supplied="The previous patch, service inputs and saved regression."
-                    write="Revise the patch in response to the reviewer. Return the results for each call to solve(x)."
+                    supplied="The previous patch and the supplied request."
+                    write="Address the review. Print the result for x or return it from solve(x)."
                   />
-                  <Cases rows={t.tests} format={python} />
+                  <Cases rows={[ticketCase(t)]} format={python} />
                   <Lab
                     code={prior.code}
                     draft={d.revision}
                     filename={t.service + ".py"}
                     write={(revision) => u({ revision, rechecked: undefined })}
-                    judge={(v) => patch(t, v, suite.code, false)}
+                    judge={(v) => patch(t, v, false)}
                     onGrade={(out, revision) =>
                       u({
                         revision,
-                        rechecked:
-                          out.trim() === "PASS" && revision !== prior.code
-                            ? revision
-                            : undefined,
+                        rechecked: out.trim() === "PASS" ? revision : undefined,
                       })
                     }
                   />
                   <p>
                     {d.rechecked
                       ? "Revised patch passed. Ask the reviewer to inspect the diff before approval."
-                      : "Make the requested change and run the service and regression checks before returning to the reviewer."}
+                      : "Make the requested change and check the result before returning to the reviewer."}
                   </p>
                   {d.revision && <pre>{diff(prior.code, d.revision)}</pre>}
                   <Note
@@ -415,7 +382,8 @@ export function Maintenance({
 }) {
   const [title, task, why, er] = recall[r];
   const ref = node.id + "-" + r,
-    accepted = log["pass." + node.id].value.code;
+    accepted = log["pass." + node.id].value.code,
+    previous = log["pass." + tag(0, t.s, 2)]?.value?.code;
   const starter =
     "def solve(x):\n    # service(request) runs the release you committed earlier\n    ";
   const draft = "draft.review." + ref;
@@ -433,9 +401,8 @@ export function Maintenance({
         <h3>New request</h3>
         <p>{task}</p>
         <p>
-          Define solve(x) and call service(request) inside it. The runner loads
-          your older release under that name. Keep the new adapter separate from
-          the original service.
+          Print the result for x or return it from solve(x). Use
+          service(request) to call the saved version for each request.
         </p>
         <details>
           <summary>Inspect accepted release</summary>
@@ -443,17 +410,18 @@ export function Maintenance({
             {t.contract} {t.change}
           </p>
           <pre>{t.helper}</pre>
+          {previous && <pre>{previous}</pre>}
           <pre>{accepted}</pre>
         </details>
         <Cases
           rows={followups(t, r)}
           format={python}
           input="Argument x"
-          target="Expected return"
+          target="Expected result"
         />
         {log["review." + ref] ? (
           <>
-            <h3>All six cases passed · +25 XP</h3>
+            <h3>Case passed · +25 XP</h3>
             <button className="primary" onClick={exit}>
               Return to practice
             </button>
@@ -464,7 +432,7 @@ export function Maintenance({
             filename="adapter.py"
             draft={log[draft]?.value}
             write={(v) => save(draft, v)}
-            judge={(v) => followupProgram(t, r, accepted, v)}
+            judge={(v) => followupProgram(t, r, accepted, v, previous)}
             onGrade={(out, v) => {
               if (out.trim() === "PASS") save("review." + ref, { code: v });
             }}

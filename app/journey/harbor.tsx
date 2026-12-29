@@ -1,4 +1,5 @@
-"use client";
+import { teacherHint } from "../teacher";
+("use client");
 import { Cases } from "../checks";
 import { integrationChecks } from "../../course/journey/system";
 import { replayPlan } from "../../course/journey/originals";
@@ -41,7 +42,7 @@ function ReplayCases({ id, log }: { id: string; log: Log }) {
   const [visible, show] = useState(false);
   // Supply only the current editing slot. Earlier modules use the same version selection as Run tests.
   const checks = visible
-    ? integrationChecks(id, log, { files: {} })
+    ? integrationChecks(id, log, { files: {} }, true)
     : undefined;
   return (
     <details onToggle={(e) => show(e.currentTarget.open)}>
@@ -98,7 +99,7 @@ function ReplayCases({ id, log }: { id: string; log: Log }) {
             </details>
           )}
           {id.includes("-cap-") &&
-            replayPlan(id, log).map((r) =>
+            replayPlan(id, log, true).map((r) =>
               r.rows?.length ? (
                 <Cases
                   key={r.title}
@@ -217,8 +218,8 @@ export function Connection({
         </small>
       )}
       <p>
-        Choose Run tests to check the project, earlier repairs and all{" "}
-        {shifts.length} dispatch scenarios together. A failed link names the
+        Choose the optional full project checks to replay earlier repairs and
+        all {shifts.length} dispatch scenarios together. A failed link names the
         module that needs attention.
       </p>
       {node.kind === "cap" && (
@@ -334,11 +335,16 @@ export function Harbor({ log }: { log: Log }) {
     say("");
     cancel.current = integrate(current.id, log, undefined, (raw, result) => {
       if (result) set(result);
-      else
+      else {
+        teacherHint(
+          "Check the first module that disagrees with its expected output.",
+          raw,
+        );
         say(
           raw.slice(0, 350) ||
             "Reopen the most recent module and check its inputs.",
         );
+      }
       wait(false);
     });
   };

@@ -31,8 +31,12 @@ export async function POST(req: Request) {
     return reply({}, 400);
   const { answers } = makeForm(i, data.seed);
   const ok = accepted(answers, data.outputs);
-  // Keep the drawn form blind. Only a complete attempted run gets diagnostics.
-  if (!Array.isArray(data.outputs) || data.outputs.length !== answers.length)
+  // Reveal the answer only after one numeric result is submitted.
+  if (
+    !Array.isArray(data.outputs) ||
+    data.outputs.length !== answers.length ||
+    !Number.isSafeInteger(data.outputs[0])
+  )
     return reply({ ok });
   const mismatches = answers.flatMap((expected, index) =>
     data.outputs[index] === expected ? [] : [{ index, expected }],

@@ -1,4 +1,5 @@
 "use client";
+import { explainMiss } from "./teacher";
 import { Editor } from "./editor";
 import { useEffect, useRef, useState } from "react";
 import { Grammar, errorTip } from "./grammar";
@@ -103,13 +104,15 @@ export default function Lab({
   write,
   judge,
   onGrade,
-  mode,
+  acceptResult,
+  hint,
   simple = false,
   engine = "Python",
 }: {
+  hint?: string;
   simple?: boolean;
   engine?: Engine;
-  mode?: "prediction";
+  acceptResult?: (text: string) => boolean;
   code: string;
   filename: string;
   draft?: string;
@@ -117,7 +120,6 @@ export default function Lab({
   judge?: (code: string) => string;
   onGrade?: (result: string, code: string) => void;
 }) {
-  const predict = mode === "prediction";
   const semantic = filename.endsWith(".rq")
     ? "SPARQL"
     : filename.endsWith(".ttl")
@@ -126,7 +128,7 @@ export default function Lab({
   const [program, edit] = useState(draft ?? code),
     [result, display] = useState(""),
     [busy, pending] = useState(false);
-  const python = engine === "Python" && !predict && !semantic;
+  const python = engine === "Python" && !semantic;
   const help = python ? errorTip(result) : "";
   const dispose = useRef(() => {});
   useEffect(() => () => dispose.current(), []);
@@ -144,6 +146,11 @@ export default function Lab({
   }
   function run() {
     dispose.current();
+    if (acceptResult?.(program)) {
+      display("PASS");
+      onGrade?.("PASS", program);
+      return;
+    }
     pending(true);
     display("Starting " + engine + "…");
     dispose.current = execute(
@@ -152,6 +159,15 @@ export default function Lab({
       (out) => {
         display(out);
         pending(false);
+        if (judge && !/^PASS(?: \d+)?$/.test(out.trim()))
+          explainMiss(out, hint);
+        else if (
+          !judge &&
+          python &&
+          /(?:Error|Exception):/.test(out) &&
+          errorTip(out)
+        )
+          explainMiss(out);
         onGrade?.(out, program);
       },
       display,
@@ -165,8 +181,8 @@ export default function Lab({
     <div className="lab">
       <Editor
         label={
-          predict
-            ? "Predicted return value"
+          acceptResult
+            ? "Your answer or Python program"
             : simple
               ? judge
                 ? "Your code · Edit here"
@@ -175,31 +191,22 @@ export default function Lab({
                 ? (semantic || engine) + " editor"
                 : "Edit the example and run it"
         }
-        rows={
-          predict
-            ? 2
-            : Math.min(
-                14,
-                Math.max(
-                  simple ? 3 : judge ? 7 : 4,
-                  program.split("\n").length + 1,
-                ),
-              )
-        }
+        rows={Math.min(
+          14,
+          Math.max(simple ? 3 : judge ? 7 : 4, program.split("\n").length + 1),
+        )}
         value={program}
         write={change}
         disabled={busy}
         language={
-          predict
-            ? undefined
-            : python
-              ? "python"
-              : engine === "SQL" || semantic === "Turtle"
-                ? "plain"
-                : "braces"
+          python
+            ? "python"
+            : engine === "SQL" || semantic === "Turtle"
+              ? "plain"
+              : "braces"
         }
-        symbols={simple || predict ? "compact" : "full"}
-        maxLength={predict ? 220 : 4400}
+        symbols={simple ? "compact" : "full"}
+        maxLength={4400}
       />
       {python && /[“”‘’]/.test(program) && (
         <div className="py-inspect">
@@ -228,8 +235,8 @@ export default function Lab({
           <Play size={15} fill="currentColor" />
           {busy
             ? "Running…"
-            : predict
-              ? "Check with my code"
+            : acceptResult
+              ? "Check answer"
               : judge
                 ? "Run tests"
                 : "Run code"}
@@ -251,7 +258,7 @@ export default function Lab({
           <RotateCcw size={15} />
           Reset
         </button>
-        {!predict && !simple && (
+        {!simple && (
           <button className="link" onClick={exportFile}>
             <FileDown size={15} />
             Save .{filename.split(".").at(-1)}
@@ -279,8 +286,7 @@ export default function Lab({
       ) : semantic ? (
         <small>
           The isolated Python runtime loads RDFLib, OWL RL and pySHACL on this
-          device. Tests include previously accepted files. Use synthetic data
-          only.
+          device. This check uses the supplied graph. Use synthetic data only.
         </small>
       ) : engine === "SQL" ? (
         <small>

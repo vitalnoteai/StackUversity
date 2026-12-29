@@ -4,7 +4,8 @@ import { useState, useRef, useEffect } from "react";
 import { ShieldCheck } from "lucide-react";
 import { execute } from "../lab";
 import { Note, Confirm, type Props } from "./shared";
-import { areas, sufficient, signed } from "../../course/residency/plan";
+import { teacherHint } from "../teacher";
+import { areas, signed } from "../../course/residency/plan";
 import { examProgram } from "../../course/residency/service";
 import type { Entry } from "../../course/stack";
 import type { Log } from "../../course/engine";
@@ -27,6 +28,8 @@ async function request(data: any): Promise<any> {
 }
 export function Blind({ work, draft: d, update: u, finish }: Props) {
   const i = work.i;
+  // Older saved forms contained the whole bank. Keep the same seed and draft.
+  const inputs = d.form?.inputs.slice(-1);
   const [marks, mark] = useState<{ actual: unknown; expected: number }[]>([]);
   const [status, say] = useState(""),
     [busy, wait] = useState(false);
@@ -48,26 +51,26 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
   function test() {
     mark([]);
     wait(true);
-    say("Running 18 cases on your device…");
+    say("Running your code on this input…");
     stop.current = execute(
       "Python",
-      examProgram(d.code, d.form.inputs),
+      examProgram(d.code, inputs),
       async (value) => {
         try {
           let outputs;
           try {
             outputs = JSON.parse(value);
           } catch {
-            say("No complete submission. " + value.slice(-1200));
+            say(value.slice(-1200));
+            teacherHint(
+              "Check that your code runs and produces one integer for x.",
+              value,
+            );
             return;
           }
-          if (
-            !Array.isArray(outputs) ||
-            outputs.length !== d.form.inputs.length
-          ) {
-            say(
-              "Return exactly one integer per case. Received an incomplete set of results.",
-            );
+          if (!Array.isArray(outputs) || outputs.length !== inputs.length) {
+            say("Expected one integer for this input.");
+            teacherHint("Print or return the integer result for x.", value);
             return;
           }
           const { ok, mismatches } = await request({
@@ -81,7 +84,7 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
               note: d.note,
               form: d.form.seed,
               task: d.form.task,
-              tests: 18,
+              tests: 1,
               attempts: (d.attempts || 0) + 1,
             });
           else {
@@ -97,11 +100,16 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
                   actual,
               })),
             );
-            say(
-              mismatches.length +
-                " of " +
-                outputs.length +
-                " cases failed. Compare the marked rows with your rule.",
+            const message =
+              "Expected " +
+              mismatches[0].expected +
+              ", received " +
+              outputs[0] +
+              ".";
+            say(message);
+            teacherHint(
+              "Trace the rows in order and check the threshold in the rule.",
+              message,
             );
             u({ attempts: (d.attempts || 0) + 1 });
           }
@@ -120,29 +128,27 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
         Individual examination · {areas[i]}
       </div>
       <p>
-        Work unaided. All inputs are shown below. After a complete attempt,
-        failed rows show the expected and actual results. Your submitted work is
-        saved privately for a separate oral examination.
+        The input is shown below. After an attempt, compare your result with the
+        expected value. Your submitted work is saved privately for a separate
+        oral examination.
       </p>
       {d.form ? (
         <>
           <div className="wr-box">
-            <b>Form {d.form.seed} · no hints</b>
+            <b>Form {d.form.seed}</b>
             <p>{d.form.task}</p>
             <p>
-              Implement solve(x). Input x is a list of integer rows. Return one
-              integer.
+              Input x is a list of integer rows. Print one integer or return it
+              from solve(x).
             </p>
           </div>
-          <details key={marks.length} open={marks.length > 0}>
-            <summary>
-              Supplied inputs · {d.form.inputs.length} cases in run order
-            </summary>
-            {d.form.inputs.map((rows: unknown, j: number) => {
+          <details open>
+            <summary>Supplied input</summary>
+            {inputs.map((rows: unknown, j: number) => {
               const m = marks[j];
               return (
                 <div key={j} className="st-sample">
-                  <small>Case {j + 1} · solve(x)</small>
+                  <small>x</small>
                   <code
                     style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
                   >
@@ -182,18 +188,17 @@ export function Blind({ work, draft: d, update: u, finish }: Props) {
               }}
             />
           </div>
-          <Note
-            label="Justify your method, its cost and the hardest edge case."
-            v={d.note}
-            change={(note) => u({ note })}
-            min={60}
-          />
-          <div className="wr-row">
-            <Confirm
-              label="Submit blind exam"
-              yes={!busy && sufficient(d.note, 60) && d.code.trim().length > 14}
-              submit={test}
+          <label className="wr-field">
+            Optional note for review · Explain your method and its cost.
+            <textarea
+              rows={3}
+              maxLength={900}
+              value={d.note || ""}
+              onChange={(e) => u({ note: e.target.value })}
             />
+          </label>
+          <div className="wr-row">
+            <Confirm label="Submit blind exam" yes={!busy} submit={test} />
             <button
               disabled={busy}
               className="link"

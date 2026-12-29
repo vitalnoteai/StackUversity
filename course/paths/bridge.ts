@@ -1,3 +1,4 @@
+import { sameOutput } from "../output.ts";
 import { links, shifts, inputsAt, findProject } from "../journey/system.ts";
 import type { Log } from "../engine.ts";
 import type { Objective } from "./program.ts";
@@ -34,7 +35,7 @@ export function portability(o: Objective, log?: Log) {
     link.instructions,
     "This is the existing course project. Read the inputs in inputs.json. Your adapter converts each input object to the exact request string. Your implementation converts that request into an output string.",
     "Use your own reviewed main.py with solve(request) and connect.py with connect(input). From the module directory, run python replay.py in your isolated environment. If you chose to include code, inspect both exported files first. Older submissions may require a new adapter.",
-    "For a different language or product, emit the same JSON structure as replay.py. Keep the order and exact output formatting. Bring results.json back to Apply. A matching result tests the contract. Independent review establishes actual tool use.",
+    "For a different language or product, emit the same JSON structure as replay.py. Keep the shift order and output values. Bring results.json back to Apply. A matching result tests the contract. Independent review establishes actual tool use.",
     "Do not publish learner code, data or private notes. Keep this transfer inside the training environment.",
   ].join("\n\n");
   files["module/replay.py"] = `import io, json, sys, runpy, contextlib
@@ -70,7 +71,7 @@ export function compare(o: Objective, raw: string) {
         " shifts.",
     );
   const failed = shifts
-    .map((s, i) => (v.results[i] !== link.cases[i][1] ? s.name : ""))
+    .map((s, i) => (!sameOutput(link.cases[i][1], v.results[i]) ? s.name : ""))
     .filter(Boolean);
   return {
     passed: shifts.length - failed.length,

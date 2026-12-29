@@ -48,6 +48,7 @@ window.HTMLDialogElement.prototype.showModal = function () {
 };
 window.HTMLDialogElement.prototype.close = function () {
   this.open = false;
+  this.dispatchEvent(new Event("close"));
 };
 const user = {
   uid: "fake-local",
@@ -163,6 +164,20 @@ try {
   await click("Back to sign in");
   fill("password", "a synthetic phrase");
   await click("Sign in");
+  await until(() => find("Profile and progress"), "Course home");
+  await delay(30);
+  const hint = () => document.querySelector("dialog.teacher-card[open]");
+  assert(!hint());
+  window.dispatchEvent(
+    new CustomEvent("stack-teacher-hint", {
+      detail: { hint: "Check the input.", details: "Actual <b>Blue</b>" },
+    }),
+  );
+  await until(hint, "Teacher hint");
+  assert.equal(hint().querySelector("pre").textContent, "Actual <b>Blue</b>");
+  assert(!hint().querySelector("pre b"));
+  await click("Try again");
+  await until(() => !hint(), "Dismiss teacher hint");
   await click("Profile and progress");
   await click("Owner dashboard");
   await click("Open registration");

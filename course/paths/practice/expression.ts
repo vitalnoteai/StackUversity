@@ -61,7 +61,7 @@ function binary(op: string, x: number, y: number) {
   }
 }
 const lexer =
-  /[A-Za-z][A-Za-z0-9_]*|(?:\d+(?:\.\d+)?|\.\d+)|==|!=|<=|>=|&&|\|\||\S/g;
+  /[A-Za-z][A-Za-z0-9_]*|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|==|!=|<=|>=|&&|\|\||\S/g;
 export function variables(code: string) {
   return Array.from(
     new Set(
@@ -71,7 +71,7 @@ export function variables(code: string) {
     ),
   );
 }
-export function compile(source: string, keys: string[]): Eval {
+export function compile(source: string, keys: string[], rounded = true): Eval {
   const words = source.match(lexer) || [];
   must(words.length <= 120, "Keep the rule under 120 tokens.");
   let i = 0;
@@ -136,5 +136,5 @@ export function compile(source: string, keys: string[]): Eval {
     i === words.length,
     "Unexpected " + words[i] + ". Check parentheses and operators.",
   );
-  return (r) => round(f(r));
+  return rounded ? (r) => round(f(r)) : f;
 }

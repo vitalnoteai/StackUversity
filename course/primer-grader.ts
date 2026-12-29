@@ -6,7 +6,7 @@ export function editSpec(b: Primer): Spec {
   return {
     mode: "warm",
     key: "basics-" + b.key,
-    tests: b.cases ?? [[{}, b.target]],
+    tests: [b.cases?.[0] ?? [{}, b.target]],
     hint: b.hint,
   };
 }

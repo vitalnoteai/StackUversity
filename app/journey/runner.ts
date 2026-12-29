@@ -13,7 +13,7 @@ export function integrate(
   done: (raw: string, receipt?: Report) => void,
 ) {
   let cancel = () => {};
-  const plan = replayPlan(id, log);
+  const plan = replayPlan(id, log, true);
   const check = (receipt: Report) => {
     const step = plan.shift();
     if (!step) {
@@ -49,8 +49,8 @@ export function integrate(
       check(receipt);
     });
   };
-  cancel = execute("Python", harness(id, log, p), (raw) => {
-    const receipt = report(raw, id);
+  cancel = execute("Python", harness(id, log, p, true), (raw) => {
+    const receipt = report(raw, id, true);
     if (!receipt) {
       done(raw);
       return;

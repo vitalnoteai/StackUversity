@@ -1,3 +1,4 @@
+import { teacherHint } from "../teacher";
 import { courseRequest } from "../client";
 import { useState, useEffect } from "react";
 import { Activity, Radio } from "lucide-react";
@@ -11,7 +12,6 @@ import {
   type Controls,
   type Release,
 } from "../../course/residency/operations";
-import { sufficient } from "../../course/residency/plan";
 import { Confirm, Note, Lesson, Tutor, Refs, type Props } from "./shared";
 const refs = [
   "https://sre.google/workbook/incident-response/",
@@ -42,9 +42,16 @@ export function Operations({ work, draft: d, update: u, finish }: Props) {
   function edit(value: Partial<Controls>) {
     u({ control: { ...c, ...value } });
   }
+  function remind(detail: string) {
+    show(detail);
+    teacherHint(
+      "Compare the attempted load and recorded impact with your incident summary.",
+      detail,
+    );
+  }
   function check() {
     if (d.cause !== f[4])
-      return show(
+      return remind(
         "Selected " +
           d.cause +
           ". Expected " +
@@ -52,7 +59,7 @@ export function Operations({ work, draft: d, update: u, finish }: Props) {
           ". Compare attempted load, deployed versions and regional health.",
       );
     if (Number(d.impact) !== b.lost)
-      return show(
+      return remind(
         "You entered " +
           d.impact +
           ". The recorded intervals total " +
@@ -278,24 +285,20 @@ export function Operations({ work, draft: d, update: u, finish }: Props) {
         />
       </label>
       <Note
+        min={0}
         label="Write a customer update with impact, containment and next check."
         v={d.note}
         change={(note) => u({ note })}
       />
       <Note
+        min={0}
         label="Assign a preventive change, an owner and an alert threshold."
         v={d.prevention}
         change={(prevention) => u({ prevention })}
       />
       <Confirm
         label="Close incident"
-        yes={
-          stable(b) &&
-          sufficient(d.note) &&
-          sufficient(d.prevention) &&
-          !!d.impact &&
-          !!d.cause
-        }
+        yes={stable(b) && !!d.impact && !!d.cause}
         submit={check}
       />
       {hint && <p className="wr-alert">{hint}</p>}
@@ -351,6 +354,11 @@ export function Dispatch({ draft: d, update: u, finish, practice }: Props) {
         " ms" +
         (data.sample ? " · " + data.sample.mismatches + " routing errors" : "");
       msg(event);
+      if (data.sample?.mismatches)
+        teacherHint(
+          "Compare the routed orders with the target. Roll back an unhealthy release before changing the rule.",
+          event,
+        );
       if (action !== "read")
         u({ events: [...(d.events || []), event].slice(-14) });
     } catch {
@@ -461,18 +469,13 @@ export function Dispatch({ draft: d, update: u, finish, practice }: Props) {
         <pre>{(d.events || []).join("\n")}</pre>
       </details>
       <Note
+        min={0}
         label="Explain the mismatch, rollback decision and final measured latency."
         v={d.note}
         change={(note) => u({ note })}
       />
       <Confirm
-        yes={
-          !busy &&
-          r.phase === 2 &&
-          r.checked &&
-          receipt?.mismatches === 0 &&
-          sufficient(d.note)
-        }
+        yes={!busy && r.phase === 2 && r.checked && receipt?.mismatches === 0}
         label="Save deployment record"
         submit={() =>
           finish({ release: r, mode, receipt, events: d.events, note: d.note })

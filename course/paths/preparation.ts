@@ -1,3 +1,4 @@
+import { sameOutput } from "../output.ts";
 import type { Log } from "../engine.ts";
 export const preparation = [
   {
@@ -43,9 +44,9 @@ export const preparation = [
       [
         "Arguments",
         'A space separates arguments. Quotes group spaces inside a single path. Run mkdir "North Bay" in a disposable folder.',
-        "Change into North Bay using cd and double quotes.",
+        "Change into North Bay.",
         'cd "North Bay"',
-        "Keep one space after cd. Quote both words together.",
+        "Quote both words together or escape the space.",
       ],
       [
         "Pipes",
@@ -99,7 +100,7 @@ export const preparation = [
       [
         "Names and literals",
         "SELECT chooses columns. FROM names a table. WHERE filters rows. Single quotes surround text values. A semicolon ends a statement.",
-        "Complete WHERE state = ... with the quoted text open, without a semicolon.",
+        "Complete WHERE state = ... with the quoted text open.",
         "'open'",
         "Use straight single quotes around the value.",
       ],
@@ -113,7 +114,7 @@ export const preparation = [
       [
         "Predicates",
         "Equality with NULL produces unknown. Use IS NULL to test missingness.",
-        "Write the predicate for missing units using uppercase SQL keywords.",
+        "Write the predicate for missing units.",
         "units IS NULL",
         "Use IS NULL after the column name.",
       ],
@@ -141,7 +142,7 @@ export const preparation = [
       [
         "Arrow functions",
         "In [2,3].map(x => x + 1), map applies the arrow function to each value.",
-        "Enter the resulting array without spaces.",
+        "Enter the resulting array.",
         "[3,4]",
         "Add one to each element.",
       ],
@@ -190,5 +191,33 @@ export function duePrep(id: string, log: Log) {
   );
 }
 export function correct(expected: string, input: string) {
-  return input.trim().replace(/[“”]/g, '"').replace(/[‘’]/g, "'") === expected;
+  const answer = input.trim().replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+  if (expected === 'cd "North Bay"') {
+    // Preserve whitespace inside the quoted directory name.
+    return /^(?:cd|Set-Location)\s+(?:--\s+)?(?:"North Bay"|'North Bay'|North\\ Bay)\/?$/.test(
+      answer,
+    );
+  }
+  if (sameOutput(expected, answer)) return true;
+  switch (expected) {
+    case "git diff --staged":
+      return /^git\s+diff\s+--(?:cached|staged)(?:\s+--)?$/.test(answer);
+    case "git switch retry":
+      return /^git\s+(?:switch|checkout)\s+(['"]?)retry\1$/.test(answer);
+    case "git add notes.txt":
+      return /^git\s+add\s+(?:--\s+)?(['"]?)(?:\.\/)?notes\.txt\1$/.test(
+        answer,
+      );
+    case "port=9000":
+      return /^(?:export\s+)?port=(['"]?)9000\1$/.test(answer);
+    case "units IS NULL":
+      return /^(?:units|"units")\s+(?:is\s+null|isnull)\s*;?$/i.test(answer);
+    case "'open'":
+      return /^'open'\s*;?$/.test(answer);
+    case "directory":
+    case "no":
+      return answer.toLowerCase() === expected;
+    default:
+      return false;
+  }
 }

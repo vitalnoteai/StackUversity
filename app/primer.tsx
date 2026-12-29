@@ -159,8 +159,8 @@ export function Beginner({
                   Open the editor and run the sample. Practice changes are safe.
                 </li>
                 <li>
-                  Answer one short question, then edit a real program and pass
-                  its tests. A hint helps you retry.
+                  Try the example, then fix a program. Working Python is
+                  accepted in both parts. A hint helps you retry.
                 </li>
               </ol>
             </div>
@@ -261,8 +261,8 @@ export function Beginner({
         <Sources refs={b.refs} />
         <h3>Up next · Two checks</h3>
         <p>
-          First read a fresh example. Then fix a short program in the editor.
-          Your practice changes stay here.
+          First solve a short example with code or an answer. Then fix a program
+          for one supplied case. Your practice changes stay here.
         </p>
         <button className="primary advance" onClick={() => go(2)}>
           Start challenge <ArrowRight size={17} />
@@ -300,10 +300,21 @@ export function EditCheck({
         <Check size={18} />
         First check passed
       </p>
-      <h2>What to change</h2>
-      <PythonChecks spec={editSpec(b)} write={<Rich s={b.change} />} />
+      <h2>Write your solution</h2>
+      <PythonChecks
+        spec={editSpec(b)}
+        write={
+          <>
+            Produce the required output below.{" "}
+            <details>
+              <summary>One way to solve it</summary>
+              <Rich s={b.change} />
+            </details>
+          </>
+        }
+      />
       <p>
-        Tap <b>Run tests</b> to compare your output with every case.
+        Tap <b>Run tests</b> to check the output shown above.
       </p>
       <LabEditor
         key={b.key}
@@ -312,10 +323,11 @@ export function EditCheck({
         draft={code}
         write={change}
         filename="challenge.py"
+        hint={b.hint}
         judge={(v) => checkEdit(b, v)}
         onGrade={(out, src) => {
           if (out.trim() === "PASS")
-            finish({ code: src, checks: b.cases?.length ?? 1 });
+            finish({ code: src, checks: 1, caseIndex: 0 });
         }}
       />
       <details className="steps">

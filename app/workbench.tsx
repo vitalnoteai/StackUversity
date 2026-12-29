@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { guide } from "../course/paths/guide";
 import type { Objective } from "../course/paths/program";
 import {
@@ -8,6 +8,13 @@ import {
   route,
   stages,
 } from "../course/paths/practice/route";
+import {
+  runtimeProgram,
+  runtimeResult,
+  type Runs,
+} from "../course/paths/practice/runtime";
+import { execute } from "./lab";
+import { explainMiss } from "./teacher";
 import { download } from "./play";
 
 import { Experiment } from "./experiment";
@@ -20,7 +27,7 @@ export function earned(o: Objective, work?: Work) {
   if (!work || typeof work !== "object") return 0;
   const prior = progressCache.get(work);
   if (prior?.lesson === o.id) return prior.count;
-  const count = completed(o, work.solutions);
+  const count = completed(o, work.solutions, work.runs);
   progressCache.set(work, { lesson: o.id, count });
   return count;
 }
@@ -295,10 +302,19 @@ export function Workbench({
     until: number;
     full: boolean;
   }>();
+  const runs = { ...work.runs };
+  const stop = useRef<() => void>(() => {});
+  const [busy, wait] = useState(false);
+  useEffect(() => () => stop.current(), [o.id, step]);
+  function cancel() {
+    stop.current();
+    wait(false);
+  }
   const [notice, tell] = useState("");
   const write = (n: number) =>
-    save({ step: n, drafts, solutions, tries, reused: work.reused });
+    save({ step: n, drafts, solutions, tries, runs, reused: work.reused });
   function change(v: string) {
+    cancel();
     if (v.length > 1000) {
       tell("Use up to 1,000 characters.");
       return;
@@ -309,6 +325,7 @@ export function Workbench({
     write(step);
   }
   function move(n: number) {
+    cancel();
     show(undefined);
     tell("");
     write(n);
@@ -326,36 +343,71 @@ export function Workbench({
     )
       until++;
     const full = until >= lines.length;
-    const value = executeModel(
-      m,
-      full ? source : lines.slice(0, until).join("\n"),
-    );
-    tell("");
-    show({ value, until, full });
-    if (full || value.failure) {
-      drafts[step] = source;
-      tries[step] = (tries[step] || 0) + 1;
-      if (full && value.pass) solutions[step] = source;
-      write(step);
+    function finish(
+      value: ReturnType<typeof executeModel>,
+      receipt?: Runs[number],
+    ) {
+      wait(false);
+      tell("");
+      show({ value, until, full });
+      if (full || value.failure) {
+        drafts[step] = source;
+        tries[step] = (tries[step] || 0) + 1;
+        if (full && value.pass) {
+          solutions[step] = source;
+          if (receipt) runs[step] = receipt;
+          else delete runs[step];
+        } else {
+          explainMiss(value.failure || hint(value), m.help);
+        }
+        write(step);
+      }
     }
+    if (m.runtime) {
+      wait(true);
+      show(undefined);
+      tell("Running " + m.runtime.engine + "…");
+      stop.current = execute(
+        m.runtime.engine,
+        runtimeProgram(m, source),
+        (raw) => {
+          const { value, receipt } = runtimeResult(m, source, raw);
+          finish(value, receipt);
+        },
+        tell,
+        (reason) => {
+          wait(false);
+          tell(reason);
+          explainMiss(reason);
+        },
+      );
+      return;
+    }
+    finish(executeModel(m, full ? source : lines.slice(0, until).join("\n")));
   }
   const good = run?.full && run.value.pass;
   const rule = m.file.endsWith(".rule");
-  function hint() {
-    if (rule) {
-      const data = run?.value.state;
-      return data?.counterexample
-        ? data.diagnosis
-        : data?.passed
-          ? m.stage === 1
-            ? "Use Add trial to show a case the faulty starter gets wrong. Predict the corrected result."
-            : "Add two predicted trials with different outputs and change only one input."
-          : "Define one rule and include run on a separate line.";
-    }
+  const expression = m.file === "expression.txt";
+  const direct = !!m.wholeLine || !!m.normalize;
+  function hint(value = run?.value) {
+    if (rule)
+      return (
+        value?.state.diagnosis ||
+        "Compare your expression with the supplied values."
+      );
+    if (expression)
+      return (
+        "For x = " +
+        m.input.input[0] +
+        ", expected " +
+        executeModel(m, m.example).state.output[0] +
+        ", received " +
+        (value?.state.output?.[0] ?? "no output") +
+        "."
+      );
     const expected = executeModel(m, m.example).state;
     const keys = Object.keys(expected).filter(
-      (k) =>
-        JSON.stringify(expected[k]) !== JSON.stringify(run?.value.state[k]),
+      (k) => JSON.stringify(expected[k]) !== JSON.stringify(value?.state[k]),
     );
     const key =
       keys.find(
@@ -365,7 +417,7 @@ export function Workbench({
       ? "The required outcome was not reached. For “" +
           key +
           "” your run produced " +
-          (JSON.stringify(run?.value.state[key]) ?? "no value") +
+          (JSON.stringify(value?.state[key]) ?? "no value") +
           ". A passing run has " +
           JSON.stringify(expected[key]) +
           ". " +
@@ -378,7 +430,8 @@ export function Workbench({
         {m.title}
       </h3>
       <small>
-        Free local model · {done} of {count} passed · {g.name}
+        {m.runtime?.engine ?? "Free local model"} · {done} of {count} passed ·{" "}
+        {g.name}
       </small>
       {Object.entries(work.reused || {}).map(([n, id]) => (
         <small key={n}>
@@ -422,35 +475,42 @@ export function Workbench({
         <br />
         {m.task}
       </p>
-      {rule ? (
+      {expression ? (
         <p>
-          <b>What’s supplied</b> · Use the named input fields in one rule. Each
-          test supplies new values.
+          <strong>Input</strong> · x = {m.input.input[0]}
+          <br />
+          <strong>Required output</strong> ·{" "}
+          {m.runtime?.expected[0] ?? executeModel(m, m.example).state.output[0]}
         </p>
       ) : (
-        <details className="steps">
-          <summary>What’s supplied and how this run is checked</summary>
-          <small>Starting values · {m.file}</small>
-          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-            {JSON.stringify(m.input, null, 2)}
-          </pre>
-          <small>Expected outcome · one passing example</small>
-          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-            {JSON.stringify(
-              Object.fromEntries(
-                Object.entries(executeModel(m, m.example).state).filter(
-                  ([k, v]) => JSON.stringify(m.input[k]) !== JSON.stringify(v),
+        !rule &&
+        !m.wholeLine && (
+          <details className="steps">
+            <summary>What’s supplied and how this run is checked</summary>
+            <small>Starting values · {m.file}</small>
+            <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              {JSON.stringify(m.input, null, 2)}
+            </pre>
+            <small>Expected outcome · one passing example</small>
+            <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              {JSON.stringify(
+                Object.fromEntries(
+                  Object.entries(executeModel(m, m.example).state).filter(
+                    ([k, v]) =>
+                      JSON.stringify(m.input[k]) !== JSON.stringify(v),
+                  ),
                 ),
-              ),
-              null,
-              2,
-            )}
-          </pre>
-          <small>
-            {m.checkTrace ? "The intermediate steps are also checked. " : ""}The
-            task above defines success. Your steps can differ from this example.
-          </small>
-        </details>
+                null,
+                2,
+              )}
+            </pre>
+            <small>
+              {m.checkTrace ? "The intermediate steps are also checked. " : ""}
+              The task above defines success. Your steps can differ from this
+              example.
+            </small>
+          </details>
+        )
       )}
       <small>{m.help}</small>
       <details>
@@ -465,10 +525,10 @@ export function Workbench({
         <p>{g.hint}</p>
       </details>
       <small>
-        Use one model action per line. Select an action to insert it, then edit
-        the values. Each run starts from the same input. These actions stay
-        inside StackUversity. Use fictional data only. Your practice text saves
-        with your progress.
+        {!direct &&
+          "Use one model action per line. Select an action to insert it, then edit the values. "}
+        Each run starts from the same input. Use fictional data only. Your
+        practice text saves with your progress.
       </small>
       {rule && (
         <Experiment key={step} model={m} source={source} change={change} />
@@ -476,7 +536,9 @@ export function Workbench({
       <div className="desk-split">
         <div className="lesson-surface">
           <strong>Starting state</strong>
-          {rule ? (
+          {expression ? (
+            <code>x = {m.input.input[0]}</code>
+          ) : rule ? (
             <>
               <p>{g.steps.join(" → ")}</p>
               <small>{g.example}</small>
@@ -486,17 +548,23 @@ export function Workbench({
           )}
         </div>
         <div className="lesson-surface" aria-live="polite">
-          <strong>{run ? "After line " + run.until : "Output"}</strong>
+          <strong>
+            {run && !direct ? "After line " + run.until : "Output"}
+          </strong>
           {run ? (
-            <Preview state={run.value.state} />
+            <Preview
+              state={
+                expression
+                  ? { output: run.value.state.output?.[0] ?? "" }
+                  : run.value.state
+              }
+            />
           ) : (
-            <small>
-              Predict the change, then run a line or the whole challenge.
-            </small>
+            <small>Run the challenge to see your result.</small>
           )}
         </div>
       </div>
-      {!rule && (
+      {!direct && (
         <div className="st-actions desk-keys">
           {Object.keys(m.commands).map((cmd) => (
             <button
@@ -520,7 +588,8 @@ export function Workbench({
         </div>
       )}
       <label>
-        {m.file} · editable actions
+        {m.runtime?.engine ?? m.file} ·{" "}
+        {m.runtime ? "code" : direct ? "your answer" : "editable actions"}
         <textarea
           ref={editor}
           rows={Math.min(11, Math.max(4, source.split("\n").length + 1))}
@@ -534,16 +603,22 @@ export function Workbench({
         />
       </label>
       <div className="st-actions">
-        <button className="primary" onClick={() => check(false)}>
+        <button
+          className="primary"
+          disabled={busy}
+          onClick={() => check(false)}
+        >
           Run challenge
         </button>
-        <button
-          className="secondary"
-          disabled={run?.full || !!run?.value.failure}
-          onClick={() => check(true)}
-        >
-          Step one line
-        </button>
+        {!direct && (
+          <button
+            className="secondary"
+            disabled={run?.full || !!run?.value.failure}
+            onClick={() => check(true)}
+          >
+            Step one line
+          </button>
+        )}
         <button
           className="link"
           onClick={() =>
@@ -603,8 +678,8 @@ export function Workbench({
           <summary>Show a guided build</summary>
           <code className="lesson-case">{m.example}</code>
           <small>
-            Step through these actions. Change one value and explain what
-            changed.
+            This is one example. Any approach that produces the required result
+            can pass.
           </small>
         </details>
       )}
@@ -620,9 +695,8 @@ export function Workbench({
       )}
       {done === count && step === count - 1 && (
         <p>
-          All actions passed. Finish any work file below, record your
-          explanation in Lab notes and select Save run record. Your reviewer
-          will test the evidence independently.
+          All challenges passed. Finish any work file below and select Save run
+          record. Your reviewer will test the evidence independently.
         </p>
       )}
     </div>

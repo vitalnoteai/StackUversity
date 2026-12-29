@@ -1,3 +1,5 @@
+import { javascriptOutput } from "./output.ts";
+import { studioPython } from "./studio-output.ts";
 import type { Entry } from "./stack.ts";
 export type Engine =
   | "Python"
@@ -137,11 +139,16 @@ export function startup(p: Platform): ProjectFiles {
     "checks.py": 'assert solve(" test ") == "test"\n',
   };
 }
-export type Command = "run" | "test";
+export type Command = "run" | "test" | "challenge";
 const encode = (v: unknown) => JSON.stringify(JSON.stringify(v));
 export function buildProgram(p: Project, cmd: Command, cases: string[][] = []) {
-  const test = cmd === "test";
+  const challenge = cmd === "challenge";
+  const test = cmd !== "run";
   const files = p.files;
+  if (challenge && p.platform !== "SQL") {
+    if (!cases.length) throw Error("Select a challenge case first.");
+    cases = cases.slice(0, 1);
+  }
   if (p.platform === "SQL") {
     return (
       `self.onmessage=async({data})=>{try{
@@ -155,10 +162,28 @@ export function buildProgram(p: Project, cmd: Command, cases: string[][] = []) {
  if(` +
       (test && p.variation && p.kit === "db" ? "true" : "false") +
       `){
+ const queried=ans.slice(-1).some(result=>{
+   const index=result.columns.findIndex(k=>k.toLowerCase()==="id");
+   // Ignore ordering and alternate aliases on an ID-only projection.
+   if (result.columns.length !== 1) {
+     const location=result.columns.findIndex(k=>k.toLowerCase()==="location");
+     if(index<0 || location<0 || result.values.some(row=>row[location]!=="north"))return false;
+   }
+   const ids=result.values.map(row=>row[index<0?0:index]).sort((a,b)=>a-b);
+   return ids.length===2&&ids[0]===1&&ids[1]===2;
+ })
+ if(!queried)throw Error("Return the north task IDs 1 and 2 in a result set. Received "+JSON.stringify(ans.map(r=>r.values)).slice(0,300))
+ if(` +
+      challenge +
+      `){db.close(); self.postMessage("PASS"); return}
  const rows=db.exec("SELECT id FROM tasks WHERE location='north' ORDER BY id")[0]?.values
- const indexes=db.exec("SELECT name FROM pragma_index_list('tasks')")[0]?.values||[]
  if(JSON.stringify(rows)!=="[[1],[2]]")throw Error("Expected north task IDs [[1],[2]], got "+JSON.stringify(rows||[]));
- if(!indexes.some(([key])=>db.exec("SELECT name FROM pragma_index_info('"+key.replaceAll("'","''")+"')")[0]?.values[0][0]==="location"))throw Error("Expected an index starting with location on tasks. Found "+JSON.stringify(indexes))
+ const indexes=db.exec("SELECT name FROM pragma_index_list('tasks')")[0]?.values||[]
+ if(!indexes.some(([key])=>db.exec("SELECT name FROM pragma_index_info('"+key.replaceAll("'","''")+"')")[0]?.values[0][0]?.toLowerCase()==="location"))throw Error("Expected an index starting with location on tasks. Found "+JSON.stringify(indexes))
+ db.run("SAVEPOINT sample; INSERT INTO tasks(id,name) VALUES (3,'C');")
+ const value=db.exec("SELECT location FROM tasks WHERE id=3")[0]?.values[0][0]
+ db.run("ROLLBACK TO sample; RELEASE sample;")
+ if(value!=="north")throw Error("New tasks should default to north. Received "+JSON.stringify(value))
  }
  if(` +
       test +
@@ -179,49 +204,66 @@ export function buildProgram(p: Project, cmd: Command, cases: string[][] = []) {
       )
       .map(([, v]) => v)
       .join("\n");
-    return (
-      `self.onmessage=async()=>{const messages=[];try{
- const result=await (async function(){
- "use strict"
- const console={log:(...args)=>messages.push(args.join(" "))}
- ` +
-      initEngine(p.platform) +
-      `
- const input=` +
-      JSON.stringify(p.input) +
-      `
- ` +
-      helpers +
-      "\n" +
-      files["main.js"] +
-      "\n" +
-      (test
-        ? (files["checks.js"]?.trim() ||
-            'throw Error("Add a checks.js file first.")') +
-          `
+    // Keep the harness out of the learner's lexical scope. A valid program
+    // may use any local names, including "result", "cases" and "messages".
+    const checks =
+      cmd === "test"
+        ? files["checks.js"]?.trim() ||
+          'throw Error("Add a checks.js file first.")'
+        : "";
+    return `self.onmessage=async()=>{try{
+ ${javascriptOutput}
+ ${initEngine(p.platform)}
+ const text=v=>typeof v==="object"?JSON.stringify(v):String(v);
+ const install=async(input,console)=>{
+   "use strict";
+   {
+   ${helpers}
+   ${files["main.js"] || ""}
+   return {
+     fn:typeof solve==="function"?solve:undefined,
+     checks:async(solve)=>{
+       ${checks}
+     }
+   };
+   }
+ };
+ const cases=${JSON.stringify(cases)};
+ const first=${JSON.stringify(test && cases.length ? cases[0][0] : p.input)};
+ const log=[], sink={log:(...args)=>log.push(args.map(text).join(" "))};
+ const module=await install(first,sink);
+ if(!module)throw Error("Print a result or define solve(input).");
+ let initial=log.slice();
+ const call=async x=>{
+   log.length=0;
+   let result;
+   if(module.fn)result=await module.fn(x);
+   else if(initial && x===first){log.push(...initial); initial=null}
+   else await install(x,sink);
+   if(result===undefined&&!log.length)throw Error("No output. Print the result or return it from solve.");
+   return result===undefined?log.join("\\n"):text(result);
+ };
+ if(${cmd === "test"})await module.checks(module.fn || call);
+ if(!${test}){
+   const answer=await call(first);
+   self.postMessage("OK\\n"+answer);
+   return;
+ }
  const failures=[];
- for(const [i,[x,y]] of ` +
-          JSON.stringify(cases) +
-          `.entries()){
+ ${cmd === "test" && p.variation && p.kit === "edge" ? edgeAdapterTests(files["routing.mjs"]) : ""}
+ for(const [i,[x,y]] of cases.entries()){
    const label="Case "+(i+1)+" · Input "+JSON.stringify(x)+" · Expected "+JSON.stringify(y);
    try{
-     const got=String(await solve(x));
-     if(got!==y)failures.push(label+" · Actual "+JSON.stringify(got).slice(0,240));
+     const got=await call(x);
+     if(!sameOutput(y,got))failures.push(label+" · Actual "+JSON.stringify(got).slice(0,240));
    }catch(e){failures.push(label+" · "+String(e.message||e).slice(0,180))}
  }
- if(failures.length)throw Error(failures.join("\\n").slice(0,3600));`
-        : 'return typeof solve==="function"?await solve(input):undefined;') +
-      `
- })()
- self.postMessage(` +
-      (test
-        ? '"PASS"'
-        : '"OK\\n"+[...messages,result===undefined?"":typeof result==="object"?JSON.stringify(result):String(result)].join("\\n")') +
-      `)
- }catch(e){self.postMessage("JavaScript error. "+String(e.message||e))}}`
-    );
+ if(failures.length)throw Error(failures.join("\\n").slice(0,3600));
+ self.postMessage("PASS");
+ }catch(e){self.postMessage("JavaScript error. "+String(e.message||e))}}`;
   }
   return (
+    studioPython +
     `import os, sys, io, json, traceback, contextlib, pathlib, tempfile
 def run_studio():
     files, line, cases = json.loads(` +
@@ -230,38 +272,51 @@ def run_studio():
     testing = ` +
     (test ? "True" : "False") +
     `
+    challenge = ` +
+    (challenge ? "True" : "False") +
+    `
     with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory):
         for name, body in files.items():
             if pathlib.Path(name).name!=name or name in ('.','..'):raise ValueError("Choose a simple filename.")
             pathlib.Path(name).write_text(body,encoding="utf-8")
         sys.path.insert(0,directory)
         scope={'__name__':'__main__','__file__':'main.py'}
-        sys.stdin=io.StringIO(line+'\\n')
-        stream=io.StringIO()
         index=0
         try:
-            with contextlib.redirect_stdout(stream):
-                exec(compile(files['main.py'],'main.py','exec'),scope)
-                if testing:
+            with contextlib.redirect_stdout(io.StringIO()):
+                fn=studio_solver(files['main.py'],scope,cases[0][0] if testing and cases else line)
+                if testing and not challenge:
                     if not files.get('checks.py','').strip():raise ValueError('Add assertions to checks.py first.')
-                    exec(compile(files.get('checks.py',''),'checks.py','exec'),scope)
+                    # Guided assertions compare the text contract. Custom project
+                    # assertions retain the original callable and its return type.
+                    def checked(value):
+                        actual=studio_call(fn,value)
+                        for x,y in cases:
+                            if x==value and studio_equal(y,actual):return y
+                        return actual.strip()
+                    checks=dict(scope)
+                    if ` +
+    (p.origin || p.kit ? "True" : "False") +
+    ` or not callable(scope.get('solve')):
+                        checks['solve']=checked
+                    exec(compile(files['checks.py'],'checks.py','exec'),checks)
+                if testing:
                     failures=[]
                     for index,(given,want) in enumerate(cases,1):
                         case='Case '+str(index)+' of '+str(len(cases))+' failed on '+repr(given)[:260]+'. Expected '+repr(want)[:300]+'. '
-                        try:result=str(scope['solve'](given))
+                        try:result=studio_call(fn,given)
                         except Exception as error:
                             frames=[r for r in traceback.extract_tb(error.__traceback__) if r.filename in files]
                             loc=(frames[-1].filename+' line '+str(frames[-1].lineno)+'. ') if frames else ''
                             failures.append(case+loc+type(error).__name__+'. '+str(error)[:180])
                             continue
-                        if result!=want:
+                        if not studio_equal(want,result):
                             failures.append(case+'Actual '+repr(result)[:300]+'. First difference at character '+str(1+next((j for j,(a,b) in enumerate(zip(result,want)) if a!=b),min(len(result),len(want))))+'.')
                     if failures:return '\\n'.join(failures)[:3600]
-                elif callable(scope.get('solve')):
-                    result=scope['solve'](line)
-                    if result is not None:print(result)
+                else:
+                    result=studio_call(fn,line)
             if testing:return 'PASS'
-            return 'OK\\n'+(stream.getvalue().strip() or 'Finished without output.')
+            return 'OK\\n'+(result or 'Finished without output.')
         except Exception as err:
             rows=[r for r in traceback.extract_tb(err.__traceback__) if r.filename in files]
             loc=(rows[-1].filename+' line '+str(rows[-1].lineno)+'. ') if rows else ''
@@ -274,6 +329,24 @@ def run_studio():
             sys.path.pop(0)
 print(run_studio())`
   );
+}
+// Full project tests also exercise the exported edge module. In a browser
+// the module only runs inside the same network-disabled worker as main.js.
+function edgeAdapterTests(source: string) {
+  return `{
+    const body=${JSON.stringify(source || "")};
+    const browser=typeof WorkerGlobalScope!=="undefined";
+    const url=browser
+      ?URL.createObjectURL(new Blob([body],{type:"text/javascript"}))
+      :"data:text/javascript;charset=utf-8,"+encodeURIComponent(body);
+    try{
+      const router=await import(url);
+      for(const [x,y] of [["/status","200"],["/missing","404"],...cases]){
+        const actual=String(await router.solve(new URL(x,"https://example.test").href));
+        if(!sameOutput(y,actual))failures.push("routing.mjs · Input "+x+" · Expected "+y+" · Actual "+actual);
+      }
+    }finally{if(browser)URL.revokeObjectURL(url)}
+  }`;
 }
 export function siteDocument(files: ProjectFiles) {
   const tag =

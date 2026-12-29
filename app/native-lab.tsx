@@ -1,5 +1,7 @@
 "use client";
 import { Cases, Requirements } from "./checks";
+import { sameOutput } from "../course/output";
+import { teacherHint } from "./teacher";
 import { Editor } from "./editor";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -11,13 +13,7 @@ import {
 } from "lucide-react";
 import type { Log } from "../course/engine";
 import { type Entry, python } from "../course/stack";
-import {
-  runNative,
-  nativeCases,
-  demoCases,
-  ext,
-  fieldStarter,
-} from "../course/native";
+import { runNative, nativeCases, ext, fieldStarter } from "../course/native";
 import { Rich, Sources } from "./teaching";
 import { type Native, workedFiles } from "../course/native";
 import { buildProgram } from "../course/projects";
@@ -125,16 +121,27 @@ export function NativeLab({
     pk = again ? "review." + node.id + "-" + review : "pass." + node.id,
     dk = "draft." + pk;
   const [passed, pass] = useState(false),
-    [issue, say] = useState(""),
+    [issue, setIssue] = useState(""),
     [hint, ask] = useState(false),
     [past] = useState(!!log[pk]);
+  function say(note: string) {
+    setIssue(note);
+    teacherHint(a.hint, note);
+  }
   const sql = a.lang === "SQL",
-    suite = nativeCases(a, review),
+    pool = nativeCases(a, review),
+    suite = [
+      pool.find((row) => a.wrong.includes(a.tests.indexOf(row))) ?? pool[0],
+    ],
     show = (x: any) => (a.lang === "Python" ? python(x) : JSON.stringify(x));
+  const [response, answer] = useState("");
   const pts = again ? 25 : node.xp;
   function finish(code?: string) {
     if (!past && !sandbox) {
-      save(pk, code ? { code } : true);
+      save(
+        pk,
+        code ? { code, caseIndex: a.tests.indexOf(suite[0]), checks: 1 } : true,
+      );
       save(dk, {});
     }
     pass(true);
@@ -163,9 +170,7 @@ export function NativeLab({
             <CheckCircle2 />
             {past || sandbox ? "Practice passed" : "+" + pts + " XP"}
           </div>
-          <h1>
-            {review === 0 ? "Defect located" : suite.length + " checks passed"}
-          </h1>
+          <h1>{review === 0 ? "Defect located" : "Challenge passed"}</h1>
           <p>{node.title}</p>
           <button
             className="primary"
@@ -223,7 +228,7 @@ export function NativeLab({
           )}
           <h2>
             {review === 0
-              ? "Find the counterexample"
+              ? "Correct the faulty result"
               : review === 1
                 ? "Repair the implementation"
                 : review === 2
@@ -238,31 +243,35 @@ export function NativeLab({
           {review === 0 ? (
             <>
               <pre>{a.bad}</pre>
-              <p>
-                Which input makes this code disagree with the required result?
-              </p>
-              <div className="choices">
-                {demoCases(a).map((i) => (
-                  <button
-                    key={i}
-                    onClick={() =>
-                      a.wrong.includes(i)
-                        ? finish()
-                        : say(
-                            "For " +
-                              show(a.tests[i][0]) +
-                              ", the faulty version already gives " +
-                              show(a.tests[i][1]) +
-                              ". Choose a case where it differs. " +
-                              a.hint,
-                          )
-                    }
-                  >
-                    <code>{show(a.tests[i][0])}</code>
-                    <small>Expected {show(a.tests[i][1])}</small>
-                  </button>
-                ))}
-              </div>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const expected = suite[0][1];
+                  if (
+                    sameOutput(show(expected), response) ||
+                    (typeof expected === "string" &&
+                      sameOutput(expected, response))
+                  )
+                    finish();
+                  else say("The corrected result is " + show(expected) + ".");
+                }}
+              >
+                <p>
+                  What result should this input produce after the bug is fixed?
+                </p>
+                <pre>{show(suite[0][0])}</pre>
+                <Editor
+                  label="Correct result"
+                  value={response}
+                  rows={3}
+                  maxLength={4400}
+                  write={(value) => {
+                    answer(value);
+                    setIssue("");
+                  }}
+                />
+                <button className="primary">Check result</button>
+              </form>
               {issue && <p role="status">{issue}</p>}
             </>
           ) : (
@@ -281,7 +290,7 @@ export function NativeLab({
                     : (a.advanced && review !== 2
                         ? "Repair the starter. "
                         : "") +
-                      "Implement solve(x) and return the required value and type for each case."
+                      "Produce the displayed result for the supplied input. You can use solve(x)."
                 }
               />
               <Cases
@@ -291,6 +300,7 @@ export function NativeLab({
                 format={show}
               />
               <Lab
+                hint={a.hint}
                 engine={a.lang}
                 filename={a.key + "." + ext(a)}
                 code={

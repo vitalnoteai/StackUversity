@@ -273,3 +273,14 @@ for (const o of objectives) {
 console.log(
   "PASS common free review rubric across all assignment and evidence files",
 );
+for (const [id, answer, pass] of [
+  ["t01-04", "2", false],
+  ["t02-11", "3.00e0", true],
+  ["t02-06", "'it\\'s ready'", true],
+  ["t02-09", "label . lower ()", true],
+  ["t04-06", "SELECT COUNT(1) FROM jobs;", true],
+  ["t05-01", "git   diff  --", true],
+  ["t06-06", "npm   run    check", true],
+  ["t07-09", "31.0", false],
+])
+  assert.equal(correctAnswer(byID.get(id), answer), pass, id + " " + answer);
