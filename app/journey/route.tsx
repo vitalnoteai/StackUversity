@@ -14,7 +14,6 @@ import {
   Terminal,
   Trophy,
 } from "lucide-react";
-import { Linked } from "../field";
 import { fieldNotes } from "../../course/coach";
 import { Rich } from "../teaching";
 import { type Log, stages } from "../../course/engine";
@@ -217,7 +216,6 @@ export function Direction({ n, log }: { n: Entry; log: Log }) {
         </small>
       )}
       <ProfessionalNote n={n} />
-      <Linked anchor={n.id}/>
       {expanded && (
         <div className="jr-stack">
           <p>{plan.transfer}</p>
@@ -387,7 +385,6 @@ export function Finish({
             examiner reports to see what remains for mastery.
           </p>
         )}
-        <Linked anchor={n.id}/>
         <div className="jr-actions">
           <button className="primary" onClick={advance}>
             <Play size={16} fill="currentColor" />
