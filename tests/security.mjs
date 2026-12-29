@@ -411,6 +411,12 @@ try {
     (await field(thirdDevice, { ...ruling, op: "read" })).exchanges,
     [],
   );
+  await field(thirdDevice, objection, 400);
+  await field(
+    thirdDevice,
+    { ...objection, question: objection.question.toUpperCase() + "!" },
+    400,
+  );
   await field(thirdDevice, {
     ...objection,
     question: "What independent control was used for queue depth?",

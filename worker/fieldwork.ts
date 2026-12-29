@@ -317,13 +317,28 @@ export async function fieldwork(
         400,
         "Confirm independent expertise and absence of conflicts.",
       );
+    const question = clean(d.question, 20);
+    const terms = (q: string) =>
+      q
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[\p{P}\s]+/gu, " ")
+        .trim();
+    if (
+      !terms(question) ||
+      record.exchanges!.some((r) => terms(r.question) === terms(question))
+    )
+      return reject(
+        400,
+        "Ask a distinct, substantive question about the submitted work.",
+      );
     record.exchanges!.push({
       reviewer: u.id,
       at: Date.now(),
       expertise: clean(d.expertise, 12),
       replication: clean(d.replication, 12),
       observation: clean(d.observation, 12),
-      question: clean(d.question, 20),
+      question,
     });
     return persist(record, author.uid, found.data);
   }

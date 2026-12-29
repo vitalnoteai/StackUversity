@@ -1,4 +1,19 @@
-import { earned, total, deskKey } from "./workbench";
+import { earned, total } from "./workbench";
+import {
+  resume as currentWork,
+  priorKey,
+  deskKey,
+  history,
+  prepare,
+  missing,
+} from "../course/paths/practice/continuity";
+import {
+  lesson,
+  original,
+  executeModel,
+  certify,
+} from "../course/paths/practice/route";
+
 import { FirstFile, Simulator } from "./operations";
 ("use client");
 import {
@@ -62,20 +77,25 @@ function state(o: Objective, c: Context) {
   const submitted = c.latest?.[o.id];
   if (submitted) return submitted.state;
   const d = attempt(o, c.log);
-  const work = c.log[deskKey(o)]?.value;
+  const work = currentWork(o, c.log);
+  if (
+    history(o, c.log)?.passed &&
+    d.sequence?.done === 4 &&
+    earned(o, work) < total(o)
+  )
+    return "Previous practice complete · new tasks available";
   if (work) {
     const n = earned(o, work);
     return n === total(o)
       ? d.sequence?.done === 4
-        ? "Practice complete"
+        ? missing(o, d) || "Practice complete"
         : "Apply complete · finish Learn"
       : "Apply " + n + "/" + total(o);
   }
   if (
     d.sequence?.done &&
     (!d.mode ||
-      (d.mode === "actual" && d.practiceEdition && d.sequence.done < 4)) &&
-    !o.retired
+      (d.mode === "actual" && d.practiceEdition && d.sequence.done < 4))
   )
     return d.sequence.done === 4 && !d.workspaceEdition
       ? "Practice complete"
@@ -228,7 +248,11 @@ export function ProgressWork({
   const [filter, pick] = useState("");
   if (!c) return null;
   const rows = objectives.filter(
-    (o) => c.latest?.[o.id] || c.log[logKey(o)] || c.log[deskKey(o)],
+    (o) =>
+      c.latest?.[o.id] ||
+      c.log[logKey(o)] ||
+      c.log[deskKey(o)] ||
+      c.log[priorKey(o)],
   );
   const now = Date.now();
   const due = rows.filter((o) => {
@@ -258,8 +282,10 @@ export function ProgressWork({
               stages: sequenceNames,
               completed: attempt(o, c.log).sequence?.done || 0,
               application: exercise(o),
-              challengesPassed: earned(o, c.log[deskKey(o)]?.value),
+              challengesPassed: earned(o, currentWork(o, c.log)),
               challengesAssigned: total(o),
+              replayedFrom: currentWork(o, c.log)?.reused,
+              previousPracticePassed: history(o, c.log)?.passed,
               simulatorRuns: attempt(o, c.log).trials?.length || 0,
               fileCheck: attempt(o, c.log).fileCheck,
               exportRequested: attempt(o, c.log).recordExport,
@@ -311,7 +337,10 @@ export function ProgressWork({
                   const list = objectives.filter((x) => x.si === si);
                   const started = list.filter(
                     (x) =>
-                      c.log[logKey(x)] || c.latest?.[x.id] || c.log[deskKey(x)],
+                      c.log[logKey(x)] ||
+                      c.latest?.[x.id] ||
+                      c.log[deskKey(x)] ||
+                      c.log[priorKey(x)],
                   );
                   const reviewed = list.filter(
                     (x) => c.latest?.[x.id]?.state === "Verified",
@@ -498,14 +527,18 @@ function Application({
 }) {
   const c = useContext(Course),
     d = attempt(o, c.log);
-  const bench = c.log[deskKey(o)]?.value || {};
+  const [initial] = useState(() => prepare(o, c.log));
+  const bench = c.log[deskKey(o)]?.value ?? initial;
+  const previous = c.log[priorKey(o)]?.value;
+  const oldPassed = history(o, c.log)?.passed;
   const finished = earned(o, bench) === total(o);
   const [error, tell] = useState(""),
     [part, tab] = useState(
       (d.mode === "actual" && (hasLegacyAccess(d) || d.sequence?.done === 4)) ||
         c.latest?.[o.id]
         ? 2
-        : (d.trials?.length || c.log[deskKey(o)]) && d.sequence?.done === 4
+        : (d.trials?.length || c.log[deskKey(o)] || c.log[priorKey(o)]) &&
+            d.sequence?.done === 4
           ? 1
           : 0,
     );
@@ -555,7 +588,8 @@ function Application({
     return (
       old.sequence?.done === 4 &&
       (!old.workspaceEdition ||
-        earned(v, c.log[deskKey(v)]?.value) === total(v))
+        history(v, c.log)?.passed ||
+        (earned(v, currentWork(v, c.log)) === total(v) && !missing(v, old)))
     );
   };
   const wasInReview = !!c.latest?.[o.id];
@@ -646,6 +680,96 @@ function Application({
       {part === 1 && (
         <section className="panel st-guide">
           <h2>{o.name} · practical</h2>
+          {previous && (
+            <details>
+              <summary>
+                Previous practice ·{" "}
+                {oldPassed ? "completed with credit retained" : "saved work"}
+              </summary>
+              <p>
+                Matching work carries forward. You can still inspect your
+                earlier drafts and replay the original passing actions.
+              </p>
+              {Array.from({ length: original(o).length * 3 }, (_, i) => {
+                const m = lesson(o, i, true);
+                const draft = previous.drafts?.[i],
+                  solution = previous.solutions?.[i];
+                if (typeof draft !== "string" && typeof solution !== "string")
+                  return null;
+                return (
+                  <details key={i}>
+                    <summary>
+                      {i + 1}. {m.title} · {previous.tries?.[i] || 0} attempts
+                    </summary>
+                    <p>{m.task}</p>
+                    {[solution, draft].map(
+                      (src, k) =>
+                        typeof src === "string" &&
+                        (k === 0 || src !== solution) && (
+                          <div key={k}>
+                            <b>{k ? "Draft" : "Passed work"}</b>
+                            <code className="lesson-case">{src}</code>
+                            <small>
+                              {executeModel(m, src).pass
+                                ? "Replay passed"
+                                : "Unfinished draft"}
+                            </small>
+                          </div>
+                        ),
+                    )}
+                  </details>
+                );
+              })}
+              <button
+                className="secondary"
+                onClick={() =>
+                  download(
+                    o.id + "-previous.json",
+                    JSON.stringify(previous, null, 2),
+                  )
+                }
+              >
+                Save previous drafts
+              </button>
+              {oldPassed && (
+                <button
+                  className="secondary"
+                  onClick={() =>
+                    download(
+                      o.id + "-previous-runs.json",
+                      JSON.stringify({
+                        lesson: o.id,
+                        format: "studio-2",
+                        runs: [],
+                        workshop: {
+                          lesson: o.id,
+                          format: "workshop-1",
+                          tasks: certify(o, previous.solutions, true),
+                        },
+                      }),
+                    )
+                  }
+                >
+                  Save previous run record
+                </button>
+              )}
+            </details>
+          )}
+          {path.prior && (
+            <details>
+              <summary>Use your previous result · {path.prior.name}</summary>
+              {typeof priorNote === "string" && <p>{priorNote}</p>}
+              <code className="lesson-case">
+                {currentWork(path.prior, c.log)?.solutions?.at(-1) ||
+                  guide(path.prior).example}
+              </code>
+              <small>
+                Take one assumption or output from this work. Explain what
+                happens if it changes before the current task begins. Use the
+                worked example if this is your first visit.
+              </small>
+            </details>
+          )}
           <Simulator
             key={o.id}
             o={o}
@@ -767,20 +891,6 @@ function Application({
             </details>
           )}
           {d.due && <p>Next independent practice · {dateText(d.due)}</p>}
-          <div className="st-review">
-            {d.mode && <small>Previous work setting · {d.mode}</small>}
-            <label>
-              Lab notes · version, output, failure, repair and transfer
-              <textarea
-                rows={5}
-                maxLength={1500}
-                value={work}
-                onChange={(e) => {
-                  update({ note: e.target.value });
-                }}
-              />
-            </label>
-          </div>
           <div className="st-actions">
             <button
               className="secondary"
@@ -799,14 +909,17 @@ function Application({
             <button className="primary" onClick={() => tab(2)}>
               Check evidence
             </button>
-            {finished && d.sequence?.done === 4 && path.next && (
-              <button
-                className="secondary"
-                onClick={() => c.select(path.next!.id)}
-              >
-                Next · {path.next.name}
-              </button>
-            )}
+            {finished &&
+              !missing(o, d) &&
+              d.sequence?.done === 4 &&
+              path.next && (
+                <button
+                  className="secondary"
+                  onClick={() => c.select(path.next!.id)}
+                >
+                  Next · {path.next.name}
+                </button>
+              )}
           </div>
           {other.length > 0 && (
             <details>
@@ -836,11 +949,13 @@ function Application({
               onClick={() => tab(d.sequence?.done === 4 ? 1 : 0)}
             >
               {d.sequence?.done === 4
-                ? "Finish Apply to submit · " +
-                  earned(o, bench) +
-                  " of " +
-                  total(o) +
-                  " passed"
+                ? finished
+                  ? missing(o, d)
+                  : "Finish Apply to submit · " +
+                    earned(o, bench) +
+                    " of " +
+                    total(o) +
+                    " passed"
                 : "Finish the four practice steps to submit"}
             </button>
           ) : (
@@ -941,6 +1056,7 @@ export function FieldProvider({
           )}
           {o && anchor && (
             <Application
+              key={account + ":" + o.id}
               o={o}
               anchor={anchor}
               go={

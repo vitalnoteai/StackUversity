@@ -1,3 +1,4 @@
+import { brief } from "./practice/brief.ts";
 import { lesson, route as practiceRoute } from "./practice/route.ts";
 import { workfile } from "./workfile.ts";
 import { guide } from "./guide.ts";
@@ -259,6 +260,7 @@ export function exercise(o: Objective) {
   if (o.id === "defense")
     return [
       o.task,
+      brief(o),
       "Use the simulation to audit eligibility and preserve dissent. The simulated votes cannot replace a live oral examination.",
       "Package your claim, baseline, reproducible work, evidence and limits in one revision. Respond to both examiners under Review.",
     ];
@@ -280,10 +282,11 @@ export function exercise(o: Objective) {
       ? [
           "Test the broken example in " +
             workfile(o)!.name +
-            ", repair it and run the checks again. Use Keep check in lesson, then include that checked copy in the download.",
+            ", repair it and run the checks again. Use Keep check in lesson. Attach the checked file to the download or share it separately for review.",
         ]
       : []),
-    "Write your lab notes, then save the run record. Ask your reviewer to reproduce it in Apply and choose an unseen variation. Explain one limitation of the model.",
+    brief(o),
+    "Use two predictions to explain your change in Lab notes. Propose a test that could refute your explanation. Save the run record. Ask your reviewer to reproduce it in Apply and choose an unseen variation. Explain one limitation of the model.",
   ];
 }
 export function carry(o: Objective) {

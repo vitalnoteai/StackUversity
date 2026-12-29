@@ -1,7 +1,19 @@
+import {
+  prepare,
+  resume,
+  priorKey,
+  deskKey,
+  missing,
+  history,
+} from "../course/paths/practice/continuity.ts";
+import { brief } from "../course/paths/practice/brief.ts";
+import { workfile } from "../course/paths/workfile.ts";
+const uniqueSpecs = new Set();
 import assert from "node:assert/strict";
 import { objectives, byID } from "../course/paths/program.ts";
 import {
   lesson,
+  original,
   certify,
   completed,
   executeModel,
@@ -16,7 +28,8 @@ for (const o of objectives) {
   const units = route(o),
     plan = [];
   assert(units.length >= 2, o.id);
-  assert.equal(units.at(-1).code, "!");
+  assert.equal(units.at(-1).code, "@");
+  assert.equal(units.at(-2).code, "!");
   units.forEach((u) => coverage.add(u.code));
   for (let i = 0; i < units.length * 3; i++) {
     const m = lesson(o, i),
@@ -41,13 +54,76 @@ for (const o of objectives) {
     solutions.add(m.example);
     tasks++;
   }
-  const end = lesson(o, plan.length - 1);
+  const end = lesson(o, plan.length - 4);
   assert.notEqual(end.input.A, end.input.B);
+  // Downloaded work from the previous edition must remain verifiable, even for reassigned labs.
+  const archived = Array.from(
+    { length: original(o).length * 3 },
+    (_, idx) => lesson(o, idx, true).example,
+  );
+  assert.equal(
+    inspect(
+      o,
+      JSON.stringify({
+        format: "studio-2",
+        lesson: o.id,
+        runs: [],
+        workshop: {
+          format: "workshop-1",
+          lesson: o.id,
+          tasks: certify(o, archived, true),
+        },
+      }),
+    ),
+    archived.length,
+  );
+  const oldLog = {
+    [priorKey(o)]: {
+      at: 1,
+      value: {
+        solutions: archived,
+        drafts: archived.slice(),
+        tries: archived.map(() => 1),
+      },
+    },
+  };
+  const oldSnapshot = JSON.stringify(oldLog);
+  assert.equal(history(o, oldLog).passed, true);
+  const carried = prepare(o, oldLog);
+  assert.deepEqual(carried.solutions.slice(-3), archived.slice(-3));
+  assert.equal(JSON.stringify(oldLog), oldSnapshot);
+  assert(!resume(o, {}));
+  assert(!brief(o).includes("undefined"));
+  assert(missing(o, {}));
+  const required = workfile(o);
+  const evidence = { note: "A documented changed input with a prediction." };
+  if (required) assert(missing(o, evidence).includes(required.name));
+  assert(!missing(o, { ...evidence, fileCheck: { name: required?.name } }));
+  const task = lesson(o, plan.length - 1),
+    lines = task.example.split("\n");
+  assert.equal(lines.length, 4);
+  assert.equal(task.starter, "");
+  assert(!executeModel(task, lines.slice(0, 3).join("\n")).pass);
+  assert(
+    !executeModel(task, lines.slice(0, 3).join("\n") + "\n" + lines[2]).pass,
+  );
+  assert(
+    !executeModel(
+      task,
+      task.example.replace(/\s=\s[^\n]+$/, " = 11111111111111"),
+    ).pass,
+  );
+  assert(!executeModel(task, task.example.replace(/^rule .+/, "rule 0")).pass);
+  assert(
+    executeModel(task, task.example.replace(/^rule (.+)/, "rule ($1)+0")).pass,
+    o.id,
+  );
+  uniqueSpecs.add(lines[0]);
   const packet = {
     format: "studio-2",
     lesson: o.id,
     runs: [],
-    workshop: { lesson: o.id, format: "workshop-1", tasks: certify(o, plan) },
+    workshop: { lesson: o.id, format: "workshop-2", tasks: certify(o, plan) },
   };
   const saved = JSON.stringify(packet);
   assert.equal(inspect(o, saved), plan.length);
@@ -65,7 +141,7 @@ for (const o of objectives) {
   assert.throws(() => certify(o, plan));
 }
 function check(id, i, code, pass) {
-  const r = executeModel(lesson(byID.get(id), i), code);
+  const r = executeModel(lesson(byID.get(id), i, true), code);
   assert.equal(r.pass, pass, [id, i, r.failure, code].join(" "));
 }
 check(
@@ -162,3 +238,27 @@ check(
   "crude\nstandardize 20 80\nreport positive\nstandardize 80 20",
   false,
 );
+
+assert.equal(uniqueSpecs.size, objectives.length);
+const git = byID.get("t05-01");
+const donor = Array.from({ length: 3 }, (_, i) => lesson(git, i).example);
+const donorLog = { [deskKey(git)]: { at: 3, value: { solutions: donor } } };
+const match = objectives.find(
+  (o) =>
+    o !== git &&
+    route(o)[0].code === "G" &&
+    prepare(o, donorLog).reused[0] === git.id,
+);
+assert(match);
+const carried = prepare(match, donorLog);
+assert.equal(completed(match, carried.solutions), 3);
+assert.equal(
+  prepare(match, {
+    ...donorLog,
+    [deskKey(match)]: { value: { drafts: ["keep my draft"] } },
+  }).drafts[0],
+  "keep my draft",
+);
+donor[0] = "invalid";
+assert.equal(completed(match, prepare(match, donorLog).solutions), 0);
+assert.equal(completed(match, carried.solutions), 3);

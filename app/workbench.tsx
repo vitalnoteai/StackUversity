@@ -10,13 +10,9 @@ import {
 } from "../course/paths/practice/route";
 import { download } from "./play";
 
-export type Work = {
-  step?: number;
-  drafts?: string[];
-  solutions?: string[];
-  tries?: number[];
-};
-export const deskKey = (o: Objective) => "draft.studio.ops-" + o.id;
+import { Experiment } from "./experiment";
+import type { Work } from "../course/paths/practice/continuity";
+export type { Work };
 export const total = (o: Objective) => route(o).length * 3;
 // Progress records are replaced on edit. Avoid replaying a whole portfolio on every keystroke.
 const progressCache = new WeakMap<Work, { lesson: string; count: number }>();
@@ -300,7 +296,8 @@ export function Workbench({
     full: boolean;
   }>();
   const [notice, tell] = useState("");
-  const write = (n: number) => save({ step: n, drafts, solutions, tries });
+  const write = (n: number) =>
+    save({ step: n, drafts, solutions, tries, reused: work.reused });
   function change(v: string) {
     if (v.length > 1000) {
       tell("Use up to 1,000 characters.");
@@ -343,7 +340,16 @@ export function Workbench({
     }
   }
   const good = run?.full && run.value.pass;
+  const rule = m.file.endsWith(".rule");
   function hint() {
+    if (rule) {
+      const data = run?.value.state;
+      return data?.counterexample
+        ? "Trace the first mismatched case in Output. Check inclusive bounds and the order of operations."
+        : data?.passed
+          ? "Add two predicted trials with different outputs and change only one input."
+          : "Define one rule and include run on a separate line.";
+    }
     const expected = executeModel(m, m.example).state;
     const keys = Object.keys(expected).filter(
       (k) =>
@@ -356,9 +362,7 @@ export function Workbench({
     return key
       ? "Compare “" +
           key +
-          "” with one passing outcome · " +
-          String(JSON.stringify(expected[key])).slice(0, 120) +
-          ". Trace the first step that changes it."
+          "” with the task. Trace the first step that changes it."
       : "Check the order of operations against the task.";
   }
   return (
@@ -369,6 +373,12 @@ export function Workbench({
       <small>
         Free local model · {done} of {count} passed · {g.name}
       </small>
+      {Object.entries(work.reused || {}).map(([n, id]) => (
+        <small key={n}>
+          Exercise {Number(n) / 3 + 1} · Identical work from {id} passed replay
+          here. Open it to practice again.
+        </small>
+      ))}
       <label>
         Exercise {Math.floor(step / 3) + 1} of {count / 3}
         <select
@@ -422,10 +432,20 @@ export function Workbench({
         inside StackUversity. Use fictional data only. Your practice text saves
         with your progress.
       </small>
+      {rule && (
+        <Experiment key={step} model={m} source={source} change={change} />
+      )}
       <div className="desk-split">
         <div className="lesson-surface">
           <strong>Starting state</strong>
-          <Preview state={m.input} />
+          {rule ? (
+            <>
+              <p>{g.steps.join(" → ")}</p>
+              <small>{g.example}</small>
+            </>
+          ) : (
+            <Preview state={m.input} />
+          )}
         </div>
         <div className="lesson-surface" aria-live="polite">
           <strong>{run ? "After line " + run.until : "Output"}</strong>
@@ -438,27 +458,29 @@ export function Workbench({
           )}
         </div>
       </div>
-      <div className="st-actions desk-keys">
-        {Object.keys(m.commands).map((cmd) => (
-          <button
-            key={cmd}
-            className="secondary"
-            onClick={() => {
-              change(
-                (source.trimEnd() ? source.trimEnd() + "\n" : "") +
-                  cmd.replace(/…$/, ""),
-              );
-              requestAnimationFrame(() => {
-                const e = editor.current;
-                e?.focus();
-                e?.setSelectionRange(e.value.length, e.value.length);
-              });
-            }}
-          >
-            {cmd}
-          </button>
-        ))}
-      </div>
+      {!rule && (
+        <div className="st-actions desk-keys">
+          {Object.keys(m.commands).map((cmd) => (
+            <button
+              key={cmd}
+              className="secondary"
+              onClick={() => {
+                change(
+                  (source.trimEnd() ? source.trimEnd() + "\n" : "") +
+                    cmd.replace(/…$/, ""),
+                );
+                requestAnimationFrame(() => {
+                  const e = editor.current;
+                  e?.focus();
+                  e?.setSelectionRange(e.value.length, e.value.length);
+                });
+              }}
+            >
+              {cmd}
+            </button>
+          ))}
+        </div>
+      )}
       <label>
         {m.file} · editable actions
         <textarea
@@ -546,7 +568,12 @@ export function Workbench({
         </details>
       )}
       {step < done && step + 1 < count && (
-        <button className="primary" onClick={() => move(step + 1)}>
+        <button
+          className="primary"
+          onClick={() =>
+            move(work.reused?.[step + 1] ? Math.min(count - 1, done) : step + 1)
+          }
+        >
           Next challenge
         </button>
       )}
