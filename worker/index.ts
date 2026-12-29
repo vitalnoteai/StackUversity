@@ -1,4 +1,3 @@
-import { fieldwork } from "./fieldwork";
 import { type Env, Failure, reject, expired } from "./identity";
 import { access, account, admin, info, session } from "./accounts";
 import { github } from "./github";
@@ -94,7 +93,6 @@ async function routes(request: Request, env: Env) {
     return method === "GET"
       ? readProgress(u.uid, env.DB)
       : writeProgress(u.uid, env.DB, req);
-  if (path === "/api/fieldwork") return fieldwork(env, u, data);
   if (path === "/api/assessment") return exam(req);
   if (path === "/api/dispatch") return dispatch(req, u.uid, env.DB);
   return reject(404, "Endpoint not found.");
