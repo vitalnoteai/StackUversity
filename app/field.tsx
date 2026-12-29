@@ -17,13 +17,21 @@ import {
 import { FirstFile, Simulator } from "./operations";
 ("use client");
 import {
+  Activity,
   createContext,
   useContext,
   useEffect,
   useState,
   type ReactNode,
 } from "react";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  ChevronRight,
+  Lightbulb,
+  Play,
+} from "lucide-react";
 import { type Log } from "../course/engine";
 import { type Entry } from "../course/stack";
 import { unlocked } from "../course/journey/curriculum";
@@ -51,7 +59,8 @@ import { project, compare } from "../course/paths/bridge";
 import { findProject } from "../course/journey/system";
 import { ProjectDrawer } from "./journey/harbor";
 
-import { ToolLesson, Access } from "./tool-lesson";
+import { ToolGuide, ToolLesson } from "./tool-lesson";
+import { Journey } from "./teaching";
 import {
   guide,
   exercise,
@@ -89,7 +98,7 @@ function state(o: Objective, c: Context) {
     return n === total(o)
       ? d.sequence?.done === 4
         ? missing(o, d) || "Practice complete"
-        : "Apply complete · finish Learn"
+        : "Apply complete · finish guided checks"
       : "Apply " + n + "/" + total(o);
   }
   if (
@@ -194,7 +203,9 @@ export function Linked({
   anchor,
   si,
   query = "",
+  label,
 }: {
+  label?: string;
   anchor?: string;
   si?: number;
   query?: string;
@@ -217,7 +228,7 @@ export function Linked({
   return (
     <details className="jr-stack" open={query ? true : undefined}>
       <summary>
-        {anchor ? "Apply this lesson" : "Tools and applied work"} ·{" "}
+        {label ?? (anchor ? "Apply this lesson" : "Tools and applied work")} ·{" "}
         {rows.length + prep.length}{" "}
         {verified > 0 ? "· " + verified + " verified" : ""}
       </summary>
@@ -392,6 +403,136 @@ export function ProgressWork({
     </>
   );
 }
+// Practice uses a parallel example. The placement questions and accepted
+// answers still come from the original preparation sequence.
+const warmups: Record<string, [string, string, string, string][]> = {
+  files: [
+    [
+      "Which file opens as Python source?",
+      "rounds.py",
+      "rounds.py.txt",
+      "Look at the suffix after the final dot. A text editor can append its own extension.",
+    ],
+    [
+      "You are in Harbor. Where does data/list.csv point?",
+      "Inside Harbor/data",
+      "Beside Harbor",
+      "Resolve a relative path starting from the current folder.",
+    ],
+    [
+      "python3 --version reports Python 3.12. What did you verify?",
+      "The interpreter starts",
+      "My script is correct",
+      "The version command runs the interpreter without opening a script.",
+    ],
+    [
+      "Which command uses the interpreter in the local env folder on Linux?",
+      "env/bin/python -m pip --version",
+      "python3 --version",
+      "A path to the interpreter specifies which environment runs the module.",
+    ],
+  ],
+  shell: [
+    [
+      'How many names does mkdir "Red Oak" receive?',
+      "One",
+      "Two",
+      "Quotes keep the space inside the argument.",
+    ],
+    [
+      "A command sends text to wc -c. What does wc count?",
+      "Bytes in that text",
+      "Files on disk",
+      "The second command reads the output of the first.",
+    ],
+    [
+      'After color=teal, what does echo "$color" print in Bash?',
+      "teal",
+      "$color",
+      "A dollar sign inside double quotes expands the variable.",
+    ],
+  ],
+  git: [
+    [
+      "Stage log.txt and then edit it again. What is staged?",
+      "The first version",
+      "The latest edit",
+      "The staging area holds a snapshot until you update it.",
+    ],
+    [
+      "What does git diff show after a staged file changes again?",
+      "The unstaged edits",
+      "The entire commit history",
+      "The default comparison is between the working tree and the index.",
+    ],
+    [
+      "What happens when you run git switch -c demo with a new name?",
+      "Create and select demo",
+      "Delete demo",
+      "The option requests creation before switching.",
+    ],
+  ],
+  sql: [
+    [
+      "Which SQL expression represents text?",
+      "'ready'",
+      "ready",
+      "Single quotes mark a string literal. A bare name can refer to a column.",
+    ],
+    [
+      "COUNT(qty) sees NULL, 5 and NULL. How many values are known?",
+      "1",
+      "3",
+      "Missing entries do not contribute to the column count.",
+    ],
+    [
+      "Which rows match WHERE cost IS NOT NULL?",
+      "Known prices",
+      "Missing prices",
+      "The predicate tests whether the value is present.",
+    ],
+  ],
+  js: [
+    [
+      "const names = ['Bay', 'Park']\nnames[0]",
+      "Bay",
+      "Park",
+      "An array starts at index zero.",
+    ],
+    [
+      "const n = 8\nn === 8",
+      "true",
+      "false",
+      "Both operands are numbers with the same value.",
+    ],
+    [
+      "[4, 8].map(x => x * 2)",
+      "[8, 16]",
+      "[6, 10]",
+      "The arrow function doubles each original value.",
+    ],
+  ],
+  ts: [
+    [
+      "Which type describes the value in const label = 'open'?",
+      "string",
+      "number",
+      "Quotes make this a text value.",
+    ],
+    [
+      "Can string | number hold the number 8?",
+      "Yes",
+      "No",
+      "Either member of a union is permitted.",
+    ],
+    [
+      "Which expression converts text to a number at runtime?",
+      "Number('8')",
+      "'8' as unknown as number",
+      "Calling Number performs a conversion. A type assertion changes only the compiler’s view.",
+    ],
+  ],
+};
 function Primer({
   p,
   finish,
@@ -418,92 +559,202 @@ function Primer({
     [placing, test] = useState(false);
   const [name, guide, q, a, hint] = p.steps[ix];
   const passed = result === "correct";
+  const [part, switchPart] = useState(() => (value ? 2 : 0));
+  const [prediction, predict] = useState("");
+  const [task, good, other, why] = warmups[p.id][ix];
+  function navigate(next: number, placement = false) {
+    switchPart(next);
+    test(placement);
+    window.scrollTo(0, 0);
+  }
   return (
-    <section className="panel st-guide">
-      <small>
-        {placing ? "Placement" : "Guided practice"} · {ix + 1} of{" "}
-        {p.steps.length}
-      </small>
-      <h1>{p.title}</h1>
-      <h2>{name}</h2>
-      {!placing && <p>{guide}</p>}
-      {!placing && p.id === "files" && ix === 0 && <FirstFile />}
-      <form
-        className="st-review"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (passed) {
-            if (ix === p.steps.length - 1) {
-              finish();
-              return;
-            }
-            move(ix + 1);
-            tell("");
-            enter("");
-            return;
-          }
-          if (!correct(a, value)) {
-            tell(hint);
-            test(false);
-            return;
-          }
-          tell("correct");
-          save(key, {
-            step: ix + 1,
-            done: old?.done || ix === p.steps.length - 1,
-            edition,
-          });
-        }}
-      >
-        <label>
-          {q}
-          <input
-            key={ix}
-            autoCapitalize="off"
-            autoCorrect="off"
-            disabled={passed}
-            value={value}
-            maxLength={250}
-            onChange={(e) => {
-              const typed = e.target.value;
-              enter(typed);
-              if (!old?.done) save(draftKey, { step: ix, typed });
-            }}
-          />
-        </label>
-        <div role="status">{passed ? "Correct. " + hint : result}</div>
-        <div className="st-actions">
-          <button className="primary" disabled={!value.trim()}>
-            {passed
-              ? ix === p.steps.length - 1
-                ? "Continue"
-                : "Next"
-              : "Check"}
-          </button>
-          {!passed && (
-            <button
-              type="button"
-              className="link"
-              onClick={() => {
-                tell("");
-                test(!placing);
-              }}
+    <>
+      <div className="st-guide">
+        <small>
+          Preparation · {ix + 1} of {p.steps.length} · {name}
+        </small>
+        <h1>{p.title}</h1>
+        <Journey primer part={part} go={navigate} />
+      </div>
+      {part === 0 && (
+        <div className="split workbook basics">
+          <section className="card learn">
+            <div className="tag">
+              <BookOpen /> Learn
+            </div>
+            <h2>{name}</h2>
+            <p>{guide}</p>
+            {p.id === "files" && (
+              <details>
+                <summary>Optional setup on your own computer</summary>
+                <p>
+                  You can do the practice here. If you prefer a local
+                  interpreter, choose the installer for your platform.
+                </p>
+                <a
+                  href="https://www.python.org/downloads/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Python installers and setup
+                </a>
+              </details>
+            )}
+          </section>
+          <section className="card learn">
+            <div className="tag">
+              <Lightbulb /> Why it works
+            </div>
+            <p>{why}</p>
+            <div className="first-road">
+              <strong>Try it in three steps</strong>
+              <ol>
+                <li>Read the example.</li>
+                <li>Test your idea in practice.</li>
+                <li>Answer a new question to move on.</li>
+              </ol>
+            </div>
+            <button className="primary advance" onClick={() => navigate(1)}>
+              <Play size={16} /> Open practice
+            </button>
+            {!passed && (
+              <button className="link" onClick={() => navigate(2, true)}>
+                Try placement without help
+              </button>
+            )}
+          </section>
+        </div>
+      )}
+      {part === 1 && (
+        <div className="split workbook basics">
+          <section className="card learn">
+            <div className="tag">
+              <Play /> Practice · Ungraded
+            </div>
+            <h2>{name}</h2>
+            <pre className="py-pair">{task}</pre>
+            <div
+              className="py-switch"
+              role="group"
+              aria-label="Choose a practice result"
             >
-              {placing ? "Show instruction" : "Try placement without help"}
+              {(ix % 2 ? [other, good] : [good, other]).map((v) => (
+                <button
+                  key={v}
+                  aria-pressed={prediction === v}
+                  onClick={() => predict(v)}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+            <div role="status">
+              {prediction &&
+                (prediction === good ? "Correct. " : "Try again. ") + why}
+            </div>
+          </section>
+          <section className="card learn">
+            <div className="tag">
+              <Lightbulb /> Practice notes
+            </div>
+            <details>
+              <summary>Review the explanation</summary>
+              <p>{guide}</p>
+            </details>
+            {p.id === "files" && ix === 0 && <FirstFile />}
+            <p>
+              You can try both choices. Your answer to the challenge is saved
+              separately.
+            </p>
+            <button className="primary advance" onClick={() => navigate(2)}>
+              Start challenge <ArrowRight size={17} />
+            </button>
+          </section>
+        </div>
+      )}
+      {part === 2 && (
+        <section className="panel st-guide">
+          <div className="tag">
+            {placing ? "Placement" : "Challenge"} · {ix + 1} of {p.steps.length}
+          </div>
+          <h2>{name}</h2>
+          <form
+            className="st-review"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (passed) {
+                if (ix === p.steps.length - 1) {
+                  finish();
+                  return;
+                }
+                move(ix + 1);
+                predict("");
+                navigate(placing ? 2 : 0, placing);
+                tell("");
+                enter("");
+                return;
+              }
+              if (!correct(a, value)) {
+                tell("Try again. " + why);
+                test(false);
+                return;
+              }
+              tell("correct");
+              save(key, {
+                step: ix + 1,
+                done: old?.done || ix === p.steps.length - 1,
+                edition,
+              });
+            }}
+          >
+            <label>
+              {q}
+              <input
+                key={ix}
+                autoCapitalize="off"
+                autoCorrect="off"
+                disabled={passed}
+                value={value}
+                maxLength={250}
+                onChange={(e) => {
+                  const typed = e.target.value;
+                  enter(typed);
+                  if (!old?.done) save(draftKey, { step: ix, typed });
+                }}
+              />
+            </label>
+            <div role="status">{passed ? "Correct. " + hint : result}</div>
+            <div className="st-actions">
+              <button className="primary" disabled={!value.trim()}>
+                {passed
+                  ? ix === p.steps.length - 1
+                    ? "Continue"
+                    : "Next"
+                  : "Check"}
+              </button>
+              {!passed && (
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    tell("");
+                    if (placing) navigate(0);
+                    else test(true);
+                  }}
+                >
+                  {placing ? "Show instruction" : "Try placement without help"}
+                </button>
+              )}
+            </div>
+          </form>
+          {!placing && !passed && (
+            <button className="link" onClick={() => navigate(1)}>
+              Revisit practice
             </button>
           )}
-        </div>
-      </form>
-      {p.id === "files" && (
-        <a
-          href="https://www.python.org/downloads/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Python installers and setup
-        </a>
+        </section>
       )}
-    </section>
+    </>
   );
 }
 async function kit(o: Objective, log?: Log) {
@@ -537,11 +788,32 @@ function Application({
       (d.mode === "actual" && (hasLegacyAccess(d) || d.sequence?.done === 4)) ||
         c.latest?.[o.id]
         ? 2
-        : (d.trials?.length || c.log[deskKey(o)] || c.log[priorKey(o)]) &&
-            d.sequence?.done === 4
+        : c.log[deskKey(o)] ||
+            c.log[priorKey(o)] ||
+            (d.trials?.length && d.sequence?.done === 4)
           ? 1
           : 0,
     );
+  const [stage, setStage] = useState(() =>
+    d.sequence ||
+    d.mode ||
+    d.attempts ||
+    d.trials?.length ||
+    d.note ||
+    c.log[deskKey(o)] ||
+    previous ||
+    c.latest?.[o.id]
+      ? 2
+      : 0,
+  );
+  const navigate = (n: number) => {
+    setStage(n);
+    window.scrollTo(0, 0);
+  };
+  const challenge = (n: number) => {
+    tab(n);
+    navigate(2);
+  };
   const work = typeof d.note === "string" ? d.note : "";
   const update = (patch: Record<string, unknown>) =>
     c.save(logKey(o), {
@@ -610,6 +882,12 @@ function Application({
       ? field.file.hash
       : undefined;
 
+  const route = {
+    o,
+    select: c.select,
+    completed: progress,
+    previousNote: typeof priorNote === "string" ? priorNote : undefined,
+  };
   return (
     <>
       <div className="st-guide">
@@ -617,28 +895,14 @@ function Application({
           {subjects[o.si].name} · {area} · {o.id} · {active}
         </small>
         <h1>{o.name}</h1>
-        <div className="st-tabs">
-          {["Learn", "Apply", "Review"].map((label, i) => (
-            <button key={i} aria-pressed={part === i} onClick={() => tab(i)}>
-              {label}
-            </button>
-          ))}
-        </div>
+        <Journey primer part={stage} go={navigate} />
       </div>
-      {part === 0 && (
-        <section className="panel st-guide">
-          <ToolLesson
-            o={o}
-            d={d}
-            update={update}
-            select={c.select}
-            completed={progress}
-            previousNote={typeof priorNote === "string" ? priorNote : undefined}
-            apply={() => {
-              tab(1);
-              window.scrollTo(0, 0);
-            }}
-          />
+      {stage !== 2 && (
+        <ToolGuide {...route} practice={stage === 1} go={navigate} />
+      )}
+      {stage === 0 && (
+        <details className="panel st-guide">
+          <summary>Course connections and requirements</summary>
           <details>
             <summary>Workspace and cost limits</summary>
             <p>{guard(o)}</p>
@@ -671,13 +935,36 @@ function Application({
             · Related subjects {subjectsForArea.join(", ")}
           </p>
           {(d.trials?.length || d.mode || d.steps?.length || d.note) && (
-            <button className="secondary" onClick={() => tab(1)}>
+            <button className="secondary" onClick={() => challenge(1)}>
               Resume practical
             </button>
           )}
+        </details>
+      )}
+      {stage === 2 && (
+        <div className="py-switch" role="group" aria-label="Challenge sections">
+          {["Guided checks", "Apply", "Review"].map((label, i) => (
+            <button
+              key={i}
+              aria-pressed={part === i}
+              onClick={() => challenge(i)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {stage === 2 && part === 0 && (
+        <section className="panel st-guide">
+          <ToolLesson
+            {...route}
+            d={d}
+            update={update}
+            apply={() => challenge(1)}
+          />
         </section>
       )}
-      {part === 1 && (
+      {stage === 2 && part === 1 && (
         <section className="panel st-guide">
           <h2>{o.name} · practical</h2>
           {previous && (
@@ -845,7 +1132,7 @@ function Application({
               </strong>
             )}
             {message && <p role="status">{message}</p>}
-            {o.area >= 7 && o.area <= 9 && (
+            {d.contract && o.area >= 7 && o.area <= 9 && (
               <details>
                 <summary>Check the order fixture after your run</summary>
                 <p>
@@ -906,7 +1193,7 @@ function Application({
             >
               Schedule another practice
             </button>
-            <button className="primary" onClick={() => tab(2)}>
+            <button className="primary" onClick={() => challenge(2)}>
               Check evidence
             </button>
             {finished &&
@@ -930,7 +1217,7 @@ function Application({
         </section>
       )}
       {part === 2 && (
-        <>
+        <Activity mode={stage === 2 ? "visible" : "hidden"}>
           <div className="panel st-guide">
             <h2>Evidence required</h2>
             <p>{exercise(o)[0]}</p>
@@ -946,7 +1233,7 @@ function Application({
           {!authorized ? (
             <button
               className="secondary"
-              onClick={() => tab(d.sequence?.done === 4 ? 1 : 0)}
+              onClick={() => challenge(d.sequence?.done === 4 ? 1 : 0)}
             >
               {d.sequence?.done === 4
                 ? finished
@@ -961,7 +1248,7 @@ function Application({
           ) : (
             <SubmissionForm o={o} refresh={c.refresh} prior={fingerprint} />
           )}
-        </>
+        </Activity>
       )}
       {!!linked.length && (
         <details className="panel st-guide" open={o.id === "defense"}>

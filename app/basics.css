@@ -303,10 +303,10 @@
     min-width: 72px;
   }
 }
-.jr-direction .work-tip p {
+.practice-resources .work-tip p {
   margin: 8px 0 10px;
 }
-.jr-direction .work-tip p:last-child {
+.practice-resources .work-tip p:last-child {
   margin-bottom: 0;
 }
 .intro-lesson .lessonhead {
@@ -485,4 +485,41 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+}
+
+/* Shared lesson steps above an unchanged challenge workspace. */
+.lesson.challenge-head {
+  padding-bottom: 0;
+}
+.challenge-head + main.wrap {
+  padding-top: 12px;
+}
+.practice-resources {
+  min-width: 0;
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+.practice-resources > details {
+  margin: 8px 0;
+}
+.practice-resources .jr-stack {
+  margin-top: 12px;
+}
+.practice-resources > details > summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding-block: 6px;
+}
+.practice-resources .jr-stack .jr-twocol {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.study-topic {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  color: var(--sub);
+}
+.study-topic select {
+  width: 100%;
+  min-width: 0;
 }

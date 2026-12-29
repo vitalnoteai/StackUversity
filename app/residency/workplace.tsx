@@ -267,9 +267,15 @@ export function Assignment({
   save,
   exit,
   launch,
+  framed = false,
   preview: practice,
   next,
-}: Base & { node: Entry; preview: boolean; next: () => void }) {
+}: Base & {
+  node: Entry;
+  preview: boolean;
+  framed?: boolean;
+  next: () => void;
+}) {
   const work = n.work!,
     { s, i, lane } = work,
     t = data[s - 1];
@@ -345,21 +351,23 @@ export function Assignment({
     );
   return (
     <main className="wrap wr wr-task">
-      <div className="wr-line">
-        <button className="link" onClick={exit}>
-          Back
-        </button>
-        <small>
-          {practice ? "Practice · no XP" : "Course · " + n.xp + " XP"} · 5–10
-          min
-        </small>
-      </div>
+      {!framed && (
+        <div className="wr-line">
+          <button className="link" onClick={exit}>
+            Back
+          </button>
+          <small>
+            {practice ? "Practice · no XP" : "Course · " + n.xp + " XP"} · 5–10
+            min
+          </small>
+        </div>
+      )}
       <div className="wr-intro">
         <div className="wr-label">
           <Icon size={16} />
           {lanes[lane]} · {subjects[s - 1].name}
         </div>
-        <h1>{n.title}</h1>
+        {!framed && <h1>{n.title}</h1>}
         <p>{work.goal}</p>
       </div>
       <div className="panel wr-sheet">

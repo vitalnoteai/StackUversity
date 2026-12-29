@@ -398,7 +398,9 @@ export function Workshop({
   next,
   exit,
   review,
+  framed = false,
 }: {
+  framed?: boolean;
   node: Entry;
   log: Log;
   save: (k: string, v: any) => void;
@@ -582,15 +584,17 @@ export function Workshop({
   );
   return (
     <main className="wrap lesson studio">
-      <div className="lessonhead">
-        <button className="link" onClick={exit}>
-          <Map size={18} />
-          {isReview ? "Practice" : "Course map"}
-        </button>
-        <span className="meta">
-          {sub.name} · {isReview ? "Review" : "Level " + node.ordinal}
-        </span>
-      </div>
+      {!framed && (
+        <div className="lessonhead">
+          <button className="link" onClick={exit}>
+            <Map size={18} />
+            {isReview ? "Practice" : "Course map"}
+          </button>
+          <span className="meta">
+            {sub.name} · {isReview ? "Review" : "Level " + node.ordinal}
+          </span>
+        </div>
+      )}
       {won ? (
         <section className="card celebration">
           <Trophy size={60} color="var(--yellow)" />
@@ -627,40 +631,23 @@ export function Workshop({
         </section>
       ) : (
         <>
-          <h1>{title}</h1>
-          <div className="metadata">
-            <span>
-              <Clock3 />
-              5–10 min{phase === "field" ? " per session" : ""}
-            </span>
-            <span>
-              <Zap />
-              {past ? "Practice" : "+" + pts + " XP"}
-            </span>
-            <Focus />
-          </div>
-          {s && !isReview && (
-            <div className="phasebar" aria-label="Workshop sequence">
-              {phases.map((key, i) => (
-                <span
-                  key={key}
-                  className={stageIndex >= i ? "litstep" : ""}
-                  aria-current={key === phase ? "step" : undefined}
-                >
-                  {labels[key]}
+          {!framed && (
+            <>
+              <h1>{title}</h1>
+              <div className="metadata">
+                <span>
+                  <Clock3 />
+                  5–10 min{phase === "field" ? " per session" : ""}
                 </span>
-              ))}
-            </div>
+                <span>
+                  <Zap />
+                  {past ? "Practice" : "+" + pts + " XP"}
+                </span>
+                <Focus />
+              </div>
+            </>
           )}
-          <div
-            className={"split workbook " + (phase === "trace" ? "trace" : "")}
-          >
-            {phase === "trace" && (
-              <section className="card learn">
-                {teaching}
-                <Sources refs={hints.refs} />
-              </section>
-            )}
+          <div className="split workbook">
             <section className="card learn">
               {phase === "field" ? (
                 <>
@@ -939,12 +926,26 @@ export function Workshop({
                 />
               )}
             </section>
-            {phase !== "trace" && (
-              <aside className="card learn reference">
+            <aside className="card learn reference">
+              <details className="steps" open={!framed}>
+                <summary>Lesson notes</summary>
+                {s && !isReview && (
+                  <div className="phasebar" aria-label="Workshop sequence">
+                    {phases.map((key, i) => (
+                      <span
+                        key={key}
+                        className={stageIndex >= i ? "litstep" : ""}
+                        aria-current={key === phase ? "step" : undefined}
+                      >
+                        {labels[key]}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 {teaching}
-                <Sources refs={hints.refs} />
-              </aside>
-            )}
+              </details>
+              <Sources refs={hints.refs} />
+            </aside>
           </div>
         </>
       )}

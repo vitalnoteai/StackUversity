@@ -89,7 +89,8 @@ import {
 } from "./residency/workplace";
 import tickets from "../course/residency/tickets.json";
 import type { Ticket } from "../course/residency/plan";
-import { Direction, Finish, Roadmap, ProfessionalNote } from "./journey/route";
+import { Direction, Finish, Roadmap, PracticeResources } from "./journey/route";
+import { LessonFrame } from "./lesson-frame";
 import { ProjectDrawer } from "./journey/harbor";
 import { blocks, syllabi, unlocked } from "../course/journey/curriculum";
 import { ReviewPanel } from "./review-panel";
@@ -1527,6 +1528,8 @@ export default function Trail({
             else go(0);
           },
         };
+      // Recall exercises and standalone lab previews keep their independent
+      // progress and scoring. Only main course entries earn lesson credit.
       if (n.work && r !== undefined)
         return (
           <Maintenance
@@ -1536,27 +1539,42 @@ export default function Trail({
             {...props}
           />
         );
-      if (n.work)
+      const resources = <PracticeResources n={n} log={log} />;
+      if (!n.part && !n.build)
         return (
-          <Assignment
-            key={n.id + String(!!playing.preview)}
+          <Play
+            key={n.id + String(r)}
             {...props}
-            path={path}
-            current={current}
-            launch={launch}
-            preview={!!playing.preview}
+            sub={subjects[n.si].name}
+            resources={resources}
           />
         );
-      if (n.independent || n.build || n.deployment)
-        return <Studio key={n.id} {...studioProps} initial={n} />;
-      if (n.ontology) return <OntologyLab key={n.id} {...props} />;
-      if (n.native)
-        return <NativeLab copy={copy} key={n.id + String(r)} {...props} />;
-      return n.part ? (
-        <Workshop key={n.id + String(r)} {...props} />
+
+      const framed = r === undefined && !playing.preview;
+      const workspace = n.work ? (
+        <Assignment
+          key={n.id + String(!!playing.preview)}
+          {...props}
+          framed={framed}
+          path={path}
+          current={current}
+          launch={launch}
+          preview={!!playing.preview}
+        />
+      ) : n.independent || n.build || n.deployment ? (
+        <Studio key={n.id} {...studioProps} initial={n} openChallenge={framed} />
+      ) : n.ontology ? (
+        <OntologyLab key={n.id} {...props} framed={framed} />
+      ) : n.native ? (
+        <NativeLab copy={copy} key={n.id + String(r)} {...props} framed={framed} />
       ) : (
-        <Play key={n.id + String(r)} {...props} sub={subjects[n.si].name} />
+        <Workshop key={n.id + String(r)} {...props} framed={framed} />
       );
+      return framed ? (
+        <LessonFrame key={n.id} n={n} log={log} save={save} exit={props.exit} resources={resources}>
+          {workspace}
+        </LessonFrame>
+      ) : workspace;
     }
     if (route === 7)
       return (
@@ -1800,17 +1818,7 @@ export default function Trail({
         />
       ) : (
         <>
-          {playing?.newStep && (
-            <Direction key={playing.n.id} n={playing.n} log={log} />
-          )}
-          {playing &&
-            !playing.newStep &&
-            !playing.preview &&
-            playing.r === undefined && (
-              <div className="wrap">
-                <ProfessionalNote n={playing.n} />
-              </div>
-            )}
+          {playing?.newStep && <Direction n={playing.n} />}
           {body()}
         </>
       )}

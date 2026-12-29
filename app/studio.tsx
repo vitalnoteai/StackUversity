@@ -119,6 +119,7 @@ type Props = {
   save: (k: string, v: any) => void;
   builds: Entry[];
   initial?: Entry;
+  openChallenge?: boolean;
   activeId?: string;
   current?: Entry;
   exit: () => void;
@@ -188,10 +189,15 @@ export function Studio(props: Props) {
       ? log["draft.studio." + initial.id]?.value
       : initial?.deployment
         ? (log["draft.studio." + initial.id]?.value ??
-          exampleKit(initial.deployment))
+          (props.openChallenge
+            ? scenarioKit(
+                initial.deployment,
+                drills[initial.deployment.key].goal,
+              )
+            : exampleKit(initial.deployment)))
         : initial
           ? (log["draft.studio.mission-" + initial.id]?.value ??
-            studyProject(initial, answer(initial.id), false))
+            studyProject(initial, answer(initial.id), !!props.openChallenge))
           : activeId?.startsWith("draft.")
             ? log["draft.studio." + activeId.slice(6)]?.value
             : activeId
