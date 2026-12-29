@@ -9,8 +9,15 @@ function renderLibrary() {
     return r.text();
   }).catch(e=>{ui=undefined;throw e});
 }
+let inventory:Promise<string>|undefined;
+function databaseLibrary(){
+ return inventory??=fetch("/sql/sql-asm.js").then(r=>{
+   if(!r.ok)throw Error("The inventory database is unavailable. Reconnect and run again.");
+   return r.text();
+ }).catch(e=>{inventory=undefined;throw e});
+}
 export const languages: Record<Runtime,string> = {
-  python:"Python",js:"JavaScript",ts:"TypeScript",react:"React · JSX",html:"Browser",sql:"SQLite"
+  python:"Python",js:"JavaScript",ts:"TypeScript",react:"React · JSX",html:"Browser",sql:"SQLite",pg:"PostgreSQL",inventory:"JavaScript + SQLite"
 };
 export function runLab(
   lesson: Lesson,
@@ -45,15 +52,15 @@ export function runLab(
       });
     }
     if(stopped)return;
-    if(lab.kind==="html"||lab.kind==="react"){
+    if(lab.kind==="html"||lab.kind==="react"||lab.kind==="inventory"){
       status("Opening preview…");
-      const runtime=lab.kind==="react"?await renderLibrary():"";
+      const runtime=lab.kind==="react"?await renderLibrary():lab.kind==="inventory"?await databaseLibrary():"";
       if(stopped)return;
       const clock=setTimeout(()=>finish("Preview timed out. Check tags, component names and syntax."),10000);
       dispose=()=>clearTimeout(clock);
       show(pageProgram(lab,code,mode,runtime),finish);
     }else{
-      const engine=lab.kind==="python"?"Python":lab.kind==="sql"?"SQL":"JavaScript";
+      const engine=lab.kind==="python"?"Python":lab.kind==="sql"?"SQL":lab.kind==="pg"?"PostgreSQL":"JavaScript";
       dispose=execute(engine,workerProgram(lesson,code,mode),finish,status,finish);
     }
   }

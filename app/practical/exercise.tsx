@@ -6,11 +6,19 @@ import { Editor } from "../editor";
 import { Output } from "../primer";
 import { Rich } from "../teaching";
 import { languages, runLab } from "./runtime";
+import {nativeFile} from "../../course/practical/native-file";
 import { download } from "../play";
 
+export function Supplied({title,value}:{title:string;value:string}){
+  return value.length>250||value.split("\n").length>5?
+    <details className="steps"><summary>{title}</summary><pre className="py-pair">{value}</pre></details>:
+    <><h3>{title}</h3><pre className="py-pair">{value}</pre></>
+}
 export type Work = string|string[];
-export const ext={python:"py",html:"html",react:"jsx",js:"js",ts:"ts",sql:"sql",workbench:"json"};
+export const ext={python:"py",html:"html",react:"jsx",js:"js",ts:"ts",sql:"sql",pg:"sql",inventory:"js",workbench:"json"};
 export function exportWork(l:Lesson,source:Work){
+  const native=Array.isArray(source)?nativeFile(l.key,source):undefined;
+  if(native)return download(native.name,native.source);
   download(l.key+"."+ext[l.lab.kind],Array.isArray(source)
     ?JSON.stringify(Object.fromEntries(l.parts.map((p,i)=>[p[1],source[i]])),null,2):source);
 }
@@ -65,12 +73,13 @@ export function Exercise({l,initial,save,saveKey,pass}:{l:Lesson;initial?:Work;s
   return <div className="lab practical-lab">
     {l.context&&<div className="py-note"><Rich s={l.context}/></div>}
     {grade&&first&&!panel&&<>
-      {first.before&&<><h3>First setup supplied by the lab</h3><pre className="py-pair">{first.before}</pre></>}
+      {first.before&&<Supplied title="First setup supplied by the lab" value={first.before}/>} 
       {first.after&&lab.kind!=="html"&&lab.kind!=="react"&&<details className="steps"><summary>How the first result is measured</summary><pre>{first.after}</pre></details>}
       <Output label={first.label||"Required result for the first check"} value={first.want||"(no output)"}/>
       {lab.cases.length>1&&<small>There are {lab.cases.length} checks. The other checks use the same skill with different data or actions.</small>}
     </>}
-    {!grade&&!panel&&lab.setup&&<><h3>Already supplied for practice</h3><pre className="py-pair">{lab.setup}</pre></>}
+    {!grade&&!panel&&lab.setup&&<Supplied title="Already supplied for practice" value={lab.setup}/>}
+    {!panel&&lab.page&&<Supplied title="Controls provided by the lab" value={lab.page}/>} 
     {!panel&&lab.support&&<p className="support"><Rich s={lab.support}/></p>}
     {panel&&Array.isArray(source)?
       <fieldset className="practical-board"><legend>Practice environment · simulated</legend>

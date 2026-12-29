@@ -4,6 +4,7 @@ import fs from "node:fs";
 import {JSDOM,VirtualConsole} from "jsdom";
 import {loadPyodide} from "pyodide";
 import initSqlJs from "sql.js";
+import * as dbModule from "@electric-sql/pglite";
 import {compile} from "../course/practical/compiler.ts";
 import {correct, example, inspectPanel, tools} from "../course/practical/model.ts";
 import {success,workerProgram,pageProgram} from "../course/practical/run.ts";
@@ -22,8 +23,8 @@ async function run(l,source,mode){
    return ok?success:message;
  }
  if(lab.kind==="ts"||lab.kind==="react")source=compile(source,lab.kind==="react",library);
- if(["html","react"].includes(lab.kind)){
-    const html=pageProgram(lab,source,mode,runtime);
+ if(["html","react","inventory"].includes(lab.kind)){
+    const html=pageProgram(lab,source,mode,lab.kind==="inventory"?read("public/sql/sql-asm.js"):runtime);
     let finish;
     const outcome=new Promise(resolve=>{finish=resolve});
     const dom=new JSDOM(html,{url:"https://example.test",runScripts:"dangerously",pretendToBeVisual:true,
@@ -41,8 +42,8 @@ async function run(l,source,mode){
  if(lab.kind==="sql")sql??=await initSqlJs();
  let value;
  const self={postMessage:s=>{value=s}};
- new Function("self","initSqlJs",sourceCode)(self,()=>sql);
- await self.onmessage({data:{bytes:[new ArrayBuffer(0)]}});
+ new Function("self","initSqlJs","LessonPG",sourceCode)(self,()=>sql,dbModule);
+ await self.onmessage({data:{bytes:lab.kind==="pg"?[]:[new ArrayBuffer(0)]}});
  return value;
 }
 for (const name of names){

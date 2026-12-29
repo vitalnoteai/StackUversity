@@ -1,0 +1,21 @@
+{
+  "docker-build": [
+    "inventory",
+    "docker build -t stock:v4 ."
+  ],
+  "docker-port": [
+    "docker run -p 127.0.0.1:9091:8000 stock:v4",
+    "http://127.0.0.1:9091/health"
+  ],
+  "compose-host": [
+    "warehouse",
+    "warehouse",
+    "5432",
+    "docker compose up -d"
+  ],
+  "compose-volume": [
+    "stockdata",
+    "/data",
+    "stockdata"
+  ]
+}

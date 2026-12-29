@@ -7,7 +7,7 @@ import { Diagram, Output } from "../primer";
 import { useLessonStep } from "../lesson-step";
 import { Editor } from "../editor";
 import { Focus } from "../focus";
-import { Exercise, exportWork, type Work } from "./exercise";
+import { Supplied, Exercise, exportWork, type Work } from "./exercise";
 import { Transfer } from "./transfer";
 
 type Props={node:Step;log:Log;save:Save;exit:()=>void;next:()=>void;review?:number;preview?:boolean};
@@ -19,7 +19,7 @@ function Learn({l,go}:{l:Lesson;go:(n:number)=>void}){
       <div className="tag"><Code2/>{tools[l.tool].name} · Learn</div>
       <h2>{l.goal}</h2>
       {l.context&&<p><Rich s={l.context}/></p>}
-      {l.lab.kind!=="workbench"&&l.lab.setup&&<Output label="Already supplied" value={l.lab.setup}/>}
+      {l.lab.kind!=="workbench"&&l.lab.setup&&<Supplied title="Already supplied" value={l.lab.setup}/>}
       <Diagram b={l} label={panel?"Read the controls":"Read the code"}/>
     </section>
     <section className="card learn">

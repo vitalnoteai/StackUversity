@@ -5,11 +5,20 @@ import {reports} from "./reports.ts";
 import {desktop} from "./desktop.ts";
 import {automation} from "./automation.ts";
 import {portfolio} from "./portfolio.ts";
+import {tasks} from "./tasks.ts";
+import {stock} from "./stock.ts";
+import {containers} from "./containers.ts";
+import {languages} from "./languages.ts";
+import {inventory} from "./inventory.ts";
+import {api} from "./api.ts";
+import {postgres} from "./postgres.ts";
 
 // This is the required route. The earlier registered path is used only by the archive.
 export const modules:Module[][]=[
   [...reports,...desktop,...automation],
   portfolio,
+  tasks,
+  [...stock,...postgres,...api,...containers,...languages,...inventory],
 ];
 export function compilePath(paths:Module[][]):Step[]{
  const result:Step[]=basics.map((b,i)=>({

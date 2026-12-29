@@ -93,13 +93,14 @@ export function workerProgram(l:Lesson,code:string,mode:Mode) {
     case "python": return python(lab,code,mode);
     case "js": case "ts": return js(lab,code,mode);
     case "sql": return sql(lab,code,mode);
+    case "pg": return postgres(lab,code,mode);
     default: throw Error("This activity needs the visual workspace.");
   }
 }
 
 // A first-party compiler runs separately. Only the resulting JS goes to the sandbox.
 export function pageProgram(lab:Code, source:string, mode:Mode, runtime=""){
-  const react=lab.kind==="react";
+  const react=lab.kind==="react", stock=lab.kind==="inventory";
   const checks=trials(lab,mode);
   const escapeScript=(s:string)=>s.replace(/<\/script/gi,"<\\/script");
   const driver=`
@@ -112,6 +113,7 @@ export function pageProgram(lab:Code, source:string, mode:Mode, runtime=""){
     const click=async(el)=>{if(!el)throw Error("A control is missing.");el.click();await wait()};
     const fill=async(el,value)=>{if(!el)throw Error("An input is missing.");Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),"value").set.call(el,value);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));await wait()};
     try {
+      ${stock?`const SQL=await initSqlJs();\n${source}\n`:""}
       ${react?`const {React,createRoot,flushSync}=LessonUI;
           ${source}
           const root=createRoot(one("#app"));
@@ -124,7 +126,31 @@ export function pageProgram(lab:Code, source:string, mode:Mode, runtime=""){
       tell(${json(success)});
     }catch(err){tell(String(err))}
   })();`;
-  const page=react?'<div id="app"></div><script>'+escapeScript(runtime)+'</script>':source;
+  const page=react||stock?(lab.page??'<div id="app"></div>')+'<script>'+escapeScript(runtime)+'</script>':source;
   // The trusted observer is placed after the rendered page, in the same opaque frame.
   return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;color:#1a2530;background:white;overflow-wrap:anywhere}button,input,select{font:inherit;margin:.25rem;padding:.35rem}button{cursor:pointer}</style><body>'+page+'\n<script>'+escapeScript(driver)+'</script>';
+}
+
+function postgres(lab:Code,code:string,mode:Mode){
+ return `self.onmessage=async({data})=>{
+   let db;
+   const send=self.postMessage.bind(self);
+   try{
+     const [pg,init,files]=data.bytes;
+     db=new LessonPG.PGlite(pg?{pgliteWasmModule:await WebAssembly.compile(pg),initdbWasmModule:await WebAssembly.compile(init),fsBundle:new Blob([files])}:{});
+     await db.waitReady;
+     const cases=${json(trials(lab,mode))};
+     for(const [i,c] of cases.entries()){
+       await db.exec('CREATE SCHEMA run'+i+'; SET search_path TO run'+i);
+       if(c.before)await db.exec(c.before);
+       const result=await db.exec(${json(code)},{rowMode:"array"});
+       const rows=(c.after?await db.exec(c.after,{rowMode:"array"}):result).flatMap(s=>s.rows);
+       const out=rows.map(r=>r.map(v=>v??"NULL").join("\\t")).join("\\n");
+       if(${mode==="demo"})return send(out||"(no rows)");
+       if(out!==c.want||rows.length!==(c.want?c.want.split("\\n").length:0))return send("Data set "+(i+1)+"\\nExpected "+c.want+"\\nReceived "+(out||"(no rows)"));
+     }
+     send(${json(success)});
+   }catch(error){send("PostgreSQL · "+String(error).slice(0,400))}
+   finally{if(db?.ready)await db.close()}
+ }`;
 }
