@@ -1,10 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   BookOpen,
   Check,
   CheckCircle2,
-  ChevronDown,
   Compass,
   FolderGit2,
   Layers3,
@@ -137,7 +136,7 @@ export function Roadmap({
     </section>
   );
 }
-export function ProfessionalNote({ n }: { n: Entry }) {
+function ProfessionalNote({ n }: { n: Entry }) {
   if (
     n.tests[0]?.primer ||
     n.warm ||
@@ -165,65 +164,50 @@ export function ProfessionalNote({ n }: { n: Entry }) {
       <p>
         <Rich s={pro} />
       </p>
-      <b>Easy to miss</b>
-      <p>
-        <Rich s={specific || pitfall} />
-      </p>
+      {!n.tests[0]?.teaching?.trap && (
+        <>
+          <b>Easy to miss</b>
+          <p>
+            <Rich s={specific || pitfall} />
+          </p>
+        </>
+      )}
     </details>
   );
 }
-export function Direction({ n, log }: { n: Entry; log: Log }) {
-  const a = n.flow!,
-    s = subjects[n.si],
-    unit = a.unit,
-    plan = syllabi[n.si];
-  const [expanded, expand] = useState(false);
-  if (
-    n.tests[0]?.primer ||
-    n.work?.lane === 5 ||
-    n.kind === "exam" ||
-    n.kind === "final"
-  )
-    return (
-      <section className="jr-direction wrap">
-        <Position n={n} />
-      </section>
-    );
+export function Direction({ n }: { n: Entry }) {
   return (
     <section className="jr-direction wrap">
       <Position n={n} />
-      <button
-        className="jr-fold"
-        aria-expanded={expanded}
-        onClick={() => expand(!expanded)}
-      >
-        <strong>{unit.title}</strong>
-        <small>
-          {a.cursor} / {a.size}
-        </small>
-        <ChevronDown size={17} />
-      </button>
-      {a.cursor === 1 && !expanded && (
-        <p>
-          {n.id === "1-start-1"
-            ? "You’ve practiced editing short programs. Now work toward a message you can write from an empty editor."
-            : unit.why}
-        </p>
-      )}
-      {!expanded && a.cursor !== 1 && (
-        <small>
-          Building {n.kind === "cap" ? s.capstone!.title : s.project.title} ·{" "}
-          {noun(n)}
-        </small>
-      )}
+    </section>
+  );
+}
+
+// Keep the project, its position in the chapter and every linked tool available
+// in Practice. A lesson opens at its example, even when revisiting a level.
+export function PracticeResources({ n, log }: { n: Entry; log: Log }) {
+  const a = n.flow!;
+  const subject = subjects[n.si];
+  const plan = syllabi[n.si];
+  return (
+    <div className="practice-resources">
       <ProfessionalNote n={n} />
-      <Linked anchor={n.id}/>
-      {expanded && (
+      <Linked anchor={n.id} label="Related tools" />
+      <details className="steps">
+        <summary>Chapter and project</summary>
         <div className="jr-stack">
+          <small>
+            Chapter {a.chapter} · {noun(n)} {a.cursor} / {a.size}
+          </small>
+          <strong>{a.unit.title}</strong>
+          <p>{a.unit.why}</p>
+          <div className="jr-note">{a.unit.example}</div>
+          <strong>
+            Building{" "}
+            {n.kind === "cap" ? subject.capstone!.title : subject.project.title}
+          </strong>
+          <p>{plan.goal}</p>
           <p>{plan.transfer}</p>
-          <strong>{plan.goal}</strong>
-          <p>{unit.why}</p>
-          <div className="jr-note">{unit.example}</div>
           <div className="jr-twocol">
             <div>
               <small>Already covered</small>
@@ -236,8 +220,8 @@ export function Direction({ n, log }: { n: Entry; log: Log }) {
           </div>
           <ProjectDrawer log={log} />
         </div>
-      )}
-    </section>
+      </details>
+    </div>
   );
 }
 export function Finish({
@@ -387,7 +371,7 @@ export function Finish({
             examiner reports to see what remains for mastery.
           </p>
         )}
-        <Linked anchor={n.id}/>
+        <Linked anchor={n.id} label="Related tools" />
         <div className="jr-actions">
           <button className="primary" onClick={advance}>
             <Play size={16} fill="currentColor" />

@@ -88,7 +88,9 @@ export function OntologyLab({
   log,
   save,
   exit,
+  framed = false,
 }: {
+  framed?: boolean;
   node: Entry;
   log: Log;
   save: (k: string, v: any) => void;
@@ -102,40 +104,30 @@ export function OntologyLab({
     [done, setDone] = useState(false);
   return (
     <main className="wrap lesson studio">
-      <div className="lessonhead">
-        <button className="link" onClick={exit}>
-          <Map size={18} />
-          Course map
-        </button>
-        <span className="meta">
+      {framed ? (
+        <small>
           Ontology engineering · File {position + 1} of {files.length}
-        </span>
-      </div>
-      <h1>{f.title}</h1>
-      <div className="metadata">
-        <span>5–10 min</span>
-        <span>{prior ? "Revise saved work" : "+" + node.xp + " XP"}</span>
-        <Focus />
-      </div>
+        </small>
+      ) : (
+        <>
+          <div className="lessonhead">
+            <button className="link" onClick={exit}>
+              <Map size={18} />
+              Course map
+            </button>
+            <span className="meta">
+              Ontology engineering · File {position + 1} of {files.length}
+            </span>
+          </div>
+          <h1>{f.title}</h1>
+          <div className="metadata">
+            <span>5–10 min</span>
+            <span>{prior ? "Revise saved work" : "+" + node.xp + " XP"}</span>
+            <Focus />
+          </div>
+        </>
+      )}
       <div className="split workbook trace">
-        <section className="card learn">
-          <div className="tag">
-            <Network />
-            How it works
-          </div>
-          <p>{f.why}</p>
-          <div className="callout clinical">
-            <div className="tag">
-              <Stethoscope />
-              At the bedside
-            </div>
-            <p>{f.er}</p>
-          </div>
-          <h3>Worked example</h3>
-          <Snippet text={f.demo} />
-          <p>{f.checks}</p>
-          <Sources refs={manuals(f)} />
-        </section>
         <section className="card learn">
           <div className="tag">
             <FileCode2 />
@@ -169,6 +161,24 @@ export function OntologyLab({
             </div>
           )}
         </section>
+        <aside className="card learn reference">
+          <div className="tag">
+            <Network />
+            How it works
+          </div>
+          <p>{f.why}</p>
+          <div className="callout clinical">
+            <div className="tag">
+              <Stethoscope />
+              At the bedside
+            </div>
+            <p>{f.er}</p>
+          </div>
+          <h3>Worked example</h3>
+          <Snippet text={f.demo} />
+          <p>{f.checks}</p>
+          <Sources refs={manuals(f)} />
+        </aside>
       </div>
     </main>
   );

@@ -107,6 +107,7 @@ export function NativeLab({
   exit,
   next,
   save,
+  framed = false,
   sandbox = false,
   copy,
 }: {
@@ -117,6 +118,7 @@ export function NativeLab({
   exit: () => void;
   next: () => void;
   save: (k: string, v: any) => void;
+  framed?: boolean;
   sandbox?: boolean;
 }) {
   const a = node.native!,
@@ -141,21 +143,23 @@ export function NativeLab({
   }
   return (
     <main className="wrap studio st-native">
-      <div className="st-bar">
-        <button className="link" onClick={exit}>
-          <ArrowLeft size={16} />
-          Back
-        </button>
-        <span>
-          {sandbox
-            ? "Open practice"
-            : again
-              ? "Recall " + (review! + 1)
-              : "Applied lab"}{" "}
-          · 5–10 min
-        </span>
-        <Focus />
-      </div>
+      {!framed && (
+        <div className="st-bar">
+          <button className="link" onClick={exit}>
+            <ArrowLeft size={16} />
+            Back
+          </button>
+          <span>
+            {sandbox
+              ? "Open practice"
+              : again
+                ? "Recall " + (review! + 1)
+                : "Applied lab"}{" "}
+            · 5–10 min
+          </span>
+          <Focus />
+        </div>
+      )}
       {passed ? (
         <div className="panel st-create">
           <div className="tag">
@@ -177,28 +181,32 @@ export function NativeLab({
         <section className="panel">
           <div className="tag">
             <FlaskConical />
-            {a.lang} · {a.tools.join(" · ")}
+            {[...new Set([a.lang, ...a.tools])].join(" · ")}
           </div>
-          <h1>{a.title}</h1>
+          {!framed && <h1>{a.title}</h1>}
           {sandbox && (
             <p>
               This ungraded copy is for exploration. The course map awards XP
               when you reach this level.
             </p>
           )}
-          <p>
-            <Rich s={a.why} />
-          </p>
-          <div className="callout clinical">
-            <div className="tag">
-              <Stethoscope />
-              At the bedside
-            </div>
-            <p>
-              <Rich s={a.er} />
-            </p>
-          </div>
-          <details open={!again}>
+          {!framed && (
+            <>
+              <p>
+                <Rich s={a.why} />
+              </p>
+              <div className="callout clinical">
+                <div className="tag">
+                  <Stethoscope />
+                  At the bedside
+                </div>
+                <p>
+                  <Rich s={a.er} />
+                </p>
+              </div>
+            </>
+          )}
+          <details open={!framed && !again}>
             <summary>Worked example</summary>
             {a.advanced ? (
               <Demonstration a={a} copy={copy} />

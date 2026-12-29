@@ -1,5 +1,7 @@
+import { ArrowRight, BookOpen, Lightbulb, Play } from "lucide-react";
+import { run, inputs, initial } from "../course/paths/simulator";
 import { Figure } from "./operations";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { type Objective } from "../course/paths/program";
 import {
   assignment,
@@ -128,10 +130,7 @@ function Surface({
         result +
         "” after “" +
         action +
-        "”. " +
-        (o.right
-          ? "Compare the two possible outcomes below."
-          : "Work out the example before changing its inputs."),
+        "”. Work out the example before changing its inputs.",
   ];
   return (
     <div className={"lesson-surface " + style}>
@@ -160,6 +159,248 @@ function Surface({
     </div>
   );
 }
+type RouteProps = Pick<Props, "o" | "select" | "completed" | "previousNote">;
+function Path({ o, select, completed, previousNote }: RouteProps) {
+  const path = pathway(o);
+  const finished = path.all.filter(completed).length;
+  return (
+    <div className="lesson-path">
+      <small>
+        {o.group} · {path.index + 1} of {path.all.length} · {finished} practiced
+      </small>
+      <details>
+        <summary>Follow this pathway</summary>
+        {path.prior && (
+          <>
+            <button className="link" onClick={() => select(path.prior!.id)}>
+              Previous · {path.prior.name} {completed(path.prior) ? "✓" : ""}
+            </button>
+            <p>
+              Can you explain how “{guide(path.prior).steps[1]}” affects “
+              {guide(path.prior).steps[2]}”?
+            </p>
+          </>
+        )}
+        {previousNote && (
+          <div className="jr-note">From your previous lab · {previousNote}</div>
+        )}
+        <label>
+          Go to a lesson
+          <select value={o.id} onChange={(e) => select(e.target.value)}>
+            {path.all.map((v, i) => (
+              <option key={v.id} value={v.id}>
+                {i + 1}. {v.name}
+                {completed(v) ? " ✓" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+        {path.advance && (
+          <button className="link" onClick={() => select(path.advance!.id)}>
+            Continue to {path.advance.group}
+            {path.advance.id === "defense" ? " · defense" : ""}
+          </button>
+        )}
+        <p>
+          {o.doc
+            ? "Choose the tools relevant to your project. Compare alternatives in any order."
+            : "Work through this sequence in order or revisit an earlier method."}{" "}
+          Your existing course progress stays separate.
+        </p>
+      </details>
+    </div>
+  );
+}
+
+// Use the same model as the practical with fresh inputs. A student can
+// inspect the effect of a change without opening a graded case or saving a run.
+function practiceCases(o: Objective) {
+  const fixed = [0, 1].flatMap((i) => [incident(o, i), incident(o, i, true)]);
+  const { title, rule } = fixed[0];
+  if (title === "Replay a bitwise testbench") {
+    return [1, 3].map((b) => ({
+      input: "A=11 B=" + b.toString(2).padStart(2, "0"),
+      output: {
+        and: (3 & b).toString(2).padStart(2, "0"),
+        xor: (3 ^ b).toString(2).padStart(2, "0"),
+      },
+      scenario: title,
+      rule,
+    }));
+  }
+  if (title === "Minimize the handoff") {
+    return [false, true].map((approved) => ({
+      input:
+        "Columns category, count and phone. Approval " +
+        (approved ? "granted." : "pending."),
+      output: { remove: "phone", aggregate: approved ? "send" : "hold" },
+      scenario: title,
+      rule,
+    }));
+  }
+  const examples = [];
+  for (const mode of inputs.mode)
+    for (const b of [initial.b, ...inputs.b])
+      for (const n of [initial.n, ...inputs.n]) {
+        const sample = run(o, { n, b, mode });
+        if (fixed.some((v) => v.input === sample.input)) continue;
+        if (
+          examples.length &&
+          JSON.stringify(examples[0].output) === JSON.stringify(sample.output)
+        )
+          continue;
+        examples.push(sample);
+        if (examples.length === 2) return examples;
+      }
+  return examples;
+}
+
+export function ToolGuide({
+  practice,
+  go,
+  ...props
+}: RouteProps & {
+  practice: boolean;
+  go: (part: number) => void;
+}) {
+  const { o } = props;
+  const g = guide(o);
+  const [zone, focus] = useState(0);
+  const [choice, pick] = useState(0);
+  const [seen, show] = useState<number[]>([]);
+  const samples = useMemo(() => practiceCases(o), [o]);
+  const [predictions, write] = useState(["", ""]);
+  const sample = samples[choice];
+  if (!practice)
+    return (
+      <div className="split workbook basics">
+        <section className="card learn">
+          <div className="tag">
+            <BookOpen /> Learn
+          </div>
+          <h2>{g.about}</h2>
+          <p>
+            Explore the starting point, the action and the result. Select each
+            step to see how it works.
+          </p>
+          <Surface o={o} active={zone} focus={focus} />
+        </section>
+        <section className="card learn">
+          <div className="tag">
+            <Lightbulb /> Worked example
+          </div>
+          <h2>{g.steps[1]}</h2>
+          <p>{g.example || incident(o).example}</p>
+          <div className="callout clinical">
+            <div className="tag">What to look for</div>
+            <p>{g.hint}</p>
+          </div>
+          <Path {...props} />
+          <details>
+            <summary>Setup and references</summary>
+            <Access o={o} />
+          </details>
+          <button className="primary advance" onClick={() => go(1)}>
+            <Play size={16} /> Open practice
+          </button>
+        </section>
+      </div>
+    );
+  return (
+    <div className="split workbook basics">
+      <section className="card learn">
+        <div className="tag">
+          <Play /> Practice · Ungraded
+        </div>
+        <h2>{sample.scenario}</h2>
+        <p>{sample.rule}</p>
+        <div
+          className="py-switch"
+          role="group"
+          aria-label="Compare practice inputs"
+        >
+          {samples.map((_, i) => (
+            <button key={i} aria-pressed={choice === i} onClick={() => pick(i)}>
+              {i ? "Change one thing" : "Original"}
+            </button>
+          ))}
+        </div>
+        <Figure input={sample.input} title={sample.scenario} />
+        <pre className="py-pair">{sample.input}</pre>
+        <div aria-live="polite">
+          {seen.includes(choice) ? (
+            <div className="py-output">
+              {predictions[choice] && (
+                <p>Your prediction · {predictions[choice]}</p>
+              )}
+              <strong>Practice result</strong>
+              <pre>
+                {Object.entries(sample.output)
+                  .map(([name, value]) => name + " = " + value)
+                  .join("\n")}
+              </pre>
+              <button
+                className="secondary"
+                onClick={() => pick(choice ? 0 : 1)}
+              >
+                {choice ? "Compare with original" : "Try the changed input"}
+              </button>
+              <button
+                className="link"
+                onClick={() => show(seen.filter((i) => i !== choice))}
+              >
+                Try again
+              </button>
+            </div>
+          ) : (
+            <>
+              <label className="st-review">
+                What do you predict? · Optional
+                <input
+                  value={predictions[choice]}
+                  maxLength={180}
+                  onChange={(event) =>
+                    write(
+                      predictions.map((v, i) =>
+                        i === choice ? event.target.value : v,
+                      ),
+                    )
+                  }
+                />
+              </label>
+              <button
+                className="primary"
+                onClick={() => show([...seen, choice])}
+              >
+                <Play size={16} /> Run example
+              </button>
+            </>
+          )}
+        </div>
+      </section>
+      <section className="card learn">
+        <div className="tag">
+          <Lightbulb /> Pro tip
+        </div>
+        <p>{g.hint}</p>
+        <details>
+          <summary>Walk through a worked example</summary>
+          <p>{incident(o).example}</p>
+          <p>{g.steps.join(" → ")}</p>
+        </details>
+        <h3>Up next</h3>
+        <p>
+          Check your understanding, repair a result and try a new input. Then
+          apply the skill in the practical and collect evidence for review.
+        </p>
+        <button className="primary advance" onClick={() => go(2)}>
+          Start challenge <ArrowRight size={17} />
+        </button>
+      </section>
+    </div>
+  );
+}
+
 export function ToolLesson({
   o,
   d,
@@ -177,7 +418,6 @@ export function ToolLesson({
     ? Math.max(0, Math.min(4, progress.done))
     : 0;
   const [page, show] = useState(done);
-  const [zone, focus] = useState(0);
   const [feedback, set] = useState<string[]>([]),
     [loading, wait] = useState(false);
   const index = page === 3 ? 1 : 0;
@@ -219,19 +459,11 @@ export function ToolLesson({
     : [g.steps[0], g.steps[2], g.steps[1]];
   if ((o.id.charCodeAt(o.id.length - 1) + o.area) % 2) options.reverse();
   const previous = o.right || g.steps[1];
-  const correct = page === 0 ? previous : g.answer;
   const wrong = () => {
-    const hints =
-      g.hint ||
-      g.example ||
-      "Start with “" +
-        g.steps[0] +
-        "”. Check “" +
-        g.steps[1] +
-        "” before reading “" +
-        g.steps[2] +
-        "”.";
-    set(["Try again. " + hints]);
+    const clue = g.hint.toLowerCase().includes(g.answer.trim().toLowerCase())
+      ? "Trace the example in Practice. Which input changed in this question?"
+      : g.hint;
+    set(["Try again. " + clue]);
     save({ retries: (progress.retries || 0) + 1 });
   };
   const grade = (v: Result) => {
@@ -263,51 +495,14 @@ export function ToolLesson({
       wait(false);
     }
   }
-  const finished = path.all.filter(completed).length;
   return (
     <>
-      <div className="lesson-path">
-        <small>
-          {o.group} · {path.index + 1} of {path.all.length} · {finished}{" "}
-          practiced
-        </small>
-        <details>
-          <summary>Follow this pathway</summary>
-          {path.prior && (
-            <button className="link" onClick={() => select(path.prior!.id)}>
-              Previous · {path.prior.name}
-            </button>
-          )}
-          {previousNote && (
-            <div className="jr-note">
-              From your previous lab · {previousNote}
-            </div>
-          )}
-          <label>
-            Go to a lesson
-            <select value={o.id} onChange={(e) => select(e.target.value)}>
-              {path.all.map((v, i) => (
-                <option key={v.id} value={v.id}>
-                  {i + 1}. {v.name}
-                  {completed(v) ? " ✓" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          {path.advance && (
-            <button className="link" onClick={() => select(path.advance!.id)}>
-              Continue to {path.advance.group}
-              {path.advance.id === "defense" ? " · defense" : ""}
-            </button>
-          )}
-          <p>
-            {o.doc
-              ? "Choose the tools relevant to your project. Compare alternatives in any order."
-              : "Work through this sequence in order or revisit an earlier method."}{" "}
-            Your existing course progress stays separate.
-          </p>
-        </details>
-      </div>
+      <Path
+        o={o}
+        select={select}
+        completed={completed}
+        previousNote={previousNote}
+      />
       <div className="lesson-track" aria-label="Practice stages">
         {sequenceNames.map((n, i) => (
           <button
@@ -326,26 +521,6 @@ export function ToolLesson({
       </h2>
       {page === 0 && (
         <>
-          {path.prior && (
-            <details>
-              <summary>Before this · {path.prior.name}</summary>
-              <p>
-                Can you explain how “{guide(path.prior).steps[1]}” affects “
-                {guide(path.prior).steps[2]}”?
-              </p>
-              <button className="link" onClick={() => select(path.prior!.id)}>
-                Revisit {path.prior.name} {completed(path.prior) ? "✓" : ""}
-              </button>
-            </details>
-          )}
-          <Surface o={o} active={zone} focus={focus} />
-          {g.example && zone !== 1 && (
-            <div className="jr-note">
-              <strong>Try it first</strong>
-              <p>{g.example}</p>
-            </div>
-          )}
-          <Access o={o} />
           <h3>{o.doc ? "Predict the outcome" : "Trace the method"}</h3>
           <p>
             {o.doc
@@ -369,15 +544,8 @@ export function ToolLesson({
                   if (v === previous) pass({ guided: true }, attempt);
                   else {
                     save({ retries: (progress.retries || 0) + 1 }, attempt);
-                    focus(2);
                     set([
-                      "Revisit “" +
-                        g.steps[1] +
-                        "”. " +
-                        (g.hint ||
-                          "Use the output at “" +
-                            g.steps[2] +
-                            "” to check your choice."),
+                      "Trace the starting input and the requested result. Which action connects them?",
                     ]);
                   }
                 }}
@@ -386,20 +554,6 @@ export function ToolLesson({
               </button>
             ))}
           </div>
-          <details>
-            <summary>Walk through the answer</summary>
-            <p>{g.steps.join(" → ")}</p>
-            <p>
-              {o.right
-                ? "Expected result · " +
-                  o.right +
-                  ". Check this against “" +
-                  o.wrong +
-                  "” using the same input."
-                : g.about}
-            </p>
-            {g.hint && <p>{g.hint}</p>}
-          </details>
         </>
       )}
       {page === 1 && (
@@ -435,18 +589,6 @@ export function ToolLesson({
               Check answer
             </button>
           </form>
-          {feedback.length > 0 && (
-            <details>
-              <summary>Show the correction</summary>
-              <code>{correct}</code>
-              <p>
-                {g.hint ||
-                  "Recreate the case at “" +
-                    g.steps[1] +
-                    "”, then compare the output before retrying."}
-              </p>
-            </details>
-          )}
         </>
       )}
       {(page === 2 || page === 3) && (
@@ -466,7 +608,10 @@ export function ToolLesson({
           <h3>{page === 2 ? "Repair the result" : "New input"}</h3>
           <p>{lab.rule}</p>
           {page === 2 && (
-            <div className="jr-note">Worked example · {lab.example}</div>
+            <details>
+              <summary>Review a worked example</summary>
+              <p>{lab.example}</p>
+            </details>
           )}
           <Figure title={lab.title} input={lab.input} />
           <code className="lesson-case">{lab.input}</code>
@@ -585,7 +730,7 @@ export function ToolLesson({
             : "Resume · " + sequenceNames[done]}
         </button>
       )}
-      {page > 0 && page < 4 && (
+      {page < 4 && (
         <details>
           <summary>Free setup and reference</summary>
           <Access o={o} />

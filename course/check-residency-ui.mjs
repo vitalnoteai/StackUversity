@@ -65,6 +65,7 @@ const { Connection } = await load("app/journey/harbor.tsx");
 const { OntologyLab } = await load("app/journey/ontology.tsx");
 const { Studio } = await load("app/studio.tsx");
 const { Play } = await load("app/play.tsx");
+const { LessonFrame } = await load("app/lesson-frame.tsx");
 const { Workshop } = await load("app/workshop.tsx");
 const { NativeLab } = await load("app/native-lab.tsx");
 const examples = read("solutions");
@@ -110,6 +111,82 @@ const renderLesson = (n, log) => {
   screens++;
   return page;
 };
+// Exercise every chapter, including specialized labs, projects and exams.
+// Keep the actual assessor tests below independent of these navigation checks.
+function checkFlow(n) {
+  const key = "draft.guide." + n.id;
+  const resource = createElement("span", null, "Related workspace");
+  const challenge = createElement("main", null, "Existing grader");
+  const specialized = n.part || n.build;
+  function render(step, extra = {}) {
+    const log =
+      step === undefined ? extra : { ...extra, [key]: { at: 1, value: step } };
+    const markup = specialized
+      ? html(LessonFrame, { n, log, resources: resource, children: challenge })
+      : html(Play, {
+          node: n,
+          log,
+          sub: subjects[n.si].name,
+          resources: resource,
+        });
+    const tabs = markup.match(
+      /aria-label="Lesson steps">([\s\S]*?)<\/div>/,
+    )?.[1];
+    assert(
+      tabs && tabs.replace(/<[^>]*>/g, "") === "1Learn2Practice3Challenge",
+      n.id,
+    );
+    assert(
+      tabs.includes(
+        'aria-current="step"><span>' + ((step ?? 0) + 1) + "</span>",
+      ),
+      n.id,
+    );
+    return markup;
+  }
+  const learn = render();
+  assert(
+    learn.includes("Open the practice editor") &&
+      !learn.includes("Related workspace"),
+    n.id,
+  );
+  assert(
+    !learn.includes("Existing grader") && !learn.includes("Get set up"),
+    n.id,
+  );
+  const practice = render(1);
+  assert(
+    practice.includes("Practice · Ungraded") &&
+      practice.includes("Start challenge"),
+    n.id,
+  );
+  if (specialized || (n.kind === "level" && !n.tests[0]?.primer))
+    assert(practice.includes("Related workspace"), n.id);
+  if (specialized) {
+    assert(
+      !practice.includes("Existing grader") &&
+        render(2).includes("Existing grader"),
+      n.id,
+    );
+  } else {
+    assert(
+      learn.includes("Parts of this example") &&
+        learn.includes("Compare examples"),
+      n.id,
+    );
+    assert(render(2).includes('id="exercise"'), n.id);
+    if (n.kind === "level" && !n.tests[0]?.primer) {
+      assert(!learn.includes("Device setup and installation"), n.id);
+      assert(practice.includes("Device setup and installation"), n.id);
+      if (n.tests[0].runnable)
+        assert(
+          practice.includes("Run code") && practice.includes("Save .py"),
+          n.id,
+        );
+      else assert(practice.includes("Compare with original"), n.id);
+    }
+  }
+}
 for (const [index, n] of path.entries()) {
   const map = html(Roadmap, { n, log: routeLog, go: noop });
   assert(
@@ -118,6 +195,8 @@ for (const [index, n] of path.entries()) {
   );
   const header = html(Direction, { n, log: routeLog });
   assert(header.includes("Chapter " + n.flow.chapter), n.id);
+  assert(!/work-tip|jr-fold|Apply this lesson/.test(header), n.id);
+  checkFlow(n);
   if (n.build) {
     const panel = html(Connection, { node: n, log: routeLog, open: noop });
     assert(

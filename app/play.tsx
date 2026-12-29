@@ -3,7 +3,8 @@ import { Editor } from "./editor";
 import { Beginner, EditCheck } from "./primer";
 import { Grammar } from "./grammar";
 import { Focus } from "./focus";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
+import { useLessonStep } from "./lesson-step";
 import {
   Check,
   CircleAlert,
@@ -187,7 +188,9 @@ export function Play({
   save,
   review,
   next,
+  resources,
 }: {
+  resources?: ReactNode;
   node: Node;
   sub: string;
   exit: () => void;
@@ -216,23 +219,16 @@ export function Play({
   const [pause, pauseExam] = useState(false);
   const [fail, miss] = useState(false);
   const [saved, success] = useState(false);
-  const guideKey = "draft.guide." + node.id;
-  const [part, setPart] = useState<number>(() =>
-    !normal
-      ? 2
-      : past
-        ? 0
-        : [0, 1, 2].includes(log[guideKey]?.value)
-          ? log[guideKey].value
-          : pos || typed
-            ? 2
-            : 0,
+  const guided = normal || (exam && !isRev);
+  const step = useLessonStep(
+    node.id,
+    log,
+    save,
+    !!(pos || typed || (exam && log[draft])),
+    past,
   );
-  function go(i: number) {
-    setPart(i);
-    if (!past) save(guideKey, i);
-    window.scrollTo(0, 0);
-  }
+  const part = guided ? step.part : 2;
+  const go = step.go;
   const pts = isRev ? 25 : node.xp;
   function finish(data: any = true) {
     if (!past || node.build) save(pk, data);
@@ -339,7 +335,7 @@ export function Play({
     );
   }
   return (
-    <main className={"wrap lesson" + (primer ? " intro-lesson" : "")}>
+    <main className={"wrap lesson" + (guided ? " intro-lesson" : "")}>
       <div className="lessonhead">
         <button onClick={exit} className="link">
           <Map size={18} /> {isRev ? "Review" : "Course map"}
@@ -439,7 +435,7 @@ export function Play({
           ) : (
             l && (
               <>
-                {normal && <Journey primer={!!primer} part={part} go={go} />}
+                {guided && <Journey part={part} go={go} />}
                 {primer && part < 2 ? (
                   <Beginner
                     l={l}
@@ -449,8 +445,17 @@ export function Play({
                     log={log}
                     save={save}
                   />
+                ) : exam && part !== 2 ? (
+                  <ExamStudy
+                    node={node}
+                    log={log}
+                    save={save}
+                    part={part}
+                    go={go}
+                  />
                 ) : normal && part < 2 ? (
                   <Teaching
+                    resources={resources}
                     l={l}
                     id={node.id}
                     log={log}
@@ -636,6 +641,63 @@ export function Play({
   );
 }
 
+// Study draws only on previously taught examples. Exam questions, grades and
+// in-progress answers belong exclusively to the existing challenge below.
+function ExamStudy({
+  node,
+  log,
+  save,
+  part,
+  go,
+}: {
+  node: Node;
+  log: Log;
+  save: (key: string, value: any) => void;
+  part: 0 | 1;
+  go: (step: number) => void;
+}) {
+  const courses =
+    node.kind === "final"
+      ? curriculum.slice(0, node.si + 1)
+      : [curriculum[node.si]];
+  const topics = courses.flatMap((s) =>
+    s.lessons.map((lesson, i) => ({ subject: s, lesson, i })),
+  );
+  const key = "draft.topic." + node.id;
+  const saved = log[key]?.value;
+  const index =
+    Number.isInteger(saved) && topics[saved] ? saved : topics.length - 1;
+  const { subject, lesson, i } = topics[index];
+  const id = [node.id, "study", subject.id, i].join("-");
+  return (
+    <>
+      <label className="study-topic">
+        Review a topic before the exam
+        <select
+          value={index}
+          onChange={(e) => save(key, Number(e.currentTarget.value))}
+        >
+          {topics.map((item, k) => (
+            <option key={k} value={k}>
+              {item.subject.name} · {item.lesson.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Teaching
+        key={id}
+        id={id}
+        l={lesson}
+        log={log}
+        save={save}
+        part={part}
+        go={go}
+        setup={subject.lessons[0]}
+      />
+    </>
+  );
+}
+
 function Project({
   revision,
   node,
@@ -734,8 +796,8 @@ function Project({
           <summary>Tools and setup</summary>
           <p>
             Use a new project folder. Open it in your editor and choose
-            Terminal, New Terminal. Look up setup steps in the subject
-            walkthroughs if a tool is missing.
+            Terminal, New Terminal. Open Practice in the subject’s first lesson
+            for setup help.
           </p>
           <small>Official guides and references</small>
           <Sources

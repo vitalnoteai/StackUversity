@@ -8,6 +8,14 @@ The curriculum and grading fixtures in this repository are public. Treat scores 
 
 Choose **Continue** to open the first unfinished level. The opening three chapters cover Python grammar in 24 short lessons. Tap any highlighted part, compare versions, try the program and pass both the short answer and the code edit. The editor can show spaces, indent a whole line and repair curly quotes. The Python grammar guide remains available while coding. After an update, new requirements can appear before previously completed work. Existing credit and saved drafts remain in place.
 
+Every course lesson uses the same three steps.
+
+- **Learn** lets you explore a worked example and select its parts.
+- **Practice** lets you change the example without earning XP or changing your challenge answer. Look here for related tools, setup help and project context.
+- **Challenge** opens the original assessment or workspace. In an applied tool lesson, use **Guided checks**, **Apply** and **Review** here to continue work or submit evidence.
+
+The practice queue on the home screen is for scheduled reviews. Studio and the skill index remain available for independent work.
+
 ## Run and test
 
 Use a current Node 24 release, npm and Python 3.12 on Linux. Install with `npm ci`. Run `npm run verify` from the repository root. The checks build the browser app, exercise D1 and the Worker locally, render and test the interface, execute course fixtures, check registration and session rules, package a dry run and test the HTTP boundary. The simulated identity and OAuth providers exist only in the tests. Production requires real credentials.

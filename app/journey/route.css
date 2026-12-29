@@ -56,7 +56,6 @@
 .jr-tools,
 .jr-green,
 .jr-keyline,
-.jr-fold,
 .jr-actions,
 .jr-filebar,
 .jr-log summary,
@@ -107,7 +106,6 @@
   color: var(--white);
 }
 .jr-tools button:hover,
-.jr-fold:hover,
 .jr-drawer summary:hover,
 .jr-linkbox summary:hover {
   color: var(--mint);
@@ -160,12 +158,8 @@
   margin: -4px 3px 0 5px;
 }
 .jr-drawer[open] > summary::after,
-.jr-log details[open] > summary::after,
-.jr-fold[aria-expanded="true"] svg {
+.jr-log details[open] > summary::after {
   transform: rotate(225deg);
-}
-.jr-fold[aria-expanded="true"] svg {
-  transform: rotate(180deg);
 }
 .jr-drawer > .jr-stack {
   padding: 4px 15px 16px;
@@ -257,24 +251,6 @@
 .jr-meter > div {
   height: 100%;
   border-radius: 8px;
-}
-.jr-fold {
-  min-height: 44px;
-  max-width: 100%;
-  text-align: left;
-}
-.jr-fold strong {
-  font-size: 1.1rem;
-}
-.jr-fold small {
-  white-space: nowrap;
-}
-.jr-direction .jr-stack,
-.jr-direction > p {
-  max-width: 77ch;
-}
-.jr-direction .jr-stack {
-  padding-bottom: 18px;
 }
 .jr-finish.wrap {
   width: min(680px, 91%);
@@ -495,9 +471,6 @@
   }
   .jr-stack .jr-sample {
     padding: 12px;
-  }
-  .jr-fold {
-    padding-block: 8px;
   }
 }
 @media (max-width: 390px) {

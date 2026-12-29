@@ -1,32 +1,30 @@
 "use client";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import {
-  Lightbulb,
+  ArrowRight,
+  Eye,
+  Play,
   Stethoscope,
-  FlaskConical,
   Monitor,
   Smartphone,
   BookOpen,
   Code2,
-  TriangleAlert,
   MessagesSquare,
-  Footprints,
   Check,
   Copy,
 } from "lucide-react";
 import type { Lab, Log } from "../course/engine";
 import LabEditor from "./lab";
 import { Snippet } from "./snippet";
+import {
+  Comparison,
+  ExampleInspector,
+  OriginalOutput,
+  PracticePad,
+  Rich,
+} from "./learning-example";
+export { Rich };
 
-export function Rich({ s }: { s: string }) {
-  return (
-    <>
-      {s
-        .split(String.fromCharCode(96))
-        .map((a, i) => (i % 2 ? <code key={i}>{a}</code> : a))}
-    </>
-  );
-}
 export function Steps({ steps }: { steps: string[] }) {
   return (
     <ol className="insteps">
@@ -91,7 +89,6 @@ export function Sources({ refs }: { refs: string[] }) {
   );
 }
 export function Journey({
-  primer = false,
   part,
   go,
 }: {
@@ -101,10 +98,7 @@ export function Journey({
 }) {
   return (
     <div role="group" className="journey" aria-label="Lesson steps">
-      {(primer
-        ? ["Learn", "Practice", "Challenge"]
-        : ["Lesson", "Walkthrough", "Challenge"]
-      ).map((s, i) => (
+      {["Learn", "Practice", "Challenge"].map((s, i) => (
         <button
           key={s}
           onClick={() => go(i)}
@@ -137,6 +131,11 @@ function CopyExample({ text }: { text: string }) {
     </button>
   );
 }
+// Some authored device guides name the former tab. Preserve the commands.
+const deviceText = (s: string) =>
+  s
+    .replace(/\bWalkthrough\b/g, "Practice")
+    .replace(/\bwalkthrough\b/g, "practice example");
 export function Teaching({
   l,
   log,
@@ -145,6 +144,7 @@ export function Teaching({
   part,
   go,
   setup,
+  resources,
 }: {
   l: Lab;
   log: Log;
@@ -153,6 +153,7 @@ export function Teaching({
   part: number;
   go: (n: number) => void;
   setup: Lab;
+  resources?: ReactNode;
 }) {
   const t = l.teaching!,
     d = t.phone?.length ? t : setup.teaching!;
@@ -165,31 +166,42 @@ export function Teaching({
         : "desktop",
     );
   }, []);
+  const draft = "draft.lab." + id;
+  const [code, edit] = useState<string>(() => log[draft]?.value ?? l.demo);
+  const [ran, record] = useState(false);
+  function write(v: string) {
+    edit(v);
+    save(draft, v);
+    record(false);
+  }
   const setupBox = (
-    <div className="setupbox">
-      <div className="devices">
-        {(["phone", "desktop"] as const).map((v) => (
-          <button
-            key={v}
-            aria-pressed={device === v}
-            onClick={() => {
-              switchTo(v);
-              localStorage.setItem("peak.device", v);
-            }}
-          >
-            {v === "phone" ? <Smartphone size={17} /> : <Monitor size={17} />}
-            {v === "phone" ? "Phone" : "Computer"}
-          </button>
-        ))}
+    <details className="steps toolkit">
+      <summary>Device setup and installation</summary>
+      <div className="setupbox">
+        <div className="devices">
+          {(["phone", "desktop"] as const).map((v) => (
+            <button
+              key={v}
+              aria-pressed={device === v}
+              onClick={() => {
+                switchTo(v);
+                localStorage.setItem("peak.device", v);
+              }}
+            >
+              {v === "phone" ? <Smartphone size={17} /> : <Monitor size={17} />}
+              {v === "phone" ? "Phone" : "Computer"}
+            </button>
+          ))}
+        </div>
+        <Steps steps={(d[device] || []).map(deviceText)} />
+        {t !== d && <Sources refs={setup.refs} />}
       </div>
-      <Steps steps={d[device] || []} />
-      <Sources refs={t === d ? l.refs : setup.refs} />
-    </div>
+    </details>
   );
   const workshop = t.workshop && (
     <details className="steps toolkit">
       <summary>{t.workshop.label}</summary>
-      <Steps steps={t.workshop.steps} />
+      <Steps steps={t.workshop.steps.map(deviceText)} />
       <Sources refs={t.workshop.refs} />
     </details>
   );
@@ -203,125 +215,131 @@ export function Teaching({
       </p>
     </div>
   );
-  const next = (
-    <button className="primary advance" onClick={() => go(part + 1)}>
-      {part === 0 ? "Open walkthrough" : "Try the challenge"}
-      {part === 0 ? <BookOpen size={18} /> : <FlaskConical size={18} />}
-    </button>
+  const notes = (
+    <details className="steps">
+      <summary>Example notes</summary>
+      {t.steps.map((s, i) => (
+        <p key={i}>
+          <Rich s={deviceText(s)} />
+        </p>
+      ))}
+    </details>
+  );
+  const references = (
+    <>
+      {workshop}
+      {part === 1 && setupBox}
+      <Sources refs={l.refs} />
+    </>
   );
   if (part === 0)
     return (
-      <div className="split workbook">
+      <div className="split workbook basics">
         <section className="card learn">
           <div className="tag">
-            <Lightbulb /> Start here
+            <Code2 /> Learn
           </div>
           {t.objective && <h2>{t.objective}</h2>}
           <p>
             <Rich s={t.foundation} />
           </p>
-          <h3>Why it works</h3>
+          <ExampleInspector key={id} l={l} />
+          {notes}
+        </section>
+        <section className="card learn">
+          <div className="tag">
+            <Eye /> Why it works
+          </div>
           <p>
             <Rich s={l.why} />
           </p>
           {common}
-        </section>
-        <section className="card learn">
-          {d === t ? (
-            <>
-              <div className="tag">
-                <Footprints /> Get set up
-              </div>
-              {setupBox}
-            </>
-          ) : (
-            <>
-              <div className="tag">
-                <Code2 /> First look
-              </div>
-              <Snippet text={l.demo} />
-              <p>
-                <Rich s={t.steps[0]} />
-              </p>
-              {workshop || (
-                <details className="steps toolkit">
-                  <summary>How to start this subject</summary>
-                  {setupBox}
-                </details>
-              )}
-              <Sources refs={l.refs} />
-            </>
-          )}
-          {next}
+          <Comparison l={l} key={id} />
+          {references}
+          <button className="primary advance" onClick={() => go(1)}>
+            <Play size={16} /> Open the practice editor
+          </button>
         </section>
       </div>
     );
   if (part === 1)
     return (
-      <div className="split workbook">
+      <div className="split workbook basics">
         <section className="card learn">
           <div className="between">
             <div className="tag">
-              <Code2 />
-              {l.runnable ? "Python lab" : "Worked example"}
+              <Code2 /> Practice · Ungraded
             </div>
-            {!l.runnable && <CopyExample text={l.demo} />}
+            {!l.runnable && <CopyExample text={code} />}
           </div>
           {l.runnable ? (
-            <LabEditor
-              code={l.demo}
-              draft={log["draft.lab." + id]?.value}
-              write={(v) => save("draft.lab." + id, v)}
-              filename={
-                l.title === "Save and run a Python file"
-                  ? "handoff.py"
-                  : l.title === "Build a handoff display"
-                    ? "availability.py"
-                    : "practice.py"
-              }
-            />
-          ) : (
-            <Snippet text={l.demo} />
-          )}
-          {t.output && (
             <>
-              <h3>
-                {l.runnable ? "Original example output" : "What to expect"}
-              </h3>
-              <pre className="expected">{t.output}</pre>
+              <h2>Run it, then change one thing</h2>
+              <p>
+                {l.title === "Open Python on your device"
+                  ? "Run the message here. Change the words inside the quotes and run it again. Which part of the message changes?"
+                  : "Run the original example. Change one value or word, predict the effect and run your version to check."}
+              </p>
+              <OriginalOutput l={l} />
+              <LabEditor
+                key={id}
+                code={l.demo}
+                draft={code}
+                write={write}
+                onGrade={() => record(true)}
+                filename={
+                  l.title === "Save and run a Python file"
+                    ? "handoff.py"
+                    : l.title === "Build a handoff display"
+                      ? "availability.py"
+                      : "practice.py"
+                }
+              />
+              {ran && (
+                <small>
+                  Compare your result with the original above. You can keep
+                  experimenting or move on.
+                </small>
+              )}
+            </>
+          ) : (
+            <>
+              <h2>Change one thing</h2>
+              <p>
+                Try a different value, name or option. Compare the two versions
+                and predict the effect. This editor shows your edits without
+                running external tools.
+              </p>
+              <OriginalOutput l={l} />
+              <PracticePad original={l.demo} value={code} write={write} />
             </>
           )}
-          {workshop}
-          <Sources refs={l.refs} />
+          {notes}
         </section>
         <section className="card learn">
           <div className="tag">
-            <Footprints /> Step by step
+            <MessagesSquare /> Think it through
           </div>
-          <Steps steps={t.steps} />
+          <p>
+            <Rich s={t.question} />
+          </p>
+          <details className="steps">
+            <summary>See the reasoning</summary>
+            <p>
+              <Rich s={t.explanation} />
+            </p>
+          </details>
           <div className="callout pitfall">
-            <div className="tag">
-              <TriangleAlert /> Common mistake
-            </div>
+            <div className="tag">Easy to miss</div>
             <p>
               <Rich s={t.trap} />
             </p>
           </div>
-          <div className="thought">
-            <div className="tag">
-              <MessagesSquare /> Think it through
-            </div>
-            <p>
-              <Rich s={t.question} />
-            </p>
-            <details className="steps">
-              <summary>See the reasoning</summary>
-              <p>
-                <Rich s={t.explanation} />
-              </p>
-            </details>
-          </div>
-          {next}
+          {references}
+          {resources}
+          <button className="primary advance" onClick={() => go(2)}>
+            Start challenge <ArrowRight size={17} />
+          </button>
         </section>
       </div>
     );
@@ -333,7 +351,11 @@ export function Teaching({
       <details className="steps">
         <summary>Review the example</summary>
         <Snippet text={l.demo} />
-        <Steps steps={t.steps} />
+        {t.steps.map((s, i) => (
+          <p key={i}>
+            <Rich s={deviceText(s)} />
+          </p>
+        ))}
       </details>
       <details className="steps">
         <summary>Explain the rule again</summary>
@@ -345,7 +367,7 @@ export function Teaching({
         </p>
         {common}
       </details>
-      <Sources refs={l.refs} />
+      {references}
     </aside>
   );
 }
