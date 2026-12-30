@@ -34,8 +34,31 @@ export function MyApp({
   const [busy, start] = useState(false);
   const [reset, confirm] = useState(false);
   const stop = useRef<(() => void) | null>(null);
+  const record: AppData | undefined = log[appRecordKey]?.value;
+  const seen = useRef(record);
   const revision = useRef<number>(0);
   revision.current = log[appRecordKey]?.at ?? 0;
+
+  function storeRecord(next: AppData) {
+    seen.current = next;
+    save(appRecordKey, next);
+  }
+
+  useEffect(() => {
+    if (seen.current === record) return;
+    seen.current = record;
+    // Another device or tab changed the record. Retain any unsent entry,
+    // but expire messages and reset confirmations tied to the older data.
+    confirm(false);
+    if (stop.current) {
+      stop.current();
+      stop.current = null;
+      start(false);
+      say("Another device changed this record. Check it and try again.");
+    } else {
+      say("");
+    }
+  }, [record]);
   useEffect(
     () => () => {
       stop.current?.();
@@ -60,7 +83,7 @@ export function MyApp({
         <p>Sync the project files and release to use your app here.</p>
       </section>
     );
-  const data: AppData = log[appRecordKey]?.value ?? {};
+  const data = record ?? {};
   const current = typeof data.text === "string" ? data.text : undefined;
   const backup = typeof data.backup === "string" ? data.backup : undefined;
   const cancel = () => {
@@ -107,7 +130,7 @@ export function MyApp({
           };
           if (JSON.stringify(next).length > 60000)
             return failed("Save a copy and start a new record first.");
-          save(appRecordKey, next);
+          storeRecord(next);
           type("");
         }
         say((preview ? "Preview · " : "Saved · ") + result.reply);
@@ -187,7 +210,7 @@ export function MyApp({
             className="link"
             disabled={busy}
             onClick={() => {
-              save(appRecordKey, backup ? { text: backup } : {});
+              storeRecord(backup ? { text: backup } : {});
               confirm(false);
               say("Restored the previous record.");
             }}
@@ -213,7 +236,7 @@ export function MyApp({
             <button
               className="secondary"
               onClick={() => {
-                save(appRecordKey, { backup: current });
+                storeRecord({ backup: current });
                 confirm(false);
                 say("Started a new record.");
               }}
