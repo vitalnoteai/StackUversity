@@ -3,8 +3,9 @@ import { type Log, type Node, targets } from "../engine.ts";
 import { changed, lessonId, wanted, type Lesson, type Unit } from "./model.ts";
 import { seating } from "./seating.ts";
 import { orders } from "./orders.ts";
+import { files } from "./files.ts";
 
-export const units: Unit[] = [seating, orders];
+export const units: Unit[] = [seating, orders, files];
 
 // The first 24 and every later lesson use the same Primer and player.
 // Additional information only describes the work the real Python lab checks.
@@ -30,7 +31,7 @@ for(const [index,unit] of units.entries()){
    if (!l.needs.length || [...l.needs,...(l.carry?[l.carry]:[])].some(n=>!Number.isInteger(n)||n<1||n>=ordinal))throw Error("Check earlier lessons for "+l.key);
    if(path.some(n=>n.id===lessonId(l)))throw Error("Duplicate Python lesson "+l.key);
    const b=primer(l,unit);
-   path.push({id:lessonId(l),si:0,kind:"level",section:index+1,ordinal,title:l.title,tests:[{...introLesson(b),python:l}],xp:50});
+   path.push({id:lessonId(l),si:0,kind:"level",section:index+1,ordinal,title:l.title,tests:[{...introLesson(b),python:{...l,workspace:ordinal>=49}}],xp:50});
  }
 }
 export const groups=sections.map((u,i)=>({...u,steps:path.filter(n=>n.section===i)}));

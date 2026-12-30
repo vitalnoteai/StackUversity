@@ -16,6 +16,7 @@ import { checkEdit } from "../course/primer-grader";
 import { Rich, Sources } from "./teaching";
 import { Grammar } from "./grammar";
 import LabEditor from "./lab";
+import { PracticeFiles } from "./python-files";
 import { PythonEditor, PythonExample } from "./python-editor";
 
 export function Output({
@@ -233,7 +234,7 @@ export function Beginner({
           <Rich s={b.tryIt} />
         </p>
         <Output label="Original output" value={b.output} />
-        <LabEditor
+        {l.python?.workspace ? <PracticeFiles id={id} initial={l.demo} code={code} log={log} save={save} onGrade={()=>record(true)} write={(v)=>{write(v);save(draft,v);record(false)}}/> : <LabEditor
           key={id}
           simple
           code={l.demo}
@@ -245,7 +246,7 @@ export function Beginner({
           }}
           filename="practice.py"
           onGrade={() => record(true)}
-        />
+        />}
         {ran && (
           <small>
             Compare your result with the original above. You can keep

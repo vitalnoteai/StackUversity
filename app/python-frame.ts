@@ -30,7 +30,7 @@ if (parent !== window && self.origin === "null") {
             send("ready")
           } else if (state === "running") {
             closeWorker()
-            send("result", String(data).slice(0, 4096))
+            send("result", String(data).slice(0, 60000))
           } else fail()
         }
         const bytes = assets.slice(3)

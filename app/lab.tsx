@@ -115,7 +115,9 @@ export default function Lab({
   mode,
   simple = false,
   engine = "Python",
+  workspace,
 }: {
+  workspace?: { prepare: (code:string)=>string; show:(output:string)=>string; limit?: number; onBusy?:(v:boolean)=>void };
   simple?: boolean;
   engine?: Engine;
   mode?: "prediction";
@@ -140,6 +142,8 @@ export default function Lab({
   const help = python ? errorTip(result) : "";
   const dispose = useRef(() => {});
   useEffect(() => () => dispose.current(), []);
+  useEffect(()=>{workspace?.onBusy?.(busy)},[busy]);
+  useEffect(()=>{if(workspace&&draft!==undefined)edit(draft)},[draft]);
   function change(s: string) {
     edit(s);
     write(s);
@@ -158,8 +162,9 @@ export default function Lab({
     display("Starting " + engine + "…");
     dispose.current = execute(
       engine,
-      judge ? judge(program) : program,
-      (out) => {
+      judge ? judge(program) : workspace ? workspace.prepare(program) : program,
+      (raw) => {
+        const out=workspace?workspace.show(raw):raw;
         display(out);
         pending(false);
         if (!simple) {
@@ -214,13 +219,13 @@ export default function Lab({
           predict
             ? undefined
             : python
-              ? "python"
+              ? (workspace && !filename.endsWith(".py") ? "plain" : "python")
               : engine === "SQL" || semantic === "Turtle"
                 ? "plain"
                 : "braces"
         }
         symbols={simple || predict ? "compact" : "full"}
-        maxLength={predict ? 220 : 4400}
+        maxLength={predict ? 220 : workspace?.limit ?? 4400}
       />
       {python && /[“”‘’]/.test(program) && (
         <div className="py-inspect">
@@ -243,7 +248,7 @@ export default function Lab({
       <div className="between actions">
         <button
           className={judge ? "primary" : "secondary"}
-          disabled={busy || !program.trim()}
+          disabled={busy || (!workspace && !program.trim())}
           onClick={run}
         >
           <Play size={15} fill="currentColor" />

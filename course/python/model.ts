@@ -32,6 +32,7 @@ export type Lesson = {
   trap?: string;
   practice?: string;
   uses?: string[];
+  workspace?:boolean;
   carry?:number;
   file?:string;
   extras?:Files;
