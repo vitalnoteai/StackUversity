@@ -1,6 +1,7 @@
 "use client";
 import { useTeacher, labHints } from "./teacher";
 import { Editor } from "./editor";
+import { EditorTools, goToLine, useFullEditor } from "./python-focus";
 import { useEffect, useRef, useState } from "react";
 import { Grammar, errorTip } from "./grammar";
 import { FileDown, Play, RotateCcw } from "lucide-react";
@@ -16,11 +17,18 @@ const libraries = new Map<string, ArrayBuffer>();
 let postgres: Promise<ArrayBuffer[]> | undefined;
 async function getRuntime(engine: Engine | "PostgreSQL" | "GraphQL") {
   if (engine === "PostgreSQL")
-    return postgres ??= Promise.all(["lesson-db.js", "pglite.wasm", "initdb.wasm", "pglite.data"].map(async file=>{
-      const res=await fetch("/engines/"+file);
-      if(!res.ok)throw Error("Missing PostgreSQL asset");
-      return res.arrayBuffer();
-    })).catch(error=>{postgres=undefined;throw error});
+    return (postgres ??= Promise.all(
+      ["lesson-db.js", "pglite.wasm", "initdb.wasm", "pglite.data"].map(
+        async (file) => {
+          const res = await fetch("/engines/" + file);
+          if (!res.ok) throw Error("Missing PostgreSQL asset");
+          return res.arrayBuffer();
+        },
+      ),
+    ).catch((error) => {
+      postgres = undefined;
+      throw error;
+    }));
   if (engine === "SQL") return sqlRuntime();
   if (engine === "JavaScript") return [];
   if (!libraries.has(engine)) {
@@ -117,9 +125,16 @@ export default function Lab({
   engine = "Python",
   workspace,
   lineTools,
+  onRunning,
 }: {
-  lineTools?:boolean;
-  workspace?: { prepare: (code:string)=>string; show:(output:string)=>string; limit?: number; onBusy?:(v:boolean)=>void };
+  onRunning?: (value: boolean) => void;
+  lineTools?: boolean;
+  workspace?: {
+    prepare: (code: string) => string;
+    show: (output: string) => string;
+    limit?: number;
+    onBusy?: (v: boolean) => void;
+  };
   simple?: boolean;
   engine?: Engine;
   mode?: "prediction";
@@ -137,16 +152,35 @@ export default function Lab({
     : filename.endsWith(".ttl")
       ? "Turtle"
       : "";
-  const [program, edit] = useState(draft ?? code),
+  const [buffer, edit] = useState(draft ?? code),
     [result, display] = useState(""),
     [busy, pending] = useState(false);
   const python = engine === "Python" && !predict && !semantic;
   const help = python ? errorTip(result) : "";
   const dispose = useRef(() => {});
+  const lab = useRef<HTMLDivElement>(null);
+  const tools = !!(lineTools || workspace);
+  const { expanded, expand } = useFullEditor(lab);
+  const [reset, confirmReset] = useState(false);
+  const fault =
+    tools && !busy ? result.match(/on line (\d+)(?: in ([\w.\/-]+))?/) : null;
+  const canJump =
+    fault &&
+    (!fault[2] || fault[2].replace(/\.$/, "") === filename.split("/").at(-1));
+  useEffect(() => {
+    if (expanded && result && !busy)
+      lab.current
+        ?.querySelector("pre[role=status]")
+        ?.scrollIntoView({ block: "nearest" });
+  }, [expanded, result, busy]);
   useEffect(() => () => dispose.current(), []);
-  useEffect(()=>{workspace?.onBusy?.(busy)},[busy]);
-  useEffect(()=>{if(workspace&&draft!==undefined)edit(draft)},[draft]);
+  useEffect(() => {
+    workspace?.onBusy?.(busy);
+    onRunning?.(busy);
+  }, [busy]);
+  const program = workspace && draft !== undefined ? draft : buffer;
   function change(s: string) {
+    confirmReset(false);
     edit(s);
     write(s);
     display("");
@@ -159,6 +193,7 @@ export default function Lab({
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
   function run() {
+    confirmReset(false);
     dispose.current();
     pending(true);
     display("Starting " + engine + "…");
@@ -166,7 +201,7 @@ export default function Lab({
       engine,
       judge ? judge(program) : workspace ? workspace.prepare(program) : program,
       (raw) => {
-        const out=workspace?workspace.show(raw):raw;
+        const out = workspace ? workspace.show(raw) : raw;
         display(out);
         pending(false);
         if (!simple) {
@@ -189,47 +224,72 @@ export default function Lab({
       },
     );
   }
+  const editor = (
+    <Editor
+      label={
+        predict
+          ? "Predicted return value"
+          : simple
+            ? judge
+              ? "Your code · Edit here"
+              : "Practice editor · Edit here"
+            : judge
+              ? (semantic || engine) + " editor"
+              : "Edit the example and run it"
+      }
+      rows={
+        predict
+          ? 2
+          : Math.min(
+              14,
+              Math.max(
+                simple ? 3 : judge ? 7 : 4,
+                program.split("\n").length + 1,
+              ),
+            )
+      }
+      value={program}
+      write={change}
+      disabled={busy}
+      language={
+        predict
+          ? undefined
+          : python
+            ? (workspace || lineTools) && !filename.endsWith(".py")
+              ? "plain"
+              : "python"
+            : engine === "SQL" || semantic === "Turtle"
+              ? "plain"
+              : "braces"
+      }
+      symbols={simple || predict ? "compact" : "full"}
+      lineTools={lineTools || !!workspace}
+      maxLength={predict ? 220 : (workspace?.limit ?? 4400)}
+    />
+  );
   return (
-    <div className="lab">
-      <Editor
-        label={
-          predict
-            ? "Predicted return value"
-            : simple
-              ? judge
-                ? "Your code · Edit here"
-                : "Practice editor · Edit here"
-              : judge
-                ? (semantic || engine) + " editor"
-                : "Edit the example and run it"
-        }
-        rows={
-          predict
-            ? 2
-            : Math.min(
-                14,
-                Math.max(
-                  simple ? 3 : judge ? 7 : 4,
-                  program.split("\n").length + 1,
-                ),
-              )
-        }
-        value={program}
-        write={change}
-        disabled={busy}
-        language={
-          predict
-            ? undefined
-            : python
-              ? ((workspace || lineTools) && !filename.endsWith(".py") ? "plain" : "python")
-              : engine === "SQL" || semantic === "Turtle"
-                ? "plain"
-                : "braces"
-        }
-        symbols={simple || predict ? "compact" : "full"}
-        lineTools={lineTools||!!workspace}
-        maxLength={predict ? 220 : workspace?.limit ?? 4400}
-      />
+    <div
+      className={expanded ? "lab py-full" : "lab"}
+      ref={lab}
+      role={expanded ? "dialog" : undefined}
+      aria-modal={expanded || undefined}
+      aria-label={expanded ? "Editor for " + filename : undefined}
+    >
+      {tools ? (
+        <>
+          <EditorTools
+            lab={lab}
+            program={program}
+            filename={filename}
+            expanded={expanded}
+            expand={expand}
+            busy={busy}
+          />
+          {editor}
+        </>
+      ) : (
+        editor
+      )}
       {python && /[“”‘’]/.test(program) && (
         <div className="py-inspect">
           <small>
@@ -276,7 +336,13 @@ export default function Lab({
             Stop
           </button>
         )}
-        <button className="link" disabled={busy} onClick={() => change(code)}>
+        <button
+          className="link"
+          disabled={busy}
+          onClick={() =>
+            tools && program !== code ? confirmReset(true) : change(code)
+          }
+        >
           <RotateCcw size={15} />
           Reset
         </button>
@@ -287,17 +353,41 @@ export default function Lab({
           </button>
         )}
       </div>
-      {result && (
-        <>
-          <h3>{judge ? "Test results" : "Output"}</h3>
-          <pre role="status">{result}</pre>
-          {help && (
-            <div className="py-note">
-              <b>What to check</b>
-              <span>{help}</span>
-            </div>
-          )}
-        </>
+      {reset ? (
+        <div className="py-note" role="group" aria-label="Reset this file">
+          <b>Restore {filename} to its starting contents?</b>
+          <small>Your other files will stay as they are.</small>
+          <div className="py-files">
+            <button type="button" onClick={() => confirmReset(false)}>
+              Keep editing
+            </button>
+            <button type="button" onClick={() => change(code)}>
+              Confirm reset
+            </button>
+          </div>
+        </div>
+      ) : (
+        result && (
+          <>
+            <h3>{judge ? "Test results" : "Output"}</h3>
+            <pre role="status">{result}</pre>
+            {canJump && (
+              <button
+                type="button"
+                className="link"
+                onClick={() => goToLine(lab.current, Number(fault[1]))}
+              >
+                Go to line {fault[1]}
+              </button>
+            )}
+            {help && (
+              <div className="py-note">
+                <b>What to check</b>
+                <span>{help}</span>
+              </div>
+            )}
+          </>
+        )
       )}
       {python && !simple && <Grammar />}
       {simple ? (

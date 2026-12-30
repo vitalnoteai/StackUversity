@@ -1,7 +1,7 @@
 // The app's subject and examples belong to the learner. Common checks observe
 // its public behavior, including a reload, a refused change and a new file.
 // They do not decide whether a person's explanation is persuasive.
-export const projectRuntime=String.raw`
+export const projectRuntime = String.raw`
 import json as _json, copy as _copy, inspect as _inspect
 from pathlib import Path as _Path
 
@@ -148,4 +148,4 @@ def _preview(app,cases):
     _require_error(lambda:app.preview(str(path),cases['reject']))
     assert path.read_bytes()==before,'Even a failed preview must keep the saved work.'
     return True
-`
+`;

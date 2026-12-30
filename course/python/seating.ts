@@ -304,7 +304,7 @@ export const seating: Unit = {
         [
           "    if spaces[name] > 0:",
           "Ask each time",
-          "Read the count under this name. A positive answer means there is space."
+          "The symbol > means greater than. Look up this room’s count. Anything greater than zero leaves at least one free seat."
         ],
         [
           "        print(name)",
@@ -436,7 +436,7 @@ export const seating: Unit = {
         [
           "if left < 0:\n    print(\"Check\")",
           "Too many",
-          "The less-than sign asks whether the count is below zero."
+          "The symbol < means less than. Read -1 as one below zero. Here it means the room is short one chair."
         ],
         [
           "elif left == 0:\n    print(\"Full\")",

@@ -127,7 +127,7 @@ function Gate({ s, refresh }: { s: Session; refresh: (u?: User) => void }) {
             <>
               <p>
                 {mode === "login"
-                  ? "Sign in to continue your engineering journey."
+                  ? "Sign in to continue your Python lessons."
                   : mode === "activate"
                     ? "Use the reserved owner email. Only the verified recipient can claim the first account."
                     : mode === "recover"

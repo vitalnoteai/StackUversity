@@ -581,13 +581,18 @@ export const waiting: Unit = {
           "try:\n    await t\nexcept asyncio.CancelledError:\n    print(\"Stopped\")",
           "Confirm",
           "The caller that deliberately cancelled the task waits for its cleanup and handles the cancellation."
+        ],
+        [
+          "print(t.cancelled())",
+          "Confirm the outcome",
+          "Once the task has finished, cancelled() tells you whether cancellation ended it. The earlier cancel() only asked it to stop."
         ]
       ],
-      "output": "Closed\nStopped",
+      "output": "Closed\nStopped\nTrue",
       "change": [
         "print(\"Closed\")",
         "print(\"Released desk\")",
-        "Released desk\nStopped",
+        "Released desk\nStopped\nTrue",
         "The worker still releases the desk before the caller announces the stop."
       ],
       "predict": [
@@ -652,14 +657,19 @@ export const waiting: Unit = {
           "print(await asyncio.gather(visit(1), visit(2), visit(3)))",
           "Collect",
           "All three jobs finish, with at most two inside at a time."
+        ],
+        [
+          "async with slots:\n    print(slots.locked())",
+          "Check a spare place",
+          "One place is in use here. locked() answers whether a new arrival would have to wait. With two places in total, one is still free."
         ]
       ],
-      "output": "[2, 4, 6]",
+      "output": "[2, 4, 6]\nFalse",
       "change": [
         "Semaphore(2)",
         "Semaphore(1)",
-        "[2, 4, 6]",
-        "Only one worker can enter at a time now. The returned list is identical. You need to observe overlap to tell the difference."
+        "[2, 4, 6]\nTrue",
+        "With one place, the next arrival would have to wait. Both versions produce the same doubled numbers, but only one has a spare place."
       ],
       "predict": [
         "import asyncio\nlimit = asyncio.Semaphore(1)\nasync with limit:\n    print(limit.locked())\nprint(limit.locked())",

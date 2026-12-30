@@ -1,9 +1,11 @@
 // Executed in a fresh opaque-origin frame's worker, with networking disabled.
 // All five CPython runtime files are read by the host before the frame runs.
 self.onmessage = async ({ data }) => {
-  let output = "", maxOutput = 4000;
+  let output = "",
+    maxOutput = 4000;
   const record = (s) => {
-    if (output.length < maxOutput) output += (String(s) + "\n").slice(0, maxOutput - output.length);
+    if (output.length < maxOutput)
+      output += (String(s) + "\n").slice(0, maxOutput - output.length);
   };
   try {
     const [wasm, zip, lock, ontology] = data.bytes;
@@ -39,9 +41,17 @@ self.onmessage = async ({ data }) => {
         self.postMessage({ pythonReady: true });
       });
     } else if (data.notifyReady) self.postMessage({ pythonReady: true });
-    if (program?.startsWith("# StackUversity practice folder\n") || program?.startsWith("# StackUversity package exercise\n")) maxOutput = 60000;
+    if (
+      program?.startsWith("# StackUversity practice folder\n") ||
+      program?.startsWith("# StackUversity package exercise\n")
+    )
+      maxOutput = 60000;
     // Keep the original synchronous path for the foundation and archive.
-    if (maxOutput > 4000 || program?.startsWith("# StackUversity asynchronous exercise\n") || /^(?:async |await )/m.test(program))
+    if (
+      maxOutput > 4000 ||
+      program?.startsWith("# StackUversity asynchronous exercise\n") ||
+      /^(?:async |await )/m.test(program)
+    )
       await py.runPythonAsync(program);
     else py.runPython(program);
     self.postMessage(

@@ -1,12 +1,29 @@
-import {distName,wheelRuntime,type WheelPlan} from "./wheel.ts";
+import { distName, wheelRuntime, type WheelPlan } from "./wheel.ts";
 
 // Only the installed wheel, the entry and this app's previous small record
 // enter the disposable runner. The host keeps the original on any failure.
-export const appRecordKey="draft.studio.my-app-data";
-export type AppData={text?:string;backup?:string;reply?:string};
-export function launchApp(plan:WheelPlan, wheel:string, entry:string, previous:string|undefined, preview:boolean){
- const spec=JSON.stringify(JSON.stringify({plan:{...plan,name:distName(plan)},wheel,entry,previous,preview}));
- return "# StackUversity package exercise\n"+wheelRuntime+String.raw`
+export const appRecordKey = "draft.studio.my-app-data";
+export type AppData = { text?: string; backup?: string; reply?: string };
+export function launchApp(
+  plan: WheelPlan,
+  wheel: string,
+  entry: string,
+  previous: string | undefined,
+  preview: boolean,
+) {
+  const spec = JSON.stringify(
+    JSON.stringify({
+      plan: { ...plan, name: distName(plan) },
+      wheel,
+      entry,
+      previous,
+      preview,
+    }),
+  );
+  return (
+    "# StackUversity package exercise\n" +
+    wheelRuntime +
+    String.raw`
 import tempfile, contextlib, io, json, sys
 def _launch(data):
     with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
@@ -37,5 +54,8 @@ def _launch(data):
             sys.path[:]=original
             for name in set(sys.modules)-modules:
                 if str(getattr(sys.modules.get(name),'__file__','')).startswith(folder+'/'):sys.modules.pop(name,None)
-print(json.dumps(_launch(json.loads(`+spec+`)),ensure_ascii=False))`;
+print(json.dumps(_launch(json.loads(` +
+    spec +
+    `)),ensure_ascii=False))`
+  );
 }

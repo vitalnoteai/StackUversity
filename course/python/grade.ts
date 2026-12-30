@@ -1,13 +1,36 @@
 import type { Files, Lesson } from "./model.ts";
-import {projectRuntime} from "./project.ts";
-import {distName, wheelOutput, wheelRuntime} from "./wheel.ts";
+import { projectRuntime } from "./project.ts";
+import { distName, wheelOutput, wheelRuntime } from "./wheel.ts";
 
 // The whole harness executes in the same disposable, offline Python worker
 // used by the first 24 lessons. Only course fixtures run in developer tests.
-export const asyncMarker="# StackUversity asynchronous exercise\n";
-export function checkPython(l:Lesson, source:string, files:Files = l.extras??{}, prior:Files = {},wheel?:string) {
-  const spec=JSON.stringify(JSON.stringify({source,files,prior,wheel,project:l.project?projectRuntime:undefined,plan:l.wheel?{...l.wheel,name:distName(l.wheel)}:null,main:l.file||"challenge.py",checks:l.checks,uses:l.uses||[],hint:l.hint}));
-  return (l.wheel?"# StackUversity package exercise\n"+wheelRuntime:asyncMarker)+String.raw`
+export const asyncMarker = "# StackUversity asynchronous exercise\n";
+export function checkPython(
+  l: Lesson,
+  source: string,
+  files: Files = l.extras ?? {},
+  prior: Files = {},
+  wheel?: string,
+) {
+  const spec = JSON.stringify(
+    JSON.stringify({
+      source,
+      files,
+      prior,
+      wheel,
+      project: l.project ? projectRuntime : undefined,
+      plan: l.wheel ? { ...l.wheel, name: distName(l.wheel) } : null,
+      main: l.file || "challenge.py",
+      checks: l.checks,
+      uses: l.uses || [],
+      hint: l.hint,
+    }),
+  );
+  return (
+    (l.wheel
+      ? "# StackUversity package exercise\n" + wheelRuntime
+      : asyncMarker) +
+    String.raw`
 import ast, inspect, json, io, contextlib, tempfile, traceback, sys, os, pathlib, importlib, copy
 def _match(a,b):
     if type(a) is not type(b):
@@ -112,5 +135,8 @@ async def _assess(data):
         frames=[f for f in traceback.extract_tb(e.__traceback__) if f.filename==main or f.filename.startswith('/tmp/')]
         where=' on line '+str(frames[-1].lineno)+' in '+os.path.basename(frames[-1].filename) if frames else ''
         return label+type(e).__name__+where+'. '+str(e)[:180]+' '+hint
-print(await _assess(json.loads(`+spec+`)))`;
+print(await _assess(json.loads(` +
+    spec +
+    `)))`
+  );
 }

@@ -1,19 +1,48 @@
-import type {Files} from "./model.ts";
-export const rootFile="practice.py";
-const allowed=/^(?:[a-z0-9_][\w-]*\/){0,3}[a-z0-9_][\w.-]*\.(?:py|csv|txt|json|toml|md)$/i;
-export function validName(name:string){
- return name.length<=64 && allowed.test(name) && !name.split("/").some(part=>/^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(part));
+import type { Files } from "./model.ts";
+export const rootFile = "practice.py";
+const allowed =
+  /^(?:[a-z0-9_][\w-]*\/){0,3}[a-z0-9_][\w.-]*\.(?:py|csv|txt|json|toml|md)$/i;
+export function validName(name: string) {
+  return (
+    name.length <= 64 &&
+    allowed.test(name) &&
+    !name
+      .split("/")
+      .some((part) => /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(part))
+  );
 }
-export function validFolder(data:unknown):data is Files{
- if(!data||typeof data!=="object"||Array.isArray(data))return false;
- const entries=Object.entries(data);
- return entries.length<=10 && entries.every(([name,text])=>validName(name)&&name.toLowerCase()!==rootFile&&typeof text==="string"&&text.length<=4400) &&
-  new Set(entries.map(([k])=>k.toLowerCase())).size===entries.length &&JSON.stringify(data).length<=48000;
+export function validFolder(data: unknown): data is Files {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+  const entries = Object.entries(data);
+  const names = new Set([
+    rootFile,
+    ...Object.keys(data).map((name) => name.toLowerCase()),
+  ]);
+  return (
+    entries.length <= 10 &&
+    entries.every(
+      ([name, text]) =>
+        validName(name) &&
+        name.toLowerCase() !== rootFile &&
+        typeof text === "string" &&
+        text.length <= 4400,
+    ) &&
+    names.size === entries.length + 1 &&
+    entries.every(([k]) =>
+      k
+        .toLowerCase()
+        .split("/")
+        .every((_, i, a) => !i || !names.has(a.slice(0, i).join("/"))),
+    ) &&
+    JSON.stringify(data).length <= 48000
+  );
 }
-export function practiceProgram(code:string,files:Files) {
- if(!validFolder(files))throw Error("Invalid practice folder");
- const payload=JSON.stringify(JSON.stringify({code,files}));
- return "# StackUversity practice folder\n"+String.raw`
+export function practiceProgram(code: string, files: Files) {
+  if (!validFolder(files)) throw Error("Invalid practice folder");
+  const payload = JSON.stringify(JSON.stringify({ code, files }));
+  return (
+    "# StackUversity practice folder\n" +
+    String.raw`
 import sys, json, contextlib, tempfile, pathlib, inspect, ast, io, traceback, importlib
 async def run_practice(data):
     stream=io.StringIO()
@@ -47,5 +76,8 @@ async def run_practice(data):
             sys.path[:]=old
             for m in list(set(sys.modules)-loaded):
                 if str(getattr(sys.modules.get(m),"__file__","")).startswith(folder+"/"):sys.modules.pop(m,None)
-print(json.dumps(await run_practice(json.loads(`+payload+`)),ensure_ascii=False))`
+print(json.dumps(await run_practice(json.loads(` +
+    payload +
+    `)),ensure_ascii=False))`
+  );
 }

@@ -3,28 +3,59 @@ import type { Log } from "../engine.ts";
 // Classroom installer for a single pure-Python package with no dependencies.
 // No packages are fetched and no arbitrary setup scripts run in the host.
 export type WheelPlan = {
-  mode:"build"|"publish"|"install";
-  module:"seatkit"|"my_app";
-  version:string;
-  preview?:boolean;
-  promote?:boolean;
+  mode: "build" | "publish" | "install";
+  module: "seatkit" | "my_app";
+  version: string;
+  preview?: boolean;
+  promote?: boolean;
 };
-export function distName(plan:WheelPlan) { return "stacku-"+plan.module.replaceAll("_","-") }
-export function wheelName(plan:WheelPlan) {return distName(plan).replaceAll("-","_")+"-"+plan.version+"-py3-none-any.whl"}
-export const wheelKey=(plan:WheelPlan)=>"proof.studio."+(plan.mode==="build"||plan.preview?"built-":"wheel-")+plan.module.replaceAll("_","-")+"-"+plan.version.replaceAll(".","-");
-export const inputKey=(plan:WheelPlan)=>plan.promote?wheelKey({...plan,mode:"build"}):plan.mode==="install"?wheelKey(plan):undefined;
-export const getWheel=(log:Log,plan:WheelPlan)=>{
- const text=log[wheelKey(plan)]?.value?.bytes;
- return typeof text==="string" && text.length<=52000 && /^UEsD[A-Za-z0-9+/]+=*$/.test(text)?text:undefined;
+export function distName(plan: WheelPlan) {
+  return "stacku-" + plan.module.replaceAll("_", "-");
 }
-export function inputWheel(log:Log,plan?:WheelPlan){
- return plan&&inputKey(plan)?getWheel(log,plan.promote?{...plan,mode:"build"}:plan):undefined;
+export function wheelName(plan: WheelPlan) {
+  return (
+    distName(plan).replaceAll("-", "_") +
+    "-" +
+    plan.version +
+    "-py3-none-any.whl"
+  );
 }
-export function manifest(plan:WheelPlan){
-  return '[build-system]\nrequires = ["setuptools>=68"]\nbuild-backend = "setuptools.build_meta"\n\n[project]\nname = "'+distName(plan)+'"\nversion = "'+plan.version+'"\nrequires-python = ">=3.11"\n';
+export const wheelKey = (plan: WheelPlan) =>
+  "proof.studio." +
+  (plan.mode === "build" || plan.preview ? "built-" : "wheel-") +
+  plan.module.replaceAll("_", "-") +
+  "-" +
+  plan.version.replaceAll(".", "-");
+export const inputKey = (plan: WheelPlan) =>
+  plan.promote
+    ? wheelKey({ ...plan, mode: "build" })
+    : plan.mode === "install"
+      ? wheelKey(plan)
+      : undefined;
+export const getWheel = (log: Log, plan: WheelPlan) => {
+  const text = log[wheelKey(plan)]?.value?.bytes;
+  return typeof text === "string" &&
+    text.length <= 52000 &&
+    /^UEsD[A-Za-z0-9+/]+=*$/.test(text)
+    ? text
+    : undefined;
+};
+export function inputWheel(log: Log, plan?: WheelPlan) {
+  return plan && inputKey(plan)
+    ? getWheel(log, plan.promote ? { ...plan, mode: "build" } : plan)
+    : undefined;
 }
-export const wheelOutput="WHEEL ";
-export const wheelRuntime=String.raw`
+export function manifest(plan: WheelPlan) {
+  return (
+    '[build-system]\nrequires = ["setuptools>=68"]\nbuild-backend = "setuptools.build_meta"\n\n[project]\nname = "' +
+    distName(plan) +
+    '"\nversion = "' +
+    plan.version +
+    '"\nrequires-python = ">=3.11"\n'
+  );
+}
+export const wheelOutput = "WHEEL ";
+export const wheelRuntime = String.raw`
 import base64, hashlib, csv, zipfile, tomllib, importlib.metadata
 from pathlib import Path
 def _digest(data):
@@ -96,4 +127,4 @@ def _install_wheel(plan, text):
     package=importlib.import_module(mod)
     if not Path(package.__file__).resolve().is_relative_to(root.resolve()):raise ValueError('The import bypassed the practice installation.')
     return package
-`
+`;

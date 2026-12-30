@@ -710,7 +710,7 @@ export const testing: Unit = {
       "story": "Try a reading again without getting stuck forever.",
       "why": "The count starts at three. Each pass prints what’s left and subtracts one. The next check after printing one finds zero, so Python goes to the line outside the loop.",
       "everyday": "Think of a vending machine that allows three tries before returning your coins. The person needs a way out even if the reader never works.",
-      "tip": "Before running a while loop, point to the line that can make the condition false. The Stop button ends a run if you guessed wrong.",
+      "tip": "Read your condition out loud. Point to the line that can make it false. Use Stop if a loop keeps running.",
       "idea": "A `for` loop is handy when you already have the things to visit. A `while` loop checks a condition before every turn. It helps when the number of tries depends on what happens. Give it a limit and make sure each try brings you closer to stopping.",
       "demo": [
         [
@@ -719,9 +719,9 @@ export const testing: Unit = {
           "There are at most three attempts."
         ],
         [
-          "while remaining > 0:",
-          "Ask again",
-          "Python checks this before the first turn and before every later turn. Use <= when a tie should still get a turn."
+          "while 1 <= remaining:",
+          "Include the last try",
+          "Read this as “one is less than or equal to the number left.” It lets the last try through. Turn it around and remaining >= 1 means the same thing."
         ],
         [
           "    print(remaining)\n    remaining = remaining - 1",

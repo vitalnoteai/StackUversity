@@ -1,113 +1,276 @@
 import assert from "node:assert/strict";
-import {build} from "esbuild";
-import {createRequire} from "node:module";
-import {createElement as h} from "react";
-import {renderToStaticMarkup as render} from "react-dom/server";
-import {JSDOM} from "jsdom";
-import {introId,basics} from "../course/basics.ts";
-import {problem,reviews} from "../course/engine.ts";
-import {path,groups,position,returnDelay,previous,submittedFiles} from "../course/python/index.ts";
-import {sample,changed} from "../course/python/model.ts";
-import {validName} from "../course/python/folder.ts";
-import {course as archive} from "../course/practical/index.ts";
+import { build } from "esbuild";
+import { createRequire } from "node:module";
+import { createElement as h } from "react";
+import { renderToStaticMarkup as render } from "react-dom/server";
+import { createHash } from "node:crypto";
+import baseline from "./primer-screens.json" with { type: "json" };
+import { JSDOM } from "jsdom";
+import { introId, basics } from "../course/basics.ts";
+import { problem, reviews } from "../course/engine.ts";
+import {
+  path,
+  groups,
+  position,
+  returnDelay,
+  previous,
+  submittedFiles,
+} from "../course/python/index.ts";
+import { sample, changed } from "../course/python/model.ts";
+import { validName } from "../course/python/folder.ts";
+import { course as archive } from "../course/practical/index.ts";
 
-const {outputFiles}=await build({
- entryPoints:["app/play.tsx"],jsx:"automatic",packages:"external",bundle:true,platform:"node",format:"cjs",write:false,
+const { outputFiles, metafile } = await build({
+  metafile: true,
+  entryPoints: ["app/lesson-player.tsx"],
+  jsx: "automatic",
+  packages: "external",
+  bundle: true,
+  platform: "node",
+  format: "cjs",
+  write: false,
 });
-const mod={exports:{}};
-new Function("module","exports","require",outputFiles[0].text)(mod,mod.exports,createRequire(import.meta.url));
-const {Play}=mod.exports;
-const log={};
-const start=1710000000000;
-assert.equal(path.length,144);
-assert.equal(new Set(path.map(n=>n.id)).size,path.length);
-assert.equal(groups.length,11);
-assert.deepEqual(groups.map(g=>g.steps.length),[24,...Array(10).fill(12)]);
-assert.deepEqual(path.slice(0,24).map(n=>n.id),basics.map(introId));
-for(const n of archive)log["pass."+n.id]={value:true,at:start};
-assert.equal(position(log,start).current.ordinal,25,"archived credits must not bypass new Python work");
-assert.equal(position(log,start).xp,24*50);
-const explain=new Set();
-let screens=0;
-const dom=new JSDOM("<!doctype html><body></body>");
-const {document}=dom.window;
-for(const node of path.slice(24)){
- const id=node.id,lab=node.tests[0],l=lab.python,b=lab.primer;
- const number=node.ordinal;
- assert(l&&b&&node.kind==="level"&&node.tests.length===1,id);
- assert.equal(b.key,id);
- assert.equal(l.workspace,number>=49);
- assert.equal(b.goal,l.story);
- assert.equal(lab.demo,sample(l));
- assert.equal(b.compare[0],changed(l));
- assert(!explain.has(l.idea),id+" explanation duplicated");
- explain.add(l.idea);
- assert(l.idea.split(/\s+/).length>=16,id+" missing introduction");
- assert(l.why&&l.everyday&&l.tip&&b.trap&&b.hint&&b.tryIt);
- assert(new URL(b.refs[0]).protocol==="https:");
- assert(l.needs.length && l.needs.every(n=>n>0&&n<number));
- for(const [file,prior] of Object.entries({...l.from,...l.context})){
-   const src=path[prior-1].tests[0].python;
-   assert(prior<number&&[src.file||"challenge.py",...Object.keys(src.extras??{})].includes(file),id+" points to missing file "+file);
- }
- if(l.carry)assert(l.carry<number&&previous(l,log)!==undefined,id+" needs saved code");
- const names=[l.file||"challenge.py",...Object.keys(l.extras??{})];
- assert(names.every(validName),id+" invalid file name");
- assert.equal(names.length,new Set(names).size);
- const answer=problem(lab,0);
- assert.equal(answer.code,l.predict[0]);
- assert.equal(answer.answer,l.predict[1]);
- assert.equal(answer.prediction,true);
- for(const v of [0,3,4,5]){
-   const test=problem(lab,v);
-   assert(test.answer.length>0&&test.answer.length<=220,id+" answer does not fit");
- }
- const current=position(log,start);
- if(number===144){
-   assert.equal(current.current,undefined);
-   assert.equal(current.waitingUntil,start+returnDelay);
-   assert.equal(position(log,start+returnDelay-1).complete,false);
-   assert.equal(position(log,start+returnDelay-1).current,undefined);
-   assert.equal(position(log,start+returnDelay).current,node);
-   assert.equal(position(log,start+returnDelay).waitingUntil,undefined);
- }else assert.equal(current.current,node);
- for(const [part,position] of [[0,0],[1,0],[2,0],[2,1]]){
-   const html=render(h(Play,{node,sub:"Python",log:{
-    ["draft.guide."+id]:{at:1,value:part},
-    ["draft.pass."+id]:{at:1,value:{position}},
-   },save:()=>assert.fail("render changed progress"),next(){},exit(){}}));
-   document.body.innerHTML=html;
-   const el=s=>document.querySelector(s);
-   assert.deepEqual([...document.querySelectorAll(".journey button")].map(b=>b.textContent),["1Learn","2Practice","3Challenge"],id+" tabs");
-   assert.equal(el('.journey [aria-current=step] span').textContent,String(part+1));
-   const text=document.body.textContent;
-   if(part===0){
-    const heading=el(".learn h2"),intro=heading.nextElementSibling;
-    assert.equal(heading.textContent,l.story);
-    assert.equal(intro.tagName,"P");
-    assert.equal(intro.textContent,l.idea.replaceAll("`",""),id+" concept must precede the example");
-    assert(el(".anatomy")&&text.includes("Why it works")&&text.includes(l.everyday)&&text.includes("Change one thing")&&text.includes("Open the practice editor"),id+" teaching");
-    assert.equal(document.querySelectorAll(".anatomy .grammar-tabs button").length,l.demo.length,id+" walkthrough");
-   }else if(part===1){
-    assert(text.includes("Practice · Ungraded")&&text.includes("Run code")&&text.includes("Start challenge"),id+" practice");
-    assert.equal(el(".lab textarea").value,lab.demo,id+" example preloaded");
-    assert.equal(!!el('[aria-label="Practice folder"]'),l.workspace,id);
-   }else if(position===0){
-    assert(el("#solution")&&text.includes("Check prediction")&&!el("#exercise .lab"),id+" prediction first");
-   }else{
-    assert(text.includes("2 of 2")&&text.includes("What to change")&&text.includes("Run tests")&&text.includes("Need a hint?"),id+" edit check");
-    assert.equal(el("#exercise .lab textarea").value,l.starter,id+" starting source");
-   }
-   screens++;
- }
- log["pass."+id]={at:number===144?start+returnDelay:start,value:{code:l.starter||"pass"}};
- assert.equal(submittedFiles(node,log)[names[0]],l.starter||"pass");
+for (const file of [
+  "course/studio.json",
+  "course/content.json",
+  "course/solutions.json",
+  "app/practice-fixtures.json",
+  "app/electives.tsx",
+])
+  assert(
+    !metafile.inputs[file],
+    "Opening a Python lesson should not download " + file,
+  );
+const mod = { exports: {} };
+new Function("module", "exports", "require", outputFiles[0].text)(
+  mod,
+  mod.exports,
+  createRequire(import.meta.url),
+);
+const { Play } = mod.exports;
+for (const node of path.slice(0, 24)) {
+  const id = node.id;
+  for (const [i, [part, position]] of [
+    [0, 0],
+    [1, 0],
+    [2, 0],
+    [2, 1],
+  ].entries()) {
+    const html = render(
+      h(Play, {
+        node,
+        sub: "Python",
+        log: {
+          ["draft.guide." + id]: { at: 1, value: part },
+          ["draft.pass." + id]: { at: 1, value: { position } },
+        },
+        exit() {},
+        save() {},
+        next() {},
+      }),
+    );
+    assert.equal(
+      createHash("sha256").update(html).digest("hex"),
+      baseline[id][i],
+      id + " active player state " + i,
+    );
+  }
 }
-assert.equal(position(log,start+returnDelay).complete,true);
-assert.equal(position(log,start+returnDelay).count,144);
-assert.equal(reviews(path,log,start+2*86400000).filter(r=>r.ready).length,143);
-for(const k of Object.keys(log))if(k.startsWith("pass."))log["review."+k.slice(5)+"-0"]={at:start+2*86400000,value:true};
-delete log["pass."+path[36].id];
-assert.equal(position(log,start+returnDelay).current.ordinal,37);
-assert.equal(position(log,start+returnDelay).complete,false);
-console.log("PASS",screens,"new Python screens, original flow, prerequisites, earlier files, archive isolation, timed return and progress");
+const log = {};
+const start = 1710000000000;
+assert.equal(path.length, 144);
+assert.equal(new Set(path.map((n) => n.id)).size, path.length);
+assert.equal(groups.length, 11);
+assert.deepEqual(
+  groups.map((g) => g.steps.length),
+  [24, ...Array(10).fill(12)],
+);
+assert.deepEqual(
+  path.slice(0, 24).map((n) => n.id),
+  basics.map(introId),
+);
+for (const n of archive) log["pass." + n.id] = { value: true, at: start };
+assert.equal(
+  position(log, start).current.ordinal,
+  25,
+  "archived credits must not bypass new Python work",
+);
+assert.equal(position(log, start).xp, 24 * 50);
+const explain = new Set();
+let screens = 0;
+const dom = new JSDOM("<!doctype html><body></body>");
+const { document } = dom.window;
+for (const node of path.slice(24)) {
+  const id = node.id,
+    lab = node.tests[0],
+    l = lab.python,
+    b = lab.primer;
+  const number = node.ordinal;
+  assert(l && b && node.kind === "level" && node.tests.length === 1, id);
+  assert.equal(b.key, id);
+  assert.equal(l.workspace, number >= 49);
+  assert.equal(b.goal, l.story);
+  assert.equal(lab.demo, sample(l));
+  assert.equal(b.compare[0], changed(l));
+  assert(!explain.has(l.idea), id + " explanation duplicated");
+  explain.add(l.idea);
+  assert(l.idea.split(/\s+/).length >= 16, id + " missing introduction");
+  assert(l.why && l.everyday && l.tip && b.trap && b.hint && b.tryIt);
+  assert(new URL(b.refs[0]).protocol === "https:");
+  assert(l.needs.length && l.needs.every((n) => n > 0 && n < number));
+  for (const [file, prior] of Object.entries({ ...l.from, ...l.context })) {
+    const src = path[prior - 1].tests[0].python;
+    assert(
+      prior < number &&
+        [src.file || "challenge.py", ...Object.keys(src.extras ?? {})].includes(
+          file,
+        ),
+      id + " points to missing file " + file,
+    );
+  }
+  if (l.carry)
+    assert(
+      l.carry < number && previous(l, log) !== undefined,
+      id + " needs saved code",
+    );
+  const names = [l.file || "challenge.py", ...Object.keys(l.extras ?? {})];
+  assert(names.every(validName), id + " invalid file name");
+  assert.equal(names.length, new Set(names).size);
+  const answer = problem(lab, 0);
+  assert.equal(answer.code, l.predict[0]);
+  assert.equal(answer.answer, l.predict[1]);
+  assert.equal(answer.prediction, true);
+  for (const v of [0, 3, 4, 5]) {
+    const test = problem(lab, v);
+    assert(
+      test.answer.length > 0 && test.answer.length <= 220,
+      id + " answer does not fit",
+    );
+  }
+  const current = position(log, start);
+  if (number === 144) {
+    assert.equal(current.current, undefined);
+    assert.equal(current.waitingUntil, start + returnDelay);
+    assert.equal(position(log, start + returnDelay - 1).complete, false);
+    assert.equal(position(log, start + returnDelay - 1).current, undefined);
+    assert.equal(position(log, start + returnDelay).current, node);
+    assert.equal(position(log, start + returnDelay).waitingUntil, undefined);
+  } else assert.equal(current.current, node);
+  for (const [part, position] of [
+    [0, 0],
+    [1, 0],
+    [2, 0],
+    [2, 1],
+  ]) {
+    const html = render(
+      h(Play, {
+        node,
+        sub: "Python",
+        log: {
+          ["draft.guide." + id]: { at: 1, value: part },
+          ["draft.pass." + id]: { at: 1, value: { position } },
+        },
+        save: () => assert.fail("render changed progress"),
+        next() {},
+        exit() {},
+      }),
+    );
+    document.body.innerHTML = html;
+    const el = (s) => document.querySelector(s);
+    assert.deepEqual(
+      [...document.querySelectorAll(".journey button")].map(
+        (b) => b.textContent,
+      ),
+      ["1Learn", "2Practice", "3Challenge"],
+      id + " tabs",
+    );
+    assert.equal(
+      el(".journey [aria-current=step] span").textContent,
+      String(part + 1),
+    );
+    const text = document.body.textContent;
+    if (part === 0) {
+      const heading = el(".learn h2"),
+        intro = heading.nextElementSibling;
+      assert.equal(heading.textContent, l.story);
+      assert.equal(intro.tagName, "P");
+      assert.equal(
+        intro.textContent,
+        l.idea.replaceAll("`", ""),
+        id + " concept must precede the example",
+      );
+      assert(
+        el(".anatomy") &&
+          text.includes("Why it works") &&
+          text.includes(l.everyday) &&
+          text.includes("Change one thing") &&
+          text.includes("Open the practice editor"),
+        id + " teaching",
+      );
+      assert.equal(
+        document.querySelectorAll(".anatomy .grammar-tabs button").length,
+        l.demo.length,
+        id + " walkthrough",
+      );
+    } else if (part === 1) {
+      assert(
+        text.includes("Practice · Ungraded") &&
+          text.includes("Run code") &&
+          text.includes("Start challenge"),
+        id + " practice",
+      );
+      assert.equal(
+        el(".lab textarea").value,
+        lab.demo,
+        id + " example preloaded",
+      );
+      assert.equal(!!el('[aria-label="Practice folder"]'), l.workspace, id);
+    } else if (position === 0) {
+      assert(
+        el("#solution") &&
+          text.includes("Check prediction") &&
+          !el("#exercise .lab"),
+        id + " prediction first",
+      );
+    } else {
+      assert(
+        text.includes("2 of 2") &&
+          text.includes("What to change") &&
+          text.includes("Run tests") &&
+          text.includes("Need a hint?"),
+        id + " edit check",
+      );
+      assert.equal(
+        el("#exercise .lab textarea").value,
+        l.starter,
+        id + " starting source",
+      );
+    }
+    screens++;
+  }
+  log["pass." + id] = {
+    at: number === 144 ? start + returnDelay : start,
+    value: { code: l.starter || "pass" },
+  };
+  assert.equal(submittedFiles(node, log)[names[0]], l.starter || "pass");
+}
+assert.equal(position(log, start + returnDelay).complete, true);
+assert.equal(position(log, start + returnDelay).count, 144);
+assert.equal(
+  reviews(path, log, start + 2 * 86400000).filter((r) => r.ready).length,
+  143,
+);
+for (const k of Object.keys(log))
+  if (k.startsWith("pass."))
+    log["review." + k.slice(5) + "-0"] = {
+      at: start + 2 * 86400000,
+      value: true,
+    };
+delete log["pass." + path[36].id];
+assert.equal(position(log, start + returnDelay).current.ordinal, 37);
+assert.equal(position(log, start + returnDelay).complete, false);
+console.log(
+  "PASS",
+  screens,
+  "new Python screens, original flow, prerequisites, earlier files, archive isolation, timed return and progress",
+);

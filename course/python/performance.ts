@@ -271,14 +271,14 @@ export const performance: Unit = {
       "idea": "A dictionary can act as an index, a separate place to look up an answer by a key. You spend time building it and space keeping it. That trade can be useful when the desk asks many questions about the same data.",
       "demo": [
         [
-          "assignments = [(\"Lee\", \"Oak\"), (\"Kim\", \"Bay\")]\nrooms = {}",
+          "assignments = [(\"Lee\", \"Oak\"), (\"Kim\", \"Bay\"), (\"Kim\", \"Park\")]\nrooms = {}",
           "Prepare",
           "The register pairs each name with one room."
         ],
         [
-          "for name, room in assignments:\n    rooms[name] = room",
-          "Index once",
-          "Store each answer under the name people will use to search."
+          "for name, room in assignments:\n    if name not in rooms:\n        rooms[name] = room",
+          "Keep the first booking",
+          "A dictionary checks its keys. The phrase not in asks if this name is missing. Once Kim is in the register, the Park entry cannot replace the first one."
         ],
         [
           "for name in [\"Kim\", \"Jo\", \"Kim\"]:\n    print(rooms.get(name, \"Unknown\"))",
@@ -325,8 +325,9 @@ export const performance: Unit = {
           "verify": "assert lookup(iter([(\"Li\",\"B\"),(\"Em\",\"C\")]),[\"Em\",\"Li\"])==[\"C\",\"B\"], \"Only one walk through the assignments is available.\""
         }
       ],
-      "trap": "`name not in rooms` means the name has no entry yet. Putting that check before the assignment keeps a later duplicate from overwriting the first.",
-      "reference": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries"
+      "trap": "Without the check, assigning the same key twice replaces its earlier value. Compare the two ways before deciding which record wins.",
+      "reference": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries",
+      "practice": "Run the example. Change the first booking for Kim from `Bay` to `Loft` and predict both replies. Then run it again after removing the `if` line and moving the assignment four spaces left. Which room wins now?"
     },
     {
       "key": "single-pass",
@@ -357,13 +358,18 @@ export const performance: Unit = {
           "print(next(items, \"Empty\"))\nprint(next(items, \"Empty\"))",
           "Continue",
           "The next call takes Bea. The one after that receives Empty."
+        ],
+        [
+          "print(list(items))",
+          "Collect what’s left",
+          "list takes the remaining values and puts them together. The earlier calls took every name, so there’s nothing left to collect."
         ]
       ],
-      "output": "Ana\nBea\nEmpty",
+      "output": "Ana\nBea\nEmpty\n[]",
       "change": [
         "[\"Ana\", \"Bea\"]",
         "[\"Ana\"]",
-        "Ana\nEmpty\nEmpty",
+        "Ana\nEmpty\nEmpty\n[]",
         "After a single name there are two requests with nothing left to take."
       ],
       "predict": [

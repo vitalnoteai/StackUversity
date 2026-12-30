@@ -270,7 +270,7 @@ export const packages: Unit = {
       "why": "A short explanation tells a caller what to expect. A concrete call shows which number comes first. A tool called doctest runs the lines after >>> and compares what happens with the answers underneath.",
       "everyday": "A box of pancake mix gives a recipe and tells you how many pancakes it makes. If the recipe changes, you want to catch an old promise still printed on the box.",
       "tip": "Write the answer as Python would display it. A number goes on its own line with the same indentation as the example above it.",
-      "idea": "A docstring is a note inside a function. Put it first, between three quotes on each side. You can include a tiny example with `>>>` before the call and its expected answer below. Python can run that example every time your rule changes. The name `openings.__doc__` lets you read its note.",
+      "idea": "A docstring is a note inside a function. Put it first, between three quotes on each side. You can include a tiny example with `>>>` before the call and its expected answer below. Python can run that example every time your rule changes.",
       "demo": [
         [
           "import doctest\ndef pairs(boxes):",
@@ -280,7 +280,7 @@ export const packages: Unit = {
         [
           "    \"\"\"Count the items.\n\n    >>> pairs(3)\n    6\n    \"\"\"",
           "Show one case",
-          "The triple quotes keep these lines together as text. Three pairs should make six items."
+          "The triple quotes keep the example and explanation together as text. You can read it with pairs.__doc__. Three pairs should make six items."
         ],
         [
           "    return boxes * 2",
@@ -303,7 +303,7 @@ export const packages: Unit = {
       "predict": [
         "def fee(n):\n    \"\"\"Charge two per item.\"\"\"\n    return n * 2\nprint(fee.__doc__)\nprint(fee(3))",
         "Charge two per item.\n6",
-        "The name __doc__ holds the text between the triple quotes. The call runs the rule. Read it with the function name followed by .__doc__."
+        "Read the first line of the note, then calculate the charge for three items."
       ],
       "job": "Add a docstring to `openings`. Explain how free seats are counted and mention `ValueError`. Include two working `>>> openings(...)` examples, one for a room with space and one for a full room. Keep the function working. Run tests checks the examples inside your note.",
       "starter": "def openings(seats, used):\n    if seats < 0 or used < 0 or used > seats:\n        raise ValueError(\"Check seats\")\n    return seats - used",
@@ -429,7 +429,7 @@ export const packages: Unit = {
       "story": "Warn a person whose copy of Python is too old to use your tool.",
       "why": "The two parts answer different questions. Compare the first numbers first. If they match, compare the second numbers as whole numbers. A pair of numbers follows that order automatically in Python.",
       "everyday": "Apartment 3 on floor 11 is above apartment 3 on floor 9. Reading a floor number as a single character would give you the wrong order.",
-      "tip": "Your app has a release number of its own. A version like 1.0.0 describes your work. A requirement like >=3.11 describes the Python that will run it.",
+      "tip": "After the example, try adding `import sys` and `print(sys.version_info[:2])`. The slice takes the first two numbers of the Python version running here. The number on the package names a separate release.",
       "idea": "A project can depend on features introduced in a particular Python release. The setting `requires-python = \">=3.11\"` means Python 3.11 or newer. Treat 3 and 11 as two whole numbers. Reading 3.11 as a decimal would make it seem older than 3.9.",
       "demo": [
         [
@@ -445,7 +445,7 @@ export const packages: Unit = {
         [
           "current = (3, 9)\nprint(current >= need)",
           "Compare in order",
-          "Both start with 3. The second number, 9, is smaller than 11. On a device, `sys.version_info[:2]` gives you the first two numbers of its Python version."
+          "Both start with 3. Nine is smaller than eleven. A pair lets you compare the parts in the right order."
         ]
       ],
       "output": "False",
@@ -456,9 +456,9 @@ export const packages: Unit = {
         "The first numbers match and twelve is greater than eleven."
       ],
       "predict": [
-        "import sys\ncurrent = (3, 10, 5)\nprint(current[:2] >= (3, 11))",
-        "False",
-        "The slice [:2] takes only the first two numbers. On a real device sys.version_info[:2] gives that pair for the running Python."
+        "need = (3, 9)\ncomputer = (3, 10)\nprint(computer >= need)",
+        "True",
+        "The first numbers match. Compare ten with nine, treating each as a whole number."
       ],
       "job": "Write `compatible(current, rule)` for a two-number Python version and a minimum requirement written like `>=3.11`. Return True when the supplied pair meets or exceeds the minimum. Compare whole numbers. The lab supplies only rules of the form `>=major.minor`.",
       "starter": "def compatible(current, rule):\n    pass",
@@ -604,7 +604,7 @@ export const packages: Unit = {
         [
           "print(\"tools/counts.py\" in names)",
           "Look for a file",
-          "Use the full path inside the archive, including the folder. To check a whole list for a matching ending, use any(n.endswith(\"/RECORD\") for n in names)."
+          "Use the full path inside the archive, including the folder. A file can be present even if a search using its short name fails."
         ]
       ],
       "output": "True",
@@ -615,9 +615,9 @@ export const packages: Unit = {
         "The archive only holds counts.py. Asking for another name leaves it unchanged."
       ],
       "predict": [
-        "names = [\"toy/data.py\", \"toy-1.0.0.dist-info/RECORD\"]\nprint(any(n.endswith(\"/RECORD\") for n in names))",
-        "True",
-        "any succeeds as soon as one name has the requested ending."
+        "names = [\"toy/data.py\", \"toy-1.0.0.dist-info/RECORD\"]\nprint(\"RECORD\" in names)",
+        "False",
+        "Membership checks the entire name. The folder is part of the saved path."
       ],
       "job": "Write `contains(data, name)` to check if an exact path is packed in a wheel. The lab passes your saved build as `wheel_bytes` and also tries another ZIP file. Return True or False. Check complete paths, including the folder.",
       "starter": "from io import BytesIO\nfrom zipfile import ZipFile\n\ndef contains(data, name):\n    pass",
@@ -680,9 +680,9 @@ export const packages: Unit = {
       "idea": "A release check is a short test you run against a finished package. Give the test a function to try. A correct function should pass quietly. A wrong answer should trigger `AssertionError`. Run tests will publish the exact wheel from lesson 127 only if your checks work.",
       "demo": [
         [
-          "def check(double):\n    assert double(3) == 6\n    assert double(0) == 0",
+          "def check(double):\n    assert double(3) == 6\n    if double(0) != 0:\n        raise AssertionError(\"Check zero\")",
           "Test two cases",
-          "The caller supplies double. Check an ordinary number and the edge where nothing is left."
+          "A failed assert raises AssertionError automatically. You can also raise that error yourself with an explanation if an unwanted result slips through."
         ],
         [
           "def twice(n):\n    return n * 2",

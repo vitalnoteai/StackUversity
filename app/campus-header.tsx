@@ -92,8 +92,17 @@ export function CampusHeader({
         <nav aria-label="Main navigation">
           {[0, 5, 1, 2, 3].map((i) => {
             const r = openArchive
-              ? ["Home", "Practice", "Mastery", "Projects", "Rewards", "Lessons"][i]
-              : !archive && i === 5 ? "Skills" : routes[i];
+              ? [
+                  "Home",
+                  "Practice",
+                  "Mastery",
+                  "Projects",
+                  "Rewards",
+                  "Lessons",
+                ][i]
+              : !archive && i === 5
+                ? "Skills"
+                : routes[i];
             return (
               <button
                 key={r}

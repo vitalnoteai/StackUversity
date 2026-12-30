@@ -34,7 +34,13 @@ export function Output({
   );
 }
 
-export function Diagram({ b, label="Read the code" }: { b: Pick<Primer,"parts"|"output">; label?:string }) {
+export function Diagram({
+  b,
+  label = "Read the code",
+}: {
+  b: Pick<Primer, "parts" | "output">;
+  label?: string;
+}) {
   const [active, pick] = useState(0),
     [spaces, toggle] = useState(false);
   const part = b.parts[active];
@@ -103,7 +109,11 @@ export function Diagram({ b, label="Read the code" }: { b: Pick<Primer,"parts"|"
 
 // Share the exact opening with every later lesson. The concept comes
 // before any sample code, input, setup or interactive diagram.
-export function LessonIntroduction({ b }: { b: Pick<Primer, "goal" | "idea"> }) {
+export function LessonIntroduction({
+  b,
+}: {
+  b: Pick<Primer, "goal" | "idea">;
+}) {
   return (
     <>
       <h2>{b.goal}</h2>
@@ -234,20 +244,36 @@ export function Beginner({
           <Rich s={b.tryIt} />
         </p>
         <Output label="Original output" value={b.output} />
-        {l.python?.workspace ? <PracticeFiles id={id} initial={l.demo} code={code} log={log} save={save} onGrade={()=>record(true)} write={(v)=>{write(v);save(draft,v);record(false)}}/> : <LabEditor
-          key={id}
-          lineTools={!!l.python}
-          simple
-          code={l.demo}
-          draft={code}
-          write={(v) => {
-            write(v);
-            save(draft, v);
-            record(false);
-          }}
-          filename="practice.py"
-          onGrade={() => record(true)}
-        />}
+        {l.python?.workspace ? (
+          <PracticeFiles
+            id={id}
+            initial={l.demo}
+            code={code}
+            log={log}
+            save={save}
+            onGrade={() => record(true)}
+            write={(v) => {
+              write(v);
+              save(draft, v);
+              record(false);
+            }}
+          />
+        ) : (
+          <LabEditor
+            key={id}
+            lineTools={!!l.python}
+            simple
+            code={l.demo}
+            draft={code}
+            write={(v) => {
+              write(v);
+              save(draft, v);
+              record(false);
+            }}
+            filename="practice.py"
+            onGrade={() => record(true)}
+          />
+        )}
         {ran && (
           <small>
             Compare your result with the original above. You can keep
@@ -273,8 +299,9 @@ export function Beginner({
         <Sources refs={b.refs} />
         <h3>Up next · Two checks</h3>
         <p>
-          First read a fresh example. Then {l.python ? "work on a program" : "fix a short program"} in the editor.
-          Your practice changes stay here.
+          First read a fresh example. Then{" "}
+          {l.python ? "work on a program" : "fix a short program"} in the
+          editor. Your practice changes stay here.
         </p>
         <button className="primary advance" onClick={() => go(2)}>
           Start challenge <ArrowRight size={17} />
@@ -293,8 +320,8 @@ export function EditCheck({
   log,
   save,
 }: {
-  log?:Log;
-  save?:(key:string,value:unknown)=>void;
+  log?: Log;
+  save?: (key: string, value: unknown) => void;
   l: Lab;
   tutor: React.ReactNode;
   code?: string;
@@ -320,46 +347,73 @@ export function EditCheck({
       <p>
         <Rich s={b.change} />
       </p>
-      {l.python ? <PythonExample lesson={l.python} /> : input && (
-        <>
-          <h3>Inputs supplied by the lab</h3>
-          <pre>
-            {Object.entries(input)
-              .map(([k, v]) => k + " = " + JSON.stringify(v))
-              .join("\n")}
-          </pre>
-          <small>
-            These names are already available. The remaining checks change their
-            values.
-          </small>
-        </>
+      {l.python ? (
+        <PythonExample lesson={l.python} />
+      ) : (
+        input && (
+          <>
+            <h3>Inputs supplied by the lab</h3>
+            <pre>
+              {Object.entries(input)
+                .map(([k, v]) => k + " = " + JSON.stringify(v))
+                .join("\n")}
+            </pre>
+            <small>
+              These names are already available. The remaining checks change
+              their values.
+            </small>
+          </>
+        )
       )}
       <Output
         value={b.target}
         label={
-          l.python?.checks[0].observation ?? (l.python?.checks[0].raises ? "Expected error for this input" : l.python?.checks[0].call ? "Required return value for the first example" : input ? "Required output for the first input" : "Required output")
+          l.python?.checks[0].observation ??
+          (l.python?.checks[0].raises
+            ? "Expected error for this input"
+            : l.python?.checks[0].call
+              ? "Required return value for the first example"
+              : input
+                ? "Required output for the first input"
+                : "Required output")
         }
       />
       <p>
         Make your edit below. Tap <b>Run tests</b> to check{" "}
-        {l.python?.checks[0].observation ? "your files" : input || l.python ? "every input" : "the code and its output"}.
+        {l.python?.checks[0].observation
+          ? "your files"
+          : input || l.python
+            ? "every input"
+            : "the code and its output"}
+        .
       </p>
-      {l.python && log && save ? <PythonEditor lesson={l.python} code={code} change={change} finish={finish} log={log} save={save} /> : <LabEditor
-        key={b.key}
-        simple
-        code={b.starter}
-        draft={code}
-        write={change}
-        filename="challenge.py"
-        judge={(v) => checkEdit(b, v)}
-        onGrade={(out, src) => {
-          if (out.trim() === "PASS")
-            finish({ code: src, checks: b.cases?.length ?? 1 });
-        }}
-      />}
+      {l.python && log && save ? (
+        <PythonEditor
+          lesson={l.python}
+          code={code}
+          change={change}
+          finish={finish}
+          log={log}
+          save={save}
+        />
+      ) : (
+        <LabEditor
+          key={b.key}
+          simple
+          code={b.starter}
+          draft={code}
+          write={change}
+          filename="challenge.py"
+          judge={(v) => checkEdit(b, v)}
+          onGrade={(out, src) => {
+            if (out.trim() === "PASS")
+              finish({ code: src, checks: b.cases?.length ?? 1 });
+          }}
+        />
+      )}
       <details className="steps">
         <summary>Need a hint?</summary>
-        <p>{l.python?.hint??b.hint}</p>
+        <p>{l.python?.hint ?? b.hint}</p>
       </details>
       {tutor}
       <Grammar />
