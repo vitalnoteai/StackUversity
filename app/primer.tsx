@@ -99,6 +99,19 @@ export function Diagram({ b, label="Read the code" }: { b: Pick<Primer,"parts"|"
   );
 }
 
+// Share the exact opening with every later lesson. The concept comes
+// before any sample code, input, setup or interactive diagram.
+export function LessonIntroduction({ b }: { b: Pick<Primer, "goal" | "idea"> }) {
+  return (
+    <>
+      <h2>{b.goal}</h2>
+      <p>
+        <Rich s={b.idea} />
+      </p>
+    </>
+  );
+}
+
 export function Beginner({
   l,
   id,
@@ -144,10 +157,7 @@ export function Beginner({
             <Code2 /> Python grammar ·{" "}
             {b.key === "read" ? "Start here" : "Learn"}
           </div>
-          <h2>{b.goal}</h2>
-          <p>
-            <Rich s={b.idea} />
-          </p>
+          <LessonIntroduction b={b} />
           <Diagram b={b} />
           {b.key === "read" && (
             <div className="first-road">

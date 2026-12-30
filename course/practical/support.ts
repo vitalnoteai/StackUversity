@@ -9,6 +9,7 @@ export const support: Module[] = [
         tool: "mcp",
         title: "Discover the tools a server offers",
         goal: "Read a tool name and its required input before calling it.",
+        idea: "The Model Context Protocol lets an app ask a connected server what tools it offers. Think of `listTools()` as reading a menu. Each entry names an action and describes its inputs. The `required` list tells the client what it must supply when it eventually requests that action.",
         why: "Model Context Protocol, or MCP, gives a client a standard way to discover and call tools. The training client has already connected to one server. listTools returns a list of descriptors. Each inputSchema describes the named fields the tool accepts.",
         parts: [
           [
@@ -80,6 +81,7 @@ export const support: Module[] = [
         tool: "mcp",
         title: "Retrieve a document by ID",
         goal: "Call the advertised tool and extract its text content.",
+        idea: "Once a client knows a tool’s name and inputs, it can ask the server to run it. An MCP call pairs that name with an `arguments` object. The reply can contain several pieces of content. In this exercise the first piece holds the text returned by the lookup.",
         why: "The client accepts a tool name and an arguments object shaped by the schema. The training server replies with a list of content blocks. A text block includes a text field. Our lookup tool returns the word Missing when a document ID does not exist.",
         parts: [
           [
@@ -164,6 +166,7 @@ export const support: Module[] = [
         tool: "mcp",
         title: "Distinguish missing evidence from a failed tool",
         goal: "Recover from an unavailable source without inventing an answer.",
+        idea: "A lookup can find a note, finish without a match, or fail before it has an answer. Those outcomes need different messages. A missing note tells you something about the collection. A failed connection leaves the answer unknown, so give the visitor a way to try again.",
         why: "A completed lookup can report that a source is missing. A failed call tells us nothing about the source. Use try and catch to offer a retry only when the tool fails. Return a citation only with successfully retrieved content.",
         parts: [
           [
@@ -258,6 +261,7 @@ export const support: Module[] = [
         tool: "js",
         title: "Match a paraphrased question",
         goal: "Use the supplied embedding and similarity helpers to find a candidate note.",
+        idea: "People can ask about the same subject using different words. An embedding turns a question into a list of numbers that represents its meaning in this exercise. Compare the visitor’s list with the list for each saved question. The strongest score gives you a candidate to check against your minimum.",
         why: "Our small local model represents six groups of related words as numbers. For example, invite and invitation topics share a position. similarity compares the direction of the vectors. A complete match is near 1. Partial or unrelated matches score less. This model only understands the listed vocabulary.",
         parts: [
           [
@@ -352,6 +356,7 @@ export const support: Module[] = [
         tool: "react",
         title: "Show a response after a tool call",
         goal: "Update the screen when an asynchronous action finishes or fails.",
+        idea: "A lookup button starts work that can finish later. While the app waits, its old answer may belong to a different question. Clear that result when a new request starts, then update the screen according to what comes back. A failed request and a completed search with no match need different feedback.",
         why: "A button can call an async function. Start with a progress message. Use await to read the tool result. Update the displayed answer after the promise resolves. If a call fails, catch it and offer a retry so the screen does not stay stuck.",
         parts: [
           [
@@ -428,6 +433,7 @@ export const support: Module[] = [
         tool: "js",
         title: "Check a candidate against reviewed questions",
         goal: "Reject a misleading match even when a keyword score is high.",
+        idea: "Two questions can look very similar while asking for different facts. For example, an export guide might mention file types and say nothing about refunds. This assistant keeps an approved list of questions for each note. Normalizing spaces and case lets it compare the whole question with that list.",
         why: "The training model ignores words outside its vocabulary. An export question that also asks about refunds can score highly, even though the source never mentions refunds. For this limited assistant the team approved a small list of phrasings. Verify that the candidate supports the whole normalized question.",
         parts: [
           [
@@ -504,6 +510,7 @@ export const support: Module[] = [
         tool: "react",
         title: "Build a support assistant that cites its sources",
         goal: "Connect a local question matcher to a source lookup and a response screen.",
+        idea: "A support assistant needs to find a likely note, check that it answers the whole question and retrieve the actual text. Each step can fail in a different way. A similarity score helps select a candidate, the approved questions establish what it covers, and a successful lookup supplies the words to cite.",
         why: "A local model ranks candidates. A separate check decides whether the stored note actually supports the whole request. Only then should the app fetch the answer. A missing record and a tool failure need different messages. Never keep the previous answer after a failed search.",
         parts: [
           [

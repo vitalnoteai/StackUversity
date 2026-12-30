@@ -9,6 +9,7 @@ export const containers: Module[] = [
         tool: "docker",
         title: "Build a local image",
         goal: "Choose a recipe, a name and a folder to package together.",
+        idea: "A Docker image packages a program and the files it needs to run. A Dockerfile gives the build instructions. In `docker build -t stock:v1 .`, `-t` gives the image a name and version tag. The final dot supplies the current folder’s files, so your starting folder matters.",
         why: "An image is a reusable snapshot. The Dockerfile describes the build. In this exercise the file copies app.py from the build folder. A tag is the name you can use again to run this build.",
         fields: [
           [
@@ -63,6 +64,7 @@ export const containers: Module[] = [
         tool: "docker",
         title: "Reach a running container",
         goal: "Map a port on your computer to the port inside the image.",
+        idea: "A container is a running instance of an image. An app inside it listens on a numbered port. To reach it from your computer, publish a connection between two ports. In `127.0.0.1:8080:8000`, the browser uses port 8080 on this computer and Docker forwards traffic to port 8000 inside.",
         why: "A container is a running copy of an image. Publishing a port forwards requests from the host computer into it. The stock image listens on port 8000 inside the container. Bind 127.0.0.1 to keep this training endpoint local.",
         fields: [
           [
@@ -134,6 +136,7 @@ export const containers: Module[] = [
         tool: "compose",
         title: "Connect two containers",
         goal: "Use a service name to find a database on the Compose network.",
+        idea: "Docker Compose starts related services together. Each service has its own idea of `localhost`, which means “this container.” To reach the database from the API container, use the database service’s name and the port it listens on inside the network. The host computer may use a different port.",
         why: "Compose reads a file describing cooperating services. The supplied file starts an api and a database on one network. Inside api, localhost means api itself. The database is reachable by its service name on its internal port.",
         fields: [
           [
@@ -203,6 +206,7 @@ export const containers: Module[] = [
         tool: "compose",
         title: "Keep data between starts",
         goal: "Mount storage at the location used by the database.",
+        idea: "A container can be replaced during an update. A volume stores data independently of that container. Mount the volume at the folder where the database actually writes its files. When the replacement starts, attach the same named volume at the same location and check for the earlier records.",
         why: "The training database stores its files under /data. Replacing a container removes its own writable layer. A named volume keeps its contents independently. The lab writes a count, replaces a database container and reads the count back.",
         fields: [
           [

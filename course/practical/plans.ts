@@ -9,6 +9,7 @@ export const plans: Module[] = [
         tool: "linear",
         title: "Make a bug report reproducible",
         goal: "Record which team is affected and how a teammate can see the problem.",
+        idea: "A good bug report lets a teammate see the same problem you saw. In Linear, an issue keeps that report in one place. Name the affected account and screen, describe the actions someone can repeat, then separate what appeared from what should have appeared. That difference defines the bug.",
         why: "A Linear issue gives an engineering team a shared record of work. Use a specific title, a reproducible sequence, the observed result and the expected result. In this test app, saving a plan works, but reloading Billing shows the old label.",
         fields: [
           [
@@ -102,6 +103,7 @@ export const plans: Module[] = [
         tool: "linear",
         title: "Link and verify the fix",
         goal: "Close an issue only when the original steps pass.",
+        idea: "Each Linear issue has an ID so people can follow a report from the first complaint to the change that fixed it. Linking the code change makes that connection visible. Before closing the issue, repeat the original steps and compare the result with what the customer expected.",
         why: "The team assigned BILL-18 to the wrong-plan issue and BILL-19 to a color issue. Include the issue ID in the pull request so the next person can find the change. Repeating the original steps tests what the customer reported.",
         fields: [
           [
@@ -161,6 +163,7 @@ export const plans: Module[] = [
         tool: "js",
         title: "Check a role inside the chosen team",
         goal: "Find the role that belongs to this user and this team together.",
+        idea: "A person can manage billing for one team and be a regular member of another. The role belongs to the membership that connects a person to a team. Check both values together when finding that membership. If the pair is missing, there is no role to grant access.",
         why: "A software service can host several customer organizations. A person might administer one team and be a regular member of another. Array.find returns the first record that meets the condition, or undefined when none matches. Match both identifiers before granting access.",
         parts: [
           [
@@ -252,6 +255,7 @@ export const plans: Module[] = [
         tool: "js",
         title: "Change one subscription",
         goal: "Update the selected team without modifying any other customer.",
+        idea: "Imagine two companies sharing one dashboard. Changing one subscription should leave both companies’ usage records intact. With nested JavaScript objects, copy the collection, then copy the selected team and replace just its plan. Each copy preserves the fields you intend to keep at that level.",
         why: "The training app uses a record keyed by the team ID. Spreading the outer object keeps other teams. Spreading the inner team keeps its name and usage. Replace only the plan in that copy. This mirrors an update filtered by team ID.",
         parts: [
           [
@@ -335,6 +339,7 @@ export const plans: Module[] = [
         tool: "stripe",
         title: "Start a recurring test plan",
         goal: "Associate a recurring checkout with one team and seat count.",
+        idea: "A subscription charges a customer again at an agreed interval. For a team plan, the recurring price sets the cost and interval for one seat, and the quantity tells Stripe how many seats to bill. A team reference helps the store match a later payment update to the right customer.",
         why: "In the subscription exercise the server selects a recurring price and mode subscription. The hosted session starts the process. The server still waits for the appropriate verified billing event before granting features. The team reference ties the event to the selected account.",
         parts: [
           [
@@ -413,6 +418,7 @@ export const plans: Module[] = [
         tool: "stripe",
         title: "Honor a paid period after cancellation",
         goal: "Calculate access before, at and after the end of a paid period.",
+        idea: "Scheduling a cancellation lets a customer keep the time they have already paid for. The app needs today’s date and the first day without access. If that day is 30, the member still has access on day 29. A renewing plan follows a different rule because no cancellation is scheduled.",
         why: "This store lets a team cancel renewal and keep paid access until the next billing boundary. The billing adapter provides the plan, a cancelAtEnd flag and an endDay. The first unpaid day is endDay. For this exercise the service uses whole days and has already processed any renewal events.",
         parts: [
           [
@@ -502,6 +508,7 @@ export const plans: Module[] = [
         tool: "js",
         title: "Enforce a paid feature on the server",
         goal: "Require an active subscription and a member of that team.",
+        idea: "A paid feature may have two conditions. The team needs a plan that includes it and the person asking must belong to that team. `&&` requires both checks to succeed. Once they do, a usage count of zero is a perfectly valid result for a new team.",
         why: "An entitlement is a rule about which features a subscription includes. Here a member of an active Pro team can export its usage. Only an admin can manage billing. Apply the rule when handling the request, even if a button is hidden on the screen.",
         parts: [
           [
@@ -575,6 +582,7 @@ export const plans: Module[] = [
         tool: "react",
         title: "Show account usage on a dashboard",
         goal: "Keep an accessible chart tied to the selected team’s numbers.",
+        idea: "A meter shows how much of a known allowance has been used. Three reports out of ten fill less of the bar than three out of four. Give the meter the team’s current count and its own limit, then put the numbers and team name in the label so everyone can read them.",
         why: "A meter shows a numeric value within a known range. The quota is the upper bound. Its value comes from usage. A visible label includes both numbers so people can read the result without judging bar length or color.",
         parts: [
           [

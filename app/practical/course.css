@@ -183,6 +183,19 @@
 .practical-page .celebration .steps {
   text-align: left;
 }
+.practical-page .learn > p code,
+.practical-page .lesson-reminder code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.practical-page .lesson-reminder p {
+  margin: 0.5rem 0;
+  line-height: 1.6;
+  max-width: 78ch;
+}
+.practical-page .lesson-reminder .earlier {
+  margin: 0.5rem 0 0;
+}
 .earlier {
   margin: 12px 0 20px;
 }

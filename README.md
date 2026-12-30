@@ -4,10 +4,10 @@ Learn software and AI engineering through ten projects. The [course map](CURRICU
 
 ## Where to begin
 
-Choose **Continue quest** for the first unfinished level. The first 24 Python lessons retain their original screens, progress and drafts. Level 25 starts with a loop over a list of tasks. The next 249 lessons and ten projects bring the total to 283 checkpoints.
+Choose **Continue quest** for the first unfinished level. The first 24 Python lessons retain their original screens, progress and drafts. Level 25 starts with a loop over a list of tasks. Levels 25–283 include 249 lessons and ten projects.
 
-1. **Learn** how the parts of a worked example fit together. Compare what happens when one thing changes.
-2. **Practice** in a separate workspace. Run or try the example, change it, inspect the result and reset at any time.
+1. **Learn** starts with a plain-language explanation directly under the goal. Then explore the parts of a worked example and compare what happens when one thing changes.
+2. **Practice** in a separate workspace. Run or try the example, change it, inspect the result and reset at any time. From level 25, the opening explanation stays visible above practice and challenges.
 3. **Challenge** yourself to predict a fresh result, then make and test a change. Open **Review earlier lessons** for a refresher without leaving the editor.
 
 Search **Skills** to preview future lessons and download a practice package. Previews earn no credit. **Practice** schedules reviews. **Portfolio** keeps the source and a runnable download of each passed project. **Electives & earlier work** preserves the previous program and Studio, including existing records. Earlier post-introduction passes do not skip the new challenges.

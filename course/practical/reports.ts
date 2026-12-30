@@ -9,6 +9,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Print every task in a list",
         goal: "Repeat a line once for each item, even when the list changes.",
+        idea: "A loop repeats an instruction for each item in a list. Read `for task in tasks:` as “take one item from `tasks` and call it `task`.” The indented line runs once with `\"Call\"`, then once with `\"Email\"`. An empty list gives the loop nothing to do.",
         why: "In lesson 20 you selected one position. A loop visits every position for you. Use it when the number of tasks can change.",
         parts: [
           [
@@ -79,6 +80,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Count visits to a loop",
         goal: "Keep a running total and display it once.",
+        idea: "A counter is a variable that keeps a running total. Set it to zero before the loop. Each time Python reaches `count = count + 1`, it reads the old value, adds one and saves the new value. A line back at the left edge runs after the loop finishes.",
         why: "A counter is a name holding the total so far. Set it up before the loop. After the loop the counter holds the final total.",
         parts: [
           [
@@ -152,6 +154,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Count only open tasks",
         goal: "Make one decision on each visit.",
+        idea: "A loop decides how often to look. An `if` inside it decides which items count. Follow `open`, `done`, `open` in order. The total goes from zero to one, stays at one, then reaches two. The extra indentation puts the addition inside the decision.",
         why: "A loop answers how often to look. An if statement answers whether this particular item should count. Combine the two by indenting the decision inside the loop.",
         parts: [
           [
@@ -222,6 +225,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Return after the final visit",
         goal: "Turn the count into a reusable function.",
+        idea: "A function can do several pieces of work before giving back one answer. Python leaves the function as soon as it reaches `return`. To count a whole list, let the loop finish first. Line up `return` with `for` so it also runs when the list is empty.",
         why: "A return statement ends the whole function immediately. Its indentation decides whether the caller receives a partial count or a finished answer.",
         parts: [
           [
@@ -308,6 +312,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Read a field from each record",
         goal: "Use a dictionary key inside a loop.",
+        idea: "A record keeps facts about one thing together. Here each task is a dictionary with a `name` and a `state`. When the loop reaches a new dictionary, `task[\"name\"]` reads the name from that particular task. Changing the key lets you read a different fact from the same record.",
         why: "A task has both a title and a status. Keep related fields in one dictionary, then place the dictionaries in a list.",
         parts: [
           [
@@ -376,6 +381,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Make a short task report",
         goal: "Combine a field lookup, a decision and a count.",
+        idea: "A report often needs both detail and a total. Decide whether a row belongs in the report once, then print its name and increase the count inside that same `if` block. Place the total after the loop so it appears just once, even if no rows qualified.",
         why: "A useful report shows the names that need attention and one total. Keep the display and the count inside the same decision so they describe the same set of records.",
         parts: [
           [
@@ -462,6 +468,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Clean a status before comparing it",
         goal: "Remove unwanted space around text.",
+        idea: "Text copied from a form can contain spaces you barely notice. Python treats `\" open \"` and `\"open\"` as different strings. Calling `.strip()` gives you a new string with whitespace removed at both ends. Spaces between words, like the one in `\"Call Sam\"`, stay in place.",
         why: "A person may enter a space after a status. An exact comparison sees that space. The strip method returns a new string with whitespace removed at the two ends.",
         parts: [
           [
@@ -523,6 +530,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Separate fields on a line",
         goal: "Split a simple text record into an ordered list.",
+        idea: "A separator marks where one field ends and the next begins. In `\"Pack|open\"`, the vertical bar separates the task from its status. Calling `.split(\"|\")` produces a list with two strings. Index `0` selects the task and index `1` selects the status. You can clean either string with `.strip()`.",
         why: "A separator marks the boundary between pieces. Here a vertical bar separates two fields. When a format permits quotes or commas inside fields, use a format reader instead.",
         parts: [
           ['line = "Pack|open"\n', "Record", "The input is one string."],
@@ -580,6 +588,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Collect the names that match",
         goal: "Build a list by appending one item at a time.",
+        idea: "Use a list when you want to keep the items themselves. Start with `[]` and call `names.append(value)` to add one item at the end. After adding Book and then Walk, both names remain in that order. Put the empty list before the loop so each visit builds on the last.",
         why: "A list can grow. Start with empty brackets. Each append adds the supplied value to the end. A repeated name still gets its own place.",
         parts: [
           [
@@ -649,6 +658,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Read one line at a time",
         goal: "Understand a line break inside a string.",
+        idea: "A text file can arrive as one long string containing several lines. The characters `\\n` in a Python string represent a line break. Calling `.splitlines()` gives you one string per line. A loop can then read each line and split its fields separately.",
         why: "A backslash followed by n inside quotes represents one line break. The two characters in the source produce a single character in memory. splitlines turns a whole document into records.",
         parts: [
           [
@@ -711,6 +721,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Join lines for a report",
         goal: "Combine a list of strings using one separator.",
+        idea: "When you have several strings and want one report, choose what belongs between them. In `\"\\n\".join(names)`, the line break is the separator and `names` supplies the pieces. Two names need one separator. A single name comes through unchanged.",
         why: "Writing a report is easier when a single string holds all the lines. The join method is called on the separator. It places the separator between adjacent items.",
         parts: [
           ['names = ["Call", "File"]\n', "Input", "Both entries are text."],
@@ -768,6 +779,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Add a count to a heading",
         goal: "Find the length of a list and make a text label.",
+        idea: "`len` counts the items in a list. Its answer is a number, so you can use it in calculations. To attach that number to a heading with `+`, turn it into text using `str`. The space after `\"Open\"` has to be part of the heading you build.",
         why: "len counts entries. str turns an integer into text. The plus sign joins two strings directly, so any space in the heading must be intentional.",
         parts: [
           ['names = ["Pay", "File"]\n', "Names", "The list has two entries."],
@@ -831,6 +843,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Open a text file by its path",
         goal: "Read a file in the project folder.",
+        idea: "A file name points to something stored on disk. `from pathlib import Path` makes Python’s path tool available. `Path(\"today.txt\")` describes where to look, and `read_text()` opens that file and returns its contents as one string. Reading the file lets the same program work with tomorrow’s list.",
         why: "A path tells Python where a file lives. A short name starts in the working directory. The lab gives each run its own folder. The standard pathlib module comes with Python.",
         parts: [
           [
@@ -895,6 +908,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Write a new report",
         goal: "Save a string and read the file back.",
+        idea: "Printing a message shows it for this run. Saving it to a file lets someone open it later. Pick the destination with `Path`, then give `write_text` the string to store. This replaces any text already there, so check the destination before writing. Read it back to verify the result.",
         why: "write_text stores a string at a path. It replaces an existing file at that path. Our disposable folder lets you compare the saved result with the screen safely.",
         parts: [
           [
@@ -964,6 +978,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Recover from a missing file",
         goal: "Catch one expected error and show a helpful message.",
+        idea: "A missing file and an empty file need different handling. Reading an empty file returns an empty string. Reading a missing file raises `FileNotFoundError`. Put the read inside `try` and the response to that specific error inside `except`. Only a missing file should trigger that response.",
         why: "A try block groups an operation that might fail. If the named error occurs, Python goes to the matching except block. The script can continue after that block.",
         parts: [
           [
@@ -1036,6 +1051,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Read names from a CSV file",
         goal: "Use a header row to turn text into dictionaries.",
+        idea: "CSV stores rows of data with commas between fields. A name such as `\"Lee, Sam\"` contains its own comma, so splitting at every comma would break the name. Python’s `csv.DictReader` understands the quotes and uses the first row as keys for the fields in each later row.",
         why: "CSV stands for comma-separated values. The first row names the columns. A quoted field can contain a comma. Python’s csv module handles the boundary so a name like Lee, Sam stays together.",
         parts: [
           [
@@ -1115,6 +1131,7 @@ export const reports: Module[] = [
         tool: "python",
         title: "Write a check that can fail",
         goal: "Turn an expectation into a repeatable test.",
+        idea: "A test compares what a program actually did with what you expected. Write `assert` followed by a condition. If the condition is true, Python continues. If it is false, Python raises `AssertionError` at that line. Choose a small input whose answer you can work out yourself.",
         why: "assert asks Python to check a statement. If it is true, execution continues. If it is false, an AssertionError identifies a failed expectation.",
         parts: [
           [
@@ -1190,6 +1207,7 @@ export const reports: Module[] = [
         tool: "pytest",
         title: "Make pytest discover a test",
         goal: "Write a named test with a meaningful assertion.",
+        idea: "A test function gives one check a name. Put the setup and the `assert` inside a function whose name starts with `test_`. A test runner such as pytest can find and call it. In this example you can see the call yourself. A useful test catches a wrong answer as well as accepting a correct one.",
         why: "A test runner finds and calls tests for you. In a file such as test_report.py, pytest looks for functions beginning with test_. Write a small input and compare the result with the behavior you want.",
         parts: [
           [

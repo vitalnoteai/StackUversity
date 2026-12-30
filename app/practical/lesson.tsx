@@ -22,7 +22,7 @@ import {
   type Lesson,
 } from "../../course/practical/model";
 import { Journey, Rich, Sources } from "../teaching";
-import { Diagram, Output } from "../primer";
+import { Diagram, LessonIntroduction, Output } from "../primer";
 import { useLessonStep } from "../lesson-step";
 import { Editor } from "../editor";
 import { Focus } from "../focus";
@@ -63,9 +63,7 @@ function EarlierLessons({ node }: { node: Step }) {
             </button>
             {open && (
               <div className="basics">
-                <p>
-                  <Rich s={b.why} />
-                </p>
+                <LessonIntroduction b={b} />
                 {step.lesson?.context && (
                   <p>
                     <Rich s={step.lesson.context} />
@@ -87,6 +85,10 @@ function EarlierLessons({ node }: { node: Step }) {
                       : "Read the code"
                   }
                 />
+                <h3>Why it works</h3>
+                <p>
+                  <Rich s={b.why} />
+                </p>
                 <button className="link" onClick={() => select("")}>
                   Close example
                 </button>
@@ -98,7 +100,15 @@ function EarlierLessons({ node }: { node: Step }) {
     </details>
   );
 }
-function Learn({ l, go }: { l: Lesson; go: (n: number) => void }) {
+function Learn({
+  l,
+  go,
+  node,
+}: {
+  l: Lesson;
+  go: (n: number) => void;
+  node: Step;
+}) {
   const [alter, show] = useState(true);
   const panel = l.lab.kind === "workbench";
   return (
@@ -108,7 +118,7 @@ function Learn({ l, go }: { l: Lesson; go: (n: number) => void }) {
           <Code2 />
           {tools[l.tool].name} · Learn
         </div>
-        <h2>{l.goal}</h2>
+        <LessonIntroduction b={l} />
         {l.context && (
           <p>
             <Rich s={l.context} />
@@ -154,6 +164,7 @@ function Learn({ l, go }: { l: Lesson; go: (n: number) => void }) {
           <b>Where you’ll use it</b>
           <p>{tools[l.tool].again}</p>
         </div>
+        <EarlierLessons node={node} />
         <button className="primary advance" onClick={() => go(1)}>
           <Play size={16} />
           Open the practice {panel ? "workspace" : "editor"}
@@ -308,9 +319,17 @@ export function PracticalLesson({
             </details>
           )}
           <Journey part={part} go={go} />
-          <EarlierLessons node={node} />
+          {part !== 0 && (
+            <div className="py-note lesson-reminder">
+              <strong>{l.goal}</strong>
+              <p>
+                <Rich s={l.idea} />
+              </p>
+              <EarlierLessons node={node} />
+            </div>
+          )}
           {part === 0 ? (
-            <Learn l={l} go={go} />
+            <Learn l={l} go={go} node={node} />
           ) : part === 1 ? (
             <div className="split workbook basics">
               <section className="card learn">

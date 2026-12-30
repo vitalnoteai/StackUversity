@@ -9,6 +9,7 @@ export const schedule: Module[] = [
         tool: "supabase",
         title: "Resume or sign in again",
         goal: "Use the current session to decide which page to show.",
+        idea: "Imagine refreshing a booking page after signing in. A session is the information the app keeps so it can recognize you on the next visit. The client can check whether that information exists before choosing a screen. When the session is missing, there is no user ID to read.",
         why: "A session lets the training client remember a sign-in between visits. getSession reports its latest local state. If there is no session, route the visitor to sign in. The database still makes permission decisions separately.",
         parts: [
           [
@@ -91,6 +92,7 @@ export const schedule: Module[] = [
         tool: "js",
         title: "Check ownership and admin access",
         goal: "Allow only the owner or the assigned staff member to manage a reservation.",
+        idea: "Signing in tells the app who is here. Authorization decides what that person may do. A booking can give its owner permission and make a separate exception for staff. With `||`, either condition can grant access. A visitor without an account fails the check before either condition is tested.",
         why: "The server supplies a trusted account with an ID and a role. The booking has an owner ID. A strict equality check matches their values. The || operator allows either of two true conditions. Return false for visitors before reading any properties.",
         parts: [
           [
@@ -170,6 +172,7 @@ export const schedule: Module[] = [
         tool: "js",
         title: "Tell when two times are the same",
         goal: "Convert a time with a clear offset to one shared UTC value.",
+        idea: "A reservation occupies one moment even when two screens show different local times. At an offset of `-05:00`, nine in the morning is two in the afternoon in UTC. Let `Date` read the offset and use `toISOString()` to put both dates on the same clock before comparing them.",
         why: "People can describe the same moment with different clocks. An ISO date has year, month and day, then T and the time. An offset such as -05:00 means the local clock is five hours behind UTC. A Z means UTC. new Date reads that instant and toISOString returns one standard UTC representation.",
         parts: [
           [
@@ -248,6 +251,7 @@ export const schedule: Module[] = [
         tool: "js",
         title: "Choose a location without a map",
         goal: "Keep booking available when a map cannot locate the customer.",
+        idea: "A fallback gives someone another way to finish when a map has no selection. JavaScript reads `||` from left to right and stops at the first usable value here. `trim()` removes spaces at both ends, so an entry made only of spaces becomes empty and the next choice gets a turn.",
         why: "A map can return a selected place, a visitor can decline location access, or the provider can fail. Treat the unavailable result as null. A manual entry lets people finish. The first nonempty string in an || chain becomes the result.",
         parts: [
           [
@@ -314,6 +318,7 @@ export const schedule: Module[] = [
         tool: "oauth",
         title: "Ask for calendar access",
         goal: "Request only the permissions needed for an optional integration.",
+        idea: "A calendar holds more information than a booking app usually needs. With OAuth, the customer can grant permission for a specific action. That permission is called a scope. Reading free times and adding an event are separate actions, so start by deciding which one the customer asked for.",
         why: "OAuth lets someone authorize an app to use part of a separate account. A scope describes what that app may do. The training calendar offers free.busy to read availability and event.write to create events. These are fictional scope names.",
         fields: [
           [
@@ -373,6 +378,7 @@ export const schedule: Module[] = [
         tool: "oauth",
         title: "Respect a declined connection",
         goal: "Keep the local booking when calendar permission is denied.",
+        idea: "Connecting an account gives the customer a choice. Your code waits for that choice, reads the permission result and decides whether it can continue. An early `return` ends the function immediately. That lets a declined request produce a helpful message without making a calendar change.",
         why: "An optional calendar connection happens after the booking succeeds. The supplied client performs authorization. Read its result before adding an event. Declining should leave the calendar untouched and allow another attempt.",
         parts: [
           [
@@ -460,6 +466,7 @@ export const schedule: Module[] = [
         tool: "js",
         title: "Send one confirmation for a saved booking",
         goal: "Prepare an email only when a reservation succeeded.",
+        idea: "A confirmation makes a promise to the customer that a booking exists. Wait for the save result before preparing it. An outbox holds messages ready to send, with a recipient and a body for each one. A failed save should leave the outbox exactly as it was.",
         why: "A booking can fail after the form was filled. Use the stored result to compose a confirmation for the correct recipient. A training outbox collects messages in an array so you can inspect them without sending real mail.",
         parts: [
           [
@@ -538,6 +545,7 @@ export const schedule: Module[] = [
         tool: "js",
         title: "Run a background job",
         goal: "Process the oldest pending job and leave the others waiting.",
+        idea: "A queue is a waiting line for work. New jobs join at the back, and a worker takes the oldest one from the front. In JavaScript, `shift()` returns the first item and removes it from the array. Check the length first so the worker can recognize an empty line.",
         why: "A queue holds work that can happen after a request returns. In this simple first-in, first-out queue, push adds to the back and shift removes the first entry. A worker is the process that takes a job and performs it.",
         parts: [
           [
@@ -613,6 +621,7 @@ export const schedule: Module[] = [
         tool: "redis",
         title: "Cache availability briefly",
         goal: "Store a value under a key and let it expire automatically.",
+        idea: "A cache keeps a quick copy of a value under a name called a key. Availability changes, so Redis can give the copy a lifetime in seconds. With `EX 10`, a read after four seconds finds the value. Once ten seconds have passed, the copy has expired.",
         why: "Redis can keep a quick copy of an expensive result. SET slots:A free EX 10 means store free under slots:A for ten seconds. GET reads a matching key. When time runs out, the next request has to consult the booking database again.",
         fields: [
           [
@@ -682,6 +691,7 @@ export const schedule: Module[] = [
         tool: "redis",
         title: "Remove a stale result",
         goal: "Invalidate only the room whose availability changed.",
+        idea: "A cached answer can become wrong before its timer runs out. If someone books a room, the database now says busy while the cached copy may still say free. Deleting the changed room’s key with `DEL` forces a fresh lookup and leaves the other rooms’ copies available.",
         why: "At first both rooms are cached as free. A successful booking changes the database to busy. DEL removes one key so its next lookup reads the new value from the database. Other rooms can still use their copies.",
         fields: [
           [
@@ -753,6 +763,7 @@ export const schedule: Module[] = [
         tool: "actions",
         title: "Start a GitHub Actions workflow",
         goal: "Choose which repository event runs the booking checks.",
+        idea: "GitHub Actions can start work automatically when something happens to a repository. A workflow is a file that names the event to watch and the work to run. The `on` setting acts like a filter. Opening a pull request and pushing a commit are different kinds of events.",
         why: "A workflow is a YAML file under .github/workflows. The on setting chooses an event. pull_request can run when a proposed change opens or updates. push handles changes sent to a branch. This training workflow already contains a job named booking.",
         fields: [
           [
@@ -817,6 +828,7 @@ export const schedule: Module[] = [
         tool: "actions",
         title: "Stop a broken change",
         goal: "Run the existing test script in a pull request job.",
+        idea: "A test can catch a change that lets two people reserve the same room. To run that check consistently, a GitHub Actions job starts with a clean copy of the project, installs the versions recorded in its lockfile, then runs the test command. Each step depends on the one before it.",
         why: "The supplied job already checks out the code and sets up Node. Its steps run in order. A line starting with - run: executes a command. npm ci installs the locked dependencies. npm test runs the booking tests. A failed required check prevents this training change from merging.",
         fields: [
           [
@@ -880,6 +892,7 @@ export const schedule: Module[] = [
         tool: "railway",
         title: "Configure a staging deployment",
         goal: "Set a public display value and restart the correct environment.",
+        idea: "The same program can display different labels in a test environment and a live one. An environment variable is a named setting the program reads when it starts. Railway keeps settings for each environment separately. Check the selected environment before applying a change, then read the label from the running service.",
         why: "Railway can run separate environments of a service. Staging is the practice area for a release. This simulated service reads DISPLAY_NAME at startup. Save the setting, apply the deployment and check the resulting health response.",
         fields: [
           [
@@ -938,6 +951,7 @@ export const schedule: Module[] = [
         tool: "railway",
         title: "Restore a healthy version",
         goal: "Check the release history before moving traffic back.",
+        idea: "A deployment puts a particular version of your app into service. Restarting runs that version again. A rollback brings back an earlier version that worked. To choose one, look for evidence that the service started and that a customer could actually look up a booking.",
         why: "The practice service keeps deployed revisions. v1 is healthy but lacks bookings. v2 passes health and reservation checks. v3 cannot reach the database. Rolling back selects a prior deployment. Repeat both checks on the restored revision.",
         fields: [
           [

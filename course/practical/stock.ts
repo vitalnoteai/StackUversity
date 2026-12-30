@@ -9,6 +9,7 @@ export const stock: Module[] = [
         tool: "sql",
         title: "Read a database table",
         goal: "Choose which column to show.",
+        idea: "A database table stores information in rows and columns. Each row describes one record and each column holds one kind of fact. A SQL query asks for some of that information. In `SELECT code FROM stock`, the word after `SELECT` names the column and the word after `FROM` names the table.",
         why: "A table stores rows with the same named columns. In the stock table, code is text and qty is an integer count. SQL lets you describe which values to return. The setup creates the table and inserts data before your query runs.",
         parts: [
           [
@@ -67,6 +68,7 @@ export const stock: Module[] = [
         tool: "sql",
         title: "Find products below a threshold",
         goal: "Filter rows using a comparison.",
+        idea: "Use `WHERE` to ask a question about each row. SQL returns the rows where the condition is true. For example, `qty < 4` includes a quantity of three and excludes a quantity of four. Read the comparison symbol carefully when the question says “fewer than” or “at most.”",
         why: "A WHERE condition decides which rows to include. Less than excludes the threshold itself. Add an equals sign to include that boundary.",
         parts: [
           ["SELECT code\n", "Choose", "Ask for each product code."],
@@ -128,6 +130,7 @@ export const stock: Module[] = [
         tool: "sql",
         title: "Order and page through results",
         goal: "Use a stable order to request a slice of a large list.",
+        idea: "Sort before you choose a position. `ORDER BY` puts values in ascending order with `ASC` or descending order with `DESC`. A second column breaks ties. `OFFSET` skips that many rows from the front of the sorted result, then `LIMIT` controls how many you receive.",
         why: "ORDER BY sorts rows. ASC gives smaller values first and DESC gives larger ones first. A second column breaks ties. LIMIT caps the number of rows and OFFSET skips that many rows at the start.",
         parts: [
           ["SELECT code FROM stock\n", "Rows", "Return only codes."],
@@ -191,6 +194,7 @@ export const stock: Module[] = [
         tool: "sql",
         title: "Connect a product to its shelf",
         goal: "Match related records by product code.",
+        idea: "A join combines facts from two tables. One table might know how many pens you have and the other which shelf holds them. Use `ON` to match their product codes. A plain `JOIN` returns matching pairs. Prefix a column name with its table name to make its source clear.",
         why: "A second table holds product details. An inner join combines rows where the keys match. A dot identifies which table supplies a column when names overlap.",
         parts: [
           [
@@ -258,6 +262,7 @@ export const stock: Module[] = [
         tool: "sql",
         title: "Count products and total their units",
         goal: "Distinguish the number of rows from the sum of a column.",
+        idea: "An aggregate turns several rows into one result. `COUNT(*)` counts matching rows, while `SUM(qty)` adds the quantities inside them. Two rows holding three and four units represent two products and seven units. Apply `WHERE` first to choose which rows contribute to the calculation.",
         why: "An aggregate summarizes a group of rows. COUNT(*) counts rows. SUM(qty) adds the numeric values in qty. A WHERE condition limits which rows contribute.",
         parts: [
           [
@@ -321,6 +326,7 @@ export const stock: Module[] = [
         tool: "sqlite",
         title: "Design a small product table",
         goal: "Choose types and a unique nonmissing key.",
+        idea: "A table definition tells the database which values each record must contain. Inside `CREATE TABLE`, list each column’s name and type. `TEXT` holds characters and `INTEGER` holds whole numbers. A `PRIMARY KEY` identifies a single row. `NOT NULL` requires the column to have a value.",
         why: "SQLite stores a database as tables. CREATE TABLE names columns inside parentheses. TEXT stores words and INTEGER stores whole numbers. PRIMARY KEY gives each record an identity. NOT NULL rejects a missing value.",
         parts: [
           ["CREATE TABLE items (\n", "Start", "Use a new table called items."],
@@ -387,6 +393,7 @@ export const stock: Module[] = [
         tool: "sqlite",
         title: "Insert a new item",
         goal: "Write a new row and read it back.",
+        idea: "An insert adds a row to a table. Read the column list and the `VALUES` list in the same order. In `INSERT INTO stock (code, qty) VALUES ('Bag', 4)`, the text goes into code and the number goes into qty. A separate query can show you the saved row.",
         why: "INSERT INTO names a table and its destination columns. VALUES supplies one matching entry for each column. Put literal text between single quotes. Use SELECT to inspect the saved result.",
         parts: [
           [
@@ -449,6 +456,7 @@ export const stock: Module[] = [
         tool: "sqlite",
         title: "Apply a delivery to one item",
         goal: "Add units to a stored quantity using UPDATE and WHERE.",
+        idea: "An update changes rows already in a table. `SET` describes the new value and `WHERE` limits the change to the rows you mean. In `qty = qty + 2`, SQL reads each matching row’s current quantity before adding two. Using a fixed value would replace the previous count.",
         why: "UPDATE changes existing rows. SET selects the field and gives it a new value. An arithmetic expression on the right can use the old value of the same row.",
         parts: [
           ["UPDATE stock\n", "Target", "Change records in the stock table."],
@@ -515,6 +523,7 @@ export const stock: Module[] = [
         tool: "sqlite",
         title: "Commit or undo a change",
         goal: "Use a transaction to make a group of changes permanent together or undo it.",
+        idea: "A transaction groups changes that must succeed together. Moving one unit between two locations requires a subtraction and an addition. Start the group with `BEGIN`. After both updates, `COMMIT` keeps the group and `ROLLBACK` undoes it. Check both locations, since one correct count can hide a broken transfer.",
         why: "BEGIN starts a transaction. Until it ends, the connection can see temporary edits. COMMIT keeps them. ROLLBACK restores the old state. The checker inspects the database after the transaction finishes.",
         parts: [
           ["BEGIN;\n", "Start", "Open a group of changes."],

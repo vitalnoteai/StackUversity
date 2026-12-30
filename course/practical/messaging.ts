@@ -9,6 +9,7 @@ export const messaging: Module[] = [
         tool: "ws",
         title: "Send a message over an open connection",
         goal: "Send only when the WebSocket is ready.",
+        idea: "A WebSocket keeps a connection open so a page and a server can send each other messages. Opening that connection takes time. The socket’s `readyState` tells you when it can carry a message. Check that the connection is open and that the text contains something worth sending.",
         why: "A WebSocket keeps a connection open so either side can send messages. A browser normally creates a WebSocket with a server URL. The lab supplies an existing connection. readyState tells you whether it is ready and WebSocket.OPEN identifies a connection that can send.",
         parts: [
           [
@@ -98,6 +99,7 @@ export const messaging: Module[] = [
         tool: "ws",
         title: "Receive a live message",
         goal: "Install a listener before messages arrive.",
+        idea: "A chat page usually has no idea when the next message will arrive. It can register a function with `onmessage` and let the browser call it for every delivery. Each call has its own event. Adding `event.data` to the end of a list preserves the order of arrival.",
         why: "An open WebSocket can deliver more data after the page has loaded. Assign a function to onmessage. The browser invokes it for each incoming message, with the payload in event.data. The preview simulates those events in arrival order.",
         parts: [
           [
@@ -180,6 +182,7 @@ export const messaging: Module[] = [
         tool: "ws",
         title: "Give each message an identity",
         goal: "Decode a JSON message and read its sender, ID and text.",
+        idea: "A chat message often needs an author and an ID as well as the words someone typed. JSON lets those fields travel together as one string. `JSON.stringify` turns an object into text for sending. `JSON.parse` turns the received text back into an object so you can read individual fields.",
         why: "A text frame can carry a whole record encoded with JSON.stringify. JSON.parse turns it back into an object. The sender can reuse the same ID on a retry. Two people saying the same thing still create different message IDs.",
         parts: [
           [
@@ -248,6 +251,7 @@ export const messaging: Module[] = [
         tool: "ws",
         title: "Handle replayed messages",
         goal: "Track IDs that have already appeared.",
+        idea: "Two people can both say “Hi” and a connection can deliver one message twice. The text alone cannot tell those situations apart. Give each message an ID and keep the IDs you have seen in a `Set`. Its `has` method answers whether a delivery has already been handled.",
         why: "A Set keeps one entry per distinct value. seen.has(id) asks if that ID is already present. seen.add(id) records the ID. Create the set once outside the listener so that it survives multiple arrivals.",
         parts: [
           [
@@ -326,6 +330,7 @@ export const messaging: Module[] = [
         tool: "js",
         title: "Enforce room membership",
         goal: "Check membership before reading or writing a conversation.",
+        idea: "A room has a conversation and a list of people allowed to read it. The server can use `includes` to check whether the current person appears in that list. Do that check before returning any history so a visitor outside the room receives no private messages.",
         why: "A chat room has a list of members. includes checks whether that list contains an exact value. The server checks the verified account, regardless of which room an app asks for. The same check belongs on the history and message operations.",
         parts: [
           [
@@ -399,6 +404,7 @@ export const messaging: Module[] = [
         tool: "mongo",
         title: "Store a chat document",
         goal: "Insert a record containing the room, sequence and text.",
+        idea: "A live connection carries messages as they happen. Saving each one lets a member catch up later. MongoDB groups related records into a collection. Each message becomes one document with named fields for the room, its position in the conversation and the words that were sent.",
         why: "MongoDB groups related records as documents in a collection. Each message document here contains a room, a sequence number assigned by the server and its text. insertOne adds a single document to the messages collection.",
         parts: [
           [
@@ -474,6 +480,7 @@ export const messaging: Module[] = [
         tool: "mongo",
         title: "Read one room in order",
         goal: "Filter a collection and sort messages by sequence number.",
+        idea: "A message collection can hold several rooms in the same place. A query describes which documents belong in the answer. `find` selects a room, and `sort` puts the matches in sequence order. Reading the results into an array gives the chat page a list it can display.",
         why: "The MongoDB driver returns a cursor from find. A cursor describes which documents to read. Chain sort to specify the order and await toArray to collect the results. A direction of 1 is ascending. A direction of -1 is descending.",
         parts: [
           [
@@ -566,6 +573,7 @@ export const messaging: Module[] = [
         tool: "mongo",
         title: "Load earlier messages",
         goal: "Fetch only the next small group before a known sequence.",
+        idea: "A long conversation can load a few messages at a time. Use the oldest visible sequence number as a boundary for the next page. If message 5 is already visible, look for numbers below 5. Sorting those numbers from high to low gives the closest earlier messages first.",
         why: "A cursor for the next page can be the smallest sequence already visible. A $lt condition means strictly less than that value. Descending order puts the nearest earlier messages first. limit caps how many the service returns.",
         parts: [
           [
@@ -665,6 +673,7 @@ export const messaging: Module[] = [
         tool: "firebase",
         title: "Save a mute setting",
         goal: "Use a user-specific Firestore document for a preference.",
+        idea: "A preference belongs to a particular person. In Firestore, `doc` builds a reference to that person’s document in a collection. `updateDoc` uses the reference and a small object describing the fields to change. Updating one field this way preserves the other choices already saved there.",
         why: "In Firestore a collection contains documents identified by keys. The preferences collection in this exercise is prefs. Each user has a document named after their account ID. The supplied access rules allow the current user to read or change only that document.",
         parts: [
           [
@@ -745,6 +754,7 @@ export const messaging: Module[] = [
         tool: "firebase",
         title: "Read the preference on a second visit",
         goal: "Load the current user’s saved preference before showing a notification control.",
+        idea: "To decide whether to show an alert, the app needs the member’s saved preference. `getDoc` retrieves a snapshot, a copy of the document at the time it was read. The stored field answers “Is this muted?” If the screen asks “Are alerts on?” reverse that true or false value with `!`.",
         why: "The document reference is only an address. getDoc reads a snapshot of its stored fields. Calling data() gives a regular object. Read muted from that object. These accounts already have preference documents.",
         parts: [
           [
@@ -832,6 +842,7 @@ export const messaging: Module[] = [
         tool: "firebase",
         title: "Respect denied notification permission",
         goal: "Separate message delivery from permission to show an alert.",
+        idea: "A chat message and a notification about it take separate paths. Someone may want to read the room quietly or may have blocked browser alerts. The app can still keep the message and update an unread count. Showing a push notification requires both the member’s choice and browser permission.",
         why: "A chat message can reach the room even when notifications are disabled. In this simulation the Firebase delivery service has a registered device. The app checks the member’s preference and the browser’s permission before showing an optional notification.",
         fields: [
           [

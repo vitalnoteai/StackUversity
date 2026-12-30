@@ -9,6 +9,7 @@ export const api: Module[] = [
         tool: "rest",
         title: "Read one product over HTTP",
         goal: "Choose a resource path and interpret the response.",
+        idea: "A web API lets one program ask another for information. An HTTP request names an action and an address. Read `GET /items/1` as “fetch the item identified by 1.” The server replies with a status code and usually some data. Changing the ID asks for a different record.",
         why: "An API lets programs communicate. In a REST API a URL identifies a resource. The method describes the action. GET requests a representation without modifying the item. This server returns status 200 and JSON for a match, or 404 when the ID is unknown.",
         fields: [
           [
@@ -56,6 +57,7 @@ export const api: Module[] = [
         tool: "rest",
         title: "Create and update a resource",
         goal: "Match each write to its HTTP method and destination.",
+        idea: "To change a resource, choose the HTTP method that matches your intention. In this API, `POST` creates an item in the collection. `PATCH` sends changed fields to an existing item’s address. The JSON body contains the values you want to set. Check the returned ID as well as the new quantity.",
         why: "In this API POST /items creates a new record and returns 201. PATCH /items/1 changes selected fields and returns 200. DELETE /items/1 removes the record and returns 204 without a response body. The server expects a nonnegative integer for qty.",
         fields: [
           [
@@ -117,6 +119,7 @@ export const api: Module[] = [
         tool: "fastapi",
         title: "Bind an item ID to a Python function",
         goal: "Use the path parameter in a FastAPI route.",
+        idea: "A route connects a web address to a Python function. FastAPI reads the pattern above that function. Braces around `item_id` mark the part of the path that can change. Use the same name in the function’s parameter list and mark it as an integer so a request can supply the number.",
         why: "FastAPI maps an HTTP request to a Python function. A decorator is a line beginning with @ that registers the function below it. A name inside the route’s braces matches a function argument. The annotation int means the path value should be a whole number.",
         parts: [
           [
@@ -184,6 +187,7 @@ export const api: Module[] = [
         tool: "fastapi",
         title: "Handle a missing item",
         goal: "Return the matching product or a clear 404.",
+        idea: "A lookup can return a product or find nothing. Decide what to do with each result before sending a response. When the result is `None`, raise an `HTTPException` with status `404` and a useful detail message. Otherwise the route can return the product it found.",
         why: "The supplied lookup returns the product name or None, Python’s missing value. Use is None to check for it. Raise HTTPException to stop the normal response and report an HTTP error. A real FastAPI app imports this exception from fastapi.",
         parts: [
           [
@@ -268,6 +272,7 @@ export const api: Module[] = [
         tool: "postman",
         title: "Inspect an API response in Postman",
         goal: "Send one saved request against the intended environment.",
+        idea: "Postman lets you send an HTTP request and inspect the response without writing a program. An environment stores reusable values. In `{{base}}/items/1`, Postman fills in `base` from the selected environment. The method and the rest of the path determine what you ask that server to do.",
         why: "Create an HTTP request in Postman. Set its method, supply a URL and choose Send. An environment variable between two pairs of braces supplies the base address. In the training environment {{base}} points at the inventory API.",
         fields: [
           [
@@ -320,6 +325,7 @@ export const api: Module[] = [
         tool: "postman",
         title: "Replay a request collection",
         goal: "Save both a successful lookup and an expected failure.",
+        idea: "A collection keeps several API requests together so you can replay them in a chosen order. A useful pair tests a record that exists and one that is missing. Write down the expected status for each address before you run the collection, then match each response to its own request.",
         why: "A collection keeps related requests together. Save each lookup under a distinct name. Choose Run collection and compare the responses in order. A 404 can be correct when a case intentionally asks for an absent item.",
         fields: [
           [

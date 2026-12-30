@@ -9,6 +9,7 @@ export const automation: Module[] = [
         tool: "python",
         title: "Build the daily task report",
         goal: "Turn a CSV file into a reusable text report.",
+        idea: "A daily report turns rows in a file into a list someone can act on. Read the header to identify each field, keep the names of rows that match the requested state, then count those names before adding the total line. An existing file with no matches and a missing file need different responses.",
         why: "Use the file reader and dictionary loop you practiced. Keep a list of matching tasks and write the requested lines to an output file. The original input can be reused tomorrow.",
         parts: [
           [

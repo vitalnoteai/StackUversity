@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
+import { JSDOM } from "jsdom";
 import { createRequire } from "node:module";
 import { createElement as h } from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
@@ -22,6 +23,9 @@ new Function("module", "exports", "require", outputFiles[0].text)(
 );
 const { PracticalLesson } = mod.exports;
 let checked = 0;
+const explanations = new Set();
+const dom = new JSDOM("<!doctype html><body></body>");
+const { document } = dom.window;
 for (const node of course.slice(24)) {
   for (const [part, ready] of [
     [0, false],
@@ -57,7 +61,57 @@ for (const node of course.slice(24)) {
       "Challenge",
       "Review earlier lessons",
     );
-    if (part === 0)
+    // Check the first visible teaching block, independently of headings in
+    // the comparison panel, notes, answer hints and collapsed examples.
+    const doc = document.createElement("div");
+    doc.innerHTML = html;
+    const intro = doc.querySelector(
+      part === 0 ? ".workbook > section.learn" : ".lesson-reminder",
+    );
+    const goal = intro?.querySelector(
+      part === 0
+        ? ":scope > .tag:first-child + h2"
+        : ":scope > strong:first-child",
+    );
+    const teaching = goal?.nextElementSibling;
+    const key = l.key + " step " + part;
+    assert.equal(goal?.textContent, l.goal, key + " goal");
+    assert.equal(
+      teaching?.tagName,
+      "P",
+      key + " needs a teaching paragraph right under the goal",
+    );
+    assert.equal(
+      teaching.textContent,
+      l.idea.replaceAll("`", ""),
+      key + " teaching",
+    );
+    assert(
+      !teaching.closest("details,[hidden],[aria-hidden=true]"),
+      key + " must be visible immediately",
+    );
+    const work = doc.querySelector(
+      part === 0 ? ".anatomy" : part === 1 ? ".practical-lab" : "#exercise",
+    );
+    assert(
+      work &&
+        Boolean(
+          teaching.compareDocumentPosition(work) &
+          dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      key + " teach before the task",
+    );
+    if (part === 0) {
+      assert(
+        l.idea.trim().length >= 100 && l.idea.split("`").length % 2 === 1,
+        key + " missing or malformed teaching",
+      );
+      assert(
+        ![l.goal, l.why, l.context, l.tryIt, l.hint, l.change].includes(l.idea),
+        key + " explain the concept separately",
+      );
+      assert(!explanations.has(l.idea), key + " reused the same introduction");
+      explanations.add(l.idea);
       requireText(
         'aria-label="Parts of this example"',
         "Show",
@@ -67,6 +121,7 @@ for (const node of course.slice(24)) {
         "Change one thing",
         "Open the practice",
       );
+    }
     if (part === 1)
       requireText(
         "Run it, then change one thing",
@@ -103,6 +158,13 @@ for (const node of course.slice(24)) {
     checked++;
   }
 }
+dom.window.close();
+assert.equal(explanations.size, course.length - 24);
+console.log(
+  "PASS",
+  explanations.size,
+  "unique explanations before worked examples, practice, and both challenge stages",
+);
 console.log(
   "PASS",
   checked,

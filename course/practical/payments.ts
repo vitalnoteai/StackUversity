@@ -9,6 +9,7 @@ export const payments: Module[] = [
         tool: "stripe",
         title: "Start a test checkout",
         goal: "Pass a stored price ID and quantity to a supplied checkout client.",
+        idea: "A Stripe Checkout Session describes one attempt to buy something. The store chooses a price it has already set up, then pairs that price with a quantity in `line_items`. In this simulation, you can inspect the resulting total in cents before any payment takes place.",
         why: "A checkout session represents one attempt to pay. The server chooses a stored price identifier, while the customer selects the quantity. In this local model the client returns the chosen price and a total in cents. No actual checkout is created.",
         parts: [
           [
@@ -91,6 +92,7 @@ export const payments: Module[] = [
         tool: "stripe",
         title: "Handle a canceled purchase",
         goal: "Keep an unpaid order available for another attempt.",
+        idea: "A shopper can leave checkout without paying and come back later. The cart remembers what they wanted, while the order records whether money was received. Keeping those facts separate lets someone try again with the same items and keeps an unfinished checkout from reducing inventory.",
         why: "This training store starts an order in pending state. When a shopper backs out of checkout, the cancel page shows the existing cart and permits retry. No payment was confirmed, so the store should keep stock and the unpaid order intact.",
         fields: [
           [
@@ -155,6 +157,7 @@ export const payments: Module[] = [
         tool: "stripe",
         title: "Show payment status on return",
         goal: "Decide what to display using the order saved on the server.",
+        idea: "A browser can return from checkout before the store receives a payment update. The page tells you where the shopper landed, and the saved order tells you what the store has confirmed. Read the order first. If payment is still uncertain, show a message that reflects what you know.",
         why: "The return page and payment event can arrive in either order. Read the stored order each time. A pending order can show Checking until the service records payment. If the shopper canceled, provide a route back to their cart.",
         parts: [
           [
@@ -240,6 +243,7 @@ export const payments: Module[] = [
         tool: "stripe",
         title: "Accept a verified payment event",
         goal: "Distinguish a confirmed payment from an unrelated notification.",
+        idea: "A webhook lets a payment provider send an update directly to a store’s server. Here the supplied code checks who sent it. Your function then reads what happened and whether payment went through. The reference on a paid session connects that update to one order in the store.",
         why: "A webhook is an event sent to the server. This exercise starts after a supplied server adapter has checked the provider signature. A failed verification supplies null. A completed checkout can still have a pending payment. Check both the event type and the payment status before using the order reference.",
         parts: [
           [
@@ -338,6 +342,7 @@ export const payments: Module[] = [
         tool: "stripe",
         title: "Apply a paid order once",
         goal: "Keep the inventory correct when an event is delivered twice.",
+        idea: "A provider may deliver the same payment notice twice. An operation is idempotent when repeating it leaves the same result as doing it once. Match the notice to the order and look at its saved payment state. That state tells you whether the stock adjustment has already happened.",
         why: "A payment provider can retry a delivery. An operation that produces the same effect when repeated is called idempotent. Here the stored order has a paid flag. Check it and the referenced ID before updating the order. In a shared service those writes must be atomic.",
         parts: [
           [
@@ -427,6 +432,7 @@ export const payments: Module[] = [
         tool: "react",
         title: "Update a cart without losing its details",
         goal: "Change a quantity while preserving the selected product.",
+        idea: "A cart row holds a product name, unit price and quantity. Clicking a button changes the quantity, and React can recalculate the total from the updated row each time it draws the screen. Copying the row with `...cart` keeps its other fields when you change the count.",
         why: "A React state value can be an entire object. Start with one unit. Copy the existing fields and replace qty. The total is calculated from that same state at render time so it cannot fall out of step when the cart changes.",
         parts: [
           [
@@ -508,6 +514,7 @@ export const payments: Module[] = [
         tool: "js",
         title: "Allow only valid order transitions",
         goal: "Use the current state and the action together.",
+        idea: "Think of checkout as a set of stages with rules for moving between them. The same click can mean different things depending on the current stage. A transition function receives a stage and an action and returns the next stage. When no rule applies, the stage stays put.",
         why: "A store can restrict what actions can happen next. Start at cart. Opening checkout moves to pending. Canceling a pending checkout returns to cart. A confirmed payment changes pending to paid. Ignore actions that do not fit the current state.",
         parts: [
           [
@@ -608,6 +615,7 @@ export const payments: Module[] = [
         tool: "react",
         title: "Build the test checkout",
         goal: "Take one cart through cancellation, payment and a repeated event.",
+        idea: "In a shop, the number someone wants to buy and the number on the shelf are different counts. A shopper can change their mind while payment is pending. When payment is confirmed, update the order and the stock together so the page shows one consistent result even if confirmation arrives twice.",
         why: "This project puts the previous transition rules into a working storefront. Only pending orders can receive their confirmed event. Change payment state and stock together so that a later delivery observes the completed state.",
         parts: [
           [

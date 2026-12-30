@@ -35,7 +35,7 @@ const rows = [
   "",
   "Lessons [1–24](course/basics.ts) introduce Python. At 25, students turn a single list lookup into a loop. They see each line explained, change the example in practice, predict a different loop’s output, then repair a program that repeats the first item. The tests vary the list, including an empty list and repeated items.",
   "",
-  "Every later lesson and project follows that same sequence. Open **Skills** in the app to preview one. Use **Review earlier lessons** for a prerequisite without losing the current draft. The links below open the lesson definitions and their checks.",
+  "Every later lesson and project opens with a plain-language explanation under the goal before showing any setup, code or controls. The explanation also appears above practice and both parts of the challenge. Open **Skills** in the app to preview one. Use **Review earlier lessons** for a prerequisite without losing the current draft. The links below open the lesson definitions and their checks.",
   "",
   "## The ten projects",
   "",

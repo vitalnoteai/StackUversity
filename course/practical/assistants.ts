@@ -9,6 +9,7 @@ export const assistants: Module[] = [
         tool: "copilot",
         title: "Test a suggested completion",
         goal: "Compare a suggested source filter to an explicit empty-result rule.",
+        idea: "A code completion predicts a possible implementation. To review a GitHub Copilot suggestion, first describe what the function should do for an input with no matches. A fallback that inserts a sample record can make a search look successful while giving the customer a result they never asked for.",
         why: "An inline completion is a proposed edit. The supplied Copilot examples all appear to handle a familiar topic. The rule says a missing topic must produce an empty list. Test the code with a match and an absent topic before accepting it.",
         fields: [
           [
@@ -83,6 +84,7 @@ export const assistants: Module[] = [
         tool: "copilot",
         title: "Repair an overconfident suggestion",
         goal: "Edit a completion to handle an empty query and an empty collection.",
+        idea: "A topic filter has two separate jobs. It cleans up what someone typed, then compares the whole topic name with each record. An exact comparison keeps “log” from matching “login”. A blank query or a query with no matching topic should leave the results list empty.",
         why: "An assistant proposes returning the entire knowledge base when no search term was typed. That behavior contradicts the product rule. Keep the useful filter, edit the early return and test each situation separately.",
         parts: [
           [
@@ -175,6 +177,7 @@ export const assistants: Module[] = [
         tool: "cursor",
         title: "Review a proposed set of edits",
         goal: "Select the relevant file and reject unrelated edits.",
+        idea: "A small interface change is easier to review when you know which file owns the behavior. In Cursor, give the relevant component as context and describe the one result you want changed. Then inspect the proposed changes file by file. A title fallback should leave database and dependency files alone.",
         why: "In a project editor such as Cursor, provide the target component and a concrete change. Review the diff, the list of before-and-after edits, before applying anything. The issue asks only for a fallback label in Citation.jsx. In the example the designer asks for Unnamed. A database migration and a new dependency would be beyond this task.",
         fields: [
           [
@@ -255,6 +258,7 @@ export const assistants: Module[] = [
         tool: "cursor",
         title: "Test the changed citation component",
         goal: "Show a useful source name when a title is absent.",
+        idea: "A citation can still identify its source when a title is missing. In a React component, first turn a missing title into a string you can safely trim. If nothing remains after trimming, display a fallback label. The source ID still belongs beside whichever label you show.",
         why: "The component receives a real source with an ID, but the title can be missing. Give the title an empty-string fallback before trimming spaces. Then choose Untitled when the trimmed text is empty. Keep the original ID so the label remains traceable.",
         parts: [
           [
@@ -342,6 +346,7 @@ export const assistants: Module[] = [
         tool: "codex",
         title: "Give a coding agent a reproducible bug",
         goal: "Specify the isolated branch, file scope and failing example.",
+        idea: "A useful coding task gives Codex a way to see the defect and a way to prove the repair. Start with a small input that produces the wrong output. Name the files involved, describe the expected output and check the resulting code changes and test results before accepting them.",
         why: "A coding agent needs a reproducible failure and a clear finish line. The supplied test branch contains a list with repeated source IDs. The command npm test runs the citation suite. Ask for a small fix and a regression test. Review the result independently.",
         fields: [
           [
@@ -412,6 +417,7 @@ export const assistants: Module[] = [
         tool: "codex",
         title: "Verify a duplicate-link repair",
         goal: "Preserve first appearances while removing repeated source IDs.",
+        idea: "Several passages can point to the same page even if their titles differ. To list sources once each, decide which field identifies a page. A JavaScript `Set` keeps only the first occurrence of each value and remembers insertion order. Converting it back to an array preserves that order.",
         why: "The reviewed bug came from rendering one link for every passage. Several passages can belong to the same source. A Set preserves the order in which distinct values were first inserted. Spread it into an array to return a list the UI can use.",
         parts: [
           [
@@ -492,6 +498,7 @@ export const assistants: Module[] = [
         tool: "codex",
         title: "Keep the test that proves the fix",
         goal: "Write a regression test that fails before the repair and passes after it.",
+        idea: "A regression test captures a bug in a small example so you can tell if it returns. A repeated link right beside its first copy catches some mistakes. Putting a different link between the copies tests whether the repair remembers every link it has already seen.",
         why: "Run the same test against two versions. Here links accepts a list of IDs directly. join produces a string for the toBe comparison. A meaningful regression example includes a repeat that is separated by another ID, so it catches code that removes only neighboring duplicates.",
         parts: [
           [
@@ -566,6 +573,7 @@ export const assistants: Module[] = [
         tool: "claude",
         title: "Verify a read-only walkthrough",
         goal: "Follow a request from the entry point to the source of its data.",
+        idea: "A call trace follows one request through the functions that handle it. When Claude explains unfamiliar code, start at the entry point and check which function it calls next. Follow each import to its file. That gives you a path you can verify while leaving the program unchanged.",
         why: "Use a read-only investigation to check a proposed explanation. The training repository has three files. route.js calls answer(id) from reply.js. reply.js calls find(id) from store.js. store.js reads the notes. A useful walkthrough follows actual calls and leaves no changes.",
         fields: [
           [
@@ -628,6 +636,7 @@ export const assistants: Module[] = [
         tool: "claude",
         title: "Verify the reported missing-source path",
         goal: "Reproduce a claim without modifying the application.",
+        idea: "A program can record the files it visits as it runs. This record is a trace. Here the supplied functions add their filenames to a list during a lookup. Running the lookup once gives you two useful pieces of evidence, the path the request followed and the answer it returned.",
         why: "A read-only walkthrough suggests the request returns a missing-source message in reply.js. Check the claim by calling the entry point with a missing ID. The supplied functions record every visited file in path. A direct call to find would skip the handler you are investigating.",
         parts: [
           [
@@ -704,6 +713,7 @@ export const assistants: Module[] = [
         tool: "lovable",
         title: "Specify the interface states",
         goal: "Describe how a prototype should behave while waiting, when supported and when empty.",
+        idea: "A prototype needs to show what happens before and after a search. A clear Lovable brief names what the visitor sees while waiting, what happens when nothing matches and where a citation appears when a source is found. Each state gives you a specific screen to check in the preview.",
         why: "A prototype brief should say what changes when an action succeeds, fails or takes time. The rehearsal uses sample data. Provide exact screen labels for loading and missing evidence. A source link appears only with a supported answer.",
         fields: [
           ["Waiting label", "Show a message while the lookup is unfinished."],
@@ -772,6 +782,7 @@ export const assistants: Module[] = [
         tool: "lovable",
         title: "Check the generated preview",
         goal: "Render each supported state with the same test data.",
+        idea: "A React component chooses what to display from the information it receives. While a lookup is running, an earlier answer may still be present. Check the loading state first. Once the request finishes, the presence of a source tells you whether to draw an answer or an empty result.",
         why: "A generated interface can have a hard-coded happy path. Test the component with props for each state. Check loading before an empty result so the screen does not say there is no evidence while the request is still running.",
         parts: [
           [

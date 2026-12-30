@@ -9,6 +9,7 @@ export const capstone: Module[] = [
         tool: "jira",
         title: "Define your own product",
         goal: "Write down who needs a searchable collection and what they need to find.",
+        idea: "A product brief describes who needs an app and what they should be able to do with it. Start with one kind of thing they want to keep track of. Two realistic sample entries make the idea concrete. An acceptance check describes an action and a visible result someone else can verify.",
         why: "Pick a group you understand. Examples include a coach tracking drills, a renter keeping repair requests or a reader saving articles. A useful brief names the person, one record and a visible success. Use fictional examples. Your choices can travel with your code and documentation.",
         fields: [
           [
@@ -98,6 +99,7 @@ export const capstone: Module[] = [
         tool: "figma",
         title: "Sketch the main user journey",
         goal: "Map each action to what becomes visible on the screen.",
+        idea: "A user flow is the path someone takes through an app. Each frame shows one situation and each connection represents an action. An empty collection and a search with no matches can both look blank, but they need different ways forward. One person needs to add something, the other needs to clear a search.",
         why: "Sketch three frames before building. First a visitor sees an empty collection with a way to add a record. Next they see records and a search box. Finally a search with no match should offer a way back. A link between frames represents a user action.",
         fields: [
           [
@@ -161,6 +163,7 @@ export const capstone: Module[] = [
         tool: "linear",
         title: "Plan a release in small tickets",
         goal: "Order implementation, verification and release tasks by their dependencies.",
+        idea: "A ticket describes a small piece of work with a result someone can check. Some tickets depend on others. Search needs records to look through, and a release needs evidence that its features work together. Arrange the work so each step has the data and behavior it needs.",
         why: "A ticket should produce an outcome someone can test. The first slice saves records with stable IDs. Search depends on saved records. Verification covers both. A release follows the checks. A visual preference can wait until the workflow works.",
         fields: [
           [
@@ -227,6 +230,7 @@ export const capstone: Module[] = [
         tool: "ts",
         title: "Agree on the record format",
         goal: "Use a typed record with an ID, a label and a completed flag.",
+        idea: "A record holds the facts about one entry. Its ID tells entries apart, the label is what people read, and a boolean records whether the work is done. A TypeScript type describes the shape every record should have. A creation function gives each new entry a consistent starting state.",
         why: "A type describes the fields that every part of a program can rely on. The record ID remains constant even if the label changes. A boolean field tracks whether the person finished the activity. The page can choose a name such as Read, Completed or Tried for that action.",
         parts: [
           [
@@ -300,6 +304,7 @@ export const capstone: Module[] = [
         tool: "js",
         title: "Filter a view without losing data",
         goal: "Return matching rows and preserve every saved record.",
+        idea: "Searching a collection changes what the person sees while leaving the saved list intact. JavaScript’s `filter` creates a new list of matching rows in their original order. Comparing lowercased labels and search text makes the search forgiving. When the query is empty the full collection can appear again.",
         why: "Keep the complete list separate from the view. An empty search means the whole list here, unlike the support tool where a blank question meant no evidence. Case-insensitive substring matching lets a user type part of a label. The acceptance check requires the original rows to return when the query clears.",
         parts: [
           [
@@ -378,6 +383,7 @@ export const capstone: Module[] = [
         tool: "react",
         title: "Build the first version of your product",
         goal: "Combine your brief, an add form and a searchable view.",
+        idea: "Your first release connects a form, a collection and a search box. Keep the text someone is typing separate from the records they have already added. Adding changes the collection. Searching only changes which records are visible. That distinction lets a visitor clear a search and get every entry back.",
         why: "The starter connects the labels from your product brief to a React screen. Save the full record list in state. Compute a separate filtered view on each render. Add items using an independent ID counter, so two records with the same name can later be edited separately.",
         parts: [
           [
@@ -483,6 +489,7 @@ export const capstone: Module[] = [
         tool: "js",
         title: "Repair a bug with duplicate labels",
         goal: "Choose a record by ID even when its position changes.",
+        idea: "A name can change and two entries can share it. A stable ID gives an edit a reliable target even after a search rearranges what the visitor sees. Use `map` to visit the full list, copy the matching record with its new label and keep every other record as it was.",
         why: "A reviewer added two copies of the same title. Editing one changed both because the code compared their labels. An array index is also unreliable after filtering. Keep a stable ID on every record and use it whenever you update or remove a row.",
         parts: [
           [
@@ -566,6 +573,7 @@ export const capstone: Module[] = [
         tool: "vitest",
         title: "Write the regression test first",
         goal: "Prove a change affects the selected record only.",
+        idea: "To test a feature that completes one item, choose two items that look alike. Their labels match but their IDs differ. After marking one complete, check the state of both. That single example exposes a function that changes every matching name and one that leaves everything untouched.",
         why: "The next feature marks one record finished. The same duplicate-name bug can affect this feature. Before changing the UI, write a test where two titles match. Check both the untouched record and the selected one so a partial fix cannot pass.",
         parts: [
           [
@@ -641,6 +649,7 @@ export const capstone: Module[] = [
         tool: "react",
         title: "Wire a control to each record",
         goal: "Connect the selected row’s ID to a state change.",
+        idea: "Each button in a list needs to remember which row it belongs to. An arrow function created while rendering a row can carry that row’s ID into the click handler. The handler can then update just one field. A toggle uses `!` to turn true into false or false into true.",
         why: "When mapping a list of records to buttons, capture the current ID in an arrow function. Use that ID to update the complete list. A toggle inverts a boolean, so the same action can mark an item done or reopen it. Each row gets its own handler even with duplicate names.",
         parts: [
           [
@@ -728,6 +737,7 @@ export const capstone: Module[] = [
         tool: "github",
         title: "Write a handoff someone can follow",
         goal: "Give another reviewer a startup instruction and a reproducible test.",
+        idea: "Imagine handing the app to someone who has never seen it. A useful handoff tells them who it helps, which file to open and how to check its most important behavior. Give them a repeatable example with an expected result and explain what happens to their entries when they close the page.",
         why: "Good project documentation answers a few concrete questions. Who is the product for? How can I start this version? What action proves the bug is fixed? This build’s portable demo contains index.html and the source. The review case must include two entries with the same label.",
         fields: [
           [
@@ -822,6 +832,7 @@ export const capstone: Module[] = [
         tool: "vercel",
         title: "Recover a preview after a failed change",
         goal: "Run an acceptance check against the intended build and restore a working version.",
+        idea: "A regression is a feature that used to work and broke after a change. Repeating the same user actions on several versions helps identify when it broke. A good rollback target still supports the whole workflow. After restoring it, repeat the check that exposed the failure.",
         why: "The training dashboard contains preview deployments v1, v2 and v3. Version one can search but has no finish button. Version two passed both search and the duplicate-label check. Version three broke the check by updating both matches. A recovery must restore the feature as well as the homepage. The later training release v4 repeats the v3 defect.",
         fields: [
           [
@@ -904,6 +915,7 @@ export const capstone: Module[] = [
         tool: "react",
         title: "Ship an update to your own product",
         goal: "Add editing and completion while preserving the original workflow.",
+        idea: "A second release has to support the people who already use the first one. An entry can change its name or completion state and still be the same entry. Use its ID to connect actions to the original record, then rebuild the search results from the updated collection so both old and new features work together.",
         why: "A maintenance release has two obligations. Keep the first version’s acceptance checks passing and fix the newly reported problem. Add a controlled replacement field. Connect each action to its own row by ID and make sure filtering still reads the full underlying record list.",
         parts: [
           [

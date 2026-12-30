@@ -9,6 +9,7 @@ export const cloud: Module[] = [
         tool: "aws",
         title: "Save a report in an S3 bucket",
         goal: "Give each team a unique object key in one training bucket.",
+        idea: "Amazon S3 stores files as objects in containers called buckets. A key identifies an object inside its bucket, and the body holds the actual contents. Including a team name in the key gives each customer a separate place for a report even when every file is named `usage.csv`.",
         why: "An S3 bucket contains objects. Each object is addressed by a key. In Lake/usage.csv the slash is part of the key. A write to that same key replaces its current contents in this model. The client has access to only the private training bucket.",
         parts: [
           [
@@ -87,6 +88,7 @@ export const cloud: Module[] = [
         tool: "aws",
         title: "Read back an exported report",
         goal: "Retrieve a saved object by bucket and key.",
+        idea: "One way to check an upload is to read the file back and compare it with the original. S3 returns a response containing a stream of data. For a small CSV report, `transformToString()` gathers that stream into text you can compare character by character.",
         why: "Use a GetObjectCommand to ask for one stored object. The response Body represents the data stream. transformToString reads this small text report into a string. Compare the result with the source before telling a customer their report is ready.",
         parts: [
           [
@@ -179,6 +181,7 @@ export const cloud: Module[] = [
         tool: "azure",
         title: "Change a staging app setting",
         goal: "Read the deployment slot before changing an App Service label.",
+        idea: "Azure App Service can run a staging copy and a public copy of an app side by side. Each copy runs in a slot. During a swap, some settings should stay with their slot. A label that identifies the staging environment should keep identifying staging after a different version moves in.",
         why: "A deployment slot is a separate running version of an app. The training Azure App Service has staging and production slots. An app setting becomes an environment value for the selected app process. Use a slot-specific setting when the label belongs to staging across a swap.",
         fields: [
           [
@@ -244,6 +247,7 @@ export const cloud: Module[] = [
         tool: "azure",
         title: "Keep private settings off a status page",
         goal: "Read the public release label from an environment object.",
+        idea: "A running app can read many settings, including values a visitor should never see. A public status page needs only a few of them. Build a fresh object containing the specific value you intend to share. A fallback gives the page a useful label when that setting is empty.",
         why: "An App Service process can read settings from its environment. A diagnostic page needs only a few public fields. Choose those fields explicitly. The supplied environment also contains a synthetic private marker so you can see what might accidentally be exposed.",
         parts: [
           [
@@ -311,6 +315,7 @@ export const cloud: Module[] = [
         tool: "gcp",
         title: "Route a test request to a revision",
         goal: "Match a Cloud Run service, its revision and the returned version.",
+        idea: "A Cloud Run service has a stable address, even as the code behind it changes. Each deployed version is called a revision. Traffic settings decide which revision answers a request to that address. Reading its version and health response lets you check what a customer would actually reach.",
         why: "A Cloud Run service can have multiple revisions. Directing traffic changes which release receives requests. The training project contains web and reports services. Each has a stable r1, a healthy r2 and a broken r3. A deployment by itself does not tell you which version served a request.",
         fields: [
           [
@@ -365,6 +370,7 @@ export const cloud: Module[] = [
         tool: "gcp",
         title: "Recover from a failed rollout",
         goal: "Use logs and traffic history to restore the known good revision.",
+        idea: "A release can start successfully and still fail when someone asks for a report. Logs record which service handled the request, which revision ran and what went wrong. Use that information to identify the affected service, then check the last revision that successfully performed the same task.",
         why: "The reports service went from r1 to r2 yesterday and successfully exported files. Today r3 started returning 503. The event log lists r3 failing to load the report template. To recover quickly, route all affected traffic back to the last working release, then check both health and export.",
         fields: [
           [
@@ -437,6 +443,7 @@ export const cloud: Module[] = [
         tool: "cloudflare",
         title: "Point a training hostname at an app",
         goal: "Set up a CNAME record without disturbing another host.",
+        idea: "A domain name gives people a memorable way to reach an app. DNS is the system that looks up where a name leads. A `CNAME` record gives an existing host another name. In this exercise the local name belongs to your domain and the target is the hosting provider’s address.",
         why: "DNS associates hostnames with destinations. In the training example.test zone a CNAME points a host name to another host name. The record’s Name is the local part, such as preview. The Target is the supplied app host with no path or scheme. This exercise models a DNS-only record.",
         fields: [
           [
@@ -504,6 +511,7 @@ export const cloud: Module[] = [
         tool: "cloudflare",
         title: "Check the page after DNS resolves",
         goal: "Verify the requested hostname, HTTPS response and app content.",
+        idea: "Reaching an app through a custom domain involves several checks. DNS points the name to a host, HTTPS checks that the host presents a certificate valid for that name, and the server routes the request to an app. A health response naming the app helps you check that final step.",
         why: "The training host already resolves. HTTPS lets the browser check the host’s certificate before loading the application. This exercise models a hosted domain with a managed certificate and a route to one app. Both must match the URL for an accepted release.",
         fields: [
           [
@@ -570,6 +578,7 @@ export const cloud: Module[] = [
         tool: "cloudflare",
         title: "Serve a small health check",
         goal: "Inspect a URL path inside a Worker handler.",
+        idea: "A Cloudflare Worker can run a function when a web request arrives. The request contains a full URL. `new URL(request.url).pathname` picks out the path, such as `/health`, so your function can choose a response. The response carries both a message and a status code for the caller.",
         why: "A Cloudflare Worker can respond to HTTP requests at the edge. Here a supplied adapter calls an async handler with a request object. new URL splits the address and .pathname returns only the path. A Response has a text body and a status. Keep the health response small.",
         parts: [
           [
@@ -661,6 +670,7 @@ export const cloud: Module[] = [
         tool: "k8s",
         title: "Scale only the report workers",
         goal: "Read desired and ready replicas for two deployments.",
+        idea: "A replica is one running copy of a workload. In Kubernetes, a Deployment records how many copies you want. Scaling changes that target. Starting the new copies takes time, so the number ready to do work may lag behind the number requested. Check readiness after the change.",
         why: "A Kubernetes Deployment keeps copies of an application running. The desired count is the target. Ready counts only replicas prepared to serve work. In the practice cluster, web starts with two replicas and reports starts with one. Scaling changes a named deployment.",
         fields: [
           [
@@ -731,6 +741,7 @@ export const cloud: Module[] = [
         tool: "k8s",
         title: "Recover an unhealthy worker image",
         goal: "Inspect a failed rollout and restore the last working deployment.",
+        idea: "A rollout replaces running copies of an application with an updated version. If every new copy fails for the same reason, look at the image they share. Kubernetes keeps a history of Deployment revisions, so you can restore an earlier image and watch the replacements become ready.",
         why: "The reports deployment requested worker:v3. Its new replicas fail readiness because the image lacks a template. Scaling the same image repeats the failure. kubectl rollout undo returns a deployment to its previous revision. The status command checks whether the replacement became ready.",
         fields: [
           [
@@ -798,6 +809,7 @@ export const cloud: Module[] = [
         tool: "js",
         title: "Turn failures into a useful alert",
         goal: "Count server failures for a single release before raising an alert.",
+        idea: "An alert turns a stream of requests into a decision about a release. Start with a time window, keep the rows for the version you are checking and count responses from 500 through 599. Compare that count with the alert threshold. Including failures from another version could trigger the wrong recovery.",
         why: "The test monitor receives a window of request logs. Each row has a release ID and status. Server errors have status 500 through 599. The team wants an alert when two or more requests fail on the selected release within that window.",
         parts: [
           [
@@ -887,6 +899,7 @@ export const cloud: Module[] = [
         tool: "react",
         title: "Build a subscription dashboard",
         goal: "Upgrade one team, respect cancellation and recover a failed release.",
+        idea: "A team dashboard combines several decisions. Membership tells you who can make changes, the billing record tells you which features are available today, and the release tells you which code is running. Keep those facts separate so restoring a working release preserves what each customer paid for and used.",
         why: "The current team is a view into a larger state object. A billing change must preserve other customers and usage. The screen derives today’s access on each render using the selected team and day. A deployment rollback is separate from the billing state.",
         parts: [
           [
