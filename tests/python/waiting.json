@@ -1,0 +1,14 @@
+{
+  "await": "import asyncio\n\nasync def status(name):\n    await asyncio.sleep(0)\n    return f\"Ready {name}\"",
+  "in-order": "async def route(name, find, check):\n    code = await find(name)\n    return await check(code)",
+  "start-task": "import asyncio\n\nasync def start(job, notes):\n    ticket = asyncio.create_task(job())\n    notes.append(\"desk\")\n    return await ticket",
+  "together": "import asyncio\n\nasync def together(names, ask):\n    calls = [ask(n) for n in names]\n    return await asyncio.gather(*calls)",
+  "partial-reply": "async def safe(name, ask):\n    try:\n        return await ask(name)\n    except ConnectionError:\n        return \"Unavailable\"",
+  "time-limit": "import asyncio\n\nasync def timed(job, seconds):\n    try:\n        return await asyncio.wait_for(job(), timeout=seconds)\n    except TimeoutError:\n        return \"Late\"",
+  "try-again": "async def retry(read, limit):\n    for attempt in range(limit):\n        try:\n            return await read()\n        except ConnectionError:\n            continue\n    return \"Offline\"",
+  "cancel-task": "import asyncio\n\nasync def stop(task):\n    task.cancel()\n    try:\n        await task\n    except asyncio.CancelledError:\n        return \"Stopped\"\n    return \"Finished\"",
+  "limit-work": "import asyncio\n\nasync def batch(items, ask):\n    slots = asyncio.Semaphore(2)\n    async def visit(item):\n        async with slots:\n            return await ask(item)\n    calls = [visit(x) for x in items]\n    return await asyncio.gather(*calls)",
+  "waiting-line": "async def drain(line):\n    items = []\n    while True:\n        item = await line.get()\n        if item is None:\n            break\n        items.append(item)\n    return items",
+  "task-family": "import asyncio\n\nasync def paired(first, second):\n    async with asyncio.TaskGroup() as group:\n        a = group.create_task(first())\n        b = group.create_task(second())\n    return [a.result(), b.result()]",
+  "async-desk": "import asyncio\n\nasync def check_rooms(names, ask, limit, seconds):\n    if limit < 1:\n        raise ValueError(\"Choose at least one worker\")\n    slots = asyncio.Semaphore(limit)\n    async def visit(name):\n        async with slots:\n            try:\n                return await asyncio.wait_for(ask(name), timeout=seconds)\n            except TimeoutError:\n                return \"Late\"\n            except ConnectionError:\n                return \"Offline\"\n    jobs = [visit(name) for name in names]\n    return await asyncio.gather(*jobs)"
+}
