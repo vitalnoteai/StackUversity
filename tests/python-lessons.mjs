@@ -109,6 +109,11 @@ for (const slug of process.argv.length > 2
         "PASS",
         key + " working submission · " + result.slice(0, 400),
       );
+      if (key === "repeat-timing") {
+        assert.match(result, /Adding 100 numbers four times/);
+        assert.match(result, /Adding 10,000 numbers four times/);
+        assert.doesNotMatch(result, /took 0\.0+ seconds/);
+      }
       if (l.wheel && l.wheel.mode !== "install") {
         const payload = result.split("\n")[1];
         assert(payload?.startsWith("WHEEL UEsD"), key + " wheel");

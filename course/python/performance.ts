@@ -494,7 +494,7 @@ export const performance: Unit = {
       "story": "Measure a calculation without timing the setup or display.",
       "why": "The first reading marks the start. The second is taken only after the sum finishes. Subtracting the two gives elapsed seconds. The check below shows whether that interval is valid. Practice lets you see your own time.",
       "everyday": "At a race you start the stopwatch at the starting signal. You don’t include the trip to the stadium or the medal ceremony.",
-      "tip": "Keep the same job and inputs for a second run. Put both display calls outside the timed section.",
+      "tip": "If the time reads zero, the work finished between two ticks of the clock. Try a bigger job. Keep the display calls outside the timed section.",
       "idea": "When a report feels slow, decide what part you want to measure. `perf_counter` is a clock for timing work. Use the difference between two readings. A single reading by itself has no useful starting point. A phone and a laptop can give different times for correct work.",
       "demo": [
         [
@@ -571,9 +571,9 @@ export const performance: Unit = {
         103
       ],
       "story": "Use several timing runs instead of trusting one lucky result.",
-      "why": "Three runs of ten calls give three measurements. Each measurement covers all ten calls in that run. Dividing the smallest by ten gives one estimate of the fastest time per call under those conditions.",
+      "why": "Each of the three times covers ten calls. Divide the shortest time by ten to estimate one call. If the clock shows zero, time a bigger batch. A stopwatch that only shows full seconds can miss the time it takes to blink.",
       "everyday": "You wouldn’t judge a checkout line by the one customer who needed help. Try the same basket several times and keep all the observations.",
-      "tip": "Start with a small repeat count on a phone. If you change the job between rounds you are no longer comparing like with like.",
+      "tip": "Keep the task and the number of calls the same when you compare batches. Another app can make one run slower.",
       "idea": "One timing can be distorted by other work on the device. Python’s `timeit` module can run a small function repeatedly. Use `repeat` to choose how many measurements to keep and `number` for calls inside each measurement. Keep the job repeatable so each call has the same work.",
       "demo": [
         [
@@ -616,23 +616,23 @@ export const performance: Unit = {
         {
           "call": "len(samples(job))",
           "want": 3,
-          "label": "The job adds the numbers below 1.",
-          "before": "calls=[]\ndef job():\n    calls.append(1)\n    return sum(range(1))",
-          "verify": "assert len(calls)==12,\"Run four calls in each of three batches.\"\nmeasurements=samples(lambda: sum(range(1)))\nassert len(measurements)==3 and all(isinstance(t,float) and t>=0 for t in measurements),\"Return the actual timings.\"\nevidence=f\"Fastest batch of four on this device took {min(measurements):.8f} seconds.\""
+          "label": "The job adds the numbers from 0 through 99.",
+          "before": "calls=[]\ndef job():\n    calls.append(1)\n    return sum(range(100))",
+          "verify": "assert len(calls)==12,\"Run four calls in each of three batches.\"\nmeasurements=samples(lambda: sum(range(100)))\nassert len(measurements)==3 and all(isinstance(t,float) and t>=0 for t in measurements),\"Return the actual timings.\"\nfastest=min(measurements)\nelapsed=f\"{fastest:.8f} seconds\" if fastest>=0.00000001 else \"less than one clock tick\"\nevidence=f\"Adding 100 numbers four times took {elapsed} in the fastest batch.\""
         },
         {
           "call": "len(samples(job))",
           "want": 3,
-          "label": "The job adds the numbers below 12.",
-          "before": "calls=[]\ndef job():\n    calls.append(1)\n    return sum(range(12))",
-          "verify": "assert len(calls)==12,\"Run four calls in each of three batches.\"\nmeasurements=samples(lambda: sum(range(12)))\nassert len(measurements)==3 and all(isinstance(t,float) and t>=0 for t in measurements),\"Return the actual timings.\"\nevidence=f\"Fastest batch of four on this device took {min(measurements):.8f} seconds.\""
+          "label": "The job adds the numbers from 0 through 9,999.",
+          "before": "calls=[]\ndef job():\n    calls.append(1)\n    return sum(range(10000))",
+          "verify": "assert len(calls)==12,\"Run four calls in each of three batches.\"\nmeasurements=samples(lambda: sum(range(10000)))\nassert len(measurements)==3 and all(isinstance(t,float) and t>=0 for t in measurements),\"Return the actual timings.\"\nfastest=min(measurements)\nelapsed=f\"{fastest:.8f} seconds\" if fastest>=0.00000001 else \"less than one clock tick\"\nevidence=f\"Adding 10,000 numbers four times took {elapsed} in the fastest batch.\""
         }
       ],
       "uses": [
         "call:repeat"
       ],
       "reference": "https://docs.python.org/3/library/timeit.html",
-      "practice": "Run it once, then change `repeat=3` to `repeat=5`. Finally add `print(times)` to see your five timings. Compare the results on the same device.",
+      "practice": "Run it, change `repeat=3` to `repeat=5`, then add `print(times)`. If any time is zero, try `number=1000` and divide by `1000` in the next line too. Which setting changes how many measurements you get?",
       "trap": "Timing the same generator repeatedly can be misleading if the first run used all its values. Build a fresh source inside the job."
     },
     {
@@ -692,14 +692,14 @@ export const performance: Unit = {
           "want": 6,
           "label": "The job adds the numbers 1 through 3.",
           "before": "def helper(x):return x+1\ndef job():return sum(helper(i) for i in range(3))",
-          "verify": "watch,answer=profile(job)\nvisits=sum(entry.callcount for entry in watch.getstats() if entry.code==helper.__code__)\nassert visits==3,\"The profile needs to observe the helper calls.\"\nevidence=f\"The profile recorded {visits} visits to the helper.\""
+          "verify": "watch,answer=profile(job)\nvisits=sum(entry.callcount for entry in watch.getstats() if entry.code==helper.__code__)\nassert visits==3,\"The profile needs to observe the helper calls.\"\nevidence=f\"Adding 1 through 3 called the helper {visits} times.\""
         },
         {
           "call": "profile(job)[1]",
           "want": 15,
           "label": "The job adds the numbers 1 through 5.",
           "before": "def helper(x):return x+1\ndef job():return sum(helper(i) for i in range(5))",
-          "verify": "watch,answer=profile(job)\nvisits=sum(entry.callcount for entry in watch.getstats() if entry.code==helper.__code__)\nassert visits==5,\"The profile needs to observe the helper calls.\"\nevidence=f\"The profile recorded {visits} visits to the helper.\""
+          "verify": "watch,answer=profile(job)\nvisits=sum(entry.callcount for entry in watch.getstats() if entry.code==helper.__code__)\nassert visits==5,\"The profile needs to observe the helper calls.\"\nevidence=f\"Adding 1 through 5 called the helper {visits} times.\""
         }
       ],
       "uses": [
