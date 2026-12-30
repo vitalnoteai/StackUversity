@@ -214,7 +214,7 @@ export function Teaching({
   const common = (
     <div className="callout clinical">
       <div className="tag">
-        <Stethoscope /> At the bedside
+        <Stethoscope /> {l.python ? "In everyday life" : "At the bedside"}
       </div>
       <p>
         <Rich s={l.er} />

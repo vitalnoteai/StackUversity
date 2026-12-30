@@ -39,7 +39,10 @@ self.onmessage = async ({ data }) => {
         self.postMessage({ pythonReady: true });
       });
     } else if (data.notifyReady) self.postMessage({ pythonReady: true });
-    py.runPython(program);
+    // Keep the original synchronous path for the foundation and archive.
+    if (program?.startsWith("# StackUversity asynchronous exercise\n") || /^(?:async |await )/m.test(program))
+      await py.runPythonAsync(program);
+    else py.runPython(program);
     self.postMessage(
       output.trimEnd().slice(0, 4000) ||
         "Ran successfully. Use print() to show a value.",

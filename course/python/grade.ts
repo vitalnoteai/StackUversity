@@ -1,0 +1,92 @@
+import type { Files, Lesson } from "./model.ts";
+
+// The whole harness executes in the same disposable, offline Python worker
+// used by the first 24 lessons. Only course fixtures run in developer tests.
+export const asyncMarker="# StackUversity asynchronous exercise\n";
+export function checkPython(l:Lesson, source:string, files:Files = l.extras??{}, prior:Files = {}) {
+  const spec=JSON.stringify(JSON.stringify({source,files,prior,main:l.file||"challenge.py",checks:l.checks,uses:l.uses||[],hint:l.hint}));
+  return asyncMarker+String.raw`
+import ast, inspect, json, io, contextlib, tempfile, traceback, sys, os, pathlib, importlib, copy
+def _match(a,b):
+    if type(a) is not type(b):
+        if isinstance(a,bool) or isinstance(b,bool):return False
+        return isinstance(a,(int,float)) and isinstance(b,(int,float)) and abs(a-b)<1e-8
+    if isinstance(b,list):return len(a)==len(b) and all(_match(x,y) for x,y in zip(a,b))
+    if isinstance(b,dict):return a.keys()==b.keys() and all(_match(a[k],v) for k,v in b.items())
+    return a==b
+def _uses(tree,key):
+    if key.startswith("call:"):
+        name=key[5:]
+        return any(isinstance(x,ast.Call) and (getattr(x.func,'id',None)==name or getattr(x.func,'attr',None)==name) for x in ast.walk(tree))
+    if key=="elif":
+        return any(isinstance(x,ast.If) and x.orelse and isinstance(x.orelse[0],ast.If) for x in ast.walk(tree))
+    return any(type(x).__name__==key for x in ast.walk(tree))
+def _brief(x):
+    return repr(x)[:300]
+async def _execute(code,ns,filename):
+    result=eval(compile(code,filename,"exec",flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT),ns)
+    if inspect.isawaitable(result):await result
+async def _assess(data):
+    main,src,hint=data['main'],data['source'],data['hint']
+    label=''
+    try:
+        if main.endswith('.py'):
+            tree=ast.parse(src,main)
+            for key in data['uses']:
+                if not _uses(tree,key):
+                    names={'For':'a for loop','If':'an if decision','Return':'a return line','Subscript':'a lookup with square brackets','ListComp':'a list comprehension','With':'a with block','Try':'a try block','Yield':'yield','FunctionDef':'a function','ClassDef':'a class','AsyncFunctionDef':'an async function','Await':'await'}
+                    return 'This exercise asks you to practice '+names.get(key,key.removeprefix('call:'))+'. '+hint
+        for index,probe in enumerate(data['checks']):
+            key=probe.get('label') or probe.get('call') or (str(probe['input']) if 'input' in probe else '')
+            label='Check '+str(index+1)+((' · '+key[:200]) if key else '')+'\n'
+            original=list(sys.path)
+            loaded=set(sys.modules)
+            with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
+                try:
+                    sys.path.insert(0,folder)
+                    for name,content in {**data['prior'],**data['files'],**probe.get('files',{}),main:src}.items():
+                        dest=pathlib.Path(name)
+                        if dest.is_absolute() or '..' in dest.parts or not dest.parts:raise ValueError('Choose a file in your project folder.')
+                        dest.parent.mkdir(parents=True,exist_ok=True)
+                        dest.write_text(content,encoding='utf-8')
+                    importlib.invalidate_caches()
+                    ns={'__name__':'__main__','__file__':main,**copy.deepcopy(probe.get('input',{}))}
+                    output=io.StringIO()
+                    with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                        if 'before' in probe:await _execute(probe['before'],ns,'setup')
+                        output.seek(0)
+                        output.truncate()
+                        try:
+                            if main.endswith('.py'):await _execute(src,ns,main)
+                            got=output.getvalue().rstrip('\n')
+                            if probe.get('call'):
+                                got=eval(compile(probe['call'],'example','eval',flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT),ns)
+                                if inspect.isawaitable(got):got=await got
+                            if 'verify' in probe:
+                                ns['result']=got
+                                await _execute(probe['verify'],ns,'checks')
+                                got=ns['result']
+                            if probe.get('raises'):return label+'Expected '+probe['raises']+' for this input. '+hint
+                        except Exception as err:
+                            if type(err).__name__==probe.get('raises'):continue
+                            raise
+                    want=probe['want']
+                    if not _match(got,want):
+                        if got is None and output.getvalue() and probe.get('call'):
+                            return label+'Your function displayed '+_brief(output.getvalue().strip())+' but handed back None. '+hint
+                        return label+'Expected '+_brief(want)+'\nYour result was '+_brief(got)+'\n'+hint
+                    if probe.get('call') and output.getvalue() and not probe.get('verify'):
+                        return label+'The result was correct. Remove the extra printed lines so the caller can decide what to show.'
+                finally:
+                    sys.path[:]=original
+                    for mod in list(set(sys.modules)-loaded):
+                        if str(getattr(sys.modules.get(mod),'__file__','')).startswith(folder+'/'):sys.modules.pop(mod,None)
+        return 'PASS'
+    except SyntaxError as e:
+        return label+type(e).__name__+' on line '+str(e.lineno)+' in '+str(e.filename)+'. '+e.msg+'. '+hint
+    except BaseException as e:
+        frames=[f for f in traceback.extract_tb(e.__traceback__) if f.filename==main or f.filename.startswith('/tmp/')]
+        where=' on line '+str(frames[-1].lineno)+' in '+os.path.basename(frames[-1].filename) if frames else ''
+        return label+type(e).__name__+where+'. '+str(e)[:180]+' '+hint
+print(await _assess(json.loads(`+spec+`)))`;
+}

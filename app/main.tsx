@@ -31,7 +31,7 @@ import {
 } from "./client";
 import { AccountPanel } from "./profile";
 import { updates } from "./updates";
-const Trail = lazy(() => import("./trail"));
+const Trail = lazy(() => import("./python-course"));
 type Mode = "login" | "recover" | "register" | "activate" | "sent";
 const messages = {
   login: "Welcome back",

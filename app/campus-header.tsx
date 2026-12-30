@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   BadgeCheck,
+  BookOpen,
   FileDown,
   RefreshCw,
   ShieldCheck,
@@ -49,6 +50,7 @@ export function CampusHeader({
   count,
   total,
   archive = false,
+  openArchive,
 }: CampusProps & {
   go: (i: number) => void;
   route: number;
@@ -58,6 +60,7 @@ export function CampusHeader({
   count: number;
   total: number;
   archive?: boolean;
+  openArchive?: () => void;
 }) {
   const { log, status, sync, restore } = state;
   const [profile, show] = useState(false),
@@ -88,7 +91,9 @@ export function CampusHeader({
         </button>
         <nav aria-label="Main navigation">
           {[0, 5, 1, 2, 3].map((i) => {
-            const r = !archive && i === 5 ? "Skills" : routes[i];
+            const r = openArchive
+              ? ["Home", "Practice", "Mastery", "Projects", "Rewards", "Lessons"][i]
+              : !archive && i === 5 ? "Skills" : routes[i];
             return (
               <button
                 key={r}
@@ -154,6 +159,18 @@ export function CampusHeader({
                 <BadgeCheck size={16} />
                 Manage account
               </button>
+              {openArchive && (
+                <button
+                  className="link"
+                  onClick={() => {
+                    show(false);
+                    openArchive();
+                  }}
+                >
+                  <BookOpen size={16} />
+                  Archived courses
+                </button>
+              )}
               {owner && (
                 <button
                   className="link"

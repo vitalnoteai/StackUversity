@@ -13,6 +13,7 @@ export type Teaching = {
   workshop?: { label: string; steps: string[]; refs: string[] };
 };
 export type Lab = {
+  python?: import("./python/model.ts").Lesson;
   primer?: import("./basics.ts").Primer;
   application?: {
     type: "review" | "trace";
@@ -142,6 +143,12 @@ export const expand = (s: string, v: number) =>
           ),
     );
 export function problem(l: Lab, v: number) {
+  if (l.python) {
+    // Reviews revisit a different, runnable version of the example.
+    const [code, answer] = v === 3 ? l.primer!.compare : v === 4
+      ? [l.demo, l.primer!.output] : l.python.predict;
+    return {task:l.task, code, answer, prediction:true, repair:false};
+  }
   if (l.application)
     return {
       task: l.task,

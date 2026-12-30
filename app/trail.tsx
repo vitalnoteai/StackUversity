@@ -24,8 +24,8 @@ import {
   tracks,
 } from "../course/practical/index";
 import { type Step, tools } from "../course/practical/model";
-import { CampusHeader, type AccountProps } from "./campus-header";
-import { useLog } from "./sync";
+import { CampusHeader, type CampusProps } from "./campus-header";
+import type { useLog } from "./sync";
 import { PracticalLesson } from "./practical/lesson";
 import { exportWork } from "./practical/exercise";
 import { ProjectActions } from "./practical/project";
@@ -252,8 +252,9 @@ function Toolbox({
   );
 }
 
-export default function Trail(props: AccountProps) {
-  const state = useLog(props.account);
+// Optional archive. The Python campus owns the one account log for both views.
+export default function Trail(props: CampusProps & { leave: () => void }) {
+  const { state } = props;
   const { log, save, ready } = state;
   const [route, setRoute] = useState(0),
     [active, select] = useState<Selection>(),
@@ -625,6 +626,10 @@ export default function Trail(props: AccountProps) {
         count={count}
         total={all}
       />
+      <div className="wrap elective-return">
+        <button className="secondary" onClick={props.leave}>Back to Python</button>
+        <span>Archived courses · Your earlier work is saved here.</span>
+      </div>
       {active ? lesson(active) : page()}
     </>
   );

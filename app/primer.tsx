@@ -16,6 +16,7 @@ import { checkEdit } from "../course/primer-grader";
 import { Rich, Sources } from "./teaching";
 import { Grammar } from "./grammar";
 import LabEditor from "./lab";
+import { PythonEditor, PythonExample } from "./python-editor";
 
 export function Output({
   value,
@@ -185,7 +186,7 @@ export function Beginner({
           <div className="callout clinical">
             <div className="tag">
               <Stethoscope />
-              At the bedside
+              {l.python ? "In everyday life" : "At the bedside"}
             </div>
             <p>{b.er}</p>
           </div>
@@ -270,7 +271,7 @@ export function Beginner({
         <Sources refs={b.refs} />
         <h3>Up next · Two checks</h3>
         <p>
-          First read a fresh example. Then fix a short program in the editor.
+          First read a fresh example. Then {l.python ? "work on a program" : "fix a short program"} in the editor.
           Your practice changes stay here.
         </p>
         <button className="primary advance" onClick={() => go(2)}>
@@ -287,7 +288,11 @@ export function EditCheck({
   change,
   finish,
   tutor,
+  log,
+  save,
 }: {
+  log?:Log;
+  save?:(key:string,value:unknown)=>void;
   l: Lab;
   tutor: React.ReactNode;
   code?: string;
@@ -313,7 +318,7 @@ export function EditCheck({
       <p>
         <Rich s={b.change} />
       </p>
-      {input && (
+      {l.python ? <PythonExample lesson={l.python} /> : input && (
         <>
           <h3>Inputs supplied by the lab</h3>
           <pre>
@@ -330,14 +335,14 @@ export function EditCheck({
       <Output
         value={b.target}
         label={
-          input ? "Required output for the first input" : "Required output"
+          l.python?.checks[0].raises ? "Expected error for this input" : l.python?.checks[0].call ? "Required return value for the first example" : input ? "Required output for the first input" : "Required output"
         }
       />
       <p>
         Make your edit below. Tap <b>Run tests</b> to check{" "}
-        {input ? "every input" : "the code and its output"}.
+        {input || l.python ? "every input" : "the code and its output"}.
       </p>
-      <LabEditor
+      {l.python && log && save ? <PythonEditor lesson={l.python} code={code} change={change} finish={finish} log={log} save={save} /> : <LabEditor
         key={b.key}
         simple
         code={b.starter}
@@ -349,10 +354,10 @@ export function EditCheck({
           if (out.trim() === "PASS")
             finish({ code: src, checks: b.cases?.length ?? 1 });
         }}
-      />
+      />}
       <details className="steps">
         <summary>Need a hint?</summary>
-        <p>{b.hint}</p>
+        <p>{l.python?.hint??b.hint}</p>
       </details>
       {tutor}
       <Grammar />

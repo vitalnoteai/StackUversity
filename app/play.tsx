@@ -380,7 +380,9 @@ export function Play({
           <div className="metadata">
             <span>
               <Clock3 />
-              {normal || isRev
+              {l?.python && !isRev && (node.ordinal!%12===0 || l.python.lab)
+                ? "Save and resume"
+                : normal || isRev
                 ? "5–10 min"
                 : exam
                   ? "5–10 min per round · " +
@@ -499,6 +501,8 @@ export function Play({
                     {primer && pos === 1 ? (
                       <EditCheck
                         l={l}
+                        log={log}
+                        save={save}
                         code={submission}
                         change={(program) => {
                           keep(program);
@@ -507,7 +511,7 @@ export function Play({
                         }}
                         finish={finish}
                         tutor={
-                          <Guide l={l} task={primer.change} predict={false} />
+                          <Guide l={l.python ? {...l,hint:l.python.hint}:l} task={primer.change} predict={false} />
                         }
                       />
                     ) : (

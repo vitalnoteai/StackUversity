@@ -1,0 +1,14 @@
+{
+  "openings": "def openings(seats, used):\n    return seats - used",
+  "all-shows": "def openings(seats, used):\n    return seats - used\n\nfor used in sales:\n    print(openings(seats, used))",
+  "room-cards": "for room in rooms:\n    left = room[\"seats\"] - room[\"used\"]\n    print(room[\"name\"], left)",
+  "available": "for room in rooms:\n    left = room[\"seats\"] - room[\"used\"]\n    if left > 0:\n        print(room[\"name\"])",
+  "three-ways": "for room in rooms:\n    left = room[\"seats\"] - room[\"used\"]\n    if left < 0:\n        print(room[\"name\"], \"Check\")\n    elif left == 0:\n        print(room[\"name\"], \"Full\")\n    else:\n        print(room[\"name\"], \"Open\")",
+  "remaining": "total = 0\nfor room in rooms:\n    left = room[\"seats\"] - room[\"used\"]\n    if left > 0:\n        total = total + left\nprint(total)",
+  "collect": "names = []\nfor room in rooms:\n    left = room[\"seats\"] - room[\"used\"]\n    if left > 0:\n        names.append(room[\"name\"])\nprint(names)",
+  "choices": "def choices(rooms):\n    names = []\n    for room in rooms:\n        left = room[\"seats\"] - room[\"used\"]\n        if left > 0:\n            names.append(room[\"name\"])\n    return names",
+  "threshold": "def fits(rooms, group):\n    names = []\n    for room in rooms:\n        left = room[\"seats\"] - room[\"used\"]\n        if left >= group:\n            names.append(room[\"name\"])\n    return names",
+  "empty-request": "def fits(rooms, group):\n    if group < 1:\n        return []\n    names = []\n    for room in rooms:\n        left = room[\"seats\"] - room[\"used\"]\n        if left >= group:\n            names.append(room[\"name\"])\n    return names",
+  "first-match": "def first_room(rooms, group):\n    if group < 1:\n        return None\n    for room in rooms:\n        if room[\"seats\"] - room[\"used\"] >= group:\n            return room[\"name\"]\n    return None",
+  "van-finder": "def rides(vans, people):\n    if people < 1:\n        return []\n    matches = []\n    for van in vans:\n        if van[\"seats\"] - van[\"taken\"] >= people:\n            matches.append(van[\"name\"])\n    return matches"
+}
