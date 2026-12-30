@@ -1,14 +1,16 @@
 # StackUversity
 
-[Learn Python](PYTHON.md) by writing real programs on your phone or computer. The active course has 144 lessons. The original 24 teach the basics. Lesson 25 starts with the calculation you just fixed and puts it to work on two different shifts.
+[Learn Python](PYTHON.md) by writing real programs on your phone or computer. The active course has 200 lessons. The original 24 teach the basics. Lesson 25 starts with the calculation you just fixed and puts it to work on two different shifts.
 
 ## Where to begin
 
 Choose **Continue lesson** to return to the first unfinished lesson. Every lesson has the same three steps.
 
 1. **Learn** what the idea means, when someone would use it and why. Tap through an example and compare two versions.
-2. **Practice** in an ungraded editor. Run the example, change one thing and check what happened. From lesson 49 each practice folder can keep and transfer files.
+2. **Practice** in an ungraded editor. Run the example, change one thing and check what happened. From lesson 42 each practice folder can keep and transfer files.
 3. **Challenge** yourself to predict the output, then edit or write a program. Choose **Run tests** to check your work against different cases. Use a hint, fix one problem and try again.
+
+Search **Lessons** by skill or number. [Find all 35 skills](PYTHON.md#where-the-35-skills-are-taught-and-challenged) in the course map. Learn to run Python on its own, turn a file job into a runnable script and build a Tkinter interface for your own app. Use **Try on a computer** for installation, real workers and native windows. A phone runs a limited preview of those desktop features.
 
 **Lessons** finds a topic by name or number. **Practice** schedules reviews. **Mastery** tracks what you can do at the end of each section. **Projects** keeps your programs and private packages. Your final app uses your own idea, with a separate confirmation before you commit to it. A week after the first release, come back to make a change and check that earlier work still holds up.
 

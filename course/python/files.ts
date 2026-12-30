@@ -11,14 +11,16 @@ export const files: Unit = {
       "title": "Point to the right file",
       "needs": [
         22,
-        47,
-        48
+        41,
+        44,
+        62,
+        63
       ],
       "story": "Tell Python where a receipt belongs.",
       "why": "The last part of a path is the file name. Everything before it tells you where to look. Putting the names together only makes an address. It doesn’t create the folder or write a receipt.",
       "everyday": "A street address tells a driver where to deliver a box. Writing the address and making the delivery are two separate jobs.",
       "tip": "On a phone, open Manage practice files and create `orders/day.txt`. Tap its name to edit it. Run code always starts practice.py. The practice folder stays with this lesson.",
-      "idea": "Your receipt disappeared when the program stopped. A file can keep it for later. First you need an address for the file, called a path. Python comes with collections of tools called modules. `import` brings one into use. The module `pathlib` helps you work with paths.",
+      "idea": "Your receipt disappeared when the program stopped. A file can keep it for later. Its address is called a path. Use the same import you used for math to reach pathlib, a module that helps you work with paths.",
       "demo": [
         [
           "import pathlib",
@@ -76,12 +78,83 @@ export const files: Unit = {
       "trap": "A path can point to a file that does not exist yet. The next lesson makes an actual file there."
     },
     {
+      "key": "folder-setting",
+      "title": "Let each computer choose a folder",
+      "needs": [
+        21,
+        41,
+        44,
+        64
+      ],
+      "story": "Read a folder preference from the running program’s environment and use a sensible default if it is missing.",
+      "idea": "Your home computer and the shop can keep receipts in different places. An environment variable is a named setting passed to a running program. Reading that setting lets the same script work in both places.",
+      "why": "`os.environ` holds the program’s text settings. `get` looks for a name and returns the fallback you supply when it is missing. Use that result as the starting folder for your path.",
+      "everyday": "A driver checks the dispatch board for today’s pickup address. If it is blank, the regular depot is the agreed meeting point.",
+      "tip": "These examples set a made-up preference inside one run. They leave your phone’s settings alone. Look up only the setting you need.",
+      "demo": [
+        [
+          "import os\nfrom pathlib import Path",
+          "Two tools",
+          "os reads the running program’s settings. Path can build an address from what you find."
+        ],
+        [
+          "os.environ[\"DESK_BOX\"] = \"evening\"",
+          "A practice setting",
+          "Pretend this desk keeps its receipts in the evening folder. The value is text."
+        ],
+        [
+          "folder = os.environ.get(\"DESK_BOX\", \"orders\")\nprint((Path(folder) / \"one.txt\").as_posix())",
+          "Build the address",
+          "Read the setting, use orders if it is missing and show the path with forward slashes on every system."
+        ]
+      ],
+      "output": "evening/one.txt",
+      "change": [
+        "get(\"DESK_BOX\"",
+        "get(\"OTHER_BOX\"",
+        "orders/one.txt",
+        "The second name has no value here. The fallback now supplies the folder."
+      ],
+      "predict": [
+        "import os\nos.environ[\"SHIFT_BAG\"] = \"blue\"\nprint(os.environ.get(\"SHIFT_BAG\", \"red\"))",
+        "blue",
+        "Start with the requested setting. Use red only if that name is absent."
+      ],
+      "job": "Read `RECEIPT_BOX` in `receipt_path(name)`. Use `receipts` if it is missing. Join that folder with the given file name using `Path` and return the address with forward slashes using `as_posix()`.",
+      "starter": "import os\nfrom pathlib import Path\n\ndef receipt_path(name):\n    return (Path(\"receipts\") / name).as_posix()",
+      "hint": "Replace the fixed folder with the result of os.environ.get. Leave the test setting alone.",
+      "checks": [
+        {
+          "call": "receipt_path(\"lunch.txt\")",
+          "want": "late/lunch.txt",
+          "label": "This desk sets RECEIPT_BOX to late.",
+          "before": "import os\nos.environ[\"RECEIPT_BOX\"]=\"late\""
+        },
+        {
+          "call": "receipt_path(\"noon.txt\")",
+          "want": "receipts/noon.txt",
+          "label": "This desk has no RECEIPT_BOX setting.",
+          "before": "import os\nos.environ.pop(\"RECEIPT_BOX\",None)"
+        },
+        {
+          "call": "receipt_path(\"2.txt\")",
+          "want": "north desk/log/2.txt",
+          "before": "import os\nos.environ[\"RECEIPT_BOX\"]=\"north desk/log\""
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/os.html#os.environ",
+      "uses": [
+        "call:as_posix"
+      ],
+      "trap": "A setting that exists with an empty string is still present. The fallback is for a missing name."
+    },
+    {
       "key": "keep-text",
       "title": "Save the receipt",
       "needs": [
         22,
-        47,
-        49
+        62,
+        64
       ],
       "story": "Write text into a file and see the change in your practice folder.",
       "why": "The first line takes just Path out of the module, so the name works on its own. The write creates a file or replaces its old contents. Reading it back checks exactly what made it to the file.",
@@ -155,11 +228,11 @@ export const files: Unit = {
       "key": "file-lines",
       "title": "Read the orders line by line",
       "needs": [
-        26,
-        31,
-        37,
-        47,
-        50
+        27,
+        32,
+        45,
+        62,
+        66
       ],
       "story": "Make a usable list from a file with blank lines.",
       "why": "The text contains a line break between each entry. Two breaks together leave a blank line. Splitting first lets you trim each line on its own and decide whether it is worth keeping.",
@@ -257,10 +330,10 @@ export const files: Unit = {
       "title": "Leave the file closed",
       "needs": [
         18,
-        26,
-        30,
-        50,
-        51
+        27,
+        31,
+        66,
+        67
       ],
       "story": "Read each order without holding the whole file in memory.",
       "why": "The with line opens the file. The loop gets one line at a time. When Python leaves the indented block it closes the file, even if it leaves because of a mistake.",
@@ -340,9 +413,9 @@ export const files: Unit = {
       "key": "append-file",
       "title": "Add the next entry",
       "needs": [
-        47,
-        50,
-        52
+        62,
+        66,
+        68
       ],
       "story": "Write an order at the end of a log and keep what was already there.",
       "why": "The first write supplies a starting line. The second opens the same file in append mode, so the next entry goes to the end. The final read happens after the writer closes.",
@@ -420,10 +493,10 @@ export const files: Unit = {
       "title": "Handle a missing file",
       "needs": [
         24,
-        34,
-        50,
-        51,
-        52
+        38,
+        66,
+        67,
+        68
       ],
       "story": "Keep the program useful on its first day.",
       "why": "The read succeeds when the file is there. If the file has never been created, Python reports FileNotFoundError and skips to the matching except block. An unrelated error remains visible.",
@@ -503,13 +576,101 @@ export const files: Unit = {
       "trap": "Catching every error as if the file were missing could hide a typing mistake or an unreadable file."
     },
     {
+      "key": "scan-folder",
+      "title": "Find just the files you need",
+      "needs": [
+        29,
+        32,
+        57,
+        64,
+        66,
+        70
+      ],
+      "story": "Search one folder for real table files while skipping notes, lookalike folders and older subfolders.",
+      "idea": "A folder can hold receipts, notes and smaller folders mixed together. `Path.iterdir()` gives you the entries one at a time. Check each one before treating it as a receipt.",
+      "why": "A name ending in `.txt` can belong to a folder too. `is_file()` checks what is actually there. `suffix` gives the end of its name. Sort the matches because a directory has no guaranteed reading order.",
+      "everyday": "At closing time, pull the day’s receipts from the drawer. Leave the envelopes and handwritten notes where they are.",
+      "tip": "Use Manage practice files to add a new text file under `box/`. Run again to see whether it appears. Use a fresh folder for each experiment.",
+      "demo": [
+        [
+          "from pathlib import Path\nbox = Path(\"box\")\nbox.mkdir(exist_ok=True)",
+          "Make a place to look",
+          "mkdir creates a directory. exist_ok lets this same example run again when the directory already exists."
+        ],
+        [
+          "(box / \"tea.txt\").write_text(\"2\", encoding=\"utf-8\")\n(box / \"plan.csv\").write_text(\"day,2\", encoding=\"utf-8\")",
+          "Make two samples",
+          "Give one sample a text ending. Give the other a table ending."
+        ],
+        [
+          "found = []\nfor entry in box.iterdir():\n    if entry.is_file() and entry.suffix == \".txt\":\n        found.append(entry.name)\nprint(sorted(found))",
+          "Select and order",
+          "Look only at direct entries in box. Keep each matching file’s name and put the names in order."
+        ]
+      ],
+      "output": "['tea.txt']",
+      "change": [
+        "== \".txt\"",
+        "== \".csv\"",
+        "['plan.csv']",
+        "The same folder now gives you its table instead of its text file."
+      ],
+      "predict": [
+        "from pathlib import Path\nprint(Path(\"late/order.csv\").suffix)",
+        ".csv",
+        "The suffix includes the dot. Ignore the folder at the front."
+      ],
+      "job": "Complete `tables(folder)` with `Path.iterdir()`. Return the names of regular files directly in that folder whose suffix is exactly `.csv`. Sort the names. Ignore other files and every subfolder, even one named like a table.",
+      "starter": "from pathlib import Path\n\ndef tables(folder):\n    found = []\n    return found",
+      "hint": "Loop over Path(folder).iterdir(). Check both the kind of entry and the suffix before saving its name.",
+      "checks": [
+        {
+          "call": "tables(\"orders\")",
+          "want": [
+            "a.csv",
+            "z.csv"
+          ],
+          "files": {
+            "orders/z.csv": "tea,3",
+            "orders/a.csv": "pie,1",
+            "orders/old.csv/b.csv": "old",
+            "orders/d.txt": "memo"
+          }
+        },
+        {
+          "call": "tables(\"west\")",
+          "want": [],
+          "files": {
+            "west/old/data.csv": "x",
+            "west/today.CSV": "upper"
+          }
+        },
+        {
+          "call": "tables(\"east\")",
+          "want": [
+            "open.now.csv"
+          ],
+          "files": {
+            "east/open.now.csv": "x",
+            "east/csv": "nothing"
+          }
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/pathlib.html#pathlib.Path.iterdir",
+      "uses": [
+        "call:iterdir",
+        "call:is_file"
+      ],
+      "trap": "The name alone drops the folder. Use the whole Path while checking the entry, then keep just its name for the list."
+    },
+    {
       "key": "json-state",
       "title": "Put the order board away",
       "needs": [
         21,
-        43,
-        50,
-        54
+        55,
+        66,
+        70
       ],
       "story": "Save a dictionary and get its numbers back tomorrow.",
       "why": "Python turns the order board into JSON text. It can travel inside a text file. Loading the text rebuilds the dictionary so you can add another order to the saved count.",
@@ -594,9 +755,9 @@ export const files: Unit = {
       "key": "corrupt-json",
       "title": "Protect a damaged order book",
       "needs": [
-        34,
-        54,
-        55
+        38,
+        70,
+        72
       ],
       "story": "Tell a missing file from one that needs repair.",
       "why": "If the file never existed, a new board can start empty. Broken text in an existing file could represent real orders. A different answer warns the caller to leave it alone.",
@@ -674,11 +835,11 @@ export const files: Unit = {
       "key": "read-csv",
       "title": "Read a table with commas",
       "needs": [
-        26,
-        39,
-        41,
+        27,
+        49,
         52,
-        55
+        68,
+        72
       ],
       "story": "Read the right columns even when an item’s name includes a comma.",
       "why": "The first row names the columns. A dictionary reader uses those labels for the following rows. Quotes around a field tell the reader that a comma inside belongs to the name.",
@@ -755,11 +916,11 @@ export const files: Unit = {
       "key": "write-csv",
       "title": "Hand a table to someone else",
       "needs": [
-        40,
-        44,
-        52,
-        53,
-        57
+        50,
+        57,
+        68,
+        69,
+        74
       ],
       "story": "Create a table a coworker can open without fixing the columns.",
       "why": "A writer knows how to surround a field with quotes when it contains a comma. The heading and each data row use the same two positions, so a reader can connect each label to the right value.",
@@ -835,11 +996,11 @@ export const files: Unit = {
       "key": "safe-save",
       "title": "Keep the last good copy",
       "needs": [
-        34,
-        49,
-        50,
-        54,
-        56
+        38,
+        64,
+        66,
+        70,
+        73
       ],
       "story": "Replace yesterday’s report only after today’s is ready.",
       "why": "The live file still says Old while the draft is being prepared. If its contents pass the check, replace moves the draft into the final spot. If the check fails the old report is still there.",
@@ -920,14 +1081,15 @@ export const files: Unit = {
       "key": "delivery-report",
       "title": "Build a delivery report",
       "needs": [
-        37,
-        41,
-        43,
-        54,
+        45,
+        52,
         55,
-        57,
-        58,
-        59
+        70,
+        71,
+        72,
+        74,
+        75,
+        76
       ],
       "story": "Turn a messy delivery list into totals and a count of rows that need attention.",
       "why": "A delivery line can have a perfectly good name and a bad quantity. Decide what counts as usable first. Then the successes can feed one running total while the mistakes feed another.",

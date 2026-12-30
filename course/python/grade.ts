@@ -1,3 +1,4 @@
+import { desktopRuntime } from "./desktop.ts";
 import type { Files, Lesson } from "./model.ts";
 import { projectRuntime } from "./project.ts";
 import { distName, wheelOutput, wheelRuntime } from "./wheel.ts";
@@ -32,6 +33,7 @@ export function checkPython(
       : asyncMarker) +
     String.raw`
 import ast, inspect, json, io, contextlib, tempfile, traceback, sys, os, pathlib, importlib, copy
+${desktopRuntime(l.desktop)}
 def _match(a,b):
     if type(a) is not type(b):
         if isinstance(a,bool) or isinstance(b,bool):return False
@@ -70,7 +72,7 @@ async def _assess(data):
             label='Check '+str(index+1)+((' · '+key[:200]) if key else '')+'\n'
             original=list(sys.path)
             loaded=set(sys.modules)
-            with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
+            with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder)${l.desktop ? ", _device() as _desk" : ""}:
                 try:
                     sys.path.insert(0,folder)
                     for name,content in {**data['prior'],**data['files'],**probe.get('files',{}),main:src}.items():
@@ -80,6 +82,7 @@ async def _assess(data):
                         dest.write_text(content,encoding='utf-8')
                     importlib.invalidate_caches()
                     ns={'__name__':'__main__','__file__':main,**copy.deepcopy(probe.get('input',{}))}
+                    ${l.desktop ? 'ns["_desk"]=_desk' : ""}
                     if data.get("project"):
                         ns["_earlier"]=dict(data["prior"])
                         exec(data['project'],ns)
@@ -97,7 +100,7 @@ async def _assess(data):
                             if main.endswith('/__init__.py') and not building:
                                 mod=main.split('/')[0]
                                 ns[mod]=importlib.import_module(mod)
-                            elif main.endswith('.py') and not building:await _execute(src,ns,main)
+                            elif main.endswith('.py') and not building:${l.desktop === "console" ? "_prompt(src,ns,main)" : "await _execute(src,ns,main)"}
                             got=output.getvalue().rstrip('\n')
                             if probe.get('call'):
                                 got=eval(compile(probe['call'],'example','eval',flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT),ns)

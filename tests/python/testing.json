@@ -1,10 +1,14 @@
 {
   "trace-bill": "def bill(count, price, fee):\n    if count == 0:\n        return 0\n    return count * price + fee",
   "boundary": "def around(limit):\n    return [limit - 1, limit, limit + 1]",
+  "last-frame": "import traceback\n\ndef locate(error):\n    frames = traceback.extract_tb(error.__traceback__)\n    return [frames[-2].name, frames[-1].name]",
+  "pause-debug": "def bill(count, price, fee):\n    total = count * price\n    breakpoint()\n    return total + fee",
   "assert-bill": "def check_bill(actual):\n    assert actual == 650",
   "table-check": "def check_rows(rows):\n    for count, expected in rows:\n        assert count * 50 == expected\n    return len(rows)",
   "raise-error": "def shipping(amount):\n    if amount < 0:\n        raise ValueError(\"Amount must be zero or more\")\n    if amount >= 500:\n        return 0\n    return 50",
+  "log-visit": "def record(log, missing):\n    if missing:\n        log.warning(\"Missing orders\")\n    else:\n        log.info(\"All received\")\n    return missing",
   "test-errors": "from unittest import TestCase\n\ndef test_shipping():\n    check = TestCase()\n    check.assertEqual(shipping(500), 0)\n    with check.assertRaises(ValueError):\n        shipping(-1)",
+  "clear-code": "BOX_FEE_CENTS = 12\n\n\ndef box_cost(box_count):\n    return box_count * BOX_FEE_CENTS",
   "small-helpers": "def total(count, price):\n    if count == 0:\n        return 0\n    subtotal = count * price\n    return subtotal + shipping(subtotal)",
   "own-module": {
     "source": "from rates import shipping\n\ndef total(amount):\n    return amount + shipping(amount)",
@@ -20,5 +24,6 @@
     "files": {
       "fees.py": "def fee(amount):\n    if amount < 0:\n        raise ValueError(\"Negative price\")\n    if amount >= 1000:\n        return 0\n    return 80"
     }
-  }
+  },
+  "refactor-fees": "def ships_free(amount):\n    return amount >= 1000\n\ndef fee(amount):\n    if amount < 0:\n        raise ValueError(\"Negative price\")\n    if ships_free(amount):\n        return 0\n    return 80"
 }

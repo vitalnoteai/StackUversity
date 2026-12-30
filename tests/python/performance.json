@@ -1,9 +1,11 @@
 {
   "make-sample": "def tickets(count):\n    labels = []\n    for n in range(1, count + 1):\n        labels.append(f\"T{n}\")\n    return labels",
   "list-expression": "def positive_costs(counts):\n    return [n * 25 for n in counts if n > 0]",
+  "nested-count": "def guests(group):\n    if isinstance(group, str):\n        return 1\n    count = 0\n    for part in group:\n        count += guests(part)\n    return count",
   "count-work": "def comparisons(names, requests):\n    checks = 0\n    for target in requests:\n        for name in names:\n            checks += 1\n            if name == target:\n                break\n    return checks",
   "index-records": "def lookup(pairs, names):\n    rooms = {}\n    for name, room in pairs:\n        if name not in rooms:\n            rooms[name] = room\n    return [rooms.get(name) for name in names]",
   "single-pass": "def pair(source):\n    items = iter(source)\n    return [next(items, None), next(items, None)]",
+  "ticket-iterator": "class Tickets:\n    def __init__(self, last):\n        self.last = last\n        self.number = 1\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.number > self.last:\n            raise StopIteration\n        value = self.number\n        self.number += 1\n        return value",
   "stream-totals": "def revenue(sales):\n    return sum(price * count for price, count in sales if count > 0)",
   "stopwatch": "from time import perf_counter\n\ndef measure(job):\n    start = perf_counter()\n    answer = job()\n    seconds = perf_counter() - start\n    return [answer, seconds]",
   "repeat-timing": "from timeit import repeat\n\ndef samples(job):\n    return repeat(job, repeat=3, number=4)",

@@ -280,3 +280,57 @@
     font-size: 16px;
   }
 }
+
+.py-computer {
+  margin-block: 10px;
+  min-width: 0;
+}
+.py-computer pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.py-computer button {
+  width: 100%;
+}
+.py-window,
+.py-controls {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.py-window {
+  margin-block: 14px;
+  padding: 14px;
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+}
+.py-window .between {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.py-controls {
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--raised);
+}
+.py-controls strong {
+  border-bottom: 1px solid var(--stroke);
+  padding-bottom: 8px;
+}
+.py-controls input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  padding: 10px;
+  min-height: 44px;
+}
+.py-controls button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  min-height: 44px;
+}
+.py-controls span:empty {
+  display: none;
+}

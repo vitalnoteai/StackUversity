@@ -11,8 +11,9 @@ export const packages: Unit = {
       "title": "Decide what to share",
       "needs": [
         25,
-        65,
-        69
+        84,
+        90,
+        94
       ],
       "story": "Let two ticket desks use the same rule without copying it.",
       "why": "The desk decides how to talk to people. The shared rule does the arithmetic. Anyone who uses it gets a number they can use in another calculation or a clear error if the numbers don’t make sense.",
@@ -95,10 +96,10 @@ export const packages: Unit = {
       "key": "seat-folder",
       "title": "Import from a folder",
       "needs": [
-        49,
-        50,
-        68,
-        121
+        64,
+        66,
+        89,
+        172
       ],
       "story": "Find the right file when two programs have a file called counts.py.",
       "why": "Python follows the names in order. It opens the package, finds the file inside, then looks up the function. A file with the same name elsewhere can’t silently take its place.",
@@ -139,7 +140,7 @@ export const packages: Unit = {
         "Open",
         "The last name in the import is the one you can use directly."
       ],
-      "job": "Open the two files inside `seatkit` to see the folder from lesson 121. In `desk.py`, import `openings` from `seatkit.counts`. Complete `check_desk(total, taken)` by returning the answer from that function. Another counts.py sits outside the folder.",
+      "job": "Open the two files inside `seatkit` to see the folder from lesson 172. In `desk.py`, import `openings` from `seatkit.counts`. Complete `check_desk(total, taken)` by returning the answer from that function. Another counts.py sits outside the folder.",
       "starter": "from counts import openings\n\ndef check_desk(total, taken):\n    pass",
       "hint": "Use a dot between the folder and the file name. Give the imported function both numbers.",
       "checks": [
@@ -171,7 +172,7 @@ export const packages: Unit = {
         "counts.py": "def openings(a, b):\n    return 99"
       },
       "from": {
-        "seatkit/counts.py": 121
+        "seatkit/counts.py": 172
       },
       "uses": [
         "ImportFrom"
@@ -183,8 +184,8 @@ export const packages: Unit = {
       "key": "seat-public",
       "title": "Give callers one place to look",
       "needs": [
-        69,
-        122
+        90,
+        173
       ],
       "story": "Let a desk ask seatkit for an answer without knowing which file does the work.",
       "why": "When Python opens a package, it runs __init__.py. A name you import there belongs to the package too. You can move the work to a different file later and keep the same name for callers.",
@@ -249,7 +250,7 @@ export const packages: Unit = {
         "seatkit/counts.py": "def openings(seats, used):\n    if seats < 0 or used < 0 or used > seats:\n        raise ValueError(\"Check seats\")\n    return seats - used"
       },
       "from": {
-        "seatkit/counts.py": 121
+        "seatkit/counts.py": 172
       },
       "uses": [
         "ImportFrom"
@@ -258,13 +259,100 @@ export const packages: Unit = {
       "reference": "https://docs.python.org/3/tutorial/modules.html#intra-package-references"
     },
     {
+      "key": "multi-program",
+      "title": "Organize a program across several files",
+      "needs": [
+        87,
+        88,
+        89,
+        90,
+        94,
+        172,
+        173,
+        174
+      ],
+      "story": "Connect a package, a display module and a starting file so the wording can change without touching the calculation.",
+      "idea": "A growing desk has three different reasons to change. The booking rule might change, the printed message might change or someone might add a new way to start the program. Give those jobs separate files.",
+      "why": "Let `desk.py` import the calculation from the package and the wording from a display module. The lower-level files never need to import the desk. This direction prevents a circle where each file waits for the other to finish loading.",
+      "everyday": "A restaurant manager asks the kitchen for the meal and the cashier for the receipt. The kitchen can change a recipe without needing to know how receipts are printed.",
+      "tip": "Sketch one arrow for each import. Trace a request from entry point to rule to display. If you get back to your starting file, find a shared job you can move out.",
+      "demo": [
+        [
+          "from pathlib import Path\nPath(\"words.py\").write_text('def describe(n):\\n    return f\"Open {n}\"', encoding=\"utf-8\")",
+          "Prepare a separate file",
+          "The practice program writes a tiny formatting module. The backslash and n start its indented return line."
+        ],
+        [
+          "from words import describe\n\ndef openings(total, used):\n    return total - used",
+          "Keep jobs separate",
+          "The imported function knows the wording. The counting rule can work without any display code."
+        ],
+        [
+          "def show(total, used):\n    return describe(openings(total, used))\n\nprint(show(8, 3))",
+          "Connect the results",
+          "The entry file controls the order. It hands the count to the formatter and prints the reply."
+        ]
+      ],
+      "output": "Open 5",
+      "change": [
+        "Open {n}",
+        "Available {n}",
+        "Available 5",
+        "The wording changed in words.py. The subtraction and the order of the calls stayed the same."
+      ],
+      "predict": [
+        "def caption(n):\n    return f\"Seats {n}\"\ndef free(total, used):\n    return total - used\nprint(caption(free(9, 2)))",
+        "Seats 7",
+        "The counting rule runs first. Which function turns its answer into a message?"
+      ],
+      "job": "Use your existing `seatkit` package. In `reports.py` write `caption(name, count)` returning a line like `Blue has 5 open`. In `desk.py` import `caption` from `reports` and `openings` from `seatkit`. Write `show(name, seats, used)` to combine them. Leave imports quiet and keep helpers independent of desk.py.",
+      "starter": "def show(name, seats, used):\n    return seats - used",
+      "hint": "Start with the message function. Import both helpers by their public names and pass the result of openings into caption.",
+      "checks": [
+        {
+          "call": "show(\"Blue\", 8, 3)",
+          "want": "Blue has 5 open",
+          "verify": "import seatkit, reports\nassert caption is reports.caption and openings is seatkit.openings, \"Import the two public helpers in desk.py.\"\nassert reports.caption(\"West\",4)==\"West has 4 open\"\nimport ast\nfor file in [\"reports.py\",\"seatkit/counts.py\",\"seatkit/__init__.py\"]:\n    for node in ast.walk(ast.parse(open(file).read())):\n        if isinstance(node,ast.Import):assert not any(n.name==\"desk\" for n in node.names), \"Keep the imports one way.\"\n        if isinstance(node,ast.ImportFrom):assert node.module!=\"desk\", \"The helpers must work without desk.py.\"\nshow.__globals__[\"openings\"]=lambda seats,used:13\nshow.__globals__[\"caption\"]=lambda name,n:name+\"-\"+str(n)\nassert show(\"East\",7,4)==\"East-13\",\"Both parts of the job must use the helpers.\""
+        },
+        {
+          "call": "show(\"West\", 3, 3)",
+          "want": "West has 0 open"
+        },
+        {
+          "call": "show(\"Day\", 2, 3)",
+          "want": null,
+          "raises": "ValueError"
+        },
+        {
+          "call": "show(\"Day\", 12, 0)",
+          "want": "Day has 12 open"
+        }
+      ],
+      "reference": "https://docs.python.org/3/tutorial/modules.html#packages",
+      "file": "desk.py",
+      "extras": {
+        "reports.py": "def caption(name, count):\n    return name"
+      },
+      "context": {
+        "seatkit/counts.py": 174,
+        "seatkit/__init__.py": 174
+      },
+      "uses": [
+        "ImportFrom",
+        "call:openings",
+        "call:caption"
+      ],
+      "trap": "Importing the desk back into a helper can make the same program behave differently depending on which file you start."
+    },
+    {
       "key": "seat-guide",
       "title": "Write an example Python can check",
       "needs": [
-        63,
-        66,
-        121,
-        123
+        82,
+        86,
+        172,
+        174,
+        175
       ],
       "story": "Show another programmer how to use the rule and catch a wrong example.",
       "why": "A short explanation tells a caller what to expect. A concrete call shows which number comes first. A tool called doctest runs the lines after >>> and compares what happens with the answers underneath.",
@@ -332,7 +420,7 @@ export const packages: Unit = {
       ],
       "file": "seatkit/counts.py",
       "from": {
-        "seatkit/counts.py": 121
+        "seatkit/counts.py": 172
       },
       "reference": "https://docs.python.org/3/library/doctest.html",
       "trap": "The >>> prompt belongs inside the note. Python treats it as an error if you type it in front of an ordinary line of code.",
@@ -342,9 +430,9 @@ export const packages: Unit = {
       "key": "package-label",
       "title": "Read the label on a project",
       "needs": [
-        49,
-        55,
-        123
+        64,
+        72,
+        174
       ],
       "story": "Tell which package you have without running its code.",
       "why": "The project’s label has a name people install and a version that identifies the release. Keeping this information in a plain text file lets other programs read the label without loading your functions.",
@@ -418,13 +506,231 @@ export const packages: Unit = {
       "trap": "Inside Python, a string can use one pair of single quotes. In the TOML file, quote each text value. Leave the heading in square brackets."
     },
     {
+      "key": "isolate-project",
+      "title": "Give a project its own Python environment",
+      "needs": [
+        42,
+        44,
+        65,
+        97,
+        175,
+        177
+      ],
+      "story": "Create a separate home for one project’s packages and choose the Python inside it.",
+      "idea": "Two projects might need different releases of the same library. A virtual environment is a folder with a Python launcher and its own place for installed packages. Choose that copy of Python when you work on this project.",
+      "why": "From a new project folder run `py -3 -m venv .venv` on Windows or `python3 -m venv .venv` on macOS or Linux. The command creates the folder. Use the Python inside it for this project. The browser checks the steps without creating an environment on your device.",
+      "everyday": "Give each team a toolbox. Changing what goes into one box leaves the tools chosen by the other team alone.",
+      "tip": "After creation, try `.\\.venv\\Scripts\\python.exe --version` on Windows or `.venv/bin/python --version` on macOS or Linux. Using this path works without activating the environment.",
+      "demo": [
+        [
+          "import sys\nimport subprocess\nfolder = \"desk_env\"",
+          "Choose a place",
+          "The new environment lives in a folder of its own. Keep your project files beside it."
+        ],
+        [
+          "command = [sys.executable, \"-m\", \"venv\", folder]",
+          "Describe the command",
+          "Start this copy of Python. The -m option runs a module as a program. venv needs the folder to create."
+        ],
+        [
+          "reply = subprocess.run(command, check=True)\nprint(folder, reply.returncode)",
+          "Check for success",
+          "On desktop this builds an environment. The browser checks the command only. A successful command reports zero."
+        ]
+      ],
+      "output": "desk_env 0",
+      "change": [
+        "\"desk_env\"",
+        "\"second_env\"",
+        "second_env 0",
+        "A different folder name gives the second project a separate home. Both setup commands can succeed."
+      ],
+      "predict": [
+        "command = [\"python\", \"-m\", \"venv\", \"trip_env\"]\nprint(command[-1])",
+        "trip_env",
+        "Read the final argument. It names the environment folder."
+      ],
+      "job": "Complete `prepare(folder)`. Use `subprocess.run` with `sys.executable`, `-m`, `venv` and that folder as four separate arguments in a list. Use `check=True` and return the successful command’s numeric exit code. The lab checks the command without creating folders on your device.",
+      "starter": "import subprocess\nimport sys\n\ndef prepare(folder):\n    return 0",
+      "hint": "Keep the entire folder name as the last word, even when it has a space. Read .returncode after the call.",
+      "checks": [
+        {
+          "call": "prepare(\"desk_env\")",
+          "want": 0,
+          "verify": "assert _desk[\"commands\"]==[[sys.executable,\"-m\",\"venv\",\"desk_env\"]], \"Create the named environment just once.\""
+        },
+        {
+          "call": "prepare(\"trip env\")",
+          "want": 0,
+          "verify": "assert _desk[\"commands\"]==[[sys.executable,\"-m\",\"venv\",\"trip env\"]], \"Create the named environment just once.\""
+        },
+        {
+          "call": "prepare(\".venv\")",
+          "want": 0,
+          "verify": "assert _desk[\"commands\"]==[[sys.executable,\"-m\",\"venv\",\".venv\"]], \"Create the named environment just once.\""
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/venv.html",
+      "desktop": "venv",
+      "uses": [
+        "call:run"
+      ],
+      "trap": "Creating a virtual environment leaves the current interpreter running. Select the new folder’s Python for your next command."
+    },
+    {
+      "key": "get-package",
+      "title": "Install and use an outside package",
+      "needs": [
+        72,
+        97,
+        177,
+        178
+      ],
+      "story": "Install a real external library from a bundled wheel and use it to write a project setting.",
+      "idea": "Python can read a TOML settings file with `tomllib`. To write one, this project uses Tomli-W, a library published separately from Python. A package manager such as pip installs the library where your project’s interpreter can find it.",
+      "why": "Use your environment’s Python with `-m pip install`. `--no-index` prevents an online search and `--find-links .` points pip at this folder. The browser checks the command and loads the real bundled wheel with its classroom installer. On your computer the same file runs pip.",
+      "everyday": "A camera comes with a lens. When a job needs a different lens, you add one that fits that camera and check the result by taking a picture.",
+      "tip": "In the desktop exercise extract the ZIP, create .venv in that folder and use the environment’s Python to run practice.py. Try the import in that same environment.",
+      "demo": [
+        [
+          "import subprocess\nimport sys\ncommand = [sys.executable, \"-m\", \"pip\", \"install\",\n           \"--no-index\", \"--find-links\", \".\", \"tomli-w==1.2.0\"]",
+          "Choose a package",
+          "Use the project’s interpreter for pip. The double equals sign selects one version. The dot means the current folder."
+        ],
+        [
+          "subprocess.run(command, capture_output=True, check=True)\nimport tomli_w",
+          "Install before importing",
+          "The course includes the wheel, a ready-to-install archive. The distribution name uses a dash. Python’s import uses an underscore."
+        ],
+        [
+          "text = tomli_w.dumps({\"desks\": 2})\nprint(text.strip())",
+          "Use the installed code",
+          "dumps turns a dictionary into TOML text. strip removes the last newline for this short display."
+        ]
+      ],
+      "output": "desks = 2",
+      "change": [
+        "\"desks\": 2",
+        "\"desks\": 5",
+        "desks = 5",
+        "The installed writer stays the same. A different value in the dictionary changes the settings text."
+      ],
+      "predict": [
+        "requirement = \"tomli-w==1.2.0\"\nprint(requirement.split(\"==\")[1])",
+        "1.2.0",
+        "The text after the two equals signs identifies one exact version."
+      ],
+      "job": "Install `tomli-w==1.2.0` from the bundled wheel. Keep `check=True`. Use `--no-index`, `--find-links` and `.` before the package name. Then import `tomli_w`. Finish `setting(key, value)` so it uses the installed writer to return one TOML setting as text with the final newline removed.",
+      "starter": "import subprocess\nimport sys\ncommand = [sys.executable, \"-m\", \"pip\", \"install\"]\nsubprocess.run(command, capture_output=True, check=True)\n\ndef setting(key, value):\n    return \"\"",
+      "hint": "Pass a dictionary with the supplied key and value to tomli_w.dumps. Strip the extra newline from the answer.",
+      "checks": [
+        {
+          "call": "setting(\"seats\", 4)",
+          "want": "seats = 4",
+          "verify": "assert _desk.get(\"installed\")==\"1.2.0\" and len(_desk[\"commands\"])==1, \"Install the provided package once.\"\nimport tomli_w\nassert tomli_w.__file__ and setting(\"age\", 7)==\"age = 7\", \"Use the writer for every key.\"\nevidence=\"Imported Tomli-W \"+_desk[\"installed\"]+\" from the private practice folder.\""
+        },
+        {
+          "call": "setting(\"tables\", 0)",
+          "want": "tables = 0",
+          "verify": "assert _desk.get(\"installed\")==\"1.2.0\" and len(_desk[\"commands\"])==1, \"Install the provided package once.\"\nimport tomli_w\nassert tomli_w.__file__ and setting(\"age\", 7)==\"age = 7\", \"Use the writer for every key.\"\nevidence=\"Imported Tomli-W \"+_desk[\"installed\"]+\" from the private practice folder.\""
+        },
+        {
+          "call": "setting(\"van_count\", 12)",
+          "want": "van_count = 12",
+          "verify": "assert _desk.get(\"installed\")==\"1.2.0\" and len(_desk[\"commands\"])==1, \"Install the provided package once.\"\nimport tomli_w\nassert tomli_w.__file__ and setting(\"age\", 7)==\"age = 7\", \"Use the writer for every key.\"\nevidence=\"Imported Tomli-W \"+_desk[\"installed\"]+\" from the private practice folder.\""
+        }
+      ],
+      "reference": "https://packaging.python.org/en/latest/tutorials/installing-packages/",
+      "desktop": "pip",
+      "uses": [
+        "call:run",
+        "call:dumps"
+      ],
+      "trap": "If pip reports success but the import fails, check which Python ran pip. The install and the program need to use the same environment."
+    },
+    {
+      "key": "pin-version",
+      "title": "Record the package version that worked",
+      "needs": [
+        66,
+        70,
+        84,
+        178,
+        179
+      ],
+      "story": "Check the installed release and write a requirements file another environment can use.",
+      "idea": "A new computer may install a different version of a library and behave differently. A version pin records the exact release your project used. Save it in a requirements file so the next person can reproduce your choice.",
+      "why": "`version(name)` reads the installed package metadata. A line with `==` requests exactly that release. If a package is absent, `PackageNotFoundError` tells you to install or check it before writing down a version.",
+      "everyday": "Write down the exact refill number after you find one that fits the printer. Next month you can order the same refill without trying every size again.",
+      "tip": "In a fresh environment install from the file with `python -m pip install --no-index --find-links . -r requirements.txt`. To update, try a newer release separately, rerun tests and change the pin only after the results agree.",
+      "demo": [
+        [
+          "from importlib.metadata import version\nfrom pathlib import Path\nname = \"tomli-w\"",
+          "Ask the installed distribution",
+          "The environment already holds the package you just tried. Use its installation name here."
+        ],
+        [
+          "number = version(name)\nline = name + \"==\" + number",
+          "Record what worked",
+          "Look up the installed version, then join the name and number with two equals signs."
+        ],
+        [
+          "Path(\"requirements.txt\").write_text(line + \"\\n\", encoding=\"utf-8\")\nprint(line)",
+          "Leave a repeatable instruction",
+          "A requirements file contains one request per line. Another environment can use this line to install the same release."
+        ]
+      ],
+      "output": "tomli-w==1.2.0",
+      "change": [
+        "print(line)",
+        "print(number)",
+        "1.2.0",
+        "The file still has a complete requirement. The screen now shows just the installed version number."
+      ],
+      "predict": [
+        "name = \"desk\"\nnumber = \"2.1\"\nprint(name + \"==\" + number)",
+        "desk==2.1",
+        "Keep the installation name and both equals signs before the version."
+      ],
+      "job": "Write `record(name)`. Look up the installed version, save one `name==version` line in `requirements.txt` in UTF-8 and return that line without its newline. For a missing package return `Missing` without creating a file. The lab supplies Tomli-W and tries another package too.",
+      "starter": "from importlib.metadata import version, PackageNotFoundError\nfrom pathlib import Path\n\ndef record(name):\n    return version(name)",
+      "hint": "Look up the version inside try. Return early on PackageNotFoundError. Build the line from the supplied name and the answer you just read.",
+      "checks": [
+        {
+          "call": "record(\"tomli-w\")",
+          "want": "tomli-w==1.2.0",
+          "verify": "from pathlib import Path\nassert Path(\"requirements.txt\").read_text(encoding=\"utf-8\").splitlines()==[result], \"Save just that one pinned requirement.\""
+        },
+        {
+          "call": "record(\"desk-tools\")",
+          "want": "desk-tools==2.3.1",
+          "label": "A different practice library is installed at version 2.3.1.",
+          "before": "from pathlib import Path\nmeta=Path(\"desk_tools-2.3.1.dist-info\")\nmeta.mkdir()\n(meta/\"METADATA\").write_text(\"Metadata-Version: 2.1\\nName: desk-tools\\nVersion: 2.3.1\\n\",encoding=\"utf-8\")",
+          "verify": "from pathlib import Path\nassert Path(\"requirements.txt\").read_text(encoding=\"utf-8\").splitlines()==[result], \"Save just that one pinned requirement.\""
+        },
+        {
+          "call": "record(\"no-such-practice-tool\")",
+          "want": "Missing",
+          "verify": "from pathlib import Path\nassert not Path(\"requirements.txt\").exists(), \"Do not write a requirement for a missing package.\""
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/importlib.metadata.html#distribution-versions",
+      "desktop": "installed",
+      "uses": [
+        "call:version",
+        "Try"
+      ],
+      "trap": "A pin records one dependency. Keep track of other packages your project actually needs too. This exercise uses one library with no further dependencies."
+    },
+    {
       "key": "package-python",
       "title": "Check the Python version first",
       "needs": [
-        40,
-        41,
-        65,
-        125
+        50,
+        52,
+        84,
+        177,
+        180
       ],
       "story": "Warn a person whose copy of Python is too old to use your tool.",
       "why": "The two parts answer different questions. Compare the first numbers first. If they match, compare the second numbers as whole numbers. A pair of numbers follows that order automatically in Python.",
@@ -492,10 +798,10 @@ export const packages: Unit = {
       "key": "seat-build",
       "title": "Build an installable file",
       "needs": [
-        123,
-        124,
-        125,
-        126
+        174,
+        176,
+        177,
+        181
       ],
       "story": "Give the next desk one file that an installer can open.",
       "why": "A copied folder might include someone’s notes or miss one of the files the code needs. A build selects the files needed to run the package and adds instructions about its name, version and Python requirement.",
@@ -567,8 +873,8 @@ export const packages: Unit = {
         "seatkit/counts.py": "def openings(seats, used):\n    \"\"\"Return free seats. Raise ValueError for impossible counts.\n\n    >>> openings(8, 3)\n    5\n    >>> openings(4, 4)\n    0\n    \"\"\"\n    if seats < 0 or used < 0 or used > seats:\n        raise ValueError(\"Check seats\")\n    return seats - used"
       },
       "from": {
-        "seatkit/__init__.py": 123,
-        "seatkit/counts.py": 124
+        "seatkit/__init__.py": 174,
+        "seatkit/counts.py": 176
       },
       "trap": "The lab builds small packages using the Python standard library. A project containing native code or downloaded dependencies needs a different build environment."
     },
@@ -576,9 +882,9 @@ export const packages: Unit = {
       "key": "wheel-inspect",
       "title": "Look inside the wheel",
       "needs": [
-        52,
-        57,
-        127
+        68,
+        74,
+        182
       ],
       "story": "Catch a missing piece before anyone else tries your package.",
       "why": "A wheel uses the ZIP format. Read its list of names before trying to run anything. Your package folder holds the code. A second folder ending in .dist-info holds the release details and a list of files called RECORD.",
@@ -667,17 +973,17 @@ export const packages: Unit = {
       "key": "seat-publish",
       "title": "Publish a tested copy privately",
       "needs": [
-        63,
-        66,
-        88,
-        127,
-        128
+        82,
+        86,
+        126,
+        182,
+        183
       ],
       "story": "Stop a broken release from reaching the second desk.",
       "why": "A build creates a file. Publishing puts one tested version in a place other programs can find. If the checks fail, the file stays unpublished. Here that place is the private library under Projects in your StackUversity account.",
       "everyday": "A bakery prepares a sample tray before taking orders. Check the quantity and what happens when someone asks for more than the tray contains. One good serving doesn’t prove the whole process works.",
       "tip": "Try one normal room, one exactly full room and one impossible room. Your checks must refuse a broken calculator even if it answers the first question correctly.",
-      "idea": "A release check is a short test you run against a finished package. Give the test a function to try. A correct function should pass quietly. A wrong answer should trigger `AssertionError`. Run tests will publish the exact wheel from lesson 127 only if your checks work.",
+      "idea": "A release check is a short test you run against a finished package. Give the test a function to try. A correct function should pass quietly. A wrong answer should trigger `AssertionError`. Run tests will publish the exact wheel from lesson 182 only if your checks work.",
       "demo": [
         [
           "def check(double):\n    assert double(3) == 6\n    if double(0) != 0:\n        raise AssertionError(\"Check zero\")",
@@ -753,9 +1059,10 @@ export const packages: Unit = {
       "key": "seat-install",
       "title": "Use the published copy in a fresh project",
       "needs": [
-        68,
-        125,
-        129
+        89,
+        177,
+        179,
+        184
       ],
       "story": "Prove that a new desk can work without your original folder.",
       "why": "An install puts the package in a place where Python looks for imports. A clean folder lets you see whether the wheel works on its own. The version printed by the installed copy also tells you which release you’re trying.",
@@ -841,11 +1148,11 @@ export const packages: Unit = {
       "key": "seat-upgrade",
       "title": "Add a feature without breaking the desk",
       "needs": [
-        33,
-        123,
-        127,
-        129,
-        130
+        37,
+        174,
+        182,
+        184,
+        185
       ],
       "story": "Answer whether a group will fit while older desks keep using openings.",
       "why": "A caller might rely on the old name, how many numbers it takes and which errors it reports. Keep that agreement. A new function can call the older one and make a separate decision without duplicating the arithmetic.",
@@ -936,9 +1243,9 @@ export const packages: Unit = {
         "pyproject.toml": "[build-system]\nrequires = [\"setuptools>=68\"]\nbuild-backend = \"setuptools.build_meta\"\n\n[project]\nname = \"stacku-seatkit\"\nversion = \"1.0.0\"\nrequires-python = \">=3.11\"\n"
       },
       "from": {
-        "seatkit/counts.py": 127,
-        "seatkit/__init__.py": 127,
-        "pyproject.toml": 127
+        "seatkit/counts.py": 182,
+        "seatkit/__init__.py": 182,
+        "pyproject.toml": 182
       },
       "wheel": {
         "mode": "publish",
@@ -952,12 +1259,12 @@ export const packages: Unit = {
       "key": "seat-client",
       "title": "Open a second ticket desk",
       "needs": [
-        31,
-        34,
-        55,
-        65,
-        130,
-        131
+        32,
+        38,
+        72,
+        84,
+        185,
+        186
       ],
       "story": "Turn the installed package into a short list of rooms that fit a group.",
       "why": "One program can supply the rooms and decide what to show. The package can decide whether a single room fits. That lets you use one rule on every desk while each desk keeps its own display.",

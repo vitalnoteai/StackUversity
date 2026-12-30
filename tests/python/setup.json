@@ -1,0 +1,6 @@
+{
+  "import-tool": "import math\n\ndef vans(people, seats):\n    return math.ceil(people / seats)",
+  "install-python": "import sys\n\ndef installed():\n    return [sys.version_info.major, sys.version_info.minor]",
+  "console": "left = seats - used\nleft\nleft - 1",
+  "file-run": "seats = 12\nused = 5\n\ndef left(seats, used):\n    return seats - used\n\nprint(\"Open\", left(seats, used))"
+}

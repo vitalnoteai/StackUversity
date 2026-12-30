@@ -1,10 +1,12 @@
 {
   "file-path": "import pathlib\n\ndef file_name(folder, name):\n    p = pathlib.Path(folder) / name\n    return p.name",
+  "folder-setting": "import os\nfrom pathlib import Path\n\ndef receipt_path(name):\n    folder = os.environ.get(\"RECEIPT_BOX\", \"receipts\")\n    return (Path(folder) / name).as_posix()",
   "keep-text": "from pathlib import Path\n\ndef save_bill(name, text):\n    bill = Path(name)\n    bill.write_text(text, encoding=\"utf-8\")\n    return bill.read_text(encoding=\"utf-8\")",
   "file-lines": "from pathlib import Path\n\ndef orders(name):\n    lines = []\n    for row in Path(name).read_text(encoding=\"utf-8\").splitlines():\n        item = row.strip().lower()\n        if item != \"\":\n            lines.append(item)\n    return lines",
   "open-file": "def line_count(name):\n    count = 0\n    with open(name, \"r\", encoding=\"utf-8\") as source:\n        for line in source:\n            if line.strip() != \"\":\n                count = count + 1\n    return count",
   "append-file": "from pathlib import Path\n\ndef record(name, item):\n    with open(name, \"a\", encoding=\"utf-8\") as log:\n        log.write(item + \"\\n\")\n    return Path(name).read_text(encoding=\"utf-8\")",
   "missing-file": "from pathlib import Path\n\ndef read_orders(name):\n    try:\n        return Path(name).read_text(encoding=\"utf-8\")\n    except FileNotFoundError:\n        return \"No file\"",
+  "scan-folder": "from pathlib import Path\n\ndef tables(folder):\n    found = []\n    for entry in Path(folder).iterdir():\n        if entry.is_file() and entry.suffix == \".csv\":\n            found.append(entry.name)\n    return sorted(found)",
   "json-state": "import json\nfrom pathlib import Path\n\ndef save_counts(name, counts):\n    p = Path(name)\n    p.write_text(json.dumps(counts), encoding=\"utf-8\")\n    return json.loads(p.read_text(encoding=\"utf-8\"))",
   "corrupt-json": "import json\nfrom pathlib import Path\n\ndef restore(name):\n    try:\n        return json.loads(Path(name).read_text(encoding=\"utf-8\"))\n    except FileNotFoundError:\n        return {}\n    except json.JSONDecodeError:\n        return None",
   "read-csv": "import csv\n\ndef units(name):\n    total = 0\n    with open(name, newline=\"\", encoding=\"utf-8\") as f:\n        for row in csv.DictReader(f):\n            total = total + int(row[\"qty\"])\n    return total",

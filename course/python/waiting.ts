@@ -2,19 +2,349 @@ import type { Unit } from "./model.ts";
 
 export const waiting: Unit = {
   "name": "Do useful work while waiting",
-  "purpose": "Coordinate several requests without losing results, overwhelming a service or leaving work running.",
+  "purpose": "Decide which jobs can share memory, which need separate workers and which can take turns while waiting for answers.",
   "finish": "Build a batch checker that limits simultaneous work, reports failures and stops waiting on time.",
   "reference": "https://docs.python.org/3/library/asyncio-task.html",
   "lessons": [
+    {
+      "key": "thread-pool",
+      "title": "Read independent files with threads",
+      "needs": [
+        68,
+        126,
+        147,
+        155
+      ],
+      "story": "Use two worker threads to read separate files and keep their replies in the right order.",
+      "idea": "One program can have several threads. They share memory, so while one waits for a file, another can begin a different read. A thread pool limits how many workers you allow at once.",
+      "why": "Give `pool.map` a function and the inputs it should receive. It returns answers in input order even if a later job finishes first. The phone lab runs the jobs in sequence to check the code. Use the downloaded example to see real desktop threads.",
+      "everyday": "Two clerks fetch folders from different shelves. The person at the counter still lays the replies out in the order you requested them.",
+      "tip": "Threads can help with waiting. The paperwork of starting workers can cost more than a tiny read. Measure the real task on your computer before claiming a speedup.",
+      "demo": [
+        [
+          "from concurrent.futures import ThreadPoolExecutor\nfrom pathlib import Path\nPath(\"a.txt\").write_text(\"Tea\", encoding=\"utf-8\")\nPath(\"b.txt\").write_text(\"Soup\", encoding=\"utf-8\")",
+          "Two separate jobs",
+          "Create two small files. Each can be read without waiting for the other file’s answer."
+        ],
+        [
+          "def read(name):\n    return Path(name).read_text(encoding=\"utf-8\")",
+          "Define one job",
+          "A worker will call this function with one name at a time."
+        ],
+        [
+          "with ThreadPoolExecutor(max_workers=2) as pool:\n    answers = list(pool.map(read, [\"a.txt\", \"b.txt\"]))\nprint(answers)",
+          "Collect in input order",
+          "At most two threads work at once on desktop. map gives back answers in the order of the names. Leaving with closes the pool."
+        ]
+      ],
+      "output": "['Tea', 'Soup']",
+      "change": [
+        "[\"a.txt\", \"b.txt\"]",
+        "[\"b.txt\", \"a.txt\"]",
+        "['Soup', 'Tea']",
+        "Reversing the input reverses the returned list. Completion speed cannot change that order."
+      ],
+      "predict": [
+        "from concurrent.futures import ThreadPoolExecutor\nwith ThreadPoolExecutor(max_workers=2) as pool:\n    print(list(pool.map(len, [\"blue\", \"a\"])))",
+        "[4, 1]",
+        "The shorter job may be quicker. map still returns the length of blue first."
+      ],
+      "job": "Use the supplied `read` function in `labels(names)`. Open a `ThreadPoolExecutor` with two workers in a `with` block. Map read over the names and return a list of replies in input order, including repeats.",
+      "starter": "from concurrent.futures import ThreadPoolExecutor\nfrom pathlib import Path\n\ndef read(name):\n    return Path(name).read_text(encoding=\"utf-8\").strip()\n\ndef labels(names):\n    return []",
+      "hint": "Pass read itself to map, then the list of names. Collect the results before leaving the with block.",
+      "checks": [
+        {
+          "call": "labels([\"b.txt\", \"a.txt\"])",
+          "want": [
+            "Late",
+            "Day"
+          ],
+          "files": {
+            "a.txt": "Day\n",
+            "b.txt": " Late "
+          },
+          "verify": "pool=_desk[\"pools\"][-1]\nassert pool.kind==\"thread\" and pool.limit==2 and pool.closed, \"Use a two-worker thread pool and close it with a with block.\"\nassert len(pool.jobs)==2, \"Submit one job per input.\"\nassert all(job[0] is read for job in pool.jobs), \"Send read itself to the workers.\"\nevidence=\"Checked 2 jobs with the thread pool in the sequential browser lab.\""
+        },
+        {
+          "call": "labels([])",
+          "want": []
+        },
+        {
+          "call": "labels([\"one.txt\",\"one.txt\",\"two.txt\"])",
+          "want": [
+            "Café",
+            "Café",
+            "UK"
+          ],
+          "files": {
+            "one.txt": "Café",
+            "two.txt": "UK\n"
+          },
+          "verify": "pool=_desk[\"pools\"][-1]\nassert pool.kind==\"thread\" and pool.limit==2 and pool.closed, \"Use a two-worker thread pool and close it with a with block.\"\nassert len(pool.jobs)==3, \"Submit one job per input.\"\nassert all(job[0] is read for job in pool.jobs), \"Send read itself to the workers.\"\nevidence=\"Checked 3 jobs with the thread pool in the sequential browser lab.\""
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/concurrent.futures.html#threadpoolexecutor",
+      "desktop": "threads",
+      "uses": [
+        "With",
+        "call:ThreadPoolExecutor",
+        "call:map"
+      ],
+      "trap": "Calling read while preparing the job does the work before the thread gets it. Give map the function and let the pool call it."
+    },
+    {
+      "key": "shared-count",
+      "title": "Collect results without a race",
+      "needs": [
+        123,
+        143,
+        149,
+        156
+      ],
+      "story": "Avoid lost updates by letting workers return answers and combining them in one place.",
+      "idea": "Two threads can both read a shared total before either writes its update. One update can disappear. That timing-dependent mistake is called a race condition. Give each worker its own answer and combine them in one place.",
+      "why": "`submit` sends one job and returns a future, a handle for its eventual answer. Start all the jobs first. Calling `result()` waits for that answer and surfaces any error. Only the parent adds the results.",
+      "everyday": "Two clerks each count their stack on a separate slip. The manager adds the two slips. Nobody has to erase and rewrite the same total at the same time.",
+      "tip": "The browser runs the jobs one by one, so a passing run cannot rule out races. Returning independent answers removes the need for shared updates in this job.",
+      "demo": [
+        [
+          "from concurrent.futures import ThreadPoolExecutor\nbatches = [[\"A\", \"B\"], [\"C\"]]",
+          "Split the work",
+          "Two groups can be counted independently. Neither count needs to edit the other group."
+        ],
+        [
+          "with ThreadPoolExecutor(max_workers=2) as pool:\n    jobs = [pool.submit(len, group) for group in batches]",
+          "Keep the claim slips",
+          "Each call schedules len for one group and returns a future. Keep them all before asking any for an answer."
+        ],
+        [
+          "    counts = [job.result() for job in jobs]\nprint(sum(counts))",
+          "Add in one place",
+          "Collect the two individual counts and add them once. The worker threads never write to a shared counter."
+        ]
+      ],
+      "output": "3",
+      "change": [
+        "[\"C\"]",
+        "[\"C\", \"D\", \"E\"]",
+        "5",
+        "The second count grew from one to three. The parent still adds exactly two answers."
+      ],
+      "predict": [
+        "from concurrent.futures import ThreadPoolExecutor\nwith ThreadPoolExecutor(max_workers=2) as pool:\n    job = pool.submit(len, [\"A\", \"B\"])\n    print(job.result() + 1)",
+        "3",
+        "The future’s result is two. The addition happens after that answer arrives."
+      ],
+      "job": "Write `total(batches)` with a two-worker thread pool. Submit one call to the supplied `count` for every batch before asking any future for its result. Add the returned counts in the caller. Return zero for no batches.",
+      "starter": "from concurrent.futures import ThreadPoolExecutor\n\ndef count(batch):\n    return len(batch)\n\ndef total(batches):\n    return 0",
+      "hint": "Make a list of futures in one pass. Get their results in a separate pass and use sum. Use with so the pool closes.",
+      "checks": [
+        {
+          "call": "total([[\"tea\",\"tea\"],[\"pie\"]])",
+          "want": 3,
+          "verify": "pool=_desk[\"pools\"][-1]\nassert pool.kind==\"thread\" and pool.limit==2 and pool.closed, \"Use a two-worker thread pool and close it with a with block.\"\nassert len(pool.jobs)==2, \"Submit one job per input.\"\nassert all(job[0] is count for job in pool.jobs), \"Send count itself to the workers.\"\nevidence=\"Checked 2 jobs with the thread pool in the sequential browser lab.\"\nassert pool.retrievals == [2,2], \"Submit both jobs before collecting answers.\""
+        },
+        {
+          "call": "total([])",
+          "want": 0
+        },
+        {
+          "call": "total([[], [\"red\"], [\"a\", \"b\", \"c\"]])",
+          "want": 4,
+          "verify": "pool=_desk[\"pools\"][-1]\nassert pool.kind==\"thread\" and pool.limit==2 and pool.closed, \"Use a two-worker thread pool and close it with a with block.\"\nassert len(pool.jobs)==3, \"Submit one job per input.\"\nassert all(job[0] is count for job in pool.jobs), \"Send count itself to the workers.\"\nevidence=\"Checked 3 jobs with the thread pool in the sequential browser lab.\"\nassert pool.retrievals == [3,3,3], \"Start all jobs before collecting.\""
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/concurrent.futures.html#future-objects",
+      "desktop": "threads",
+      "uses": [
+        "With",
+        "call:submit",
+        "call:result"
+      ],
+      "trap": "Waiting on the first result before submitting the next job stops the two tasks from overlapping."
+    },
+    {
+      "key": "process-pool",
+      "title": "Split heavy calculations across processes",
+      "needs": [
+        90,
+        97,
+        142,
+        149,
+        155,
+        156
+      ],
+      "story": "Use separate Python processes for independent calculations and prevent each worker from starting more workers.",
+      "idea": "Two long Python calculations can compete for one interpreter’s attention. Multiprocessing gives separate Python processes their own memory and interpreters. Each can work on a different piece and return its answer.",
+      "why": "Use `ProcessPoolExecutor` for independent calculations big enough to justify startup and copying. Give it a top-level function and simple inputs it can send to another process. The browser checks those calls one by one. A saved script on a computer can run real processes.",
+      "everyday": "Give two survey teams different districts. Each team brings back a count. They have separate notebooks, so changing a note on one team’s page leaves the other team’s page alone.",
+      "tip": "Run this from a saved file on a computer. The small numbers make the answers easy to check. Starting processes for such small jobs often takes longer than doing the work directly.",
+      "demo": [
+        [
+          "from concurrent.futures import ProcessPoolExecutor\n\ndef cubes(limit):\n    return sum(n ** 3 for n in range(1, limit + 1))",
+          "One independent calculation",
+          "Each worker can find this function at the top level of the file. It adds cubes from one through the given limit."
+        ],
+        [
+          "if __name__ == \"__main__\":",
+          "Start only once",
+          "A new Python process may import this file. Only the original launch should create the pool."
+        ],
+        [
+          "    with ProcessPoolExecutor(max_workers=2) as pool:\n        totals = list(pool.map(cubes, [2, 3]))\n    print(totals)",
+          "Divide the number work",
+          "Each process receives one limit and returns one total. Two gives 1 + 8. Three adds another 27."
+        ]
+      ],
+      "output": "[9, 36]",
+      "change": [
+        "[2, 3]",
+        "[1, 2]",
+        "[1, 9]",
+        "The first worker now adds just one cube. The second worker adds the first two cubes."
+      ],
+      "predict": [
+        "from concurrent.futures import ProcessPoolExecutor\ndef square(n):\n    return n * n\nif __name__ == \"__main__\":\n    with ProcessPoolExecutor(max_workers=2) as pool:\n        print(list(pool.map(square, [4, 2])))",
+        "[16, 4]",
+        "Each worker receives one input. The list keeps their original order."
+      ],
+      "job": "Finish `batch(limits)` in `workers.py`. Use a two-worker `ProcessPoolExecutor` inside `with` and map the supplied top-level `squares` function over the limits. Return a list in order. Keep the example under its direct-launch guard.",
+      "starter": "from concurrent.futures import ProcessPoolExecutor\n\ndef squares(limit):\n    return sum(n * n for n in range(1, limit + 1))\n\ndef batch(limits):\n    return []\n\nif __name__ == \"__main__\":\n    print(batch([2, 3]))",
+      "hint": "Reuse the map pattern from the file readers. Change which kind of pool owns the workers. Keep squares outside batch.",
+      "checks": [
+        {
+          "call": "batch([2, 4])",
+          "want": [
+            5,
+            30
+          ],
+          "verify": "pool=_desk[\"pools\"][-1]\nassert pool.kind==\"process\" and pool.limit==2 and pool.closed, \"Use a two-worker process pool and close it with a with block.\"\nassert len(pool.jobs)==2, \"Submit one job per input.\"\nassert all(job[0] is squares for job in pool.jobs), \"Send squares itself to the workers.\"\nevidence=\"Checked 2 jobs with the process pool in the sequential browser lab.\"\nimport ast\nsource=ast.parse(open(\"workers.py\").read())\nguards=[n for n in source.body if isinstance(n,ast.If) and \"__name__\" in ast.unparse(n.test) and \"__main__\" in ast.unparse(n.test)]\nassert guards and any(isinstance(t,ast.Call) and getattr(t.func,\"id\",\"\")==\"batch\" for g in guards for t in ast.walk(g)), \"Keep the demonstration under the direct-launch guard.\"\nassert _desk[\"pools\"][0].kind==\"process\" and len(_desk[\"pools\"])==2, \"Run the demo once and handle the lab input separately.\""
+        },
+        {
+          "call": "batch([])",
+          "want": [],
+          "verify": "assert _desk[\"pools\"][0].closed, \"The example pool should close before the next call.\""
+        },
+        {
+          "call": "batch([3, 1, 0])",
+          "want": [
+            14,
+            1,
+            0
+          ],
+          "verify": "pool=_desk[\"pools\"][-1]\nassert pool.kind==\"process\" and pool.limit==2 and pool.closed, \"Use a two-worker process pool and close it with a with block.\"\nassert len(pool.jobs)==3, \"Submit one job per input.\"\nassert all(job[0] is squares for job in pool.jobs), \"Send squares itself to the workers.\"\nevidence=\"Checked 3 jobs with the process pool in the sequential browser lab.\""
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/concurrent.futures.html#processpoolexecutor",
+      "desktop": "processes",
+      "file": "workers.py",
+      "uses": [
+        "With",
+        "call:ProcessPoolExecutor",
+        "call:map"
+      ],
+      "trap": "A lambda or a function hidden inside another function can be unavailable to new processes. Keep the worker at the top of an importable file."
+    },
+    {
+      "key": "choose-workers",
+      "title": "Choose the workers for a mixed job",
+      "needs": [
+        84,
+        119,
+        126,
+        150,
+        155,
+        156,
+        157,
+        158
+      ],
+      "story": "Choose a pool for each job, collect results in order and reject unknown jobs.",
+      "idea": "A daily report reads files and then performs calculations. The right way to divide the work depends on where time goes. Waiting on independent files and spending time on long calculations are different problems.",
+      "why": "A thread pool shares memory while workers wait on files. A process pool can spread number work across interpreters. Let the caller identify the job, then give it the matching worker function and pool.",
+      "everyday": "A manager can ask colleagues in one office to wait on separate phone calls. A long inventory count can be split across separate teams that bring back totals.",
+      "tip": "Time the entire job on a computer, including setup and transfer. The phone lab checks your choice and runs each job in turn. It cannot measure real overlap.",
+      "demo": [
+        [
+          "from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor\n\ndef square(n):\n    return n * n",
+          "A reusable calculation",
+          "Remember to put the job where a separate process can import it."
+        ],
+        [
+          "def send(pool_type, rule, data):\n    with pool_type(max_workers=2) as pool:\n        return list(pool.map(rule, data))",
+          "Reuse the setup",
+          "A class can be passed to a function too. Call the supplied class to make a pool. Give that pool the work."
+        ],
+        [
+          "if __name__ == \"__main__\":\n    print(send(ProcessPoolExecutor, square, [2, 5]))",
+          "Choose a worker",
+          "Use this tiny example to check the wiring. In a real report you would first measure whether the job was large enough."
+        ]
+      ],
+      "output": "[4, 25]",
+      "change": [
+        "send(ProcessPoolExecutor",
+        "send(ThreadPoolExecutor",
+        "[4, 25]",
+        "Both kinds can give correct squares. Switching workers changes how the work runs on a computer. The numbers alone cannot tell you which was faster."
+      ],
+      "predict": [
+        "kind = \"files\"\nif kind == \"files\":\n    print(\"Threads\")\nelse:\n    print(\"Processes\")",
+        "Threads",
+        "This report has identified file waiting as the job."
+      ],
+      "job": "Complete `run(kind, items)`. For `\"files\"` use two threads with `read`. For `\"math\"` use two processes with `calculate`. Return results in order. Close the pool using `with`. Refuse any other kind with `ValueError` before creating a pool.",
+      "starter": "from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor\nfrom pathlib import Path\n\ndef read(name):\n    return Path(name).read_text(encoding=\"utf-8\").strip()\n\ndef calculate(n):\n    return sum(i * i for i in range(1, n + 1))\n\ndef run(kind, items):\n    pass",
+      "hint": "Choose the pool class and the function together. Then use one with block and one map call for either choice.",
+      "checks": [
+        {
+          "call": "run(\"files\", [\"b.txt\",\"a.txt\"])",
+          "want": [
+            "Blue",
+            "Amber"
+          ],
+          "files": {
+            "a.txt": "Amber\n",
+            "b.txt": "Blue"
+          },
+          "verify": "pool=_desk[\"pools\"][-1]\nassert pool.kind==\"thread\" and pool.limit==2 and pool.closed, \"Use a two-worker thread pool and close it with a with block.\"\nassert len(pool.jobs)==2, \"Submit one job per input.\"\nassert all(job[0] is read for job in pool.jobs), \"Send read itself to the workers.\"\nevidence=\"Checked 2 jobs with the thread pool in the sequential browser lab.\""
+        },
+        {
+          "call": "run(\"math\", [1,3,2])",
+          "want": [
+            1,
+            14,
+            5
+          ],
+          "verify": "pool=_desk[\"pools\"][-1]\nassert pool.kind==\"process\" and pool.limit==2 and pool.closed, \"Use a two-worker process pool and close it with a with block.\"\nassert len(pool.jobs)==3, \"Submit one job per input.\"\nassert all(job[0] is calculate for job in pool.jobs), \"Send calculate itself to the workers.\"\nevidence=\"Checked 3 jobs with the process pool in the sequential browser lab.\""
+        },
+        {
+          "label": "Try a job named fake. Refuse it before opening a pool.",
+          "want": "Refused an unknown job",
+          "verify": "try:\n    run(\"fake\", [])\nexcept ValueError:\n    assert not _desk[\"pools\"], \"Check the job name before you start a pool.\"\n    result=\"Refused an unknown job\"\nelse:\n    raise AssertionError(\"Reject unknown jobs with ValueError.\")"
+        },
+        {
+          "call": "run(\"files\", [])",
+          "want": []
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/concurrent.futures.html",
+      "desktop": "pools",
+      "uses": [
+        "With",
+        "call:map"
+      ],
+      "trap": "Sending a large data set to a process for a few additions can cost more than the calculation. Measure a realistic sample before deciding."
+    },
     {
       "key": "await",
       "title": "Wait for an answer",
       "needs": [
         23,
-        67,
         88,
-        94,
-        108
+        126,
+        134,
+        155,
+        159
       ],
       "story": "Ask for a result that won’t be ready immediately.",
       "why": "Calling an async function makes a pending piece of work called a coroutine. Await lets it run and gets the eventual answer. The lab already runs the scheduler, called the event loop, so you can use await on the last line here.",
@@ -84,9 +414,9 @@ export const waiting: Unit = {
       "key": "in-order",
       "title": "Keep dependent steps in order",
       "needs": [
-        67,
         88,
-        109
+        126,
+        160
       ],
       "story": "Use the first reply to prepare the next request.",
       "why": "The desk needs a room code before it can ask whether that room is free. The first await gives you the code. The second uses that actual value. Starting the second request earlier would leave it without the required information.",
@@ -156,10 +486,10 @@ export const waiting: Unit = {
       "key": "start-task",
       "title": "Start a job and come back to it",
       "needs": [
-        71,
-        88,
-        109,
-        110
+        92,
+        126,
+        160,
+        161
       ],
       "story": "Let an independent job begin before you need its answer.",
       "why": "The desk asks for a map first, then prints its own message. The await gives the event loop a chance to finish the map request. The desk collects its answer using the same ticket.",
@@ -229,11 +559,11 @@ export const waiting: Unit = {
       "key": "together",
       "title": "Start independent requests together",
       "needs": [
-        87,
-        98,
-        109,
-        110,
-        111
+        125,
+        143,
+        160,
+        161,
+        162
       ],
       "story": "Ask about several rooms without making each wait for the previous one.",
       "why": "Each request already has the name it needs. Gather can run them together. It hands the answers back in input order even when one result arrives sooner.",
@@ -314,10 +644,10 @@ export const waiting: Unit = {
       "key": "partial-reply",
       "title": "Keep the good replies",
       "needs": [
-        54,
-        65,
-        92,
-        112
+        70,
+        84,
+        132,
+        163
       ],
       "story": "Report one unavailable room without throwing away the other replies.",
       "why": "Put the recovery around one operation. Each call can then return its own useful label when an expected problem occurs. Gather still receives one result for each room. Unexpected programming errors keep their normal meaning.",
@@ -385,9 +715,9 @@ export const waiting: Unit = {
       "key": "time-limit",
       "title": "Give a slow request a limit",
       "needs": [
-        54,
-        109,
-        113
+        70,
+        160,
+        164
       ],
       "story": "Stop waiting for a late reply and show an honest status.",
       "why": "The slow job would need a tenth of a second. The limit is one hundredth. Python asks it to stop and reports TimeoutError. A quicker job can still return a normal answer.",
@@ -457,11 +787,11 @@ export const waiting: Unit = {
       "key": "try-again",
       "title": "Retry only a safe request",
       "needs": [
-        70,
-        97,
-        109,
-        113,
-        114
+        91,
+        142,
+        160,
+        164,
+        165
       ],
       "story": "Give a temporary connection problem one more chance.",
       "why": "The job creates a new request each time. A successful answer ends the loop immediately. A connection problem can use one more turn. The loop has a fixed ending even if the desk never replies.",
@@ -551,10 +881,10 @@ export const waiting: Unit = {
       "key": "cancel-task",
       "title": "Stop a job you no longer need",
       "needs": [
-        93,
-        109,
-        111,
-        114
+        133,
+        160,
+        162,
+        165
       ],
       "story": "Cancel a request and wait for its cleanup before moving on.",
       "why": "A task can be cancelled while it waits. Python delivers CancelledError inside that task. Its finally block gets a chance to finish. Awaiting the task lets the caller know the stop has actually happened.",
@@ -628,9 +958,9 @@ export const waiting: Unit = {
       "key": "limit-work",
       "title": "Limit how many requests run at once",
       "needs": [
-        95,
-        112,
-        116
+        135,
+        163,
+        167
       ],
       "story": "Let two jobs progress without sending every request at once.",
       "why": "One shared semaphore holds two permits. Each job borrows one while inside the async with block and returns it on the way out. A third job waits for a permit, even when gather knows about all three jobs.",
@@ -729,11 +1059,11 @@ export const waiting: Unit = {
       "key": "waiting-line",
       "title": "Share a queue of requests",
       "needs": [
-        35,
-        70,
-        71,
-        109,
-        117
+        39,
+        91,
+        92,
+        160,
+        168
       ],
       "story": "Let workers pick up waiting jobs in arrival order.",
       "why": "Each put adds an item at the back. Get removes the oldest one. A special value at the end tells the worker that no more jobs are coming. Without a stopping rule a worker could wait on an empty queue forever.",
@@ -818,12 +1148,12 @@ export const waiting: Unit = {
       "key": "task-family",
       "title": "Finish a group before leaving",
       "needs": [
-        93,
-        95,
-        111,
-        112,
-        116,
-        117
+        133,
+        135,
+        162,
+        163,
+        167,
+        168
       ],
       "story": "Keep related jobs from running after their owner has finished.",
       "why": "The group keeps track of the tasks it starts. When the block ends, it waits for them. If a task fails unexpectedly, the group requests cancellation of its unfinished siblings and waits for cleanup before reporting the errors together.",
@@ -903,14 +1233,14 @@ export const waiting: Unit = {
       "key": "async-desk",
       "title": "Build a live availability check",
       "needs": [
-        88,
-        109,
-        112,
-        113,
-        114,
-        116,
-        117,
-        119
+        126,
+        160,
+        163,
+        164,
+        165,
+        167,
+        168,
+        170
       ],
       "story": "Collect answers in order while handling slow or unreachable rooms.",
       "why": "A place in the shared limit covers only a request that is actually being tried. Start the timeout after the worker gets that place. A person waiting in line shouldn’t lose the time set aside for their own consultation.",

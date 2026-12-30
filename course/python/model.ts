@@ -35,6 +35,7 @@ export type Lesson = {
   practice?: string;
   uses?: string[];
   workspace?: boolean;
+  desktop?: import("./desktop.ts").DesktopLab;
   from?: Record<string, number>;
   context?: Record<string, number>;
   project?: boolean;

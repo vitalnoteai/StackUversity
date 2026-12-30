@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { groups, path } from "../course/python/index.ts";
+import { mastery } from "../course/python/mastery.ts";
+const number = (key) => {
+  const n = path.find((n) => n.id === "py-" + key);
+  assert(n, "Missing skill or milestone " + key);
+  return n.ordinal;
+};
 const locations = new Map();
 for (const file of readdirSync("course/python").filter((n) =>
   n.endsWith(".ts"),
@@ -19,21 +25,36 @@ const rows = [
   "",
   "## What counts as graduating",
   "",
-  "Pass all 144 lessons. That includes writing programs from an empty file, repairing unfamiliar code, testing failure cases, measuring a change, coordinating asynchronous work and installing real Python packages. Reviews and XP help you keep track. They cannot replace a challenge.",
+  `Pass all ${path.length} lessons. Write complete programs, repair and reorganize unfamiliar code, test failures, measure performance, coordinate work and install real Python packages. Each lesson requires its own challenge.`,
   "",
-  "Choose the job for your own app in lesson 133. The example projects are for practice. The final app has one text input, a reply and a saved record. You choose the subject, the wording, the rules and the expected answers. The site supplies the form. You write the Python that makes it work.",
+  `Choose the job for your own app in lesson ${number("app-idea")}. You choose the subject, prompt, rules and expected answers. Your app takes a text entry, responds and saves a record. Build the desktop interface in lesson ${number("personal-window")}. The phone also has a built-in form that uses the same Python rules.`,
   "",
-  "In lesson 143 your release must work from a clean installation. You can use it under **Projects** while waiting. Lesson 144 opens seven days after that pass. Make a change and keep the original behavior working. The checks establish whether your app meets its examples and the course rules. Read your explanation to another person to check that they understand it.",
+  `In lesson ${number("app-release")} your release must work from a clean installation. You can use it under **Projects** while waiting. Lesson ${number("app-return")} opens seven days after that pass. Add a preview without changing saved records. Read your guide to another person to check whether the instructions make sense.`,
   "",
   "## Using the course on a phone",
   "",
   "- Tap each part of a worked example. Run it, change one thing, and explain the result before trying the challenge.",
   "- From lesson 25 use **Expand editor** to work on one file, jump to a line, keep long lines whole, or show spaces. Closing the expanded view returns to the same lesson.",
-  "- From lesson 49 **Manage practice files** lets you create, rename, import or download small text files. Run code always starts practice.py. A ZIP import shows the affected files and asks for confirmation. Only run code you trust.",
+  `- From lesson ${number("install-python")} **Manage practice files** lets you create, rename, import or download small text files. Run code always starts practice.py. A ZIP import shows the affected files and asks for confirmation. Only run code you trust.`,
   "- If files change on another device with a lesson open, compare the copies before continuing. You can save both as a ZIP. Select any earlier files you want to keep, then confirm. For offline edits, keep a backup and let one device finish syncing before switching devices.",
   "- Practice and Challenge keep separate drafts. A later task may open a copy of your passed work. Earlier passes remain available. Choose **Profile and progress** to sync and export a backup.",
   "- Use invented data. Practice and app records sync with your account. A phone needs internet for sign-in, the first download of the Python runtime and account sync. Programs run on the device in a temporary Python environment.",
   "- Private releases use small pure Python wheels and the standard library. Download an installed version or its source ZIP in **Projects**. TestPyPI is optional and requires a separate public project. There is no public upload step in this course.",
+  "",
+  "## Working on a computer",
+  "",
+  "Open **Try on a computer** in the relevant Practice lesson. Download the computer ZIP, extract it into a new folder, review the files and follow the included instructions for your system. In Projects, **Save desktop app ZIP** includes your Tkinter window, your rules and the code that saves a separate record on that computer.",
+  "",
+  "The browser runs Python locally. It checks setup commands and uses a pinned [Tomli-W wheel](https://pypi.org/project/tomli-w/1.2.0/) with an offline installer. It runs helper scripts inside the sandbox, processes pool jobs one at a time and previews the Tkinter controls used in the course. For desktop installation, actual concurrent workers and native windows, run the exercises on a computer. See [Pyodide’s desktop limitations](https://pyodide.org/en/stable/usage/wasm-constraints.html).",
+  "",
+  "## Where the 35 skills are taught and challenged",
+  "",
+  "| Skill | Lessons |",
+  "| --- | --- |",
+  ...mastery.map(
+    ([title, keys]) =>
+      "| " + title + " | " + keys.map(number).join(", ") + " |",
+  ),
   "",
   "## Course map",
   "",

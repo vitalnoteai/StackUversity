@@ -2,11 +2,15 @@ import { basics, introId, introLesson, type Primer } from "../basics.ts";
 import { type Log, type Node, targets } from "../engine.ts";
 import { changed, lessonId, wanted, type Lesson, type Unit } from "./model.ts";
 import { seating } from "./seating.ts";
+import { setup } from "./setup.ts";
 import { orders } from "./orders.ts";
 import { files } from "./files.ts";
 import { testing } from "./testing.ts";
+import { tools } from "./tools.ts";
 import { design } from "./design.ts";
+import { interfaces } from "./interfaces.ts";
 import { reuse } from "./reuse.ts";
+import { windows } from "./windows.ts";
 import { performance } from "./performance.ts";
 import { waiting } from "./waiting.ts";
 import { packages } from "./packages.ts";
@@ -14,11 +18,15 @@ import { graduation } from "./graduation.ts";
 
 export const units: Unit[] = [
   seating,
+  setup,
   orders,
   files,
   testing,
+  tools,
   design,
+  interfaces,
   reuse,
+  windows,
   performance,
   waiting,
   packages,
@@ -83,6 +91,7 @@ export const sections = [
   },
   ...units,
 ];
+let workspace = false;
 for (const [index, unit] of units.entries()) {
   for (const l of unit.lessons) {
     const ordinal = path.length + 1;
@@ -98,6 +107,7 @@ for (const [index, unit] of units.entries()) {
       throw Error("Check earlier lessons for " + l.key);
     if (path.some((n) => n.id === lessonId(l)))
       throw Error("Duplicate Python lesson " + l.key);
+    if (l.key === "install-python") workspace = true;
     const b = primer(l, unit);
     path.push({
       id: lessonId(l),
@@ -106,9 +116,7 @@ for (const [index, unit] of units.entries()) {
       section: index + 1,
       ordinal,
       title: l.title,
-      tests: [
-        { ...introLesson(b), python: { ...l, workspace: ordinal >= 49 } },
-      ],
+      tests: [{ ...introLesson(b), python: { ...l, workspace } }],
       xp: 50,
     });
   }

@@ -3,7 +3,7 @@ import type { Unit } from "./model.ts";
 export const testing: Unit = {
   "name": "Find and fix a mistake",
   "purpose": "Follow a wrong answer back to its cause, write a check that catches it and split the repair across files.",
-  "finish": "Fix a delivery charge in unfamiliar code and write tests that would catch the original mistake.",
+  "finish": "Fix a delivery charge in someone else’s code. Prove the repair, then simplify it without changing the answers.",
   "reference": "https://docs.python.org/3/tutorial/errors.html",
   "lessons": [
     {
@@ -13,8 +13,8 @@ export const testing: Unit = {
         11,
         12,
         24,
-        48,
-        60
+        63,
+        77
       ],
       "story": "Trace a surprising bill back to the line that caused it.",
       "why": "A customer paid for three items at 200 cents each and one 50 cent delivery. Work it out by hand first. The items cost 600. If the program also shows 600 there, investigate what happens to the fee next.",
@@ -79,8 +79,8 @@ export const testing: Unit = {
       "needs": [
         16,
         19,
-        33,
-        61
+        37,
+        78
       ],
       "story": "Find the smallest purchase that exposes a delivery mistake.",
       "why": "The sign says free delivery begins at 500 cents. Both versions agree at 499 and 501. Only the order at exactly 500 tells you which comparison matches the sign.",
@@ -153,13 +153,171 @@ export const testing: Unit = {
       "trap": "A test using the same comparison as the faulty program can repeat its mistake. Decide the expected outcome from the sign."
     },
     {
+      "key": "last-frame",
+      "title": "Follow an error through several calls",
+      "needs": [
+        23,
+        70,
+        78,
+        79
+      ],
+      "story": "Read a chain of calls to find the failing helper and the function that sent it the bad value.",
+      "idea": "A receipt can fail inside a small helper even though you started a whole report. A traceback records the chain of calls that led to the error. Read the error at the bottom, then follow the calls back to see what went in.",
+      "why": "Each entry in the traceback is a frame. The last one is where the error surfaced. The one just before it tells you who asked for that work. `-1` counts from the end of a list and `-2` moves back one more.",
+      "everyday": "A customer complains to the shop. Follow the order slip from the counter to the kitchen and find the station where the mistake first became visible.",
+      "tip": "Check both places. A perfectly good helper can fail because its caller sent the wrong value. Keep customer information out of error reports.",
+      "demo": [
+        [
+          "import traceback\n\ndef count(text):\n    return int(text)",
+          "A small helper",
+          "int raises ValueError if the supplied text cannot be read as a whole number."
+        ],
+        [
+          "def receipt(text):\n    return count(text)",
+          "One more call",
+          "receipt passes the text to count. Both calls will appear if the conversion fails."
+        ],
+        [
+          "try:\n    receipt(\"two\")\nexcept ValueError as error:\n    frames = traceback.extract_tb(error.__traceback__)",
+          "Read the path",
+          "The name after as lets you examine this error. extract_tb puts its frames in call order."
+        ],
+        [
+          "    print(frames[-1].name)",
+          "Locate the failure",
+          "The last frame has the name of the function where the conversion failed."
+        ]
+      ],
+      "output": "count",
+      "change": [
+        "frames[-1]",
+        "frames[-2]",
+        "receipt",
+        "Moving back one frame shows the caller. This is the place to check what was handed to count."
+      ],
+      "predict": [
+        "calls = [\"desk\", \"bill\", \"price\"]\nprint(calls[-2])",
+        "bill",
+        "Start at the last name and take one step back."
+      ],
+      "job": "Finish `locate(error)` using `traceback.extract_tb`. The lab passes an error with at least two frames. Return a list with the name of the caller first and the name of the failing function second.",
+      "starter": "import traceback\n\ndef locate(error):\n    frames = traceback.extract_tb(error.__traceback__)\n    return []",
+      "hint": "Read .name on the last two frames. Put the caller at position zero of the answer.",
+      "checks": [
+        {
+          "call": "locate(error)",
+          "want": [
+            "bill",
+            "price"
+          ],
+          "label": "bill calls price with an invalid count.",
+          "before": "def price():\n    return int(\"oops\")\ndef bill():\n    return price()\ntry:\n    bill()\nexcept ValueError as problem:\n    error = problem"
+        },
+        {
+          "call": "locate(error)",
+          "want": [
+            "report",
+            "quantity"
+          ],
+          "label": "report calls quantity with an invalid count.",
+          "before": "def quantity():\n    return int(\"oops\")\ndef report():\n    return quantity()\ntry:\n    report()\nexcept ValueError as problem:\n    error = problem"
+        },
+        {
+          "call": "locate(error)",
+          "want": [
+            "shift",
+            "stock"
+          ],
+          "label": "shift calls stock with an invalid count.",
+          "before": "def stock():\n    return int(\"oops\")\ndef shift():\n    return stock()\ntry:\n    shift()\nexcept ValueError as problem:\n    error = problem"
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/traceback.html#traceback.extract_tb",
+      "uses": [
+        "call:extract_tb"
+      ],
+      "trap": "Frame zero is where this chain began. The failing helper can be many calls deeper."
+    },
+    {
+      "key": "pause-debug",
+      "title": "Pause before the bill goes wrong",
+      "needs": [
+        25,
+        78,
+        79,
+        80
+      ],
+      "story": "Pause a real calculation, inspect the subtotal, and find out exactly when a fee was applied.",
+      "idea": "A debugger lets you stop a running program and look at its current values. Put `breakpoint()` between two steps to find out whether a bad total was already wrong before the next step ran.",
+      "why": "The subtotal should be 100. Pausing before the fee lets you inspect it. On a computer type `p total` at the debugger prompt, then `continue`. Here the lab sends both commands to the debugger and labels the answer Paused.",
+      "everyday": "Watch the scale before a shopkeeper adds the packaging. If the weight is already wrong, changing the packaging will never fix it.",
+      "tip": "On a computer `next` runs one line, `where` shows the stack of calls and `continue` resumes the job. Remove breakpoints before handing your program to another person.",
+      "demo": [
+        [
+          "def bill(count):\n    total = count * 25",
+          "Price the items",
+          "Keep the item total in a local name. The fee has not been added yet."
+        ],
+        [
+          "    breakpoint()",
+          "Pause here",
+          "The lab asks the debugger for total and continues. On a computer you can ask other questions first."
+        ],
+        [
+          "    total = total + 10\n    return total\n\nprint(bill(4))",
+          "Resume the calculation",
+          "Running the next line adds the fee. The final print shows the full bill."
+        ]
+      ],
+      "output": "Paused 100\n110",
+      "change": [
+        "bill(4)",
+        "bill(2)",
+        "Paused 50\n60",
+        "The subtotal drops by 50. The gap between the paused amount and the final bill is still ten."
+      ],
+      "predict": [
+        "total = 20\nbreakpoint()\ntotal = total + 5\nprint(total)",
+        "Paused 20\n25",
+        "The lab asks for total before the next line runs. Then the program displays the new value."
+      ],
+      "job": "Repair `bill(count, price, fee)`. Compute `total` for the items only, pause once with `breakpoint()`, then add a single fee and return the final amount. Leave the pause in for this exercise. The lab inspects `total` there.",
+      "starter": "def bill(count, price, fee):\n    total = count * (price + fee)\n    return total",
+      "hint": "Use two separate calculations. Put the pause between them so the fee cannot be part of the inspected amount.",
+      "checks": [
+        {
+          "call": "bill(3, 100, 15)",
+          "want": 315,
+          "verify": "assert _desk[\"stops\"]==[300], \"Pause once while total holds only the item cost.\"\nevidence=\"Paused at \"+str(_desk[\"stops\"][0])+\" before adding the fee.\""
+        },
+        {
+          "call": "bill(1, 20, 4)",
+          "want": 24,
+          "verify": "assert _desk[\"stops\"]==[20], \"Pause once while total holds only the item cost.\"\nevidence=\"Paused at \"+str(_desk[\"stops\"][0])+\" before adding the fee.\""
+        },
+        {
+          "call": "bill(7, 12, 9)",
+          "want": 93,
+          "verify": "assert _desk[\"stops\"]==[84], \"Pause once while total holds only the item cost.\"\nevidence=\"Paused at \"+str(_desk[\"stops\"][0])+\" before adding the fee.\""
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/pdb.html",
+      "desktop": "debugger",
+      "uses": [
+        "call:breakpoint"
+      ],
+      "trap": "Pausing before assigning total gives the debugger nothing to inspect. Pausing after the fee hides the intermediate value."
+    },
+    {
       "key": "assert-bill",
       "title": "Make a mistake announce itself",
       "needs": [
         16,
-        54,
-        61,
-        62
+        70,
+        78,
+        79,
+        80,
+        81
       ],
       "story": "Write a check that fails if a delivery fee comes back.",
       "why": "When the comparison is true, Python keeps going quietly. A false comparison raises AssertionError. Here a short handler lets you compare the two outcomes in Practice. Tests normally let the failure reach the test runner.",
@@ -229,10 +387,10 @@ export const testing: Unit = {
       "key": "table-check",
       "title": "Check a whole set of examples",
       "needs": [
-        40,
-        43,
-        62,
-        63
+        50,
+        55,
+        79,
+        82
       ],
       "story": "Use one loop to check a delivery rule on both sides of the cutoff.",
       "why": "Every pair contains the purchase amount and the expected fee. The loop unpacks one pair, runs the same question and compares its answer with that pair’s expectation.",
@@ -307,10 +465,10 @@ export const testing: Unit = {
       "key": "raise-error",
       "title": "Reject an impossible amount",
       "needs": [
-        34,
-        41,
-        54,
-        63
+        38,
+        52,
+        70,
+        82
       ],
       "story": "Explain a bad request to the calling program.",
       "why": "A negative number is still a number, but it is not a valid order here. Raising ValueError ends that call immediately. The part that asked for the price decides what the person should see.",
@@ -385,13 +543,89 @@ export const testing: Unit = {
       "trap": "Returning an error message would give the caller ordinary text. Raising an error sends the call down a separate path."
     },
     {
+      "key": "log-visit",
+      "title": "Record useful events while a job runs",
+      "needs": [
+        41,
+        70,
+        78,
+        84
+      ],
+      "story": "Leave a useful record of a completed job and warn the next shift when orders are missing.",
+      "idea": "A nightly report can finish while you sleep. A log leaves a trail of useful events for the person checking it later. Choose a level so a reader can separate ordinary progress from trouble.",
+      "why": "A logger is the object that receives each message. `info` describes ordinary progress. `warning` marks a problem the program can get past. Choose where messages go separately from the calculation.",
+      "everyday": "A closing checklist records deliveries and calls attention to a missed pickup. Tomorrow’s shift can see both without reading every conversation at the counter.",
+      "tip": "Record counts and useful context. Keep personal details out of logs. A program can change which levels it shows without changing the rule that makes the decisions.",
+      "demo": [
+        [
+          "import logging\nimport sys\nlog = logging.getLogger(\"orders\")",
+          "Name the source",
+          "Ask Python for a logger named orders. The name helps readers tell which part of the program sent a message."
+        ],
+        [
+          "log.setLevel(logging.INFO)\nlog.propagate = False\nlog.handlers = [logging.StreamHandler(sys.stdout)]",
+          "Make the messages visible",
+          "Show information and more serious messages. Send each one to the screen through one handler so it appears once."
+        ],
+        [
+          "missing = 2\nif missing:\n    log.warning(\"Missing orders\")\nelse:\n    log.info(\"All received\")",
+          "Record the outcome",
+          "A positive count needs attention. A zero count means the ordinary job finished."
+        ]
+      ],
+      "output": "Missing orders",
+      "change": [
+        "missing = 2",
+        "missing = 0",
+        "All received",
+        "With no orders missing, the ordinary information message takes the place of the warning."
+      ],
+      "predict": [
+        "import logging\nprint(logging.WARNING > logging.INFO)",
+        "True",
+        "Log levels have an order. A warning calls for more attention than a routine update."
+      ],
+      "job": "Finish `record(log, missing)`. Use the supplied logger once. For a positive missing count send `Missing orders` with `warning`. For zero send `All received` with `info`. Return the count so the report can still use it.",
+      "starter": "def record(log, missing):\n    log.info(\"All received\")\n    return missing",
+      "hint": "Decide which message to send with if and else. The lab has already set up the logger and will check the level as well as the words.",
+      "checks": [
+        {
+          "call": "record(log, 2)",
+          "want": 2,
+          "label": "The lab checks one warning and the returned count.",
+          "before": "import logging\nlog=logging.Logger(\"desk\")\nrecords=[]\nlog.addFilter(lambda r: records.append((r.levelname,r.getMessage())) or False)",
+          "verify": "assert records==[(\"WARNING\",\"Missing orders\")],\"Check the words and level. Send exactly one message.\"\nevidence=\"Logged \"+records[0][0]+\" · \"+records[0][1]"
+        },
+        {
+          "call": "record(log, 0)",
+          "want": 0,
+          "label": "The lab checks one information message and the returned count.",
+          "before": "import logging\nlog=logging.Logger(\"desk\")\nrecords=[]\nlog.addFilter(lambda r: records.append((r.levelname,r.getMessage())) or False)",
+          "verify": "assert records==[(\"INFO\",\"All received\")],\"Check the words and level. Send exactly one message.\"\nevidence=\"Logged \"+records[0][0]+\" · \"+records[0][1]"
+        },
+        {
+          "call": "record(log, 7)",
+          "want": 7,
+          "label": "The lab checks one warning and the returned count.",
+          "before": "import logging\nlog=logging.Logger(\"desk\")\nrecords=[]\nlog.addFilter(lambda r: records.append((r.levelname,r.getMessage())) or False)",
+          "verify": "assert records==[(\"WARNING\",\"Missing orders\")],\"Check the words and level. Send exactly one message.\"\nevidence=\"Logged \"+records[0][0]+\" · \"+records[0][1]"
+        }
+      ],
+      "reference": "https://docs.python.org/3/howto/logging.html",
+      "uses": [
+        "call:warning",
+        "call:info"
+      ],
+      "trap": "A print call can show the right words and still leave the log empty. Send the message through the logger the caller supplied."
+    },
+    {
       "key": "test-errors",
       "title": "Test an expected failure",
       "needs": [
-        52,
-        63,
-        64,
-        65
+        68,
+        82,
+        83,
+        84
       ],
       "story": "Check that invalid input really is refused.",
       "why": "The first check compares a value with an answer. The second waits for a particular error inside its indented block. Both succeed here, so the last line runs.",
@@ -465,14 +699,80 @@ export const testing: Unit = {
       "trap": "`assertRaises` needs the operation that can fail inside its indented block. If nothing raises the expected error, the test should fail."
     },
     {
+      "key": "clear-code",
+      "title": "Write code another person can read",
+      "needs": [
+        13,
+        25,
+        82,
+        86
+      ],
+      "story": "Rewrite a cryptic price rule with clear names, units, spacing and one place to change the fee.",
+      "idea": "A colleague needs to change the delivery fee next week. Python’s common style guide, PEP 8, makes it easier to recognize a fixed setting, a function and the values it uses. Clear units help prevent expensive guesses.",
+      "why": "Use capital letters for a setting meant to stay fixed. Use lowercase words joined by underscores for functions and ordinary names. Four spaces show one level of work inside a function. Spaces around arithmetic separate the steps.",
+      "everyday": "Someone reading an ingredient label should know at a glance whether 20 means grams or ounces. A name like price_cents serves the same purpose in a program.",
+      "tip": "Read the function aloud before adding comments. A good name can explain what a value measures. Use a comment when the reason behind a rule would otherwise be lost.",
+      "demo": [
+        [
+          "BAG_FEE_CENTS = 5",
+          "Name the setting",
+          "Capital letters signal a shared setting. The name tells a reader the amount is in cents."
+        ],
+        [
+          "\n\ndef bag_total(bag_count):\n    return bag_count * BAG_FEE_CENTS",
+          "Name the job",
+          "Lowercase words describe what is counted. The calculation is indented by four spaces."
+        ],
+        [
+          "\n\nprint(bag_total(4))",
+          "Try the rule",
+          "The name tells a reader what the four represents. Each bag adds the same fee."
+        ]
+      ],
+      "output": "20",
+      "change": [
+        "BAG_FEE_CENTS = 5",
+        "BAG_FEE_CENTS = 8",
+        "32",
+        "One edit changes the price for all bags while the rule stays the same."
+      ],
+      "predict": [
+        "FEE_CENTS = 6\ndef fee_total(count):\n    return FEE_CENTS * count\nprint(fee_total(3))",
+        "18",
+        "Read the unit in the constant, then follow the item count."
+      ],
+      "job": "Rewrite the cramped code using `BOX_FEE_CENTS` set to 12 and a function `box_cost(box_count)`. Return the count times that shared setting. Use four spaces inside the function. Keep a space on each side of `=` and `*`.",
+      "starter": "r=12\ndef BC(x):\n return x*r",
+      "hint": "Start with the unit in the setting name. Use the same name in the calculation so a future price change needs one edit.",
+      "checks": [
+        {
+          "call": "box_cost(3)",
+          "want": 36,
+          "verify": "import inspect, re\ntext=open(\"challenge.py\").read()\nassert BOX_FEE_CENTS == 12 and list(inspect.signature(box_cost).parameters) == [\"box_count\"], \"Use the requested names and units.\"\nassert re.search(r\"(?m)^BOX_FEE_CENTS = 12\\b\",text) and re.search(r\"(?m)^    return .+ \\* .+\",text), \"Check four leading spaces and spaces around the operators.\""
+        },
+        {
+          "call": "box_cost(0)",
+          "want": 0
+        },
+        {
+          "call": "box_cost(5)",
+          "want": 60,
+          "verify": "box_cost.__globals__[\"BOX_FEE_CENTS\"] = 17\nassert box_cost(2) == 34, \"Read the fee from the setting.\""
+        }
+      ],
+      "reference": "https://peps.python.org/pep-0008/",
+      "trap": "Capital letters are a convention. Python still lets a program change the value, so choose one clear place to set it."
+    },
+    {
       "key": "small-helpers",
       "title": "Give each rule one job",
       "needs": [
         23,
         25,
-        46,
         61,
-        65
+        78,
+        84,
+        87
       ],
       "story": "Make a delivery change in one place without rewriting the bill.",
       "why": "First work out the value of the shopping basket. Then use that number to ask about delivery. A change to the delivery policy should only affect the second question.",
@@ -551,10 +851,12 @@ export const testing: Unit = {
       "key": "own-module",
       "title": "Use a function from another file",
       "needs": [
-        49,
-        50,
-        65,
-        67
+        26,
+        41,
+        64,
+        66,
+        84,
+        88
       ],
       "story": "Give the bill and its tests one shared delivery rule.",
       "why": "The practice program writes a tiny helper file so you can run this example immediately. Import reads that file and makes its function available under its own name. Normally you write the helper directly in its own editor.",
@@ -633,7 +935,7 @@ export const testing: Unit = {
       "needs": [
         17,
         23,
-        68
+        89
       ],
       "story": "Run a demonstration when you launch a file and keep it quiet when a test imports it.",
       "why": "Python sets the special name `__name__` to `\"__main__\"` for the file it starts. A file loaded by import gets its module name instead. Keeping the call inside the decision makes the demonstration run only in the first situation.",
@@ -702,10 +1004,10 @@ export const testing: Unit = {
       "title": "Know when to stop trying",
       "needs": [
         17,
-        26,
-        30,
-        34,
-        61
+        27,
+        31,
+        38,
+        78
       ],
       "story": "Try a reading again without getting stuck forever.",
       "why": "The count starts at three. Each pass prints what’s left and subtracts one. The next check after printing one finds zero, so Python goes to the line outside the loop.",
@@ -794,10 +1096,10 @@ export const testing: Unit = {
       "title": "Point to the broken row",
       "needs": [
         20,
-        26,
-        40,
-        54,
-        70
+        27,
+        50,
+        70,
+        91
       ],
       "story": "Tell someone exactly where a file needs fixing.",
       "why": "The first order is on line two because the heading takes line one. The counter from enumerate keeps moving even when a blank line is skipped. Reaching the end marker stops the search completely.",
@@ -882,13 +1184,14 @@ export const testing: Unit = {
       "key": "postage-fix",
       "title": "Fix someone else’s checkout",
       "needs": [
-        62,
-        63,
-        64,
-        65,
-        66,
-        68,
-        69
+        79,
+        82,
+        83,
+        84,
+        86,
+        87,
+        89,
+        90
       ],
       "story": "Prove a reported bug is fixed and protect against it coming back.",
       "why": "The old rule charged only purchases strictly below the limit. One visitor had exactly the amount on the sign. Testing the limit and both neighbors makes the intended behavior unambiguous.",
@@ -989,6 +1292,91 @@ export const testing: Unit = {
         "fees.py": "def fee(amount):\n    if amount < 0:\n        raise ValueError(\"Negative price\")\n    if amount > 1000:\n        return 0\n    return 80"
       },
       "trap": "A test that accepts every answer can stay green even while the store overcharges. Try a version you know is wrong."
+    },
+    {
+      "key": "refactor-fees",
+      "title": "Simplify a repair without changing the bill",
+      "needs": [
+        83,
+        84,
+        87,
+        88,
+        89,
+        93
+      ],
+      "story": "Reuse your previous fee tests while moving the free-delivery decision into a named helper.",
+      "idea": "Refactoring means improving the way working code is organized while keeping its promises to callers. Start with tests that already pass. Move one responsibility at a time and run the same tests after every change.",
+      "why": "The two functions used to repeat the same amount. A shared setting gives the price one home. A small helper can also give a repeated decision a name. The saved tests tell you if you changed anyone’s bill by accident.",
+      "everyday": "Move the tools in a repair shop so both benches can use them. The customer should still receive the same repair for the same price.",
+      "tip": "Keep the original public function name and arguments. Run the old checks first. If a result changes, undo the last small edit before doing more.",
+      "demo": [
+        [
+          "FREE_AT = 500\n\ndef qualifies(amount):\n    return amount >= FREE_AT",
+          "Name the decision",
+          "The number lives in one place. The helper answers a yes-or-no question."
+        ],
+        [
+          "def delivery(amount):\n    if qualifies(amount):\n        return 0\n    return 30",
+          "Use the decision",
+          "delivery keeps its name and its job. The reason for free shipping is now easy to find."
+        ],
+        [
+          "print(delivery(499), delivery(500))",
+          "Check the boundary",
+          "A test on each side of the line will show whether the price changed."
+        ]
+      ],
+      "output": "30 0",
+      "change": [
+        "FREE_AT = 500",
+        "FREE_AT = 501",
+        "30 30",
+        "Changing the threshold changed an answer. That would be a new policy, so it would fail a refactor that promised the old prices."
+      ],
+      "predict": [
+        "def free(amount):\n    return amount >= 100\nprint(free(99), free(100))",
+        "False True",
+        "The exact cutoff belongs to the free side of the rule."
+      ],
+      "job": "Refactor your earlier `fees.py`. Add `ships_free(amount)` returning whether the amount reaches 1000. Use it inside `fee(amount)`. Keep the old behavior of 80 below the cutoff, zero at or above it and `ValueError` for negative amounts. Leave your saved tests intact.",
+      "starter": "def fee(amount):\n    if amount < 0:\n        raise ValueError(\"Negative price\")\n    if amount >= 1000:\n        return 0\n    return 80",
+      "hint": "Keep the guard for a negative amount at the top. Move the cutoff into the new helper and ask it the question from fee.",
+      "checks": [
+        {
+          "call": "fee(999)",
+          "want": 80,
+          "verify": "from test_fees import check_fee\ncheck_fee()\nassert ships_free(999) is False and ships_free(1000) is True and ships_free(1200) is True\nfee.__globals__[\"ships_free\"]=lambda amount:True\nassert fee(20)==0, \"Use the helper to make the decision.\""
+        },
+        {
+          "call": "fee(1000)",
+          "want": 0
+        },
+        {
+          "call": "fee(1001)",
+          "want": 0
+        },
+        {
+          "call": "fee(-1)",
+          "want": null,
+          "raises": "ValueError"
+        },
+        {
+          "call": "fee(0)",
+          "want": 80
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/unittest.html",
+      "uses": [
+        "call:ships_free"
+      ],
+      "file": "fees.py",
+      "from": {
+        "fees.py": 93
+      },
+      "context": {
+        "test_fees.py": 93
+      },
+      "trap": "Changing fee to use a new name would break every file importing it. Keep the public name stable while changing the inside."
     }
   ]
 };

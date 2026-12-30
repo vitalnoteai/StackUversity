@@ -11,13 +11,18 @@ import {
   importPractice,
   type Transfer,
 } from "../course/python/transfer";
+import type { DesktopLab } from "../course/python/desktop";
 import { type Files } from "../course/python/model";
 import type { Log } from "../course/engine";
 import LabEditor from "./lab";
 
+import { ComputerSteps } from "./python-computer";
+import { PythonWindow } from "./python-window";
+import { isWindow, type WindowView } from "../course/python/window";
 import { saveFolder } from "./python-download";
 
 export function PracticeFiles({
+  desktop,
   id,
   initial,
   code,
@@ -26,6 +31,7 @@ export function PracticeFiles({
   write,
   onGrade,
 }: {
+  desktop?: DesktopLab;
   id: string;
   initial: string;
   code: string;
@@ -35,6 +41,13 @@ export function PracticeFiles({
   onGrade: () => void;
 }) {
   const key = "draft.studio.folder." + id;
+  const [previewState, displayWindow] = useState<{
+    initial: WindowView;
+    files: Files;
+    code: string;
+    run: number;
+  }>();
+  const previewNumber = useRef(0);
   const [files, show] = useState<Files>(() =>
     validFolder(log[key]?.value) ? log[key].value : {},
   );
@@ -67,6 +80,7 @@ export function PracticeFiles({
       );
       return false;
     }
+    displayWindow(undefined);
     if (history) remember({ files });
     show(next);
     save(key, next);
@@ -82,6 +96,7 @@ export function PracticeFiles({
     if (sync(next, true)) choose(name);
   }
   function writeFile(content: string) {
+    displayWindow(undefined);
     preview(undefined);
     if (main) {
       if (undo?.code !== undefined) remember(undefined);
@@ -113,10 +128,25 @@ export function PracticeFiles({
       if (!main && !(active in value.files)) choose(rootFile);
       report("Changed files · " + changed.join(", "));
     }
+    if (desktop === "tkinter" && isWindow(value.screen))
+      displayWindow({
+        initial: value.screen,
+        files,
+        code,
+        run: ++previewNumber.current,
+      });
     return value.output || "Ran successfully. Use print() to show a value.";
   }
   return (
     <>
+      {desktop && (
+        <ComputerSteps
+          id={id}
+          lab={desktop}
+          busy={busy}
+          files={{ ...files, [rootFile]: code }}
+        />
+      )}
       <div className="py-files" role="group" aria-label="Practice folder">
         {[rootFile, ...Object.keys(files)].map((name) => (
           <button
@@ -323,11 +353,17 @@ export function PracticeFiles({
         write={writeFile}
         onGrade={onGrade}
         workspace={{
-          prepare: () => practiceProgram(code, files),
+          prepare: () => {
+            displayWindow(undefined);
+            return practiceProgram(code, files, desktop);
+          },
           show: receive,
           onBusy: setBusy,
         }}
       />
+      {previewState && (
+        <PythonWindow key={previewState.run} {...previewState} />
+      )}
     </>
   );
 }

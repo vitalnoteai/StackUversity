@@ -17,6 +17,7 @@ import {
 } from "../course/python/model";
 import { checkPython } from "../course/python/grade";
 import LabEditor from "./lab";
+import { PythonWindow } from "./python-window";
 
 export function PythonExample({ lesson }: { lesson: Lesson }) {
   const item = lesson.checks[0],
@@ -272,6 +273,13 @@ export function PythonEditor({
             if (lesson.lab === "studio" && !log["pass." + id]) review(pass);
             else finish(pass);
           }}
+        />
+      )}
+      {lesson.desktop === "tkinter" && !pending && (
+        <PythonWindow
+          key={JSON.stringify([source, prior, files])}
+          code={source}
+          files={{ ...prior, ...files }}
         />
       )}
     </>

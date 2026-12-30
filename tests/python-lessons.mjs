@@ -2,8 +2,10 @@ import { loadPyodide } from "pyodide";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { launchApp } from "../course/python/run-app.ts";
+import { practiceProgram } from "../course/python/folder.ts";
 import { sample, changed } from "../course/python/model.ts";
 import {
+  units,
   contextFiles,
   previous as carry,
   earlierFile,
@@ -35,13 +37,62 @@ let completed = 0,
   bad = 0;
 const packages = new Map();
 const log = {};
-for (const slug of process.argv.length > 2
-  ? process.argv.slice(2)
-  : readdirSync("tests/python")
-      .filter((x) => x.endsWith(".json"))
-      .map((x) => x.slice(0, -5))) {
+// Examples of plausible bugs with the right interface. A learner can
+// often get the first visible answer right while missing one of these.
+const mistakes = {
+  "local-count": ["return capacity - used", "return 20 - used"],
+  "share-list": ["current.copy()", "current"],
+  "clean-label": ['.removeprefix("NEW-")', '.replace("NEW-", "")'],
+  "match-ticket": ["[0-9]{3}", "[0-9]{2,3}"],
+  "round-money": ["ROUND_HALF_UP", "ROUND_HALF_EVEN"],
+  "scan-folder": ["entry.is_file()", "entry.exists()"],
+  "pause-debug": [
+    "    breakpoint()",
+    "    total += fee\n    breakpoint()\n    total -= fee",
+  ],
+  "log-visit": ["log.info", "log.warning"],
+  "refactor-fees": ["amount >= 1000", "amount > 1000"],
+  "helper-failure": ["reply.returncode != 0", "reply.returncode == 1"],
+  "guarded-limit": ["n > self._left", "n >= self._left"],
+  "time-zone": [
+    "local.astimezone(timezone.utc)",
+    "local.replace(tzinfo=timezone.utc)",
+  ],
+  "test-class": [", (501, 0)", ""],
+  "window-click": [
+    'text="Hello " + field.get()',
+    'text="Hello Ana" if field.get() else "Ready"',
+  ],
+  "window-app": ["if pairs < 1:", "if pairs < 0:"],
+  "ticket-iterator": ["self.number > self.last", "self.number >= self.last"],
+  "thread-pool": ["max_workers=2", "max_workers=20"],
+  "process-pool": ["ProcessPoolExecutor", "ThreadPoolExecutor"],
+  "get-package": ['"--no-index", ', ""],
+  "pin-version": ["number = version(name)", 'number = version("tomli-w")'],
+  "personal-window": [
+    'text = submit("record.json", field.get())',
+    'text = submit("record.json", field.get())\n        submit("record.json", field.get())',
+  ],
+};
+// Follow the same order as the learner so a new unit can depend on
+// an earlier project, regardless of the alphabetic filename order.
+const slugs =
+  process.argv.length > 2
+    ? process.argv.slice(2)
+    : readdirSync("tests/python")
+        .filter((x) => x.endsWith(".json"))
+        .map((x) => x.slice(0, -5));
+const registry = new Map();
+for (const slug of slugs) {
   const mod = await import("../course/python/" + slug + ".ts");
   const unit = mod[slug];
+  assert(units.includes(unit), slug + " missing from the active path");
+  registry.set(unit, slug);
+}
+if (process.argv.length === 2) assert.equal(registry.size, units.length);
+for (const unit of units) {
+  const slug = registry.get(unit);
+  if (!slug) continue;
   const answers = JSON.parse(
     readFileSync("tests/python/" + slug + ".json", "utf8"),
   );
@@ -73,7 +124,13 @@ for (const slug of process.argv.length > 2
         [changed(l), l.change[2], "comparison"],
         [l.predict[0], l.predict[1], "prediction"],
       ]) {
-        assert.equal(await run(code), out, key + " " + part);
+        if (l.desktop) {
+          const actual = JSON.parse(
+            await run(practiceProgram(code, {}, l.desktop)),
+          );
+          assert(!actual.error, key + " " + part + " " + actual.error);
+          assert.equal(actual.output, out, key + " " + part);
+        } else assert.equal(await run(code), out, key + " " + part);
       }
       assert(l.checks.length >= 2, key + " needs different cases");
       const src = typeof answer === "string" ? answer : answer.source;
@@ -109,6 +166,43 @@ for (const slug of process.argv.length > 2
         "PASS",
         key + " working submission · " + result.slice(0, 400),
       );
+      if (mistakes[key]) {
+        const [before, after] = mistakes[key];
+        const bug = src.replaceAll(before, after);
+        assert.notEqual(bug, src, key + " outdated mistake fixture");
+        const failed = await grade(bug, finalFiles);
+        assert.notEqual(
+          failed.split("\n")[0],
+          "PASS",
+          key + " accepted an incorrect solution",
+        );
+      }
+      if (key === "personal-window") {
+        // A completely different choice of app must also work with the
+        // same window. Confirm the checks use the learner's own cases.
+        const other = {
+          ...previous,
+          "plan.json": JSON.stringify({
+            title: "Trip list",
+            person: "A traveler",
+            purpose: "Remember the items in a bag",
+            prompt: "What did you pack?",
+          }),
+          "my_app/rules.py":
+            'def handle(state, entry):\n    if not entry.isalpha(): raise ValueError("Use a name")\n    state.setdefault("items",[]).append(entry)\n    return "Packed "+entry',
+          "cases.json": JSON.stringify({
+            reject: "?",
+            steps: ["café", "soap", "map"].map((entry, i, all) => ({
+              entry,
+              reply: "Packed " + entry,
+              state: { items: all.slice(0, i + 1) },
+            })),
+          }),
+        };
+        const screen = await grade(src, finalFiles, other);
+        assert.equal(screen.split("\n")[0], "PASS", screen);
+        assert.match(screen, /Trip list/);
+      }
       if (key === "repeat-timing") {
         assert.match(result, /Adding 100 numbers four times/);
         assert.match(result, /Adding 10,000 numbers four times/);

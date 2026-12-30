@@ -1,12 +1,17 @@
 import type { Files } from "../course/python/model";
 
-export async function saveFolder(files: Files, name: string) {
+export async function saveFolder(
+  files: Files,
+  name: string,
+  extra: Record<string, Uint8Array> = {},
+) {
   const { zipSync, strToU8 } = await import("fflate");
-  const payload = zipSync(
-    Object.fromEntries(
+  const payload = zipSync({
+    ...Object.fromEntries(
       Object.entries(files).map(([f, text]) => [f, strToU8(text)]),
     ),
-  );
+    ...extra,
+  });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([new Uint8Array(payload)], { type: "application/zip" }),

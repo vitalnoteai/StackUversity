@@ -7,11 +7,12 @@ import {
   validName,
   validFolder,
 } from "../course/python/folder.ts";
+import { isWindow } from "../course/python/window.ts";
 import { path } from "../course/python/index.ts";
 import { sample, changed } from "../course/python/model.ts";
 const runtime = await loadPyodide({ jsglobals: {} });
-const run = async (src, files = {}) => {
-  runtime.globals.set("src", practiceProgram(src, files));
+const run = async (src, files = {}, desktop, clicks = []) => {
+  runtime.globals.set("src", practiceProgram(src, files, desktop, clicks));
   return JSON.parse(
     await runtime.runPythonAsync(`
 import contextlib,io,ast
@@ -111,11 +112,13 @@ for (const n of path) {
   const l = n.tests[0].python;
   if (!l?.workspace) continue;
   const lesson = n.ordinal + " " + l.title;
-  const first = await run(sample(l));
+  const first = await run(sample(l), {}, l.desktop);
   assert(!first.error, lesson + " " + first.error);
   assert.equal(first.output, l.output, lesson + " practice");
   assert(validFolder(first.files), lesson + " must save");
-  const next = await run(changed(l), first.files);
+  if (l.desktop === "tkinter")
+    assert(isWindow(first.screen), lesson + " must have visible controls");
+  const next = await run(changed(l), first.files, l.desktop);
   assert(!next.error, lesson + " " + next.error);
   assert.equal(
     next.output,
@@ -126,4 +129,56 @@ for (const n of path) {
 }
 console.log(
   "PASS offline practice folders, text, safe names, modules, edits, renaming, failed writes, real async work",
+);
+
+// Replay real callbacks on the same temporary files. A failed correction
+// must stay in this preview and a new run must start clean.
+const windowCode = path.find((n) => n.id === "py-window-error").tests[0].demo;
+const initial = await run(windowCode, {}, "tkinter");
+const button = initial.screen.widgets.findIndex((w) => w.kind === "button");
+const enter = (text) => ({ button, entries: [text] });
+const visits = [enter("Jo"), enter("  "), enter(" Lee ")];
+for (const [length, reply] of [
+  [1, "Ready Jo"],
+  [2, "Type a guest"],
+  [3, "Ready Lee"],
+]) {
+  const result = await run(windowCode, {}, "tkinter", visits.slice(0, length));
+  assert.equal(
+    result.screen.widgets.find((w) => w.kind === "label").text,
+    reply,
+  );
+}
+assert.deepEqual((await run(windowCode, {}, "tkinter")).screen, initial.screen);
+assert(
+  (await run(windowCode, {}, "tkinter", Array(17).fill(enter("Ana")))).error,
+);
+assert(!isWindow({ title: "x", widgets: [{ kind: "html", text: "<b>" }] }));
+assert(
+  !isWindow({
+    title: "x",
+    widgets: Array(17).fill({ kind: "label", text: "" }),
+  }),
+);
+
+// An offline command check cannot invoke an arbitrary program or install
+// an arbitrary package. The wheel and Tk stand-ins end with the exercise.
+const command =
+  'import subprocess, sys\nsubprocess.run([sys.executable, "-m", "pip", "install", "unlisted"], check=True)';
+assert((await run(command, {}, "pip")).error);
+assert(
+  (
+    await run(
+      'import subprocess\nsubprocess.run(["other"],capture_output=True,text=True)',
+      {},
+      "child",
+    )
+  ).error,
+);
+assert((await run("import tomli_w")).error);
+assert((await run("import tkinter")).error);
+assert.equal((await run("count = 3\ncount + 2", {}, "console")).output, "5");
+assert.equal((await run("count = 3\ncount + 2")).output, "");
+console.log(
+  "PASS desktop exercise isolation, console echo, Tkinter controls, retries and fresh previews",
 );

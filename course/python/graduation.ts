@@ -3,22 +3,24 @@ import type { Unit } from "./model.ts";
 export const graduation: Unit = {
   "name": "Build an app of your own",
   "purpose": "Choose a real job small enough for one input box. Write the Python that responds, saves the result and recovers from a mistake. Your own examples become tests.",
-  "finish": "Release your working app privately. A week later, add a new feature without breaking your earlier release or losing saved work.",
+  "finish": "Build your own desktop interface, run the same rules on your phone, release privately and return a week later to add a preview.",
   "reference": "https://docs.python.org/3/tutorial/inputoutput.html#saving-structured-data-with-json",
   "lessons": [
     {
       "key": "app-idea",
       "title": "Choose a job worth doing",
       "needs": [
-        55,
-        84,
-        132
+        72,
+        116,
+        141,
+        175,
+        187
       ],
       "story": "Choose who will use your app and what one entry should accomplish.",
       "why": "Picture a person in the middle of a task. What do they already know? What should they type? What should they see or remember afterward? If an idea needs ten screens, pick the smallest part that would save that person a trip, a count or a note.",
       "everyday": "Someone waters a plant and wants the date saved. Someone else wants to log minutes spent practicing. Both need a clear question, a useful response and a record that survives closing the app.",
       "tip": "Use a fictional person and invented entries. Choose something you can check on paper. Keep sensitive information and passwords out of this practice project.",
-      "idea": "The subject is yours. You’ll build a small working app with one box for text and a button. StackUversity supplies the screen. Your Python decides what to do, what to remember and what to show. Start with a short plan for a person who will enter something more than once.",
+      "idea": "Choose a real person and one small task they often repeat. Your app will take one entry, keep a record and reply. StackUversity provides a form for your phone. You will also write your own Tkinter window for the same job on a computer.",
       "demo": [
         [
           "import json\ntext = '{\"title\":\"Water log\",\"person\":\"A gardener\",\"purpose\":\"Remember when I watered each plant\",\"prompt\":\"Plant watered today\"}'",
@@ -74,9 +76,9 @@ export const graduation: Unit = {
       "key": "app-examples",
       "title": "Walk through two real uses",
       "needs": [
-        55,
-        63,
-        133
+        72,
+        82,
+        188
       ],
       "story": "Write down what your app should say and remember before you code it.",
       "why": "The first entry starts from an empty record. The second begins where the first stopped. Looking at both can uncover a problem a single example misses, like replacing yesterday’s total every time.",
@@ -132,7 +134,7 @@ export const graduation: Unit = {
       "file": "cases.json",
       "project": true,
       "context": {
-        "plan.json": 133
+        "plan.json": 188
       },
       "trap": "If today’s entry adds four minutes to the one already saved, the second state should say five. The lab can check the shape of your plan. You decide if its promises make sense."
     },
@@ -140,11 +142,11 @@ export const graduation: Unit = {
       "key": "app-heart",
       "title": "Write the rule from a blank file",
       "needs": [
-        41,
-        43,
-        67,
-        75,
-        134
+        52,
+        55,
+        88,
+        102,
+        189
       ],
       "story": "Turn what someone types into a reply and a record they can use again.",
       "why": "The caller owns the dictionary. Updating an item in it leaves a change the caller can keep. Giving the name state a different dictionary only changes which one your function sees. Return a message separately so the person can see the result.",
@@ -205,10 +207,10 @@ export const graduation: Unit = {
       "file": "my_app/rules.py",
       "project": true,
       "context": {
-        "plan.json": 133
+        "plan.json": 188
       },
       "from": {
-        "cases.json": 134
+        "cases.json": 189
       },
       "extras": {
         "cases.json": ""
@@ -223,9 +225,9 @@ export const graduation: Unit = {
       "key": "app-refuse",
       "title": "Keep a mistake from changing the record",
       "needs": [
-        34,
-        65,
-        135
+        38,
+        84,
+        190
       ],
       "story": "Give a person a chance to correct an entry without losing earlier work.",
       "why": "A bad entry can arrive before there’s any record or after someone has already entered a lot. Refuse it before changing a single item. A useful error message tells the person what they can do next.",
@@ -286,11 +288,11 @@ export const graduation: Unit = {
       "file": "my_app/rules.py",
       "project": true,
       "context": {
-        "plan.json": 133
+        "plan.json": 188
       },
       "from": {
-        "my_app/rules.py": 135,
-        "cases.json": 135
+        "my_app/rules.py": 190,
+        "cases.json": 190
       },
       "extras": {
         "cases.json": ""
@@ -301,10 +303,10 @@ export const graduation: Unit = {
       "key": "app-storage",
       "title": "Reopen the last good record",
       "needs": [
-        55,
-        56,
-        59,
-        136
+        72,
+        73,
+        76,
+        191
       ],
       "story": "Let someone close the app and find their work when they return.",
       "why": "A new user has no file. Start with an empty dictionary for that person. Someone with a damaged file has a different problem. Starting over silently could erase days of work. Let the error reach the caller so the original stays available for repair.",
@@ -375,14 +377,14 @@ export const graduation: Unit = {
       "key": "app-submit",
       "title": "Connect the button to the whole job",
       "needs": [
-        123,
-        136,
-        137
+        174,
+        191,
+        192
       ],
       "story": "Make one tap read, decide, save and reply in the right order.",
       "why": "Loading first gives the rule the last saved record. Let the rule decide whether the entry works. If it refuses, Python skips the rest of the function. Save only an accepted change and then return the answer.",
       "everyday": "A shop clerk looks up a stamp card, checks the purchase and marks the card before handing it back. If the purchase doesn’t count, the card stays as it was.",
-      "tip": "In the file named __init__.py, a single leading dot reaches the files beside it. Use from .rules import handle and the same pattern for storage.",
+      "tip": "Keep the work inside submit. Your phone form and the desktop window you build later can both call this same function.",
       "idea": "You now have three parts. `load` remembers what happened before, `handle` applies the rule, and `save` keeps the result. Give the screen a single function called `submit(path, entry)` to ask for all three in order. Make a fresh file for each person.",
       "demo": [
         [
@@ -438,11 +440,11 @@ export const graduation: Unit = {
       "file": "my_app/__init__.py",
       "project": true,
       "context": {
-        "cases.json": 136
+        "cases.json": 191
       },
       "from": {
-        "my_app/rules.py": 136,
-        "my_app/storage.py": 137
+        "my_app/rules.py": 191,
+        "my_app/storage.py": 192
       },
       "extras": {
         "my_app/rules.py": "",
@@ -460,11 +462,12 @@ export const graduation: Unit = {
       "key": "app-tests",
       "title": "Find out if your tests can fail",
       "needs": [
-        64,
-        66,
-        80,
-        129,
-        138
+        83,
+        86,
+        109,
+        122,
+        184,
+        193
       ],
       "story": "Make sure your own checks notice a wrong reply or a lost change.",
       "why": "Run your test against the working rule first. Then give it a copy with a mistake. If both versions pass, the checks are missing something. A useful test can tell them apart.",
@@ -543,10 +546,10 @@ export const graduation: Unit = {
       "file": "test_app.py",
       "project": true,
       "context": {
-        "cases.json": 136,
-        "my_app/rules.py": 138,
-        "my_app/storage.py": 138,
-        "my_app/__init__.py": 138
+        "cases.json": 191,
+        "my_app/rules.py": 193,
+        "my_app/storage.py": 193,
+        "my_app/__init__.py": 193
       },
       "uses": [
         "Assert",
@@ -560,11 +563,11 @@ export const graduation: Unit = {
       "key": "app-repair",
       "title": "Fix a double submission",
       "needs": [
-        62,
-        67,
+        79,
         88,
-        115,
-        139
+        126,
+        166,
+        194
       ],
       "story": "Repair another developer’s code when a phone sends the same request twice.",
       "why": "A reply can be delayed after a change has already gone through. Repeating the request must give the first answer without repeating the change. If the first attempt failed, there is no successful answer to reuse.",
@@ -648,10 +651,10 @@ export const graduation: Unit = {
       "key": "app-third",
       "title": "Try something you didn’t code for",
       "needs": [
-        107,
-        138,
-        139,
-        140
+        154,
+        193,
+        194,
+        195
       ],
       "story": "Pick a third entry that might expose a bad assumption.",
       "why": "Two examples often fit more than one rule. A program that always returns the last amount can look fine until a person uses the same record again. Pick a third example that separates the rule you meant from a likely mistake.",
@@ -707,14 +710,14 @@ export const graduation: Unit = {
       "file": "cases.json",
       "project": true,
       "context": {
-        "cases.json": 136
+        "cases.json": 191
       },
       "from": {
-        "cases.json": 136,
-        "my_app/rules.py": 138,
-        "my_app/storage.py": 138,
-        "my_app/__init__.py": 138,
-        "test_app.py": 139
+        "cases.json": 191,
+        "my_app/rules.py": 193,
+        "my_app/storage.py": 193,
+        "my_app/__init__.py": 193,
+        "test_app.py": 194
       },
       "extras": {
         "my_app/rules.py": "",
@@ -725,11 +728,104 @@ export const graduation: Unit = {
       "trap": "Changing the old answers just to make the test pass can hide a real problem. Check the math first, then decide which line needs repair."
     },
     {
+      "key": "personal-window",
+      "title": "Give your own app a desktop window",
+      "needs": [
+        72,
+        90,
+        140,
+        141,
+        175,
+        188,
+        193,
+        196
+      ],
+      "story": "Build a Tkinter window around your own app, run three visits and recover from an entry your rule refuses.",
+      "idea": "Your app already knows what to accept, how to save it and what to say. A desktop interface lets a person reach those same rules through a window. Connect the screen to your tested function so both versions keep the same promises.",
+      "why": "Take the title and question from your own plan. Each press sends one entry to `submit`. Display its reply or its error. Your existing storage code owns the file. The window only collects the question and shows the answer.",
+      "everyday": "A shop can take an order at a counter or over the phone. Both clerks use the same order book and follow the same rules.",
+      "tip": "Your practice preview starts fresh. In Projects, extract the desktop ZIP in its own folder and run `window.py` there. It keeps a separate record.json on that computer. Closing the window and reopening it should keep earlier entries.",
+      "demo": [
+        [
+          "import tkinter as tk\nplan = {\"title\": \"Trip list\", \"prompt\": \"Item to pack\"}\n\ndef submit(path, entry):\n    if not entry.strip():\n        raise ValueError(\"Enter an item\")\n    return \"Packed \" + entry",
+          "Reuse the job",
+          "This tiny example stands in for a packing app. It returns a reply without saving. Your challenge imports the real submit function from your earlier files."
+        ],
+        [
+          "w = tk.Tk()\nw.title(plan[\"title\"])\ntk.Label(w, text=plan[\"prompt\"]).pack()\nbox = tk.Entry(w)\nbox.pack()\nreply = tk.Label(w, text=\"Ready\")\nreply.pack()",
+          "Use the person’s own words",
+          "Show the title and prompt from the plan. Keep a separate label for the reply."
+        ],
+        [
+          "def save():\n    try:\n        text = submit(\"record.json\", box.get())\n    except ValueError as problem:\n        text = str(problem)\n    reply.configure(text=text)",
+          "Connect the rule",
+          "Read the entry just once per press. Call submit and display the answer. Turn ValueError into a helpful message."
+        ],
+        [
+          "go = tk.Button(w, text=\"Save\", command=save)\ngo.pack()\nbox.insert(0, \"soap\")\ngo.invoke()\nprint(reply.cget(\"text\"))\nw.mainloop()",
+          "Try one visit",
+          "Type soap for a trial run and press the button. Your challenge waits for the person to type first."
+        ]
+      ],
+      "output": "Packed soap",
+      "change": [
+        "\"soap\"",
+        "\"\"",
+        "Enter an item",
+        "The same button now receives a blank. The rule explains what to type and the window remains open."
+      ],
+      "predict": [
+        "plan = {\"title\":\"Practice time\", \"prompt\":\"Minutes today\"}\nprint(plan[\"title\"])\nprint(plan[\"prompt\"])",
+        "Practice time\nMinutes today",
+        "Use the title across the top and the prompt above the box."
+      ],
+      "job": "Build your desktop screen in `window.py`. Use your plan’s title and a prompt label above one Entry. Add a separate reply label and one `Save` button. Each press must call `submit(\"record.json\", field.get())` once. Show the returned text or the exact `ValueError` message. Put the controls in place with `pack` and keep accepting visits.",
+      "starter": "import json\nfrom pathlib import Path\nimport tkinter as tk\nfrom my_app import submit\n\nplan = json.loads(Path(\"plan.json\").read_text(encoding=\"utf-8\"))\nwindow = tk.Tk()\n\n# Use the title and prompt from your plan.\n# Place a box and a reply label.\n# Connect a Save button to submit(\"record.json\", ...).\n\nwindow.mainloop()",
+      "hint": "Start with the working window you built for pairs. Read the words from plan, then give your callback the real submit function. The lab replays your own entries and a mistake.",
+      "checks": [
+        {
+          "want": "Three working visits",
+          "label": "Run all three saved examples by pressing your own button.",
+          "before": "import my_app\n_original_submit = my_app.submit\n_visits = []\ndef _observe(path, entry):\n    _visits.append((str(path), entry))\n    return _original_submit(path,entry)\nmy_app.submit = _observe",
+          "verify": "_plan = _brief()\n_examples = _cases(3)\n_root = _desk[\"root\"]\nassert _root.started and _root.title()==_plan[\"title\"], \"Use your own title and start the window.\"\n_controls=_root.controls\n_fields=[w for w in _controls if w.kind==\"entry\"]\n_buttons=[w for w in _controls if w.kind==\"button\"]\n_labels=[w for w in _controls if w.kind==\"label\"]\nassert len(_fields)==len(_buttons)==1 and len(_labels)==2, \"Place one entry, one button, a prompt and a reply.\"\nassert _labels[0].text==_plan[\"prompt\"] and _buttons[0].text==\"Save\", \"Use the original prompt above the entry and label the button Save.\"\nassert _controls.index(_labels[0])<_controls.index(_fields[0]), \"Ask your question above the input.\"\n_doc=_Path(\"record.json\")\nassert not _doc.exists() and not _visits, \"Wait until the button is pressed before you save.\"\ndef _press(entry):\n    _fields[0].delete(0,\"end\")\n    _fields[0].insert(0,entry)\n    _visits.clear()\n    _buttons[0].invoke()\n    assert _visits==[(\"record.json\",entry)], \"Pressing Save must call submit once with the current text.\"\n    return _labels[1].text\ndef _visit(step):\n    assert _press(step[\"entry\"])==step[\"reply\"], \"Put the reply from submit on the screen.\"\n    assert _read(\"record.json\")==step[\"state\"], \"The saved record must match your example.\"\nfor _step in _examples[\"steps\"]:_visit(_step)\nresult=\"Three working visits\"\nevidence=\"Your Save button handled three visits to \"+_plan[\"title\"]+\".\""
+        },
+        {
+          "want": "Recovered after a refusal",
+          "label": "Refuse a bad entry after a good one, then accept the next visit.",
+          "before": "import my_app\n_original_submit = my_app.submit\n_visits = []\ndef _observe(path, entry):\n    _visits.append((str(path), entry))\n    return _original_submit(path,entry)\nmy_app.submit = _observe",
+          "verify": "_plan = _brief()\n_examples = _cases(3)\n_root = _desk[\"root\"]\nassert _root.started and _root.title()==_plan[\"title\"], \"Use your own title and start the window.\"\n_controls=_root.controls\n_fields=[w for w in _controls if w.kind==\"entry\"]\n_buttons=[w for w in _controls if w.kind==\"button\"]\n_labels=[w for w in _controls if w.kind==\"label\"]\nassert len(_fields)==len(_buttons)==1 and len(_labels)==2, \"Place one entry, one button, a prompt and a reply.\"\nassert _labels[0].text==_plan[\"prompt\"] and _buttons[0].text==\"Save\", \"Use the original prompt above the entry and label the button Save.\"\nassert _controls.index(_labels[0])<_controls.index(_fields[0]), \"Ask your question above the input.\"\n_doc=_Path(\"record.json\")\nassert not _doc.exists() and not _visits, \"Wait until the button is pressed before you save.\"\ndef _press(entry):\n    _fields[0].delete(0,\"end\")\n    _fields[0].insert(0,entry)\n    _visits.clear()\n    _buttons[0].invoke()\n    assert _visits==[(\"record.json\",entry)], \"Pressing Save must call submit once with the current text.\"\n    return _labels[1].text\ndef _visit(step):\n    assert _press(step[\"entry\"])==step[\"reply\"], \"Put the reply from submit on the screen.\"\n    assert _read(\"record.json\")==step[\"state\"], \"The saved record must match your example.\"\n_visit(_examples[\"steps\"][0])\n_saved=_doc.read_bytes()\nfor _bad in [_examples[\"reject\"],\"\"]:\n    try:_original_submit(\"record.json\",_bad)\n    except ValueError as _error:_why=str(_error)\n    else:raise AssertionError(\"Your rule should reject this entry.\")\n    assert _press(_bad)==_why and _why.strip(), \"Show your own error message so someone can correct the entry.\"\n    assert _doc.read_bytes()==_saved, \"A rejected entry must leave the saved file untouched.\"\n_visit(_examples[\"steps\"][1])\nresult=\"Recovered after a refusal\""
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/tkinter.html",
+      "desktop": "tkinter",
+      "file": "window.py",
+      "uses": [
+        "call:Tk",
+        "call:pack",
+        "call:mainloop",
+        "call:Button",
+        "call:Entry",
+        "call:submit",
+        "Try"
+      ],
+      "project": true,
+      "context": {
+        "plan.json": 188,
+        "cases.json": 196,
+        "my_app/rules.py": 196,
+        "my_app/storage.py": 196,
+        "my_app/__init__.py": 196
+      },
+      "practice": "Run the packing example. Clear the input and press Save. Try another item. In the code, change `\"soap\"` to `\"\"` and run again. Compare the label with the error from the rule.",
+      "trap": "Let the person decide when to save. An automatic press during startup would add a record before anyone asked."
+    },
+    {
       "key": "app-guide",
       "title": "Explain your app to another person",
       "needs": [
-        124,
-        141
+        176,
+        196,
+        197
       ],
       "story": "Help a new user try the app and a future maintainer trace a mistake.",
       "why": "An example gives a new person a small success they can check. A reason tells the next programmer what to preserve if they change a line. Naming a possible mistake shows both people how to recover.",
@@ -790,11 +886,11 @@ export const graduation: Unit = {
       "file": "README.md",
       "project": true,
       "context": {
-        "plan.json": 133,
-        "cases.json": 141,
-        "my_app/rules.py": 141,
-        "my_app/storage.py": 141,
-        "my_app/__init__.py": 141
+        "plan.json": 188,
+        "cases.json": 196,
+        "my_app/rules.py": 196,
+        "my_app/storage.py": 196,
+        "my_app/__init__.py": 196
       },
       "trap": "A word count can check length. Only a reader can tell you whether the explanation helped. Remove any sentence you couldn’t put in your own words."
     },
@@ -802,11 +898,12 @@ export const graduation: Unit = {
       "key": "app-release",
       "title": "Release your own working app",
       "needs": [
-        127,
-        129,
-        130,
-        141,
-        142
+        182,
+        184,
+        185,
+        196,
+        197,
+        198
       ],
       "story": "Install the program you built and use it from Projects.",
       "why": "The source holds the work you can edit. The wheel holds the code another program can install. Your plan gives the screen its title and question. Your cases and guide let you check what people should experience after installation.",
@@ -862,17 +959,17 @@ export const graduation: Unit = {
       "file": "pyproject.toml",
       "project": true,
       "context": {
-        "plan.json": 133,
-        "cases.json": 141
+        "plan.json": 188,
+        "cases.json": 196
       },
       "from": {
-        "cases.json": 141,
-        "my_app/rules.py": 141,
-        "my_app/storage.py": 141,
-        "my_app/__init__.py": 141,
-        "test_app.py": 141,
-        "plan.json": 133,
-        "README.md": 142
+        "cases.json": 196,
+        "my_app/rules.py": 196,
+        "my_app/storage.py": 196,
+        "my_app/__init__.py": 196,
+        "test_app.py": 196,
+        "plan.json": 188,
+        "README.md": 198
       },
       "extras": {
         "cases.json": "",
@@ -896,10 +993,10 @@ export const graduation: Unit = {
       "key": "app-return",
       "title": "Add a preview without losing a change",
       "needs": [
-        80,
-        131,
-        138,
-        143
+        109,
+        186,
+        193,
+        199
       ],
       "story": "Return to your own app and let someone see a result before saving it.",
       "why": "A preview answers a question. A submission records a choice. Both should use the same rule, or a person could see one answer and save another. Think about when the first lasting change happens in your code.",
@@ -955,18 +1052,18 @@ export const graduation: Unit = {
       "file": "my_app/__init__.py",
       "project": true,
       "context": {
-        "plan.json": 143,
-        "cases.json": 143
+        "plan.json": 199,
+        "cases.json": 199
       },
       "from": {
-        "cases.json": 143,
-        "my_app/rules.py": 143,
-        "my_app/storage.py": 143,
-        "my_app/__init__.py": 143,
-        "test_app.py": 143,
-        "plan.json": 143,
-        "README.md": 143,
-        "pyproject.toml": 143
+        "cases.json": 199,
+        "my_app/rules.py": 199,
+        "my_app/storage.py": 199,
+        "my_app/__init__.py": 199,
+        "test_app.py": 199,
+        "plan.json": 199,
+        "README.md": 199,
+        "pyproject.toml": 199
       },
       "extras": {
         "cases.json": "",

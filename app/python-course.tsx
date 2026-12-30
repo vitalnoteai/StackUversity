@@ -11,6 +11,7 @@ import {
   Search,
   Zap,
 } from "lucide-react";
+import { skillsFor } from "../course/python/mastery";
 import { reviews, type Log } from "../course/engine";
 import {
   groups,
@@ -21,7 +22,7 @@ import {
 } from "../course/python";
 import { CampusHeader, type AccountProps } from "./campus-header";
 import { useLog } from "./sync";
-import { Library, Program } from "./python-library";
+import { DesktopProject, Library, Program } from "./python-library";
 import "./practical/course.css";
 import "./python-work.css";
 
@@ -64,6 +65,7 @@ function LessonList({
               n.title,
               b.goal,
               b.idea,
+              ...skillsFor(n.tests[0].python?.key ?? ""),
               b.parts.map((p) => p[0]).join(""),
             ]
               .join(" ")
@@ -287,7 +289,9 @@ export default function PythonCourse(props: AccountProps) {
               <p>
                 {current?.tests[0].primer?.goal ??
                   (opens
-                    ? "Lesson 144 opens " +
+                    ? "Lesson " +
+                      total +
+                      " opens " +
                       opens +
                       ". Use your app during the week. Then come back and make a change on your own."
                     : "You built, tested and updated your own Python app. Open Projects to use it and keep a copy.")}
@@ -437,8 +441,8 @@ export default function PythonCourse(props: AccountProps) {
         </p>
         {opens && (
           <p>
-            Lesson 144 opens {opens}. Until then you can use your release and
-            revisit earlier work.
+            Lesson {total} opens {opens}. Until then you can use your release
+            and revisit earlier work.
           </p>
         )}
         {projects && log["pass.py-app-release"] && (
@@ -446,6 +450,7 @@ export default function PythonCourse(props: AccountProps) {
             <MyApp log={log} save={save} />
           </Suspense>
         )}
+        {projects && <DesktopProject log={log} />}
         {projects && <Library log={log} />}
         <div className="py-library">
           {groups.map((g) => {

@@ -11,9 +11,9 @@ export const reuse: Unit = {
       "title": "Make an option clear at the call site",
       "needs": [
         25,
-        50,
-        77,
-        84
+        66,
+        105,
+        116
       ],
       "story": "Send an ordinary reminder unless the caller asks for a stronger one.",
       "why": "The first call leaves urgent alone, so the default is False. The second explicitly names urgent and switches it on. A bare star separates the regular inputs from the ones that must be named.",
@@ -78,9 +78,9 @@ export const reuse: Unit = {
       "key": "fresh-default",
       "title": "Start each reminder list fresh",
       "needs": [
-        35,
-        76,
-        85
+        39,
+        104,
+        123
       ],
       "story": "Keep yesterday’s names out of today’s reminders.",
       "why": "A default list written in the heading gets created once when Python defines the function. Starting with None lets the function make a different list during each call. An existing list still works when you supply one.",
@@ -153,10 +153,10 @@ export const reuse: Unit = {
       "key": "group-arguments",
       "title": "Pass along a group of names",
       "needs": [
-        40,
-        43,
-        47,
-        85
+        50,
+        55,
+        62,
+        123
       ],
       "story": "Accept several guests and a set of named choices in one call.",
       "why": "At the receiving end, one star gathers extra positional values into a tuple. Two stars gather extra named options into a dictionary. At the calling end the same marks unpack an existing group.",
@@ -230,9 +230,9 @@ export const reuse: Unit = {
       "needs": [
         3,
         23,
-        31,
-        67,
-        87
+        32,
+        88,
+        125
       ],
       "story": "Use one loop to prepare reminders in different styles.",
       "why": "The loop doesn’t decide what a name should look like. It receives the operation itself. It calls that operation once per name and keeps the returned result.",
@@ -303,18 +303,87 @@ export const reuse: Unit = {
       "trap": "`rule` is a function. Adding just that name to a list saves the function itself. `rule(item)` gives the result for this item."
     },
     {
+      "key": "short-rule",
+      "title": "Pass a one-line rule with lambda",
+      "needs": [
+        22,
+        88,
+        126
+      ],
+      "story": "Pass a short cleanup rule into an existing function so it can process a whole guest list.",
+      "idea": "A reminder needs one small change to a name. A lambda makes a short function right where you use it. Write the input before the colon and the expression that gives the answer after it.",
+      "why": "Python gives the function to `label` first. Later `rule(name)` supplies the actual guest. The result of the expression comes back automatically, with no separate return statement.",
+      "everyday": "Leave a note on the guest list asking the printer to put every name in capitals. One small instruction is enough.",
+      "tip": "If the rule needs a second step or an explanation, give it a name with def. Save lambda for one clear expression.",
+      "demo": [
+        [
+          "def label(name, rule):\n    return rule(name)",
+          "Decide when to use a rule",
+          "The receiving function will supply one name to whichever rule it gets."
+        ],
+        [
+          "print(label(\"Jo\", lambda guest: guest.upper()))",
+          "Describe the change here",
+          "guest receives Jo. The expression after the colon produces JO and hands it back."
+        ]
+      ],
+      "output": "JO",
+      "change": [
+        "guest.upper()",
+        "guest.lower()",
+        "jo",
+        "The receiving function stays the same. Only the spelling rule changes."
+      ],
+      "predict": [
+        "def use(rule):\n    return rule(4)\nprint(use(lambda n: n + 3))",
+        "7",
+        "Trace 4 to n. The expression adds three."
+      ],
+      "job": "Use the supplied `apply_all` with a lambda in `shout(names)`. For each name remove outer spaces and return the uppercase spelling. Return the new list in order. Let the helper do the looping.",
+      "starter": "def apply_all(items, rule):\n    result = []\n    for item in items:\n        result.append(rule(item))\n    return result\n\ndef shout(names):\n    return names",
+      "hint": "Call apply_all with names first. After the comma write a lambda that takes one name and uses strip and upper.",
+      "checks": [
+        {
+          "call": "shout([\" Jo \", \"Li\"])",
+          "want": [
+            "JO",
+            "LI"
+          ],
+          "verify": "old=apply_all\ncalls=[]\ndef observe(items,rule):\n    calls.append(rule(\" Lu \"))\n    return old(items,rule)\nshout.__globals__[\"apply_all\"]=observe\nassert shout([\"A\"])==[\"A\"] and calls==[\"LU\"], \"Give the helper one rule for any name.\""
+        },
+        {
+          "call": "shout([])",
+          "want": []
+        },
+        {
+          "call": "shout([\" Bo Li \", \"mía\"])",
+          "want": [
+            "BO LI",
+            "MÍA"
+          ]
+        }
+      ],
+      "reference": "https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions",
+      "uses": [
+        "Lambda",
+        "call:apply_all"
+      ],
+      "trap": "Putting return after a lambda’s colon is a syntax error. Write only the expression for the answer."
+    },
+    {
       "key": "rank-guests",
       "title": "Decide what comes first",
       "needs": [
-        44,
-        73,
-        88
+        57,
+        100,
+        126,
+        127
       ],
       "story": "Arrange groups by size while keeping the whole booking.",
       "why": "The sorting function asks the key function for one value per group. Smaller numbers come first by default. If two values match, their original order is kept.",
       "everyday": "Picture lining up delivery boxes by weight. You read the number on the scale and move the whole box. You don’t send a list of weights to the customer.",
       "tip": "Test a tie. Two groups of the same size should stay in arrival order unless you deliberately add another rule.",
-      "idea": "An organizer wants to seat smaller groups first. `sorted` accepts a `key` function that says which part to compare. A `lambda` is a short way to describe a function with one expression. Use it when the sorting rule is small enough to read at a glance.",
+      "idea": "An organizer wants to seat smaller groups first. Give sorted a key function that picks the size out of each booking. A one-line lambda can do that job without changing the bookings themselves.",
       "demo": [
         [
           "groups = [(\"Ana\", 4), (\"Jo\", 1), (\"Lee\", 4)]",
@@ -387,13 +456,83 @@ export const reuse: Unit = {
       "trap": "The comparison value decides the position. The item you return is still the complete booking."
     },
     {
+      "key": "callable-hint",
+      "title": "Describe a function another function needs",
+      "needs": [
+        105,
+        106,
+        126,
+        127,
+        128
+      ],
+      "story": "Describe exactly which function a reminder accepts, then use two different rules with it.",
+      "idea": "A caller needs to know whether the rule you ask for takes a name or a whole reservation. `Callable` is a type hint that describes the inputs and the answer of a function you receive.",
+      "why": "Read `Callable[[str], int]` as a function that accepts one string and returns an integer. The inner brackets list the inputs. The last part after the comma describes the answer.",
+      "everyday": "A desk requests a person who can take one name and hand back a ticket number. Different clerks can meet that same requirement.",
+      "tip": "Start by writing the call you need. Count the values inside its parentheses, then write their types in the inner brackets in order.",
+      "demo": [
+        [
+          "from collections.abc import Callable",
+          "Name this kind of hint",
+          "Callable describes something your program can call like a function."
+        ],
+        [
+          "def measure(name: str, rule: Callable[[str], int]) -> int:\n    return rule(name)",
+          "Read the promise",
+          "The rule takes text and gives back a whole number. measure hands back that same number."
+        ],
+        [
+          "print(measure(\"Ari\", len))",
+          "Try an existing function",
+          "len accepts the name and returns its length. That fits the promise."
+        ]
+      ],
+      "output": "3",
+      "change": [
+        "\"Ari\"",
+        "\"Jo\"",
+        "2",
+        "The same function now measures two letters. The hint still describes both the input and the answer."
+      ],
+      "predict": [
+        "from collections.abc import Callable\ndef use(f: Callable[[int], str]) -> str:\n    return f(8)\nprint(use(lambda n: \"Row \" + str(n)))",
+        "Row 8",
+        "The rule receives an integer and produces text."
+      ],
+      "job": "Give `invite(name, rule)` precise annotations. The name is `str`. The supplied `rule` takes one `str` and returns `str`. Call it with the name and return its text. Use `Callable` from `collections.abc`.",
+      "starter": "from collections.abc import Callable\n\ndef invite(name, rule):\n    return name",
+      "hint": "Use the same str type for the single value inside the inner brackets, the rule’s answer and invite’s return.",
+      "checks": [
+        {
+          "call": "invite(\"Jo\", str.upper)",
+          "want": "JO",
+          "verify": "from typing import get_type_hints\nfrom collections.abc import Callable\nassert get_type_hints(invite)=={\"name\":str,\"rule\":Callable[[str],str],\"return\":str}, \"Check the type of the name, the rule and your return.\""
+        },
+        {
+          "call": "invite(\"Ana\", lambda name: \"Hi \" + name)",
+          "want": "Hi Ana"
+        },
+        {
+          "call": "invite(\"  Sam \", str.strip)",
+          "want": "Sam"
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable",
+      "uses": [
+        "call:rule"
+      ],
+      "trap": "Writing Callable alone leaves the next reader guessing how many values to pass and what comes back."
+    },
+    {
       "key": "rule-maker",
       "title": "Remember a choice for later",
       "needs": [
         23,
-        67,
-        85,
-        88
+        26,
+        88,
+        123,
+        126,
+        127
       ],
       "story": "Give each organizer a greeting they can reuse.",
       "why": "The first call supplies a greeting and hands back a function. The second call supplies a guest name to that function. It can still read the greeting that was in scope when it was made.",
@@ -458,10 +597,11 @@ export const reuse: Unit = {
       "key": "wrap-rule",
       "title": "Add one behavior to different reminders",
       "needs": [
-        78,
-        87,
-        88,
-        90
+        107,
+        125,
+        126,
+        129,
+        130
       ],
       "story": "Trim a name before different reminder functions use it.",
       "why": "The outer function accepts the original operation. The inner function runs whenever somebody calls the decorated one. It cleans the input, calls the original once and hands the answer back.",
@@ -533,10 +673,11 @@ export const reuse: Unit = {
       "key": "opt-out",
       "title": "Tell an opt-out from a broken address",
       "needs": [
-        54,
-        65,
-        73,
-        91
+        70,
+        84,
+        100,
+        118,
+        131
       ],
       "story": "Skip someone who declined reminders without hiding unrelated failures.",
       "why": "The first handler catches the specific decision to opt out. A more general handler can then deal with a different ValueError. The first matching handler always wins.",
@@ -609,10 +750,10 @@ export const reuse: Unit = {
       "key": "finish-anyway",
       "title": "Clean up after a failure",
       "needs": [
-        54,
-        65,
-        88,
-        92
+        70,
+        84,
+        126,
+        132
       ],
       "story": "Mark the desk available again whether a reminder works or fails.",
       "why": "A successful run prints Ready. A failed run reports a bad name. Either way the finally block runs before control leaves this part of the program.",
@@ -682,11 +823,11 @@ export const reuse: Unit = {
       "key": "one-reminder",
       "title": "Prepare just the next reminder",
       "needs": [
-        26,
-        31,
-        52,
-        88,
-        93
+        27,
+        32,
+        68,
+        126,
+        133
       ],
       "story": "Produce a message when someone asks for it.",
       "why": "Calling the function creates a generator. No name is processed yet. Asking for the next value starts or resumes the loop. After a yield the generator remembers where it paused.",
@@ -758,10 +899,10 @@ export const reuse: Unit = {
       "key": "managed-desk",
       "title": "Make cleanup automatic for everyone",
       "needs": [
-        52,
-        91,
-        93,
-        94
+        68,
+        131,
+        133,
+        134
       ],
       "story": "Use one dependable rule for opening and closing a work session.",
       "why": "Before yield, the desk opens. The code under with uses it. When that code finishes or fails, finally closes it. The decorator connects these two halves to the with statement.",
@@ -838,14 +979,14 @@ export const reuse: Unit = {
       "key": "reminder-service",
       "title": "Build a reusable reminder service",
       "needs": [
-        37,
-        71,
-        86,
-        88,
+        45,
         92,
-        93,
-        94,
-        95
+        124,
+        126,
+        132,
+        133,
+        134,
+        135
       ],
       "story": "Prepare reminders in the caller’s chosen style and close the session safely.",
       "why": "One function can supply the clean names while another decides how to word a message. Collect the results in order and keep cleanup outside that decision so a broken style can’t leave the job marked open.",

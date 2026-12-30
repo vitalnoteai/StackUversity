@@ -1,3 +1,5 @@
+import { desktopRuntime, type DesktopLab } from "./desktop.ts";
+import type { WindowClick } from "./window.ts";
 import type { Files } from "./model.ts";
 export const rootFile = "practice.py";
 const allowed =
@@ -37,16 +39,22 @@ export function validFolder(data: unknown): data is Files {
     JSON.stringify(data).length <= 48000
   );
 }
-export function practiceProgram(code: string, files: Files) {
+export function practiceProgram(
+  code: string,
+  files: Files,
+  desktop?: DesktopLab,
+  clicks: WindowClick[] = [],
+) {
   if (!validFolder(files)) throw Error("Invalid practice folder");
-  const payload = JSON.stringify(JSON.stringify({ code, files }));
+  const payload = JSON.stringify(JSON.stringify({ code, files, clicks }));
   return (
     "# StackUversity practice folder\n" +
     String.raw`
 import sys, json, contextlib, tempfile, pathlib, inspect, ast, io, traceback, importlib
+${desktopRuntime(desktop)}
 async def run_practice(data):
     stream=io.StringIO()
-    with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
+    with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder)${desktop ? ", _device() as _desk" : ""}:
         root=pathlib.Path.cwd()
         old=list(sys.path)
         loaded=set(sys.modules)
@@ -59,15 +67,17 @@ async def run_practice(data):
             importlib.invalidate_caches()
             program=compile(data["code"],"practice.py","exec",flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
             with contextlib.redirect_stdout(stream),contextlib.redirect_stderr(stream):
-                result=eval(program,{"__name__":"__main__","__file__":"practice.py"})
+                ns={"__name__":"__main__","__file__":"practice.py"}
+                result=${desktop === "console" ? '_prompt(data["code"],ns,"practice.py")' : "eval(program,ns)"}
                 if inspect.isawaitable(result):await result
+                ${desktop === "tkinter" ? 'screen=_desk["root"].snapshot(data["clicks"]) if "root" in _desk else None' : ""}
             saved={}
             for path in root.rglob("*"):
                 if "__pycache__" in path.parts or not path.is_file() or path.name=="practice.py" and path.parent==root:continue
                 if not path.resolve().is_relative_to(root) or path.is_symlink() or path.stat().st_size>17600 or len(saved)>=10:
                     raise ValueError("Keep up to 10 small text files in the practice folder.")
                 saved[path.relative_to(root).as_posix()]=path.read_text(encoding="utf-8")
-            return {"files":saved,"output":stream.getvalue()[:3000].rstrip()}
+            return {"files":saved,"output":stream.getvalue()[:3000].rstrip()${desktop === "tkinter" ? ',"screen":screen' : ""}}
         except BaseException as error:
             frames=[f for f in traceback.extract_tb(error.__traceback__) if f.filename=="practice.py" or f.filename.startswith(folder+"/")]
             where=(" on line "+str(frames[-1].lineno)+" in "+pathlib.Path(frames[-1].filename).name) if frames else ""

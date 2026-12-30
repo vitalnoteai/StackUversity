@@ -1,0 +1,8 @@
+{
+  "special-count": "class Desk:\n    def __init__(self, bookings):\n        self.bookings = bookings\n\n    def __len__(self):\n        return len(self.bookings)",
+  "inherit-rate": "class Seat:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def price(self):\n        return self.amount\n\nclass Premium(Seat):\n    def price(self):\n        return super().price() + 5",
+  "common-rule": "def bill(items):\n    total = 0\n    for item in items:\n        total += item.price()\n    return total",
+  "abstract-rate": "from abc import ABC, abstractmethod\n\nclass Rate(ABC):\n    @abstractmethod\n    def price(self):\n        pass\n\nclass Free(Rate):\n    def price(self):\n        return 0",
+  "test-class": "import unittest\n\nclass FeeTests(unittest.TestCase):\n    def test_boundary(self):\n        for amount, expected in [(499, 30), (500, 0), (501, 0)]:\n            with self.subTest(amount=amount):\n                self.assertEqual(fee(amount), expected)",
+  "test-double": "import unittest\nfrom unittest.mock import Mock\n\nclass ReceiptTests(unittest.TestCase):\n    def test_send(self):\n        send = Mock()\n        receipt(send, \"Ana\")\n        send.assert_called_once_with(\"Ana\")"
+}

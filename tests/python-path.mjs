@@ -17,6 +17,7 @@ import {
   submittedFiles,
 } from "../course/python/index.ts";
 import { sample, changed } from "../course/python/model.ts";
+import { mastery, skillsFor } from "../course/python/mastery.ts";
 import { validName } from "../course/python/folder.ts";
 import { course as archive } from "../course/practical/index.ts";
 
@@ -78,17 +79,88 @@ for (const node of path.slice(0, 24)) {
 }
 const log = {};
 const start = 1710000000000;
-assert.equal(path.length, 144);
+assert.equal(path.length, 200);
 assert.equal(new Set(path.map((n) => n.id)).size, path.length);
-assert.equal(groups.length, 11);
+assert.equal(groups.length, 15);
 assert.deepEqual(
   groups.map((g) => g.steps.length),
-  [24, ...Array(10).fill(12)],
+  [24, 16, 4, 19, 14, 17, 5, 17, 6, 14, 5, 14, 16, 16, 13],
 );
 assert.deepEqual(
   path.slice(0, 24).map((n) => n.id),
   basics.map(introId),
 );
+// A replay may arrive with passes and numbered file slots from the first
+// Python-only edition. Keep their lesson keys, order and filenames stable.
+const priorKeys =
+  `openings all-shows room-cards available three-ways remaining collect choices threshold empty-request first-match van-finder
+tidy valid-item split-line unpack quantity unique-orders tallies menu-sort pennies price-tag receipt-lines checkout
+file-path keep-text file-lines open-file append-file missing-file json-state corrupt-json read-csv write-csv safe-save delivery-report
+trace-bill boundary assert-bill table-check raise-error test-errors small-helpers own-module entry-point repeat-until locate-row postage-fix
+room-class room-method reserve separate-records typed-record booking-card desk copy-list slot-range cancel-booking save-schedule reservation-desk
+named-options fresh-default group-arguments pass-rule rank-guests rule-maker wrap-rule opt-out finish-anyway one-reminder managed-desk reminder-service
+make-sample list-expression count-work index-records single-pass stream-totals stopwatch repeat-timing profile-job known-answers prove-equal fast-search
+await in-order start-task together partial-reply time-limit try-again cancel-task limit-work waiting-line task-family async-desk
+seat-rule seat-folder seat-public seat-guide package-label package-python seat-build wheel-inspect seat-publish seat-install seat-upgrade seat-client
+app-idea app-examples app-heart app-refuse app-storage app-submit app-tests app-repair app-third app-guide app-release app-return`.split(
+    /\s+/,
+  );
+const priorIds = new Set(priorKeys.map((k) => "py-" + k));
+const priorPath = path.filter((n) => priorIds.has(n.id));
+const insertions = path.slice(basics.length).filter((n) => !priorIds.has(n.id));
+assert.equal(priorKeys.length, 120);
+assert.deepEqual(
+  priorPath.map((n) => n.tests[0].python.key),
+  priorKeys,
+);
+assert.equal(insertions.length, 56);
+const layout = priorPath.map((n) => {
+  const l = n.tests[0].python;
+  return [l.key, l.file ?? "challenge.py", ...Object.keys(l.extras ?? {})];
+});
+assert.equal(
+  createHash("sha256").update(JSON.stringify(layout)).digest("hex"),
+  "ec3aec346129ee9570ac7192edd019fb80c3ecb75811da4635366330c93ed843",
+  "preserve earlier submissions and file slot order",
+);
+assert.equal(mastery.length, 35);
+assert.equal(new Set(mastery.map(([title]) => title)).size, 35);
+const byKey = new Map(path.slice(24).map((n) => [n.tests[0].python.key, n]));
+for (const [topic, keys] of mastery) {
+  assert(
+    keys.some((k) => !priorKeys.includes(k)),
+    topic + " needs a new exercise",
+  );
+  let last = 24;
+  for (const key of keys) {
+    const n = byKey.get(key);
+    assert(
+      n && n.ordinal > last && n.tests[0].python.checks.length >= 2,
+      topic + " teaching order",
+    );
+    last = n.ordinal;
+  }
+}
+const oldProgress = Object.fromEntries(
+  [...path.slice(0, 24), ...priorPath].map((n) => [
+    "pass." + n.id,
+    { at: start, value: { code: n.id } },
+  ]),
+);
+assert.equal(position(oldProgress, start).count, 144);
+for (const n of insertions) {
+  const key = n.tests[0].python.key;
+  assert(skillsFor(key).length > 0, key);
+  assert.equal(
+    position(oldProgress, start).current,
+    n,
+    "continue at the earliest new exercise",
+  );
+  oldProgress["pass." + n.id] = { at: start, value: true };
+}
+assert.equal(position(oldProgress, start).complete, true);
+assert.equal(oldProgress["pass.py-app-release"].value.code, "py-app-release");
+
 for (const n of archive) log["pass." + n.id] = { value: true, at: start };
 assert.equal(
   position(log, start).current.ordinal,
@@ -108,7 +180,7 @@ for (const node of path.slice(24)) {
   const number = node.ordinal;
   assert(l && b && node.kind === "level" && node.tests.length === 1, id);
   assert.equal(b.key, id);
-  assert.equal(l.workspace, number >= 49);
+  assert.equal(l.workspace, number >= 42);
   assert.equal(b.goal, l.story);
   assert.equal(lab.demo, sample(l));
   assert.equal(b.compare[0], changed(l));
@@ -148,7 +220,7 @@ for (const node of path.slice(24)) {
     );
   }
   const current = position(log, start);
-  if (number === 144) {
+  if (number === path.length) {
     assert.equal(current.current, undefined);
     assert.equal(current.waitingUntil, start + returnDelay);
     assert.equal(position(log, start + returnDelay - 1).complete, false);
@@ -249,16 +321,16 @@ for (const node of path.slice(24)) {
     screens++;
   }
   log["pass." + id] = {
-    at: number === 144 ? start + returnDelay : start,
+    at: number === path.length ? start + returnDelay : start,
     value: { code: l.starter || "pass" },
   };
   assert.equal(submittedFiles(node, log)[names[0]], l.starter || "pass");
 }
 assert.equal(position(log, start + returnDelay).complete, true);
-assert.equal(position(log, start + returnDelay).count, 144);
+assert.equal(position(log, start + returnDelay).count, path.length);
 assert.equal(
   reviews(path, log, start + 2 * 86400000).filter((r) => r.ready).length,
-  143,
+  path.length - 1,
 );
 for (const k of Object.keys(log))
   if (k.startsWith("pass."))
@@ -290,7 +362,7 @@ Object.assign(globalThis, {
 });
 const { createRoot } = await import("react-dom/client");
 const root = createRoot(device.window.document.querySelector("main"));
-const node = path[49],
+const node = path.find((n) => n.id === "py-keep-text"),
   folderKey = "draft.studio.folder." + node.id,
   mainKey = "draft.lab." + node.id;
 let clock = 1;

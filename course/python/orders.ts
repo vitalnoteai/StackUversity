@@ -13,7 +13,8 @@ export const orders: Unit = {
         16,
         22,
         25,
-        36
+        40,
+        44
       ],
       "story": "Match an item even when a customer adds spaces or capitals.",
       "why": "The first operation removes spaces from the two ends. The second makes the letters lowercase. Neither operation changes the space between the two words.",
@@ -78,13 +79,151 @@ export const orders: Unit = {
       "trap": "Calling `text.strip()` by itself leaves the original value under `text`. Keep the new value."
     },
     {
+      "key": "read-docs",
+      "title": "Read a Python reference entry",
+      "needs": [
+        3,
+        22,
+        41,
+        45
+      ],
+      "story": "Read a method’s required inputs, optional limit and return value, then try the limit on a messy ticket.",
+      "idea": "Someone typed the wrong separator on a ticket. You need to change just the first one. A reference entry tells you what a tool accepts, what it hands back and which details you may leave out.",
+      "why": "Find `str.replace` in the linked text reference. Read `replace(old, new, count=-1)` as three places. Give the old text first and the replacement second. The default of -1 means replace every match. Supply 1 to stop at the first.",
+      "everyday": "A recipe says how much one batch makes and which ingredients are optional. Read a function’s instructions with those same questions in mind.",
+      "tip": "Look for the sentence starting with Return. It tells you what the next line can use. You can also type `help(str.replace)` at a desktop Python prompt.",
+      "demo": [
+        [
+          "label = \"red-blue-green\"",
+          "Choose a small test",
+          "Use two identical marks. One mark alone would hide the difference."
+        ],
+        [
+          "print(label.replace(\"-\", \" \", 1))",
+          "Read the three places",
+          "Look for a dash. Use a space instead. Stop after the first change."
+        ]
+      ],
+      "output": "red blue-green",
+      "change": [
+        ", 1)",
+        ")",
+        "red blue green",
+        "With the count left out, the documented default replaces every matching dash."
+      ],
+      "predict": [
+        "print(\"a.a.a.a\".replace(\".\", \"/\", 2))",
+        "a/a/a.a",
+        "Count the marks from the left until the optional limit is reached."
+      ],
+      "job": "Use the reference entry for `str.replace` to finish `fix_label(text)`. Replace only the first two underscores with spaces. Leave any later underscores and the original capitalization alone.",
+      "starter": "def fix_label(text):\n    return text.replace(\"_\", \" \")",
+      "hint": "The third place sets a maximum. Try a label with three underscores so you can see where the changes stop.",
+      "checks": [
+        {
+          "call": "fix_label(\"Green_Tea_Box_4\")",
+          "want": "Green Tea Box_4"
+        },
+        {
+          "call": "fix_label(\"Hot_Tea\")",
+          "want": "Hot Tea"
+        },
+        {
+          "call": "fix_label(\"Soup\")",
+          "want": "Soup"
+        },
+        {
+          "call": "fix_label(\"__one_more\")",
+          "want": "  one_more"
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/stdtypes.html#str.replace",
+      "uses": [
+        "call:replace"
+      ],
+      "trap": "The equals sign in the reference shows a default. For this exercise supply the number itself after the second comma."
+    },
+    {
+      "key": "clean-label",
+      "title": "Clean a label without losing its meaning",
+      "needs": [
+        22,
+        45,
+        46
+      ],
+      "story": "Remove exact tags from the ends of a label and match names even when their capitalization differs.",
+      "idea": "A ticket can carry a tag at the front, a size at the end and a name between them. Python can remove an exact beginning or ending and leave the same letters alone wherever else they appear.",
+      "why": "`removeprefix` looks at the start. `removesuffix` looks at the end. Each returns text, so you can pass the result to another method. `casefold` prepares text for comparisons across spellings like Straße and STRASSE.",
+      "everyday": "Peel a store sticker from the corner of a box. A matching word printed in the middle of the product name still belongs there.",
+      "tip": "Clean outer spaces first. A space can hide the tag you are looking for. Match the tag’s spelling before changing the case.",
+      "demo": [
+        [
+          "item = \"ID:Straße!\"",
+          "Read the whole label",
+          "The tag is ID followed by a colon. The last mark is decoration."
+        ],
+        [
+          "name = item.removeprefix(\"ID:\").removesuffix(\"!\")",
+          "Remove exact ends",
+          "Two calls leave Straße. An absent tag would leave that end alone."
+        ],
+        [
+          "print(name.casefold())",
+          "Make a comparison key",
+          "Case folding turns ß into ss here, so both spellings reach the same key."
+        ]
+      ],
+      "output": "strasse",
+      "change": [
+        "ID:Straße!",
+        "Straße!ID:",
+        "strasse!id:",
+        "The tag moved to the end and the exclamation point moved inside. Neither is in the place the cleanup expects."
+      ],
+      "predict": [
+        "print(\"box-box-Tea\".removeprefix(\"box-\").casefold())",
+        "box-tea",
+        "Only one exact prefix is removed. Then put the remaining letters in comparison form."
+      ],
+      "job": "Write `item_key(text)`. Trim outer spaces, remove one exact `NEW-` at the start and one exact `-XL` at the end if present, then return the case-folded name. Preserve tags in the middle.",
+      "starter": "def item_key(text):\n    return text.strip().lower()",
+      "hint": "Use the two end-specific methods before casefold. Test a name with NEW- in the middle.",
+      "checks": [
+        {
+          "call": "item_key(\" NEW-Straße-XL \")",
+          "want": "strasse"
+        },
+        {
+          "call": "item_key(\"Tea-NEW-Leaf-XL\")",
+          "want": "tea-new-leaf"
+        },
+        {
+          "call": "item_key(\"NEW-NEW-Milk\")",
+          "want": "new-milk"
+        },
+        {
+          "call": "item_key(\"new-Rice-xl\")",
+          "want": "new-rice-xl"
+        },
+        {
+          "call": "item_key(\"  Two  Words \")",
+          "want": "two  words"
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/stdtypes.html#str.removeprefix",
+      "uses": [
+        "call:casefold"
+      ],
+      "trap": "replace can remove matching text in the middle of a name. Here the position of the tag matters."
+    },
+    {
       "key": "valid-item",
       "title": "Check two rules together",
       "needs": [
         15,
         16,
         17,
-        37
+        45
       ],
       "story": "Keep only the items the kitchen can actually make.",
       "why": "The menu has tea and coffee. The word `in` checks if the item appears on that list. The word `and` requires both a menu match and an open kitchen. One failed check is enough to stop the order.",
@@ -155,8 +294,8 @@ export const orders: Unit = {
       "needs": [
         20,
         22,
-        37,
-        38
+        45,
+        48
       ],
       "story": "Read a short order written on one line.",
       "why": "Split returns a list of pieces. Its length tells you whether the line has the shape you expected. Empty pieces still count, so checking the number of pieces is only a first check.",
@@ -239,9 +378,10 @@ export const orders: Unit = {
       "needs": [
         20,
         21,
-        34,
-        37,
-        39
+        38,
+        45,
+        47,
+        49
       ],
       "story": "Tell the food name and the quantity apart at a glance.",
       "why": "The name on the left gets the first piece and the name beside it gets the second. You can now clean each one differently. A pair grouped with a comma is called a tuple. You can read its positions like a list, but you cannot replace an item in it.",
@@ -310,14 +450,85 @@ export const orders: Unit = {
       "reference": "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences"
     },
     {
+      "key": "ticket-pair",
+      "title": "Keep a fixed pair of details",
+      "needs": [
+        21,
+        33,
+        50
+      ],
+      "story": "Combine a table and ticket number into one fixed key that can identify an order.",
+      "idea": "A table number and a ticket number together identify one order. A tuple keeps related values in a fixed order. You can unpack the pair later. Its positions cannot be replaced after you make it.",
+      "why": "The comma makes the tuple. Parentheses make its boundaries easy to read. This pair contains two whole numbers, so it can also serve as a single dictionary key.",
+      "everyday": "Apartment 4 can exist in many buildings. The building number and apartment number together give a delivery driver one address.",
+      "tip": "Keep the same order each time. A one-item tuple needs a trailing comma, as in `(4,)`. Parentheses alone would just group the number.",
+      "demo": [
+        [
+          "address = (2, 7)\norders = {address: \"tea\"}",
+          "One key with two parts",
+          "Both numbers identify the order. Save a single entry under the pair."
+        ],
+        [
+          "table, ticket = address",
+          "Unpack the pair",
+          "The first value is the table. The second is the ticket."
+        ],
+        [
+          "print(table, ticket, orders[(table, ticket)])",
+          "Find it again",
+          "Rebuilding the same pair lets you retrieve the right drink."
+        ]
+      ],
+      "output": "2 7 tea",
+      "change": [
+        "(2, 7)",
+        "(9, 7)",
+        "9 7 tea",
+        "The order moved to table nine. Saving and looking up both use the same new table number."
+      ],
+      "predict": [
+        "pair = (\"A\", 8)\nrow, seat = pair\nprint(seat, row)",
+        "8 A",
+        "Read the fixed pair in order, then follow the order chosen for print."
+      ],
+      "job": "Return a tuple from `ticket_key(table, number)` with the table first and ticket number second. The lab will use it as a dictionary key, even when another table has the same ticket number.",
+      "starter": "def ticket_key(table, number):\n    return [number, table]",
+      "hint": "Keep the comma. Use parentheses and check the order of the two values. The lab prints the pair so you can see its shape.",
+      "checks": [
+        {
+          "call": "str(ticket_key(2, 7))",
+          "want": "(2, 7)",
+          "observation": "The lab converts your key to text for display. Return the tuple itself.",
+          "verify": "key=ticket_key(2, 7)\nassert isinstance(key,tuple) and {key:1}.get((2,7))==1, \"Return a pair the dictionary can use.\""
+        },
+        {
+          "call": "str(ticket_key(9, 7))",
+          "want": "(9, 7)",
+          "observation": "The lab converts your key to text for display. Return the tuple itself.",
+          "verify": "key=ticket_key(9, 7)\nassert isinstance(key,tuple) and {key:1}.get((9,7))==1, \"Return a pair the dictionary can use.\""
+        },
+        {
+          "call": "str(ticket_key(3, 1))",
+          "want": "(3, 1)",
+          "observation": "The lab converts your key to text for display. Return the tuple itself.",
+          "verify": "key=ticket_key(3, 1)\nassert isinstance(key,tuple) and {key:1}.get((3,1))==1, \"Return a pair the dictionary can use.\""
+        }
+      ],
+      "reference": "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences",
+      "uses": [
+        "Tuple"
+      ],
+      "trap": "A tuple fixes the positions. If a position contains a list, that list can still change. This key uses just two numbers."
+    },
+    {
       "key": "quantity",
       "title": "Turn typed digits into a count",
       "needs": [
         10,
         22,
-        34,
-        37,
-        40
+        38,
+        45,
+        50
       ],
       "story": "Use a quantity in a calculation without crashing on a word.",
       "why": "The text “03” contains two characters but represents three items. After conversion, adding one gives four. A word or a blank takes the other path.",
@@ -395,12 +606,127 @@ export const orders: Unit = {
       "reference": "https://docs.python.org/3/library/functions.html#int"
     },
     {
+      "key": "match-ticket",
+      "title": "Check the whole ticket code",
+      "needs": [
+        16,
+        41,
+        48,
+        52
+      ],
+      "story": "Reject malformed ticket numbers by checking the entire pattern of letters and digits.",
+      "idea": "Ticket codes have a shape. A regular expression is a short pattern for describing that shape. Python’s `re` module can check whether the whole entry fits, even if you have never seen that exact code.",
+      "why": "`[A-Z]` allows one capital English letter. `[0-9]` allows one digit. A number in braces repeats the part just before it. `fullmatch` returns a match for a complete fit and `None` otherwise.",
+      "everyday": "A ticket scanner expects a letter followed by a fixed number of digits. Extra writing at either end can point it to the wrong order.",
+      "tip": "Read a pattern one piece at a time. The r before the quotes makes a raw string, useful for patterns that contain backslashes.",
+      "demo": [
+        [
+          "import re\ncode = \"B42\"",
+          "Choose a code",
+          "Import the pattern tools and try a code you can check by eye."
+        ],
+        [
+          "match = re.fullmatch(r\"[A-Z][0-9]{2}\", code)",
+          "Check every character",
+          "Read one capital letter followed by exactly two digits. No leftovers are allowed."
+        ],
+        [
+          "print(match is not None)",
+          "Give a yes or no",
+          "A match means the result is something other than None."
+        ]
+      ],
+      "output": "True",
+      "change": [
+        "\"B42\"",
+        "\"B420\"",
+        "False",
+        "The last zero has no place in the pattern. A correct beginning alone cannot make a full match."
+      ],
+      "predict": [
+        "import re\nprint(re.fullmatch(r\"T[0-9]{2}\", \"T09\") is not None)",
+        "True",
+        "The first character must be T. Count both digits, including the zero."
+      ],
+      "job": "Write `valid(code)`. Use `re.fullmatch` to accept exactly two capital letters A through Z followed by three digits 0 through 9. Return True or False. Reject spaces and extra characters.",
+      "starter": "import re\n\ndef valid(code):\n    return re.fullmatch(r\"[A-Z][0-9]\", code) is not None",
+      "hint": "Put a repetition count right after each bracketed group. Try AB007 and AB0070.",
+      "checks": [
+        {
+          "call": "valid(\"AB007\")",
+          "want": true
+        },
+        {
+          "call": "valid(\"X090\")",
+          "want": false
+        },
+        {
+          "call": "valid(\"XL4500\")",
+          "want": false
+        },
+        {
+          "call": "valid(\"xb120\")",
+          "want": false
+        },
+        {
+          "call": "valid(\"ZQ999\")",
+          "want": true
+        },
+        {
+          "call": "valid(\" A100\")",
+          "want": false
+        },
+        {
+          "call": "valid(\"AB１２３\")",
+          "want": false
+        },
+        {
+          "call": "valid(\"AA111 \")",
+          "want": false
+        },
+        {
+          "call": "valid(\"AB12\")",
+          "want": false
+        },
+        {
+          "call": "valid(\"ABC123\")",
+          "want": false
+        },
+        {
+          "call": "valid(\"AB1x0\")",
+          "want": false
+        },
+        {
+          "call": "valid(\"AB123\\n\")",
+          "want": false
+        },
+        {
+          "call": "valid(\"ÉA567\")",
+          "want": false
+        },
+        {
+          "call": "valid(\"12A34\")",
+          "want": false
+        },
+        {
+          "call": "valid(\" AB123\")",
+          "want": false
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/re.html#re.fullmatch",
+      "uses": [
+        "call:fullmatch"
+      ],
+      "trap": "Braces apply to the part immediately before them. Repeating the digits leaves the number of letters unchanged."
+    },
+    {
       "key": "unique-orders",
       "title": "Catch a repeat ticket",
       "needs": [
-        31,
-        38,
-        41
+        32,
+        48,
+        52,
+        53
       ],
       "story": "Recognize a second copy of the same order.",
       "why": "The first two tickets are new, so each adds one number to the set. The last has already been seen. Adding a value twice still leaves a single copy.",
@@ -477,10 +803,10 @@ export const orders: Unit = {
       "title": "Keep a total for each item",
       "needs": [
         21,
-        30,
-        37,
-        40,
-        41
+        31,
+        45,
+        50,
+        52
       ],
       "story": "Combine separate orders for the same menu item.",
       "why": "The first tea starts at zero and adds two. Soup gets its own starting zero. The second tea finds two waiting under its name and adds one.",
@@ -563,13 +889,95 @@ export const orders: Unit = {
       "reference": "https://docs.python.org/3/library/stdtypes.html#dict.get"
     },
     {
+      "key": "count-orders",
+      "title": "Count repeated items with Counter",
+      "needs": [
+        21,
+        32,
+        41,
+        55
+      ],
+      "story": "Turn repeated orders into a tally and get zero for items nobody ordered.",
+      "idea": "When every item on a list counts once, Python can keep the tally for you. `Counter` is a specialized dictionary in the collections module. Each item becomes a key and its count becomes the value.",
+      "why": "Use `from collections import Counter` to bring just that tool into your file. Counting the list once lets you answer several questions. Asking for an item that never appeared gives zero.",
+      "everyday": "Drop a token into the jar marked with each drink’s name. At the end you can read every jar, including the empty ones.",
+      "tip": "Every entry adds one. If a line says tea times four, first decide whether you are counting order lines or actual drinks.",
+      "demo": [
+        [
+          "from collections import Counter",
+          "Choose the tally tool",
+          "Bring just Counter into this file. Its name starts with a capital C."
+        ],
+        [
+          "orders = [\"tea\", \"soup\", \"tea\"]\ncounts = Counter(orders)",
+          "Count the entries",
+          "Python counts tea twice and soup once. It keeps the totals under the item names."
+        ],
+        [
+          "print(counts[\"tea\"], counts[\"water\"])",
+          "Read two totals",
+          "Look up a drink that sold and one that never appeared."
+        ]
+      ],
+      "output": "2 0",
+      "change": [
+        "\"soup\"",
+        "\"water\"",
+        "2 1",
+        "One entry now belongs to water. The count for tea is unchanged."
+      ],
+      "predict": [
+        "from collections import Counter\nitems = Counter([\"pie\", \"pie\", \"ice\"])\nprint(items[\"ice\"], items[\"cake\"])",
+        "1 0",
+        "Count only exact matches. A missing name gets zero."
+      ],
+      "job": "Use `Counter` once in `amounts(items, first, second)`. Return a two-item list giving the number of appearances of first and second, in that order. An absent item counts as zero.",
+      "starter": "from collections import Counter\n\ndef amounts(items, first, second):\n    return [0, 0]",
+      "hint": "Count the whole list before either lookup. Use the names supplied by the caller as your two keys.",
+      "checks": [
+        {
+          "call": "amounts([\"tea\",\"pie\",\"tea\"], \"tea\", \"milk\")",
+          "want": [
+            2,
+            0
+          ]
+        },
+        {
+          "call": "amounts([], \"tea\", \"pie\")",
+          "want": [
+            0,
+            0
+          ]
+        },
+        {
+          "call": "amounts([\"a\",\"a\",\"b\"],\"b\",\"a\")",
+          "want": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "amounts([\"x\"],\"x\",\"x\")",
+          "want": [
+            1,
+            1
+          ]
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/collections.html#collections.Counter",
+      "uses": [
+        "call:Counter"
+      ],
+      "trap": "Counting the text tea on its own counts letters. Wrap complete names in a list to count orders."
+    },
+    {
       "key": "menu-sort",
       "title": "Put the menu in order",
       "needs": [
         21,
-        31,
         32,
-        43
+        36,
+        55
       ],
       "story": "Show the kitchen a familiar alphabetical list.",
       "why": "When you loop over a dictionary, Python gives you its keys. Sorting those names gives you a separate list. You still need the original dictionary to look up each quantity.",
@@ -651,8 +1059,9 @@ export const orders: Unit = {
       "needs": [
         11,
         12,
-        30,
-        43
+        31,
+        55,
+        56
       ],
       "story": "Turn a price in cents into the two numbers on a receipt.",
       "why": "There are two complete groups of 100 in 235. After you put those aside, 35 cents remain. You can check by multiplying the dollars by 100 and adding the change.",
@@ -737,12 +1146,161 @@ export const orders: Unit = {
       "reference": "https://docs.python.org/3/tutorial/introduction.html#numbers"
     },
     {
+      "key": "exact-money",
+      "title": "Keep money exact from the start",
+      "needs": [
+        10,
+        11,
+        41,
+        52,
+        58
+      ],
+      "story": "Compare two payments with a bill exactly, even when a price like 0.10 arrives as text.",
+      "idea": "People type prices with decimal points. Ordinary Python floats store numbers in binary, which gives a close approximation for many prices. `Decimal` can keep the base-ten amount you received when you give it the original text.",
+      "why": "Start with a string such as `\"0.10\"`. Decimal reads the digits directly. A sum like ten cents and twenty cents can then be tested against thirty cents exactly. Whole cents also work when every price is already in cents.",
+      "everyday": "A cash register has to balance against the actual coins in the drawer. A small difference can make an exact comparison fail.",
+      "tip": "Keep the same kind of number through the calculation. Convert to text at the end if someone needs to read it. Decimal calculations also have a precision limit for very long numbers.",
+      "demo": [
+        [
+          "from decimal import Decimal",
+          "Get the decimal tool",
+          "Decimal turns text containing digits and a decimal point into an amount you can calculate with."
+        ],
+        [
+          "print(0.1 + 0.2 == 0.3)",
+          "Try an ordinary float",
+          "The two sides are extremely close. Python stores slightly different values, so exact equality fails."
+        ],
+        [
+          "paid = Decimal(\"0.10\") + Decimal(\"0.20\")\nprint(paid == Decimal(\"0.30\"))",
+          "Compare the decimal amounts",
+          "The quoted digits go straight into Decimal. The two sides now agree exactly."
+        ]
+      ],
+      "output": "False\nTrue",
+      "change": [
+        "\"0.20\"",
+        "\"0.21\"",
+        "False\nFalse",
+        "The second payment is a cent larger. The exact comparison now catches a real difference."
+      ],
+      "predict": [
+        "from decimal import Decimal\nprint(Decimal(\"1.25\") * 3)",
+        "3.75",
+        "Multiply a dollar and a quarter by three using the digits inside the quotes."
+      ],
+      "job": "Finish `balanced(first, second, bill)`. The three amounts arrive as text. Convert each directly to `Decimal` and return whether the two payments add up to the bill exactly.",
+      "starter": "from decimal import Decimal\n\ndef balanced(first, second, bill):\n    return first + second == bill",
+      "hint": "Joining two strings would put the digits side by side. Convert all three amounts before comparing.",
+      "checks": [
+        {
+          "call": "balanced(\"0.10\", \"0.20\", \"0.30\")",
+          "want": true
+        },
+        {
+          "call": "balanced(\"4.10\",\"2.25\",\"6.36\")",
+          "want": false
+        },
+        {
+          "call": "balanced(\"1.5\",\"0.50\",\"2\")",
+          "want": true
+        },
+        {
+          "call": "balanced(\"0.005\",\"0.004\",\"0.01\")",
+          "want": false
+        },
+        {
+          "call": "balanced(\"10000000000000000.01\",\"0.01\",\"10000000000000000.03\")",
+          "want": false
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/decimal.html",
+      "uses": [
+        "call:Decimal"
+      ],
+      "trap": "Decimal(0.1) receives an already rounded binary number. Keep the quotes around a price you write directly in code."
+    },
+    {
+      "key": "round-money",
+      "title": "Decide when to round a bill",
+      "needs": [
+        11,
+        41,
+        59
+      ],
+      "story": "Apply a shop’s half-cent rule to the total once so separate rounding cannot raise the bill.",
+      "idea": "A price per gram can leave a fraction of a cent. The shop needs one agreed rule for the final bill. `quantize` rounds a Decimal to a chosen place and lets you say how to handle a tie.",
+      "why": "Two digits after the point in `Decimal(\"0.01\")` mean cents. For this shop, `ROUND_HALF_UP` sends an exact half-cent on a positive total to the next cent. Multiply first and round the whole order once.",
+      "everyday": "Three pieces cost half a cent each. Rounding every piece to a cent would charge three cents. Rounding the combined one and a half cents charges two.",
+      "tip": "Check one amount just below a half-cent, one exactly there and one just above. A different shop may have a different rounding policy.",
+      "demo": [
+        [
+          "from decimal import Decimal, ROUND_HALF_UP\ncost = Decimal(\"0.005\") * 3",
+          "Keep the fraction",
+          "Multiplying first keeps the full cost of all three pieces, or 0.015."
+        ],
+        [
+          "cent = Decimal(\"0.01\")",
+          "Choose a place",
+          "The two decimal places tell quantize how many digits to keep."
+        ],
+        [
+          "print(cost.quantize(cent, rounding=ROUND_HALF_UP))",
+          "Settle the tie",
+          "The amount lies halfway between a cent and two cents. This shop charges two."
+        ]
+      ],
+      "output": "0.02",
+      "change": [
+        "\"0.005\"",
+        "\"0.004\"",
+        "0.01",
+        "Three times 0.004 is 0.012. That is closer to one cent than two."
+      ],
+      "predict": [
+        "from decimal import Decimal, ROUND_HALF_UP\nprint(Decimal(\"2.345\").quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP))",
+        "2.35",
+        "The third digit after the point is five. Apply the shop’s tie rule."
+      ],
+      "job": "Write `charge(rate, count)` for nonnegative amounts. Convert the text rate to Decimal, multiply by the whole count, then round once to cents with `ROUND_HALF_UP`. Return the final price as text with two decimal places using `str`.",
+      "starter": "from decimal import Decimal, ROUND_HALF_UP\n\ndef charge(rate, count):\n    total = Decimal(rate) * count\n    return str(total)",
+      "hint": "Apply quantize to total. Give it a cent and the named rounding rule before passing the result to str.",
+      "checks": [
+        {
+          "call": "charge(\"0.005\", 3)",
+          "want": "0.02"
+        },
+        {
+          "call": "charge(\"0.005\", 1)",
+          "want": "0.01"
+        },
+        {
+          "call": "charge(\"2\", 5)",
+          "want": "10.00"
+        },
+        {
+          "call": "charge(\"0.004\", 3)",
+          "want": "0.01"
+        },
+        {
+          "call": "charge(\"1.79\", 0)",
+          "want": "0.00"
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/decimal.html#decimal.Decimal.quantize",
+      "uses": [
+        "call:quantize"
+      ],
+      "trap": "Changing the number of digits shown cannot tell you whether the underlying calculation followed the shop’s tie rule."
+    },
+    {
       "key": "price-tag",
       "title": "Print a price people can read",
       "needs": [
         7,
         13,
-        45
+        58,
+        60
       ],
       "story": "Show five cents as $0.05 every time.",
       "why": "The bill has two dollars and five cents. Without the extra zero, the receipt would say $2.5 and a reader might reasonably think it meant two dollars and fifty cents.",
@@ -816,9 +1374,9 @@ export const orders: Unit = {
       "needs": [
         8,
         22,
-        31,
-        44,
-        46
+        32,
+        57,
+        61
       ],
       "story": "Make one printable receipt out of many separate lines.",
       "why": "The list keeps its items separate until you join them. Python inserts the chosen separator between neighboring items. One line needs no separator, and no lines give you empty text.",
@@ -884,14 +1442,14 @@ export const orders: Unit = {
       "key": "checkout",
       "title": "Build the checkout",
       "needs": [
-        30,
-        37,
-        40,
-        43,
-        44,
+        31,
         45,
-        46,
-        47
+        50,
+        55,
+        57,
+        58,
+        61,
+        62
       ],
       "story": "Turn the day’s order slips into an itemized receipt.",
       "why": "Make one pass to count the items, then one pass over the totals to price them. Each item’s cost is its count times its price. The bill adds those costs once each.",

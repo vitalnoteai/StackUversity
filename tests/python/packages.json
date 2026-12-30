@@ -2,8 +2,17 @@
   "seat-rule": "def openings(seats, used):\n    if seats < 0 or used < 0 or used > seats:\n        raise ValueError(\"Check seats\")\n    return seats - used",
   "seat-folder": "from seatkit.counts import openings\n\ndef check_desk(total, taken):\n    return openings(total, taken)",
   "seat-public": "from .counts import openings",
+  "multi-program": {
+    "source": "from reports import caption\nfrom seatkit import openings\n\ndef show(name, seats, used):\n    return caption(name, openings(seats, used))",
+    "files": {
+      "reports.py": "def caption(name, count):\n    return f\"{name} has {count} open\""
+    }
+  },
   "seat-guide": "def openings(seats, used):\n    \"\"\"Return free seats. Raise ValueError for impossible counts.\n\n    >>> openings(8, 3)\n    5\n    >>> openings(4, 4)\n    0\n    \"\"\"\n    if seats < 0 or used < 0 or used > seats:\n        raise ValueError(\"Check seats\")\n    return seats - used",
   "package-label": "from pathlib import Path\nimport tomllib\n\ndef label(path):\n    p = tomllib.loads(Path(path).read_text())[\"project\"]\n    return p[\"name\"] + \" \" + p[\"version\"]",
+  "isolate-project": "import subprocess\nimport sys\n\ndef prepare(folder):\n    command = [sys.executable, \"-m\", \"venv\", folder]\n    return subprocess.run(command, check=True).returncode",
+  "get-package": "import subprocess\nimport sys\ncommand = [sys.executable, \"-m\", \"pip\", \"install\",\n           \"--no-index\", \"--find-links\", \".\", \"tomli-w==1.2.0\"]\nsubprocess.run(command, capture_output=True, check=True)\nimport tomli_w\n\ndef setting(key, value):\n    return tomli_w.dumps({key: value}).strip()",
+  "pin-version": "from importlib.metadata import version, PackageNotFoundError\nfrom pathlib import Path\n\ndef record(name):\n    try:\n        number = version(name)\n    except PackageNotFoundError:\n        return \"Missing\"\n    line = name + \"==\" + number\n    Path(\"requirements.txt\").write_text(line + \"\\n\", encoding=\"utf-8\")\n    return line",
   "package-python": "def compatible(current, rule):\n    a, b = rule.removeprefix(\">=\").split(\".\")\n    return current >= (int(a), int(b))",
   "seat-build": "[build-system]\nrequires = [\"setuptools>=68\"]\nbuild-backend = \"setuptools.build_meta\"\n\n[project]\nname = \"stacku-seatkit\"\nversion = \"1.0.0\"\nrequires-python = \">=3.11\"\n",
   "wheel-inspect": "from io import BytesIO\nfrom zipfile import ZipFile\n\ndef contains(data, name):\n    with ZipFile(BytesIO(data)) as archive:\n        return name in archive.namelist()",

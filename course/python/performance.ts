@@ -10,10 +10,11 @@ export const performance: Unit = {
       "key": "make-sample",
       "title": "Make a repeatable test list",
       "needs": [
-        26,
-        70,
-        81,
-        96
+        27,
+        91,
+        110,
+        136,
+        141
       ],
       "story": "Try the same program with ten names or ten thousand.",
       "why": "The range starts at 1 and stops before 4. Each new number goes into the label. Increasing the stop makes a larger sample without changing the naming rule.",
@@ -107,10 +108,10 @@ export const performance: Unit = {
       "key": "list-expression",
       "title": "Build a short list in one expression",
       "needs": [
-        28,
-        31,
-        37,
-        97
+        29,
+        32,
+        45,
+        142
       ],
       "story": "Make a list of usable guest names in a single clear pass.",
       "why": "Read the middle first to see where the names come from. Then look at the test on the right. Finally read the expression on the left to see what goes into the result.",
@@ -177,14 +178,89 @@ export const performance: Unit = {
       "reference": "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions"
     },
     {
+      "key": "nested-count",
+      "title": "Follow a group inside another group",
+      "needs": [
+        25,
+        27,
+        31,
+        51,
+        143
+      ],
+      "story": "Count guests inside groups of groups and give the function a clear place to stop.",
+      "idea": "A booking can be a head count or a list of smaller bookings. You cannot know in advance how many levels you will find. Recursion means using the same rule again on a smaller part of the problem.",
+      "why": "When the value is already a number, you know the answer. That is the base case. Otherwise visit each child, ask the same question about it and add the answers. An empty group contributes zero.",
+      "everyday": "Count the people in a building by asking each floor for its total. A floor can ask each room. A room with a known count answers immediately.",
+      "tip": "Always say when the calls stop and why each step gets closer. For very deep data or a chain that loops back on itself, use an explicit work list and track what you have visited.",
+      "demo": [
+        [
+          "def total(group):\n    if isinstance(group, int):\n        return group",
+          "Stop at a number",
+          "isinstance asks what kind of value you have. A whole number needs no more work."
+        ],
+        [
+          "    people = 0\n    for part in group:\n        people += total(part)\n    return people",
+          "Ask each smaller group",
+          "Each call has its own total. A list gives each smaller part a turn and returns one answer."
+        ],
+        [
+          "print(total([2, [3, 1]]))",
+          "Work back outward",
+          "The inner group returns four. The outer group adds two to that result."
+        ]
+      ],
+      "output": "6",
+      "change": [
+        "[3, 1]",
+        "[3, [1, 2]]",
+        "8",
+        "The innermost pair gives three. The next group adds three and the outside group adds two."
+      ],
+      "predict": [
+        "def count(x):\n    if isinstance(x, int):\n        return x\n    n = 0\n    for part in x:\n        n += count(part)\n    return n\nprint(count([1, [], [2, 4]]))",
+        "7",
+        "The empty group adds zero. Work from the inner list back to the outside."
+      ],
+      "job": "Write the recursive function `guests(group)`. Each item is either one guest’s name as text or another list. Count a name as one person, even if the name contains several letters. Return zero for an empty group.",
+      "starter": "def guests(group):\n    if isinstance(group, str):\n        return 1\n    return len(group)",
+      "hint": "The stopping case is already there. For a list, add the results of calling guests on each smaller part.",
+      "checks": [
+        {
+          "call": "guests([\"Jo\", [\"Ana\", \"Li\"]])",
+          "want": 3
+        },
+        {
+          "call": "guests([])",
+          "want": 0
+        },
+        {
+          "call": "guests(\"Kim\")",
+          "want": 1
+        },
+        {
+          "call": "guests([[\"A\"], [\"B\",[\"C\",\"D\"]],[]])",
+          "want": 4
+        },
+        {
+          "call": "guests([[],[[],[]]])",
+          "want": 0
+        }
+      ],
+      "reference": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+      "uses": [
+        "call:guests"
+      ],
+      "trap": "Calling guests on the full original group again makes no progress. Give each call one smaller part."
+    },
+    {
       "key": "count-work",
       "title": "Count how much work a search does",
       "needs": [
-        26,
-        28,
-        30,
-        71,
-        97
+        27,
+        29,
+        31,
+        92,
+        142
       ],
       "story": "Find the price of searching from the start for every guest.",
       "why": "Each request begins at the first name. Finding B takes two comparisons. Finding C takes three. The result is five checks even though there are only three people.",
@@ -259,10 +335,10 @@ export const performance: Unit = {
       "title": "Build a lookup once",
       "needs": [
         21,
-        38,
-        40,
-        43,
-        99
+        48,
+        50,
+        55,
+        145
       ],
       "story": "Answer many questions without reading the whole list each time.",
       "why": "Start with an empty dictionary and visit the original pairs once. After that each guest name can retrieve its room directly. Repeated questions still produce repeated answers.",
@@ -333,10 +409,10 @@ export const performance: Unit = {
       "key": "single-pass",
       "title": "Read a source that runs out",
       "needs": [
-        52,
-        71,
-        94,
-        100
+        68,
+        92,
+        134,
+        146
       ],
       "story": "Read the next item without assuming you can start again.",
       "why": "Each call to next moves forward. The first number is no longer available on the second call. Once the source runs out, the fallback is used. This makes empty input a case you can handle deliberately.",
@@ -411,14 +487,101 @@ export const performance: Unit = {
       "reference": "https://docs.python.org/3/library/functions.html#next"
     },
     {
+      "key": "ticket-iterator",
+      "title": "Build a ticket dispenser that remembers its place",
+      "needs": [
+        84,
+        101,
+        117,
+        134,
+        147
+      ],
+      "story": "Build a numbered ticket roll that remembers every pull and stays empty after the final number.",
+      "idea": "A ticket roll gives out one number at a time. An iterator is an object that remembers where it is in that job. You can write the two special methods Python needs to use your own object in a loop.",
+      "why": "`__iter__` returns the iterator itself. `__next__` hands back one value and moves the counter. When there is nothing left, raise `StopIteration`. A for loop understands that signal and stops.",
+      "everyday": "A customer pulls a number from a ticket dispenser. The next customer gets the following number. Starting another queue at the same dispenser cannot rewind the roll.",
+      "tip": "Use `next(roll, None)` to try one more pull without raising an error when the roll is empty. A new object can start a fresh roll.",
+      "demo": [
+        [
+          "class Countdown:\n    def __init__(self, n):\n        self.left = n\n\n    def __iter__(self):\n        return self",
+          "Remember one position",
+          "The object keeps its own counter and returns itself whenever a loop asks for an iterator."
+        ],
+        [
+          "    def __next__(self):\n        if self.left <= 0:\n            raise StopIteration\n        value = self.left\n        self.left -= 1\n        return value",
+          "Hand out one value",
+          "Check for the end first. Save the number, move to the following one and return the saved number."
+        ],
+        [
+          "roll = Countdown(3)\nprint(next(roll))\nprint(list(roll))",
+          "Continue where you stopped",
+          "One pull takes three. Turning the rest into a list asks for the two remaining numbers."
+        ]
+      ],
+      "output": "3\n[2, 1]",
+      "change": [
+        "Countdown(3)",
+        "Countdown(1)",
+        "1\n[]",
+        "The first pull used the only number. The list receives an immediate end signal."
+      ],
+      "predict": [
+        "roll = iter([4, 5])\nprint(next(roll))\nprint(list(roll))",
+        "4\n[5]",
+        "The first item has already been handed out when the list asks for what remains."
+      ],
+      "job": "Complete `Tickets(last)` as an iterator. Start at 1 and give out one number through last, including last. Return self from `__iter__`. Raise `StopIteration` on every request after the end. A nonpositive last means no tickets.",
+      "starter": "class Tickets:\n    def __init__(self, last):\n        self.last = last\n        self.number = 1\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        raise StopIteration",
+      "hint": "Check whether number has passed last. Save the value to return and move number forward by one before you hand it over.",
+      "checks": [
+        {
+          "call": "take_five(Tickets(3))",
+          "want": [
+            1,
+            2,
+            3
+          ],
+          "verify": "t=Tickets(3)\nassert iter(t) is t and next(t)==1 and take_five(t)==[2,3]\nassert next(t,None) is None and next(t,None) is None, \"An empty roll stays empty.\"",
+          "label": "The lab takes up to five tickets to stop a roll that keeps going.",
+          "before": "from itertools import islice\ndef take_five(roll): return list(islice(roll, 5))"
+        },
+        {
+          "call": "next(Tickets(0))",
+          "want": null,
+          "raises": "StopIteration"
+        },
+        {
+          "call": "take_five(Tickets(1))",
+          "want": [
+            1
+          ],
+          "label": "The lab takes up to five tickets to stop a roll that keeps going.",
+          "before": "from itertools import islice\ndef take_five(roll): return list(islice(roll, 5))"
+        },
+        {
+          "call": "take_five(Tickets(-2))",
+          "want": [],
+          "label": "The lab takes up to five tickets to stop a roll that keeps going.",
+          "before": "from itertools import islice\ndef take_five(roll): return list(islice(roll, 5))"
+        }
+      ],
+      "reference": "https://docs.python.org/3/tutorial/classes.html#iterators",
+      "uses": [
+        "ClassDef",
+        "Raise"
+      ],
+      "trap": "Returning None is another item to a for loop. Raise StopIteration to signal the end."
+    },
+    {
       "key": "stream-totals",
       "title": "Add values as they arrive",
       "needs": [
-        30,
-        52,
-        94,
-        98,
-        101
+        31,
+        68,
+        134,
+        143,
+        147,
+        148
       ],
       "story": "Total a long report without making another full list.",
       "why": "The inner expression produces one positive value at a time. Sum takes each number, adds it to the running total and asks for the next. There is no second list of all the matches.",
@@ -487,9 +650,9 @@ export const performance: Unit = {
       "key": "stopwatch",
       "title": "Time just the work you care about",
       "needs": [
-        61,
-        97,
-        102
+        78,
+        142,
+        149
       ],
       "story": "Measure a calculation without timing the setup or display.",
       "why": "The first reading marks the start. The second is taken only after the sum finishes. Subtracting the two gives elapsed seconds. The check below shows whether that interval is valid. Practice lets you see your own time.",
@@ -566,9 +729,9 @@ export const performance: Unit = {
       "key": "repeat-timing",
       "title": "Repeat a fair comparison",
       "needs": [
-        88,
-        97,
-        103
+        126,
+        142,
+        150
       ],
       "story": "Use several timing runs instead of trusting one lucky result.",
       "why": "Each of the three times covers ten calls. Divide the shortest time by ten to estimate one call. If the clock shows zero, time a bigger batch. A stopwatch that only shows full seconds can miss the time it takes to blink.",
@@ -639,10 +802,10 @@ export const performance: Unit = {
       "key": "profile-job",
       "title": "Find which function keeps working",
       "needs": [
-        63,
-        88,
-        99,
-        104
+        82,
+        126,
+        145,
+        151
       ],
       "story": "Find repeated calls before guessing what to optimize.",
       "why": "The profiler watches the work done by a function and the helpers it calls. The result of runcall is still the answer to the original job. The profile is a separate record of the work.",
@@ -713,11 +876,11 @@ export const performance: Unit = {
       "key": "known-answers",
       "title": "Reuse an expensive answer",
       "needs": [
-        78,
-        88,
-        91,
-        100,
-        105
+        107,
+        126,
+        131,
+        146,
+        152
       ],
       "story": "Avoid recalculating the same stable answer and know when to forget it.",
       "why": "The first request calculates the answer and saves it. The repeated request uses the saved answer. Calling `cache_clear()` discards the stored results if your source changes.",
@@ -780,11 +943,11 @@ export const performance: Unit = {
       "key": "prove-equal",
       "title": "Check the answers before celebrating",
       "needs": [
-        63,
-        64,
-        88,
-        100,
-        104
+        82,
+        83,
+        126,
+        146,
+        151
       ],
       "story": "Catch a faster version that quietly changes the result.",
       "why": "Compare the original and replacement on the same inputs and stop at the first difference. Saving the actual input makes the problem reproducible. If every answer agrees, the function reaches the last return.",
@@ -856,13 +1019,13 @@ export const performance: Unit = {
       "key": "fast-search",
       "title": "Repair a slow guest search",
       "needs": [
-        88,
-        99,
-        100,
-        101,
-        103,
-        105,
-        107
+        126,
+        145,
+        146,
+        147,
+        150,
+        152,
+        154
       ],
       "story": "Give every guest the same answer while reading the register just once.",
       "why": "The old search can read a record repeatedly. An index can answer a whole batch after one walk. Build the index inside your timed function so that the cost of setting it up is included.",

@@ -1,9 +1,65 @@
 import { FileDown, Package } from "lucide-react";
 import type { Log } from "../course/engine";
-import { path, submittedFiles, type PythonNode } from "../course/python";
+import {
+  path,
+  submittedFiles,
+  contextFiles,
+  type PythonNode,
+} from "../course/python";
 import { distName, getWheel, wheelName } from "../course/python/wheel";
 import { saveFolder, saveWheel } from "./python-download";
+import { PythonWindow } from "./python-window";
 import { download } from "./download";
+
+export function DesktopProject({ log }: { log: Log }) {
+  const node = path.find((n) => n.id === "py-personal-window");
+  if (!node || !log["pass." + node.id]) return null;
+  const lesson = node.tests[0].python!;
+  const own = submittedFiles(node, log);
+  const source = own["window.py"];
+  const files = contextFiles(lesson, log);
+  const ready =
+    source &&
+    Object.keys(lesson.context ?? {}).every(
+      (f) => typeof files[f] === "string",
+    );
+  const guide =
+    "Read your project files first. Extract this ZIP into its own folder and open a terminal there. Use Python 3.11 or newer with Tk support.\n\nWindows\npy -3 window.py\n\nmacOS or Linux\npython3 window.py\n\nThe desktop app keeps its own record.json in this folder. It does not share records with your phone. Use invented entries.";
+  return (
+    <section className="panel padded py-own">
+      <div className="eyebrow">Lesson {node.ordinal} · Tkinter</div>
+      <h2>My desktop app</h2>
+      {ready ? (
+        <>
+          <p>
+            Try the window here or run window.py on a computer. The download
+            includes your tested Python files and uses a separate record.
+          </p>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() =>
+              saveFolder(
+                { ...files, ...own, "START_HERE.txt": guide },
+                "my-desktop-app",
+              )
+            }
+          >
+            <FileDown size={16} />
+            Save desktop app ZIP
+          </button>
+          <PythonWindow
+            key={JSON.stringify([source, files])}
+            code={source}
+            files={files}
+          />
+        </>
+      ) : (
+        <p>Sync your project files to open the desktop app.</p>
+      )}
+    </section>
+  );
+}
 
 export function Program({
   n,

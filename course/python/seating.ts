@@ -84,6 +84,76 @@ export const seating: Unit = {
       "trap": "Swapping the two numbers changes the answer. A room with six chairs and two people has four empty chairs."
     },
     {
+      "key": "local-count",
+      "title": "Keep one shift’s numbers local",
+      "needs": [
+        13,
+        23,
+        25
+      ],
+      "story": "Let two shifts use the same name for different numbers without changing each other’s work.",
+      "idea": "Two shifts can use the name `used` without sharing the same count. A namespace pairs names with their values. Scope tells you where each name is available. Each call gets its own set of local names.",
+      "why": "The function has a parameter called `used`. Inside the call it means 3. After the call the last line still sees the 8 written at the top of the file.",
+      "everyday": "Two cashiers each have a drawer marked Change. Taking a coin from one drawer leaves the other alone.",
+      "tip": "Circle the indented lines. A name assigned only there usually belongs to that call. Return the value if you need it outside.",
+      "demo": [
+        [
+          "used = 8",
+          "Outside the function",
+          "This name belongs to the whole file. The evening count stays here."
+        ],
+        [
+          "def free(used):\n    seats = 10\n    return seats - used",
+          "Inside one call",
+          "Each call names its own used and seats. It subtracts its own count from ten."
+        ],
+        [
+          "print(free(3))\nprint(used)",
+          "Look in both places",
+          "The first line shows the answer handed back. The second reads the original name in the file."
+        ]
+      ],
+      "output": "7\n8",
+      "change": [
+        "free(3)",
+        "free(6)",
+        "4\n8",
+        "Only the number inside the call changed. The evening count stayed at eight."
+      ],
+      "predict": [
+        "count = 4\ndef more(count):\n    return count + 2\nprint(more(5))\nprint(count)",
+        "7\n4",
+        "Follow the 5 into more. Which count is still available on the last line?"
+      ],
+      "job": "Keep `capacity` equal to 20 outside the function. Give `left(capacity, used)` its own two numbers. Return the local capacity minus the number used, even on a smaller shift.",
+      "starter": "capacity = 20\n\ndef left(size, used):\n    return capacity - used",
+      "hint": "Use capacity as the first parameter. Inside the function that name will refer to the number the caller sent.",
+      "checks": [
+        {
+          "call": "left(8, 3)",
+          "want": 5
+        },
+        {
+          "call": "left(19, 2)",
+          "want": 17
+        },
+        {
+          "call": "left(6, 6)",
+          "want": 0
+        },
+        {
+          "call": "capacity",
+          "want": 20,
+          "verify": "import inspect\nassert list(inspect.signature(left).parameters) == [\"capacity\",\"used\"], \"Use capacity and used as your local names.\"\nassert left(11, 2) == 9 and capacity == 20, \"Leave the outside count alone.\""
+        }
+      ],
+      "reference": "https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces",
+      "uses": [
+        "Return"
+      ],
+      "trap": "A local name such as seats is gone when the call ends. Trying to print seats on the next line outside the function raises NameError."
+    },
+    {
       "key": "all-shows",
       "title": "Visit every show",
       "needs": [
@@ -184,7 +254,7 @@ export const seating: Unit = {
       "title": "Keep each room’s numbers together",
       "needs": [
         21,
-        26
+        27
       ],
       "story": "Give each room its own name, size and seat count.",
       "why": "Each visit gives you a whole dictionary. Read its labels to get the matching values. Blue has six seats and two taken. Gold has only four seats and three taken.",
@@ -283,7 +353,7 @@ export const seating: Unit = {
       "needs": [
         17,
         18,
-        27
+        28
       ],
       "story": "Show people only the rooms they can still enter.",
       "why": "Python asks a new yes-or-no question on every visit. The full room fails the test, so Python skips its display line and carries on to the next room.",
@@ -408,7 +478,7 @@ export const seating: Unit = {
           "want": "One"
         }
       ],
-      "carry": 27,
+      "carry": 28,
       "uses": [
         "For",
         "If"
@@ -420,7 +490,7 @@ export const seating: Unit = {
       "title": "Flag numbers that don’t add up",
       "needs": [
         19,
-        28
+        29
       ],
       "story": "Tell a full room apart from a count that needs checking.",
       "why": "Six people are listed for five seats. The subtraction gives minus one. The first question catches that. If the count is zero, the next question catches it. Only positive counts reach the last line.",
@@ -545,7 +615,7 @@ export const seating: Unit = {
           "want": "One Open"
         }
       ],
-      "carry": 28,
+      "carry": 29,
       "uses": [
         "For",
         "elif"
@@ -558,8 +628,8 @@ export const seating: Unit = {
       "needs": [
         10,
         13,
-        28,
-        29
+        29,
+        30
       ],
       "story": "Count how many more visitors can sit anywhere.",
       "why": "The total starts at zero. Three seats take it to three. A full room adds nothing. Two more take it to five. A booking error in another room can’t take away a real empty seat.",
@@ -700,8 +770,8 @@ export const seating: Unit = {
       "needs": [
         20,
         22,
-        28,
-        30
+        29,
+        31
       ],
       "story": "Save the names of all open rooms for the next person.",
       "why": "The list begins empty. After the first open room it holds Oak. The full room leaves it alone. The last match puts Elm after Oak.",
@@ -831,7 +901,7 @@ export const seating: Unit = {
           "want": "['One']"
         }
       ],
-      "carry": 28,
+      "carry": 29,
       "uses": [
         "call:append"
       ],
@@ -839,12 +909,285 @@ export const seating: Unit = {
       "reference": "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists"
     },
     {
+      "key": "values",
+      "title": "Know which values can change",
+      "needs": [
+        13,
+        20,
+        22,
+        32
+      ],
+      "story": "Add a guest to the list in capitals while keeping their original spelling for the greeting.",
+      "idea": "A list is mutable. You can change the list itself. Text is immutable. A method that changes the spelling makes a new piece of text. You decide whether to keep it.",
+      "why": "The first call makes an uppercase name and leaves it unused. The second call changes the actual list by adding the original name. Only a saved result can change what the name points to.",
+      "everyday": "You can add a name to a sign-up sheet. A printed badge needs a replacement if you want a different spelling.",
+      "tip": "Ask what you will use after each line. With `upper`, save the returned text. With `append`, keep using the original list.",
+      "demo": [
+        [
+          "guest = \"Jo\"\nline = []",
+          "Start with two kinds of value",
+          "Jo is text. The brackets make a new empty list."
+        ],
+        [
+          "guest.upper()",
+          "A new spelling",
+          "This makes JO. No name or list catches that new text."
+        ],
+        [
+          "line.append(guest)\nprint(line)",
+          "A changed list",
+          "This adds the current value of guest to line. The original name is still Jo."
+        ]
+      ],
+      "output": "['Jo']",
+      "change": [
+        "guest.upper()",
+        "guest = guest.upper()",
+        "['JO']",
+        "Saving the uppercase copy first gives the list a different value to keep."
+      ],
+      "predict": [
+        "name = \"Li\"\nnames = []\nnames.append(name.upper())\nprint(name)\nprint(names)",
+        "Li\n['LI']",
+        "Trace the new spelling into the list and the original spelling into the first print."
+      ],
+      "job": "Fix `sign_in(line, guest)`. Add an uppercase copy of the name to the supplied list. Return the original spelling to the caller. Keep everyone already in line.",
+      "starter": "def sign_in(line, guest):\n    guest = guest.upper()\n    line.append(guest)\n    return guest",
+      "hint": "Pass the new spelling straight to append. Which name still holds the spelling you received?",
+      "checks": [
+        {
+          "call": "sign_in(line, \"Jo\")",
+          "want": "Jo",
+          "input": {
+            "line": [
+              "Al"
+            ]
+          },
+          "verify": "assert line == [\"Al\",\"JO\"], \"Add JO to the end of the same line.\""
+        },
+        {
+          "call": "sign_in(line, \"Bo Li\")",
+          "want": "Bo Li",
+          "input": {
+            "line": []
+          },
+          "verify": "assert line == [\"BO LI\"], \"Keep both parts of the name.\""
+        },
+        {
+          "call": "sign_in(line, \"Ada\")",
+          "want": "Ada",
+          "input": {
+            "line": [
+              "JO",
+              "JO"
+            ]
+          },
+          "verify": "assert line == [\"JO\",\"JO\",\"ADA\"], \"Keep both earlier entries.\""
+        }
+      ],
+      "reference": "https://docs.python.org/3/reference/datamodel.html#objects-values-and-types",
+      "uses": [
+        "call:append",
+        "call:upper"
+      ],
+      "trap": "Writing line = line.append(guest) loses your handle on the list. append changes it and returns None."
+    },
+    {
+      "key": "share-list",
+      "title": "Tell a shared list from a copy",
+      "needs": [
+        20,
+        32,
+        33
+      ],
+      "story": "Make tomorrow’s guest list from today’s without changing who is on today’s list.",
+      "idea": "Assigning an existing list to a second name gives you another way to reach the same list. Each link is called a reference. If two people need independent lists, give one of them a copy.",
+      "why": "Both names lead to the same page at first. `is` asks whether they reach the very same object. `==` asks whether the contents match. A fresh copy can match even though it is separate.",
+      "everyday": "A second key to the same locker still opens the same locker. Packing a second locker with the same supplies gives each team its own stock.",
+      "tip": "A copy of this list of names is enough. If a list holds other lists, a simple copy still shares the inner lists.",
+      "demo": [
+        [
+          "early = [\"Jo\"]\nlate = early",
+          "Two references",
+          "The second line adds one name for the same list. No new list appears."
+        ],
+        [
+          "print(early is late)\nprint(early == late)",
+          "Two questions",
+          "First check for the same object. Next compare the names inside."
+        ],
+        [
+          "late.append(\"Kim\")\nprint(early)",
+          "Change through one name",
+          "Kim appears in the early line too because both names still reach that one list."
+        ]
+      ],
+      "output": "True\nTrue\n['Jo', 'Kim']",
+      "change": [
+        "late = early",
+        "late = early.copy()",
+        "False\nTrue\n['Jo']",
+        "The copy starts with the same guest. Adding Kim changes only the new line."
+      ],
+      "predict": [
+        "a = [\"Li\"]\nb = a.copy()\nprint(a == b)\nprint(a is b)",
+        "True\nFalse",
+        "Ask about the guests first and the number of separate lists second."
+      ],
+      "job": "Give `next_line(current, guest)` a separate list for the next shift. Add the guest to that copy and return it. The current shift must stay exactly as it was.",
+      "starter": "def next_line(current, guest):\n    later = current\n    later.append(guest)\n    return later",
+      "hint": "Make the new list before appending. Look at the line that gives later its starting value.",
+      "checks": [
+        {
+          "call": "next_line(current, \"Li\")",
+          "want": [
+            "Jo",
+            "Li"
+          ],
+          "input": {
+            "current": [
+              "Jo"
+            ]
+          },
+          "verify": "assert current == [\"Jo\"] and result is not current, \"Keep the first shift untouched.\""
+        },
+        {
+          "call": "next_line(current, \"Ari\")",
+          "want": [
+            "Ari"
+          ],
+          "input": {
+            "current": []
+          },
+          "verify": "assert current == [] and result is not current, \"Even an empty line needs a separate copy.\""
+        },
+        {
+          "call": "next_line(current, \"Kim\")",
+          "want": [
+            "Kim",
+            "May",
+            "Kim"
+          ],
+          "input": {
+            "current": [
+              "Kim",
+              "May"
+            ]
+          },
+          "verify": "assert current == [\"Kim\",\"May\"]"
+        }
+      ],
+      "reference": "https://docs.python.org/3/tutorial/introduction.html#lists",
+      "trap": "Two lists can pass == and still belong to different shifts. Use is for identity and == for matching contents."
+    },
+    {
+      "key": "release-name",
+      "title": "Let go of work you no longer need",
+      "needs": [
+        21,
+        26,
+        33,
+        34
+      ],
+      "story": "Close a shift and release its place in the desk’s records while a colleague finishes reading its list.",
+      "idea": "A long-running desk can fill memory by keeping every old list. `del` removes a name or a dictionary entry. Python can reclaim an object once nothing can reach it. Other references can keep it alive.",
+      "why": "The desk has one way to reach the list and the backup has another. Deleting the desk entry leaves the backup usable. Python decides when to reuse any memory it can free.",
+      "everyday": "Cross a borrowed book off your desk’s register. A reader who is holding it can still finish the chapter.",
+      "tip": "Drop an old entry when its job is over. Deleting a name does not promise that the computer will immediately show more free memory.",
+      "demo": [
+        [
+          "desk = {\"day\": [\"Bo\"], \"night\": [\"Jo\"]}",
+          "Two saved lines",
+          "Each key in the dictionary keeps a reference to one list."
+        ],
+        [
+          "backup = desk[\"day\"]",
+          "Keep one reference",
+          "The day list can now be reached in two ways."
+        ],
+        [
+          "del desk[\"day\"]\nprint(desk)\nprint(backup)",
+          "Close just one shift",
+          "Remove the day entry. The night entry and the backup are still available."
+        ]
+      ],
+      "output": "{'night': ['Jo']}\n['Bo']",
+      "change": [
+        "del desk[\"day\"]",
+        "del desk[\"night\"]",
+        "{'day': ['Bo']}\n['Bo']",
+        "The desk now keeps the day list. The backup still points to that same list."
+      ],
+      "predict": [
+        "jobs = {\"old\": [2]}\nkept = jobs[\"old\"]\ndel jobs[\"old\"]\nprint(jobs)\nprint(kept)",
+        "{}\n[2]",
+        "Read the empty register first. Which name still leads to the original list?"
+      ],
+      "job": "Finish `close(desk, shift)`. Save a reference to that shift’s guest list, use `del` to remove its entry from the desk, then return the same list. The shift always exists.",
+      "starter": "def close(desk, shift):\n    guests = desk[shift]\n    return guests",
+      "hint": "The key comes from shift. Keep a way to reach the list before removing the key.",
+      "checks": [
+        {
+          "call": "close(desk, \"day\")",
+          "want": [
+            "Bo"
+          ],
+          "input": {
+            "desk": {
+              "day": [
+                "Bo"
+              ],
+              "night": []
+            }
+          },
+          "before": "old = desk[\"day\"]",
+          "verify": "assert desk == {\"night\":[]} and result is old, \"Remove just the requested entry and return its original list.\""
+        },
+        {
+          "call": "close(desk, \"late\")",
+          "want": [],
+          "input": {
+            "desk": {
+              "late": []
+            }
+          },
+          "before": "old = desk[\"late\"]",
+          "verify": "assert not desk and result is old, \"An empty list still has its own identity.\""
+        },
+        {
+          "call": "close(desk,\"night\")",
+          "want": [
+            "Li",
+            "Mo"
+          ],
+          "input": {
+            "desk": {
+              "night": [
+                "Li",
+                "Mo"
+              ],
+              "day": [
+                "Li"
+              ]
+            }
+          },
+          "verify": "assert desk == {\"day\":[\"Li\"]}"
+        }
+      ],
+      "reference": "https://docs.python.org/3/reference/simple_stmts.html#the-del-statement",
+      "uses": [
+        "Delete"
+      ],
+      "trap": "Clearing the list changes what all its readers see. Removing the dictionary entry leaves the list itself alone."
+    },
+    {
       "key": "choices",
       "title": "Hand the whole list back",
       "needs": [
         23,
         25,
-        31
+        32,
+        34
       ],
       "story": "Give another part of your program a list it can use.",
       "why": "The loop puts the two names into the list. The return line sits outside the loop, so both visits finish. It is still inside the function, so it can give the list back.",
@@ -934,8 +1277,8 @@ export const seating: Unit = {
       "needs": [
         19,
         25,
-        30,
-        32
+        31,
+        36
       ],
       "story": "Find rooms where one whole group can sit.",
       "why": "Three plus two makes five free seats across the building. But a group of four still cannot fit in either room. Compare each room with the group before keeping its name.",
@@ -1005,7 +1348,7 @@ export const seating: Unit = {
           "want": []
         }
       ],
-      "carry": 32,
+      "carry": 36,
       "trap": "A total across rooms answers a different question. Check each room separately before keeping its name."
     },
     {
@@ -1013,7 +1356,7 @@ export const seating: Unit = {
       "title": "Stop a bad request early",
       "needs": [
         23,
-        33
+        37
       ],
       "story": "Keep a group size of zero from matching every room.",
       "why": "The comparison `free >= 0` would let even a full room through. An early return handles the bad request before any chair is counted. A valid request gets past that line and reaches the usual search.",
@@ -1107,16 +1450,16 @@ export const seating: Unit = {
           "want": []
         }
       ],
-      "carry": 33,
+      "carry": 37,
       "trap": "The desk chose an empty list for a bad request. In another app you might need to explain the mistake and ask again."
     },
     {
       "key": "first-match",
       "title": "Stop when you have a match",
       "needs": [
-        32,
-        33,
-        34
+        36,
+        37,
+        38
       ],
       "story": "Recommend the first place that fits, or say there isn’t one.",
       "why": "A return inside the loop can be useful when one match is enough. Skip rooms that are too small. If you finish the loop without finding one, there is no choice to give back.",
@@ -1214,12 +1557,13 @@ export const seating: Unit = {
       "title": "Build a ride finder",
       "needs": [
         25,
-        27,
-        31,
+        26,
+        28,
         32,
-        33,
-        34,
-        35
+        36,
+        37,
+        38,
+        39
       ],
       "story": "Help a group choose a ride without splitting up.",
       "why": "Work one example by hand. Two empty places in a car and two in a truck do not give four people one ride. Work out the space in each vehicle before deciding which names to keep.",

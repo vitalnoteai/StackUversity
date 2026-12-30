@@ -1,6 +1,8 @@
 # StackUversity progress
 
-The [Python course](PYTHON.md) has 144 lessons. Lessons 1–24 retain their original screens. Lessons 25–144 use the same three steps and two checks, with real Python work that builds toward the learner’s own app.
+The [Python course](PYTHON.md) has 200 lessons. Lessons 1–24 retain their original screens. Lessons 25–200 use the same three steps and two checks, with real Python work that builds toward the learner’s own app.
+
+All 35 skills are interleaved from lesson 25. The original lesson keys remain stable. When a new prerequisite appears earlier in a saved path, Continue takes the learner there without removing later work.
 
 Run `npm run test:python` to check lesson structure, prerequisites, practice files, saved work, real submissions, private releases and the return lesson. The full `npm run verify` also covers the archived programs, login, sync, database and Worker.
 

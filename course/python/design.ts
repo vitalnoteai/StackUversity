@@ -12,9 +12,10 @@ export const design: Unit = {
       "needs": [
         21,
         25,
-        27,
-        36,
-        67
+        28,
+        40,
+        88,
+        94
       ],
       "story": "Create two rooms that keep their own names and sizes.",
       "why": "`Room` describes what every room needs. Calling it twice creates two different objects. `self` refers to whichever object is being set up right now. A dot lets you read a fact that belongs to one room.",
@@ -90,7 +91,7 @@ export const design: Unit = {
         22,
         23,
         25,
-        73
+        100
       ],
       "story": "Keep the calculation beside the facts it uses.",
       "why": "When you call `hall.free()`, Python supplies hall as self. The method can read both counts using the dot. A new room can use the same method without getting the first room’s numbers.",
@@ -158,10 +159,10 @@ export const design: Unit = {
       "key": "reserve",
       "title": "Make a booking stick",
       "needs": [
-        33,
-        34,
+        37,
         38,
-        74
+        48,
+        101
       ],
       "story": "Reserve seats once and let the next caller see the change.",
       "why": "The desk has four seats. The first request takes three and leaves one. The second request asks for two, so it fails. The one remaining seat is still available afterward.",
@@ -227,13 +228,90 @@ export const design: Unit = {
       "trap": "Changing a temporary name such as `left` leaves `self.left` alone. Store the new count where the next call can find it."
     },
     {
+      "key": "guarded-limit",
+      "title": "Protect the number of seats left",
+      "needs": [
+        84,
+        100,
+        101,
+        102
+      ],
+      "story": "Let people read the remaining seats while requiring every change to go through a booking rule.",
+      "idea": "One part of the program needs to see how many seats are left. Only the booking rule should change that number. Encapsulation means keeping a value and the rules for changing it together, with a clear way to read it.",
+      "why": "An opening underscore marks `_left` as internal by convention. `@property` lets people read `room.left` by calling a method for them. Leaving out a setter makes direct assignment to that public name fail.",
+      "everyday": "A passenger can see the seat counter. The clerk behind the desk updates the count by making or canceling a booking.",
+      "tip": "Read the property without parentheses. An underscore tells other programmers what to leave alone. It does not protect secrets.",
+      "demo": [
+        [
+          "class Shelf:\n    def __init__(self, stock):\n        self._stock = stock",
+          "Keep a count inside",
+          "Each shelf holds its own stock. The leading underscore says the shelf’s methods manage this value."
+        ],
+        [
+          "    @property\n    def stock(self):\n        return self._stock",
+          "Offer a read-only view",
+          "Put @property directly above the method. Someone outside can now read shelf.stock."
+        ],
+        [
+          "    def take(self):\n        if self._stock > 0:\n            self._stock -= 1",
+          "Allow a safe change",
+          "The only ordinary way to take an item checks that some are left."
+        ],
+        [
+          "shelf = Shelf(2)\nshelf.take()\nprint(shelf.stock)",
+          "Use the public names",
+          "Call take to make a change. Read stock to see the result."
+        ]
+      ],
+      "output": "1",
+      "change": [
+        "Shelf(2)",
+        "Shelf(0)",
+        "0",
+        "An empty shelf stays at zero. The guard inside the method protects the count."
+      ],
+      "predict": [
+        "class Pass:\n    @property\n    def label(self):\n        return \"Guest\"\nprint(Pass().label)",
+        "Guest",
+        "A property runs its reading method when you access the name."
+      ],
+      "job": "Make `Row.left` a read-only property backed by `_left`. Keep `take(n)` returning False without a change for nonpositive or oversized groups. On success subtract the group and return True. The lab also tries to assign directly to `row.left`.",
+      "starter": "class Row:\n    def __init__(self, left):\n        self.left = left\n\n    def take(self, n):\n        if n < 1 or n > self.left:\n            return False\n        self.left -= n\n        return True",
+      "hint": "Store the number under _left and update it there. Put @property above a left method that simply hands it back.",
+      "checks": [
+        {
+          "call": "Row(5).left",
+          "want": 5,
+          "verify": "row=Row(5)\nassert isinstance(Row.left,property) and row._left==5, \"Use @property for left.\"\ntry: row.left=20\nexcept AttributeError: pass\nelse: raise AssertionError(\"left should be read only.\")\nassert row.take(2) is True and row.left==3\nassert row.take(4) is False and row.left==3"
+        },
+        {
+          "call": "Row(3).take(3)",
+          "want": true,
+          "verify": "row=Row(3)\nrow.take(3)\nassert row.left==0 and row.take(1) is False"
+        },
+        {
+          "call": "Row(3).take(0)",
+          "want": false,
+          "verify": "row=Row(4)\nassert row.take(-1) is False and row.left==4"
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/functions.html#property",
+      "uses": [
+        "ClassDef"
+      ],
+      "trap": "Assigning to self.left inside a read-only property would fail too. Keep the actual number under the internal name."
+    },
+    {
       "key": "separate-records",
       "title": "Keep the guest lists separate",
       "needs": [
-        31,
-        73,
-        74,
-        75
+        32,
+        33,
+        34,
+        100,
+        101,
+        102,
+        103
       ],
       "story": "Prevent a visitor to one room from appearing in another.",
       "why": "A list written directly in the class can be shared by every instance. A list created on self inside setup is made again for each new room. Changing one room then leaves the others alone.",
@@ -296,9 +374,10 @@ export const design: Unit = {
       "title": "Describe what a booking needs",
       "needs": [
         25,
-        65,
-        73,
-        76
+        84,
+        100,
+        103,
+        104
       ],
       "story": "Tell the next reader which facts belong on a booking.",
       "why": "The line for guest says the caller should supply text. The line for seats says a whole number. The check in the function still has to enforce the store’s actual rule about positive sizes.",
@@ -365,12 +444,83 @@ export const design: Unit = {
       "reference": "https://docs.python.org/3/tutorial/controlflow.html#function-annotations"
     },
     {
+      "key": "typed-choice",
+      "title": "Describe several possible answers",
+      "needs": [
+        39,
+        51,
+        105
+      ],
+      "story": "Describe a list of numbers and a result that can be a real slot, including zero, or no slot at all.",
+      "idea": "A desk asks for the first available guest. Sometimes the line is empty. Type annotations can describe both what belongs inside a collection and what a caller should be ready to receive when the search fails.",
+      "why": "`list[str]` means a list whose members are text. The vertical bar in `str | None` allows two outcomes. When there is nobody to call, return `None` so the caller can handle that case.",
+      "everyday": "A reservation sheet expects names on each line. The first entry may also be missing if nobody has booked yet.",
+      "tip": "Say the promise aloud. The input is a list of names. The answer is a name or no result. Python still needs the actual empty-list check.",
+      "demo": [
+        [
+          "def next_guest(names: list[str]) -> str | None:",
+          "Describe the whole boundary",
+          "The square brackets describe the members. The arrow points to the two kinds of answer."
+        ],
+        [
+          "    if names:\n        return names[0]\n    return None",
+          "Do both jobs",
+          "Reach into the list only when it contains a name. Give an explicit empty answer otherwise."
+        ],
+        [
+          "print(next_guest([\"Jo\"]))\nprint(next_guest([]))",
+          "Try both outcomes",
+          "One call gives text. The other has no guest to offer."
+        ]
+      ],
+      "output": "Jo\nNone",
+      "change": [
+        "[\"Jo\"]",
+        "[]",
+        "None\nNone",
+        "Both calls now receive empty lists, so neither can supply a name."
+      ],
+      "predict": [
+        "def first(values: list[int]) -> int | None:\n    if values:\n        return values[0]\n    return None\nprint(first([0]))",
+        "0",
+        "A list containing zero still has a first member."
+      ],
+      "job": "Annotate `first_slot(slots)` with `list[int]` for the input and `int | None` for the return. Return the first slot or None for an empty list. Slot zero is a real result.",
+      "starter": "def first_slot(slots):\n    return slots[0]",
+      "hint": "Test the list itself before taking its first member. Put the two possible return types after the arrow.",
+      "checks": [
+        {
+          "call": "first_slot([3, 7])",
+          "want": 3,
+          "verify": "from typing import get_type_hints\nassert get_type_hints(first_slot)=={\"slots\":list[int],\"return\":int|None}, \"Describe both the list contents and the missing result.\""
+        },
+        {
+          "call": "first_slot([])",
+          "want": null
+        },
+        {
+          "call": "first_slot([0, 8])",
+          "want": 0
+        },
+        {
+          "call": "first_slot([12, 4])",
+          "want": 12
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/typing.html#typing.Union",
+      "uses": [
+        "Return"
+      ],
+      "trap": "An annotation describes a promise. It cannot stop an empty list from raising an error if you index it too soon."
+    },
+    {
       "key": "booking-card",
       "title": "Make a simple reservation card",
       "needs": [
-        73,
-        74,
-        77
+        100,
+        101,
+        105,
+        106
       ],
       "story": "Create a record with a sensible starting value.",
       "why": "The decorator reads the field names and hints and supplies a setup method. A value after an equals sign becomes the default when a caller leaves that field out.",
@@ -441,11 +591,11 @@ export const design: Unit = {
       "title": "Put the desk in charge of its rooms",
       "needs": [
         21,
-        38,
-        73,
-        75,
-        76,
-        78
+        48,
+        100,
+        102,
+        104,
+        107
       ],
       "story": "Send a booking to the right room without copying its rules.",
       "why": "The dictionary connects each room name with a room object. The desk looks up one object and asks it about its seats. Only that room has to know how the count works.",
@@ -518,10 +668,11 @@ export const design: Unit = {
       "title": "Keep a snapshot of a list",
       "needs": [
         20,
-        31,
-        75,
-        76,
-        79
+        32,
+        34,
+        102,
+        104,
+        108
       ],
       "story": "Give someone a copy of the schedule that won’t change behind their back.",
       "why": "A second name can still point at the original list. A slice creates a separate list of the selected positions. This works for a list of simple names. If the items were rooms, the copies would still point to the same individual rooms.",
@@ -594,9 +745,9 @@ export const design: Unit = {
       "title": "Choose a block of time",
       "needs": [
         20,
-        33,
-        39,
-        80
+        37,
+        49,
+        109
       ],
       "story": "Choose the appointments that fall inside a time window.",
       "why": "Start at position one and stop just before position three. That selects positions one and two. The last booking is also easy to reach with a negative position. Minus one means count back one from the end.",
@@ -669,14 +820,219 @@ export const design: Unit = {
       "reference": "https://docs.python.org/3/tutorial/introduction.html#lists"
     },
     {
+      "key": "day-span",
+      "title": "Count days across a calendar",
+      "needs": [
+        41,
+        45,
+        110
+      ],
+      "story": "Calculate the next visit correctly through leap days, short months and changes of year.",
+      "idea": "A guest will return two days after a visit. Adding two to a printed day number can land on February 30. A `date` understands calendars. A `timedelta` describes a stretch of time you can add to it.",
+      "why": "`date.fromisoformat` reads year, month and day in order. Adding a duration lets Python cross short months, leap days and year boundaries. `isoformat` turns the result back into easy-to-save text.",
+      "everyday": "Move your finger forward two squares on a calendar. If you reach the last square of the month, carry on to the next page.",
+      "tip": "Use four digits for the year and two each for month and day. Writing a date in this order keeps 3 April distinct from 4 March.",
+      "demo": [
+        [
+          "from datetime import date, timedelta\nstart = date.fromisoformat(\"2024-02-28\")",
+          "Read a calendar date",
+          "The year comes first. February in 2024 has an extra day."
+        ],
+        [
+          "visit = start + timedelta(days=1)",
+          "Move by one day",
+          "The duration says how far to move. Calendar arithmetic works out which month contains the answer."
+        ],
+        [
+          "print(visit.isoformat())",
+          "Save a clear answer",
+          "Convert the date back to year-month-day text."
+        ]
+      ],
+      "output": "2024-02-29",
+      "change": [
+        "2024-02-28",
+        "2025-02-28",
+        "2025-03-01",
+        "In 2025 February ends on the 28th. The same one-day move now goes into March."
+      ],
+      "predict": [
+        "from datetime import date, timedelta\nprint(date(2025, 12, 31) + timedelta(days=1))",
+        "2026-01-01",
+        "Move one day beyond the last date of the year."
+      ],
+      "job": "Write `return_date(day, days)` using a date and a timedelta. Start from the supplied year-month-day text. Return the date that many days later in the same text format. A negative duration moves backward.",
+      "starter": "from datetime import date, timedelta\n\ndef return_date(day, days):\n    return day",
+      "hint": "Read day with date.fromisoformat, add timedelta(days=days), then ask the resulting date for its text.",
+      "checks": [
+        {
+          "call": "return_date(\"2024-02-28\", 2)",
+          "want": "2024-03-01"
+        },
+        {
+          "call": "return_date(\"2025-12-31\", 1)",
+          "want": "2026-01-01"
+        },
+        {
+          "call": "return_date(\"2024-03-01\", -1)",
+          "want": "2024-02-29"
+        },
+        {
+          "call": "return_date(\"2026-01-23\", 0)",
+          "want": "2026-01-23"
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/datetime.html#date-objects",
+      "uses": [
+        "call:timedelta",
+        "call:fromisoformat"
+      ],
+      "trap": "The text 2025-02-28 is a label. Turn it into a date before you ask Python to move through the calendar."
+    },
+    {
+      "key": "local-time",
+      "title": "Keep the date when the clock rolls over",
+      "needs": [
+        58,
+        110,
+        111
+      ],
+      "story": "Work out the exact date and time a booking finishes, including appointments that cross midnight.",
+      "idea": "A booking starts at 11:50 at night and lasts half an hour. A clock by itself cannot tell you which day it ends. A `datetime` keeps a calendar date and a clock reading together.",
+      "why": "Read the start as a datetime. Add a duration in minutes and let Python move both the date and the clock. `isoformat` can use a space between the two parts and show just hours and minutes.",
+      "everyday": "An overnight ticket shows both the departure and arrival date so someone meeting the bus knows when to turn up.",
+      "tip": "This desk uses one local clock with no offset change during the booking. The next lesson handles people looking at different clocks.",
+      "demo": [
+        [
+          "from datetime import datetime, timedelta\nstart = datetime.fromisoformat(\"2025-03-31 23:50\")",
+          "One starting point",
+          "23 means eleven at night on a 24-hour clock. The date belongs to that clock reading."
+        ],
+        [
+          "end = start + timedelta(minutes=30)",
+          "Measure the appointment",
+          "Ten minutes reach midnight. The remaining twenty belong to the next day."
+        ],
+        [
+          "print(end.isoformat(sep=\" \", timespec=\"minutes\"))",
+          "Show the finish",
+          "sep puts a space before the hour. timespec stops the display at minutes."
+        ]
+      ],
+      "output": "2025-04-01 00:20",
+      "change": [
+        "minutes=30",
+        "minutes=5",
+        "2025-03-31 23:55",
+        "Five minutes finish before midnight. The date stays the same."
+      ],
+      "predict": [
+        "from datetime import datetime, timedelta\nt = datetime(2026, 1, 1, 9, 55)\nprint((t + timedelta(minutes=10)).minute)",
+        "5",
+        "Ten minutes carry the hour forward. The minute property returns a number."
+      ],
+      "job": "Write `finish(start, minutes)` for one local clock. Read the text start, add the duration and return the full date, a space and the ending time to the minute. Keep leading zeros.",
+      "starter": "from datetime import datetime, timedelta\n\ndef finish(start, minutes):\n    return start",
+      "hint": "Add the duration to the whole datetime and ask that result for isoformat with sep and timespec.",
+      "checks": [
+        {
+          "call": "finish(\"2025-12-31 23:45\", 20)",
+          "want": "2026-01-01 00:05"
+        },
+        {
+          "call": "finish(\"2024-02-28 09:00\", 1440)",
+          "want": "2024-02-29 09:00"
+        },
+        {
+          "call": "finish(\"2025-05-05 14:55\", 30)",
+          "want": "2025-05-05 15:25"
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/datetime.html#datetime.datetime.isoformat",
+      "uses": [
+        "call:timedelta",
+        "call:isoformat"
+      ],
+      "trap": "Saving only 00:20 drops the fact that the appointment ends tomorrow."
+    },
+    {
+      "key": "time-zone",
+      "title": "Put two time zones on the same clock",
+      "needs": [
+        51,
+        111,
+        112
+      ],
+      "story": "Compare bookings from different places by converting each supplied time and offset to UTC.",
+      "idea": "A local clock reading can describe different moments in different places. An offset says how far that clock is ahead of or behind UTC, the shared reference clock. Convert both bookings to UTC before deciding which happened first.",
+      "why": "`+02:00` means the local clock runs two hours ahead of UTC at this instant. `fromisoformat` keeps that offset. `astimezone(timezone.utc)` expresses the same moment on the reference clock, including any date change.",
+      "everyday": "Two people watch the same live event. Their invitations show different local hours, yet both need to press play at the same instant.",
+      "tip": "Use offsets supplied for the actual date. For future events in a city, use `zoneinfo.ZoneInfo` with current time zone data. A city’s offset can change with daylight saving time.",
+      "demo": [
+        [
+          "from datetime import datetime, timezone\nlocal = datetime.fromisoformat(\"2026-05-05T01:30+02:00\")",
+          "Read the offset",
+          "The T separates the date and time. The ending says this clock is two hours ahead."
+        ],
+        [
+          "moment = local.astimezone(timezone.utc)",
+          "Keep the same instant",
+          "Convert to UTC. Moving the clock back two hours takes us into the previous evening."
+        ],
+        [
+          "print(moment.isoformat(timespec=\"minutes\"))",
+          "Keep the zone visible",
+          "The ending +00:00 makes it clear that the displayed time is in UTC."
+        ]
+      ],
+      "output": "2026-05-04T23:30+00:00",
+      "change": [
+        "+02:00",
+        "-02:00",
+        "2026-05-05T03:30+00:00",
+        "A clock two hours behind UTC reaches the same instant when the reference clock reads 03:30 that day."
+      ],
+      "predict": [
+        "from datetime import datetime, timezone\nt = datetime.fromisoformat(\"2025-06-01T12:00+03:00\")\nprint(t.astimezone(timezone.utc).hour)",
+        "9",
+        "The incoming clock is three hours ahead. What hour is it in UTC?"
+      ],
+      "job": "Write `utc_stamp(text)` for a booking with a supplied offset. Use `astimezone` to return the same instant in UTC. Include the date, T, hours, minutes and `+00:00` as in the example.",
+      "starter": "from datetime import datetime, timezone\n\ndef utc_stamp(text):\n    local = datetime.fromisoformat(text)\n    return local.isoformat(timespec=\"minutes\")",
+      "hint": "Convert the datetime before formatting it. Let Python handle offsets that include a half hour.",
+      "checks": [
+        {
+          "call": "utc_stamp(\"2026-01-01T00:15+01:00\")",
+          "want": "2025-12-31T23:15+00:00"
+        },
+        {
+          "call": "utc_stamp(\"2025-06-03T23:00-04:00\")",
+          "want": "2025-06-04T03:00+00:00"
+        },
+        {
+          "call": "utc_stamp(\"2025-06-03T08:15+05:30\")",
+          "want": "2025-06-03T02:45+00:00"
+        },
+        {
+          "call": "utc_stamp(\"2025-06-03T02:45+00:00\")",
+          "want": "2025-06-03T02:45+00:00"
+        }
+      ],
+      "reference": "https://docs.python.org/3/library/datetime.html#datetime.datetime.astimezone",
+      "uses": [
+        "call:astimezone"
+      ],
+      "trap": "Replacing an offset in the text changes what instant the label describes. Converting the moment adjusts the date and clock too."
+    },
+    {
       "key": "cancel-booking",
       "title": "Cancel the right booking",
       "needs": [
-        38,
-        43,
-        75,
-        79,
-        81
+        48,
+        55,
+        102,
+        108,
+        110
       ],
       "story": "Free a time slot without erasing someone else’s reservation.",
       "why": "A dictionary keeps one guest under each time. First look at the name. Only a match permits removal. A second cancellation finds nothing to remove, so you can tell the caller it is already gone.",
@@ -743,11 +1099,11 @@ export const design: Unit = {
       "key": "save-schedule",
       "title": "Reopen the same schedule",
       "needs": [
-        55,
-        56,
+        72,
         73,
-        76,
-        82
+        100,
+        104,
+        114
       ],
       "story": "Rebuild a working desk from saved bookings.",
       "why": "The saved text holds the facts. Calling the class creates a new desk with working methods. Loading the text into that desk restores the facts. Changes to the new desk leave the old one alone.",
@@ -828,14 +1184,15 @@ export const design: Unit = {
       "key": "reservation-desk",
       "title": "Build a reservation desk",
       "needs": [
-        38,
-        43,
+        48,
         55,
-        73,
-        75,
-        76,
-        82,
-        83
+        72,
+        100,
+        102,
+        103,
+        104,
+        114,
+        115
       ],
       "story": "Keep one schedule correct through booking, cancellation and reopening.",
       "why": "Make the rules visible in your tests. The first guest gets a slot. A second guest can’t overwrite it. After a save and a reload, the same guest still holds that time until a matching cancellation.",

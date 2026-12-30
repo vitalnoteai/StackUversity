@@ -246,6 +246,7 @@ export function Beginner({
         <Output label="Original output" value={b.output} />
         {l.python?.workspace ? (
           <PracticeFiles
+            desktop={l.python.desktop}
             id={id}
             initial={l.demo}
             code={code}
