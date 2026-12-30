@@ -1,6 +1,12 @@
-# StackUversity progress · December 27, 2026
+# StackUversity progress
 
-The private production site is online. See [release checks](RELEASE.md) and [operations](OPERATIONS.md). Keep registration closed until the owner authorizes launch.
+The [active curriculum](CURRICULUM.md) has 283 checkpoints. The original 24 lead into 249 new lessons and ten projects. The Skills index tracks all 65 tools and technologies. Each receives at least two dedicated post-introduction lessons with a prediction and a separately graded task.
+
+Use `npm run build` and `npm run test:practical` to verify the guide, prerequisites, progression, skill packages, four lesson states, worked examples and both successful and unsuccessful submissions. The full `npm run verify` suite also checks the 96 original Python screens, archived course, sign-in, sync, local database, packaging and app endpoints.
+
+## Archived course notes
+
+The counts and requirements below describe the earlier optional program. See [release checks](RELEASE.md) and [operations](OPERATIONS.md) for site maintenance.
 
 Editors support multiple lines in challenges, Studio, workshops, assessments and research. Run node tests/editor.mjs and node tests/runner.mjs to check typing, line breaks, selection and startup time limits.
 

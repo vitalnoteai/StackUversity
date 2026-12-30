@@ -1,53 +1,244 @@
-.practical-page .unitname>small{position:static;display:block;color:var(--dim);font-size:.78rem;margin-bottom:3px}
-.practical-page .subjectstack,.skill-links,.practical-board{display:grid;gap:12px;min-width:0}
-.practical-page .subjectstack{grid-template-columns:minmax(0,1fr)}
-.practical-page .subjectstack .panel{padding:18px;text-align:left}
-.practical-page .subjectstack .panel small{display:block;margin-top:5px}
-.practical-page details.course-project{padding:0}
-.practical-page .subjectTop{cursor:pointer;min-height:70px}
-.practical-page .course-project[open]>.subjectTop>svg:last-child{transform:rotate(90deg)}
-.practical-page .unitrow:disabled{cursor:default}
-.practical-page .unitrow .unitname,.practical-page .subjecttitle{overflow-wrap:anywhere}
-.practical-page .unitrow .rail{flex-shrink:0}
-.practical-page .unitgroup summary,.practical-page .course-project summary{overflow-wrap:anywhere}
-.practical-page .skill-search{display:flex;align-items:center;gap:10px;margin:12px 0 18px;padding:0 14px;border-radius:10px;border:1px solid var(--stroke);background:var(--surface)}
-.practical-page .skill-search input{background:transparent;color:inherit;min-width:0;width:100%;height:48px;padding:0;margin:0;border:0}
-.skill-links{padding:20px;margin:14px 0;align-content:start}
-.skill-links>h2,.skill-links>h3,.skill-links>p{margin:0;overflow-wrap:anywhere}
-.skill-links .link{justify-content:flex-start;text-align:left;min-height:36px}
-.practical-page progress{width:100%;height:10px;accent-color:var(--mint)}
-.practical-page .project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:16px}
-.practical-page .project-grid>section{margin:0}
-.practical-board{padding:16px;border-radius:12px;border:1px solid var(--stroke);background:var(--surface)}
-.practical-board>div{min-width:0}
-.practical-board legend,.practical-board label{color:var(--white);font-weight:650;font-size:.93rem}
-.practical-board input,.practical-board select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;font-size:16px;color:var(--white);background:#101010;border:1px solid #626262;border-radius:7px;margin:6px 0;padding:10px;min-height:44px}
-.practical-board small{color:var(--sub);line-height:1.55}
-.practical-lab .actions,.elective-return{flex-wrap:wrap;gap:12px}
-.practical-page .lab .webframe{background:white;border:0;border-radius:10px;min-height:300px;width:100%}
-.practical-page pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
-.practical-page .py-note,.practical-page .steps,.practical-page .support,.practical-page .callout{overflow-wrap:anywhere}
-.practical-page .practical-lab,.practical-page .field-extension{margin-top:14px}
-.field-extension li{margin-block:.75rem;line-height:1.55}
-.field-extension :is(ol,ul){padding-left:1.3rem}
-.field-extension .kit-download{display:inline-flex;gap:8px;align-items:center;white-space:normal;min-height:42px;text-align:left}
-.field-extension .kit-download+small{display:block;line-height:1.55}
-.practical-page .celebration .link{margin:10px}
-.practical-page .celebration .steps{text-align:left}
-.earlier{margin:12px 0 20px}
-.earlier .link{min-height:42px;white-space:normal;text-align:left}
-.earlier .basics{max-width:52rem;min-width:0;margin:8px 0 18px}
-.project-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.project-actions :is(small,.lab){width:100%}
-.project-actions .lab .webframe{min-height:440px}
-.celebration .project-actions{justify-content:center}
-.practical-page .project-grid .panel{min-width:0}
-.practical-page .project-actions button{white-space:normal;max-width:100%}
-.elective-return{display:flex;align-items:center;padding-block:12px;border-bottom:1px solid var(--stroke);font-size:.93rem}
-@media(max-width:640px){
- .practical-page .activeflag{display:none}
- .practical-page .unitrow .rowtype{font-size:.73rem}
- .practical-page .arc-track button{font-size:clamp(15px,4.2vw,20px)}
- .practical-page .practical-board{padding:10px}
- .practical-page .lessonhead .meta{text-align:right}
+.practical-page .unitname > small {
+  position: static;
+  display: block;
+  color: var(--dim);
+  font-size: 0.78rem;
+  margin-bottom: 3px;
+}
+.practical-page .subjectstack,
+.skill-links,
+.practical-board {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.practical-page .subjectstack {
+  grid-template-columns: minmax(0, 1fr);
+}
+.practical-page .subjectstack .panel {
+  padding: 18px;
+  text-align: left;
+}
+.practical-page .subjectstack .panel small {
+  display: block;
+  margin-top: 5px;
+}
+.practical-page details.course-project {
+  padding: 0;
+}
+.practical-page .subjectTop {
+  cursor: pointer;
+  min-height: 70px;
+}
+.practical-page .course-project[open] > .subjectTop > svg:last-child {
+  transform: rotate(90deg);
+}
+.practical-page .unitrow:disabled {
+  cursor: default;
+}
+.practical-page .unitrow .unitname,
+.practical-page .subjecttitle {
+  overflow-wrap: anywhere;
+}
+.practical-page .unitrow .rail {
+  flex-shrink: 0;
+}
+.practical-page .unitgroup summary,
+.practical-page .course-project summary {
+  overflow-wrap: anywhere;
+}
+.practical-page .skill-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 18px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--stroke);
+  background: var(--surface);
+}
+.practical-page .skill-search input {
+  background: transparent;
+  color: inherit;
+  min-width: 0;
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.skill-links {
+  padding: 20px;
+  margin: 14px 0;
+  align-content: start;
+}
+.skill-links > h2,
+.skill-links > h3,
+.skill-links > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.skill-links .link {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 36px;
+}
+.practical-page progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--mint);
+}
+.practical-page .project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: 16px;
+}
+.practical-page .project-grid > section {
+  margin: 0;
+}
+.practical-board {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--stroke);
+  background: var(--surface);
+}
+.practical-board > div {
+  min-width: 0;
+}
+.practical-board legend,
+.practical-board label {
+  color: var(--white);
+  font-weight: 650;
+  font-size: 0.93rem;
+}
+.practical-board input,
+.practical-board select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  color: var(--white);
+  background: #101010;
+  border: 1px solid #626262;
+  border-radius: 7px;
+  margin: 6px 0;
+  padding: 10px;
+  min-height: 44px;
+}
+.practical-board small {
+  color: var(--sub);
+  line-height: 1.55;
+}
+.practical-lab .actions,
+.elective-return {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.practical-page .lab .webframe {
+  background: white;
+  border: 0;
+  border-radius: 10px;
+  min-height: 300px;
+  width: 100%;
+}
+.practical-page pre {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.practical-page .py-note,
+.practical-page .steps,
+.practical-page .support,
+.practical-page .callout {
+  overflow-wrap: anywhere;
+}
+.practical-page .practical-lab,
+.practical-page .field-extension {
+  margin-top: 14px;
+}
+.field-extension li {
+  margin-block: 0.75rem;
+  line-height: 1.55;
+}
+.field-extension :is(ol, ul) {
+  padding-left: 1.3rem;
+}
+.field-extension .kit-download {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  white-space: normal;
+  min-height: 42px;
+  text-align: left;
+}
+.field-extension .kit-download + small {
+  display: block;
+  line-height: 1.55;
+}
+.practical-page .celebration .link {
+  margin: 10px;
+}
+.practical-page .celebration .steps {
+  text-align: left;
+}
+.earlier {
+  margin: 12px 0 20px;
+}
+.earlier .link {
+  min-height: 42px;
+  white-space: normal;
+  text-align: left;
+}
+.earlier .basics {
+  max-width: 52rem;
+  min-width: 0;
+  margin: 8px 0 18px;
+}
+.project-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.project-actions :is(small, .lab) {
+  width: 100%;
+}
+.project-actions .lab .webframe {
+  min-height: 440px;
+}
+.celebration .project-actions {
+  justify-content: center;
+}
+.practical-page .project-grid .panel {
+  min-width: 0;
+}
+.practical-page .project-actions button {
+  white-space: normal;
+  max-width: 100%;
+}
+.elective-return {
+  display: flex;
+  align-items: center;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--stroke);
+  font-size: 0.93rem;
+}
+@media (max-width: 640px) {
+  .practical-page .activeflag {
+    display: none;
+  }
+  .practical-page .unitrow .rowtype {
+    font-size: 0.73rem;
+  }
+  .practical-page .arc-track button {
+    font-size: clamp(15px, 4.2vw, 20px);
+  }
+  .practical-page .practical-board {
+    padding: 10px;
+  }
+  .practical-page .lessonhead .meta {
+    text-align: right;
+  }
 }

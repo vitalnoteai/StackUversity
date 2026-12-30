@@ -96,36 +96,99 @@ await build({
 
 // Build locally from dependencies already pinned in package-lock. No CDN or
 // third-party user code runs in the app context. Load these only for TS/JSX.
-const local=async (contents,file,globalName)=>build({
-  stdin:{contents, resolveDir:process.cwd()}, platform:"browser",bundle:true,format:"iife",
-  globalName,define:{"process.env.NODE_ENV":'"production"'},
-  outfile:fileURLToPath(new URL(file,advanced)),minify:true,legalComments:"inline",
-});
-await local('export {buildSchema,graphql} from "graphql"', "lesson-graphql.js", "LessonGraph");
-copyFileSync(new URL("../node_modules/graphql/LICENSE",import.meta.url),new URL("graphql-license.txt",advanced));
+const local = async (contents, file, globalName) =>
+  build({
+    stdin: { contents, resolveDir: process.cwd() },
+    platform: "browser",
+    bundle: true,
+    format: "iife",
+    globalName,
+    define: { "process.env.NODE_ENV": '"production"' },
+    outfile: fileURLToPath(new URL(file, advanced)),
+    minify: true,
+    legalComments: "inline",
+  });
+await local(
+  'export {buildSchema,graphql} from "graphql"',
+  "lesson-graphql.js",
+  "LessonGraph",
+);
+copyFileSync(
+  new URL("../node_modules/graphql/LICENSE", import.meta.url),
+  new URL("graphql-license.txt", advanced),
+);
 import { compile as compileStyles } from "tailwindcss";
-const utilitySheet = await compileStyles("@theme { --breakpoint-md: 48rem; --spacing: 0.25rem; } @tailwind utilities;");
-const utilities=utilitySheet.build(["flex","grid","gap-2","gap-4","grid-cols-1","grid-cols-2","grid-cols-3","md:grid-cols-2","md:grid-cols-3","p-2","p-4","text-left","text-center","underline","font-bold","hidden"]);
-await local(`const style=document.createElement("style");style.textContent=${JSON.stringify(utilities)};document.head.appendChild(style);
+const utilitySheet = await compileStyles(
+  "@theme { --breakpoint-md: 48rem; --spacing: 0.25rem; } @tailwind utilities;",
+);
+const utilities = utilitySheet.build([
+  "flex",
+  "grid",
+  "gap-2",
+  "gap-4",
+  "grid-cols-1",
+  "grid-cols-2",
+  "grid-cols-3",
+  "md:grid-cols-2",
+  "md:grid-cols-3",
+  "p-2",
+  "p-4",
+  "text-left",
+  "text-center",
+  "underline",
+  "font-bold",
+  "hidden",
+]);
+await local(
+  `const style=document.createElement("style");style.textContent=${JSON.stringify(utilities)};document.head.appendChild(style);
 export * as React from "react"; export {createRoot} from "react-dom/client"; export {flushSync} from "react-dom"`,
-  "lesson-ui.js","LessonUI");
-const lib=readFileSync(new URL("../node_modules/typescript/lib/lib.es5.d.ts",import.meta.url),"utf8");
-await local(`import {compile} from "./course/practical/compiler.ts";
+  "lesson-ui.js",
+  "LessonUI",
+);
+const lib = readFileSync(
+  new URL("../node_modules/typescript/lib/lib.es5.d.ts", import.meta.url),
+  "utf8",
+);
+await local(
+  `import {compile} from "./course/practical/compiler.ts";
 self.onmessage=({data})=>{
   try{self.postMessage({code:compile(data.source,data.jsx,${JSON.stringify(lib)},data.challenge)})}
   catch(error){self.postMessage({error:error.message})}
-}`,"lesson-compiler.js");
-copyFileSync(new URL("../node_modules/typescript/LICENSE.txt",import.meta.url),new URL("typescript-license.txt",advanced));
+}`,
+  "lesson-compiler.js",
+);
+copyFileSync(
+  new URL("../node_modules/typescript/LICENSE.txt", import.meta.url),
+  new URL("typescript-license.txt", advanced),
+);
 
 // PGlite ships the PostgreSQL engine and initdb as separate WebAssembly files.
 // Supplying their bytes permits an offline, disposable, network-disabled worker.
 await build({
-  stdin:{contents:'export { PGlite } from "@electric-sql/pglite"',resolveDir:process.cwd()},
-  platform:"browser",bundle:true,format:"iife",globalName:"LessonPG", external:["node:*"],
-  define:{"import.meta.url":'"https://example.invalid/lesson-db.js"'},
-  outfile:fileURLToPath(new URL("lesson-db.js",advanced)),minify:true,legalComments:"inline"
+  stdin: {
+    contents: 'export { PGlite } from "@electric-sql/pglite"',
+    resolveDir: process.cwd(),
+  },
+  platform: "browser",
+  bundle: true,
+  format: "iife",
+  globalName: "LessonPG",
+  external: ["node:*"],
+  define: { "import.meta.url": '"https://example.invalid/lesson-db.js"' },
+  outfile: fileURLToPath(new URL("lesson-db.js", advanced)),
+  minify: true,
+  legalComments: "inline",
 });
-for(const name of ["pglite.wasm","initdb.wasm","pglite.data"]){
-  copyFileSync(new URL("../node_modules/@electric-sql/pglite/dist/"+name,import.meta.url),new URL(name,advanced));
+for (const name of ["pglite.wasm", "initdb.wasm", "pglite.data"]) {
+  copyFileSync(
+    new URL(
+      "../node_modules/@electric-sql/pglite/dist/" + name,
+      import.meta.url,
+    ),
+    new URL(name, advanced),
+  );
 }
-copyFileSync(new URL("../node_modules/@electric-sql/pglite/LICENSE",import.meta.url),new URL("pglite-license.txt",advanced));
+copyFileSync(
+  new URL("../node_modules/@electric-sql/pglite/LICENSE", import.meta.url),
+  new URL("pglite-license.txt", advanced),
+);
