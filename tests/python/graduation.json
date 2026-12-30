@@ -1,0 +1,19 @@
+{
+  "app-idea": "{\n  \"title\": \"Reading club\",\n  \"person\": \"A reader keeping a weekly goal\",\n  \"purpose\": \"Keep track of how many pages I have read this week.\",\n  \"prompt\": \"Pages read today\"\n}",
+  "app-examples": "{\n  \"steps\": [\n    {\n      \"entry\": \"12\",\n      \"reply\": \"12 pages\",\n      \"state\": {\n        \"pages\": 12\n      }\n    },\n    {\n      \"entry\": \"8\",\n      \"reply\": \"20 pages\",\n      \"state\": {\n        \"pages\": 20\n      }\n    }\n  ],\n  \"reject\": \"-1\"\n}",
+  "app-heart": "def handle(state, entry):\n    pages = state.get(\"pages\", 0) + int(entry)\n    state[\"pages\"] = pages\n    return f\"{pages} pages\"",
+  "app-refuse": "def handle(state, entry):\n    if not entry.isdecimal() or int(entry) < 1:\n        raise ValueError(\"Enter a positive number of pages.\")\n    pages = state.get(\"pages\", 0) + int(entry)\n    state[\"pages\"] = pages\n    return f\"{pages} pages\"",
+  "app-storage": "import json\nfrom pathlib import Path\n\ndef load(path):\n    f = Path(path)\n    if not f.exists():\n        return {}\n    saved = json.loads(f.read_text(encoding=\"utf-8\"))\n    if not isinstance(saved, dict):\n        raise ValueError(\"Expected a saved dictionary.\")\n    return saved\n\ndef save(path, state):\n    f = Path(path)\n    pending = f.with_name(f.name + \".tmp\")\n    pending.write_text(json.dumps(state), encoding=\"utf-8\")\n    pending.replace(f)",
+  "app-submit": "from .rules import handle\nfrom .storage import load, save\n\ndef submit(path, entry):\n    state = load(path)\n    reply = handle(state, entry)\n    save(path, state)\n    return reply",
+  "app-tests": "def check(handle, cases):\n    state = {}\n    for row in cases[\"steps\"]:\n        assert handle(state, row[\"entry\"]) == row[\"reply\"]\n        assert state == row[\"state\"]\n    from copy import deepcopy\n    before = deepcopy(state)\n    try:\n        handle(state, cases[\"reject\"])\n    except ValueError:\n        assert state == before\n    else:\n        raise AssertionError(\"Accepted the wrong entry\")",
+  "app-repair": "def receive(ticket, entry, replies, apply):\n    if ticket in replies:\n        return replies[ticket]\n    reply = apply(entry)\n    replies[ticket] = reply\n    return reply",
+  "app-third": "{\n  \"steps\": [\n    {\n      \"entry\": \"12\",\n      \"reply\": \"12 pages\",\n      \"state\": {\n        \"pages\": 12\n      }\n    },\n    {\n      \"entry\": \"8\",\n      \"reply\": \"20 pages\",\n      \"state\": {\n        \"pages\": 20\n      }\n    },\n    {\n      \"entry\": \"3\",\n      \"reply\": \"23 pages\",\n      \"state\": {\n        \"pages\": 23\n      }\n    }\n  ],\n  \"reject\": \"-1\"\n}",
+  "app-guide": "Reading club helps a reader keep a weekly page count.\nEnter 12 to see 12 pages in a new week.\nThe handle function adds the entry to pages in the saved dictionary.\nIf I enter -1, handle raises ValueError before saving because a negative entry would undo earlier reading.\nAfter 12 and then 8, the result should be 20 pages.\nTo check a repair, repeat both entries from a new file and try the mistake again.",
+  "app-release": "[build-system]\nrequires = [\"setuptools>=68\"]\nbuild-backend = \"setuptools.build_meta\"\n\n[project]\nname = \"stacku-my-app\"\nversion = \"1.0.0\"\nrequires-python = \">=3.11\"\n",
+  "app-return": {
+    "source": "from .rules import handle\nfrom .storage import load, save\n\ndef submit(path, entry):\n    state = load(path)\n    reply = handle(state, entry)\n    save(path, state)\n    return reply\n\ndef preview(path, entry):\n    state = load(path)\n    return handle(state, entry)",
+    "files": {
+      "pyproject.toml": "[build-system]\nrequires = [\"setuptools>=68\"]\nbuild-backend = \"setuptools.build_meta\"\n\n[project]\nname = \"stacku-my-app\"\nversion = \"1.1.0\"\nrequires-python = \">=3.11\"\n"
+    }
+  }
+}

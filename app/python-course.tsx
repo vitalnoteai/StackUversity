@@ -9,6 +9,7 @@ import "./practical/course.css";
 import "./python-work.css";
 
 const Play=lazy(()=>import("./play").then(({Play})=>({default:Play})));
+const MyApp=lazy(()=>import("./python-app").then(m=>({default:m.MyApp})));
 const Archive=lazy(()=>import("./trail"));
 const digit=(n:number)=>String(n).padStart(2,"0");
 const busy=<main className="wrap loading" role="status">Opening your campus…</main>;
@@ -66,7 +67,8 @@ export default function PythonCourse(props:AccountProps){
   return ()=>{clearInterval(timer);window.removeEventListener("pageshow",resume);document.removeEventListener("visibilitychange",resume)};
  },[]);
  if(!ready)return busy;
- const {current,count,rank,xp}=position(log);
+ const {current,count,rank,xp,waitingUntil,complete}=position(log,now);
+ const opens=waitingUntil&&new Date(waitingUntil).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
  const queue=reviews(path,log,now),due=queue.filter(r=>r.ready);
  const total=path.length;
  const changeArchive=(on:boolean)=>{setArchive(on);jump()};
@@ -79,7 +81,7 @@ export default function PythonCourse(props:AccountProps){
  const quest=current?.ordinal??total;
  const start=Math.min(Math.max(quest-3,0),total-5);
  const list=<LessonList log={log} current={current} open={open}/>;
- const complete=!current&&total===144;
+
  const home=<main className="wrap campus practical-page py-campus">
   <div className="arc-board">
    <aside className="arc-links">
@@ -94,14 +96,14 @@ export default function PythonCourse(props:AccountProps){
      <button onClick={()=>go(4)}><Zap size={17}/>{xp.toLocaleString()} XP</button>
     </div>
     <div className="arc-island" role="group" aria-label="Level path">
-      <img src="/favicon.svg" alt=""/><span>{current?"Lesson "+quest:complete?"Graduate":"Practice"}</span>
+      <img src="/favicon.svg" alt=""/><span>{current?"Lesson "+quest:complete?"Graduate":"Return week"}</span>
       <div className="arc-track">{path.slice(start,start+5).map(n=>
        <button key={n.id} disabled={n!==current&&!passed(log,n)} aria-current={current===n?"step":undefined} aria-label={"Lesson "+n.ordinal+" · "+n.title} onClick={()=>open(n)}>{n.ordinal}</button>)}</div>
     </div>
     <section className="campus-hero"><div className="herocopy">
-       <div className="eyebrow">{current?groups[current.section].name:complete?"Python complete":"Preview complete"}</div>
-       <h1>{current?.title??(complete?"You’ve graduated Python":"You’ve finished the available lessons")}</h1>
-       <p>{current?.tests[0].primer?.goal??"Your saved work and reviews are ready to revisit."}</p>
+       <div className="eyebrow">{current?groups[current.section].name:complete?"Python complete":"Release passed · 1 lesson left"}</div>
+       <h1>{current?.title??(complete?"You’ve graduated Python":"Your app is ready to use")}</h1>
+       <p>{current?.tests[0].primer?.goal??(opens?"Lesson 144 opens "+opens+". Use your app during the week. Then come back and make a change on your own.":"You built, tested and updated your own Python app. Open Projects to use it and keep a copy.")}</p>
        <div className="cta"><button className="primary" onClick={()=>current?open(current):go(3)}><Start size={16}/>{current?count?"Continue lesson":"Start lesson":"Open projects"}</button>
        {current&&<><span>Lesson {quest}</span><span><Zap size={16}/>+{current.xp} XP</span></>}</div>
     </div></section>
@@ -116,7 +118,7 @@ export default function PythonCourse(props:AccountProps){
    </section>
    <section className="panel padded">
     <h3>What you’re working toward</h3>
-    <p>{current?groups[current.section].finish:"Revisit the programs you’ve built."}</p>
+    <p>{current?groups[current.section].finish:opens?"Your return lesson opens "+opens+".":"Revisit the programs you’ve built."}</p>
     <button className="link" onClick={()=>go(3)}>My projects <ArrowRight size={16}/></button>
    </section>
   </div></div>
@@ -147,6 +149,8 @@ export default function PythonCourse(props:AccountProps){
   return <main className="wrap subpage practical-page py-campus">
     <h1>{projects?"My projects":"Python mastery"}</h1>
     <p>{projects?"Keep the working code you produced at the end of each section.":"Build, test and explain an app. Repair a bug, measure what’s slow, handle waiting tasks, publish privately and return a week later to make a change."}</p>
+    {opens&&<p>Lesson 144 opens {opens}. Until then you can use your release and revisit earlier work.</p>}
+    {projects&&log["pass.py-app-release"]&&<Suspense fallback={<p>Opening your app…</p>}><MyApp log={log} save={save}/></Suspense>}
     {projects&&<Library log={log}/>}
     <div className="py-library">{groups.map(g=>{
       const n=g.steps.at(-1)!,done=countIn(g.steps,log);
@@ -155,7 +159,7 @@ export default function PythonCourse(props:AccountProps){
         <div className="eyebrow">Lessons {g.steps[0].ordinal}–{n.ordinal}</div>
         <h2>{g.name}</h2><p>{g.finish}</p>
         <progress value={done} max={g.steps.length} aria-label={g.name}/><small>{done} of {g.steps.length} passed</small>
-        {projects&&<Program n={n} log={log}/>} 
+        {projects&&<Program n={n} log={log}/>}
         {(record||current?.section===n.section)&&<button className="link" onClick={()=>open(record?n:current!)}>{record?"Review your work":"Continue lesson"}<ArrowRight size={16}/></button>}
       </section>
     })}</div>

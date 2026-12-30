@@ -1,11 +1,12 @@
 import type { Files, Lesson } from "./model.ts";
+import {projectRuntime} from "./project.ts";
 import {distName, wheelOutput, wheelRuntime} from "./wheel.ts";
 
 // The whole harness executes in the same disposable, offline Python worker
 // used by the first 24 lessons. Only course fixtures run in developer tests.
 export const asyncMarker="# StackUversity asynchronous exercise\n";
 export function checkPython(l:Lesson, source:string, files:Files = l.extras??{}, prior:Files = {},wheel?:string) {
-  const spec=JSON.stringify(JSON.stringify({source,files,prior,wheel,plan:l.wheel?{...l.wheel,name:distName(l.wheel)}:null,main:l.file||"challenge.py",checks:l.checks,uses:l.uses||[],hint:l.hint}));
+  const spec=JSON.stringify(JSON.stringify({source,files,prior,wheel,project:l.project?projectRuntime:undefined,plan:l.wheel?{...l.wheel,name:distName(l.wheel)}:null,main:l.file||"challenge.py",checks:l.checks,uses:l.uses||[],hint:l.hint}));
   return (l.wheel?"# StackUversity package exercise\n"+wheelRuntime:asyncMarker)+String.raw`
 import ast, inspect, json, io, contextlib, tempfile, traceback, sys, os, pathlib, importlib, copy
 def _match(a,b):
@@ -56,6 +57,9 @@ async def _assess(data):
                         dest.write_text(content,encoding='utf-8')
                     importlib.invalidate_caches()
                     ns={'__name__':'__main__','__file__':main,**copy.deepcopy(probe.get('input',{}))}
+                    if data.get("project"):
+                        ns["_earlier"]=dict(data["prior"])
+                        exec(data['project'],ns)
                     output=io.StringIO()
                     with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
                         if plan:

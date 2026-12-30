@@ -17,6 +17,13 @@
 .py-campus .padded pre {white-space:pre-wrap;overflow-wrap:anywhere}
 .py-campus .unitrow:disabled {opacity:.76}
 .py-campus .py-library {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:16px;margin:22px 0}
+.py-own {max-width:680px;margin:20px 0}
+.py-own input{min-height:46px;font-size:16px;padding:10px;width:100%}
+.py-own .py-files {margin:0}
+.py-own .py-files .primary {color:#101010;background:var(--mint)}
+.py-own .py-files button{font-family:inherit;font-size:1rem}
+.py-own [role=status]:empty {display:none}
+.py-own [role=status] {color:var(--mint)}
 .py-releases {margin-top:24px;overflow-wrap:anywhere}
 .py-releases pre {white-space:pre-wrap;overflow-wrap:anywhere}
 .py-releases .steps {margin-bottom:22px}

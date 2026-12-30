@@ -36,6 +36,8 @@ export type Lesson = {
   uses?: string[];
   workspace?:boolean;
   from?:Record<string,number>;
+  context?:Record<string,number>;
+  project?:boolean;
   carry?:number;
   file?:string;
   extras?:Files;

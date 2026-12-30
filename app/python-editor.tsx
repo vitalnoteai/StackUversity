@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FileCode2 } from "lucide-react";
 import type { Log } from "../course/engine";
 import { getWheel, inputWheel, wheelKey, wheelName, wheelOutput } from "../course/python/wheel";
-import { previous, earlierFile } from "../course/python";
+import { previous, earlierFile, contextFiles } from "../course/python";
 import { example, lessonId, type Lesson, type Files } from "../course/python/model";
 import { checkPython } from "../course/python/grade";
 import LabEditor from "./lab";
@@ -30,6 +30,8 @@ export function PythonEditor({lesson,code,log,save,change,finish}:{
  const names=Object.keys(lesson.extras??{});
  const [file,choose]=useState(main);
  const [copied]=useState(()=>previous(lesson,log));
+ const [pending,review]=useState<{code:string;checks:number;evidence?:string[]}>();
+ const prior=contextFiles(lesson,log);
  const plan=lesson.wheel;
  const release=plan&&getWheel(log,plan);
  const [source,write]=useState(()=>code??copied??earlierFile(lesson,main,log)??lesson.starter);
@@ -38,6 +40,7 @@ export function PythonEditor({lesson,code,log,save,change,finish}:{
    return [f,typeof stored==="string"?stored:earlierFile(lesson,f,log)??lesson.extras![f]];
  })));
  function edit(text:string){
+   review(undefined);
    if(file===main){write(text);change(text);}
    else {
      update({...files,[file]:text});
@@ -48,6 +51,15 @@ export function PythonEditor({lesson,code,log,save,change,finish}:{
  const rest=(text:string)=>file===main?files:{...files,[file]:text};
  return <>
    {copied!==undefined&&<small>Start with your work from lesson {lesson.carry}. Reset opens the lesson starter. Your earlier pass is safe.</small>}
+   {lesson.from&&<small>These files start with your earlier work. Each lesson keeps a separate copy.</small>}
+   {Object.keys(lesson.context??{}).map(name=><details key={name} className="steps"><summary>From your project · {name}</summary>
+    {name in prior?<pre>{prior[name]}</pre>:<small>Sync the file from lesson {lesson.context![name]} to continue.</small>}</details>)}
+   {pending&&<section className="py-note" aria-label="Review your app idea">
+      <b>Is this the app you want to build?</b>
+      <pre>{pending.code}</pre>
+      <button type="button" className="primary" onClick={()=>finish(pending)}>Confirm my app idea</button>
+      <button type="button" className="secondary" onClick={()=>review(undefined)}>Keep editing</button>
+   </section>}
    {plan&&<div className="py-note"><b>{plan.mode==="publish"?"Private release":plan.mode==="build"?"Local build":"Clean installation"}</b>
    <span>{plan.mode==="install"?release?"Run tests installs your saved wheel in a fresh Python folder.":"This wheel hasn’t synced. Check your progress or replay the release lesson.":plan.mode==="publish"?release?"This version is already stored. Replays check your work without replacing the release.":"Passing the checks publishes this version to your private StackUversity library.": "Passing the checks saves an unpublished wheel for inspection."}</span>
    <small>{wheelName(plan)}</small></div>}
@@ -55,9 +67,9 @@ export function PythonEditor({lesson,code,log,save,change,finish}:{
     {[main,...names].map(name=><button type="button" key={name} aria-pressed={file===name} onClick={()=>choose(name)}><FileCode2 size={15}/>{name}</button>)}
     {names.length>0&&<small>Tap a file to edit it. Run tests checks the entire project.</small>}
    </div>}
-   <LabEditor key={file} lineTools simple code={file===main?lesson.starter:lesson.extras![file]} filename={file}
+   {!pending&&<LabEditor key={file} lineTools simple code={file===main?lesson.starter:lesson.extras![file]} filename={file}
       draft={file===main?source:files[file]} write={edit}
-      judge={(v)=>checkPython(lesson,read(v),rest(v),{},inputWheel(log,plan))}
+      judge={(v)=>checkPython(lesson,read(v),rest(v),prior,inputWheel(log,plan))}
       onGrade={(out,v)=>{
         const [status,...evidence]=out.trim().split("\n");
         if(status!=="PASS")return;
@@ -69,8 +81,10 @@ export function PythonEditor({lesson,code,log,save,change,finish}:{
           evidence.unshift(plan.mode==="build"?"Your wheel is ready to inspect.":release?"Your saved release is unchanged.":"Published privately. Open Projects to download the wheel.");
         }else if(plan)evidence.unshift("Installed and checked "+wheelName(plan)+" in a fresh Python folder.");
         if(!log["pass."+id])names.forEach((f,i)=>save("proof.files."+id+"-"+i,rest(v)[f]));
-        finish({code:read(v),checks:lesson.checks.length,...(evidence.length?{evidence}: {})});
+        const pass={code:read(v),checks:lesson.checks.length,...(evidence.length?{evidence}: {})};
+        if(lesson.lab==="studio"&&!log["pass."+id])review(pass);
+        else finish(pass);
       }}
-   />
+   />}
  </>
 }

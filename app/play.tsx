@@ -359,6 +359,10 @@ export function Play({
                 ? "Revision saved. Request a new review for the updated work."
                 : node.build.prize +
                   " earned. Your project is in your portfolio."
+              : l?.python?.lab==="return"&&normal&&!repeat
+                ? "You’ve graduated Python. Your app and both releases are ready in Projects."
+              : l?.python?.lab==="release"&&normal&&!repeat
+                ? "Your app passed its release checks."
               : node.title +
                 (normal && !repeat
                   ? " will return for a fresh challenge in two days."
