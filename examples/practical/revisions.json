@@ -1,0 +1,26 @@
+{
+  "reports": [
+    {
+      "id": "r1",
+      "healthy": true,
+      "version": "1"
+    },
+    {
+      "id": "r2",
+      "healthy": true,
+      "version": "2"
+    },
+    {
+      "id": "r3",
+      "healthy": false,
+      "version": "3"
+    }
+  ],
+  "web": [
+    {
+      "id": "r2",
+      "healthy": true,
+      "version": "2"
+    }
+  ]
+}

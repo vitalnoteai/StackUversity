@@ -1,0 +1,4 @@
+body { font: 18px system-ui; }
+.project { color: navy; }
+main a.project { display: none; }
+section { padding: 1rem; }

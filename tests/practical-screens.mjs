@@ -26,7 +26,7 @@ for(const node of course.slice(24)){
    const requireText=(...words)=>{for(const w of words)assert(html.includes(w),l.key+" part "+part+" missing "+w)};
    requireText('aria-label="Lesson steps"','aria-current="step"><span>'+(part+1)+'</span>',"Learn","Practice","Challenge","Review earlier lessons");
    if(part===0)requireText('aria-label="Parts of this example"',"Show","What appears on screen","Compare the two versions","Why it works","Change one thing","Open the practice");
-   if(part===1)requireText("Run it, then change one thing","Original output","Pro tip","Easy to miss","Start challenge","Reset","optional fieldwork",l.lab.kind==="workbench"?"Try it":"Run code");
+   if(part===1)requireText("Run it, then change one thing","Original output","Pro tip","Easy to miss","Start challenge","Reset","optional fieldwork",'/practice/'+l.tool+'.zip', 'Download training files and steps',l.lab.kind==="workbench"?"Try it":"Run code");
    if(part===2){
      requireText("Need a hint?","Review the worked example");
      if(ready)requireText("First check passed","2 of 2","What to change","Run tests","Reset");

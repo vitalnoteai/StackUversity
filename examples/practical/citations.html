@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Citation exercise</title>
+<main></main>
+<script type="module">
+  import { citation } from "./citation.js";
+  const main = document.querySelector("main");
+  for (const row of [{ title: "File formats" }, {}, { title: "  " }]) {
+    const p = document.createElement("p");
+    p.append(citation(row));
+    main.append(p);
+  }
+</script>

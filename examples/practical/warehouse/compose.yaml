@@ -1,0 +1,22 @@
+services:
+  api:
+    build: .
+    environment:
+      DB_HOST: localhost
+    ports:
+      - "127.0.0.1:9092:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - stockdata:/data
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+volumes:
+  stockdata:

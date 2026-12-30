@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Calendar consent practice</title>
+<p>Practice client requests permission to create a calendar event.</p>
+<button id="allow">Allow</button>
+<button id="deny">Decline</button>
+<button id="retry" hidden>Retry</button>
+<p id="state" role="status">Waiting</p>
+<script>
+  const state = document.querySelector("#state");
+  const retry = document.querySelector("#retry");
+  function onResult(result) {
+    // Show Connected only if the requested event permission was granted.
+    // Otherwise display Calendar unchanged and offer Retry.
+    state.textContent = "Connected";
+  }
+  document.querySelector("#allow").onclick = () => onResult({ granted: "events.create" });
+  document.querySelector("#deny").onclick = () => onResult({ error: "access_denied" });
+  retry.onclick = () => {
+    state.textContent = "Waiting";
+    retry.hidden = true;
+  };
+</script>

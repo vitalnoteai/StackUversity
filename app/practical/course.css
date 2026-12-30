@@ -28,6 +28,10 @@
 .practical-page pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 .practical-page .py-note,.practical-page .steps,.practical-page .support,.practical-page .callout{overflow-wrap:anywhere}
 .practical-page .practical-lab,.practical-page .field-extension{margin-top:14px}
+.field-extension li{margin-block:.75rem;line-height:1.55}
+.field-extension :is(ol,ul){padding-left:1.3rem}
+.field-extension .kit-download{display:inline-flex;gap:8px;align-items:center;white-space:normal;min-height:42px;text-align:left}
+.field-extension .kit-download+small{display:block;line-height:1.55}
 .practical-page .celebration .link{margin:10px}
 .practical-page .celebration .steps{text-align:left}
 .earlier{margin:12px 0 20px}

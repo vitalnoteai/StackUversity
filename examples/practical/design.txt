@@ -1,0 +1,6 @@
+Project cards at 360 px
+Column gap 16 px
+Padding 12 px on each card
+Card 1   Task report   /   Python
+Card 2   Site gallery  /   CSS
+Each card ends with a linked tag instance. Start with 8 px padding on each tag.

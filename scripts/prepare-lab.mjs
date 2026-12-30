@@ -1,6 +1,7 @@
 import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { launcher } from "../app/python-frame.ts";
+import "./prepare-practice.mjs";
 const src = new URL("../node_modules/pyodide/", import.meta.url);
 const dest = new URL("../public/python/", import.meta.url);
 mkdirSync(dest, { recursive: true });

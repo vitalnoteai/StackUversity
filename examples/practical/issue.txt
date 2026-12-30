@@ -1,0 +1,10 @@
+Practice board
+Open tasks   Book room, Print badges
+Finished tasks   Send mail
+Actor   Project member
+Reported problem   Marking Print badges complete leaves the open count at 2.
+
+Steps
+Observed result
+Expected result
+Acceptance check

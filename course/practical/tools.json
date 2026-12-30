@@ -37,7 +37,7 @@
   "linux": {
     "name": "Linux",
     "doc": "https://linuxcommand.org",
-    "task": "Make a second provided script executable by its owner in a training folder.",
+    "task": "Make check.sh executable for its owner in the provided training folder.",
     "evidence": "Check the file mode before and after. All unrelated permissions and the file contents stay the same.",
     "again": "Run the report helper in a Linux test environment."
   },
@@ -86,7 +86,7 @@
   "github": {
     "name": "GitHub",
     "doc": "https://docs.github.com",
-    "task": "Open a pull request for the report fix against the supplied base branch.",
+    "task": "Compare a report fix with main in a private practice repository you control.",
     "evidence": "Check the branch pair and file changes in the review. The base remains untouched.",
     "again": "Respond to code review and update the same pull request."
   },
@@ -114,7 +114,7 @@
   "devtools": {
     "name": "Chrome DevTools",
     "doc": "https://developer.chrome.com/docs/devtools/",
-    "task": "Identify the rule hiding the portfolio link and make the fix in the stylesheet.",
+    "task": "Identify the rule hiding the portfolio link and make a lasting fix in the training stylesheet.",
     "evidence": "Review the identified rule and reload the page. The link remains visible and usable.",
     "again": "Inspect a failed network request in the API project."
   },
@@ -128,8 +128,8 @@
   "vercel": {
     "name": "Vercel",
     "doc": "https://vercel.com/docs",
-    "task": "Deploy the portfolio change to a preview and send its address to the course checker.",
-    "evidence": "Read the preview’s project title and compare it to the untouched production page.",
+    "task": "Build a private portfolio preview and compare its heading with a reference copy.",
+    "evidence": "Read the preview title and heading and verify that the reference page is unchanged.",
     "again": "Review a new task manager version before release."
   },
   "jira": {
@@ -226,8 +226,8 @@
   "postman": {
     "name": "Postman",
     "doc": "https://learning.postman.com",
-    "task": "Save one request for an existing product and another for an absent one.",
-    "evidence": "Replay the collection against the course API. Confirm one successful lookup and one documented failure.",
+    "task": "Save a request for a known product and another for a missing product.",
+    "evidence": "Replay both requests against the included local API. Confirm one successful lookup and one documented failure.",
     "again": "Verify the booking endpoints before building their screens."
   },
   "docker": {
@@ -282,8 +282,8 @@
   "oauth": {
     "name": "OAuth 2.0",
     "doc": "https://www.rfc-editor.org/rfc/rfc6749",
-    "task": "Complete the booking app’s connection and declined-access screens using the supplied authorization client.",
-    "evidence": "Exercise both choices in a sandbox. Declining leaves the calendar untouched and offers a retry.",
+    "task": "Handle both acceptance and denial in a local calendar consent simulation.",
+    "evidence": "Try both responses. Declining should show that the calendar is unchanged and offer a retry.",
     "again": "Offer an optional calendar connection in the subscription product."
   },
   "redis": {
@@ -296,14 +296,14 @@
   "actions": {
     "name": "GitHub Actions",
     "doc": "https://docs.github.com/en/actions",
-    "task": "Add the existing booking test command to the supplied pull request workflow.",
-    "evidence": "Check two training runs. A broken booking rule fails and the corrected version passes.",
+    "task": "Add a booking test to a pull request workflow and run both the broken and corrected versions locally.",
+    "evidence": "Confirm the broken booking rule fails and the corrected version passes. Compare the jobs on a private practice runner if available.",
     "again": "Block a broken release in the final project."
   },
   "railway": {
     "name": "Railway",
     "doc": "https://docs.railway.com",
-    "task": "Deploy the booking API to a training environment with the assigned display setting.",
+    "task": "Verify the booking API’s label in a local rehearsal or a dedicated Railway training environment.",
     "evidence": "Check the training URL, health response and public setting after restart.",
     "again": "Deploy a compatible service update and verify the previous version can be restored."
   },
@@ -331,8 +331,8 @@
   "stripe": {
     "name": "Stripe",
     "doc": "https://docs.stripe.com/testing",
-    "task": "Connect a second product to the supplied server-side checkout starter and pass the selected quantity.",
-    "evidence": "Inspect test sessions for two quantities, confirm the right price and total and check that cancellation leaves the order unpaid.",
+    "task": "Pass a second product and selected quantity to the local checkout fixture.",
+    "evidence": "Inspect the simulated session totals for both quantities. Cancellation must leave the order unpaid.",
     "again": "Learn verified payment events, retries and duplicate handling before adding recurring billing."
   },
   "ws": {
@@ -352,8 +352,8 @@
   "firebase": {
     "name": "Firebase",
     "doc": "https://firebase.google.com/docs",
-    "task": "Save the signed-in test user’s mute choice with a provided client and existing access rules.",
-    "evidence": "Reopen two test accounts in the emulator. Only the selected user’s preference changed.",
+    "task": "Write a test user's preference and read it back using the local Firestore emulator.",
+    "evidence": "Check both user records. Only Sam should be muted. A user trying to read someone else’s profile should be denied.",
     "again": "Apply that preference in later push notification lessons."
   },
   "pwa": {
@@ -366,36 +366,36 @@
   "linear": {
     "name": "Linear",
     "doc": "https://linear.app/docs",
-    "task": "File an issue for an incorrect subscription status using a new supplied account.",
-    "evidence": "A second person follows the steps and can identify both the actual and the expected status.",
+    "task": "Document a stale plan display in a training issue using the supplied account details.",
+    "evidence": "Follow the written steps and confirm that the current and expected plan are easy to distinguish.",
     "again": "Link the fix to the issue and close it after verification."
   },
   "aws": {
     "name": "AWS",
     "doc": "https://docs.aws.amazon.com",
-    "task": "Save two account reports under their assigned keys in the provided workspace.",
-    "evidence": "Read both objects back with the training identity and compare the contents with their source reports.",
+    "task": "Save the two account reports under separate keys in a private practice bucket or local folders.",
+    "evidence": "Read both files back. Compare their contents with the two source reports.",
     "again": "Export a customer’s usage report."
   },
   "azure": {
     "name": "Microsoft Azure",
     "doc": "https://learn.microsoft.com/azure/",
-    "task": "Set a distinct release label in the supplied Azure App Service staging app.",
+    "task": "Set a distinct release label on a training App Service slot or in a local rehearsal.",
     "evidence": "Check the staging response after restart and confirm the reference deployment is unchanged.",
     "again": "Diagnose a release that picked up the wrong setting."
   },
   "gcp": {
     "name": "Google Cloud",
     "doc": "https://cloud.google.com/docs",
-    "task": "Restore the known working revision of a second test service.",
+    "task": "Restore the most recent healthy revision of the reports service in the training exercise.",
     "evidence": "Inspect the selected revision and repeat the health and version requests after the change.",
     "again": "Practice recovery from a failed release."
   },
   "cloudflare": {
     "name": "Cloudflare",
     "doc": "https://developers.cloudflare.com/workers/",
-    "task": "Connect a second training subdomain to the supplied application endpoint.",
-    "evidence": "Inspect the training DNS result and check the HTTPS response for the expected app. Confirm the other host still works.",
+    "task": "Connect a staging name to a training app in the local model or a private sandbox.",
+    "evidence": "Check that only the selected host changes. Confirm HTTPS separately if a training endpoint is available.",
     "again": "Connect the final product’s staging address."
   },
   "k8s": {
@@ -415,35 +415,35 @@
   "copilot": {
     "name": "GitHub Copilot",
     "doc": "https://docs.github.com/en/copilot",
-    "task": "Accept, edit or reject a proposed source filter and explain the decision with a test.",
+    "task": "Review a suggested search filter and check your decision with a test.",
     "evidence": "Check the suggestion or captured example, the final diff and test results for matching and unmatched queries.",
     "again": "Review AI suggestions before adding retrieval code."
   },
   "cursor": {
     "name": "Cursor",
     "doc": "https://cursor.com/docs",
-    "task": "Update a citation component so it handles a missing title, keeping the edit within the given file.",
+    "task": "Give the citation component a fallback for a missing title. Change only its implementation.",
     "evidence": "Review the diff and render results with and without a title. Unrelated files stay untouched.",
     "again": "Improve how supporting sources appear beside answers."
   },
   "codex": {
     "name": "OpenAI Codex",
     "doc": "https://developers.openai.com/codex/",
-    "task": "Use the agent on a disposable branch to fix repeated source links and verify the result independently.",
+    "task": "Review a narrow change that removes repeated links while keeping their original order.",
     "evidence": "Inspect the change and test repeated links, distinct links and the empty case. Explain the cause in one sentence.",
     "again": "Delegate a small maintenance fix in the final project."
   },
   "claude": {
     "name": "Claude Code",
     "doc": "https://code.claude.com/docs",
-    "task": "Use the tool to find the path that handles a missing source and verify the steps yourself.",
+    "task": "Trace a missing source from the request to the lookup and verify every step against the files.",
     "evidence": "Review a short call trace against the supplied source files and confirm the working tree stayed unchanged.",
     "again": "Investigate an unfamiliar project before planning a change."
   },
   "lovable": {
     "name": "Lovable",
     "doc": "https://docs.lovable.dev",
-    "task": "Create and inspect an assistant prototype with loading, supported-answer and no-evidence states using sample data.",
+    "task": "Create and inspect a prototype with loading, supported-answer and no-evidence states using the supplied data.",
     "evidence": "Exercise all three states and inspect what a user sees. Review the resulting change before reuse.",
     "again": "Compare the prototype with the implemented interface against the same checklist."
   },

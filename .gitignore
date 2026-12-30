@@ -49,4 +49,5 @@ __pycache__/
 *.pyc
 /public/sql/
 /public/engines/
+/public/practice/
 /wrangler.deploy.json

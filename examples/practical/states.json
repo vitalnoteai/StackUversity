@@ -1,0 +1,15 @@
+[
+  {
+    "state": "loading",
+    "text": "Searching"
+  },
+  {
+    "state": "supported",
+    "text": "Reports use CSV.",
+    "citation": "R7"
+  },
+  {
+    "state": "missing",
+    "text": "No evidence"
+  }
+]

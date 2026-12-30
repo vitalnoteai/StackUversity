@@ -8,7 +8,7 @@ import {useLog} from "./sync";
 import {PracticalLesson} from "./practical/lesson";
 import {exportWork} from "./practical/exercise";
 import {ProjectActions} from "./practical/project";
-import {Transfer} from "./practical/transfer";
+import {Fieldwork, Transfer} from "./practical/transfer";
 import "./practical/course.css";
 
 const Play=lazy(()=>import("./play").then(({Play})=>({default:Play})));
@@ -59,7 +59,7 @@ function MapList({current,log,open}:{current?:Step;log:Log;open:Navigate}){
    </div>
  </section>
 }
-function Toolbox({log,open,current}:{log:Log;open:Navigate;current?:Step}){
+function Toolbox({log,save,open,current}:{log:Log;save:ReturnType<typeof useLog>["save"];open:Navigate;current?:Step}){
  const [s,filter]=useState("");
  const q=s.toLowerCase().trim();
  const exact=toolIndex.find(t=>t.name.toLowerCase()===q);
@@ -71,7 +71,7 @@ function Toolbox({log,open,current}:{log:Log;open:Navigate;current?:Step}){
    <p role="status">{shown.length} results</p>
    <div className="subjectstack">{shown.map(t=><details key={t.id} className="subjectCard course-project" open={shown.length===1}>
      <summary className="subjectTop"><span className="subjecttitle"><strong>{t.name}</strong><small>{doneCount(t.steps,log)} of {t.steps.length} lessons</small></span><ChevronRight size={18}/></summary>
-     <div className="jr-context"><strong>Field exercise</strong><p>{t.task}</p><small>{t.evidence}</small></div>
+     <div className="jr-context"><p>{t.again}</p><Fieldwork id={t.id} log={log} save={save}/></div>
      {t.steps.map(n=><Row key={n.id} n={n} log={log} open={open} current={current}/>)}
     </details>)}</div>
  </main>
@@ -157,7 +157,7 @@ export default function Trail(props:AccountProps){
  </main>;
  function page(){
    if(route===0)return home;
-   if(route===5)return <Toolbox current={current} log={log} open={open}/>;
+   if(route===5)return <Toolbox current={current} save={save} log={log} open={open}/>;
    if(route===1)return <main className="wrap subpage practical-page">
       <h1>Practice queue</h1><p>Revisit skills two, five and fourteen days after the previous pass. Reviews add 25 XP each.</p>
       {!queue.length&&<p>No pending reviews. Open Skills for ungraded practice.</p>}

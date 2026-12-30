@@ -1,0 +1,13 @@
+{
+  "name": "stacku-training",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node client.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.3",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {}
+}

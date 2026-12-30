@@ -1,0 +1,12 @@
+{
+  "name": "stacku-training",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "jest --runInBand"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "jest": "^30.0.0"
+  }
+}

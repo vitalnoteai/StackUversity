@@ -1,0 +1,7 @@
+Base URL   http://127.0.0.1:8765
+GET /items/1   200   {"id":1,"name":"Pen"}
+GET /items/2   200   {"id":2,"name":"Bag"}
+GET /items/9   404   {"detail":"Missing"}
+
+Write each prediction before issuing the request.
+Method and path | Predicted status | Actual status | Body
