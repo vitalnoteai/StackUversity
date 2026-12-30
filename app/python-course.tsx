@@ -25,9 +25,7 @@ import { Library, Program } from "./python-library";
 import "./practical/course.css";
 import "./python-work.css";
 
-const Play = lazy(() =>
-  import("./lesson-player").then(({ Play }) => ({ default: Play })),
-);
+const Play = lazy(() => import("./python-session"));
 const MyApp = lazy(() =>
   import("./python-app").then((m) => ({ default: m.MyApp })),
 );

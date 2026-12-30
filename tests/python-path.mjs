@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { createRequire } from "node:module";
-import { createElement as h } from "react";
+import { act, createElement as h } from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import { createHash } from "node:crypto";
 import baseline from "./primer-screens.json" with { type: "json" };
@@ -22,7 +22,7 @@ import { course as archive } from "../course/practical/index.ts";
 
 const { outputFiles, metafile } = await build({
   metafile: true,
-  entryPoints: ["app/lesson-player.tsx"],
+  entryPoints: ["app/python-session.tsx"],
   jsx: "automatic",
   packages: "external",
   bundle: true,
@@ -47,7 +47,7 @@ new Function("module", "exports", "require", outputFiles[0].text)(
   mod.exports,
   createRequire(import.meta.url),
 );
-const { Play } = mod.exports;
+const Play = mod.exports.default;
 for (const node of path.slice(0, 24)) {
   const id = node.id;
   for (const [i, [part, position]] of [
@@ -273,4 +273,79 @@ console.log(
   "PASS",
   screens,
   "new Python screens, original flow, prerequisites, earlier files, archive isolation, timed return and progress",
+);
+
+// A newer draft may arrive with this lesson open. Check the actual player
+// can keep the phone edit while accepting another file from the desktop.
+const device = new JSDOM("<main></main>", {
+  url: "https://test.invalid",
+  pretendToBeVisual: true,
+});
+device.window.scrollTo = () => {};
+Object.assign(globalThis, {
+  window: device.window,
+  document: device.window.document,
+  IS_REACT_ACT_ENVIRONMENT: true,
+  matchMedia: () => ({ matches: false }),
+});
+const { createRoot } = await import("react-dom/client");
+const root = createRoot(device.window.document.querySelector("main"));
+const node = path[49],
+  folderKey = "draft.studio.folder." + node.id,
+  mainKey = "draft.lab." + node.id;
+let clock = 1;
+const deviceLog = {
+  ["draft.guide." + node.id]: { at: 1, value: 1 },
+  [folderKey]: { at: 1, value: { "receipt.txt": "Phone receipt" } },
+};
+function view() {
+  root.render(
+    h(Play, {
+      node,
+      sub: "Python",
+      exit: assert.fail,
+      next: assert.fail,
+      log: { ...deviceLog },
+      save: receive,
+    }),
+  );
+}
+function receive(k, v) {
+  deviceLog[k] = { at: ++clock, value: v };
+  view();
+}
+const screen = device.window.document;
+async function click(text) {
+  const button = [...screen.querySelectorAll("button")].find(
+    (b) => b.textContent.trim() === text,
+  );
+  assert(button && !button.disabled, text);
+  await act(() => button.click());
+}
+await act(view);
+await click("receipt.txt");
+assert.equal(screen.querySelector(".lab textarea").value, "Phone receipt");
+await act(() =>
+  receive(folderKey, { "receipt.txt": "Desktop receipt", "other.txt": "Note" }),
+);
+assert(!screen.querySelector(".lab textarea"));
+assert(screen.body.textContent.includes("Desktop receipt"));
+await click("Choose earlier copy");
+assert.equal(deviceLog[folderKey].value["receipt.txt"], "Desktop receipt");
+await click("Confirm my file choices");
+assert.deepEqual(deviceLog[folderKey].value, {
+  "receipt.txt": "Phone receipt",
+  "other.txt": "Note",
+});
+await click("other.txt");
+assert.equal(screen.querySelector(".lab textarea").value, "Note");
+await act(() => receive(mainKey, "print(123)"));
+await click("Open synced files");
+assert.equal(screen.querySelector(".lab textarea").value, "print(123)");
+await act(() => receive("draft.lab.some-other-lesson", "print(999)"));
+assert.equal(screen.querySelector(".lab textarea").value, "print(123)");
+await act(() => root.unmount());
+device.window.close();
+console.log(
+  "PASS open lesson sync, selective file restore, explicit confirmation and unchanged files",
 );
