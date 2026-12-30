@@ -69,14 +69,14 @@ panel({
   "trap": "Switching the expected and actual results can send the investigation in the wrong direction.",
   "predict": [
     [
-      "Lake",
+      "Pine",
       "Billing shows the old plan after refresh",
-      "Upgrade to Pro, then reload Billing",
+      "Open Billing",
       "Free",
       "Pro"
     ],
-    "What plan does the affected account actually display?",
-    "Free"
+    "Can the reviewer reproduce the issue without upgrading? Enter reproduce or cannot reproduce.",
+    "cannot reproduce"
   ],
   "change": "File the training issue for Pine. The team upgraded successfully to Pro, but after reloading Billing they still see Free. Include the exact reproduction sequence and distinguish actual from expected.",
   "start": [
@@ -94,6 +94,7 @@ panel({
     "build-chat",
     "jira-story"
   ],
+  "context": "The support report says the wrong label appears only after the upgrade and a refresh.",
   "run": ([team,title,steps,actual,expected])=>{
  if(!title.includes("after refresh"))return "Reviewer needs a specific symptom";
  if(!steps.includes("reload"))return "Reviewer cannot reproduce";

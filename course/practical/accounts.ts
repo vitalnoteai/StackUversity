@@ -622,31 +622,31 @@ panel({
     "How many new reservations fit?",
     "1"
   ],
-  "starter": "ALTER TABLE bookings ADD CONSTRAINT once_per_slot UNIQUE (owner_id);",
-  "change": "Add one uniqueness constraint to bookings so each room and time pair can be reserved just once. Leave other slots and rooms available.",
+  "starter": "ALTER TABLE visits ADD CONSTRAINT once_per_slot UNIQUE (owner_id);",
+  "change": "Add one uniqueness constraint to the supplied visits table so each room and time pair can be reserved just once. Leave other slots and rooms available.",
   "hint": "Think about what identifies the resource customers compete for. Include both columns in one pair.",
   "lab": {
     "kind": "pg",
     "cases": [
       {
-        "before": "CREATE TABLE bookings(room text NOT NULL, slot text NOT NULL, owner_id text NOT NULL);\nINSERT INTO bookings VALUES ('A','09:00','sam');",
+        "before": "CREATE TABLE visits(room text NOT NULL, slot text NOT NULL, owner_id text NOT NULL);\nINSERT INTO visits VALUES ('A','09:00','sam');",
         "want": "1",
-        "after": "INSERT INTO bookings VALUES ('A','09:00','alex') ON CONFLICT DO NOTHING; SELECT COUNT(*) FROM bookings;"
+        "after": "INSERT INTO visits VALUES ('A','09:00','alex') ON CONFLICT DO NOTHING; SELECT COUNT(*) FROM visits;"
       },
       {
-        "before": "CREATE TABLE bookings(room text NOT NULL, slot text NOT NULL, owner_id text NOT NULL);\nINSERT INTO bookings VALUES ('A','09:00','sam');",
+        "before": "CREATE TABLE visits(room text NOT NULL, slot text NOT NULL, owner_id text NOT NULL);\nINSERT INTO visits VALUES ('A','09:00','sam');",
         "want": "2",
-        "after": "INSERT INTO bookings VALUES ('A','10:00','alex') ON CONFLICT DO NOTHING; SELECT COUNT(*) FROM bookings;"
+        "after": "INSERT INTO visits VALUES ('A','10:00','alex') ON CONFLICT DO NOTHING; SELECT COUNT(*) FROM visits;"
       },
       {
-        "before": "CREATE TABLE bookings(room text NOT NULL, slot text NOT NULL, owner_id text NOT NULL);\nINSERT INTO bookings VALUES ('A','09:00','sam');",
+        "before": "CREATE TABLE visits(room text NOT NULL, slot text NOT NULL, owner_id text NOT NULL);\nINSERT INTO visits VALUES ('A','09:00','sam');",
         "want": "2",
-        "after": "INSERT INTO bookings VALUES ('B','09:00','sam') ON CONFLICT DO NOTHING; SELECT COUNT(*) FROM bookings;"
+        "after": "INSERT INTO visits VALUES ('B','09:00','sam') ON CONFLICT DO NOTHING; SELECT COUNT(*) FROM visits;"
       },
       {
-        "before": "CREATE TABLE bookings(room text NOT NULL, slot text NOT NULL, owner_id text NOT NULL);\nINSERT INTO bookings VALUES ('A','09:00','sam');",
+        "before": "CREATE TABLE visits(room text NOT NULL, slot text NOT NULL, owner_id text NOT NULL);\nINSERT INTO visits VALUES ('A','09:00','sam');",
         "want": "1",
-        "after": "INSERT INTO bookings VALUES ('A','09:00','sam') ON CONFLICT DO NOTHING; SELECT COUNT(*) FROM bookings;"
+        "after": "INSERT INTO visits VALUES ('A','09:00','sam') ON CONFLICT DO NOTHING; SELECT COUNT(*) FROM visits;"
       }
     ],
     "setup": "CREATE TABLE bookings(room text NOT NULL, slot text NOT NULL, owner_id text NOT NULL);\nINSERT INTO bookings VALUES ('A','09:00','sam');"

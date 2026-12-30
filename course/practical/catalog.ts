@@ -340,24 +340,24 @@ export const catalog: Module[] = [
     "hat.png"
   ],
   "starter": "<label>Photo <input id=\"photo\" type=\"file\" accept=\"image/png\"></label>\n<output id=\"label\">No photo</output>\n<script>\nconst input = document.querySelector(\"#photo\");\ninput.onchange = () => {};\n</script>",
-  "change": "Complete the file input. Display the selected filename in output and show No photo when the input is cleared. Keep the provided IDs.",
+  "change": "Complete the file input. Display Selected followed by one space and the chosen filename in output and show Choose a file when the input is cleared. Keep the provided IDs.",
   "hint": "Inside onchange, read the first file and use a conditional expression to choose the name or fallback.",
   "lab": {
     "kind": "html",
     "cases": [
       {
         "before": "",
-        "want": "cap.png",
+        "want": "Selected cap.png",
         "after": "const el=one('#photo');if(el.type!==\"file\")return \"Use a file input\";Object.defineProperty(el,\"files\",{value:[new File([\"test\"],\"cap.png\",{type:\"image/png\"})],configurable:true});el.dispatchEvent(new Event(\"change\"));return text(one(\"#label\"))"
       },
       {
         "before": "",
-        "want": "tea.png",
+        "want": "Selected tea.png",
         "after": "const el=one('#photo');if(el.type!==\"file\")return \"Use a file input\";Object.defineProperty(el,\"files\",{value:[new File([\"test\"],\"tea.png\",{type:\"image/png\"})],configurable:true});el.dispatchEvent(new Event(\"change\"));return text(one(\"#label\"))"
       },
       {
         "before": "",
-        "want": "No photo",
+        "want": "Choose a file",
         "after": "const el=one('#photo');if(el.type!==\"file\")return \"Use a file input\";Object.defineProperty(el,\"files\",{value:[],configurable:true});el.dispatchEvent(new Event(\"change\"));return text(one(\"#label\"))"
       }
     ],
@@ -693,7 +693,7 @@ export const catalog: Module[] = [
     "1500"
   ],
   "starter": "app.post(\"/checkout\",(req,res)=>{\n  res.json({total:req.body.price * req.body.qty});\n});",
-  "change": "Implement POST /checkout. Use lookup and a positive integer quantity. Return {\"total\":...} using the stored price. Return 400 and {\"error\":\"Invalid\"} for missing products or invalid counts.",
+  "change": "Implement POST /checkout. Use lookup and a positive integer quantity. Return {\"total\":...} using the stored price. Return 400 and {\"error\":\"Invalid order\"} for missing products or invalid counts.",
   "hint": "Find the product by req.body.id. Before multiplication, check the lookup, Number.isInteger and the lower bound.",
   "lab": {
     "kind": "js",
@@ -710,22 +710,27 @@ export const catalog: Module[] = [
       },
       {
         "before": "const catalog = [{\"id\":\"3\",\"name\":\"Tote\",\"price\":800},{\"id\":\"9\",\"name\":\"Poster\",\"price\":500}];\nconst lookup = id => catalog.find(item => item.id === id);\nlet handler;\nconst app = {post(path, fn) {\n  if(path !== \"/checkout\")throw Error(\"Check the route path\");\n  handler = fn;\n}};\nconst req = {body:{\"id\":\"99\",\"qty\":1,\"price\":1}};\nconst res = {code:200, status(code){this.code=code;return this},\n  json(value){console.log(this.code,JSON.stringify(value))}};",
-        "want": "400 {\"error\":\"Invalid\"}",
+        "want": "400 {\"error\":\"Invalid order\"}",
         "after": "handler(req,res);"
       },
       {
         "before": "const catalog = [{\"id\":\"3\",\"name\":\"Tote\",\"price\":800},{\"id\":\"9\",\"name\":\"Poster\",\"price\":500}];\nconst lookup = id => catalog.find(item => item.id === id);\nlet handler;\nconst app = {post(path, fn) {\n  if(path !== \"/checkout\")throw Error(\"Check the route path\");\n  handler = fn;\n}};\nconst req = {body:{\"id\":\"9\",\"qty\":0,\"price\":1}};\nconst res = {code:200, status(code){this.code=code;return this},\n  json(value){console.log(this.code,JSON.stringify(value))}};",
-        "want": "400 {\"error\":\"Invalid\"}",
+        "want": "400 {\"error\":\"Invalid order\"}",
         "after": "handler(req,res);"
       },
       {
         "before": "const catalog = [{\"id\":\"9\",\"name\":\"Pin\",\"price\":125},{\"id\":\"5\",\"name\":\"Shirt\",\"price\":1440}];\nconst lookup = id => catalog.find(item => item.id === id);\nlet handler;\nconst app = {post(path, fn) {\n  if(path !== \"/checkout\")throw Error(\"Check the route path\");\n  handler = fn;\n}};\nconst req = {body:{\"id\":\"5\",\"qty\":1.5,\"price\":1}};\nconst res = {code:200, status(code){this.code=code;return this},\n  json(value){console.log(this.code,JSON.stringify(value))}};",
-        "want": "400 {\"error\":\"Invalid\"}",
+        "want": "400 {\"error\":\"Invalid order\"}",
         "after": "handler(req,res);"
       },
       {
         "before": "const catalog = [{\"id\":\"3\",\"name\":\"Tote\",\"price\":800},{\"id\":\"9\",\"name\":\"Poster\",\"price\":500}];\nconst lookup = id => catalog.find(item => item.id === id);\nlet handler;\nconst app = {post(path, fn) {\n  if(path !== \"/checkout\")throw Error(\"Check the route path\");\n  handler = fn;\n}};\nconst req = {body:{\"id\":\"3\",\"qty\":-1,\"price\":1}};\nconst res = {code:200, status(code){this.code=code;return this},\n  json(value){console.log(this.code,JSON.stringify(value))}};",
-        "want": "400 {\"error\":\"Invalid\"}",
+        "want": "400 {\"error\":\"Invalid order\"}",
+        "after": "handler(req,res);"
+      },
+      {
+        "before": "const catalog = [{\"id\":\"3\",\"name\":\"Tote\",\"price\":800},{\"id\":\"9\",\"name\":\"Poster\",\"price\":500}];\nconst lookup = id => catalog.find(item => item.id === id);\nlet handler;\nconst app = {post(path, fn) {\n  if(path !== \"/checkout\")throw Error(\"Check the route path\");\n  handler = fn;\n}};\nconst req = {body:{\"id\":\"3\",\"qty\":1,\"price\":25}};\nconst res = {code:200, status(code){this.code=code;return this},\n  json(value){console.log(this.code,JSON.stringify(value))}};",
+        "want": "200 {\"total\":800}",
         "after": "handler(req,res);"
       }
     ],

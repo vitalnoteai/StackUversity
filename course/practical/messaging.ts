@@ -791,12 +791,12 @@ panel({
   "demo": [
     "Alerts on",
     "granted",
-    "Keep unread badge"
+    "Discard message"
   ],
   "compare": [
     1,
     "denied",
-    "The message still exists. An unread badge works when push is unavailable."
+    "When permission is denied this poor fallback drops the message. Switch to the unread badge so the conversation stays available."
   ],
   "practice": "Try a muted account with granted permission. Compare it with an unmuted account that declined.",
   "tip": "Ask for permission in response to an explicit choice by the user.",

@@ -111,7 +111,7 @@ export * as React from "react"; export {createRoot} from "react-dom/client"; exp
 const lib=readFileSync(new URL("../node_modules/typescript/lib/lib.es5.d.ts",import.meta.url),"utf8");
 await local(`import {compile} from "./course/practical/compiler.ts";
 self.onmessage=({data})=>{
-  try{self.postMessage({code:compile(data.source,data.jsx,${JSON.stringify(lib)})})}
+  try{self.postMessage({code:compile(data.source,data.jsx,${JSON.stringify(lib)},data.challenge)})}
   catch(error){self.postMessage({error:error.message})}
 }`,"lesson-compiler.js");
 copyFileSync(new URL("../node_modules/typescript/LICENSE.txt",import.meta.url),new URL("typescript-license.txt",advanced));

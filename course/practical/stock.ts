@@ -34,18 +34,18 @@ export const stock: Module[] = [
     "Which column is returned?",
     "qty"
   ],
-  "starter": "SELECT code FROM stock;",
-  "change": "Read only the qty values from stock in the supplied row order.",
-  "hint": "Change the name after SELECT.",
+  "starter": "SELECT code FROM deliveries;",
+  "change": "Read only the units column from the deliveries table in the supplied row order.",
+  "hint": "After SELECT use the requested field in the new table. Check the table name after FROM.",
   "lab": {
     "kind": "sql",
     "cases": [
       {
-        "before": "CREATE TABLE stock(code TEXT,qty INTEGER);\nINSERT INTO stock VALUES ('Pen',4),('Pad',1),('Bag',6);",
+        "before": "CREATE TABLE deliveries(code TEXT,units INTEGER);\nINSERT INTO deliveries VALUES ('Pen',4),('Pad',1),('Bag',6);",
         "want": "4\n1\n6"
       },
       {
-        "before": "CREATE TABLE stock(code TEXT,qty INTEGER);\nINSERT INTO stock VALUES ('Box',3),('Tag',0),('Lamp',2),('Kit',5);",
+        "before": "CREATE TABLE deliveries(code TEXT,units INTEGER);\nINSERT INTO deliveries VALUES ('Box',3),('Tag',0),('Lamp',2),('Kit',5);",
         "want": "3\n0\n2\n5"
       }
     ],
@@ -53,7 +53,8 @@ export const stock: Module[] = [
   },
   "needs": [
     "build-tasks"
-  ]
+  ],
+  "context": "Practice has a stock table with code and qty. The challenge changes the table to deliveries with columns code and units."
 },
 {
   "key": "where",
@@ -279,15 +280,15 @@ export const stock: Module[] = [
     "The three quantities are 4, 1 and 6. What is their sum?",
     "11"
   ],
-  "starter": "SELECT COUNT(*) FROM stock WHERE qty < 5;",
-  "change": "Return the total number of units in rows with quantity below five.",
+  "starter": "SELECT COUNT(*) FROM stock WHERE qty < 4;",
+  "change": "Return the total number of units in rows with quantity below four.",
   "hint": "Add the values in the quantity field instead of counting rows.",
   "lab": {
     "kind": "sql",
     "cases": [
       {
         "before": "CREATE TABLE stock(code TEXT,qty INTEGER);\nINSERT INTO stock VALUES ('Pen',4),('Pad',1),('Bag',6);",
-        "want": "5"
+        "want": "1"
       },
       {
         "before": "CREATE TABLE stock(code TEXT,qty INTEGER);\nINSERT INTO stock VALUES ('Box',3),('Tag',0),('Lamp',2),('Kit',5);",
@@ -358,6 +359,12 @@ export const stock: Module[] = [
         "before": "",
         "want": "code\tTEXT\t1\t1\nqty\tINTEGER\t1\t0",
         "after": "SELECT name,type,\"notnull\",pk FROM pragma_table_info('products');"
+      },
+      {
+        "before": "",
+        "after": "INSERT OR IGNORE INTO products VALUES ('Pen', 3), ('Pen', 8), ('Bag', NULL), (NULL, 1), ('Pad', 0); SELECT code,qty FROM products ORDER BY code;",
+        "want": "Pad\t0\nPen\t3",
+        "label": "Skip duplicate or missing fields. Preserve zero units."
       }
     ],
     "observe": "SELECT name,type FROM pragma_table_info('items');",

@@ -170,7 +170,7 @@ panel({
   "tool": "cursor",
   "title": "Review a proposed set of edits",
   "goal": "Select the relevant file and reject unrelated edits.",
-  "why": "In a project editor such as Cursor, provide the target component and a concrete change. Review the diff, the list of before-and-after edits, before applying anything. The issue asks only for a fallback label in Citation.jsx. A database migration and a new dependency would be beyond this task.",
+  "why": "In a project editor such as Cursor, provide the target component and a concrete change. Review the diff, the list of before-and-after edits, before applying anything. The issue asks only for a fallback label in Citation.jsx. In the example the designer asks for Unnamed. A database migration and a new dependency would be beyond this task.",
   "fields": [
     [
       "Edit context",
@@ -183,10 +183,11 @@ panel({
     ],
     [
       "Requested edit",
-      "Use a measurable requirement. A missing title should display Untitled.",
+      "Use the exact fallback from the current brief. The example uses Unnamed and the challenge uses Untitled.",
       [
         "Use Untitled for a missing title",
-        "Redesign the entire assistant"
+        "Redesign the entire assistant",
+        "Use Unnamed for a missing title"
       ]
     ],
     [
@@ -202,7 +203,7 @@ panel({
   ],
   "demo": [
     "Citation.jsx",
-    "Use Untitled for a missing title",
+    "Use Unnamed for a missing title",
     "Citation.jsx + schema.sql"
   ],
   "compare": [
@@ -237,7 +238,7 @@ panel({
     "github-revise"
   ],
   "context": "This is a simulated file review using sample Cursor edits. The next exercise runs the component itself.",
-  "run": ([file,goal,diff])=>file!=="Citation.jsx"?"Wrong context":goal.startsWith("Redesign")?"Review scope too broad":diff==="None"?"No edit":diff.endsWith("only")?"Citation.jsx · unlabelled → Untitled · 1 file":"Unexpected change · "+diff.split(" + ")[1]
+  "run": ([file,goal,diff])=>file!=="Citation.jsx"?"Wrong context":goal.startsWith("Redesign")?"Review scope too broad":diff==="None"?"No edit":diff.endsWith("only")?"Citation.jsx · unlabelled → "+goal.split(" ")[1]+" · 1 file":"Unexpected change · "+diff.split(" + ")[1]
 }),
 {
   "key": "cursor-citation",
@@ -282,14 +283,14 @@ panel({
     "Untitled [C7]"
   ],
   "starter": "function Citation({source}){\n  return <span>{source.title} [{source.id}]</span>;\n}\nfunction App(){return <Citation source={{id:\"A\"}}/>;}",
-  "change": "Repair Citation({source}) so missing, blank or whitespace-only titles display Untitled. Trim valid titles and show a space followed by the ID in brackets. Only this component needs editing.",
+  "change": "Repair Citation({source}) so missing, blank or whitespace-only titles display Source unavailable. Trim valid titles and show a space followed by the ID in brackets. Only this component needs editing.",
   "hint": "Use (source.title || \"\").trim() before applying the final fallback.",
   "lab": {
     "kind": "react",
     "cases": [
       {
         "before": "",
-        "want": "Untitled [A]",
+        "want": "Source unavailable [A]",
         "after": "flushSync(()=>root.render(React.createElement(Citation,{source:{\"id\":\"A\"}})));return text(one(\"#app\"))"
       },
       {
@@ -299,12 +300,12 @@ panel({
       },
       {
         "before": "",
-        "want": "Untitled [C]",
+        "want": "Source unavailable [C]",
         "after": "flushSync(()=>root.render(React.createElement(Citation,{source:{\"id\":\"C\",\"title\":\" \"}})));return text(one(\"#app\"))"
       },
       {
         "before": "",
-        "want": "Untitled [D]",
+        "want": "Source unavailable [D]",
         "after": "flushSync(()=>root.render(React.createElement(Citation,{source:{\"id\":\"D\",\"title\":null}})));return text(one(\"#app\"))"
       }
     ],
@@ -365,12 +366,12 @@ panel({
     "fix/citations",
     "links.js and links.test.js",
     "A,B → A,B",
-    "npm test and review diff"
+    "Trust the summary"
   ],
   "compare": [
     2,
     "A,B,A → A,B",
-    "Only the repeated ID demonstrates the bug. A passing ordinary case is insufficient."
+    "The repeated ID now exercises the reported bug. A summary alone still leaves the patch unverified. Run the tests and inspect the diff next."
   ],
   "practice": "Give the task only one file and compare what would be missing. Then add test scope and a repeated ID. Check which action verifies the final changes.",
   "tip": "Keep the original failing input when reviewing an agent’s repair.",
@@ -839,19 +840,19 @@ panel({
     "No source found"
   ],
   "starter": "function Reply({loading,source}){\n  return <p>Example <cite>S1</cite></p>;\n}\nfunction App(){return <Reply loading={false} source={null}/>;}",
-  "change": "Fix Reply({loading,source}). Show Searching while loading and No source found on a missing result. Otherwise render source.text followed by a space and source.id in a cite element. Do not show a citation in the other states.",
+  "change": "Fix Reply({loading,source}). Show Looking up while loading and No evidence on a missing result. Otherwise render source.text followed by a space and source.id in a cite element. Do not show a citation in the other states.",
   "hint": "Return early for loading and missing data. Create the cite only when a source exists.",
   "lab": {
     "kind": "react",
     "cases": [
       {
         "before": "",
-        "want": "Searching|0",
+        "want": "Looking up|0",
         "after": "flushSync(()=>root.render(React.createElement(Reply,{\"loading\":true,\"source\":{\"id\":\"S0\",\"text\":\"Old\"}})));return text(one(\"#app\"))+\"|\"+all(\"cite\").length"
       },
       {
         "before": "",
-        "want": "No source found|0",
+        "want": "No evidence|0",
         "after": "flushSync(()=>root.render(React.createElement(Reply,{\"loading\":false,\"source\":null})));return text(one(\"#app\"))+\"|\"+all(\"cite\").length"
       },
       {

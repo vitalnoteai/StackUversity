@@ -52,11 +52,11 @@ panel({
   "trap": "Finishing an implementation is different from verifying what a user sees.",
   "predict": [
     [
-      "Add a task",
-      "Click Add",
-      "Easy to use"
+      "Complete a task",
+      "Select Done",
+      "One new row"
     ],
-    "Can a reviewer test this specific result? Enter Clear or Revise.",
+    "Does the observed result fit the selected task? Enter Clear or Revise.",
     "Revise"
   ],
   "change": "Prepare a testable ticket for completing a task. Include the action and the effect on the number still open.",
@@ -1088,30 +1088,30 @@ panel({
     "Which word is printed?",
     "Done"
   ],
-  "starter": "function Row(p){\n const [done, setDone] = React.useState(false);\n function flip(){setDone(true)}\n return <button onClick={flip}>{p.title} {done ? \"Done\" : \"Open\"}</button>;\n}\nfunction App(){return <main><Row title=\"A\"/><Row title=\"B\"/></main>}",
-  "change": "Repair flip so either row can be marked done and then reopened. Clicking B must leave A alone.",
+  "starter": "function Row(p){\n const [done, setDone] = React.useState(false);\n function flip(){setDone(true)}\n return <button onClick={flip}>{p.title} {done ? \"Done\" : \"Open\"}</button>;\n}\nfunction App(){return <main><Row title=\"Read\"/><Row title=\"Plan\"/></main>}",
+  "change": "Repair flip for the Read and Plan buttons. Each row can be marked done and then reopened. Clicking Plan must leave Read alone.",
   "hint": "Setting true works only the first time. Reverse the current flag.",
   "lab": {
     "kind": "react",
     "cases": [
       {
         "before": "",
-        "want": "A Open, B Open",
+        "want": "Read Open, Plan Open",
         "after": "return all(\"button\").map(text).join(\", \")"
       },
       {
         "before": "",
-        "want": "A Open, B Done",
+        "want": "Read Open, Plan Done",
         "after": "await click(all(\"button\")[1]);return all(\"button\").map(text).join(\", \")"
       },
       {
         "before": "",
-        "want": "A Open, B Open",
+        "want": "Read Open, Plan Open",
         "after": "await click(all(\"button\")[1]);return all(\"button\").map(text).join(\", \")"
       },
       {
         "before": "",
-        "want": "A Done, B Open",
+        "want": "Read Done, Plan Open",
         "after": "await click(one(\"button\"));return all(\"button\").map(text).join(\", \")"
       }
     ],
@@ -1257,16 +1257,16 @@ panel({
     "What titles appear, separated by a comma and space?",
     "Read, Plan"
   ],
-  "starter": "function App(){\n const [value,set]=React.useState(\"\");\n const [rows,save]=React.useState([]);\n function add(){if(value.trim()===\"\"){return;} save([value]);}\n return <main><input value={value} onChange={e=>set(e.target.value)}/><button onClick={add}>Add</button>{rows.map(t=><p key={t}>{t}</p>)}</main>\n}",
-  "change": "Repair add to append every nonblank title, trim it and clear the field. Keep previous tasks.",
+  "starter": "function App(){\n const [value,set]=React.useState(\"\");\n const [rows,save]=React.useState([\"Plan\"]);\n function add(){if(value.trim()===\"\"){return;} save([value]);}\n return <main><input value={value} onChange={e=>set(e.target.value)}/><button onClick={add}>Add</button>{rows.map(t=><p key={t}>{t}</p>)}</main>\n}",
+  "change": "The board already contains Plan. Repair add to append each nonblank trimmed task after the existing ones and clear the field. Preserve Plan.",
   "hint": "Spread the old array. Use the setter for the field after saving.",
   "lab": {
     "kind": "react",
     "cases": [
       {
         "before": "",
-        "want": "Pay",
-        "after": "await fill(one(\"input\"),\" Pay \");await click(one(\"button\"));return one(\"p\").textContent"
+        "want": "Plan,Pay",
+        "after": "await fill(one(\"input\"),\" Pay \");await click(one(\"button\"));return all(\"p\").map(x=>x.textContent).join(\",\")"
       },
       {
         "before": "",
@@ -1275,12 +1275,12 @@ panel({
       },
       {
         "before": "",
-        "want": "Pay,Call",
+        "want": "Plan,Pay,Call",
         "after": "await fill(one(\"input\"),\"Call\");await click(one(\"button\"));return all(\"p\").map(text).join(\",\")"
       },
       {
         "before": "",
-        "want": "2",
+        "want": "3",
         "after": "await fill(one(\"input\"),\"  \");await click(one(\"button\"));return all(\"p\").length"
       }
     ],
@@ -1352,6 +1352,141 @@ panel({
   ]
 },
 {
+  "key": "search-text",
+  "tool": "js",
+  "title": "Match part of a task title",
+  "goal": "Search for a phrase regardless of capitalization.",
+  "why": "A string’s includes method checks whether a smaller string appears inside it. Without normalization, upper and lower case are different. Convert both the title and the query to lowercase for comparison. Return the original title for display.",
+  "parts": [
+    [
+      "function matches(title,term){\n",
+      "Inputs",
+      "The stored text and typed search come from different places."
+    ],
+    [
+      "  return title.toLowerCase().includes(term.toLowerCase());\n}\n",
+      "Compare",
+      "Convert both strings before using includes. It returns true or false."
+    ],
+    [
+      "console.log(matches(\"Call Pat\",\"PAT\"));",
+      "Check",
+      "A complete word is not required. The letters appear in the same order."
+    ]
+  ],
+  "output": "true",
+  "compare": [
+    "function matches(title,term){\n  return title.toLowerCase().includes(term.toLowerCase());\n}\nconsole.log(matches(\"Call Pat\",\"TAP\"));",
+    "false",
+    "The same letters in a different order are no longer a matching substring."
+  ],
+  "tryIt": "Try a lowercase fragment, a capitalized fragment and an unrelated title. Try an empty string and inspect the result.",
+  "tip": "Keep the original capitalization when displaying your matches.",
+  "trap": "Lowercasing only the title will miss an uppercase search input.",
+  "prediction": [
+    "const title=\"Read\";\nconsole.log(title.toLowerCase().includes(\"ea\"));",
+    "What does this display? Keep the same line breaks.",
+    "true"
+  ],
+  "starter": "function matching(titles,term){\n return titles.filter(t=>t===term);\n}",
+  "change": "Write matching(titles,term). Return the original titles containing the search text, ignoring case. Preserve their current order.",
+  "hint": "Use filter with the normalized includes result. Do not replace the original labels.",
+  "lab": {
+    "kind": "js",
+    "cases": [
+      {
+        "before": "",
+        "want": "[\"Call\",\"PAY\",\"Read\"]",
+        "after": "console.log(JSON.stringify(matching([\"Call\",\"PAY\",\"Read\"],\"a\")));"
+      },
+      {
+        "before": "",
+        "want": "[\"Read\",\"Reply\"]",
+        "after": "console.log(JSON.stringify(matching([\"Read\",\"Reply\",\"Bus\"],\"RE\")));"
+      },
+      {
+        "before": "",
+        "want": "[]",
+        "after": "console.log(JSON.stringify(matching([\"Call\",\"PAY\",\"Read\"],\"x\")));"
+      },
+      {
+        "before": "",
+        "want": "[\"Call\",\"PAY\",\"Read\"]",
+        "after": "console.log(JSON.stringify(matching([\"Call\",\"PAY\",\"Read\"],\"\")));"
+      }
+    ]
+  },
+  "needs": [
+    "js-filter",
+    "remove-row"
+  ]
+},
+{
+  "key": "sort-copy",
+  "tool": "js",
+  "title": "Sort a copy of a list",
+  "goal": "Return an ordered list without changing the source array.",
+  "why": "The JavaScript sort method rearranges an array in place. Spread into a new array before sorting when other code needs the original order. Default string order compares characters, so in this exercise all starting letters use the same case.",
+  "parts": [
+    [
+      "const tasks=[\"Pay\",\"Ask\",\"Call\"];\n",
+      "Original list",
+      "The starting order can matter, for example when it represents time added."
+    ],
+    [
+      "const sorted=[...tasks].sort();\n",
+      "Copy and sort",
+      "The brackets create a fresh array. Spread copies items and sort arranges the copy."
+    ],
+    [
+      "console.log(sorted.join(\",\"));\nconsole.log(tasks.join(\",\"));",
+      "Check",
+      "Compare the view with the preserved list."
+    ]
+  ],
+  "output": "Ask,Call,Pay\nPay,Ask,Call",
+  "compare": [
+    "const tasks=[\"Pay\",\"Ask\",\"Call\"];\nconst sorted=tasks.sort();\nconsole.log(sorted.join(\",\"));\nconsole.log(tasks.join(\",\"));",
+    "Ask,Call,Pay\nAsk,Call,Pay",
+    "Both names now refer to the same reordered array. The original order was lost."
+  ],
+  "tryIt": "Try duplicate titles and a single title. Check both lines after each run.",
+  "tip": "Create a new sorted view when a visitor switches sorting on or off.",
+  "trap": "The result of sort can still be the very same array you started with.",
+  "prediction": [
+    "const a=[\"Z\",\"A\"];\nconst b=[...a].sort();\nconsole.log(a[0]);",
+    "What does this display? Keep the same line breaks.",
+    "Z"
+  ],
+  "starter": "function ordered(titles){\n return titles.sort();\n}",
+  "change": "Write ordered(titles) to return a newly sorted copy. Keep the original order untouched, including for repeated or empty entries.",
+  "hint": "Place the spread copy in front of .sort(). The test inspects both arrays.",
+  "lab": {
+    "kind": "js",
+    "cases": [
+      {
+        "before": "const input=[\"Pay\",\"Add\"];",
+        "want": "[[\"Add\",\"Pay\"],[\"Pay\",\"Add\"],true]",
+        "after": "const out=ordered(input);console.log(JSON.stringify([out,input,out!==input]));"
+      },
+      {
+        "before": "const input=[\"Z\",\"A\",\"A\"];",
+        "want": "[[\"A\",\"A\",\"Z\"],[\"Z\",\"A\",\"A\"],true]",
+        "after": "const out=ordered(input);console.log(JSON.stringify([out,input,out!==input]));"
+      },
+      {
+        "before": "const input=[];",
+        "want": "[[],[],true]",
+        "after": "const out=ordered(input);console.log(JSON.stringify([out,input,out!==input]));"
+      }
+    ]
+  },
+  "needs": [
+    "js-array",
+    "search-text"
+  ]
+},
+{
   "key": "search-sort",
   "tool": "js",
   "title": "Search and sort titles",
@@ -1413,7 +1548,9 @@ panel({
   },
   "needs": [
     "js-filter",
-    "js-map"
+    "js-map",
+    "sort-copy",
+    "search-text"
   ]
 },
 {
@@ -1911,9 +2048,9 @@ panel({
       "Save a JSON string. If a saved value exists, restore it with the Reload button. This copy lasts only in the current preview."
     ],
     [
-      "  return <main>\n    <h1>My board</h1>\n    <label>Title<input id=\"new\" value={title} onChange={e=>edit(e.target.value)}/></label>\n    <button id=\"add\" onClick={add}>Add</button>\n    <p id=\"count\">Open {open.length}</p>\n    <button id=\"filter\" onClick={()=>filter(!openOnly)}>{openOnly?\"Show all\":\"Open only\"}</button>\n    <button id=\"save\" onClick={backup}>Save</button>\n    <button id=\"load\" onClick={reload}>Reload</button>\n",
+      "  return <main>\n    <h1>My board</h1>\n    <label>Title<input id=\"new\" value={title} onChange={e=>edit(e.target.value)}/></label>\n    <button id=\"add\" onClick={add}>Add</button>\n    <p id=\"count\">Done {rows.length - open.length}</p>\n    <button id=\"filter\" onClick={()=>filter(!openOnly)}>{openOnly?\"Show all\":\"Open only\"}</button>\n    <button id=\"save\" onClick={backup}>Save</button>\n    <button id=\"load\" onClick={reload}>Reload</button>\n",
       "Controls",
-      "The fields and buttons call the handlers above. The word open in this label always refers to unfinished rows."
+      "The practice counter measures completed rows. Subtract the unfinished count from the total. The challenge asks for unfinished rows instead."
     ],
     [
       "    {shown.map(r=><div key={r.id} className=\"grid grid-cols-1 md:grid-cols-3 gap-2\">\n      <label>Task<input className=\"name\" value={r.title} onChange={e=>update(r.id,{title:e.target.value})}/></label>\n      <button className=\"toggle\" onClick={()=>update(r.id,{done:!r.done})}>{r.done?\"Done\":\"Open\"}</button>\n      <button className=\"remove\" onClick={()=>remove(r.id)}>Delete</button>\n    </div>)}\n  </main>\n}",
@@ -1921,13 +2058,13 @@ panel({
       "Use a stable id for each key. Changing a title and flipping a Boolean affect the selected row."
     ]
   ],
-  "output": "Read,Pay · Open 2",
+  "output": "Read,Pay · Done 0",
   "compare": [
-    "const store = new Map();\nfunction App(){\n  const [rows,save]=React.useState([]);\n  const [id,next]=React.useState(1);\n  const [title,edit]=React.useState(\"\");\n  const [openOnly,filter]=React.useState(false);\n  function add(){\n    if(title.trim()===\"\"){return;}\n    save([...rows,{id:id,title:title.trim(),done:false}]);\n    next(id+1);\n    edit(\"\");\n  }\n  function update(id,changes){\n    save(rows.map(r=>r.id===id ? {...r,...changes} : r));\n  }\n  function remove(id){\n    save(rows.filter(r=>r.id!==id));\n  }\n  const open=rows.filter(r=>r.done===false);\n  const shown=openOnly ? open : rows;\n  function backup(){store.set(\"tasks\",JSON.stringify(rows));}\n  function reload(){\n    const saved=store.get(\"tasks\");\n    if(saved){save(JSON.parse(saved));}\n  }\n  return <main>\n    <h1>My board</h1>\n    <label>Title<input id=\"new\" value={title} onChange={e=>edit(e.target.value)}/></label>\n    <button id=\"add\" onClick={add}>Add</button>\n    <p id=\"count\">Open {open.length + 1}</p>\n    <button id=\"filter\" onClick={()=>filter(!openOnly)}>{openOnly?\"Show all\":\"Open only\"}</button>\n    <button id=\"save\" onClick={backup}>Save</button>\n    <button id=\"load\" onClick={reload}>Reload</button>\n    {shown.map(r=><div key={r.id} className=\"grid grid-cols-1 md:grid-cols-3 gap-2\">\n      <label>Task<input className=\"name\" value={r.title} onChange={e=>update(r.id,{title:e.target.value})}/></label>\n      <button className=\"toggle\" onClick={()=>update(r.id,{done:!r.done})}>{r.done?\"Done\":\"Open\"}</button>\n      <button className=\"remove\" onClick={()=>remove(r.id)}>Delete</button>\n    </div>)}\n  </main>\n}",
-    "Read,Pay · Open 3",
-    "The rows are correct, but the summary overcounts. Derive it directly from the filtered list."
+    "const store = new Map();\nfunction App(){\n  const [rows,save]=React.useState([]);\n  const [id,next]=React.useState(1);\n  const [title,edit]=React.useState(\"\");\n  const [openOnly,filter]=React.useState(false);\n  function add(){\n    if(title.trim()===\"\"){return;}\n    save([...rows,{id:id,title:title.trim(),done:false}]);\n    next(id+1);\n    edit(\"\");\n  }\n  function update(id,changes){\n    save(rows.map(r=>r.id===id ? {...r,...changes} : r));\n  }\n  function remove(id){\n    save(rows.filter(r=>r.id!==id));\n  }\n  const open=rows.filter(r=>r.done===false);\n  const shown=openOnly ? open : rows;\n  function backup(){store.set(\"tasks\",JSON.stringify(rows));}\n  function reload(){\n    const saved=store.get(\"tasks\");\n    if(saved){save(JSON.parse(saved));}\n  }\n  return <main>\n    <h1>My board</h1>\n    <label>Title<input id=\"new\" value={title} onChange={e=>edit(e.target.value)}/></label>\n    <button id=\"add\" onClick={add}>Add</button>\n    <p id=\"count\">Done {rows.length}</p>\n    <button id=\"filter\" onClick={()=>filter(!openOnly)}>{openOnly?\"Show all\":\"Open only\"}</button>\n    <button id=\"save\" onClick={backup}>Save</button>\n    <button id=\"load\" onClick={reload}>Reload</button>\n    {shown.map(r=><div key={r.id} className=\"grid grid-cols-1 md:grid-cols-3 gap-2\">\n      <label>Task<input className=\"name\" value={r.title} onChange={e=>update(r.id,{title:e.target.value})}/></label>\n      <button className=\"toggle\" onClick={()=>update(r.id,{done:!r.done})}>{r.done?\"Done\":\"Open\"}</button>\n      <button className=\"remove\" onClick={()=>remove(r.id)}>Delete</button>\n    </div>)}\n  </main>\n}",
+    "Read,Pay · Done 2",
+    "The total now counts every row as finished. Check the done flag before including a task."
   ],
-  "tryIt": "Practice with the two rows added by the lab. Edit a title, mark one done and show only open rows. Save, remove a row, then click Reload.",
+  "tryIt": "Practice with the two rows added by the lab. Edit a title, mark one done and show only open rows. Save, remove a row, then click Reload. Change the summary from Done to Open and show the number still unfinished.",
   "tip": "When debugging, add two rows with the same title and make sure their IDs keep them independent.",
   "trap": "The open count changes with completion or deletion. It should not depend on whether completed rows are visible.",
   "prediction": [
@@ -1937,7 +2074,7 @@ panel({
   ],
   "starter": "const store = new Map();\nfunction App(){\n  const [rows,save]=React.useState([]);\n  const [id,next]=React.useState(1);\n  const [title,edit]=React.useState(\"\");\n  const [openOnly,filter]=React.useState(false);\n  function add(){\n    if(title.trim()===\"\"){return;}\n    save([{id:id,title:title.trim(),done:false}]);\n    next(id+1);\n    edit(\"\");\n  }\n  function update(id,changes){\n    save(rows.map(r=>r.id===id ? changes : r));\n  }\n  function remove(id){\n    save(rows.filter(r=>r.id===id));\n  }\n  const open=rows.filter(r=>r.done===true);\n  const shown=rows;\n  function backup(){store.set(\"tasks\",JSON.stringify(rows));}\n  function reload(){\n    const saved=store.get(\"tasks\");\n    if(saved){save([]);}\n  }\n  return <main>\n    <h1>My board</h1>\n    <label>Title<input id=\"new\" value={title} onChange={e=>edit(e.target.value)}/></label>\n    <button id=\"add\" onClick={add}>Add</button>\n    <p id=\"count\">Open {open.length}</p>\n    <button id=\"filter\" onClick={()=>filter(!openOnly)}>{openOnly?\"Show all\":\"Open only\"}</button>\n    <button id=\"save\" onClick={backup}>Save</button>\n    <button id=\"load\" onClick={reload}>Reload</button>\n    {shown.map(r=><div key={r.id} className=\"grid grid-cols-1 md:grid-cols-3 gap-2\">\n      <label>Task<input className=\"name\" value={r.title} onChange={e=>update(r.id,{title:e.target.value})}/></label>\n      <button className=\"toggle\" onClick={()=>update(r.id,{done:!r.done})}>{r.done?\"Done\":\"Open\"}</button>\n      <button className=\"remove\" onClick={()=>remove(r.id)}>Delete</button>\n    </div>)}\n  </main>\n}",
   "change": "Fix the board. Add must preserve earlier rows. An edit or toggle must keep the row id and untouched fields. Count and filter unfinished items. Delete only the selected id. Save and Reload must restore the saved list. Keep the supplied controls and their IDs.",
-  "hint": "Follow the event from its button to the handler. Check spread, comparison operators, the filtered list and the saved JSON. Run the tests again after each fix.",
+  "hint": "Follow the event from its button to the handler. Check spread, comparison operators, the filtered list and the saved JSON. Run the tests again after each fix. The challenge counter needs Open followed by the number of unfinished tasks.",
   "lab": {
     "kind": "react",
     "cases": [

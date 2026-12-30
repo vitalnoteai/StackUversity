@@ -30,6 +30,9 @@
 .practical-page .practical-lab,.practical-page .field-extension{margin-top:14px}
 .practical-page .celebration .link{margin:10px}
 .practical-page .celebration .steps{text-align:left}
+.earlier{margin:12px 0 20px}
+.earlier .link{min-height:42px;white-space:normal;text-align:left}
+.earlier .basics{max-width:52rem;min-width:0;margin:8px 0 18px}
 .project-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .project-actions :is(small,.lab){width:100%}
 .project-actions .lab .webframe{min-height:440px}

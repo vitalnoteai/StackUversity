@@ -23,7 +23,7 @@ async function run(l,source,mode){
    const {ok,message}=inspectPanel(l,source,mode==="challenge");
    return ok?success:message;
  }
- if(lab.kind==="ts"||lab.kind==="react")source=compile(source,lab.kind==="react",library);
+ if(lab.kind==="ts"||lab.kind==="react")source=compile(source,lab.kind==="react",library,mode==="challenge"?l.key:undefined);
  if(["html","react","inventory"].includes(lab.kind)){
     const html=pageProgram(lab,source,mode,lab.kind==="inventory"?read("public/sql/sql-asm.js"):runtime);
     let finish;
@@ -66,6 +66,8 @@ for (const name of names){
    for (const prop of ["title","goal","why","tryIt","tip","trap","starter","change","hint","output"]) assert(l[prop]?.trim(),l.key+" "+prop);
    assert(l.parts.length>=2&&l.parts.every(x=>x.length===3&&x.every(v=>v.trim())),l.key);
    assert(l.compare.every(v=>v.trim())&&l.compare[0]!==example(l),l.key);
+   assert.notEqual(l.compare[1],l.output,l.key+" unchanged result");
+   assert(l.prediction.every(v=>v.trim())&&! [example(l),l.compare[0]].includes(l.prediction[0]),l.key+" prediction must be fresh");
    assert(correct(l.prediction,l.prediction[2])&&!correct(l.prediction,"")&&!correct(l.prediction,"!not the result!"),l.key);
    if(board){
      for (const input of [lab.initial,lab.changed,lab.question,lab.start,solutions[l.key]]){
@@ -76,12 +78,23 @@ for (const name of names){
      assert.notEqual(lab.run(lab.initial,0),lab.run(lab.changed,0),l.key+" comparison does not demonstrate an effect");
      const prediction=lab.run(lab.question,0);
      assert(l.prediction.slice(2).some(a=>prediction.toLowerCase().includes(a.toLowerCase())),l.key+" prediction: "+prediction);
-   }else assert(lab.cases.length,l.key);
+   }else assert(lab.cases.length>=2,l.key+" requires multiple test cases");
    await check("example",board?lab.initial:example(l),l.output);
    await check("comparison",board?lab.changed:l.compare[0],l.compare[1]);
    await check("solution",solutions[l.key],success,"challenge");
+   await check("copied example",board?lab.initial:example(l),undefined,"challenge");
+   await check("copied comparison",board?lab.changed:l.compare[0],undefined,"challenge");
    await check("unchanged starter",board?lab.start:l.starter,undefined,"challenge");
-   await check("constant",board?lab.initial:lab.kind==="python"?"print("+JSON.stringify(lab.cases[0].want)+")":"console.log("+JSON.stringify(lab.cases[0].want)+")",undefined,"challenge");
+   if(!board)await check("constant",lab.kind==="python"?"print("+JSON.stringify(lab.cases[0].want)+")":"console.log("+JSON.stringify(lab.cases[0].want)+")",undefined,"challenge");
+   if(lab.kind==="ts") {
+     const invalid={
+       "ts-field":"function increase(n:any):any{return n+1}",
+       "ts-object":"type Task={done:boolean};function finished(t:Task){return t.done}",
+       "record-fields":"type Entry={id:any,label:string,done:boolean};function create(id:number,label:string):Entry{return {id,label:label.trim(),done:false}}"
+     };
+     assert(invalid[l.key],l.key+" missing a type regression test");
+     await check("wrong signature",invalid[l.key],undefined,"challenge");
+   }
    if(!board&&l.prediction[1].startsWith("What does this display?"))await check("prediction",l.prediction[0],l.prediction[2]);
    n++;
  }

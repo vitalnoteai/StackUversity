@@ -6,6 +6,7 @@ import {desktop} from "./desktop.ts";
 import {automation} from "./automation.ts";
 import {portfolio} from "./portfolio.ts";
 import {tasks} from "./tasks.ts";
+import {exchange} from "./exchange.ts";
 import {stock} from "./stock.ts";
 import {containers} from "./containers.ts";
 import {languages} from "./languages.ts";
@@ -37,7 +38,7 @@ export const modules:Module[][]=[
   [...reports,...desktop,...automation],
   portfolio,
   tasks,
-  [...stock,...postgres,...api,...containers,...languages,...inventory],
+  [...stock,...exchange,...postgres,...api,...containers,...languages,...inventory],
   [...accounts,...schedule,...booking],
   [...catalog,...payments],
   [...messaging,...chat],
@@ -63,6 +64,10 @@ export function compilePath(paths:Module[][]):Step[]{
  return result;
 }
 export const course=compilePath(modules);
+const byKey = new Map(course.map(n=>[n.lesson?.key??n.id,n]));
+export function prerequisites(step: Step):Step[] {
+  return step.lesson?.needs.map(key=>byKey.get(key)!)??[];
+}
 export const tracks=projects.map((project,i)=>({...project,steps:course.filter(n=>n.si===i)}));
 export const toolIndex=(Object.keys(tools) as Tool[]).map(id=>({
   id,...tools[id],steps:course.filter(n=>n.lesson?.tool===id&&!n.lesson.project)

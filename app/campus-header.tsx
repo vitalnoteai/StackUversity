@@ -1,7 +1,7 @@
 import { useState,useEffect } from "react";
 import { BadgeCheck, FileDown, RefreshCw, ShieldCheck, X, Zap } from "lucide-react";
 import { ranks } from "../course/engine";
-import {download} from "./play";
+import {download} from "./download";
 import type {useLog} from "./sync";
 
 export type AccountProps = {
@@ -58,10 +58,7 @@ export function CampusHeader({account,name,settings,owner,state,go,route,due,xp,
                   key={r}
                   className={route === i ? "selected" : ""}
                   aria-current={route === i ? "page" : undefined}
-                  onClick={() => {
-                    navigate(i);
-                    
-                  }}
+                  onClick={() => navigate(i)}
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
                     <path d={routeGlyphs[i]} />

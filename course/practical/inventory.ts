@@ -59,9 +59,9 @@ export const inventory: Module[] = [
     "What value does the lookup return?",
     "4"
   ],
-  "starter": "let db = new SQL.Database();\ndb.run(\"CREATE TABLE stock(code TEXT PRIMARY KEY, qty INTEGER NOT NULL)\");\ndb.run(\"INSERT INTO stock VALUES ('Pen', 6), ('Bag', 3)\");\nfunction read(code) {\n  return 0;\n}",
-  "change": "Keep db and both records. Fix read(code) to return the numeric quantity for any existing code. A new product will also be checked.",
-  "hint": "Bind [code] to a single ? in the filter. Use the first cell in the query result.",
+  "starter": "let db = new SQL.Database();\ndb.run(\"CREATE TABLE inventory(sku TEXT PRIMARY KEY, units INTEGER NOT NULL)\");\ndb.run(\"INSERT INTO inventory VALUES ('Pen', 6), ('Bag', 3)\");\nfunction read(code) {\n  return 0;\n}",
+  "change": "Keep the supplied inventory table with its sku and units columns. Fix read(code) to return the numeric units for any known sku using a bound parameter. The tests add another item too.",
+  "hint": "Select units from inventory where sku matches your bound code. Read the first cell of the result.",
   "lab": {
     "kind": "inventory",
     "cases": [
@@ -78,7 +78,7 @@ export const inventory: Module[] = [
       {
         "before": "",
         "want": "11",
-        "after": "db.run(\"INSERT INTO stock VALUES ('Tea',11)\");return read(\"Tea\")"
+        "after": "db.run(\"INSERT INTO inventory VALUES ('Tea',11)\");return read(\"Tea\")"
       }
     ],
     "observe": "return document.body.textContent",
@@ -97,7 +97,7 @@ export const inventory: Module[] = [
   "tool": "sqlite",
   "title": "Avoid selling the last item twice",
   "goal": "Apply the quantity test and the update in one SQL statement.",
-  "why": "A second buyer might act between a separate check and write. Put the condition inside the update. Subtract only when enough units are still available. db.getRowsModified() reports how many rows the last change touched.",
+  "why": "A second buyer might act between a separate check and write. Put the condition inside the update. Subtract only when enough units are still available. db.getRowsModified() reports how many rows the last change touched. For a nonpositive sale, use an early return of 0 before running SQL.",
   "parts": [
     [
       "let db = new SQL.Database();\ndb.run(\"CREATE TABLE stock(code TEXT PRIMARY KEY, qty INTEGER NOT NULL)\");\ndb.run(\"INSERT INTO stock VALUES ('Pen', 6), ('Bag', 3)\");\nfunction read(code) {\n  return db.exec(\"SELECT qty FROM stock WHERE code = ?\", [code])[0].values[0][0];\n}\n",
@@ -136,7 +136,7 @@ export const inventory: Module[] = [
     "3",
     "The request exceeds current stock. No update runs, so all three remain."
   ],
-  "tryIt": "Try selling all three. Then sell one more in a second call. Check the remaining stock.",
+  "tryIt": "Try selling all three. Then sell one more in a second call. Check the remaining stock. Add if (amount <= 0) return 0; at the start of sell, and try a negative sale.",
   "tip": "Keep the stock test in the write even if a screen already checked availability.",
   "trap": "The >= sign allows an exact sale. A strict > would prevent selling the last item.",
   "prediction": [
@@ -145,7 +145,7 @@ export const inventory: Module[] = [
     "2"
   ],
   "starter": "let db = new SQL.Database();\ndb.run(\"CREATE TABLE stock(code TEXT PRIMARY KEY, qty INTEGER NOT NULL)\");\ndb.run(\"INSERT INTO stock VALUES ('Pen', 6), ('Bag', 3)\");\nfunction read(code) {\n  return db.exec(\"SELECT qty FROM stock WHERE code = ?\", [code])[0].values[0][0];\n}\nfunction sell(code, amount) {\n  db.run(\"UPDATE stock SET qty = qty - ?\", [amount]);\n  return db.getRowsModified();\n}",
-  "change": "Complete sell(code, amount). Decrease only the selected product when it has enough stock. Return the number of affected rows. All test requests here are positive whole numbers.",
+  "change": "Complete sell(code, amount). Decrease only the selected product when it has enough stock. Return the number of affected rows. Also reject a zero or negative amount by returning 0 before the update. This lab supplies whole numbers.",
   "hint": "Check both the requested code and the remaining quantity. The filter needs two more values.",
   "lab": {
     "kind": "inventory",
@@ -169,6 +169,12 @@ export const inventory: Module[] = [
         "before": "",
         "want": "0",
         "after": "return sell(\"Box\",1)"
+      },
+      {
+        "before": "",
+        "after": "return [sell(\"Pen\",-2),sell(\"Pen\",0),read(\"Pen\")]",
+        "want": "0,0,3",
+        "label": "Two invalid requests leave the earlier count untouched"
       }
     ],
     "observe": "return read(\"Bag\")",
@@ -177,7 +183,8 @@ export const inventory: Module[] = [
   "needs": [
     "sqlite-open",
     "sql-transaction"
-  ]
+  ],
+  "context": "Checks share a single database. Pen starts at six, Bag starts at three. A failed request should never change the stored count."
 },
 {
   "key": "sqlite-backup",
@@ -295,7 +302,7 @@ export const inventory: Module[] = [
     "6,3",
     "The sample delivery of two is now rejected. This rule wrongly blocks small valid deliveries."
   ],
-  "tryIt": "Run once to receive two pens. Try choosing Bag and entering 4. Click Receive, then try a fraction.",
+  "tryIt": "Run once to receive two pens. Try choosing Bag and entering 4. Click Receive, then try a fraction. Add a second limit with || n > 5. Try 5 and then 6 to see which is accepted.",
   "tip": "Check inputs at the service boundary too, even when the form has limits.",
   "trap": "The value \"2\" is text until converted. Checking the text directly with Number.isInteger would reject a good input.",
   "prediction": [
@@ -305,7 +312,7 @@ export const inventory: Module[] = [
     "No"
   ],
   "starter": "let db = new SQL.Database();\ndb.run(\"CREATE TABLE stock(code TEXT PRIMARY KEY, qty INTEGER NOT NULL)\");\ndb.run(\"INSERT INTO stock VALUES ('Pen', 6), ('Bag', 3)\");\nfunction read(code) {\n  return db.exec(\"SELECT qty FROM stock WHERE code = ?\", [code])[0].values[0][0];\n}\nconst byId = id => document.getElementById(id);\nfunction showStock() {\n  byId(\"stock\").textContent = read(\"Pen\") + \",\" + read(\"Bag\");\n}\nshowStock();\nbyId(\"receive\").onclick = () => {\n  showStock();\n};",
-  "change": "Wire Receive so only positive whole quantities add to the selected product. Use the supplied controls and showStock. Other buttons are for the next step.",
+  "change": "This desk accepts deliveries of one to ten units per click. Wire Receive to add only whole amounts in that range to the selected product. Use showStock after each valid change. Other buttons are for the next step.",
   "hint": "Convert the value first, return for bad quantities and bind the amount and selected code in the update.",
   "lab": {
     "kind": "inventory",
@@ -324,6 +331,18 @@ export const inventory: Module[] = [
         "before": "",
         "want": "8,8",
         "after": "for(const v of [\"-1\",\"0.25\",\"0\",\"\"]){await fill(one(\"#amount\"),v);await click(one(\"#receive\"))}return [read(\"Pen\"),read(\"Bag\")]"
+      },
+      {
+        "before": "",
+        "after": "await fill(one(\"#amount\"),\"11\");await click(one(\"#receive\"));return [read(\"Pen\"),read(\"Bag\")]",
+        "want": "8,8",
+        "label": "Oversized shipment rejected"
+      },
+      {
+        "before": "",
+        "after": "await fill(one(\"#amount\"),\"10\");await click(one(\"#receive\"));return [read(\"Pen\"),read(\"Bag\")]",
+        "want": "8,18",
+        "label": "Maximum valid delivery of ten bags"
       }
     ],
     "page": "<label>Product <select id=\"item\"><option>Pen</option><option>Bag</option></select></label>\n<label>Amount <input id=\"amount\" type=\"number\" value=\"2\"></label>\n<button id=\"receive\">Receive</button><button id=\"sell\">Sell</button>\n<button id=\"backup\">Back up</button><button id=\"restore\">Restore</button>\n<output id=\"stock\"></output>",

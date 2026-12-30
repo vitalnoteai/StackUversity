@@ -420,13 +420,13 @@ panel({
   "demo": [
     "reports · r3 · missing template",
     "reports",
-    "r2",
+    "r1",
     "10%"
   ],
   "compare": [
     3,
     "100%",
-    "Routing only a tenth of the requests back leaves the rest hitting the failed revision."
+    "All traffic now reaches r1. Although the server responds, export is still missing. Check that feature before selecting a recovery target."
   ],
   "practice": "Compare r1 and r2 under a full recovery. Why can a successful health check still leave export broken?",
   "tip": "Verify the customer action after recovery, then fix and retest the broken revision separately.",
@@ -435,11 +435,11 @@ panel({
     [
       "reports · r3 · missing template",
       "reports",
-      "r1",
+      "r3",
       "100%"
     ],
-    "What status does export return on r1?",
-    "404"
+    "Which status does the failing reports service return on r3?",
+    "503"
   ],
   "change": "Identify the relevant log. Restore the last known working revision for all reports traffic and preserve web at r2. Confirm both probes succeed.",
   "start": [
@@ -785,12 +785,12 @@ panel({
   "demo": [
     "reports · v3 · missing template",
     "kubectl scale deployment/reports --replicas=5",
-    "kubectl rollout status deployment/reports"
+    "kubectl rollout status deployment/web"
   ],
   "compare": [
     1,
     "kubectl rollout undo deployment/reports",
-    "The last revision used worker:v2. Rolling back the image fixes this failure while leaving the desired count alone."
+    "Undo restores the reports image. The follow-up checks web, so it gives no proof that reports is ready."
   ],
   "practice": "Undo the reports rollout, then try checking the status of web instead. Inspect the difference.",
   "tip": "Check the worker’s actual result after the rollout. Readiness is the first signal.",
@@ -798,11 +798,11 @@ panel({
   "predict": [
     [
       "reports · v3 · missing template",
-      "kubectl rollout undo deployment/reports",
+      "kubectl scale deployment/reports --replicas=4",
       "kubectl rollout status deployment/reports"
     ],
-    "Which image is restored?",
-    "worker:v2"
+    "Which image still fails when the same version is scaled?",
+    "worker:v3"
   ],
   "change": "Use the events to recover the broken reports deployment. Restore the previous image and check rollout status for reports. Keep the four requested workers.",
   "start": [
@@ -818,6 +818,7 @@ panel({
     "kube-scale",
     "cloud-recover"
   ],
+  "context": "The failing worker image is worker:v3. Version worker:v2 passed readiness checks.",
   "run": ([event,fix,probe])=>{
  if(!event.startsWith("reports"))return "Check the failed workload";
  if(fix.trim()!=="kubectl rollout undo deployment/reports")return "worker:v3 · readiness failed";

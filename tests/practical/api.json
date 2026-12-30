@@ -8,8 +8,8 @@
     "/items/1",
     "{\"qty\":4}"
   ],
-  "fastapi-path": "@app.get(\"/items/{item_id}\")\ndef item(item_id: int):\n    return item_id",
-  "fastapi-error": "@app.get(\"/items/{item_id}\")\ndef item(item_id: int):\n    product = lookup(item_id)\n    if product is None:\n        raise HTTPException(status_code=404, detail=\"Missing\")\n    return product",
+  "fastapi-path": "@app.get(\"/products/{product_id}\")\ndef item(product_id: int):\n    return product_id",
+  "fastapi-error": "@app.get(\"/items/{item_id}\")\ndef item(item_id: int):\n    product = lookup(item_id)\n    if product is None:\n        raise HTTPException(status_code=404, detail=\"Item missing\")\n    return product",
   "postman-send": [
     "Training",
     "GET",

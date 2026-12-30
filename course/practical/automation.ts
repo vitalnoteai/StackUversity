@@ -73,27 +73,32 @@ export const automation: Module[] = [
       {
         "before": "from pathlib import Path\nPath(\"tasks.csv\").write_text(\"name,state\\nPlan,open\\nRun,done\\nPay,open\")\noriginal = Path(\"tasks.csv\").read_text()",
         "want": "Plan\nPay\nTotal 2",
-        "after": "print(Path(\"open.txt\").read_text())\nassert Path(\"tasks.csv\").read_text() == original"
+        "after": "print(Path(\"open.txt\").read_text())\nassert Path(\"tasks.csv\").read_text() == original",
+        "label": "Read a mix of open and completed work"
       },
       {
         "before": "from pathlib import Path\nPath(\"tasks.csv\").write_text('name,state\\n\" Study, revise \",open\\nRead,open\\nRead,open')\noriginal = Path(\"tasks.csv\").read_text()",
         "want": "Study, revise\nRead\nRead\nTotal 3",
-        "after": "print(Path(\"open.txt\").read_text())\nassert Path(\"tasks.csv\").read_text() == original"
+        "after": "print(Path(\"open.txt\").read_text())\nassert Path(\"tasks.csv\").read_text() == original",
+        "label": "Keep quoted names, repeated tasks and their order"
       },
       {
         "before": "from pathlib import Path\nPath(\"tasks.csv\").write_text(\"name,state\")\noriginal = Path(\"tasks.csv\").read_text()",
         "want": "Total 0",
-        "after": "print(Path(\"open.txt\").read_text())\nassert Path(\"tasks.csv\").read_text() == original"
+        "after": "print(Path(\"open.txt\").read_text())\nassert Path(\"tasks.csv\").read_text() == original",
+        "label": "Handle a list without pending work"
       },
       {
         "before": "from pathlib import Path\nPath(\"tasks.csv\").write_text(\"\")\noriginal = Path(\"tasks.csv\").read_text()",
         "want": "Total 0",
-        "after": "print(Path(\"open.txt\").read_text())\nassert Path(\"tasks.csv\").read_text() == original"
+        "after": "print(Path(\"open.txt\").read_text())\nassert Path(\"tasks.csv\").read_text() == original",
+        "label": "Handle a file with no tasks"
       },
       {
         "before": "from pathlib import Path",
         "want": "No report",
-        "after": "print(Path(\"open.txt\").read_text())"
+        "after": "print(Path(\"open.txt\").read_text())",
+        "label": "Handle a missing file"
       }
     ],
     "setup": "from pathlib import Path\nPath(\"tasks.csv\").write_text(\"name,state\\nPlan,open\\nRun,done\\nPay,open\")",

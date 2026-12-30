@@ -12,6 +12,7 @@ export type Case = {
   after?: string;
   want: string;
   label?: string;
+  mustReject?: boolean; // Python regression case expects an AssertionError.
 };
 export type Code = {
   kind: Runtime;

@@ -103,11 +103,12 @@ panel({
   "fields": [
     [
       "First frame",
-      "An empty collection should still offer a visible first action.",
+      "An empty collection should still offer a visible first action. The rehearsal starts with examples. The release needs to work from an empty collection.",
       [
         "Empty + Add",
         "Blank canvas",
-        "Search only"
+        "Search only",
+        "Example rows + Add"
       ]
     ],
     [
@@ -130,7 +131,7 @@ panel({
     ]
   ],
   "demo": [
-    "Empty + Add",
+    "Example rows + Add",
     "List + search",
     "Dead end"
   ],
@@ -167,9 +168,9 @@ panel({
     "figma-component"
   ],
   "run": ([empty,list,recover])=>{
- if(empty!=="Empty + Add")return "Missing first action";
+ if(!empty.endsWith("+ Add"))return "Missing first action";
  if(list!=="List + search")return "Missing search after add";
- return recover==="Clear search"?"Added 2 → found 0 → restored 2":recover==="Dead end"?"Stuck at zero":"Records lost";
+ return recover==="Clear search"? (empty.startsWith("Example")?"Examples → found 0 → restored examples":"Added 2 → found 0 → restored 2"):recover==="Dead end"?"Stuck at zero":"Records lost";
 }
 }),
 panel({
@@ -203,12 +204,12 @@ panel({
   "demo": [
     "Store ID and label",
     "React form and list",
-    "ADD TEST FIND SHIP"
+    "ADD SHIP FIND TEST"
   ],
   "compare": [
     2,
-    "ADD FIND TEST SHIP",
-    "Testing before FIND exists cannot verify the promised search result."
+    "ADD FIND SHIP TEST",
+    "Moving FIND before SHIP includes search in the release. Verification still comes too late. Make sure the test passes before publishing."
   ],
   "practice": "Try placing SHIP before TEST. Remove the stable ID and consider how a later update could choose between identical labels.",
   "tip": "Keep the launch workflow small. Record a separate future ticket for any additional feature you want to add.",
@@ -242,7 +243,7 @@ panel({
  if(data==="Store label only")return "Missing ID";
  if(ui==="Unconnected mockup")return "Interface cannot save";
  const steps=order.trim().split(/\s+/);
- if(steps.join()!=="ADD,FIND,TEST,SHIP")return "Check dependencies · "+steps.join(" → ");
+ if(steps.indexOf("SHIP")<steps.indexOf("FIND"))return "Search missing in release"; if(steps.join()!=="ADD,FIND,TEST,SHIP")return "Check dependencies · "+steps.join(" → ");
  return "Store → Search → Verify → Release";
 }
 })
@@ -782,7 +783,7 @@ panel({
     "Which expected state is incorrect for the first row, Done or Open?",
     "Done"
   ],
-  "change": "Write a short purpose in your own words with the audience and action. Record the runnable launch filename, the steps that expose the duplicate problem, the expected pair of states and the session-only storage limit. Your text will be included in the handoff.",
+  "change": "Replace the sample recipe brief. Write a short purpose in your own words with the audience and action. Record the runnable launch filename, the steps that expose the duplicate problem, the expected pair of states and the session-only storage limit. Your text will be included in the handoff.",
   "start": [
     "",
     "",
@@ -805,6 +806,7 @@ panel({
  if(!steps.startsWith("Add two"))return "Reviewer needs duplicate labels";
  if(states!=="Open,Done")return "Incorrect first or second state · "+states;
  if(!limit.startsWith("Closing"))return "The demo has no shared account storage";
+ if(purpose.trim()==="Cooks can find a saved recipe.")return "Recipe example complete · use your own product purpose next";
  return "Handoff complete · index.html · Open,Done";
 }
 }),
@@ -813,7 +815,7 @@ panel({
   "tool": "vercel",
   "title": "Recover a preview after a failed change",
   "goal": "Run an acceptance check against the intended build and restore a working version.",
-  "why": "The training dashboard contains preview deployments v1, v2 and v3. Version one can search but has no finish button. Version two passed both search and the duplicate-label check. Version three broke the check by updating both matches. A recovery must restore the feature as well as the homepage.",
+  "why": "The training dashboard contains preview deployments v1, v2 and v3. Version one can search but has no finish button. Version two passed both search and the duplicate-label check. Version three broke the check by updating both matches. A recovery must restore the feature as well as the homepage. The later training release v4 repeats the v3 defect.",
   "fields": [
     [
       "Initial deployment",
@@ -821,7 +823,8 @@ panel({
       [
         "v1",
         "v2",
-        "v3"
+        "v3",
+        "v4"
       ]
     ],
     [
@@ -851,7 +854,7 @@ panel({
     ]
   ],
   "demo": [
-    "v3",
+    "v4",
     "Search and finish second duplicate",
     "Restore v1",
     "Preview"
@@ -859,7 +862,7 @@ panel({
   "compare": [
     2,
     "Restore v2",
-    "The earlier history matters. v1 loads but lacks the requested feature. Only v2 restores both behaviors."
+    "The old v1 homepage opens but predates the requested action. Restoring v2 gives both search and the row-specific control."
   ],
   "practice": "Start on v3. Try the homepage check and then the full reproduction. Compare restarting with restoring a previous version.",
   "tip": "Record the failing version, the restored version and a fresh verification result in the release notes.",
@@ -895,7 +898,7 @@ panel({
   "run": ([first,probe,action,env])=>{
  if(env!=="Preview")return "Choose a disposable preview";
  if(probe==="Home only")return "Home 200 · workflow unverified";
- const run=(v:string)=>v==="v1"?"No finish button":v==="v3"?"Done,Done":"Open,Done";
+ const run=(v:string)=>v==="v1"?"No finish button":v==="v3"||v==="v4"?"Done,Done":"Open,Done";
  const second=action.startsWith("Restore")?action.slice(-2):first;
  return first+" "+run(first)+" → "+second+" "+run(second);
 }

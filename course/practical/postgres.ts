@@ -111,19 +111,19 @@ export const postgres: Module[] = [
     "4"
   ],
   "starter": "ALTER TABLE items ADD COLUMN qty INTEGER DEFAULT 1;",
-  "change": "Add an integer column called qty to items. Make it required and initialize it to zero. Keep the existing items.",
-  "hint": "Each old row and each new default should use zero. Disallow null entries.",
+  "change": "Add an integer column called qty to items. Make it required and initialize it to two. Keep the existing items.",
+  "hint": "Each old row and each new default should use two. Disallow null entries.",
   "lab": {
     "kind": "pg",
     "cases": [
       {
         "before": "CREATE TABLE items(id INTEGER PRIMARY KEY, code TEXT NOT NULL);\nINSERT INTO items VALUES (1,'pen'),(2,'pad');",
-        "want": "pen\t0\npad\t0",
+        "want": "pen\t2\npad\t2",
         "after": "SELECT code, qty FROM items ORDER BY id;"
       },
       {
         "before": "CREATE TABLE items(id INTEGER PRIMARY KEY, code TEXT NOT NULL);\nINSERT INTO items VALUES (5,'pencil'),(7,'marker');",
-        "want": "pencil\t0\nmarker\t0\nnew\t0",
+        "want": "pencil\t2\nmarker\t2\nnew\t2",
         "after": "INSERT INTO items (id,code) VALUES (10,'new'); SELECT code,qty FROM items ORDER BY id;"
       },
       {

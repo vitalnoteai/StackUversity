@@ -1203,7 +1203,7 @@ export const reports: Module[] = [
     "Passed"
   ],
   "starter": "assert count([\"Task\"]) == 1",
-  "change": "Write an assertion that calls the supplied count function on an empty list and expects zero. Leave printing to the lab.",
+  "change": "Write an assertion that calls the supplied count function on an empty list and expects zero. Leave printing to the lab. The lab will also swap in a faulty counter. Your assertion must fail for that version.",
   "hint": "Empty brackets describe a list without entries.",
   "lab": {
     "kind": "python",
@@ -1212,6 +1212,20 @@ export const reports: Module[] = [
         "before": "seen = []\ndef count(rows):\n    seen.append(rows)\n    return len(rows)",
         "want": "[[]]",
         "after": "print(seen)"
+      },
+      {
+        "before": "def count(rows):\n    return 1",
+        "after": "",
+        "want": "Rejected the bad count",
+        "mustReject": true,
+        "label": "Detect a counter that returns one for an empty list"
+      },
+      {
+        "before": "def count(rows):\n    return -1",
+        "after": "",
+        "want": "Rejected the bad count",
+        "mustReject": true,
+        "label": "Detect a negative count"
       }
     ],
     "syntax": [

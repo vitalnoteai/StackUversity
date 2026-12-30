@@ -843,9 +843,9 @@ panel({
     "Correct reservations"
   ],
   "compare": [
-    2,
-    "Allows duplicates",
-    "The duplicate-booking test sees two reservations for one slot and fails."
+    1,
+    "- run: npm run build",
+    "Building alone never exercises the booking tests. The job no longer blocks a bad reservation rule."
   ],
   "practice": "Replace npm test with npm run build. Compare the results for the broken version, then restore the tests.",
   "tip": "Require the test job before merging and keep the failure visible in the logs.",
@@ -853,11 +853,11 @@ panel({
   "predict": [
     [
       "- run: npm ci",
-      "- run: npm test",
+      "- run: npm run build",
       "Allows duplicates"
     ],
-    "Is this pull request blocked or ready?",
-    "blocked"
+    "Is the booking rule tested or untested?",
+    "untested"
   ],
   "change": "Set up the install and test steps. Check the duplicate-booking change first. The simulation will repeat with the repaired version.",
   "start": [
@@ -875,6 +875,7 @@ panel({
     "npm-script",
     "unique-slot"
   ],
+  "context": "The supplied workflow has separate scripts for build and test. Only npm test checks reservations.",
   "run": ([install,check,rev],k)=>{
  if(!/^-\s+run:\s+npm ci$/.test(install.trim()))return "The locked dependencies are missing.";
  if(check.trim()==="- run: npm run build")return "Build only · untested";
@@ -991,12 +992,12 @@ panel({
   "demo": [
     "v3",
     "Restart",
-    "Health and booking"
+    "Health"
   ],
   "compare": [
     1,
     "Roll back to v2",
-    "The same probes now reach the last working release."
+    "The health probe reaches a ready revision. Run the booking probe too before considering recovery complete."
   ],
   "practice": "Compare v1 and v2 with health alone. Then repeat with the booking probe enabled.",
   "tip": "Keep database changes compatible with the version you may need to restore.",

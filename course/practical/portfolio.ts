@@ -399,6 +399,74 @@ panel({
   "needs": [
     "anchor"
   ]
+},
+{
+  "key": "keyboard-path",
+  "tool": "html",
+  "title": "Make a page usable by keyboard",
+  "goal": "Give the visitor a predictable way to reach links and buttons.",
+  "why": "With the basic controls in this exercise, Tab moves from one interactive element to the next in document order. Shift plus Tab moves back. An anchor with a destination and an enabled button are natural stops. A plain span just displays text. Press Enter on a link or Enter or Space on a button.",
+  "parts": [
+    [
+      "<a href=\"#work\" id=\"browse\">View work</a>\n",
+      "Link",
+      "A destination makes the link reachable. Its ID helps the practice inspector name this stop."
+    ],
+    [
+      "<section id=\"work\"><h2>Work</h2></section>\n",
+      "Content",
+      "Reading text is possible without making every paragraph a stop."
+    ],
+    [
+      "<button id=\"send\">Contact</button>",
+      "Action",
+      "The browser supplies focus and keyboard activation for a button. Keep the default focus outline visible."
+    ]
+  ],
+  "output": "browse → send",
+  "compare": [
+    "<a href=\"#work\" id=\"browse\">View work</a>\n<section id=\"work\"><h2>Work</h2></section>\n<span id=\"send\">Contact</span>",
+    "browse",
+    "Replacing a button with a plain text span removes the second keyboard stop."
+  ],
+  "tryIt": "Run the page, then Tab through the preview. Reverse the order of the link and button. Add a text input with a label and compare the inspector’s list.",
+  "tip": "Test without a mouse. Look for a visible outline as you move and avoid changing the natural order with positive tabindex values.",
+  "trap": "A styled span may look like a button while offering no keyboard action.",
+  "prediction": [
+    "<button id=\"save\">Save</button>\n<span>Details</span>\n<a id=\"help\" href=\"#tips\">Help</a>",
+    "Which control ID comes immediately after save in the Tab order?",
+    "help"
+  ],
+  "starter": "<span id=\"work\">Projects</span>\n<section id=\"samples\">My examples</section>\n<span id=\"mail\">Ask</span>",
+  "change": "Place a link labeled Projects (id work, href #samples) before an enabled button labeled Ask (id mail). Keep the samples section. Use native elements in this order, with no custom tabindex.",
+  "hint": "Turn the first span into a destination link and the second into a button. Keep their IDs.",
+  "lab": {
+    "kind": "html",
+    "cases": [
+      {
+        "before": "",
+        "want": "work → mail",
+        "after": "return all('a[href],input,button,[tabindex]').filter(e=>!e.disabled && e.tabIndex>=0).map(e=>e.id).join(\" → \") || \"No stops\""
+      },
+      {
+        "before": "",
+        "want": "Projects · Ask",
+        "after": "const a=one('a#work[href=\"#samples\"]'),b=one('button#mail');if(!one(\"#samples\")||one('[tabindex]'))return 'Check the target and native order';return text(a)+\" · \"+text(b)"
+      },
+      {
+        "before": "",
+        "want": "work → mail",
+        "after": "const visible=e=>!e.closest('[inert],[hidden]')&&!e.disabled&&e.tabIndex===0&&getComputedStyle(e).visibility!==\"hidden\"&&getComputedStyle(e).display!==\"none\";return all(\"a[href],button\").filter(visible).map(e=>e.id).join(\" → \")",
+        "label": "Both keyboard stops must be visible and enabled"
+      }
+    ],
+    "observe": "return all('a[href],input,button,[tabindex]').filter(e=>!e.disabled && e.tabIndex>=0).map(e=>e.id).join(\" → \") || \"No stops\"",
+    "support": "The inspector checks the native order and enabled controls. Use Tab in the preview to test real keyboard focus."
+  },
+  "needs": [
+    "label-input",
+    "anchor"
+  ]
 }
 ]},
   {chapter: "Style and inspect the portfolio", lessons: [
@@ -550,6 +618,73 @@ panel({
   },
   "needs": [
     "css-rule"
+  ]
+},
+{
+  "key": "text-contrast",
+  "tool": "css",
+  "title": "Check contrast instead of guessing",
+  "goal": "Choose text and background colors that keep a message easy to read.",
+  "why": "Contrast compares the brightness of text with its background. The inspector calculates a ratio for two solid colors. A larger ratio means greater contrast. For this exercise aim for at least 4.5 to 1 for regular text. Padding adds space inside the card without changing that ratio.",
+  "parts": [
+    [
+      "<style>\n.card {\n",
+      "Select",
+      "The dot applies this rule to the element with class card."
+    ],
+    [
+      "  color: black;\n  background-color: white;\n",
+      "Color pair",
+      "The foreground and background must be considered together. Black on white has the largest contrast."
+    ],
+    [
+      "  padding: 12px;\n}\n</style>\n",
+      "Breathing room",
+      "Padding places twelve pixels between the text and card edge."
+    ],
+    [
+      "<p class=\"card\">My work</p>",
+      "Check",
+      "Read the measured result alongside the preview."
+    ]
+  ],
+  "output": "21.0 to 1",
+  "compare": [
+    "<style>\n.card {\n  color: silver;\n  background-color: white;\n  padding: 12px;\n}\n</style>\n<p class=\"card\">My work</p>",
+    "1.8 to 1",
+    "Silver on white is difficult to read. The same spacing cannot compensate for low contrast."
+  ],
+  "tryIt": "Try navy on white, then white on navy. Compare the readings. Increase padding to 16px and confirm that the ratio stays the same.",
+  "tip": "Check link and button states too. Use labels and shape in addition to color when conveying status.",
+  "trap": "Larger spacing helps layout but cannot fix two colors with almost the same brightness.",
+  "prediction": [
+    "This card has a contrast ratio of 2.2 to 1. Our target is at least 4.5 to 1.",
+    "Does it meet the target? Enter yes or no.",
+    "no",
+    "No"
+  ],
+  "starter": "<style>.card { color: silver; background-color: white; padding: 8px; }</style>\n<p class=\"card\">New work</p>",
+  "change": "Restyle the card with white text on navy and 16px of padding. Keep the label New work. Confirm the measured ratio reaches the target.",
+  "hint": "Set color and background-color separately. Padding needs the px unit.",
+  "lab": {
+    "kind": "html",
+    "cases": [
+      {
+        "before": "",
+        "want": "New work · rgb(255, 255, 255) · rgb(0, 0, 128) · 16px",
+        "after": "const card=one(\".card\"),c=getComputedStyle(card);return [text(card),c.color,c.backgroundColor,c.paddingTop].join(\" · \")"
+      },
+      {
+        "before": "",
+        "want": "16.0 to 1",
+        "after": "const c=getComputedStyle(one(\".card\"));const channels=s=>s.match(/\\d+/g).slice(0,3).map(Number);const luminance=s=>channels(s).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((v,x,i)=>v+x*[.2126,.7152,.0722][i],0);const a=luminance(c.color),b=luminance(c.backgroundColor);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);return ratio.toFixed(1)+\" to 1\""
+      }
+    ],
+    "observe": "const c=getComputedStyle(one(\".card\"));const channels=s=>s.match(/\\d+/g).slice(0,3).map(Number);const luminance=s=>channels(s).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((v,x,i)=>v+x*[.2126,.7152,.0722][i],0);const a=luminance(c.color),b=luminance(c.backgroundColor);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);return ratio.toFixed(1)+\" to 1\"",
+    "support": "The local inspector computes the ratio for this card’s explicit, solid foreground and background colors."
+  },
+  "needs": [
+    "css-class"
   ]
 },
 {
@@ -820,8 +955,8 @@ panel({
   ],
   "compare": [
     1,
-    "/theme.css",
-    "The extra s in the first request produced a missing file."
+    "/index.html",
+    "There is an index.html file at this path but no themes.css. A fresh request for the available page succeeds."
   ],
   "practice": "Switch to Elements. Return to Network, reload the main page and check its status.",
   "tip": "Check the requested path letter by letter against the saved file.",
@@ -829,11 +964,11 @@ panel({
   "predict": [
     [
       "Network",
-      "/index.html",
-      "Reload"
+      "/theme.css",
+      "No request"
     ],
-    "Which numeric status is recorded?",
-    "200"
+    "Before reloading, does this empty Network recording show a status or No entries?",
+    "No entries"
   ],
   "change": "Verify that the saved stylesheet loads successfully. Record a fresh request in Network.",
   "start": [
@@ -848,6 +983,7 @@ panel({
   "needs": [
     "devtools-style"
   ],
+  "context": "The only files on this practice site are /index.html and /theme.css. Recording begins with No entries until you reload.",
   "run": ([panel,path,op])=>panel!=="Network"?"Page structure":op!=="Reload"?"No entries":path+" · "+(path==="/themes.css"?"404":"200")
 })
 ]},
@@ -1316,24 +1452,24 @@ panel({
     "true"
   ],
   "starter": "<label for=\"q\">Name</label><input id=\"q\">\n<button>Check</button><p id=\"note\"></p>\n<script>\nfunction checkName(){\n  const name = document.querySelector(\"#q\").value;\n  const note = document.querySelector(\"#note\");\n  if (name === \"\") { note.textContent = \"Required\"; return; }\n  note.textContent = \"Hi \" + name;\n}\ndocument.querySelector(\"button\").addEventListener(\"click\",checkName);\n</script>",
-  "change": "Clean the entered name before testing it. Show Required for whitespace alone, or Hi followed by one space and the trimmed name.",
+  "change": "Clean the entered name before testing it. Show Enter name for whitespace alone, or Welcome followed by one space and the trimmed name.",
   "hint": "Clean the value before using it in either branch.",
   "lab": {
     "kind": "html",
     "cases": [
       {
         "before": "",
-        "want": "Required",
+        "want": "Enter name",
         "after": "await fill(one(\"input\"),\"   \");await click(one(\"button\"));return text(one(\"#note\"))"
       },
       {
         "before": "",
-        "want": "Hi June",
+        "want": "Welcome June",
         "after": "await fill(one(\"input\"),\"  June \");await click(one(\"button\"));return text(one(\"#note\"))"
       },
       {
         "before": "",
-        "want": "Hi Pat",
+        "want": "Welcome Pat",
         "after": "await fill(one(\"input\"),\"Pat\");await click(one(\"button\"));return text(one(\"#note\"))"
       }
     ],
@@ -1385,9 +1521,9 @@ panel({
     "index.html"
   ],
   "compare": [
-    0,
-    "gallery",
-    "The preview shows the branch you selected. Production still shows the earlier heading."
+    2,
+    "missing.html",
+    "Even the correct branch cannot build if the entry page is missing."
   ],
   "practice": "Preview gallery. Try the missing entry, then restore index.html and check the result.",
   "tip": "Review the branch name and the preview address together.",
@@ -1395,11 +1531,11 @@ panel({
   "predict": [
     [
       "gallery",
-      "Preview",
+      "Production",
       "index.html"
     ],
-    "What heading remains in production?",
-    "Original"
+    "What heading appears in the simulated production copy after publishing this branch?",
+    "Gallery"
   ],
   "change": "Build the gallery branch as a preview using the correct entry file. Keep production unchanged.",
   "start": [
@@ -1416,6 +1552,7 @@ panel({
     "github-pr",
     "devtools-request"
   ],
+  "context": "The main branch shows Original and gallery shows Gallery. Builds require index.html. This local simulation does not deploy anything.",
   "run": ([branch,target,entry],k)=>{if(entry!=="index.html")return "Build error · entry missing";const title=branch==="main"?"Original":k?"Latest":"Gallery";return "Preview · "+(target==="Preview"?title:"none")+"\nProduction · "+(target==="Production"?title:"Original")}
 }),
 panel({
@@ -1466,11 +1603,11 @@ panel({
   "trap": "Changing the branch and the root at once makes the cause hard to isolate.",
   "predict": [
     [
-      "public-site",
-      ".",
-      "Preview"
+      "team-site",
+      "site",
+      "Inspect only"
     ],
-    "Which entry is reported missing?",
+    "Which entry filename is missing under this root?",
     "index.html"
   ],
   "change": "Fix the root for team-site and build its preview.",
@@ -1486,6 +1623,7 @@ panel({
   "needs": [
     "preview-site"
   ],
+  "context": "public-site contains site/index.html. team-site contains web/index.html. A wrong root reports the missing entry page.",
   "run": ([repo,root,op])=>(repo==="public-site"?"site":"web")!==root?"Missing index.html":op+" · "+repo+"/"+root+"/index.html"
 })
 ]},
@@ -1543,7 +1681,7 @@ panel({
     "Gallery"
   ],
   "starter": "<style>\n.tiles { display: grid; grid-template-columns: 1fr; gap: 16px; }\n</style>\n<main>\n  <h1>Your name</h1>\n  <a href=\"#\">Projects</a>\n  <section id=\"projects\">\n    <h2>Projects</h2>\n    <div class=\"tiles\"></div>\n  </section>\n  <button>Contact</button><p id=\"status\">Ready</p>\n</main>\n<script>\nfunction contact() {\n}\n</script>",
-  "change": "Replace Your name with a display name. Link Projects to the projects section. In .tiles add at least two different project titles, each in a paragraph. Use one equal share by default and two equal shares starting at 800px. Contact must change the status from Ready to Available when clicked.",
+  "change": "Replace Your name with a display name. Link Projects to the projects section. In .tiles add at least two different project titles, each in a paragraph. Use one equal share by default and two equal shares starting at 800px. Contact must change the status from Ready to Available when clicked. Use a native destination link and an enabled button, in that order, so a keyboard visitor can reach both.",
   "hint": "Check the href, card paragraphs and media rule. Give the button a click listener and update #status inside its function.",
   "lab": {
     "kind": "html",
@@ -1551,32 +1689,44 @@ panel({
       {
         "before": "",
         "want": "Named portfolio",
-        "after": "const h=text(one(\"main h1\"));return h&&h!==\"Your name\"?\"Named portfolio\":\"Choose a heading\""
+        "after": "const h=text(one(\"main h1\"));return h&&h!==\"Your name\"?\"Named portfolio\":\"Choose a heading\"",
+        "label": "Name the page inside main"
       },
       {
         "before": "",
         "want": "#projects · Projects",
-        "after": "return one(\"main a\")?.getAttribute(\"href\")+\" · \"+text(one(\"section#projects h2\"))"
+        "after": "return one(\"main a\")?.getAttribute(\"href\")+\" · \"+text(one(\"section#projects h2\"))",
+        "label": "Link the projects section"
       },
       {
         "before": "",
         "want": "Two or more projects",
-        "after": "return new Set(all(\"#projects .tiles > p\").map(text).filter(Boolean)).size>1?\"Two or more projects\":\"Name two projects\""
+        "after": "return new Set(all(\"#projects .tiles > p\").map(text).filter(Boolean)).size>1?\"Two or more projects\":\"Name two projects\"",
+        "label": "List different projects"
       },
       {
         "before": "",
         "want": "grid · 1fr · 1fr 1fr",
-        "after": "const rules=Array.from(document.styleSheets).flatMap(s=>[...s.cssRules]);const r=rules.find(r=>r.selectorText===\".tiles\"),m=rules.find(r=>r.media?.mediaText.replace(/\\s/g,\"\")===\"(min-width:800px)\");return [r.style.display,r.style.getPropertyValue(\"grid-template-columns\"),[...m.cssRules].find(r=>r.selectorText===\".tiles\").style.getPropertyValue(\"grid-template-columns\")].join(\" · \")"
+        "after": "const rules=Array.from(document.styleSheets).flatMap(s=>[...s.cssRules]);const r=rules.find(r=>r.selectorText===\".tiles\"),m=rules.find(r=>r.media?.mediaText.replace(/\\s/g,\"\")===\"(min-width:800px)\");return [r.style.display,r.style.getPropertyValue(\"grid-template-columns\"),[...m.cssRules].find(r=>r.selectorText===\".tiles\").style.getPropertyValue(\"grid-template-columns\")].join(\" · \")",
+        "label": "Switch from one to two columns at 800px"
       },
       {
         "before": "",
         "want": "Contact · Ready",
-        "after": "return text(one(\"button\"))+\" · \"+text(one(\"#status\"))"
+        "after": "return text(one(\"button\"))+\" · \"+text(one(\"#status\"))",
+        "label": "Show a Contact control and initial status"
+      },
+      {
+        "want": "Projects → Contact",
+        "before": "",
+        "after": "const visible=e=>!e.closest('[inert],[hidden]')&&!e.disabled&&e.tabIndex===0&&getComputedStyle(e).visibility!==\"hidden\"&&getComputedStyle(e).display!==\"none\";return all(\"main a[href],main button\").filter(visible).map(text).join(\" → \")",
+        "label": "Check native keyboard stops"
       },
       {
         "before": "",
         "want": "Available",
-        "after": "await click(one(\"button\"));return text(one(\"#status\"))"
+        "after": "await click(one(\"button\"));return text(one(\"#status\"))",
+        "label": "Activate the button"
       }
     ],
     "observe": "await click(one(\"button\"));return text(one(\"h1\"))+\" · \"+all(\".tiles p\").map(text).join(\", \")+\" · \"+text(one(\"#status\"))"
@@ -1587,7 +1737,9 @@ panel({
     "breakpoint",
     "click",
     "form-feedback",
-    "vercel-root"
+    "vercel-root",
+    "keyboard-path",
+    "text-contrast"
   ],
   "project": true
 }

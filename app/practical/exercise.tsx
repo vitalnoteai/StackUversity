@@ -7,7 +7,7 @@ import { Output } from "../primer";
 import { Rich } from "../teaching";
 import { languages, runLab } from "./runtime";
 import {nativeFile} from "../../course/practical/native-file";
-import { download } from "../play";
+import { download } from "../download";
 
 export function Supplied({title,value}:{title:string;value:string}){
   return value.length>250||value.split("\n").length>5?

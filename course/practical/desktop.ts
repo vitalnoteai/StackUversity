@@ -511,7 +511,8 @@ panel({
       "Choose a sample regular file whose owner is ari.",
       [
         "tasks.txt",
-        "run.sh"
+        "run.sh",
+        "draft.txt"
       ]
     ],
     [
@@ -533,11 +534,11 @@ panel({
   "trap": "The first dash is the file type, so begin counting rights after it.",
   "predict": [
     [
-      "tasks.txt",
-      "ls -l tasks.txt"
+      "draft.txt",
+      "ls -l draft.txt"
     ],
-    "Which three characters show the owner’s rights?",
-    "rw-"
+    "Which three characters describe the owner rights on the read-only draft?",
+    "r--"
   ],
   "change": "Choose run.sh and request its long listing to see which rights are set.",
   "start": [
@@ -552,7 +553,8 @@ panel({
   "needs": [
     "terminal-ls"
   ],
-  "run": ([name,cmd],k)=>{const s=cmd.trim().replace(/\s+/g," ");return s==="ls "+name?name:s==="ls -l "+name?(name==="tasks.txt"?"-rw-r-----":k?"-rwx------":"-rwxr-x---")+" ari "+name:"Check the file and the ls options."}
+  "context": "The training files have different owners’ rights. tasks.txt permits reading and writing, run.sh also permits execution and draft.txt is read-only for the owner. A dash means a right is missing.",
+  "run": ([name,cmd],k)=>{const s=cmd.trim().replace(/\s+/g," ");return s==="ls "+name?name:s==="ls -l "+name?(name==="draft.txt"?"-r--------":name==="tasks.txt"?"-rw-r-----":k?"-rwx------":"-rwxr-x---")+" ari "+name:"Check the file and the ls options."}
 }),
 panel({
   "key": "linux-mode",
@@ -588,10 +590,10 @@ panel({
   "trap": "The permission to read a file does not automatically allow running it.",
   "predict": [
     [
-      "report.sh",
-      "chmod u-x report.sh"
+      "check.sh",
+      "chmod u-x check.sh"
     ],
-    "What are the three owner characters afterward?",
+    "After removing only the owner’s execute permission, what are the three owner characters?",
     "rw-"
   ],
   "change": "Make check.sh executable for its owner. Preserve all other rights.",
@@ -607,6 +609,7 @@ panel({
   "needs": [
     "linux-permissions"
   ],
+  "context": "The owner begins with read and write permissions on both files. Neither is executable.",
   "run": ([name,cmd],k)=>{const [a,b,c,d]=cmd.trim().split(/\s+/);if(a!=="chmod"||!["u+x","u-x"].includes(b)||c!==name||d)return "Check the chmod operation and file.";return "-rw"+(b==="u+x"?"x":"-")+(k?"------":"r-----")+" "+name}
 }),
 panel({
@@ -702,11 +705,11 @@ panel({
   "trap": "The lowercase l in -l can look like a one.",
   "predict": [
     [
-      "cat first.txt",
+      "cat next.txt",
       "| wc -w"
     ],
     "How many words does this report?",
-    "3"
+    "4"
   ],
   "change": "Count the complete lines in next.txt.",
   "start": [
@@ -822,11 +825,11 @@ panel({
   "trap": "Measure-Object without the same option can report a different unit.",
   "predict": [
     [
-      "Get-Content jobs.txt",
+      "Get-Content notes.txt",
       "| Measure-Object -Word"
     ],
     "What is the numeric word count?",
-    "3"
+    "4"
   ],
   "change": "Count the lines in notes.txt with a two-command pipeline.",
   "start": [
@@ -1065,9 +1068,9 @@ panel({
   "predict": [
     [
       "shop",
-      "python -m pip show labels"
+      "python -m pip show totals"
     ],
-    "Which version of labels does shop use?",
+    "Which version of totals does shop report?",
     "1.0"
   ],
   "change": "Inspect the installed totals package in report. The version may change.",
@@ -1083,6 +1086,7 @@ panel({
   "needs": [
     "pip-add"
   ],
+  "context": "The training project report has labels 1.4 and totals 2.0. The shop environment uses version 1.0 of each package.",
   "run": ([env,cmd],k)=>{const m=/^python\s+-m\s+pip\s+show\s+(labels|totals)$/.exec(cmd.trim());return m?"Name "+m[1]+"\nVersion "+(env==="shop"?"1.0":m[1]==="labels"?"1.4":k?"2.1":"2.0")+"\nLocation "+env+"/.venv":"Use the inspection command."}
 }),
 panel({
@@ -1090,7 +1094,7 @@ panel({
   "tool": "pytest",
   "title": "Run one test file",
   "goal": "Run only the checks you are investigating.",
-  "why": "A test runner finds test functions in a named file. python -m pytest runs pytest through the active Python. Add a file name after pytest to narrow the run. The last line summarizes pass and failure counts.",
+  "why": "A test runner finds test functions in a named file. python -m pytest runs pytest through the active Python. Add a file name after pytest to narrow the run. The last line summarizes pass and failure counts. If the folder has no tests, our practice runner reports No tests collected.",
   "fields": [
     [
       "Working directory",
@@ -1119,11 +1123,11 @@ panel({
   "trap": "No tests collected means there is no passing evidence.",
   "predict": [
     [
-      "report",
+      "empty",
       "python -m pytest"
     ],
-    "How many failures appear? Enter just the number.",
-    "1"
+    "The current folder contains no tests. Enter the message the runner shows.",
+    "No tests collected"
   ],
   "change": "Run just the weekly test file from report. A correctly targeted run can reveal a failing test.",
   "start": [
@@ -1139,6 +1143,7 @@ panel({
     "pip-add",
     "pytest-discovery"
   ],
+  "context": "The report folder has two passing daily tests and two weekly tests, one passing and one failing. The empty folder contains no tests.",
   "run": ([folder,cmd],k)=>{const m=/^python\s+-m\s+pytest(?:\s+test_(daily|weekly)\.py)?$/.exec(cmd.trim());if(!m)return "Check invocation";if(folder!=="report")return "No tests collected";const daily=m[1]!=="weekly"?2:0,weekly=m[1]!=="daily";return daily+(weekly?1+k:0)+" passed, "+(weekly&&!k?1:0)+" failed"}
 })
 ]},
@@ -1170,8 +1175,8 @@ panel({
   ],
   "compare": [
     1,
-    "git add report.py\ngit status",
-    "The selected version moves to Staged. The other edit stays in the working tree."
+    "git add .\ngit status",
+    "The dot stages all current changes. The second file is now included too. Use a single filename when a change needs to stay separate."
   ],
   "practice": "Change the first command to git add . to stage every edit. Compare with staging a single file.",
   "tip": "Use git diff --staged to review what will enter the commit. The lab marks file versions after @.",
@@ -1179,10 +1184,10 @@ panel({
   "predict": [
     [
       "No files staged",
-      "git add report.py\ngit status"
+      "git status"
     ],
-    "Which file is staged? Enter its name.",
-    "report.py"
+    "With no add operation, what appears after Staged? Enter a file name or none.",
+    "none"
   ],
   "change": "Stage only report.py from a fresh starting point. Run git status. Leave any other changes unstaged.",
   "start": [
@@ -1198,6 +1203,7 @@ panel({
     "terminal-ls",
     "vscode-save"
   ],
+  "context": "Fresh sessions start with two unstaged changes, notes.md and report.py. The summary prints none for empty sections. In this lab git add . selects all changed files.",
   "run": (v,k)=>v[0]!=="No files staged"?"Choose the fresh starting point for this task.":repository(v,k)
 }),
 panel({
@@ -1416,15 +1422,15 @@ panel({
   ],
   "demo": [
     "weekly-fix",
-    "Message only",
-    "Run checks"
+    "Add empty-input test",
+    "Skip checks"
   ],
   "compare": [
-    1,
-    "Add empty-input test",
-    "The requested behavior is now exercised on the correct revision."
+    0,
+    "unrelated",
+    "Changing the wrong branch leaves the original pull request unchanged. Even on the correct branch the untested work still needs checks."
   ],
-  "practice": "Push a corrected change to the unrelated branch. Observe why the requested change still appears missing.",
+  "practice": "Add the requested test on the active branch and run checks. Compare the result after changing only the branch.",
   "tip": "Link the exact test to the comment when explaining the revision.",
   "trap": "A green check on a different commit gives no evidence about this one.",
   "predict": [

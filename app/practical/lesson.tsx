@@ -11,8 +11,33 @@ import { Supplied, Exercise, exportWork, type Work } from "./exercise";
 import {personalize, notes} from "../../course/practical/handoff";
 import {ProjectActions} from "./project";
 import { Transfer } from "./transfer";
+import { prerequisites } from "../../course/practical/index";
 
 type Props={node:Step;log:Log;save:Save;exit:()=>void;next:()=>void;review?:number;preview?:boolean};
+function EarlierLessons({node}:{node:Step}){
+ const steps=prerequisites(node);
+ const [expanded,select]=useState("");
+ return <details className="steps earlier">
+   <summary>Review earlier lessons</summary>
+   <p>Open an example here without leaving your work.</p>
+   {steps.map(step=>{
+      const b=step.lesson??step.tests[0].primer!;
+      const open=expanded===step.id;
+      return <div key={step.id}>
+        <button className="link" type="button" aria-expanded={open} onClick={()=>select(open?"":step.id)}>
+          {step.ordinal} · {step.title}
+        </button>
+        {open&&<div className="basics">
+          <p><Rich s={b.why}/></p>
+          {step.lesson?.context&&<p><Rich s={step.lesson.context}/></p>}
+          {step.lesson&&step.lesson.lab.kind!=="workbench"&&step.lesson.lab.setup&&<Supplied title="Supplied input" value={step.lesson.lab.setup}/>}
+          <Diagram b={b} label={step.lesson?.lab.kind==="workbench"?"Read the controls":"Read the code"}/>
+          <button className="link" onClick={()=>select("")}>Close example</button>
+        </div>}
+      </div>
+   })}
+ </details>
+}
 function Learn({l,go}:{l:Lesson;go:(n:number)=>void}){
   const [alter,show]=useState(true);
   const panel=l.lab.kind==="workbench";
@@ -98,6 +123,7 @@ export function PracticalLesson({node,log,save,exit,next,review,preview}:Props){
     {preview&&<p className="py-note">Preview only. This activity earns credit when reached in the course.</p>}
     {node.si===9&&notes(log)&&<details className="steps"><summary>My product brief and handoff</summary><pre>{notes(log)}</pre></details>}
     <Journey part={part} go={go}/>
+    <EarlierLessons node={node}/>
     {part===0?<Learn l={l} go={go}/>:part===1?<div className="split workbook basics">
      <section className="card learn">
        <div className="tag"><Play/>Practice · Ungraded</div>

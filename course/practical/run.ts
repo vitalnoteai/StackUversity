@@ -26,7 +26,13 @@ def run_lesson(d):
             with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
                 with contextlib.redirect_stdout(capture):
                     exec(case.get('before') or '',scope)
-                    exec(program,scope)
+                    try:
+                        exec(program,scope)
+                    except AssertionError:
+                        if not case.get("mustReject"):raise
+                        continue
+                    if case.get("mustReject"):
+                        return "Your check let a broken result pass. " + case["label"]
                     exec(case.get('after') or '',scope)
             value=capture.getvalue().replace('\\r\\n','\\n').removesuffix('\\n')
             if not d['grade']:return value or '(no output)'

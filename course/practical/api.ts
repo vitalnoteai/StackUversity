@@ -37,9 +37,9 @@ panel({
   "predict": [
     [
       "GET",
-      "/items/9"
+      "/items/31"
     ],
-    "Which HTTP status is returned?",
+    "Which HTTP status does an unknown product ID return?",
     "404"
   ],
   "change": "Retrieve the second product. Leave the catalog unchanged.",
@@ -57,6 +57,7 @@ panel({
     "json-state",
     "devtools-request"
   ],
+  "context": "This example API has two IDs, 1 and 2.",
   "run": ([method,path],k)=>method!=="GET"?"405 Method not allowed":path==="/items/1"?'200 {"code":"Pen"}':path==="/items/2"?'200 {"code":"'+(k?"Book":"Pad")+'"}':'404 {"error":"missing"}'
 }),
 panel({
@@ -163,19 +164,19 @@ panel({
     "What number does the function receive?",
     "12"
   ],
-  "starter": "@app.get(\"/items/{item_id}\")\ndef item(item_id: int):\n    return 1",
-  "change": "Register the GET route for /items/{item_id} and return the supplied integer unchanged for every request.",
+  "starter": "@app.get(\"/products/{product_id}\")\ndef item(product_id: int):\n    return 1",
+  "change": "Register the GET route for /products/{product_id} and return the supplied integer unchanged for every request. Keep the product_id: int annotation in your handler.",
   "hint": "Use the parameter instead of a fixed number.",
   "lab": {
     "kind": "python",
     "cases": [
       {
-        "before": "class Router:\n    def get(self,path):\n        def record(fn):\n            self.path = path\n            self.handler = fn\n            return fn\n        return record\napp = Router()\ndef request(n):\n    if app.path != \"/items/{item_id}\":\n        print(\"404 Route not found\")\n    else:\n        print(app.handler(n))",
+        "before": "class Router:\n    def get(self,path):\n        def record(fn):\n            self.path = path\n            self.handler = fn\n            return fn\n        return record\napp = Router()\ndef request(n):\n    if app.path != \"/products/{product_id}\":\n        print(\"404 Route not found\")\n    else:\n        assert app.handler.__annotations__.get(\"product_id\") == int, \"Give product_id its int annotation\"\n        print(app.handler(n))",
         "want": "5",
         "after": "request(5)"
       },
       {
-        "before": "class Router:\n    def get(self,path):\n        def record(fn):\n            self.path = path\n            self.handler = fn\n            return fn\n        return record\napp = Router()\ndef request(n):\n    if app.path != \"/items/{item_id}\":\n        print(\"404 Route not found\")\n    else:\n        print(app.handler(n))",
+        "before": "class Router:\n    def get(self,path):\n        def record(fn):\n            self.path = path\n            self.handler = fn\n            return fn\n        return record\napp = Router()\ndef request(n):\n    if app.path != \"/products/{product_id}\":\n        print(\"404 Route not found\")\n    else:\n        assert app.handler.__annotations__.get(\"product_id\") == int, \"Give product_id its int annotation\"\n        print(app.handler(n))",
         "want": "17",
         "after": "request(17)"
       }
@@ -237,7 +238,7 @@ panel({
     "Pen"
   ],
   "starter": "@app.get(\"/items/{item_id}\")\ndef item(item_id: int):\n    product = lookup(item_id)\n    return product",
-  "change": "Use lookup for each item_id. Return the found name. Raise HTTPException with status 404 and detail Missing for an unknown id.",
+  "change": "Use lookup for each item_id. Return the found name. Raise HTTPException with status 404 and detail \"Item missing\" for an unknown id.",
   "hint": "Put the missing-value branch before the ordinary return.",
   "lab": {
     "kind": "python",
@@ -254,7 +255,7 @@ panel({
       },
       {
         "before": "class Router:\n    def get(self,path):\n        def record(fn):\n            self.path = path\n            self.handler = fn\n            return fn\n        return record\napp = Router()\ndef request(n):\n    if app.path != \"/items/{item_id}\":\n        print(\"404 Route not found\")\n    else:\n        print(app.handler(n))\nclass HTTPException(Exception):\n    def __init__(self,status_code,detail):\n        self.status_code = status_code\n        self.detail = detail\ndef lookup(n):\n    if n == 1: return \"Pen\"\n    if n == 2: return \"Pad\"\n    return None\ndef read(n):\n    try: request(n)\n    except HTTPException as error:\n        print(error.status_code, error.detail)",
-        "want": "404 Missing",
+        "want": "404 Item missing",
         "after": "read(15)"
       }
     ],

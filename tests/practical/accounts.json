@@ -18,5 +18,5 @@
   ],
   "profile-name": "async function rename(id,label){\n  await supabase.from(\"profiles\").update({name:label}).eq(\"id\",id);\n}",
   "private-notes": "ALTER TABLE notes ENABLE ROW LEVEL SECURITY;\nCREATE POLICY own_notes ON notes FOR SELECT USING (owner_id = auth.uid());",
-  "unique-slot": "ALTER TABLE bookings ADD CONSTRAINT once_per_slot UNIQUE (room,slot);"
+  "unique-slot": "ALTER TABLE visits ADD CONSTRAINT once_per_slot UNIQUE (room,slot);"
 }

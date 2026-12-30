@@ -16,7 +16,7 @@ export function databaseLibrary(){
    return r.text();
  }).catch(e=>{inventory=undefined;throw e});
 }
-export function compileInWorker(input:string,jsx:boolean,onStart:(stop:()=>void)=>void=()=>{}){
+export function compileInWorker(input:string,jsx:boolean,onStart:(stop:()=>void)=>void=()=>{},challenge?:string){
  return new Promise<string>((resolve,reject)=>{
    const worker=new Worker("/engines/lesson-compiler.js");
    const stop=()=>{clearTimeout(timer);worker.terminate()};
@@ -24,7 +24,7 @@ export function compileInWorker(input:string,jsx:boolean,onStart:(stop:()=>void)
    onStart(stop);
    worker.onmessage=e=>{stop();if(e.data.error)reject(Error(e.data.error));else resolve(e.data.code)};
    worker.onerror=()=>{stop();reject(Error("Compiler unavailable. Reconnect and run again."))};
-   worker.postMessage({source:input,jsx});
+   worker.postMessage({source:input,jsx,challenge});
  });
 }
 
@@ -54,7 +54,7 @@ export function runLab(
     if(lab.kind==="react"||lab.kind==="ts"){
       const jsx=lab.kind==="react";
       status("Compiling…");
-      code=await compileInWorker(input,jsx,stop=>{dispose=stop});
+      code=await compileInWorker(input,jsx,stop=>{dispose=stop},mode==="challenge"?lesson.key:undefined);
     }
     if(stopped)return;
     if(lab.kind==="html"||lab.kind==="react"||lab.kind==="inventory"){

@@ -4,7 +4,6 @@ import { type Log, reviews, ranks, targets } from "../course/engine";
 import { course, doneCount, isPassed, matches, status, toolIndex, tracks } from "../course/practical/index";
 import { type Step, tools } from "../course/practical/model";
 import {CampusHeader, type AccountProps} from "./campus-header";
-import {Play} from "./play";
 import {useLog} from "./sync";
 import {PracticalLesson} from "./practical/lesson";
 import {exportWork} from "./practical/exercise";
@@ -12,6 +11,7 @@ import {ProjectActions} from "./practical/project";
 import {Transfer} from "./practical/transfer";
 import "./practical/course.css";
 
+const Play=lazy(()=>import("./play").then(({Play})=>({default:Play})));
 const Electives=lazy(()=>import("./electives"));
 type Selection={step:Step;review?:number;preview?:boolean};
 type Navigate=(step:Step,review?:number)=>void;
@@ -110,7 +110,7 @@ export default function Trail(props:AccountProps){
  function lesson({step,review,preview}:Selection){
   const common={node:step,review,log,save,exit:()=>go(route),next:()=>current&&current.id!==step.id?open(current):go(0)};
   const key=step.id+"-"+String(review);
-  return step.lesson?<PracticalLesson key={key} {...common} preview={preview}/>:<Play key={key} sub="Python" {...common}/>;
+  return step.lesson?<PracticalLesson key={key} {...common} preview={preview}/>:<Suspense fallback={loading}><Play key={key} sub="Python" {...common}/></Suspense>;
  }
  const links=<div className="panel skill-links"><h3>More ways to practice</h3>
     <button className="link" onClick={()=>go(5)}><Layers3 size={17}/>All {toolIndex.length} skills</button>
