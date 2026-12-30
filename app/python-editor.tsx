@@ -53,9 +53,10 @@ export function PythonEditor({lesson,code,log,save,change,finish}:{
       draft={file===main?source:files[file]} write={edit}
       judge={(v)=>checkPython(lesson,read(v),rest(v))}
       onGrade={(out,v)=>{
-        if(out.trim()!=="PASS")return;
+        const [status,...evidence]=out.trim().split("\n");
+        if(status!=="PASS")return;
         names.forEach((f,i)=>save("proof.files."+id+"-"+i,rest(v)[f]));
-        finish({code:read(v),checks:lesson.checks.length});
+        finish({code:read(v),checks:lesson.checks.length,...(evidence.length?{evidence}: {})});
       }}
    />
  </>

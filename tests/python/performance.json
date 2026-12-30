@@ -1,0 +1,14 @@
+{
+  "make-sample": "def tickets(count):\n    labels = []\n    for n in range(1, count + 1):\n        labels.append(f\"T{n}\")\n    return labels",
+  "list-expression": "def positive_costs(counts):\n    return [n * 25 for n in counts if n > 0]",
+  "count-work": "def comparisons(names, requests):\n    checks = 0\n    for target in requests:\n        for name in names:\n            checks += 1\n            if name == target:\n                break\n    return checks",
+  "index-records": "def lookup(pairs, names):\n    rooms = {}\n    for name, room in pairs:\n        if name not in rooms:\n            rooms[name] = room\n    return [rooms.get(name) for name in names]",
+  "single-pass": "def pair(source):\n    items = iter(source)\n    return [next(items, None), next(items, None)]",
+  "stream-totals": "def revenue(sales):\n    return sum(price * count for price, count in sales if count > 0)",
+  "stopwatch": "from time import perf_counter\n\ndef measure(job):\n    start = perf_counter()\n    answer = job()\n    seconds = perf_counter() - start\n    return [answer, seconds]",
+  "repeat-timing": "from timeit import repeat\n\ndef samples(job):\n    return repeat(job, repeat=3, number=4)",
+  "profile-job": "import cProfile\n\ndef profile(job):\n    watch = cProfile.Profile()\n    answer = watch.runcall(job)\n    return [watch, answer]",
+  "known-answers": "from functools import lru_cache\n\n@lru_cache(maxsize=2)\ndef square(n):\n    return n * n",
+  "prove-equal": "def difference(old, new, examples):\n    for x in examples:\n        if old(x) != new(x):\n            return x\n    return None",
+  "fast-search": "from reference import slow\nfrom time import perf_counter\n\ndef fast(pairs, requests):\n    lookup = {}\n    for key, value in pairs:\n        if key not in lookup:\n            lookup[key] = value\n    return [lookup.get(key) for key in requests]\n\ndef measure(job):\n    start = perf_counter()\n    answer = job()\n    return [answer, perf_counter() - start]"
+}

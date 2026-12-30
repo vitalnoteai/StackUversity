@@ -364,6 +364,7 @@ export function Play({
                   ? " will return for a fresh challenge in two days."
                   : " · All checks passed.")}
           </p>
+          {l?.python && Array.isArray(log[pk]?.value?.evidence) && log[pk].value.evidence.map((s:unknown,i:number)=><p key={i}>{String(s)}</p>)}
           <button className="primary" onClick={isRev || repeat ? exit : next}>
             {isRev
               ? "Back to review"

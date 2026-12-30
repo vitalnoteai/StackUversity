@@ -29,6 +29,7 @@ async def _execute(code,ns,filename):
 async def _assess(data):
     main,src,hint=data['main'],data['source'],data['hint']
     label=''
+    reports=[]
     try:
         if main.endswith('.py'):
             tree=ast.parse(src,main)
@@ -72,6 +73,8 @@ async def _assess(data):
                                 if 'message' in probe and str(err)!=probe['message']:return label+'Right error. Check the message. Expected '+_brief(probe['message'])
                                 continue
                             raise
+                    if 'verify' in probe and 'evidence' in probe['verify'] and isinstance(ns.get('evidence'),str):
+                        reports.append(ns['evidence'][:350])
                     want=probe['want']
                     if not _match(got,want):
                         if got is None and output.getvalue() and probe.get('call'):
@@ -83,7 +86,7 @@ async def _assess(data):
                     sys.path[:]=original
                     for mod in list(set(sys.modules)-loaded):
                         if str(getattr(sys.modules.get(mod),'__file__','')).startswith(folder+'/'):sys.modules.pop(mod,None)
-        return 'PASS'
+        return 'PASS'+(('\n'+'\n'.join(reports[:3])) if reports else '')
     except SyntaxError as e:
         return label+type(e).__name__+' on line '+str(e.lineno)+' in '+str(e.filename)+'. '+e.msg+'. '+hint
     except BaseException as e:

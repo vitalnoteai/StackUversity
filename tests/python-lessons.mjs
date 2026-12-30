@@ -45,9 +45,11 @@ for(const slug of (process.argv.length>2? process.argv.slice(2):readdirSync("tes
    assert(l.checks.length>=2,key+" needs different cases");
    const src=typeof answer==="string"?answer:answer.source;
    const grade=(program,files,prior)=>run(checkPython(l,program,files,prior));
-   assert.equal(await grade(src,answer.files,answer.prior),"PASS",key+" working submission");
+   const result=await grade(src,answer.files,answer.prior);
+   assert.equal(result.split("\n")[0],"PASS",key+" working submission · "+result);
+   if(l.checks.some(c=>c.verify?.includes("evidence=")))assert(result.includes("\n"),key+" missing observation");
    for(const [what,code] of [["starter",l.starter],["copy of demo",demo],["copy of Practice",changed(l)],["copy of prediction",l.predict[0]],["constant",'print("PASS")']]){
-     assert.notEqual(await grade(code,undefined,answer.prior),"PASS",key+" accepted "+what);
+     assert.notEqual((await grade(code,undefined,answer.prior)).split("\n")[0],"PASS",key+" accepted "+what);
    }
    completed++;
   }catch(e){bad++; console.error(l.key,e.message?.slice(-900));}

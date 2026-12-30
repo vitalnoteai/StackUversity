@@ -7,8 +7,9 @@ import { files } from "./files.ts";
 import { testing } from "./testing.ts";
 import { design } from "./design.ts";
 import { reuse } from "./reuse.ts";
+import { performance } from "./performance.ts";
 
-export const units: Unit[] = [seating, orders, files, testing, design, reuse];
+export const units: Unit[] = [seating, orders, files, testing, design, reuse, performance];
 
 // The first 24 and every later lesson use the same Primer and player.
 // Additional information only describes the work the real Python lab checks.
