@@ -24,6 +24,7 @@ type Props = Omit<
   label?: string;
   language?: Language;
   symbols?: "compact" | "full";
+  lineTools?:boolean;
 };
 const compact = ['"', "'", "(", ")", ",", ":", "="];
 const extra = [
@@ -57,6 +58,7 @@ export function Editor({
   label,
   language,
   symbols,
+  lineTools,
   id: given,
   ...props
 }: Props) {
@@ -73,6 +75,7 @@ export function Editor({
   const [spaces, see] = useState(false),
     [more, expand] = useState(symbols === "full");
   const [blocked, warn] = useState(false);
+  const [wrapLines,wrap]=useState(true);
   const disabled = !!props.disabled;
   const limit = props.maxLength ?? Infinity;
   const unit = language === "braces" ? "  " : "    ";
@@ -189,6 +192,7 @@ export function Editor({
       {label && <label htmlFor={id}>{label}</label>}
       <textarea
         {...props}
+        wrap={lineTools&&!wrapLines?"off":undefined}
         id={id}
         ref={field}
         value={value}
@@ -253,8 +257,9 @@ export function Editor({
                 )}
               </>
             )}
+            {lineTools && key(wrapLines?"Keep lines whole":"Wrap long lines",()=>wrap(!wrapLines),!wrapLines)}
             <span className="su-editor-help" id={id + "-help"}>
-              {language
+              {lineTools && !wrapLines ? "Swipe sideways in the editor to read a long line. Indents stay aligned." : language
                 ? "Enter adds a line. Esc then Tab leaves the editor."
                 : "Enter adds a line."}
             </span>

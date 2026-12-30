@@ -25,3 +25,8 @@
  .py-campus .arc-game .herocopy h1 {font-size:1.85rem;line-height:1.08}
  .py-campus .py-library {grid-template-columns:minmax(0,1fr)}
 }
+
+
+.su-source textarea[wrap=off] {white-space:pre;overflow-wrap:normal;word-break:normal;overflow:auto}
+@container (max-width:385px) { .su-source .su-controls button:nth-child(5) {grid-column:1 / -1} }
+@media(pointer:coarse){ .su-source textarea {scroll-margin-block:3.5rem 7rem} }

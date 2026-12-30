@@ -7,12 +7,20 @@ const py=await loadPyodide({jsglobals:{}});
 const run=async (src)=>{
  py.globals.set("src",src);
  return await py.runPythonAsync(`
-import io,contextlib,ast,tempfile,inspect
+import io,contextlib,ast,tempfile,inspect,sys,importlib
 async def trial():
     out=io.StringIO()
     with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder), contextlib.redirect_stdout(out):
-        x=eval(compile(src,"sample.py","exec",flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT),{})
-        if inspect.isawaitable(x):await x
+        loaded=set(sys.modules)
+        sys.path.insert(0,folder)
+        importlib.invalidate_caches()
+        try:
+            x=eval(compile(src,"sample.py","exec",flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT),{"__name__":"__main__","__file__":"sample.py"})
+            if inspect.isawaitable(x):await x
+        finally:
+            sys.path.remove(folder)
+            for mod in list(set(sys.modules)-loaded):
+                if str(getattr(sys.modules.get(mod),'__file__','')).startswith(folder+'/'):sys.modules.pop(mod,None)
     return out.getvalue().rstrip("\\n")
 await trial()`);
 };

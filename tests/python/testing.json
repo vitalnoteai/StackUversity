@@ -1,0 +1,24 @@
+{
+  "trace-bill": "def bill(count, price, fee):\n    if count == 0:\n        return 0\n    return count * price + fee",
+  "boundary": "def around(limit):\n    return [limit - 1, limit, limit + 1]",
+  "assert-bill": "def check_bill(actual):\n    assert actual == 650",
+  "table-check": "def check_rows(rows):\n    for count, expected in rows:\n        assert count * 50 == expected\n    return len(rows)",
+  "raise-error": "def shipping(amount):\n    if amount < 0:\n        raise ValueError(\"Amount must be zero or more\")\n    if amount >= 500:\n        return 0\n    return 50",
+  "test-errors": "from unittest import TestCase\n\ndef test_shipping():\n    check = TestCase()\n    check.assertEqual(shipping(500), 0)\n    with check.assertRaises(ValueError):\n        shipping(-1)",
+  "small-helpers": "def total(count, price):\n    if count == 0:\n        return 0\n    subtotal = count * price\n    return subtotal + shipping(subtotal)",
+  "own-module": {
+    "source": "from rates import shipping\n\ndef total(amount):\n    return amount + shipping(amount)",
+    "files": {
+      "rates.py": "def shipping(amount):\n    if amount >= 500:\n        return 0\n    return 50"
+    }
+  },
+  "entry-point": "def amount(n):\n    return n * 50\n\ndef main():\n    print(\"Total\", amount(3))\n\nif __name__ == \"__main__\":\n    main()",
+  "repeat-until": "def tries(limit):\n    used = 1\n    result = []\n    while used <= limit:\n        result.append(used)\n        used = used + 1\n    return result",
+  "locate-row": "def bad_rows(rows):\n    problems = []\n    for line, item in enumerate(rows, 2):\n        if item == \"\":\n            continue\n        if item == \"END\":\n            break\n        if not item.isdecimal():\n            problems.append(line)\n    return problems",
+  "postage-fix": {
+    "source": "from fees import fee\n\ndef check_fee():\n    assert fee(999) == 80\n    assert fee(1000) == 0\n    assert fee(1001) == 0",
+    "files": {
+      "fees.py": "def fee(amount):\n    if amount < 0:\n        raise ValueError(\"Negative price\")\n    if amount >= 1000:\n        return 0\n    return 80"
+    }
+  }
+}

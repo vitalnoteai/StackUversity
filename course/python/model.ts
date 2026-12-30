@@ -11,6 +11,7 @@ export type Probe = {
   verify?: string;     // Observe changes, e.g. the actual file, through 'result'.
   label?: string;
   raises?: string;
+  message?: string;
 };
 export type Lesson = {
   key:string;

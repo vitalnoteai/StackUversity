@@ -49,7 +49,7 @@ export function PythonEditor({lesson,code,log,save,change,finish}:{
     {[main,...names].map(name=><button type="button" key={name} aria-pressed={file===name} onClick={()=>choose(name)}><FileCode2 size={15}/>{name}</button>)}
     <small>Tap a file to edit it. Run tests checks the entire project.</small>
    </div>}
-   <LabEditor key={file} simple code={file===main?lesson.starter:lesson.extras![file]} filename={file}
+   <LabEditor key={file} lineTools simple code={file===main?lesson.starter:lesson.extras![file]} filename={file}
       draft={file===main?source:files[file]} write={edit}
       judge={(v)=>checkPython(lesson,read(v),rest(v))}
       onGrade={(out,v)=>{

@@ -236,6 +236,7 @@ export function Beginner({
         <Output label="Original output" value={b.output} />
         {l.python?.workspace ? <PracticeFiles id={id} initial={l.demo} code={code} log={log} save={save} onGrade={()=>record(true)} write={(v)=>{write(v);save(draft,v);record(false)}}/> : <LabEditor
           key={id}
+          lineTools={!!l.python}
           simple
           code={l.demo}
           draft={code}

@@ -116,7 +116,9 @@ export default function Lab({
   simple = false,
   engine = "Python",
   workspace,
+  lineTools,
 }: {
+  lineTools?:boolean;
   workspace?: { prepare: (code:string)=>string; show:(output:string)=>string; limit?: number; onBusy?:(v:boolean)=>void };
   simple?: boolean;
   engine?: Engine;
@@ -225,6 +227,7 @@ export default function Lab({
                 : "braces"
         }
         symbols={simple || predict ? "compact" : "full"}
+        lineTools={lineTools||!!workspace}
         maxLength={predict ? 220 : workspace?.limit ?? 4400}
       />
       {python && /[“”‘’]/.test(program) && (

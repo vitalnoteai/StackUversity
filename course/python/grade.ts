@@ -68,7 +68,9 @@ async def _assess(data):
                                 got=ns['result']
                             if probe.get('raises'):return label+'Expected '+probe['raises']+' for this input. '+hint
                         except Exception as err:
-                            if type(err).__name__==probe.get('raises'):continue
+                            if type(err).__name__==probe.get('raises'):
+                                if 'message' in probe and str(err)!=probe['message']:return label+'Right error. Check the message. Expected '+_brief(probe['message'])
+                                continue
                             raise
                     want=probe['want']
                     if not _match(got,want):
