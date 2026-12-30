@@ -221,7 +221,7 @@ export default function Lab({
           predict
             ? undefined
             : python
-              ? (workspace && !filename.endsWith(".py") ? "plain" : "python")
+              ? ((workspace || lineTools) && !filename.endsWith(".py") ? "plain" : "python")
               : engine === "SQL" || semantic === "Turtle"
                 ? "plain"
                 : "braces"

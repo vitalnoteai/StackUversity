@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { FileCode2 } from "lucide-react";
 import type { Log } from "../course/engine";
-import { previous } from "../course/python";
+import { getWheel, inputWheel, wheelKey, wheelName, wheelOutput } from "../course/python/wheel";
+import { previous, earlierFile } from "../course/python";
 import { example, lessonId, type Lesson, type Files } from "../course/python/model";
 import { checkPython } from "../course/python/grade";
 import LabEditor from "./lab";
@@ -16,7 +17,7 @@ export function PythonExample({lesson}:{lesson:Lesson}){
     {src && <>
       <h3>{item.call?"First call from the lab":"Inputs supplied by the lab"}</h3>
       <pre>{src}</pre>
-      <small>{item.call?"Write the function below. The lab runs this example and tries different inputs.":"These names already have values. The lab changes them between checks."}</small>
+      {!item.observation&&<small>{item.call?"Write the function below. The lab runs this example and tries different inputs.":"These names already have values. The lab changes them between checks."}</small>}
     </>}
   </>
 }
@@ -29,10 +30,12 @@ export function PythonEditor({lesson,code,log,save,change,finish}:{
  const names=Object.keys(lesson.extras??{});
  const [file,choose]=useState(main);
  const [copied]=useState(()=>previous(lesson,log));
- const [source,write]=useState(code??copied??lesson.starter);
+ const plan=lesson.wheel;
+ const release=plan&&getWheel(log,plan);
+ const [source,write]=useState(()=>code??copied??earlierFile(lesson,main,log)??lesson.starter);
  const [files,update]=useState<Files>(()=>Object.fromEntries(names.map((f,i)=>{
    const stored=log["draft.files."+id+"-"+i]?.value;
-   return [f,typeof stored==="string"?stored:lesson.extras![f]];
+   return [f,typeof stored==="string"?stored:earlierFile(lesson,f,log)??lesson.extras![f]];
  })));
  function edit(text:string){
    if(file===main){write(text);change(text);}
@@ -45,17 +48,27 @@ export function PythonEditor({lesson,code,log,save,change,finish}:{
  const rest=(text:string)=>file===main?files:{...files,[file]:text};
  return <>
    {copied!==undefined&&<small>Start with your work from lesson {lesson.carry}. Reset opens the lesson starter. Your earlier pass is safe.</small>}
-   {names.length>0&&<div className="py-files" role="group" aria-label="Project files">
+   {plan&&<div className="py-note"><b>{plan.mode==="publish"?"Private release":plan.mode==="build"?"Local build":"Clean installation"}</b>
+   <span>{plan.mode==="install"?release?"Run tests installs your saved wheel in a fresh Python folder.":"This wheel hasn’t synced. Check your progress or replay the release lesson.":plan.mode==="publish"?release?"This version is already stored. Replays check your work without replacing the release.":"Passing the checks publishes this version to your private StackUversity library.": "Passing the checks saves an unpublished wheel for inspection."}</span>
+   <small>{wheelName(plan)}</small></div>}
+   {(names.length>0||lesson.file)&&<div className="py-files" role="group" aria-label="Project files">
     {[main,...names].map(name=><button type="button" key={name} aria-pressed={file===name} onClick={()=>choose(name)}><FileCode2 size={15}/>{name}</button>)}
-    <small>Tap a file to edit it. Run tests checks the entire project.</small>
+    {names.length>0&&<small>Tap a file to edit it. Run tests checks the entire project.</small>}
    </div>}
    <LabEditor key={file} lineTools simple code={file===main?lesson.starter:lesson.extras![file]} filename={file}
       draft={file===main?source:files[file]} write={edit}
-      judge={(v)=>checkPython(lesson,read(v),rest(v))}
+      judge={(v)=>checkPython(lesson,read(v),rest(v),{},inputWheel(log,plan))}
       onGrade={(out,v)=>{
         const [status,...evidence]=out.trim().split("\n");
         if(status!=="PASS")return;
-        names.forEach((f,i)=>save("proof.files."+id+"-"+i,rest(v)[f]));
+        if(plan && plan.mode!=="install"){
+          const raw=evidence.shift()??"";
+          if(!raw.startsWith(wheelOutput))return;
+          const bytes=raw.slice(wheelOutput.length);
+          if(!release||plan.mode==="build")save(wheelKey(plan),{bytes});
+          evidence.unshift(plan.mode==="build"?"Your wheel is ready to inspect.":release?"Your saved release is unchanged.":"Published privately. Open Projects to download the wheel.");
+        }else if(plan)evidence.unshift("Installed and checked "+wheelName(plan)+" in a fresh Python folder.");
+        if(!log["pass."+id])names.forEach((f,i)=>save("proof.files."+id+"-"+i,rest(v)[f]));
         finish({code:read(v),checks:lesson.checks.length,...(evidence.length?{evidence}: {})});
       }}
    />

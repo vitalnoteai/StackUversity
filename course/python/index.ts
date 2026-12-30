@@ -9,8 +9,9 @@ import { design } from "./design.ts";
 import { reuse } from "./reuse.ts";
 import { performance } from "./performance.ts";
 import { waiting } from "./waiting.ts";
+import { packages } from "./packages.ts";
 
-export const units: Unit[] = [seating, orders, files, testing, design, reuse, performance, waiting];
+export const units: Unit[] = [seating, orders, files, testing, design, reuse, performance, waiting, packages];
 
 // The first 24 and every later lesson use the same Primer and player.
 // Additional information only describes the work the real Python lab checks.
@@ -54,4 +55,22 @@ export function previous(l:Lesson,log:Log) {
  if(typeof code!=="string"||code.length>4100||!code.trim())return;
  if(l.key==="all-shows")return code.trimEnd()+"\n\n"+l.starter.split("\n\n")[1];
  return code;
+}
+
+
+export function submittedFiles(n:PythonNode,log:Log){
+ const saved=log["pass."+n.id]?.value;
+ const l=n.tests[0].python;
+ const data:Record<string,string>={};
+ if(typeof saved?.code!=="string")return data;
+ data[l?.file??"challenge.py"]=saved.code;
+ Object.keys(l?.extras??{}).forEach((name,i)=>{
+  const value=log["proof.files."+n.id+"-"+i]?.value;
+  if(typeof value==="string")data[name]=value;
+ });
+ return data;
+}
+export function earlierFile(l:Lesson,file:string,log:Log){
+ const n=l.from?.[file];
+ return n?submittedFiles(path[n-1],log)[file]:undefined;
 }

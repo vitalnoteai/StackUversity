@@ -39,7 +39,7 @@ self.onmessage = async ({ data }) => {
         self.postMessage({ pythonReady: true });
       });
     } else if (data.notifyReady) self.postMessage({ pythonReady: true });
-    if (program?.startsWith("# StackUversity practice folder\n")) maxOutput = 60000;
+    if (program?.startsWith("# StackUversity practice folder\n") || program?.startsWith("# StackUversity package exercise\n")) maxOutput = 60000;
     // Keep the original synchronous path for the foundation and archive.
     if (maxOutput > 4000 || program?.startsWith("# StackUversity asynchronous exercise\n") || /^(?:async |await )/m.test(program))
       await py.runPythonAsync(program);

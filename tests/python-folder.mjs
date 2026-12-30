@@ -1,6 +1,8 @@
 import {loadPyodide} from "pyodide";
 import assert from "node:assert/strict";
 import {practiceProgram, validName,validFolder} from "../course/python/folder.ts";
+import {path} from "../course/python/index.ts";
+import {sample,changed} from "../course/python/model.ts";
 const runtime=await loadPyodide({jsglobals:{}});
 const run=async (src,files={})=>{
   runtime.globals.set("src",practiceProgram(src,files));
@@ -36,4 +38,17 @@ assert(!bad.files);
 assert.equal(second.files["day.txt"],"Cup 3");
 const asyncTest=await run("import asyncio\nawait asyncio.sleep(0)\nprint('awake')");
 assert.equal(asyncTest.output,"awake");
+for(const n of path){
+ const l=n.tests[0].python;
+ if(!l?.workspace)continue;
+ const lesson=n.ordinal+" "+l.title;
+ const first=await run(sample(l));
+ assert(!first.error,lesson+" "+first.error);
+ assert.equal(first.output,l.output,lesson+" practice");
+ assert(validFolder(first.files),lesson+" must save");
+ const next=await run(changed(l),first.files);
+ assert(!next.error,lesson+" "+next.error);
+ assert.equal(next.output,l.change[2],lesson+" compare after running once");
+ assert(validFolder(next.files),lesson+" changes must save");
+}
 console.log("PASS offline practice folders, text, safe names, modules, edits, renaming, failed writes, real async work");

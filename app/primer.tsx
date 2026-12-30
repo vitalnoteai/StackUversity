@@ -337,12 +337,12 @@ export function EditCheck({
       <Output
         value={b.target}
         label={
-          l.python?.checks[0].raises ? "Expected error for this input" : l.python?.checks[0].call ? "Required return value for the first example" : input ? "Required output for the first input" : "Required output"
+          l.python?.checks[0].observation ?? (l.python?.checks[0].raises ? "Expected error for this input" : l.python?.checks[0].call ? "Required return value for the first example" : input ? "Required output for the first input" : "Required output")
         }
       />
       <p>
         Make your edit below. Tap <b>Run tests</b> to check{" "}
-        {input || l.python ? "every input" : "the code and its output"}.
+        {l.python?.checks[0].observation ? "your files" : input || l.python ? "every input" : "the code and its output"}.
       </p>
       {l.python && log && save ? <PythonEditor lesson={l.python} code={code} change={change} finish={finish} log={log} save={save} /> : <LabEditor
         key={b.key}

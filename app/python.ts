@@ -80,7 +80,7 @@ export function executePython(
     const { type, text } = event.data ?? {};
     if (type === "error") return retry();
     if (phase === "running" && type === "result" && typeof text === "string") {
-      finish(text.slice(0,program.startsWith("# StackUversity practice folder\n")?60000:4096), done);
+      finish(text.slice(0,(program.startsWith("# StackUversity practice folder\n") || program.startsWith("# StackUversity package exercise\n"))?60000:4096), done);
     } else if (phase === "starting" && type === "ready") {
       if (document.hidden) return pause();
       // The only dispatch point. No retry or resume can replay learner code.

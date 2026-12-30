@@ -10,6 +10,7 @@ export type Probe = {
   before?: string;     // Private fixtures in the disposable exercise directory.
   verify?: string;     // Observe changes, e.g. the actual file, through 'result'.
   label?: string;
+  observation?:string;
   raises?: string;
   message?: string;
 };
@@ -34,10 +35,12 @@ export type Lesson = {
   practice?: string;
   uses?: string[];
   workspace?:boolean;
+  from?:Record<string,number>;
   carry?:number;
   file?:string;
   extras?:Files;
   reference?:string;
+  wheel?:import("./wheel.ts").WheelPlan;
   lab?: "publish"|"install"|"upgrade"|"studio"|"release"|"return";
 };
 export type Unit={

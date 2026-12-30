@@ -1,0 +1,20 @@
+{
+  "seat-rule": "def openings(seats, used):\n    if seats < 0 or used < 0 or used > seats:\n        raise ValueError(\"Check seats\")\n    return seats - used",
+  "seat-folder": "from seatkit.counts import openings\n\ndef check_desk(total, taken):\n    return openings(total, taken)",
+  "seat-public": "from .counts import openings",
+  "seat-guide": "def openings(seats, used):\n    \"\"\"Return free seats. Raise ValueError for impossible counts.\n\n    >>> openings(8, 3)\n    5\n    >>> openings(4, 4)\n    0\n    \"\"\"\n    if seats < 0 or used < 0 or used > seats:\n        raise ValueError(\"Check seats\")\n    return seats - used",
+  "package-label": "from pathlib import Path\nimport tomllib\n\ndef label(path):\n    p = tomllib.loads(Path(path).read_text())[\"project\"]\n    return p[\"name\"] + \" \" + p[\"version\"]",
+  "package-python": "def compatible(current, rule):\n    a, b = rule.removeprefix(\">=\").split(\".\")\n    return current >= (int(a), int(b))",
+  "seat-build": "[build-system]\nrequires = [\"setuptools>=68\"]\nbuild-backend = \"setuptools.build_meta\"\n\n[project]\nname = \"stacku-seatkit\"\nversion = \"1.0.0\"\nrequires-python = \">=3.11\"\n",
+  "wheel-inspect": "from io import BytesIO\nfrom zipfile import ZipFile\n\ndef contains(data, name):\n    with ZipFile(BytesIO(data)) as archive:\n        return name in archive.namelist()",
+  "seat-publish": "def check_release(openings):\n    assert openings(8, 3) == 5\n    assert openings(4, 4) == 0\n    try:\n        openings(2, 3)\n    except ValueError:\n        return\n    raise AssertionError(\"Overbooking was accepted\")",
+  "seat-install": "import seatkit\nfrom importlib.metadata import version\n\ndef report(total, taken):\n    v = version(\"stacku-seatkit\")\n    return f\"{v} {seatkit.openings(total, taken)}\"",
+  "seat-upgrade": {
+    "source": "def openings(seats, used):\n    \"\"\"Return free seats. Raise ValueError for impossible counts.\n\n    >>> openings(8, 3)\n    5\n    >>> openings(4, 4)\n    0\n    \"\"\"\n    if seats < 0 or used < 0 or used > seats:\n        raise ValueError(\"Check seats\")\n    return seats - used\n\ndef fits(seats, used, group):\n    if group < 1:\n        raise ValueError(\"Check group\")\n    return openings(seats, used) >= group",
+    "files": {
+      "seatkit/__init__.py": "from .counts import openings, fits",
+      "pyproject.toml": "[build-system]\nrequires = [\"setuptools>=68\"]\nbuild-backend = \"setuptools.build_meta\"\n\n[project]\nname = \"stacku-seatkit\"\nversion = \"1.1.0\"\nrequires-python = \">=3.11\"\n"
+    }
+  },
+  "seat-client": "from seatkit import fits\n\ndef options(rooms, group):\n    if group < 1:\n        raise ValueError(\"Invalid group\")\n    names = []\n    for name, seats, used in rooms:\n        try:\n            if fits(seats, used, group):\n                names.append(name)\n        except ValueError:\n            continue\n    return names"
+}

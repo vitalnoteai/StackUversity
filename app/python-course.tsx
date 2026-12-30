@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Check, ChevronRight, Clock3, FileDown, LockKeyhole, Play as Start, RefreshCw, Search, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronRight, Clock3, LockKeyhole, Play as Start, RefreshCw, Search, Zap } from "lucide-react";
 import { reviews, type Log } from "../course/engine";
 import { groups, passed, path, position, type PythonNode } from "../course/python";
 import { CampusHeader, type AccountProps } from "./campus-header";
 import { useLog } from "./sync";
-import { download } from "./download";
+import { Library, Program } from "./python-library";
 import "./practical/course.css";
 import "./python-work.css";
 
@@ -147,6 +147,7 @@ export default function PythonCourse(props:AccountProps){
   return <main className="wrap subpage practical-page py-campus">
     <h1>{projects?"My projects":"Python mastery"}</h1>
     <p>{projects?"Keep the working code you produced at the end of each section.":"Build, test and explain an app. Repair a bug, measure what’s slow, handle waiting tasks, publish privately and return a week later to make a change."}</p>
+    {projects&&<Library log={log}/>}
     <div className="py-library">{groups.map(g=>{
       const n=g.steps.at(-1)!,done=countIn(g.steps,log);
       const record=log["pass."+n.id]?.value;
@@ -154,8 +155,7 @@ export default function PythonCourse(props:AccountProps){
         <div className="eyebrow">Lessons {g.steps[0].ordinal}–{n.ordinal}</div>
         <h2>{g.name}</h2><p>{g.finish}</p>
         <progress value={done} max={g.steps.length} aria-label={g.name}/><small>{done} of {g.steps.length} passed</small>
-        {projects && typeof record?.code==="string" && <><button className="secondary" onClick={()=>download("lesson-"+n.ordinal+".py",record.code)}><FileDown size={16}/>Save Python file</button>
-         <details className="steps"><summary>My passed program</summary><pre>{record.code}</pre></details></>}
+        {projects&&<Program n={n} log={log}/>} 
         {(record||current?.section===n.section)&&<button className="link" onClick={()=>open(record?n:current!)}>{record?"Review your work":"Continue lesson"}<ArrowRight size={16}/></button>}
       </section>
     })}</div>

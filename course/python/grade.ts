@@ -1,11 +1,12 @@
 import type { Files, Lesson } from "./model.ts";
+import {distName, wheelOutput, wheelRuntime} from "./wheel.ts";
 
 // The whole harness executes in the same disposable, offline Python worker
 // used by the first 24 lessons. Only course fixtures run in developer tests.
 export const asyncMarker="# StackUversity asynchronous exercise\n";
-export function checkPython(l:Lesson, source:string, files:Files = l.extras??{}, prior:Files = {}) {
-  const spec=JSON.stringify(JSON.stringify({source,files,prior,main:l.file||"challenge.py",checks:l.checks,uses:l.uses||[],hint:l.hint}));
-  return asyncMarker+String.raw`
+export function checkPython(l:Lesson, source:string, files:Files = l.extras??{}, prior:Files = {},wheel?:string) {
+  const spec=JSON.stringify(JSON.stringify({source,files,prior,wheel,plan:l.wheel?{...l.wheel,name:distName(l.wheel)}:null,main:l.file||"challenge.py",checks:l.checks,uses:l.uses||[],hint:l.hint}));
+  return (l.wheel?"# StackUversity package exercise\n"+wheelRuntime:asyncMarker)+String.raw`
 import ast, inspect, json, io, contextlib, tempfile, traceback, sys, os, pathlib, importlib, copy
 def _match(a,b):
     if type(a) is not type(b):
@@ -30,6 +31,9 @@ async def _assess(data):
     main,src,hint=data['main'],data['source'],data['hint']
     label=''
     reports=[]
+    plan=data.get("plan")
+    wheel=data.get("wheel")
+    building=bool(plan and plan["mode"]!="install" and not plan.get("promote"))
     try:
         if main.endswith('.py'):
             tree=ast.parse(src,main)
@@ -54,11 +58,19 @@ async def _assess(data):
                     ns={'__name__':'__main__','__file__':main,**copy.deepcopy(probe.get('input',{}))}
                     output=io.StringIO()
                     with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                        if plan:
+                            if building and index==0:wheel=_build_wheel(plan)
+                            package=_install_wheel(plan,wheel)
+                            if building:ns[plan["module"]]=package
+                            ns["wheel_bytes"]=base64.b64decode(wheel)
                         if 'before' in probe:await _execute(probe['before'],ns,'setup')
                         output.seek(0)
                         output.truncate()
                         try:
-                            if main.endswith('.py'):await _execute(src,ns,main)
+                            if main.endswith('/__init__.py') and not building:
+                                mod=main.split('/')[0]
+                                ns[mod]=importlib.import_module(mod)
+                            elif main.endswith('.py') and not building:await _execute(src,ns,main)
                             got=output.getvalue().rstrip('\n')
                             if probe.get('call'):
                                 got=eval(compile(probe['call'],'example','eval',flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT),ns)
@@ -86,6 +98,9 @@ async def _assess(data):
                     sys.path[:]=original
                     for mod in list(set(sys.modules)-loaded):
                         if str(getattr(sys.modules.get(mod),'__file__','')).startswith(folder+'/'):sys.modules.pop(mod,None)
+        if building or plan and plan.get("promote"):
+            if len(wheel)>52000:return "This release is too large for the practice library. Use only the required source files."
+            reports.insert(0,'${wheelOutput}'+wheel)
         return 'PASS'+(('\n'+'\n'.join(reports[:3])) if reports else '')
     except SyntaxError as e:
         return label+type(e).__name__+' on line '+str(e.lineno)+' in '+str(e.filename)+'. '+e.msg+'. '+hint

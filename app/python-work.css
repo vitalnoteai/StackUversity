@@ -17,6 +17,10 @@
 .py-campus .padded pre {white-space:pre-wrap;overflow-wrap:anywhere}
 .py-campus .unitrow:disabled {opacity:.76}
 .py-campus .py-library {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:16px;margin:22px 0}
+.py-releases {margin-top:24px;overflow-wrap:anywhere}
+.py-releases pre {white-space:pre-wrap;overflow-wrap:anywhere}
+.py-releases .steps {margin-bottom:22px}
+.py-files + .lab, .basics .py-note, .py-campus .panel {overflow-wrap:anywhere}
 .py-campus .arc-game .herocopy {padding:8px;}
 .py-campus .arc-game .herocopy p {line-height:1.55}
 .py-campus .arc-island {max-height:270px}

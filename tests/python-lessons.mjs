@@ -2,6 +2,7 @@ import {loadPyodide} from "pyodide";
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
 import {sample,changed} from "../course/python/model.ts";
+import {inputKey,wheelKey} from "../course/python/wheel.ts";
 import {checkPython} from "../course/python/grade.ts";
 const py=await loadPyodide({jsglobals:{}});
 const run=async (src)=>{
@@ -25,6 +26,7 @@ async def trial():
 await trial()`);
 };
 let completed=0,bad=0;
+const packages=new Map();
 for(const slug of (process.argv.length>2? process.argv.slice(2):readdirSync("tests/python").filter(x=>x.endsWith(".json")).map(x=>x.slice(0,-5)))){
  const mod=await import("../course/python/"+slug+".ts");
  const unit=mod[slug];
@@ -44,9 +46,16 @@ for(const slug of (process.argv.length>2? process.argv.slice(2):readdirSync("tes
    }
    assert(l.checks.length>=2,key+" needs different cases");
    const src=typeof answer==="string"?answer:answer.source;
-   const grade=(program,files,prior)=>run(checkPython(l,program,files,prior));
+   const wheel=l.wheel?packages.get(inputKey(l.wheel)):undefined;
+   const grade=(program,files,prior)=>run(checkPython(l,program,files,prior,wheel));
    const result=await grade(src,answer.files,answer.prior);
-   assert.equal(result.split("\n")[0],"PASS",key+" working submission · "+result);
+   assert.equal(result.split("\n")[0],"PASS",key+" working submission · "+result.slice(0,400));
+   if(l.wheel&&l.wheel.mode!=="install"){
+     const payload=result.split("\n")[1];
+     assert(payload?.startsWith("WHEEL UEsD"),key+" wheel");
+     if(l.wheel.promote)assert.equal(payload.slice(6),wheel,"Publish the tested wheel unchanged");
+     packages.set(wheelKey(l.wheel),payload.slice(6));
+   }
    if(l.checks.some(c=>c.verify?.includes("evidence=")))assert(result.includes("\n"),key+" missing observation");
    for(const [what,code] of [["starter",l.starter],["copy of demo",demo],["copy of Practice",changed(l)],["copy of prediction",l.predict[0]],["constant",'print("PASS")']]){
      assert.notEqual((await grade(code,undefined,answer.prior)).split("\n")[0],"PASS",key+" accepted "+what);

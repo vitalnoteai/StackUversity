@@ -5,15 +5,7 @@ import { type Files } from "../course/python/model";
 import type { Log } from "../course/engine";
 import LabEditor from "./lab";
 
-export async function saveFolder(files:Files, name:string){
- const {zipSync,strToU8}=await import("fflate");
- const payload=zipSync(Object.fromEntries(Object.entries(files).map(([f,text])=>[f,strToU8(text)])));
- const a=document.createElement("a");
- a.href=URL.createObjectURL(new Blob([new Uint8Array(payload)],{type:"application/zip"}));
- a.download=name+".zip";
- a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-}
+import { saveFolder } from "./python-download";
 
 export function PracticeFiles({id,initial,code,log,save,write,onGrade}:{
  id:string; initial:string; code:string;log:Log;
