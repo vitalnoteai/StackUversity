@@ -307,9 +307,14 @@ for (const [si] of subjects.entries())
   assert.equal(rubric(subjects, path, log, si).score, 100);
 assert.equal(reviews(reps, log, 1 + 80 * 864e5).length, 0);
 const count = path.filter((a) => a.kind === "level").length;
+// This check owns only the archived program section of the report.
+const prior = fs.readFileSync("PROGRESS.md", "utf8");
+const begin = prior.indexOf("## Archived course notes");
+const end = prior.indexOf("## 1. Python", begin);
+assert(begin >= 0 && end > begin, "Missing archived report boundaries");
 const report = [
-  "# StackUversity progress · December 27, 2026",
-  "The private production site is online. See [release checks](RELEASE.md) and [operations](OPERATIONS.md). Keep registration closed until the owner authorizes launch.",
+  "## Archived course notes",
+  "The counts and requirements below describe the earlier optional program. See [release checks](RELEASE.md) and [operations](OPERATIONS.md) for site maintenance.",
   "Editors support multiple lines in challenges, Studio, workshops, assessments and research. Run node tests/editor.mjs and node tests/runner.mjs to check typing, line breaks, selection and startup time limits.",
   "Start with 24 Python grammar lessons in three chapters. Use node tests/basics.mjs to check the programs, comparisons, graded edits, exam forms and delayed reviews. Existing credit and drafts remain attached to their original IDs.",
   "All 24 subjects have curriculum in sequence. " +
@@ -347,11 +352,9 @@ const report = [
     .join("\n"),
   "## Base lesson checks",
 ].join("\n\n");
-const prior = fs.readFileSync("PROGRESS.md", "utf8");
-fs.writeFileSync(
-  "PROGRESS.md",
-  report + "\n\n" + prior.slice(prior.indexOf("## 1. Python")),
-);
+const updated = prior.slice(0, begin) + report + "\n\n" + prior.slice(end);
+if (updated.replaceAll("\r\n", "\n") !== prior.replaceAll("\r\n", "\n"))
+  fs.writeFileSync("PROGRESS.md", updated);
 console.log(
   "PASS",
   graded,

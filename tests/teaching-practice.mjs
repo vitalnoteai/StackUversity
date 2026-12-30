@@ -22,7 +22,7 @@ const { outputFiles } = await build({
       name: "practice-test-transport",
       setup(build) {
         // Bridge the actual React controls to the in-process test interpreter.
-        build.onLoad({ filter: /\/app\/python\.ts$/ }, () => ({
+        build.onLoad({ filter: /[\\/]app[\\/]python\.ts$/ }, () => ({
           contents:
             "export function executePython(value,done){done(globalThis.runPractice(value));return ()=>{};}",
         }));

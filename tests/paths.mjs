@@ -145,7 +145,8 @@ try {
   assert(!portability(first)["module/main.py"]);
   for (const [name, value] of Object.entries(pkg))
     fs.writeFileSync(join(root, name.split("/")[1]), value);
-  execFileSync("python3", ["replay.py"], { cwd: root });
+  const python = process.platform === "win32" ? "python" : "python3";
+  execFileSync(python, ["replay.py"], { cwd: root });
   assert.equal(
     compare(first, fs.readFileSync(join(root, "results.json"), "utf8")).passed,
     12,
@@ -163,7 +164,7 @@ try {
     "-qm",
     "baseline",
   );
-  const baseline = spawnSync("python3", ["verify.py"], opts);
+  const baseline = spawnSync(python, ["verify.py"], opts);
   assert.equal(baseline.status, 1);
   assert.match(baseline.stderr, /Repair response contract/);
   const file = join(root, "harbor.py");
@@ -180,10 +181,10 @@ try {
     with db:`,
       ),
   );
-  assert.match(execFileSync("python3", ["verify.py"], opts), /PASS HTTP/);
+  assert.match(execFileSync(python, ["verify.py"], opts), /PASS HTTP/);
   assert.equal(git("diff", "--name-only").trim(), "harbor.py");
   git("restore", "harbor.py");
-  assert.equal(spawnSync("python3", ["verify.py"], opts).status, 1);
+  assert.equal(spawnSync(python, ["verify.py"], opts).status, 1);
   console.log(
     "PASS real isolated Git, Python, local HTTP, SQLite, independent check, restart and rollback",
   );

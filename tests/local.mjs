@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { verify } from "../scripts/smoke.mjs";
@@ -23,7 +23,8 @@ const server = spawn(
       WRANGLER_HIDE_BANNER: "true",
     },
     stdio: ["pipe", "pipe", "pipe"],
-    detached: true,
+    detached: process.platform !== "win32",
+    windowsHide: true,
   },
 );
 let log = "";
@@ -50,7 +51,16 @@ try {
   );
 } finally {
   if (server.exitCode === null) {
-    process.kill(-server.pid, "SIGTERM");
-    await once(server, "exit");
+    const exited = once(server, "exit");
+    // Windows has no POSIX process groups. Close only this test's Worker tree.
+    if (process.platform === "win32") {
+      execFileSync("taskkill.exe", ["/pid", String(server.pid), "/t", "/f"], {
+        windowsHide: true,
+        stdio: "ignore",
+      });
+    } else {
+      process.kill(-server.pid, "SIGTERM");
+    }
+    await exited;
   }
 }

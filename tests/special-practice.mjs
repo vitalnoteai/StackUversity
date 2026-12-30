@@ -62,7 +62,7 @@ const { outputFiles } = await build({
       setup(builder) {
         // Drive the UI's failure callback without a browser worker or network.
         // The grader programs below run separately against real interpreters.
-        builder.onLoad({ filter: /app\/python\.ts$/ }, () => ({
+        builder.onLoad({ filter: /[\\/]app[\\/]python\.ts$/ }, () => ({
           contents:
             'export function executePython(src,done){done("Check the result.");return ()=>{}}',
         }));
@@ -516,7 +516,7 @@ for (const n of path.filter(
         lang === "Python"
           ? execFileSync("python", ["-c", run], { encoding: "utf8" })
           : await runJS(run);
-      assert(result.startsWith("OK\n"), n.id + " " + result.slice(-180));
+      assert.match(result, /^OK\r?\n/, n.id + " " + result.slice(-180));
       if (n.independent) {
         const test = buildProgram(baseline, "test");
         const checked =
