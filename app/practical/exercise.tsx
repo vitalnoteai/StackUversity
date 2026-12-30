@@ -38,7 +38,7 @@ export function Exercise({l,initial,save,saveKey,pass}:{l:Lesson;initial?:Work;s
   const lab=l.lab,grade=!!pass;
   const starter=lab.kind==="workbench"?(grade?lab.start:lab.initial):grade?l.starter:example(l);
   const [source,edit]=useState<Work>(()=>Array.isArray(starter)
-    ?(Array.isArray(initial)&&initial.length===starter.length&&initial.every(v=>typeof v==="string")?initial:starter)
+    ?(Array.isArray(initial)&&initial.length===starter.length&&initial.every(v=>typeof v==="string")?initial.map((v,i)=>grade&&lab.kind==="workbench"&&i<lab.supplied?starter[i]:v):starter)
     :typeof initial==="string"?initial:starter);
   const [busy,pending]=useState(false);
   const [output,display]=useState("");
@@ -71,15 +71,16 @@ export function Exercise({l,initial,save,saveKey,pass}:{l:Lesson;initial?:Work;s
   const panel=lab.kind==="workbench";
   const first=!panel&&grade?lab.cases[0]:undefined;
   return <div className="lab practical-lab">
+    {!panel&&<small>Runs locally in the {languages[lab.kind]} lab. External services and accounts use sample data.</small>}
     {l.context&&<div className="py-note"><Rich s={l.context}/></div>}
     {grade&&first&&!panel&&<>
-      {first.before&&<Supplied title="First setup supplied by the lab" value={first.before}/>} 
+      {first.before&&<Supplied title="First setup supplied by the lab" value={first.before}/>}
       {first.after&&lab.kind!=="html"&&lab.kind!=="react"&&<details className="steps"><summary>How the first result is measured</summary><pre>{first.after}</pre></details>}
       <Output label={first.label||"Required result for the first check"} value={first.want||"(no output)"}/>
       {lab.cases.length>1&&<small>There are {lab.cases.length} checks. The other checks use the same skill with different data or actions.</small>}
     </>}
     {!grade&&!panel&&lab.setup&&<Supplied title="Already supplied for practice" value={lab.setup}/>}
-    {!panel&&lab.page&&<Supplied title="Controls provided by the lab" value={lab.page}/>} 
+    {!panel&&lab.page&&<Supplied title="Controls provided by the lab" value={lab.page}/>}
     {!panel&&lab.support&&<p className="support"><Rich s={lab.support}/></p>}
     {panel&&Array.isArray(source)?
       <fieldset className="practical-board"><legend>Practice environment · simulated</legend>
@@ -90,9 +91,10 @@ export function Exercise({l,initial,save,saveKey,pass}:{l:Lesson;initial?:Work;s
             <Editor label={label} language="plain" rows={Math.max(3,source[i].split("\n").length+1)} value={source[i]} write={set} maxLength={2000} symbols="compact"/>:
             <label>{label}
              {options?<select value={source[i]} onChange={e=>set(e.target.value)}>{options.map(v=><option key={v} value={v}>{v}</option>)}</select>:
-             <input value={source[i]} onChange={e=>set(e.target.value)} maxLength={400} autoCapitalize="off" autoComplete="off" spellCheck={false}/>}
+             <input readOnly={grade&&i<lab.supplied} value={source[i]} onChange={e=>set(e.target.value)} maxLength={400} autoCapitalize="off" autoComplete="off" spellCheck={false}/>}
             </label>}
            {!grade&&<small>{explain}</small>}
+           {grade&&i<lab.supplied&&<small>Supplied for the first check. Practice lets you change these values.</small>}
          </div>
        })}
       </fieldset>

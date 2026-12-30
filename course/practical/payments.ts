@@ -153,6 +153,7 @@ panel({
   "needs": [
     "stripe-session"
   ],
+  "context": "The customer has two items in a saved cart. No verified payment event has arrived. A browser visit alone cannot establish payment.",
   "run": ([action,cart,method],k)=>{
  const cancel=!k&&action==="Cancel";
  const paid=method==="Assume paid";

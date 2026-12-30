@@ -57,6 +57,7 @@ panel({
     "postman-collection",
     "terminal-cd"
   ],
+  "context": "The inventory and reports folders contain different Dockerfiles. The empty folder has no build recipe.",
   "run": ([folder,cmd])=>{
  const tag=/^docker\s+build\s+-t\s+([a-z0-9-]+:[\w.-]+)\s+\.$/.exec(cmd.trim())?.[1];
  if(!tag)return "Expected a build command, tag and folder.";
@@ -114,6 +115,7 @@ panel({
     "docker-build",
     "rest-read"
   ],
+  "context": "The stock:v4 image is available locally. Its server listens on port 8000 inside the container and provides a /health route.",
   "run": ([cmd,url])=>{
  const match=/^docker\s+run\s+-p\s+127\.0\.0\.1:(\d+):(\d+)\s+stock:v4$/.exec(cmd.trim());
  if(!match||Number(match[1])<1024||Number(match[1])>65535)return "Use stock:v4 and a local practice port between 1024 and 65535.";
@@ -194,6 +196,7 @@ panel({
   "needs": [
     "docker-port"
   ],
+  "context": "The API and database share a Compose network. The database’s internal port is 5432. The host computer can reach it on 15432.",
   "run": ([db,host,port,cmd],k)=>{
  if(cmd.trim()!=="docker compose up -d")return "Start the services in the background.";
  if(host==="localhost"||host!==db)return "Host unreachable";
@@ -272,6 +275,7 @@ panel({
   "needs": [
     "compose-host"
   ],
+  "context": "The database stores stock in /data. The lab writes a count, replaces the container, then reads the count using the selected volume.",
   "run": ([first,path,last],k)=>{
  const data=new Map<string,number>();
  if(first!=="none"&&path==="/data")data.set(first,k?8:3);

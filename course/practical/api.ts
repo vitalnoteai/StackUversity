@@ -125,6 +125,7 @@ panel({
   "needs": [
     "rest-read"
   ],
+  "context": "The training catalog already has item 1. Its contract supports creating an item at /items and changing an existing one at its own URL.",
   "run": ([method,path,body],k)=>{if(method==="DELETE"&&path==="/items/1")return "204";let qty;try{qty=JSON.parse(body).qty}catch{return "400 Invalid JSON"}if(!Number.isInteger(qty)||qty<0)return "422 Invalid quantity";return method==="POST"&&path==="/items"?"201 Created":method==="PATCH"&&path==="/items/1"?"200 · item 1 · "+qty+" · "+(1+k)+" rows":"405 Check method and path"}
 }),
 {
@@ -336,6 +337,7 @@ panel({
   "needs": [
     "fastapi-error"
   ],
+  "context": "The Training environment supplies a base URL. The sample API has products 1 and 2. Other IDs have no matching product.",
   "run": ([env,method,url],k)=>env!=="Training"||!url.startsWith("{{base}}/items/")?"Unresolved environment or path":method!=="GET"?"405":url.endsWith("/2")?"200 · "+(k?"Cup":"Pad"):url.endsWith("/1")?"200 · Pen":"404 · Missing"
 }),
 panel({
@@ -408,6 +410,7 @@ panel({
     "postman-send",
     "rest-change"
   ],
+  "context": "The training collection sends two GET requests in the displayed order. Products 1 and 2 exist. Any other ID is missing.",
   "run": ([a,b,op])=>op==="Save"?"Saved":[a,b].map(p=>p+" · "+(p==="/items/9"?"404":"200")).join("\n")
 })
 ]}

@@ -63,6 +63,7 @@ panel({
     "sql-update"
   ],
   "context": "Inside class Product, the method is static int left(int stock, int sold) { return … ; }. This is an expression simulator. Download the Java program to compile it locally.",
+  "supplied": 2,
   "run": ([x,y,expr],k)=>{const [stock,sold]=integers(k===1?"9,9":k===2?"7,0":k===3?"21,2":x+","+y);return String(calculate(expr,{stock,sold}))}
 }),
 panel({
@@ -124,6 +125,7 @@ panel({
     "js-object"
   ],
   "context": "Complete void restock(int amount) { this.stock = … ; } in the expression simulator. Results show product A then product B.",
+  "supplied": 2,
   "run": ([rows,changes,expr],k)=>deliver(k===1?"0,8":k===2?"6,4":rows,k===1?"3,0,1,2":k===2?"0,4,3":changes,expr)
 }),
 panel({
@@ -178,6 +180,7 @@ panel({
     "each"
   ],
   "context": "Read a supplied C array in an expression simulator. The lab checks bounds before reading.",
+  "supplied": 1,
   "run": ([raw,expr],k)=>{const a=integers(k===1?"13":k===2?"2,1,0,4,8,9":raw);if(expr.includes("."))throw Error("Use length in C.");return String(calculate(expr,{length:a.length},a))}
 }),
 panel({
@@ -240,6 +243,7 @@ panel({
     "tally"
   ],
   "context": "Fill for (int i = 0; … ; i++) { total += … ; } in this C simulator. The sum starts at zero.",
+  "supplied": 1,
   "run": ([raw,test,expr],k)=>scan(k===1?"":k===2?"8":k===3?"3,2,2,4":raw,test,expr)
 }),
 panel({
@@ -301,6 +305,7 @@ panel({
     "c-loop"
   ],
   "context": "In the C++ simulator complete for (std::size_t i = 0; … ; i++) { total += … ; } with total starting at zero.",
+  "supplied": 1,
   "run": ([raw,test,expr],k)=>scan(k===1?"":k===2?"0,1":k===3?"7,5,3,1,0":raw,test,expr,true)
 }),
 panel({
@@ -364,6 +369,7 @@ panel({
     "sql-sum"
   ],
   "context": "In this C++ simulator complete for (int count : counts) { if (…) total += … ; }. Start with zero.",
+  "supplied": 1,
   "run": ([raw,test,expr],k)=>countWhere(k===1?"":k===2?"4,1":k===3?"0,0":k===4?"0,1,0,3":raw,test,expr)
 })
 ]}

@@ -172,6 +172,7 @@ panel({
   "needs": [
     "gpt-source"
   ],
+  "context": "The first question asks about a duration. The second asks about price. Neither source note gives a price. Check each answer separately.",
   "run": ([policy,days,id,unknown,note])=>{
  const second=note.startsWith("T9");
  const truth=second?["7","T9"]:["30","S7"];
@@ -397,6 +398,7 @@ panel({
   "needs": [
     "model-request"
   ],
+  "context": "The training model has a 100-token window. Add the instructions and question, one passage and the space reserved for the reply.",
   "run": ([fixed,doc,reply])=>{
  const total=Number(fixed)+Number(doc.split(" · ")[1])+Number(reply);
  return total+" tokens · "+(total>100?"too long":doc.startsWith("Unrelated")?"missing evidence":Number(reply)<30?"truncated":"supported")+" · reply "+reply;

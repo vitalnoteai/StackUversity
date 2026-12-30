@@ -53,6 +53,7 @@ panel({
     "rest-read",
     "jsx"
   ],
+  "context": "A booking URL changes with the record ID. Match one file in the App Router to several browser addresses.",
   "run": ([file,url],k)=>{
  const route=/^app\/(\w+)\/\[(\w+)\]\/page\.js$/.exec(file.trim());
  const path=/^\/(\w+)\/([\w-]+)$/.exec(k?"/bookings/17":url.trim());
@@ -273,6 +274,7 @@ panel({
     "next-page",
     "form-feedback"
   ],
+  "context": "This practice app has separate test mailboxes for Sam and Alex. Registration stays pending until the owner follows the matching link.",
   "run": ([a,m,action])=>a+" · "+(a===m&&action==="Open confirmation link"?"confirmed":"pending")
 }),
 {
@@ -421,6 +423,7 @@ panel({
   "needs": [
     "login-result"
   ],
+  "context": "The practice inbox has expired and current recovery links. Use only the simulated action. No password is needed.",
   "run": ([id,link,action])=>id+" · "+(action==="Request new link"?"new link requested":link==="Newest link"&&action==="Update password"?"changed":"unchanged")
 }),
 {

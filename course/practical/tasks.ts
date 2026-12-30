@@ -72,6 +72,7 @@ panel({
   "needs": [
     "build-portfolio"
   ],
+  "context": "This board starts with two open tasks. A new task adds a row. Marking a task Done changes its status while keeping the row.",
   "run": ([s,t,r])=>((s==="Add a task"&&t==="Click Add"&&r==="One new row")||(s==="Complete a task"&&t==="Select Done"&&r==="Open count drops by one")?"Clear":"Revise")+" · "+s
 }),
 panel({
@@ -143,6 +144,7 @@ panel({
   "needs": [
     "jira-story"
   ],
+  "context": "This practice team keeps edits In progress, moves work with passing tests into Review and requires an accepted review before Done.",
   "run": ([task,e,s])=>((["Editing","Tests green","Review accepted"].indexOf(e)===["In progress","Review","Done"].indexOf(s))?"Allowed":"Blocked")+" · "+task+" · "+s
 })
 ]},
@@ -201,6 +203,7 @@ panel({
     "js-values",
     "terminal-cd"
   ],
+  "context": "The tasks folder has welcome.js and summary.js. The blank folder has no scripts. Run Node from the selected folder.",
   "run": ([folder,cmd],k)=>{const m=/^node\s+(?:\.\/)?(summary|welcome)\.js$/.exec(cmd.trim());if(!m)return "Use a .js entry file";return folder==="blank"?"Missing script":m[1]==="welcome"?"Welcome":"Open "+(3+k)}
 }),
 panel({
@@ -320,6 +323,7 @@ panel({
   "needs": [
     "node-run"
   ],
+  "context": "The project has welcome.js and summary.js. Enter one name and one command for the scripts section of package.json, then use the name in your terminal command.",
   "run": ([name,cmd,run],k)=>{if(run.trim()!=="npm run "+name)return "Missing script";return JSON.stringify({scripts:{[name]:cmd}})+"\n"+(cmd.includes("summary")?"Open "+(2+k):"Welcome")}
 }),
 panel({
@@ -389,6 +393,7 @@ panel({
   "needs": [
     "npm-script"
   ],
+  "context": "The project includes package.json and a matching lockfile. React is used by the app. Vitest runs during development.",
   "run": ([pkg,cmd,again])=>(cmd.endsWith("--save-dev")?"devDependencies":"dependencies")+" · "+pkg+"\n"+(again==="npm ci"?"Clean install":"No rebuild")
 })
 ]},

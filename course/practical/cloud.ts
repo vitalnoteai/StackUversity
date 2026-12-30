@@ -233,6 +233,7 @@ panel({
     "railway-env",
     "s3-get"
   ],
+  "context": "The staging slot starts with the preview label. The production slot starts with stable. The simulation swaps the two app versions after your edit.",
   "run": ([slot,label,setting,action])=>{
  if(slot!=="staging")return "Production is read-only";
  const live=action==="Edit only"?"preview":label.trim();
@@ -374,6 +375,7 @@ panel({
     "railway-undo",
     "azure-config"
   ],
+  "context": "Both training services initially send traffic to r1. Changing one service leaves the other alone. Check the service named in the request.",
   "run": ([service,rev,path],k)=>{const target=k?"web":path;const live=service===target?rev:"r1";return target+" · "+live+" · "+(live==="r3"?"503":"200")}
 }),
 panel({
@@ -456,6 +458,7 @@ panel({
     "cloud-run",
     "linear-fix"
   ],
+  "context": "Reports r2 passed both checks yesterday. The new r3 returns 503 after a template failure. The web service is healthy on r2.",
   "run": ([log,service,rev,share])=>{
  if(!log.startsWith("reports"))return "Inspect the failing log";
  if(service!=="reports")return "Wrong service · reports still failing";
@@ -533,6 +536,7 @@ panel({
     "cloud-recover",
     "devtools-request"
   ],
+  "context": "The simulated zone is example.test. The short name www already serves the public reference site. Use only the training hostnames.",
   "run": ([type,key,target,lookup],k)=>{
  if(type!=="CNAME"||!/^[a-z][a-z0-9-]*$/.test(key)||!["api.apps.test","ui.apps.test"].includes(target))return "Check record type, name and hostname";
  if(key==="www")return "Existing public record is read-only";
@@ -604,6 +608,7 @@ panel({
   "needs": [
     "dns-name"
   ],
+  "context": "The test browser visits a health endpoint. It checks the URL scheme, the certificate name and the application behind that host.",
   "run": ([url,host,app])=>{const u=new URL(url);if(u.protocol!=="https:")return "HTTPS required";if(u.host!==host)return "Certificate name mismatch";return host+" · "+(u.pathname==="/health"?"200 · "+app:"404")}
 }),
 {
@@ -745,6 +750,7 @@ panel({
     "queue-jobs",
     "worker-route"
   ],
+  "context": "The web deployment starts with two ready replicas. The reports deployment starts with one. Wait for readiness to see the final count.",
   "run": ([cmd,when])=>{
  const result=/^kubectl\s+scale\s+deployment\/(web|reports)\s+--replicas=([1-9])$/.exec(cmd.trim());
  if(!result)return "Use a training deployment and a target from 1 through 9.";

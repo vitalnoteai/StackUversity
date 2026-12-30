@@ -70,6 +70,13 @@ for (const name of names){
    assert(l.prediction.every(v=>v.trim())&&! [example(l),l.compare[0]].includes(l.prediction[0]),l.key+" prediction must be fresh");
    assert(correct(l.prediction,l.prediction[2])&&!correct(l.prediction,"")&&!correct(l.prediction,"!not the result!"),l.key);
    if(board){
+     assert(l.context,l.key+" needs the starting conditions");
+     if(lab.supplied) {
+       assert.deepEqual(solutions[l.key].slice(0,lab.supplied),lab.start.slice(0,lab.supplied));
+       const changed=solutions[l.key].slice();
+       changed[0]="2";
+       await check("substituted initial data",changed,undefined,"challenge");
+     }
      for (const input of [lab.initial,lab.changed,lab.question,lab.start,solutions[l.key]]){
        assert.equal(input.length,lab.fields.length,l.key);
        for(const [i,field] of lab.fields.entries()) if(Array.isArray(field[2]))assert(field[2].includes(input[i]),l.key+" "+field[0]+" = "+input[i]);
@@ -84,6 +91,7 @@ for (const name of names){
    await check("solution",solutions[l.key],success,"challenge");
    await check("copied example",board?lab.initial:example(l),undefined,"challenge");
    await check("copied comparison",board?lab.changed:l.compare[0],undefined,"challenge");
+   await check("copied prediction",board?lab.question:l.prediction[0],undefined,"challenge");
    await check("unchanged starter",board?lab.start:l.starter,undefined,"challenge");
    if(!board)await check("constant",lab.kind==="python"?"print("+JSON.stringify(lab.cases[0].want)+")":"console.log("+JSON.stringify(lab.cases[0].want)+")",undefined,"challenge");
    if(lab.kind==="ts") {

@@ -87,7 +87,7 @@ panel({
   ],
   "context": "This independent project has a shared technical requirement so it can be tested. You choose the audience, subject, visual design and the details of each record.",
   "run": ([name,group,record,a,b,goal])=>{
- if([name,group,record,a,b].some(v=>!v.trim()||v.length>70))return "Complete all five short fields, with at most 70 characters each.";
+ if([name,group,record,a,b].some(v=>!/[\p{L}\p{N}]/u.test(v)||v.length>70))return "Use a letter or number in each of the five short fields. Keep each under 71 characters.";
  if(a.trim().toLowerCase()===b.trim().toLowerCase())return "Example two needs to differ from the first";
  if(!goal.startsWith("Search narrows"))return "The outcome cannot be verified";
  if(name.trim().toLowerCase()==="recipe shelf")return "Example passes the search check · choose your own product name";
@@ -167,6 +167,7 @@ panel({
     "figma-layout",
     "figma-component"
   ],
+  "context": "The person starts with no records. After adding two, they search for a word that matches neither. They need a way back to the full list.",
   "run": ([empty,list,recover])=>{
  if(!empty.endsWith("+ Add"))return "Missing first action";
  if(list!=="List + search")return "Missing search after add";
@@ -239,6 +240,7 @@ panel({
     "linear-fix",
     "actions-test"
   ],
+  "context": "Plan the order for adding records, finding them, testing both behaviors and shipping a working collection. Two records can have the same label.",
   "run": ([data,ui,order])=>{
  if(data==="Store label only")return "Missing ID";
  if(ui==="Unconnected mockup")return "Interface cannot save";
@@ -800,6 +802,7 @@ panel({
     "github-pr",
     "product-brief"
   ],
+  "context": "The demo starts at index.html. Add two entries with identical labels and finish only the second. A new session starts without the earlier records.",
   "run": ([purpose,start,steps,states,limit])=>{
  if(purpose.trim().split(/\s+/).length<4)return "Explain who can do what in a short sentence";
  if(start.trim()!=="index.html")return "Check the launch file";
@@ -895,6 +898,7 @@ panel({
     "vercel-root",
     "release-alert"
   ],
+  "context": "The release dashboard shows no finish action for v1, Open and Done for v2, and two Done labels for v3 and v4 after the same duplicate test.",
   "run": ([first,probe,action,env])=>{
  if(env!=="Preview")return "Choose a disposable preview";
  if(probe==="Home only")return "Home 200 · workflow unverified";

@@ -177,6 +177,7 @@ panel({
     "linear-report",
     "github-pr"
   ],
+  "context": "BILL-18 reports a stale Free label after a Pro upgrade and refresh. BILL-19 reports a color issue. Use the same steps as the customer.",
   "run": ([id,probe,label,status])=>{
  if(id!=="BILL-18")return "Wrong issue";
  if(probe!=="Upgrade and refresh")return "Missing the reproduction";

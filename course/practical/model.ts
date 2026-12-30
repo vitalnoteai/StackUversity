@@ -27,6 +27,7 @@ export type Code = {
 export type Field = [label: string, explanation: string, options?: string[] | "lines"];
 export type Workbench = {
   kind: "workbench";
+  supplied: number;
   fields: Field[];
   initial: string[];
   changed: string[];
@@ -62,6 +63,9 @@ export function inspectPanel(l: Lesson, values: string[], grading: boolean) {
   if(lab.kind!=="workbench")throw Error("This lesson uses an editor");
   if(values.length!==lab.fields.length || values.some((v,i)=>typeof v!=="string"||v.length>4000||(Array.isArray(lab.fields[i][2])&&!(lab.fields[i][2] as string[]).includes(v))))
     return {ok:false, message:"Reset this workspace to restore the available controls."};
+  if(grading && values.slice(0,lab.supplied).some((v,i)=>v.replace(/\s/g,"")!==lab.start[i].replace(/\s/g,""))){
+    return {ok:false,message:"Keep the supplied inputs for the first check. Reset this workspace to restore them."}
+  }
   try {
     const result=lab.run(values,0);
     if(!grading)return {ok:false, message:result};
@@ -78,7 +82,7 @@ export type PanelSpec = {
   tip: string; trap: string;
   predict: [input:string[],ask:string,answer:string,...alternatives:string[]];
   start: string[]; change: string; hint: string;
-  run: Workbench["run"]; expected: string[]; needs?: string[]; context?: string;
+  run: Workbench["run"]; expected: string[]; needs?: string[]; context?: string; supplied?: number;
 };
 export function panel(s: PanelSpec): Lesson {
   const {key,tool,title,goal,why,fields,demo,compare,practice,tip,trap,predict,start,change,hint,run,expected,needs=[],context}=s;
@@ -92,7 +96,7 @@ export function panel(s: PanelSpec): Lesson {
     output:run(demo,0),compare:[fmt(changed),run(changed,0),explanation],
     tryIt:practice,tip,trap,prediction:[fmt(question),ask,answer,...alts],
     starter:fmt(start),change,hint,
-    lab:{kind:"workbench",fields,initial:demo,changed,question,start,run,expected},
+    lab:{kind:"workbench",supplied:s.supplied??0,fields,initial:demo,changed,question,start,run,expected},
   };
 }
 export function chapter(chapter:string,...lessons:Lesson[]):Module{return {chapter,lessons}}

@@ -825,6 +825,7 @@ panel({
     "fire-read",
     "calendar-decline"
   ],
+  "context": "One message arrives. The chat preference and browser permission are separate choices. The app can keep an unread badge even without a push.",
   "run": ([choice,p,fallback],k)=>{
  const permission=k?"granted":p;
  const show=choice==="Alerts on"&&permission==="granted";

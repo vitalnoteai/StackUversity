@@ -72,6 +72,7 @@ panel({
   "needs": [
     "daily-report"
   ],
+  "context": "The frame hugs two layers. Each starts at 80 pixels wide and 20 pixels high. There is one gap between them and padding on each outer edge.",
   "run": ([dir,g,p],k)=>{const h=20+k*10,w=80; return "Width "+((dir==="Row"?2*w+Number(g):w)+2*Number(p))+" px · Height "+((dir==="Column"?2*h+Number(g):h)+2*Number(p))+" px"}
 }),
 panel({
@@ -143,6 +144,7 @@ panel({
   "needs": [
     "figma-layout"
   ],
+  "context": "Two practice buttons start with 8 pixels of padding. Check whether each is still connected to the main component.",
   "run": ([a,b,p],k)=>[a,b].map((x,i)=>"Button "+(i+1)+" · "+(x==="Instance"?(k?20:p):8)+" px").join("\n")
 }),
 {
@@ -913,6 +915,7 @@ panel({
     "css-rule",
     "anchor"
   ],
+  "context": "The saved stylesheet hides the Link. The Paragraph is visible. Compare the live inspection with the saved file after reload.",
   "run": ([el,edit,view])=>el+" · "+view+" · "+(el==="Paragraph"||edit==="Fix saved CSS"||(view==="Current page"&&edit==="Disable in Styles")?"visible":"hidden")
 }),
 panel({

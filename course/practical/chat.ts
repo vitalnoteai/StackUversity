@@ -56,6 +56,7 @@ panel({
     "push-choice",
     "json-state"
   ],
+  "context": "The training site serves /app.webmanifest and supports two launch locations, / and /chat.",
   "run": ([link,json])=>{
  if(link!=="/app.webmanifest")return "Manifest missing";
  const data=JSON.parse(json);

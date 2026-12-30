@@ -60,6 +60,7 @@ panel({
   "needs": [
     "read-file"
   ],
+  "context": "This simulated Explorer folder contains report.py.txt, plan.txt and run.py. File name extensions controls whether the final suffix appears.",
   "run": ([name,view])=>view==="Shown"?name:name.slice(0,name.lastIndexOf("."))
 }),
 panel({
@@ -114,6 +115,7 @@ panel({
   "needs": [
     "windows-name"
   ],
+  "context": "In this training folder daily.py.txt contains Python code. The other file, ideas.txt, contains a note.",
   "run": ([name,to])=>!to.trim()||to.includes("/")?"Choose a file name": "Script · "+(name==="daily.py.txt"?to:"daily.py.txt")+"\nNote · "+(name==="ideas.txt"?to:"ideas.txt")
 }),
 panel({
@@ -183,6 +185,7 @@ panel({
   "needs": [
     "read-file"
   ],
+  "context": "Build a full Finder path starting at /Users. Pick the account, its parent folder and the project in that order.",
   "run": v=>"/Users/"+v.join("/")
 }),
 panel({
@@ -248,6 +251,7 @@ panel({
   "needs": [
     "mac-path"
   ],
+  "context": "Ari’s home folder is /Users/Ari. The selected folder may be deeper inside it. Each attempt opens a fresh Terminal window.",
   "run": ([folder,how,cmd])=>cmd.trim()==="pwd"?(how==="At home"?"/Users/Ari":folder):"Enter a directory command."
 }),
 panel({
@@ -304,6 +308,7 @@ panel({
   "needs": [
     "read-file"
   ],
+  "context": "The practice computer has two folders inside /work. The report folder holds a script. The test folder holds its tests.",
   "run": ([path,cmd],k)=>cmd.trim()==="pwd"?path:cmd.trim()==="ls"?path==="/work"?"report  test":path==="/work/report"?"report.py":(k?"cases.txt  ":"")+"test_report.py":"Use a command from the example."
 }),
 panel({
@@ -355,6 +360,7 @@ panel({
   "needs": [
     "terminal-ls"
   ],
+  "context": "Each run starts in /work. The child folders are reports and drafts. Run the two commands in order.",
   "run": ([move,cmd],k)=>{const dir=move.trim().split(/\s+/);if(dir.length!==2||dir[0]!=="cd"||!["reports","drafts"].includes(dir[1]))return "Folder not found";return cmd.trim()==="pwd"?"/work/"+dir[1]:cmd.trim()==="ls"?dir[1]==="reports"?"daily.py":k?"notes.txt  weekly.py":"weekly.py":"Unknown inspection command"}
 }),
 panel({
@@ -422,6 +428,7 @@ panel({
     "windows-rename",
     "terminal-ls"
   ],
+  "context": "The editor has two tabs. The current report is in report.py and the sample is in demo.py. The lab closes and reopens them after your action.",
   "run": ([file,heading,action],k)=>["demo.py","report.py"].map((n,i)=>n+" · "+(n===file&&action==="Save"?heading:i?"Report":k?"Sample":"Demo")).join("\n")
 }),
 panel({
@@ -665,6 +672,7 @@ panel({
   "needs": [
     "terminal-cd"
   ],
+  "context": "The sample folder contains daily note.txt and weekly plan.txt. Each space belongs to the name.",
   "run": ([op,x],k)=>{let n=x.trim();if(!/^("[^"]+"|'[^']+')$/.test(n))return "Expected one quoted file argument";n=n.slice(1,-1);if(!["daily note.txt","weekly plan.txt"].includes(n))return "No such file";return op==="ls"?n:n==="daily note.txt"?"Read":k?"Pay":"Study"}
 }),
 panel({
@@ -785,6 +793,7 @@ panel({
     "windows-name",
     "terminal-ls"
   ],
+  "context": "The training folder contains task list.txt and open list.txt. Select a command and give it one quoted path.",
   "run": ([op,f],k)=>op==="Get-Item"?f.slice(1,-1):f.includes("open")?k?"Send":"Read\nWrite":"Read\nPay\nWrite"
 }),
 panel({
@@ -902,6 +911,7 @@ panel({
     "terminal-cd",
     "vscode-save"
   ],
+  "context": "The training computer has a system Python and two independent project folders, report and shop. Start in one folder.",
   "run": ([folder,cmd])=>{const m=/^python\s+-m\s+venv\s+(\.?[a-z][\w-]*)$/.exec(cmd.trim());return m?"Created "+folder+"/"+m[1]+"\nActive · system":"Check the module switch and destination"}
 }),
 panel({
@@ -1031,6 +1041,7 @@ panel({
   "needs": [
     "venv-use"
   ],
+  "context": "Each project has its own active environment. The practice package index offers labels and totals with versions that may change.",
   "run": ([env,cmd],k)=>{const m=/^python\s+-m\s+pip\s+install\s+(labels|totals)$/.exec(cmd.trim());if(!m)return "No matching package or command";return env+" · "+m[1]+" "+(k?"2.1":"2.0")+"\n"+(env==="shop"?"report":"shop")+" · unchanged"}
 }),
 panel({
@@ -1242,9 +1253,9 @@ panel({
   "predict": [
     [
       "No files staged",
-      "git add report.py\ngit commit -m \"Fix report\"\ngit status"
+      "git add report.py\ngit commit -m \"Fix report\"\ngit add notes.md\ngit status"
     ],
-    "Which file is still unstaged? Enter its name.",
+    "Which file is staged for the next commit? Enter its name.",
     "notes.md"
   ],
   "change": "Start with no files staged. Stage the report, make one commit with a nonempty message and run git status. All other edits must remain local.",
@@ -1260,6 +1271,7 @@ panel({
   "needs": [
     "git-stage"
   ],
+  "context": "On main, report.py and notes.md have local changes. Stage files for the next commit. The test repeats with an extra unrelated edit.",
   "run": (v,k)=>v[0]!=="No files staged"?"Choose the fresh starting point for this task.":repository(v,k)
 }),
 panel({
@@ -1316,6 +1328,7 @@ panel({
   "needs": [
     "git-commit"
   ],
+  "context": "The repository starts on main. report.py and notes.md are edited. A staged report means only report.py is ready to commit.",
   "run": repository
 }),
 panel({
@@ -1386,6 +1399,7 @@ panel({
   "needs": [
     "git-branch"
   ],
+  "context": "The practice repository already has two pushed branches. docs-fix changes a note and weekly-fix changes the report.",
   "run": ([base,branch,action],k)=>(action==="Compare only"?"Preview":"Open")+" · "+branch+" into "+base+"\nFiles · "+(branch==="docs-fix"?"notes.md":k?"report.py, test_report.py":"report.py")+"\nBase unchanged"
 }),
 panel({
@@ -1457,6 +1471,7 @@ panel({
     "github-pr",
     "pytest-command"
   ],
+  "context": "An open pull request tracks the weekly-fix branch. A reviewer asks you to cover an empty input file.",
   "run": ([branch,edit,check],k)=>branch!=="weekly-fix"?"Unchanged":("Updated · "+(check!=="Run checks"?"untested":edit==="Message only"?"missing test":(3+k)+" passed"))
 })
 ]}

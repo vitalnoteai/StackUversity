@@ -368,6 +368,7 @@ panel({
     "session-view",
     "slot-time"
   ],
+  "context": "The practice calendar separates reading availability from creating events. Choose permission, user response and requested action.",
   "run": ([scope,choice,action])=>{
  const need=action==="Create event"?"event.write":"free.busy";
  return choice==="Decline"?"Declined · calendar unchanged":action+" · "+(scope===need?"allowed":scope==="both"?"allowed with extra access":"blocked");
@@ -660,6 +661,7 @@ panel({
     "queue-jobs",
     "unique-slot"
   ],
+  "context": "Every attempt starts with an empty cache and a clock at zero. The clock advances between the write and the read. Times are in seconds.",
   "run": ([cmd,query,time],k)=>{
  const m=/^SET\s+(slots:\w+)\s+(\w+)\s+EX\s+([1-9]\d*)$/i.exec(cmd.trim());
  const key=/^GET\s+(\S+)$/i.exec(query.trim())?.[1];
@@ -714,11 +716,11 @@ panel({
   "predict": [
     [
       "B",
-      "DEL slots:B",
+      "DEL slots:A",
       "B"
     ],
-    "What availability does B show after the lookup?",
-    "busy"
+    "The reservation changed B, but the command deleted A. Which availability does B still show, free or busy?",
+    "free"
   ],
   "change": "Reserve room B, clear only its cached result and inspect B first. The display must read busy from the database and reuse A from cache.",
   "start": [
@@ -733,6 +735,7 @@ panel({
   "needs": [
     "redis-expire"
   ],
+  "context": "Both rooms start free in the database and cache. Booking a room changes the database first. Its old cache entry remains until removed.",
   "run": ([room,cmd,first])=>{
  const cache=new Map([["A","free"],["B","free"]]);
  const key=/^DEL\s+slots:([AB])$/i.exec(cmd.trim())?.[1];
@@ -804,6 +807,7 @@ panel({
     "github-pr",
     "redis-delete"
   ],
+  "context": "The training repository receives one event. The lab looks for a workflow file, reads its trigger and decides whether to run its job.",
   "run": ([path,line,event],k)=>{
  const name=/^\.github\/workflows\/([\w-]+\.ya?ml)$/.exec(path.trim())?.[1];
  if(!name)return "Workflow file not discovered";
@@ -948,6 +952,7 @@ panel({
     "actions-test",
     "docker-port"
   ],
+  "context": "Staging starts with the label Booking. Settings become visible when the staging app restarts. Production stays read-only.",
   "run": ([env,variable,action])=>{
  if(env!=="staging")return "Production is read-only.";
  const v=/^DISPLAY_NAME=([\w -]{1,30})$/.exec(variable)?.[1];
@@ -1024,6 +1029,7 @@ panel({
   "needs": [
     "railway-env"
   ],
+  "context": "In this lab v1 lacks the booking route, v2 serves it correctly and v3 cannot reach the database. A missing route returns 404.",
   "run": ([from,action,probe])=>{
  const v=action==="Restart"?from:action.slice(-2);
  if(action!=="Restart"&&v>=from)return "Choose an earlier revision";

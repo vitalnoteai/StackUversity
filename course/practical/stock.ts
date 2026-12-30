@@ -467,9 +467,9 @@ export const stock: Module[] = [
   "tip": "Select the rows with the same WHERE condition before updating a real database.",
   "trap": "A fixed assignment such as qty = 2 loses the previous count.",
   "prediction": [
-    "UPDATE stock SET qty = qty + 3 WHERE code = 'Pen';",
-    "Pen starts at 4. What is the new quantity?",
-    "7"
+    "UPDATE stock SET qty = qty + 2 WHERE code = 'Bag';",
+    "Bag starts at 6. How many units does Bag have after this delivery?",
+    "8"
   ],
   "starter": "UPDATE stock SET qty = 3 WHERE code = 'Pen';",
   "change": "Record a delivery of three Pen units. Add to the existing count and leave all other products alone.",
