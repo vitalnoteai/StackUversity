@@ -1,0 +1,1540 @@
+{
+  "py-thread-pool": {
+    "number": 156,
+    "page": 702,
+    "topic": "Multithreading",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "def",
+        "return",
+        "with",
+        "as",
+        "list",
+        "map",
+        "print"
+      ],
+      "chosen": [
+        "read",
+        "name",
+        "pool",
+        "answers"
+      ],
+      "library": [
+        "concurrent",
+        "futures",
+        "ThreadPoolExecutor",
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      68,
+      126,
+      147,
+      155
+    ],
+    "when": "Choose a thread pool for independent reads that spend time waiting. Read sequentially when the next filename depends on the previous file's contents.",
+    "before": [
+      "COLLECTING MAPPED RESULTS",
+      "The pool's `map` hands you an iterator. As `list(...)` requests successive answers, it may have to wait for a read. An error from one read can surface here too. Collecting answers inside the block lets the pool finish cleanup during either outcome."
+    ],
+    "explain": "A worker is a thread available to run a function. The pool receives the function and a series of filenames. Turning its result iterator into a list collects answers in input order, even if a later read finishes first. The browser runs these jobs sequentially. Use the desktop exercise to observe actual overlap.",
+    "steps": [
+      [
+        "3-4",
+        "Write two files",
+        "a.txt gets Tea and b.txt gets Soup",
+        "Two UTF-8 files are ready"
+      ],
+      [
+        "7-8,5-6",
+        "Map read",
+        "pool.map(read, [\"a.txt\", \"b.txt\"])",
+        "answers receives both strings in filename order"
+      ],
+      [
+        "9",
+        "After pool exit",
+        "print(answers)",
+        "['Tea', 'Soup']"
+      ]
+    ],
+    "fault": "Why does `pool.map(read(), names)` fail before the pool can use the filenames?",
+    "repair": "Use `pool.map(read, names)`. The pool supplies a filename to each call. Calling `read()` immediately supplies none.",
+    "watch": "Calling read while preparing the job does the work before the thread gets it. Give map the function and let the pool call it.",
+    "method": "a with block, `ThreadPoolExecutor(…)`, `map(…)`",
+    "environment": "The preview checks the submitted jobs sequentially. Measure overlap only on a desktop run.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Reading b first gives Late, then Day, with surrounding whitespace removed."
+      },
+      {
+        "channel": "Result",
+        "reason": "No filenames means no reading jobs and an empty list."
+      },
+      {
+        "channel": "Result",
+        "reason": "Both Café requests survive, and the newline after UK is removed."
+      }
+    ],
+    "predictWhy": "The shorter job may be quicker. map still returns the length of blue first.",
+    "hint": "Pass read itself to map, then the list of names. Collect the results before leaving the with block.",
+    "diagnostic": "If your output lost repeated labels, count how many jobs reached the pool. A set removes repeated filenames. Pass the original sequence and keep the supplied reader responsible for trimming each file.",
+    "success": "The two-worker plan kept the results in the same order as the files.",
+    "transfer": "Two practice files contain \"Oak\" and \"Ash\". The reading order is second, first, second. The first file is quicker. Predict the returned list.",
+    "answer": "It is `[\"Ash\", \"Oak\", \"Ash\"]`. Pool mapping preserves the positions of all three requests regardless of completion order.",
+    "reading": [
+      "Python reference · concurrent.futures",
+      "https://docs.python.org/3/library/concurrent.futures.html"
+    ]
+  },
+  "py-shared-count": {
+    "number": 157,
+    "page": 706,
+    "topic": "Futures and shared memory",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "with",
+        "as",
+        "len",
+        "for",
+        "in",
+        "print",
+        "sum"
+      ],
+      "chosen": [
+        "batches",
+        "pool",
+        "jobs",
+        "group",
+        "counts",
+        "job"
+      ],
+      "library": [
+        "concurrent",
+        "futures",
+        "ThreadPoolExecutor"
+      ]
+    },
+    "review": [
+      123,
+      143,
+      149,
+      156
+    ],
+    "when": "Let workers compute separate partial answers when the caller can combine them. A shared running total requires coordination whenever two workers might update it together.",
+    "before": [
+      "PASSING A FUNCTION AND ARGUMENTS",
+      "In `pool.submit(len, group)`, the comma separates the operation from its input. Imagine a worker later evaluating `len(group)`. In the challenge, the caller supplies a function named `count`. Even if it currently produces the same number as `len`, send that supplied operation to the worker."
+    ],
+    "explain": "Each call to `submit` hands back a future, an object representing a result that may still be pending. The first comprehension builds the list of futures. The second asks each future for its answer, waiting if necessary. Only the caller adds those numbers, so no workers compete to overwrite the total.",
+    "steps": [
+      [
+        "2-4",
+        "Submit counts",
+        "len on [\"A\", \"B\"] and [\"C\"]",
+        "jobs holds two futures in batch order"
+      ],
+      [
+        "5",
+        "Collect results",
+        "job.result() for each future",
+        "counts = [2, 1]"
+      ],
+      [
+        "6",
+        "Print",
+        "sum(counts)",
+        "3"
+      ]
+    ],
+    "fault": "The demo prints `sum(jobs)` and raises a type error. What do you need to add instead?",
+    "repair": "Sum `counts` after collecting each future's `result()`. The futures represent unfinished or completed work. Their results are the numbers.",
+    "watch": "Waiting on the first result before submitting the next job stops the two tasks from overlapping.",
+    "method": "a with block, `submit(…)`, `result(…)`",
+    "environment": "The preview checks the submitted jobs sequentially. Measure overlap only on a desktop run.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Two teas and one pie contribute three items across two submitted jobs."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty collection has no counts to add, giving zero."
+      },
+      {
+        "channel": "Result",
+        "reason": "The empty batch contributes zero, and the remaining batches add one and three."
+      }
+    ],
+    "predictWhy": "The future’s result is two. The addition happens after that answer arrives.",
+    "hint": "Make a list of futures in one pass. Get their results in a separate pass and use sum. Use with so the pool closes.",
+    "diagnostic": "If your total is right but the overlap check fails, find the first call to `result()`. Count how many jobs you submitted before reaching it. The browser checks that order even though its worker preview is sequential.",
+    "success": "Each batch was submitted before your program started collecting the counts.",
+    "transfer": "Three crews inspect 3, 0 and 4 packages. You submit one counting job per crew. How many futures must exist before collection, and what total should the caller return?",
+    "answer": "Three futures and a total of 7. An empty batch is still a batch with its own count of zero.",
+    "reading": [
+      "Python reference · concurrent.futures",
+      "https://docs.python.org/3/library/concurrent.futures.html"
+    ]
+  },
+  "py-process-pool": {
+    "number": 158,
+    "page": 710,
+    "topic": "Multiprocessing",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "def",
+        "return",
+        "sum",
+        "for",
+        "in",
+        "range",
+        "if",
+        "__name__",
+        "with",
+        "as",
+        "list",
+        "map",
+        "print"
+      ],
+      "chosen": [
+        "cubes",
+        "limit",
+        "n",
+        "pool",
+        "totals"
+      ],
+      "library": [
+        "concurrent",
+        "futures",
+        "ProcessPoolExecutor"
+      ]
+    },
+    "review": [
+      90,
+      97,
+      142,
+      149,
+      155,
+      156
+    ],
+    "when": "Consider processes for substantial independent calculations. For small tasks, measure the overhead of starting a worker and moving data before committing to this design.",
+    "before": [
+      "MOVING WORK BETWEEN PROCESSES",
+      "A separate process gets a description of the work and copies of the supplied arguments. If a worker changes its local list, that alone leaves the parent's list untouched. Return the computed number so the parent can collect it from the pool."
+    ],
+    "explain": "A worker may import the file to locate the named function. The direct-launch guard lets that import define the worker without launching another demonstration. The example sums cubes. The challenge supplies a different function that sums squares through its limit, so check what the worker computes before predicting the answer.",
+    "steps": [
+      [
+        "5-6",
+        "Direct launch",
+        "__name__ == \"__main__\"",
+        "Creates a pool with up to two processes"
+      ],
+      [
+        "7,3-4",
+        "Map cubes",
+        "limits 2 and 3",
+        "The sums are 1 + 8 and 1 + 8 + 27"
+      ],
+      [
+        "8",
+        "After pool exit",
+        "print(totals)",
+        "[9, 36]"
+      ]
+    ],
+    "fault": "The example launches the pool whenever a worker imports its file. Which statements should you move?",
+    "repair": "Keep `cubes` at file level. Put pool creation and demonstration calls under `if __name__ == \"__main__\":` so imports only define the worker.",
+    "method": "a with block, `ProcessPoolExecutor(…)`, `map(…)`",
+    "environment": "The preview checks submitted work sequentially. Use the desktop exercise to start real worker processes.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Summing squares through 2 and 4 gives 5 and 30 respectively."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty limits list produces no worker results."
+      },
+      {
+        "channel": "Result",
+        "reason": "Limits 3, 1 and 0 check descending requests and an empty sum."
+      }
+    ],
+    "predictWhy": "Each worker receives one input. The list keeps their original order.",
+    "hint": "Reuse the map pattern from the file readers. Change which kind of pool owns the workers. Keep squares outside batch.",
+    "diagnostic": "If the preview produces numbers but a desktop worker cannot find the function, check that the worker is defined at file level. If the demonstration repeats, check which instructions are inside the guard.",
+    "success": "Your program sent the calculations to the process pool and kept startup separate.",
+    "transfer": "Two workers add squares from 1 through each supplied limit in `[3, 1, 0]`. What list should the parent collect?",
+    "answer": "It receives `[14, 1, 0]`. The first sum is 1 + 4 + 9, the second is 1 and the empty sum is zero.",
+    "reading": [
+      "Python reference · concurrent.futures",
+      "https://docs.python.org/3/library/concurrent.futures.html"
+    ]
+  },
+  "py-choose-workers": {
+    "number": 159,
+    "page": 715,
+    "topic": "Choosing the appropriate execution method",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "def",
+        "return",
+        "with",
+        "as",
+        "list",
+        "map",
+        "if",
+        "__name__",
+        "print"
+      ],
+      "chosen": [
+        "square",
+        "n",
+        "send",
+        "pool_type",
+        "rule",
+        "data",
+        "pool"
+      ],
+      "library": [
+        "concurrent",
+        "futures",
+        "ThreadPoolExecutor",
+        "ProcessPoolExecutor"
+      ]
+    },
+    "review": [
+      84,
+      119,
+      126,
+      150,
+      155,
+      156,
+      157,
+      158
+    ],
+    "when": "Identify where each job spends time before choosing an execution strategy. Separate independent file waits from heavy Python calculations so each can use a suitable worker type.",
+    "before": [
+      "PAIRING TOOLS WITH INPUTS",
+      "A valid job needs two matching choices. For example, `read(\"a.txt\")` expects a path, while `calculate(3)` expects a number. Selecting a worker class determines where the function runs. It cannot change what kind of argument the function accepts."
+    ],
+    "explain": "The name `pool_type` receives a class. Calling that class with `max_workers=2` constructs the selected pool. The name `rule` receives the function to apply to each item. In the browser, the lab checks those choices while running jobs sequentially.",
+    "steps": [
+      [
+        "8-9,5",
+        "Direct launch",
+        "send(ProcessPoolExecutor, square, [2, 5])",
+        "pool_type receives the process pool class"
+      ],
+      [
+        "6-7,3-4",
+        "Map rule",
+        "square applied to 2 and 5",
+        "The ordered list holds 2 * 2 and 5 * 5"
+      ],
+      [
+        "9",
+        "Print returned list",
+        "send finishes after pool cleanup",
+        "[4, 25]"
+      ]
+    ],
+    "fault": "A colleague passes `ProcessPoolExecutor()` as the first argument to `send`. Why does calling `pool_type` fail?",
+    "repair": "Pass `ProcessPoolExecutor` itself. The helper needs the class so it can create and close its own two-worker pool.",
+    "method": "a with block, `map(…)`",
+    "environment": "The preview checks pool selection and jobs. A desktop run is required to observe parallel execution.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Two threads read b before a in the result, producing Blue then Amber."
+      },
+      {
+        "channel": "Result",
+        "reason": "Two processes compute sums of squares in the supplied order."
+      },
+      {
+        "channel": "Display",
+        "reason": "The invented kind fake must fail before any pool opens."
+      },
+      {
+        "channel": "Result",
+        "reason": "A valid file request with no names returns an empty list."
+      }
+    ],
+    "predictWhy": "This report has identified file waiting as the job.",
+    "hint": "Choose the pool class and the function together. Then use one with block and one map call for either choice.",
+    "diagnostic": "If an unknown kind starts calculations, inspect your default branch. A broad fallback treats every spelling mistake as a math request. Reject an unsupported name before allocating any workers, even for empty input.",
+    "success": "You chose threads for file work and processes for calculations.",
+    "transfer": "A catalogue must read 200 independent files, then run a long Python calculation on each record. Which pool would you try for each step, and what should an unknown kind do?",
+    "answer": "Try threads for reads and processes for calculations. Reject an unknown kind with `ValueError` before creating a pool. Measure the combined run on a computer.",
+    "reading": [
+      "Python reference · concurrent.futures",
+      "https://docs.python.org/3/library/concurrent.futures.html"
+    ]
+  },
+  "py-await": {
+    "number": 160,
+    "page": 721,
+    "topic": "Async and await",
+    "names": {
+      "python": [
+        "import",
+        "async",
+        "def",
+        "await",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "reply",
+        "name",
+        "message"
+      ],
+      "library": [
+        "asyncio"
+      ]
+    },
+    "review": [
+      23,
+      88,
+      126,
+      134,
+      155,
+      159
+    ],
+    "when": "Use an asynchronous function when an operation can give up its turn while waiting. A short calculation without any waiting can remain an ordinary function.",
+    "before": [
+      "A PAUSE AND A RESULT",
+      "In `await asyncio.sleep(0)`, the parentheses supply a duration and the dot selects a function from the imported module. This line provides a pause. The greeting comes from the later `return`, so returning the sleep result itself would hand back `None`."
+    ],
+    "explain": "Calling an `async def` function creates a coroutine, an operation Python can resume. The lab's event loop coordinates those operations and lets you use `await` at the top level. In an ordinary script, put that await inside an async function and start it with `asyncio.run`. A zero-second sleep yields a turn.",
+    "steps": [
+      [
+        "5,2",
+        "Call and await",
+        "reply(\"Lee\")",
+        "name receives \"Lee\" when the body runs"
+      ],
+      [
+        "3",
+        "Give up a turn",
+        "await asyncio.sleep(0)",
+        "Execution resumes at the return line"
+      ],
+      [
+        "4-5",
+        "Return greeting",
+        "f\"Ready {name}\"",
+        "message = \"Ready Lee\""
+      ],
+      [
+        "6",
+        "Print",
+        "message",
+        "Ready Lee"
+      ]
+    ],
+    "fault": "The async demo assigns `message = reply(\"Lee\")` and prints a coroutine description. How do you obtain the greeting?",
+    "repair": "Use `message = await reply(\"Lee\")` in the lab. Waiting runs the operation through its pause and retrieves the returned text.",
+    "watch": "Calling an async function without awaiting or scheduling it leaves you holding a coroutine. The body has not supplied its answer yet.",
+    "method": "async def, await, `sleep(…)`",
+    "environment": "This lab permits await at the top level. In a standard script, put the awaited calls in an async function and run that function with asyncio.run().",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The completed call should combine Ready, one space and Kim."
+      },
+      {
+        "channel": "Result",
+        "reason": "The supplied name Bay 4 must retain its internal space."
+      },
+      {
+        "channel": "Result",
+        "reason": "A single letter still follows Ready with one separating space."
+      }
+    ],
+    "predictWhy": "The display happens once the return value is ready.",
+    "hint": "Place the pause inside the async function, then build the message after that pause.",
+    "diagnostic": "If you see a coroutine description instead of a greeting, inspect whether you waited for the result. If only the name appears, inspect the text your function returns after the pause.",
+    "success": "The function gave other work a turn before returning the reply.",
+    "transfer": "An async alert pauses once and returns `f\"Gate {code}\"`. What does calling it with \"B7\" give you immediately, and what does awaiting that call give you?",
+    "answer": "The call creates a coroutine. Awaiting it produces `\"Gate B7\"` after the body runs.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  "py-in-order": {
+    "number": 161,
+    "page": 725,
+    "topic": "Dependent tasks",
+    "names": {
+      "python": [
+        "async",
+        "def",
+        "return",
+        "await",
+        "print"
+      ],
+      "chosen": [
+        "room",
+        "name",
+        "check",
+        "code",
+        "plan"
+      ],
+      "provided": [
+        "check",
+        "find"
+      ]
+    },
+    "review": [
+      88,
+      126,
+      160
+    ],
+    "when": "Wait in sequence when one result supplies the next input. Overlap two operations only when each can start with information already available.",
+    "before": [
+      "MATCHING NAMES ACROSS CALLS",
+      "A caller and a function can use different names for the same value. If `room(\"Jo\")` eventually returns \"West\", the waiting caller binds \"West\" to its own `code`. The next function receives that string through its first parameter, whatever that parameter is named."
+    ],
+    "explain": "The caller supplies both functions. The first await resolves the original name to a code. That completed value becomes the argument of the second call. A failure during the first await prevents the second call from starting because there is no code to check.",
+    "steps": [
+      [
+        "8,5",
+        "Start plan",
+        "await plan(\"Jo\")",
+        "name = \"Jo\""
+      ],
+      [
+        "6,1-2",
+        "Find room",
+        "await room(name)",
+        "code = \"West\""
+      ],
+      [
+        "7,3-4",
+        "Check room",
+        "await check(code)",
+        "plan returns \"West open\""
+      ],
+      [
+        "8",
+        "Print",
+        "Completed result of plan",
+        "West open"
+      ]
+    ],
+    "fault": "An edit changes the last line of `plan` to `return check(code)`. Why would the caller receive unfinished work?",
+    "repair": "Restore `return await check(code)`. The function must resolve the second operation before returning its reply.",
+    "watch": "The `return` line can also contain an await. Returning the pending operation itself would make the caller wait a second time.",
+    "method": "async def, await",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Lee resolves to A before the checker adds ready."
+      },
+      {
+        "channel": "Result",
+        "reason": "The same input now resolves to North, testing use of the lookup result."
+      }
+    ],
+    "predictWhy": "Finish the first addition before starting the second one.",
+    "hint": "Check which fact the second service expects. Is a name the same thing as a room code?",
+    "diagnostic": "If the checker reports \"Lee ready\", it ran, but it received the person's name. Trace the value that leaves the lookup and compare it with the argument entering the checker.",
+    "success": "Your second request used the answer from the first one.",
+    "transfer": "A parcel lookup maps \"Sam\" to \"P7\". A tracking operation returns its input followed by \" shipped\". Give the two arguments in order and the final reply.",
+    "answer": "The lookup receives \"Sam\", tracking receives \"P7\", and the reply is \"P7 shipped\". The second call depends on the lookup's result.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  "py-start-task": {
+    "number": 162,
+    "page": 729,
+    "topic": "Starting background tasks",
+    "names": {
+      "python": [
+        "import",
+        "async",
+        "def",
+        "return",
+        "print",
+        "await"
+      ],
+      "chosen": [
+        "fetch",
+        "ticket"
+      ],
+      "library": [
+        "asyncio"
+      ],
+      "provided": [
+        "job",
+        "notes"
+      ]
+    },
+    "review": [
+      92,
+      126,
+      160,
+      161
+    ],
+    "when": "Schedule a task when you can do useful work before collecting the answer. Await directly when nothing else can proceed until that answer arrives.",
+    "before": [
+      "A TASK VERSUS ITS RESULT",
+      "A task has its own identity and status while the operation runs. `ticket.done()` asks whether the task has finished, including failure or cancellation. That Boolean cannot tell you what the task produced. Awaiting the saved task lets you receive its actual outcome."
+    ],
+    "explain": "The parentheses in `fetch()` create the coroutine. In this lab's normal scheduling mode, `create_task` queues it and returns a task object to the caller. The caller can record its own work before it yields. Await the saved task once to collect its result without starting a second request.",
+    "steps": [
+      [
+        "4",
+        "Schedule",
+        "asyncio.create_task(fetch())",
+        "ticket refers to the new task"
+      ],
+      [
+        "5",
+        "First print",
+        "print(\"Desk\")",
+        "Desk"
+      ],
+      [
+        "6,2-3",
+        "Collect task",
+        "print(await ticket)",
+        "Map"
+      ]
+    ],
+    "fault": "The demo schedules `fetch()` and later prints `await fetch()`. Why can that run the work twice?",
+    "repair": "Use `print(await ticket)`. The saved task already represents the scheduled call. A new call requests another operation.",
+    "watch": "Starting a task lets Python schedule it. A long calculation with no pause can still keep other tasks waiting.",
+    "method": "`create_task(…)`, await",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The desk note precedes the separately scheduled job that returns 3."
+      },
+      {
+        "channel": "Result",
+        "reason": "The second job returns 9 while preserving the same note order."
+      }
+    ],
+    "predictWhy": "The first print does not wait for the number.",
+    "hint": "Save the task before appending the note. Collect the same task afterward without starting a second job.",
+    "diagnostic": "If the notes show \"job\" before \"desk\", you may have waited immediately. Check what runs between scheduling and the first await. If \"job\" appears twice, count the calls to the supplied function.",
+    "success": "Your program scheduled the job, recorded the desk action and then waited for the answer.",
+    "transfer": "A scheduled thumbnail job appends \"image\" and returns 8. The caller immediately appends \"title\" before yielding. Predict the notes and result with the lab's scheduler.",
+    "answer": "The notes are `[\"title\", \"image\"]` and the result is 8. Queuing happens first, then the caller records the title before it yields.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  "py-together": {
+    "number": 163,
+    "page": 733,
+    "topic": "Concurrent requests",
+    "names": {
+      "python": [
+        "import",
+        "async",
+        "def",
+        "await",
+        "return",
+        "for",
+        "in",
+        "print"
+      ],
+      "chosen": [
+        "room",
+        "name",
+        "calls",
+        "n",
+        "answers"
+      ],
+      "library": [
+        "asyncio"
+      ],
+      "provided": [
+        "ask"
+      ]
+    },
+    "review": [
+      125,
+      143,
+      160,
+      161,
+      162
+    ],
+    "when": "Gather independent requests when you need all their replies together. Use a sequence of awaits for requests that require earlier answers.",
+    "before": [
+      "ONE CALL PER ENTRY",
+      "In `[room(n) for n in names]`, the comprehension assigns each successive name to `n`. A name appearing twice creates two separate calls. A dictionary keyed by the name would keep only one entry per spelling and could lose a requested position."
+    ],
+    "explain": "Building the list calls each async function to create a coroutine. The star in `gather(*calls)` expands that list into separate arguments so the event loop can schedule them together. Results occupy the same positions as the arguments. The fastest completion can therefore appear last.",
+    "steps": [
+      [
+        "5",
+        "Build calls",
+        "room(\"oak\") and room(\"bay\")",
+        "calls holds two coroutine objects"
+      ],
+      [
+        "6,2-4",
+        "Gather",
+        "await asyncio.gather(*calls)",
+        "Both calls yield and uppercase their own names"
+      ],
+      [
+        "7",
+        "Print",
+        "answers in argument order",
+        "['OAK', 'BAY']"
+      ]
+    ],
+    "fault": "You pass `calls` directly to `gather` and Python receives one list. What syntax restores separate requests?",
+    "repair": "Use `await asyncio.gather(*calls)`. The star supplies each pending call as its own argument.",
+    "watch": "An await inside an ordinary loop can finish each request before the next one starts. The right answers alone don’t prove the requests overlapped.",
+    "method": "await, `gather(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Both requests overlap and uppercase replies stay in oak, bay order.",
+        "situation": "The helper uppercases its input and records overlap."
+      },
+      {
+        "channel": "Result",
+        "reason": "The two b entries are distinct requests. All three must overlap.",
+        "situation": "The helper uppercases its input and records overlap."
+      },
+      {
+        "channel": "Result",
+        "reason": "With no names, no calls start and the result is empty.",
+        "situation": "The helper uppercases its input and records overlap."
+      }
+    ],
+    "predictWhy": "The position of each call tells you where its answer goes.",
+    "hint": "Make the list of pending calls without awaiting inside the loop. Let gather schedule and collect them.",
+    "diagnostic": "Correct uppercase text can hide a sequential loop. If peak activity is one for two independent names, inspect whether you awaited a response while building the collection of pending calls.",
+    "success": "Your requests overlapped and their replies came back in the original order.",
+    "transfer": "Request uppercase station names for `[\"east\", \"west\", \"east\"]`. The second station responds first. Predict the result and number of requests.",
+    "answer": "The result is `[\"EAST\", \"WEST\", \"EAST\"]` from three requests. Each entry gets a call and keeps its original position.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  "py-partial-reply": {
+    "number": 164,
+    "page": 737,
+    "topic": "Handling partial failures",
+    "names": {
+      "python": [
+        "import",
+        "async",
+        "def",
+        "if",
+        "raise",
+        "ConnectionError",
+        "return",
+        "try",
+        "await",
+        "except",
+        "print"
+      ],
+      "chosen": [
+        "request",
+        "name",
+        "safe"
+      ],
+      "library": [
+        "asyncio"
+      ],
+      "provided": [
+        "ask"
+      ]
+    },
+    "review": [
+      70,
+      84,
+      132,
+      163
+    ],
+    "when": "Recover separately for each request when partial answers are useful. Let an unexpected programming error reach the caller so it can be diagnosed.",
+    "before": [
+      "CREATING A LOCAL FAILURE",
+      "The expression `ConnectionError(\"Offline\")` constructs an exception object carrying a message. The keyword `raise` starts the search for a handler. Writing the expression by itself would create an object and continue running. This exercise deliberately raises one without contacting a real service."
+    ],
+    "explain": "An exception raised inside the async operation appears at the await in the helper. Catching the expected type there turns one failure into an ordinary result for that position. The demonstration calls that fallback \"Unknown\". The challenge specifies \"Unavailable\" for its own caller.",
+    "steps": [
+      [
+        "11,6-8",
+        "Schedule helpers",
+        "safe(\"Oak\") and safe(\"Bay\")",
+        "gather accepts two operations"
+      ],
+      [
+        "2-5,9-10",
+        "Resolve outcomes",
+        "Oak returns its name, Bay raises ConnectionError",
+        "The Bay helper supplies \"Unknown\""
+      ],
+      [
+        "11",
+        "Print",
+        "Gathered results in argument order",
+        "['Oak', 'Unknown']"
+      ]
+    ],
+    "fault": "The demo catches `Exception` and a misspelled lookup now looks offline. How do you keep unexpected problems visible?",
+    "repair": "Use `except ConnectionError:` around the individual request. Other errors then propagate for diagnosis.",
+    "watch": "A connection failure cannot tell you whether a room is full. An honest answer is that availability is unknown.",
+    "method": "await, a try block",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Bay loses its connection, so use the exact fallback Unavailable."
+      },
+      {
+        "channel": "Result",
+        "reason": "Oak succeeds and its service reply must remain intact.",
+        "situation": "Each request prefixes its input with \"OK \"."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Z raises a validation error, which the connection handler must leave visible.",
+        "situation": "The helper raises ValueError."
+      }
+    ],
+    "predictWhy": "The handler returns the result for this one failed request.",
+    "hint": "Put the await inside try. Catch only the exception that means the room could not be contacted.",
+    "diagnostic": "If a faulty calculation also returns \"Unavailable\", your handler covers too many exceptions. Test one simulated connection loss and one `ValueError`, then check which handler each reaches.",
+    "success": "A lost connection produced the fallback reply while unrelated errors stayed visible.",
+    "transfer": "A weather display keeps a successful reading of zero and substitutes \"No signal\" for a connection failure. What should happen for zero, a connection failure and a separate `TypeError`?",
+    "answer": "Keep 0, use \"No signal\" for the lost connection, and let `TypeError` propagate. A valid zero and an unavailable reading describe different situations.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  "py-time-limit": {
+    "number": 165,
+    "page": 741,
+    "topic": "Timeouts",
+    "names": {
+      "python": [
+        "import",
+        "async",
+        "def",
+        "await",
+        "return",
+        "try",
+        "print",
+        "except",
+        "TimeoutError"
+      ],
+      "chosen": [
+        "check",
+        "result"
+      ],
+      "library": [
+        "asyncio"
+      ],
+      "provided": [
+        "job"
+      ]
+    },
+    "review": [
+      70,
+      160,
+      164
+    ],
+    "when": "Apply a timeout when the caller has a defined waiting budget. Keep using a direct await when another layer already owns and enforces the appropriate deadline.",
+    "before": [
+      "TIMEOUTS AND ORDINARY VALUES",
+      "The duration supplied as `timeout=0.01` is a keyword argument understood by the waiting helper. It never becomes an argument to `check()`. The text \"Late\" comes from your recovery code. Python signals the missed deadline with an exception."
+    ],
+    "explain": "The job's call creates the pending operation. `wait_for` receives it and applies a duration in seconds. The lab's slow job executes cleanup when cancelled, so seeing that cleanup finish matters as much as receiving \"Late\".",
+    "steps": [
+      [
+        "5-6,2-3",
+        "Start timed call",
+        "asyncio.wait_for(check(), timeout=0.01)",
+        "check waits for 0.1 seconds"
+      ],
+      [
+        "3,6",
+        "Deadline passes",
+        "The 0.01-second limit expires",
+        "The wait cancels check and raises TimeoutError"
+      ],
+      [
+        "8-9",
+        "Handle timeout",
+        "print(\"Late\")",
+        "Late"
+      ]
+    ],
+    "fault": "The demo now calls `wait_for(await check(), timeout=0.01)`. Why does the deadline arrive too late?",
+    "repair": "Use `await asyncio.wait_for(check(), timeout=0.01)`. The timer must receive pending work before any wait for its answer.",
+    "watch": "A limit of 1 means one second. One hundredth of a second is written `0.01`. Keep practice waits short.",
+    "method": "`wait_for(…)`, await",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The tenth-second operation exceeds 0.01 seconds and must finish cleanup before Late."
+      },
+      {
+        "channel": "Result",
+        "reason": "The immediate reply Done arrives inside the one-second budget.",
+        "situation": "The job completes with \"Done\"."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A prompt validation failure must escape as `ValueError`, even with a deadline.",
+        "situation": "The job raises ValueError."
+      }
+    ],
+    "predictWhy": "The function returns immediately. The time limit does not add a one-second delay.",
+    "hint": "Give wait_for the pending call, then await wait_for. Waiting on the job first defeats the limit.",
+    "diagnostic": "If a slow job returns \"Finished\", the exception handler had no deadline to enforce. Check where the wait starts. An inner await would finish the job before the timing function could start.",
+    "success": "The timer let a quick job finish and handled a job that took too long.",
+    "transfer": "A simulated scan pauses for 0.20 seconds with a 0.05-second limit. It records \"closed\" in a cleanup block. What should be observable when the timed wrapper returns?",
+    "answer": "The reply is \"Late\" and the cleanup record contains \"closed\". The wrapper waits for cancellation cleanup, so elapsed time can exceed 0.05 seconds.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  "py-try-again": {
+    "number": 166,
+    "page": 745,
+    "topic": "Safe retries",
+    "names": {
+      "python": [
+        "import",
+        "iter",
+        "False",
+        "True",
+        "async",
+        "def",
+        "if",
+        "not",
+        "next",
+        "raise",
+        "ConnectionError",
+        "return",
+        "for",
+        "in",
+        "range",
+        "try",
+        "await",
+        "except",
+        "print"
+      ],
+      "chosen": [
+        "attempts",
+        "read",
+        "ask",
+        "turn"
+      ],
+      "library": [
+        "asyncio"
+      ],
+      "provided": [
+        "read"
+      ]
+    },
+    "review": [
+      91,
+      142,
+      160,
+      164,
+      165
+    ],
+    "when": "Retry a temporary failure on an operation that is safe to repeat. If a request could have changed a record before the connection dropped, first establish whether repeating it would duplicate that change.",
+    "before": [
+      "CONSUMING A SIMULATED REPLY",
+      "Read `if not next(attempts):` from the inside out. The first call retrieves False, and `not` turns it into True, so the failure branch runs. Calling `next` again just to print the value would consume the second reply before the next attempt."
+    ],
+    "explain": "The iterator in the example supplies a different outcome on each call. The attempt limit includes the first call. An immediate return on success prevents later attempts, and a zero limit leaves the entire loop unvisited. A zero-second sleep gives other jobs a turn without imposing a real retry delay.",
+    "steps": [
+      [
+        "8-10,3-5",
+        "First pass",
+        "turn = 0, next(attempts) gives False",
+        "not False triggers ConnectionError"
+      ],
+      [
+        "11-12",
+        "Handle failure",
+        "await asyncio.sleep(0)",
+        "The loop can make a second attempt"
+      ],
+      [
+        "8-10,4,6",
+        "Second pass",
+        "turn = 1, next(attempts) gives True",
+        "read returns \"Ready\" and ask returns it"
+      ],
+      [
+        "14",
+        "Print",
+        "await ask() completes",
+        "Ready"
+      ]
+    ],
+    "fault": "The example creates `pending = read()` once before the retry loop, then awaits it twice. Why does the second attempt fail?",
+    "repair": "Call `await read()` inside the loop. A completed coroutine cannot be reused for a fresh read.",
+    "watch": "Create a fresh pending call on each attempt. A coroutine you already awaited cannot simply be awaited again.",
+    "method": "await, a try block",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The first connection fails and the second permitted attempt succeeds."
+      },
+      {
+        "channel": "Result",
+        "reason": "Immediate success stops the loop after one of four permitted attempts."
+      },
+      {
+        "channel": "Result",
+        "reason": "Two failures consume the budget before the available third success."
+      },
+      {
+        "channel": "Result",
+        "reason": "A zero limit returns Offline without touching the reader."
+      },
+      {
+        "channel": "Raise",
+        "reason": "An input error should propagate immediately, regardless of remaining attempts.",
+        "situation": "The helper raises ValueError."
+      }
+    ],
+    "predictWhy": "The first successful turn ends the function immediately.",
+    "hint": "Start a fresh read inside each turn. Keep the fallback outside the loop so the first failure leaves a chance to retry.",
+    "diagnostic": "If two permitted attempts still produce \"Offline\" after one lost connection, find the first place that returns the fallback. Check whether another iteration can ever reach the supplied reader.",
+    "success": "The lookup stopped at its first success or at the allowed number of tries.",
+    "transfer": "A safe sensor read loses two connections and then yields the number 0. With a limit of three, report the result and call count. What changes with a zero limit?",
+    "answer": "The result is 0 after three calls. Zero is a successful reading. With no attempts allowed the result is \"Offline\" and the reader is never called.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  "py-cancel-task": {
+    "number": 167,
+    "page": 749,
+    "topic": "Cancelling tasks",
+    "names": {
+      "python": [
+        "import",
+        "async",
+        "def",
+        "try",
+        "await",
+        "finally",
+        "print",
+        "except"
+      ],
+      "chosen": [
+        "worker",
+        "t"
+      ],
+      "library": [
+        "asyncio"
+      ],
+      "provided": [
+        "task"
+      ]
+    },
+    "review": [
+      133,
+      160,
+      162,
+      165
+    ],
+    "when": "Cancel work that has become useless to its owner. Let a completed task keep its normal result, even if the owner requests cancellation afterward.",
+    "before": [
+      "OWNERSHIP OF A TASK",
+      "The challenge gives you an existing task. Its body may already be waiting in another part of the program. Starting a new worker would give you a separate task with a separate lifetime. Use the object the caller supplied to affect the intended operation."
+    ],
+    "explain": "The practice pause gives the worker a chance to enter its cleanup-protected block. A cancellation request arranges for `CancelledError` to be raised in the task. Awaiting it lets the owner observe the outcome after cleanup. A completed task can no longer be cancelled.",
+    "steps": [
+      [
+        "7-8,2-4",
+        "Start worker",
+        "create_task followed by await asyncio.sleep(0)",
+        "The worker reaches its one-second wait"
+      ],
+      [
+        "9",
+        "Request stop",
+        "t.cancel() followed by await t",
+        "The worker's finally block prints Closed"
+      ],
+      [
+        "11,5-6,12-13",
+        "Handle cancellation",
+        "except asyncio.CancelledError",
+        "Prints Stopped"
+      ],
+      [
+        "14",
+        "Inspect final status",
+        "print(t.cancelled())",
+        "True"
+      ]
+    ],
+    "fault": "The owner catches `Exception` around `await t` but never prints \"Stopped\". Which exception should it handle?",
+    "repair": "Catch `asyncio.CancelledError` explicitly. Cancellation falls outside the ordinary `Exception` hierarchy. Preserve the worker's cleanup.",
+    "watch": "In a worker, let cancellation travel back to its owner after cleanup. The owner handles the stop it requested.",
+    "method": "await, `cancel(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A waiting task must finish cleanup before the owner reports Stopped."
+      },
+      {
+        "channel": "Result",
+        "reason": "A task that already returned normally should be reported as Finished."
+      }
+    ],
+    "predictWhy": "After the caller observes cancellation, the task reports that it was cancelled.",
+    "hint": "The request alone can return before cleanup. Await the same task and use the error to decide which message to return.",
+    "diagnostic": "Returning \"Stopped\" immediately after asking for cancellation can report success before the worker releases its resources. Follow the task until it either completes normally or reports cancellation, then select the message.",
+    "success": "Your program waited for the cancelled job to finish cleaning up.",
+    "transfer": "A search panel closes after search A has completed but while search B still waits. B releases a handle on cancellation. Predict both stop replies and when that handle is released.",
+    "answer": "A yields \"Finished\". B yields \"Stopped\" after its handle is released. The result depends on what each task actually did.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  "py-limit-work": {
+    "number": 168,
+    "page": 753,
+    "topic": "Limiting simultaneous work",
+    "names": {
+      "python": [
+        "import",
+        "async",
+        "def",
+        "with",
+        "await",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "slots",
+        "visit",
+        "n"
+      ],
+      "library": [
+        "asyncio"
+      ],
+      "provided": [
+        "ask"
+      ]
+    },
+    "review": [
+      135,
+      163,
+      167
+    ],
+    "when": "Use a semaphore when many tasks may exist but only a few should enter a particular operation together. A queue is useful when work also needs to wait for a worker to take it.",
+    "before": [
+      "WHERE A PERMIT APPLIES",
+      "Indentation determines which operations occupy a place. A helper can create a coroutine while holding a permit, leave the block and only then await it. That protects creation alone. Keep the operation's actual waiting time inside the shared limit."
+    ],
+    "explain": "A permit is one available place. All calls must acquire from the same two-place semaphore. Entering `async with` borrows a place and leaving returns it even on error. In the demonstration, one final borrower leaves one free place, so `locked()` reports False.",
+    "steps": [
+      [
+        "2",
+        "Create shared limit",
+        "asyncio.Semaphore(2)",
+        "Two permits are available"
+      ],
+      [
+        "7,3-6",
+        "Gather three calls",
+        "visit(1), visit(2), visit(3) each double n",
+        "Prints [2, 4, 6] in input order"
+      ],
+      [
+        "8",
+        "Borrow one place",
+        "async with slots",
+        "One of the two permits remains available"
+      ],
+      [
+        "9",
+        "Check capacity",
+        "print(slots.locked())",
+        "False"
+      ]
+    ],
+    "fault": "Each call to `visit` now constructs its own two-place semaphore. How can three jobs all enter?",
+    "repair": "Create `slots` once outside `visit`. Each helper must acquire from the same shared supply of two places.",
+    "watch": "A limit of one is safe but does not overlap requests. A different semaphore inside each call won’t limit the whole group.",
+    "method": "async with, `Semaphore(…)`, `gather(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Five doubled answers stay ordered while peak activity reaches exactly two.",
+        "situation": "The helper doubles each number and tracks active calls."
+      },
+      {
+        "channel": "Result",
+        "reason": "A single call doubles seven and borrows only one place.",
+        "situation": "The helper doubles each number and tracks active calls."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty batch returns no answers and uses no places.",
+        "situation": "The helper doubles each number and tracks active calls."
+      },
+      {
+        "channel": "Result",
+        "reason": "Three uneven values check input order, two-way overlap and release of both places.",
+        "situation": "The helper doubles each number and tracks active calls."
+      }
+    ],
+    "predictWhy": "Here locked means that another request would have to wait. The only place is returned on exit.",
+    "hint": "Define a small worker inside batch. Share one limit across workers and put the actual await inside its block.",
+    "diagnostic": "If peak activity reaches five, trace where the semaphore is constructed. One semaphore per request creates five independent limits. If peak activity is one, check for an early await that prevents overlap.",
+    "success": "Requests could overlap while the shared limit kept at most two active.",
+    "transfer": "Four cutters each need one of two shared tools. The first two are busy. How many cutters must wait, and how many may start when exactly one tool is returned?",
+    "answer": "Two initially wait. One can start after one tool returns. The maximum number using a tool at once remains two.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  "py-waiting-line": {
+    "number": 169,
+    "page": 757,
+    "topic": "Queues",
+    "names": {
+      "python": [
+        "import",
+        "for",
+        "in",
+        "None",
+        "await",
+        "while",
+        "True",
+        "if",
+        "is",
+        "break",
+        "print"
+      ],
+      "chosen": [
+        "line",
+        "item",
+        "name"
+      ],
+      "library": [
+        "asyncio"
+      ],
+      "provided": [
+        "line"
+      ]
+    },
+    "review": [
+      39,
+      91,
+      92,
+      160,
+      168
+    ],
+    "when": "Choose a queue when producers and workers run at different rates. A list is sufficient for a fixed collection that is already complete.",
+    "before": [
+      "A STOP SIGNAL IS DATA",
+      "The queue stores `None` just as it stores a name. The producer and consumer agree that this particular value means stop. Putting it into the queue does not close the queue. A later item can still be waiting for another consumer."
+    ],
+    "explain": "Each successful `get` removes the oldest waiting item. A temporarily empty queue may receive more work, so the agreed end marker tells the worker when to finish. `is None` tests for that particular object. The worker consumes the marker and leaves any later items untouched.",
+    "steps": [
+      [
+        "2-4",
+        "Fill line",
+        "await line.put(item) for each item",
+        "Queue order is \"Oak\", \"Bay\", None"
+      ],
+      [
+        "5-7,9",
+        "First get",
+        "name = \"Oak\"",
+        "Prints Oak"
+      ],
+      [
+        "5-7,9",
+        "Second get",
+        "name = \"Bay\"",
+        "Prints Bay"
+      ],
+      [
+        "5-8",
+        "Third get",
+        "name is None",
+        "break leaves the loop without another print"
+      ]
+    ],
+    "fault": "The loop now stops at `if not name:`. Why might it lose an actual value?",
+    "repair": "Test `if name is None:`. The agreed marker is specific, while zero and empty text can also fail a truth test.",
+    "watch": "Do not wait for another item after the agreed signal. Also avoid treating zero or empty text as that signal.",
+    "method": "await, `get(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Oak and Bay precede the marker. Late must remain queued."
+      },
+      {
+        "channel": "Result",
+        "reason": "A first-position marker gives an empty answer and leaves later untouched."
+      },
+      {
+        "channel": "Result",
+        "reason": "Both zeros are real items. The nine after the marker stays queued."
+      }
+    ],
+    "predictWhy": "Take the earliest value still waiting in the queue.",
+    "hint": "Use a loop and test specifically for None. The queue already contains the stopping item.",
+    "diagnostic": "If zero disappears, the loop may be interpreting every false-like value as a stop request. If an item after the marker disappears, check whether another read happens before the marker test.",
+    "success": "The queue stopped at its end marker and kept valid items such as zero.",
+    "transfer": "A local inbox contains `[0, \"\", \"A\", None, \"B\"]` in arrival order. What does the worker return and what remains in the inbox?",
+    "answer": "It returns `[0, \"\", \"A\"]`. Only \"B\" remains. Both zero and empty text are legitimate entries.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  "py-task-family": {
+    "number": 170,
+    "page": 761,
+    "topic": "Task groups",
+    "names": {
+      "python": [
+        "import",
+        "async",
+        "def",
+        "await",
+        "return",
+        "with",
+        "as",
+        "print"
+      ],
+      "chosen": [
+        "double",
+        "n",
+        "group",
+        "first",
+        "second"
+      ],
+      "library": [
+        "asyncio"
+      ],
+      "provided": [
+        "first",
+        "second"
+      ]
+    },
+    "review": [
+      133,
+      135,
+      162,
+      163,
+      167,
+      168
+    ],
+    "when": "Give related jobs a task group when a serious failure should end the remaining work. Handle individual failures inside workers if useful partial results must survive.",
+    "before": [
+      "TWO KINDS OF FUTURE",
+      "A thread-pool future's `result()` can wait for an unfinished worker. An asyncio task's method with the same spelling raises `InvalidStateError` if the task is still pending. In asynchronous code, an await or group exit provides the waiting step."
+    ],
+    "explain": "The name after `as` identifies the group that owns the tasks. Each `create_task` returns a handle. Normal exit waits for both jobs, making their results available to read. An ordinary unhandled worker exception causes sibling cancellation and is reported through an exception group after cleanup.",
+    "steps": [
+      [
+        "5",
+        "Open group",
+        "async with asyncio.TaskGroup() as group",
+        "group owns the tasks created inside"
+      ],
+      [
+        "6-7",
+        "Schedule both",
+        "double(2) and double(3)",
+        "first and second hold task handles"
+      ],
+      [
+        "5,2-4",
+        "Leave group",
+        "Both tasks have finished successfully",
+        "first.result() is 4 and second.result() is 6"
+      ],
+      [
+        "8",
+        "Print",
+        "first.result(), second.result()",
+        "4 6"
+      ]
+    ],
+    "fault": "Calling `first.result()` immediately after scheduling the first task sometimes fails. Where should the read go?",
+    "repair": "Read both results after the `async with` block. Successful group exit guarantees that both tasks have finished.",
+    "watch": "`result()` reads an answer that already exists. Calling it before the job finishes can raise InvalidStateError.",
+    "method": "async with, `TaskGroup(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The second job starts before the first resumes. Results stay 3 then 5."
+      },
+      {
+        "channel": "Result",
+        "reason": "Text replies A and B should retain argument order too.",
+        "situation": "The first task returns A and the second B."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A worker's unhandled failure reaches the caller as an `ExceptionGroup`.",
+        "situation": "One task fails and the other is still waiting."
+      }
+    ],
+    "predictWhy": "Leaving the block waits for this result.",
+    "hint": "Save the two tasks created through the group. Keep the return outside the indented block and read each completed result.",
+    "diagnostic": "If only the first job starts before the lab checks it, look for a wait between the two starts. Keep both task creations inside the block and inspect their completed results after leaving it.",
+    "success": "The two jobs started together and both finished before the group closed.",
+    "transfer": "A chart needs width and height from independent tasks. Height returns 6 first and width returns 8 later. What ordered pair should a successful group supply, and what if width raises `ValueError`?",
+    "answer": "The ordered values are `[8, 6]`. An unhandled width failure leads to an `ExceptionGroup`. The caller receives no completed pair.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  "py-async-desk": {
+    "number": 171,
+    "page": 765,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "import",
+        "async",
+        "def",
+        "await",
+        "return",
+        "with",
+        "for",
+        "in",
+        "print"
+      ],
+      "chosen": [
+        "read",
+        "name",
+        "one",
+        "slots",
+        "calls",
+        "n"
+      ],
+      "library": [
+        "asyncio"
+      ],
+      "provided": [
+        "ask"
+      ]
+    },
+    "review": [
+      126,
+      160,
+      163,
+      164,
+      165,
+      167,
+      168,
+      170
+    ],
+    "when": "Combine separate controls when a batch needs both a capacity limit and a deadline for each active request. Use a single overall deadline only if time in the queue should count too.",
+    "before": [
+      "ONE SHARED OBJECT",
+      "Each helper gets its own local parameter named `slots`. Passing the same semaphore object into every call makes these separate names refer to a single limit. Passing the same integer to several newly constructed semaphores would instead give each one its own counter."
+    ],
+    "explain": "Validate the limit before creating the shared semaphore. Each helper waits for permission and then starts its own timed operation. A timeout and a lost connection have different meanings, so each has a separate recovery path. Gathering the helpers keeps repeated names in their original positions.",
+    "steps": [
+      [
+        "8-9",
+        "Prepare calls",
+        "one(n, slots) for \"A\", \"b\" and \"c\"",
+        "All three share a two-place semaphore"
+      ],
+      [
+        "10,5-7,2-4",
+        "Gather",
+        "Each active read gets a one-second timeout",
+        "The local reads return uppercase names"
+      ],
+      [
+        "10",
+        "Print",
+        "await asyncio.gather(*calls) in input order",
+        "['A', 'B', 'C']"
+      ]
+    ],
+    "fault": "A single timer surrounds the entire batch. Why do queued names lose time?",
+    "repair": "Start `wait_for` inside the shared semaphore block. Each active call gets its full allowance.",
+    "method": "`Semaphore(…)`, `wait_for(…)`, async with",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Both oak entries run with bay under two slots."
+      },
+      {
+        "channel": "Result",
+        "reason": "Slow and disconnected entries need different fallbacks alongside A and B."
+      },
+      {
+        "channel": "Result",
+        "reason": "One slot processes both occurrences of a without overlap."
+      },
+      {
+        "channel": "Result",
+        "reason": "No names means no calls or pending cleanup."
+      },
+      {
+        "channel": "Result",
+        "reason": "Five ordered replies share three places and release them all."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A zero limit is invalid even with no names.",
+        "situation": "An empty request is paired with an invalid limit."
+      },
+      {
+        "channel": "Raise",
+        "reason": "The bug raises `ValueError`, which must pass through unchanged.",
+        "situation": "The helper raises an unrelated error."
+      }
+    ],
+    "predictWhy": "Place each answer at its original position, including the late one.",
+    "hint": "Write a worker for one request inside check_rooms. Catch the two expected failures in that worker. Use gather or a task group to run the workers with a shared limit.",
+    "diagnostic": "If later requests time out without ever starting, locate the timer relative to permission to enter. If an unexpected `ValueError` becomes \"Offline\", narrow your recovery to the two failures in the contract.",
+    "success": "The room check enforced its limit and handled late replies without leaving work behind.",
+    "transfer": "A batch has one slot. Its requests are slow, disconnected and successful with reply \"OK\", in that order. The first exceeds its active time limit. Predict the output and the maximum active count.",
+    "answer": "It returns `[\"Late\", \"Offline\", \"OK\"]` with a peak of one. Each new request gets its own waiting budget after the previous one releases the slot.",
+    "reading": [
+      "Python reference · asyncio task",
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  }
+}

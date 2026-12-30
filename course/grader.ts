@@ -8,6 +8,7 @@ export type Spec = {
   bad?: string;
   hint: string;
   minimum?: number;
+  feedback?: boolean;
 };
 export const warmSpec = (w: Warm): Spec => ({
   mode: "warm",
@@ -130,6 +131,8 @@ def assess(spec):
                     if not callable(d.get('solve')):return 'Define solve(x) so the lab can call your program with each input.'
                     got=clone(d['solve'](clone(val)))
             if not same(got,expected):
+                if spec.get('feedback') and mode=='warm':
+                    return 'PY_CHECK '+json.dumps(dict(index=idx,kind="value",message="The displayed result differs.",actual=got[:480]),ensure_ascii=False)
                 msg='The displayed result differs. ' if mode=='warm' else 'The function returned a different result. '
                 if mode=='warm' or idx==0:msg+='Your result was '+repr(got)[:180]+'. '
                 return msg+hint
@@ -137,10 +140,15 @@ def assess(spec):
             result=assess(dict(spec['regression'],saved=code))
             if result!='PASS': return 'Your saved regression test failed. '+result+' Review the test in the previous step or revise solve.'
         return 'PASS'
-    except SyntaxError as exc:return type(exc).__name__+' on line '+str(exc.lineno)+'. '+str(exc.msg)+'. '+hint
+    except SyntaxError as exc:
+        msg=type(exc).__name__+' on line '+str(exc.lineno)+'. '+str(exc.msg)+'.'
+        if spec.get('feedback'):return 'PY_CHECK '+json.dumps(dict(index=idx,kind="error",message=msg))
+        return msg+' '+hint
     except Exception as exc:
         lines=[t.lineno for t in traceback.extract_tb(exc.__traceback__) if t.filename=='your_code.py']
-        return type(exc).__name__+(' on line '+str(lines[-1]) if lines else '')+' in case '+str(idx+1)+'. '+str(exc)[:180]+' '+hint
+        msg=type(exc).__name__+(' on line '+str(lines[-1]) if lines else '')+' in case '+str(idx+1)+'. '+str(exc)[:180]
+        if spec.get('feedback'):return 'PY_CHECK '+json.dumps(dict(index=idx,kind="error",message=msg))
+        return msg+' '+hint
 with tempfile.TemporaryDirectory() as _folder, contextlib.chdir(_folder):
     print(assess(json.loads(` +
     data +

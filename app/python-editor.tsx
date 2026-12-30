@@ -77,7 +77,9 @@ export function PythonEditor({
   save,
   change,
   finish,
+  feedback,
 }: {
+  feedback?: (raw: string, code: string, files: Files) => React.ReactNode;
   lesson: Lesson;
   code?: string;
   log: Log;
@@ -237,7 +239,18 @@ export function PythonEditor({
           draft={file === main ? source : files[file]}
           write={edit}
           judge={(v) =>
-            checkPython(lesson, read(v), rest(v), prior, inputWheel(log, plan))
+            checkPython(
+              lesson,
+              read(v),
+              rest(v),
+              prior,
+              inputWheel(log, plan),
+              !!feedback,
+            )
+          }
+          feedback={
+            feedback &&
+            ((out, v) => feedback(out, read(v), { ...prior, ...rest(v) }))
           }
           onGrade={(out, v) => {
             const [status, ...evidence] = out.trim().split("\n");

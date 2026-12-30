@@ -1,0 +1,1504 @@
+{
+  "py-room-class": {
+    "number": 100,
+    "page": 446,
+    "topic": "Classes and objects",
+    "names": {
+      "python": [
+        "class",
+        "def",
+        "__init__",
+        "print"
+      ],
+      "chosen": [
+        "Room",
+        "self",
+        "name",
+        "seats",
+        "oak",
+        "ash"
+      ]
+    },
+    "review": [
+      21,
+      25,
+      28,
+      40,
+      88,
+      94
+    ],
+    "when": "Define a class when several things share a structure but need independent state. A dictionary is often enough for a single record with no behavior.",
+    "before": [
+      "WHERE THE DOT POINTS",
+      "A class defines the kind of object to create. An instance is one particular object of that kind. When the initializer runs for `oak`, the name `self` refers to that new object. A later call for `ash` receives a different object."
+    ],
+    "explain": "The class statement creates a type. Each call to Room creates an instance and passes it to the initializer as `self`. The name after the dot belongs to that particular object. The name to the right of the assignment receives a caller's argument. They can have the same spelling and serve different roles.",
+    "steps": [
+      [
+        "1-4",
+        "Define",
+        "Room and its initializer",
+        "A recipe for independent objects"
+      ],
+      [
+        "5,2-4",
+        "First instance",
+        "Room(\"Oak\", 8)",
+        "oak has name Oak and 8 seats"
+      ],
+      [
+        "6,2-4",
+        "Second instance",
+        "Room(\"Ash\", 3)",
+        "ash has name Ash and 3 seats"
+      ],
+      [
+        "7",
+        "Combine",
+        "oak.name and ash.seats",
+        "Displays Oak 3"
+      ]
+    ],
+    "fault": "Why does the new object lack a name after assigning `name = name`?",
+    "repair": "That only rebinds a local parameter. Store the incoming value on the receiving instance with `self.name`.",
+    "watch": "The first input written in `__init__` is self. Supply only the other inputs when you create an object.",
+    "method": "a class",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The first hall exposes its own capacity."
+      },
+      {
+        "channel": "Result",
+        "reason": "A hall with zero seats still retains its name."
+      },
+      {
+        "channel": "Result",
+        "reason": "A different hall must retain a different capacity."
+      }
+    ],
+    "predictWhy": "Read which object is to the left of each dot.",
+    "hint": "A plain name inside setup disappears when that call ends. Which name should be on the left of the dot?",
+    "diagnostic": "If the first hall takes the second hall's details, inspect what owns each assignment. A value stored on the shared class can affect every instance. Check the attributes on the first hall again after you create the second.",
+    "success": "Each hall held on to its own name and seat count.",
+    "transfer": "Create two lockers with labels A and B and capacities 6 and 9. Change only B to 12. What should reading both capacities show?",
+    "answer": "The first still shows 6 and the second shows 12. Each instance owns its own capacity even though both were created from the same class.",
+    "reading": [
+      "Foundations of Python Programming · 20",
+      "https://runestone.academy/ns/books/published/fopp/Classes/toctree.html"
+    ]
+  },
+  "py-room-method": {
+    "number": 101,
+    "page": 450,
+    "topic": "Object methods",
+    "names": {
+      "python": [
+        "class",
+        "def",
+        "__init__",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "Hall",
+        "self",
+        "seats",
+        "used",
+        "free",
+        "hall"
+      ]
+    },
+    "review": [
+      22,
+      23,
+      25,
+      100
+    ],
+    "when": "Choose a method when an answer belongs to one object and can be calculated from its current facts. A standalone function works for unrelated numbers supplied separately.",
+    "before": [
+      "FINDING STORED VALUES",
+      "Read `self.seats = seats` from right to left. The value on the right belongs to the setup call. The dot on the left attaches it to this hall. After setup finishes, another method can still reach `self.seats` even though the local name `seats` is gone."
+    ],
+    "explain": "In `hall.free()` the dot selects the method on that particular hall. Python supplies the object as the first argument, conventionally named `self`, so the empty parentheses are enough. The names `seats` and `used` came from the author of `Hall`. The supplied `Room` uses its own vocabulary, which you can read in its setup method.",
+    "steps": [
+      [
+        "7,2-4",
+        "Construct hall",
+        "Hall(7, 3)",
+        "hall.seats = 7 and hall.used = 3"
+      ],
+      [
+        "8,5-6",
+        "Call free",
+        "hall.free() supplies hall as self",
+        "self.seats - self.used gives 7 - 3"
+      ],
+      [
+        "8",
+        "Display",
+        "print(hall.free()) receives 4",
+        "Prints 4"
+      ]
+    ],
+    "fault": "A classmate changed the final line to `print(hall.free)`. Why is a method description displayed instead of four?",
+    "repair": "Add the call parentheses in `print(hall.free())`. The dot locates a bound method, and the call computes the remaining seats.",
+    "watch": "Without the parentheses you have found the method. You still need to call it to calculate the answer.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Eight seats minus three bookings leaves five available."
+      },
+      {
+        "channel": "Result",
+        "reason": "A room with all five places booked has zero left."
+      },
+      {
+        "channel": "Result",
+        "reason": "With no bookings all six places are still free."
+      },
+      {
+        "channel": "Result",
+        "reason": "Subtracting seven from seventeen leaves ten available places."
+      }
+    ],
+    "predictWhy": "Make the row with four. Follow the value under self.n.",
+    "hint": "Use both facts on self, in the same order you used for the two arguments in lesson 25.",
+    "diagnostic": "If a full room reports five places, the starter has returned the whole capacity. Trace the two attributes on `Room(5, 5)` and subtract the occupied places before returning.",
+    "success": "The room calculated its free places from its own current numbers.",
+    "transfer": "Give a battery with `limit=90` and `charge=64` a method called `space()`. What should it return before and after charging another 10 units?",
+    "answer": "`26` then `16`. The same method reads the updated charge on its second call.",
+    "reading": [
+      "Foundations of Python Programming · 20",
+      "https://runestone.academy/ns/books/published/fopp/Classes/toctree.html"
+    ]
+  },
+  "py-reserve": {
+    "number": 102,
+    "page": 454,
+    "topic": "Changing stored information",
+    "names": {
+      "python": [
+        "class",
+        "def",
+        "__init__",
+        "if",
+        "or",
+        "return",
+        "False",
+        "True",
+        "print"
+      ],
+      "chosen": [
+        "Section",
+        "self",
+        "left",
+        "seat",
+        "n",
+        "section"
+      ]
+    },
+    "review": [
+      37,
+      38,
+      48,
+      101
+    ],
+    "when": "Use a method that changes the object when a successful action affects future decisions. Use a separate question such as `free()` for a preview.",
+    "before": [
+      "TWO WAYS TO REFUSE",
+      "Read `n < 1 or n > self.left` as two complete questions. If the first comparison is true, Python already knows the combined answer and skips the second comparison. A positive request reaches the second question, where equality with the remaining count is allowed."
+    ],
+    "explain": "Each call gives `n` a fresh value while `self` points to the same section on both calls. For integers, `self.left -= n` reads the old number, subtracts the request and stores the result back on the object. An early `return False` ends just this call and prevents every later line in its body from running.",
+    "steps": [
+      [
+        "9,2-3",
+        "Create section",
+        "Section(4)",
+        "section.left = 4"
+      ],
+      [
+        "10,4-5,7-8",
+        "First request",
+        "section.seat(3) accepts 3 and leaves 1",
+        "Prints True"
+      ],
+      [
+        "11,4-6",
+        "Second request",
+        "section.seat(2) refuses 2 and keeps 1",
+        "Prints False"
+      ],
+      [
+        "12",
+        "Read remainder",
+        "print(section.left)",
+        "Prints 1"
+      ]
+    ],
+    "fault": "Change `n > self.left` to `n >= self.left`. Why would a request for the final seat now fail?",
+    "repair": "Restore `n > self.left` so a request exactly equal to the remainder succeeds and leaves zero.",
+    "watch": "Changing a temporary name such as `left` leaves `self.left` alone. Store the new count where the next call can find it.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Four exceeds the three available, so the row must refuse."
+      },
+      {
+        "channel": "Result",
+        "reason": "Taking exactly three succeeds. Later refusals must preserve the current remainder."
+      },
+      {
+        "channel": "Result",
+        "reason": "Negative one is invalid and subtracting it would create a seat."
+      },
+      {
+        "channel": "Result",
+        "reason": "A request for zero fails even when the row is empty."
+      }
+    ],
+    "predictWhy": "Both calls act on the same box. Keep its new count after each subtraction.",
+    "hint": "Put the refusal before the subtraction. Test the last available seat and the very next request.",
+    "diagnostic": "A request for negative one can accidentally create an extra seat. Trace what subtracting a negative does, then check both limits before changing the stored number.",
+    "success": "A valid reservation changed the count. Invalid requests left it alone.",
+    "transfer": "A dispenser holds six tokens. It accepts positive requests only when it can supply them in full. Try 4, 3 and 2 in order. Report the decisions and final stock.",
+    "answer": "`[True, False, True]` and `0`. The failed request leaves the last two tokens available.",
+    "reading": [
+      "Foundations of Python Programming · 20",
+      "https://runestone.academy/ns/books/published/fopp/Classes/toctree.html"
+    ]
+  },
+  "py-guarded-limit": {
+    "number": 103,
+    "page": 458,
+    "topic": "Encapsulation",
+    "names": {
+      "python": [
+        "class",
+        "def",
+        "__init__",
+        "property",
+        "return",
+        "if",
+        "print"
+      ],
+      "chosen": [
+        "Shelf",
+        "self",
+        "stock",
+        "take",
+        "shelf"
+      ]
+    },
+    "review": [
+      84,
+      100,
+      101,
+      102
+    ],
+    "when": "Expose a read-only property for information callers can inspect. Reserve changes for a method that enforces your rules.",
+    "before": [
+      "WHAT THE DECORATOR CHANGES",
+      "The `@` line changes how Python stores the function in its class. Here `@property` above `def stock(self):` does essentially what `stock = property(stock)` would do immediately after defining that function. The name `stock` now provides controlled access to each shelf's stored number."
+    ],
+    "explain": "The line `@property` tells Python to make the function below it run when someone reads the matching attribute. Thus `shelf.stock` calls the reader automatically. The leading underscore signals that `_stock` is intended for internal use, although other code can still reach it. Without a setter, a function that handles assignment, writing to the public property raises `AttributeError`.",
+    "steps": [
+      [
+        "10,2-3",
+        "Create shelf",
+        "Shelf(2)",
+        "shelf._stock = 2"
+      ],
+      [
+        "11,7-9",
+        "Take one",
+        "shelf.take() tests 2 > 0",
+        "shelf._stock becomes 1"
+      ],
+      [
+        "12,4-6",
+        "Read property",
+        "shelf.stock runs the reader",
+        "self._stock supplies 1"
+      ],
+      [
+        "12",
+        "Display",
+        "print(shelf.stock) receives 1",
+        "Prints 1"
+      ]
+    ],
+    "fault": "Inside the `stock` reader, replace `return self._stock` with `return self.stock`. Why does reading stock fail?",
+    "repair": "Use `return self._stock`. Reading the public property from inside itself repeatedly calls the same reader.",
+    "watch": "Assigning to self.left inside a read-only property would fail too. Keep the actual number under the internal name.",
+    "method": "a class",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Five is readable but protected against direct assignment. Valid bookings still update it."
+      },
+      {
+        "channel": "Result",
+        "reason": "Taking all three succeeds and leaves zero for the next request."
+      },
+      {
+        "channel": "Result",
+        "reason": "A zero-sized group fails, as must negative requests that would increase capacity."
+      }
+    ],
+    "predictWhy": "A property runs its reading method when you access the name.",
+    "hint": "Store the number under _left and update it there. Put @property above a left method that simply hands it back.",
+    "diagnostic": "If constructing the row already fails, look at the first assignment in `__init__`. Both setup and successful bookings must write to `_left`. Have the public reader fetch that stored value.",
+    "success": "People could read the seat count while the booking rule controlled changes.",
+    "transfer": "A meter exposes read-only `liters` backed by `_liters`. Starting at 12, its refill method adds 3. What happens if a caller then sets `meter.liters = 2`?",
+    "answer": "The assignment raises `AttributeError`. Reading `meter.liters` afterward still gives `15` because no public setter accepted the change.",
+    "reading": [
+      "Foundations of Python Programming · 20",
+      "https://runestone.academy/ns/books/published/fopp/Classes/toctree.html"
+    ]
+  },
+  "py-separate-records": {
+    "number": 104,
+    "page": 463,
+    "topic": "Independent object information",
+    "names": {
+      "python": [
+        "class",
+        "def",
+        "__init__",
+        "print"
+      ],
+      "chosen": [
+        "Room",
+        "self",
+        "blue",
+        "red"
+      ]
+    },
+    "review": [
+      32,
+      33,
+      34,
+      100,
+      101,
+      102,
+      103
+    ],
+    "when": "Create a list on each instance for records that belong to one owner. A class-level list makes sense only when all instances should share its changes.",
+    "before": [
+      "FOLLOWING TWO DOTS",
+      "In `blue.guests.append(\"Max\")` the first dot retrieves Blue's list. The next dot selects the list's own append method. That method changes its list and returns `None`. Keep the call on its own line so you never replace the list with that return value."
+    ],
+    "explain": "Python runs the class body once when defining `Session`. If an instance has no `guests` of its own, reading `self.guests` can find the list on the class. Calling `append` changes that very list. Placing `self.guests = []` inside `__init__` evaluates the brackets anew for each session.",
+    "steps": [
+      [
+        "4,2-3",
+        "First room",
+        "blue = Room()",
+        "blue.guests = []"
+      ],
+      [
+        "5,2-3",
+        "Second room",
+        "red = Room()",
+        "red.guests = [] in a different list"
+      ],
+      [
+        "6",
+        "Append to Blue",
+        "blue.guests.append(\"Max\")",
+        "blue.guests is [\"Max\"] and red.guests is []"
+      ],
+      [
+        "7",
+        "Read Red",
+        "print(red.guests)",
+        "Prints []"
+      ]
+    ],
+    "fault": "What goes wrong if `add` starts by assigning `self.guests = []` on every call?",
+    "repair": "Move that assignment into `__init__`. Each session gets one new list and keeps it across additions.",
+    "watch": "Lists can change after they are created. Two names can point to the very same list. A different name alone doesn’t make a new one.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A new session stays empty when a different session adds Jo."
+      },
+      {
+        "channel": "Result",
+        "reason": "Ali is first, so the count is one. Later additions must accumulate."
+      }
+    ],
+    "predictWhy": "Count what changed on a, then inspect b separately.",
+    "hint": "Which lines run once when the class is defined? Move the empty list into the method that runs for each new session.",
+    "diagnostic": "If the second session's first addition returns `2`, both sessions found the same list. Initialize it during construction and check that adding twice to the first session still preserves both entries.",
+    "success": "Adding a guest to one session left the other session's list alone.",
+    "transfer": "Create two notebooks with separate page lists. Add `\"draft\"` to the first, `\"index\"` to the second and `\"map\"` to the first. Predict both lists.",
+    "answer": "`[\"draft\", \"map\"]` and `[\"index\"]`. Each notebook keeps its own additions across calls.",
+    "reading": [
+      "Foundations of Python Programming · 20",
+      "https://runestone.academy/ns/books/published/fopp/Classes/toctree.html"
+    ]
+  },
+  "py-typed-record": {
+    "number": 105,
+    "page": 467,
+    "topic": "Type hints",
+    "names": {
+      "python": [
+        "def",
+        "str",
+        "int",
+        "if",
+        "raise",
+        "ValueError",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "badge",
+        "guest",
+        "seats"
+      ]
+    },
+    "review": [
+      25,
+      84,
+      100,
+      103,
+      104
+    ],
+    "when": "Use hints to document expected types. Check rules such as positive quantities inside the function.",
+    "before": [
+      "RETURNING A COMPARISON",
+      "A comparison already produces a Boolean. For example, `return seats >= 1` sends either `True` or `False` back to the caller. Putting quotes around `\"False\"` would produce text instead, and a condition treats that nonempty string as true."
+    ],
+    "explain": "In `guest: str` the colon pairs a parameter name with an expected type. The arrow in `-> str` describes the result, and the final colon opens the function body. A number like zero already qualifies as an integer. The comparison in the body decides whether that number is acceptable.",
+    "steps": [
+      [
+        "5,1",
+        "Call badge",
+        "badge(\"Kim\", 2)",
+        "guest = \"Kim\" and seats = 2"
+      ],
+      [
+        "2",
+        "Check size",
+        "seats < 1 evaluates 2 < 1",
+        "False, so the error branch is skipped"
+      ],
+      [
+        "4",
+        "Build text",
+        "f\"{guest} x{seats}\"",
+        "Returns \"Kim x2\""
+      ],
+      [
+        "5",
+        "Display",
+        "print receives \"Kim x2\"",
+        "Prints Kim x2"
+      ]
+    ],
+    "fault": "You change `badge` to promise `-> int` while keeping the formatted text result. What should you repair?",
+    "repair": "Restore `-> str`. The formatted result contains text even when a seat count appears among its characters.",
+    "watch": "The arrow describes the result. It does not return one. The body still needs a return line.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Four fills four exactly. The check also verifies integer inputs and Boolean output."
+      },
+      {
+        "channel": "Result",
+        "reason": "A group of four exceeds three available seats."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero fits the upper bound but fails the positive-size rule."
+      },
+      {
+        "channel": "Result",
+        "reason": "Negative one is invalid even though it is less than zero."
+      }
+    ],
+    "predictWhy": "The hint bool describes a yes-or-no result. The comparison makes the decision.",
+    "hint": "Place each input’s label inside the parentheses and the return label after them. Check for zero separately.",
+    "diagnostic": "If `fits(3, 0)` succeeds, the upper limit alone allowed an empty group. Check that the count is above zero and at most the available space. Test the exact limit again.",
+    "success": "Your yes-or-no rule and its type hints agreed on the inputs and result.",
+    "transfer": "Write the annotated heading for `can_fill` taking integer `stock` and `order` and returning a yes-or-no answer. Evaluate it with stock 7 and orders 0 and 7 under the same rule.",
+    "answer": "`def can_fill(stock: int, order: int) -> bool:`. The answers are `False` and `True` because the order must be positive and may equal stock.",
+    "reading": [
+      "Beyond the Basic Stuff · 11",
+      "https://inventwithpython.com/beyond/chapter11.html"
+    ]
+  },
+  "py-typed-choice": {
+    "number": 106,
+    "page": 471,
+    "topic": "Advanced collection and union types",
+    "names": {
+      "python": [
+        "def",
+        "list",
+        "str",
+        "None",
+        "if",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "next_guest",
+        "names"
+      ]
+    },
+    "review": [
+      39,
+      51,
+      105
+    ],
+    "when": "Use a result type with two possibilities when a lookup can legitimately find nothing. Keep a single result type if every permitted input guarantees an answer.",
+    "before": [
+      "RECOGNIZING A MISSING RESULT",
+      "The caller can keep a successful zero separate from absence with `slot is None`. That asks whether the value is the special object `None`. By comparison, both zero and `None` make `if slot:` skip its body, losing the distinction."
+    ],
+    "explain": "The brackets in `list[int]` describe the kind of value inside the list. The vertical bar in the return annotation means either of the two types is allowed. In the body, `slots[0]` uses brackets for a different job, retrieving the first element. An empty list is false in a condition, while a list containing just zero is true.",
+    "steps": [
+      [
+        "5,2-3",
+        "First call",
+        "next_guest([\"Jo\"]) sees a nonempty list",
+        "names[0] returns \"Jo\""
+      ],
+      [
+        "5",
+        "First display",
+        "print receives \"Jo\"",
+        "Prints Jo"
+      ],
+      [
+        "6,2,4",
+        "Second call",
+        "next_guest([]) sees an empty list",
+        "Skips names[0] and returns None"
+      ],
+      [
+        "6",
+        "Second display",
+        "print receives None",
+        "Prints None"
+      ]
+    ],
+    "fault": "A search uses `if names[0]:` before returning the first name. Why does an empty line fail?",
+    "repair": "Use `if names:` before indexing. This checks whether a first position exists without trying to read it.",
+    "watch": "An annotation describes a promise. It cannot stop an empty list from raising an error if you index it too soon.",
+    "method": "return",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Three appears first. The hints must describe integer lists and possible absence."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty list has no first item, so return `None`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero occupies the first position and must survive the emptiness check."
+      },
+      {
+        "channel": "Result",
+        "reason": "Twelve comes first despite four being numerically smaller."
+      }
+    ],
+    "predictWhy": "A list containing zero still has a first member.",
+    "hint": "Test the list itself before taking its first member. Put the two possible return types after the arrow.",
+    "diagnostic": "If `[0, 8]` produces `None`, you may have tested the first number for truth. Check the list itself for emptiness before retrieving a value.",
+    "success": "The first slot could be zero, and an empty list had its own distinct result.",
+    "transfer": "A sensor reader returns the final integer measurement or `None` when none exist. What should it return for `[5, 0]`, `[]` and `[-2]`?",
+    "answer": "`0`, `None` and `-2`. Both zero and negative readings are real measurements.",
+    "reading": [
+      "Beyond the Basic Stuff · 11",
+      "https://inventwithpython.com/beyond/chapter11.html"
+    ]
+  },
+  "py-booking-card": {
+    "number": 107,
+    "page": 475,
+    "topic": "Data classes",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "class",
+        "str",
+        "int",
+        "print"
+      ],
+      "chosen": [
+        "Booking",
+        "guest",
+        "size",
+        "a",
+        "b"
+      ],
+      "library": [
+        "dataclasses",
+        "dataclass"
+      ]
+    },
+    "review": [
+      100,
+      101,
+      105,
+      106
+    ],
+    "when": "Choose a data class for a simple record. Write custom setup when construction needs several extra steps.",
+    "before": [
+      "REQUIRED AND DEFAULT FIELDS",
+      "Read `size: int = 1` as a field name, a type and an initial value. Removing `= 1` makes the field required by the generated initializer. You can also name a field explicitly in a call such as `Booking(\"Ali\", size=2)`."
+    ],
+    "explain": "The import makes the decorator name available. After reading the class body, `@dataclass` uses the annotated fields in their written order to generate an initializer. In a positional call the first value goes to the first field, then the next value to the next field. An omitted trailing field can use its default.",
+    "steps": [
+      [
+        "1-5",
+        "Prepare class",
+        "@dataclass reads guest and size",
+        "Generated setup supplies 1 for omitted size"
+      ],
+      [
+        "6",
+        "First booking",
+        "a = Booking(\"Kai\")",
+        "a.guest = \"Kai\" and a.size = 1"
+      ],
+      [
+        "7",
+        "Second booking",
+        "b = Booking(\"Ana\", 3)",
+        "b.guest = \"Ana\" and b.size = 3"
+      ],
+      [
+        "8",
+        "Display",
+        "print(a.size, b.size)",
+        "Prints 1 3"
+      ]
+    ],
+    "fault": "Move the defaulted `size` field above the required `guest` field. Why does class creation fail?",
+    "repair": "Declare `guest: str` before `size: int = 1`. The generated positional initializer needs required parameters before defaulted ones.",
+    "watch": "Leaving out the decorator leaves ordinary class labels. Python then has no generated setup for the fields.",
+    "extra": {
+      "title": "Class or static method",
+      "prompt": "Which operation needs access to the class itself?",
+      "code": "class Tag:\n    def __init__(self, name):\n        self.name = name\n    @staticmethod\n    def clean(text):\n        return text.strip()\n    @classmethod\n    def make(cls, text):\n        return cls(cls.clean(text))\nprint(Tag.make(\" Jo \").name)",
+      "output": "Jo",
+      "reason": "The @ line modifies the method defined below it. A class method receives the class as its first argument, conventionally cls, which it can use to construct a new object. A static method receives only the arguments you pass. An ordinary method receives the instance as self."
+    },
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Ben omitted size, so the annotated data class supplies one."
+      },
+      {
+        "channel": "Result",
+        "reason": "Bea explicitly supplies four, overriding the default."
+      },
+      {
+        "channel": "Result",
+        "reason": "West is the second argument and belongs to the room field."
+      },
+      {
+        "channel": "Result",
+        "reason": "Lee is the first argument and belongs to the guest field."
+      }
+    ],
+    "predictWhy": "The caller supplies only a room name. Which size fills the gap?",
+    "hint": "Put the decorator on the class and the optional field after the two required ones.",
+    "diagnostic": "If the guest and room appear swapped, compare field order against the calls in the checks. Declare both required text fields before the field with a default, then test with and without an explicit size.",
+    "success": "The reservation held the requested fields and used the default size when needed.",
+    "transfer": "Define a data class `Parcel` with required text `city` followed by integer `pieces` defaulting to 2. Predict the two piece counts for `Parcel(\"Reno\")` and `Parcel(\"Lima\", 6)`.",
+    "answer": "`2` and `6`. The second call supplies a value for the optional field.",
+    "reading": [
+      "Python reference · dataclasses",
+      "https://docs.python.org/3/library/dataclasses.html"
+    ]
+  },
+  "py-desk": {
+    "number": 108,
+    "page": 480,
+    "topic": "Objects working together",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "class",
+        "int",
+        "def",
+        "__init__",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "Room",
+        "free",
+        "Desk",
+        "self",
+        "rooms",
+        "seats",
+        "name",
+        "room",
+        "desk"
+      ],
+      "library": [
+        "dataclasses",
+        "dataclass"
+      ],
+      "provided": [
+        "Room"
+      ]
+    },
+    "review": [
+      21,
+      48,
+      100,
+      102,
+      104,
+      107
+    ],
+    "when": "Use composition when one object manages other objects with their own facts. A plain mapping of names to numbers suffices if the number is the only thing each entry represents.",
+    "before": [
+      "BUILDING OBJECTS INSIDE ARGUMENTS",
+      "Python must finish evaluating the argument before it calls `Desk`. In `Desk({\"A\": Room(3)})` it first constructs a room, then places that object under the string key `\"A\"` in a dictionary. The desk receives this completed dictionary as one argument."
+    ],
+    "explain": "In `self.rooms[name]` the brackets select an object by a dictionary key. The next step, `room.free`, reads that object's integer field. Here `free` holds a number, so parentheses would ask Python to call an integer as a function. Check for an absent key before reading its room.",
+    "steps": [
+      [
+        "11,2-4",
+        "Build two rooms",
+        "Room(3) followed by Room(5)",
+        "Room A holds 3 and room B holds 5"
+      ],
+      [
+        "11,5-7",
+        "Create desk",
+        "Desk receives {\"A\": Room(3), \"B\": Room(5)}",
+        "self.rooms refers to the dictionary"
+      ],
+      [
+        "12,8-10",
+        "Select B",
+        "desk.seats(\"B\") reads self.rooms[\"B\"]",
+        "The method returns 5 from room.free"
+      ],
+      [
+        "12",
+        "Display",
+        "print receives 5",
+        "Prints 5"
+      ]
+    ],
+    "fault": "Suppose the demo reads `return room.free()`. Why does Python complain that an integer cannot be called?",
+    "repair": "Write `return room.free` because the data class already stores an integer in that field.",
+    "watch": "An unknown room and a real full room are different answers. Keep `None` separate from zero.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Selecting A reads three from its room even though B is full.",
+        "situation": "The lab provides a Room with a free field."
+      },
+      {
+        "channel": "Result",
+        "reason": "Room B exists, so report its actual zero availability.",
+        "situation": "The lab provides a Room with a free field."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty directory has no A, making `None` the missing-room result.",
+        "situation": "The lab provides a Room with a free field."
+      },
+      {
+        "channel": "Result",
+        "reason": "Looking up C must retrieve its own count of twelve.",
+        "situation": "The lab provides a Room with a free field."
+      }
+    ],
+    "predictWhy": "Find the box under x before reading its count.",
+    "hint": "Check the name is in the dictionary before asking for a fact on the object.",
+    "diagnostic": "If the answer looks like `Room(free=3)`, you stopped after the lookup. Read its field and retry with a full room and an unknown name to distinguish zero from absence.",
+    "success": "The desk found a room by name and read that object's available seats.",
+    "transfer": "A library holds book objects by title. The book `\"Rain\"` has `copies=0`. `\"Snow\"` is missing. Return the copy count or `None` for each request.",
+    "answer": "`0` for Rain and `None` for Snow. Only the first lookup yields an object with a count.",
+    "reading": [
+      "Foundations of Python Programming · 20",
+      "https://runestone.academy/ns/books/published/fopp/Classes/toctree.html"
+    ]
+  },
+  "py-copy-list": {
+    "number": 109,
+    "page": 484,
+    "topic": "Copying collections safely",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "names",
+        "copy"
+      ]
+    },
+    "review": [
+      20,
+      32,
+      34,
+      102,
+      104,
+      108
+    ],
+    "when": "Take a shallow copy to preserve a list's current order and membership. Use a shared reference when both users should see future additions.",
+    "before": [
+      "IDENTITY AND EQUALITY",
+      "Two lists can hold the same items while remaining separate objects. After `b = a[:]` on an ordinary list, `a == b` compares contents and yields `True`. The expression `a is b` asks whether they are the same list and yields `False`."
+    ],
+    "explain": "Assigning `copy = names` would give the same list two names. In `names[:]` the omitted start and stop select the entire list and create a new outer list. Both lists still refer to the same individual items. This works for names because text cannot be edited in place, but a shared inner list could still change.",
+    "steps": [
+      [
+        "1",
+        "Initial names",
+        "names = [\"Kim\", \"Jo\"]",
+        "The original list holds two names"
+      ],
+      [
+        "2",
+        "Slice",
+        "copy = names[:]",
+        "copy holds [\"Kim\", \"Jo\"] separately"
+      ],
+      [
+        "3",
+        "Add Ira",
+        "names.append(\"Ira\")",
+        "names becomes [\"Kim\", \"Jo\", \"Ira\"]"
+      ],
+      [
+        "4",
+        "Read snapshot",
+        "print(copy)",
+        "Prints ['Kim', 'Jo']"
+      ]
+    ],
+    "fault": "After `names.append(\"Ira\")` you take `copy = names[:]`. Why is Ira in the supposed earlier snapshot?",
+    "repair": "Take `copy = names[:]` before the append. A slice preserves membership at the instant it is made.",
+    "watch": "In `names[1:3]`, position one is included and position three is left out. The two positions you get are one and two.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Jo precedes Lee in a separate list that resists later additions."
+      },
+      {
+        "channel": "Result",
+        "reason": "Copying no items still gives an empty list."
+      },
+      {
+        "channel": "Result",
+        "reason": "Both A entries stay because a snapshot preserves duplicates."
+      }
+    ],
+    "predictWhy": "Find the point where the copy was made.",
+    "hint": "A new name is cheap but it still points to the same list. Take all the positions into a different list.",
+    "diagnostic": "Two equal lists can be one object. Append a visitor to the original after calling `snapshot`, then inspect the saved result. Create the copy before returning.",
+    "success": "Later edits to the original list left your snapshot unchanged.",
+    "transfer": "Start with `bins = [[1], [2]]` and save `old = bins[:]`. Append `3` to `bins[0]`, then append `[4]` to `bins`. What is `old`?",
+    "answer": "`[[1, 3], [2]]`. The first inner list was shared, while the last addition changed only the original outer list.",
+    "reading": [
+      "Foundations of Python Programming · 9",
+      "https://runestone.academy/ns/books/published/fopp/TransformingSequences/toctree.html"
+    ]
+  },
+  "py-slot-range": {
+    "number": 110,
+    "page": 488,
+    "topic": "Slicing lists",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "slots"
+      ]
+    },
+    "review": [
+      20,
+      37,
+      49,
+      109
+    ],
+    "when": "Use a slice to request a consecutive block that may be shorter than requested. Use a single index when you need one item and know its position exists.",
+    "before": [
+      "ONE LABEL OR SEVERAL",
+      "The colon changes the shape of the answer. With `slots = [\"08\", \"09\"]`, reading `slots[1]` gives the string `\"09\"`, while `slots[1:2]` gives the list `[\"09\"]`. A one-hour booking should still return a list so later code can handle all durations consistently."
+    ],
+    "explain": "A slice takes boundaries measured from the start of the sequence. If the first wanted index is 1 and the length is 2, the wanted indices are 1 and 2, so the first excluded index is 3. Python clips an oversized stopping position at the end of the list. Negative stopping positions count back from that end.",
+    "steps": [
+      [
+        "1",
+        "Start",
+        "slots = [\"08\", \"09\", \"10\", \"11\"]",
+        "Indices 0 through 3 hold four strings"
+      ],
+      [
+        "2",
+        "Slice",
+        "slots[1:3] selects indices 1 and 2",
+        "Prints ['09', '10']"
+      ],
+      [
+        "3",
+        "Last position",
+        "slots[-1] selects the string at index 3",
+        "Prints 11"
+      ]
+    ],
+    "fault": "The demo needs labels 09 and 10, but `slots[1:2]` gives just one. Which boundary should move?",
+    "repair": "Use `slots[1:3]`. Index two is wanted, so the first excluded index is three.",
+    "watch": "A slice can stop beyond the last item and simply give you what fits. A single direct position such as `slots[-1]` raises an error on an empty list.",
+    "method": "a slice",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Beginning at index one, two labels are 09 and 10."
+      },
+      {
+        "channel": "Result",
+        "reason": "Only B remains, so five requested positions yield one item."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty schedule supplies no labels even at index zero."
+      },
+      {
+        "channel": "Result",
+        "reason": "A negative duration must give an empty list before slicing."
+      },
+      {
+        "channel": "Result",
+        "reason": "Index two is beyond the only available item."
+      }
+    ],
+    "predictWhy": "Choose positions zero and one. Stop before two.",
+    "hint": "The caller gave you a duration. The slice wants a stopping position. What must you add to the starting position?",
+    "diagnostic": "If a duration of negative one returns all but the last slot, Python interpreted a negative boundary. Reject durations below one before calculating the stopping position.",
+    "success": "The slice started at the chosen slot and stopped at the requested length or the end.",
+    "transfer": "Take at most three frames starting at index 2 from `[\"A\", \"B\", \"C\", \"D\"]`. What slice and result follow?",
+    "answer": "`frames[2:5]` gives `[\"C\", \"D\"]`. The requested stop lies beyond the available frames.",
+    "reading": [
+      "Foundations of Python Programming · 6",
+      "https://runestone.academy/ns/books/published/fopp/Sequences/toctree.html"
+    ]
+  },
+  "py-day-span": {
+    "number": 111,
+    "page": 492,
+    "topic": "Dates and durations",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "start",
+        "visit"
+      ],
+      "library": [
+        "datetime",
+        "date",
+        "timedelta"
+      ]
+    },
+    "review": [
+      41,
+      45,
+      110
+    ],
+    "when": "Choose date arithmetic for calendar deadlines measured in days. Use a date and time together when the hour affects the answer.",
+    "before": [
+      "READING THE DATE NOTATION",
+      "In `\"2024-02-28\"` the quotes preserve a ten-character label. The hyphens separate year, month and day inside that text. Once read as a date, the same day can also be built numerically with `date(2024, 2, 28)`. Each route produces a calendar value."
+    ],
+    "explain": "The import brings two distinct tools into scope. The method `date.fromisoformat` turns year-month-day text into a calendar value, and `timedelta(days=days)` builds a duration. In that call the name left of the equals sign is Python's option for the unit, and the name on the right is the value passed into your function. Addition produces a new date.",
+    "steps": [
+      [
+        "2",
+        "Read date",
+        "date.fromisoformat(\"2024-02-28\")",
+        "start represents February 28, 2024"
+      ],
+      [
+        "3",
+        "Add one day",
+        "start + timedelta(days=1)",
+        "visit represents February 29, 2024"
+      ],
+      [
+        "4",
+        "Display",
+        "print(visit.isoformat())",
+        "Prints 2024-02-29"
+      ]
+    ],
+    "fault": "A return visit should be one day later, but `start + timedelta(hours=1)` gives the same date. How do you fix it?",
+    "repair": "Use `start + timedelta(days=1)`. Date arithmetic uses whole days, and one hour contributes none.",
+    "watch": "The text 2025-02-28 is a label. Turn it into a date before you ask Python to move through the calendar.",
+    "method": "`timedelta(…)`, `fromisoformat(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Two days from February 28 cross leap day into March 1."
+      },
+      {
+        "channel": "Result",
+        "reason": "One day after December 31 begins the next year."
+      },
+      {
+        "channel": "Result",
+        "reason": "Moving backward from March 1 reaches February 29 in 2024."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero days leave January 23 unchanged, including the text format."
+      }
+    ],
+    "predictWhy": "Move one day beyond the last date of the year.",
+    "hint": "Read day with date.fromisoformat, add timedelta(days=days), then ask the resulting date for its text.",
+    "diagnostic": "If the result looks right but the check expects text, inspect the type you returned. Call `isoformat()` on the new date and return that string. Try moving backward across March 1.",
+    "success": "Your date calculation handled changes of month and year.",
+    "transfer": "A library opens a return window three days before `\"2028-03-02\"`. Find the opening date as year-month-day text.",
+    "answer": "`\"2028-02-28\"`. The backward steps pass March 1 and leap day before reaching February 28.",
+    "reading": [
+      "Python reference · datetime",
+      "https://docs.python.org/3/library/datetime.html"
+    ]
+  },
+  "py-local-time": {
+    "number": 112,
+    "page": 496,
+    "topic": "Dates and times",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "start",
+        "end"
+      ],
+      "library": [
+        "datetime",
+        "timedelta"
+      ]
+    },
+    "review": [
+      58,
+      110,
+      111
+    ],
+    "when": "Use a local date and time for a schedule expressed on one clock. A time of day alone is enough for a recurring opening hour without a particular date.",
+    "before": [
+      "CHOOSING A DISPLAY UNIT",
+      "In `timespec=\"minutes\"` the word in quotes names how much detail to display. A clock reading of `09:04:59` becomes `09:04` under this setting. The hidden seconds are left off without rounding up, and the stored time itself still includes them."
+    ],
+    "explain": "In `from datetime import datetime` the first name identifies a module, and the second selects a class inside it. Adding a duration in minutes carries excess minutes into hours and excess hours into days. The output options are named arguments. Here `sep=\" \"` places a space between date and time, and `timespec=\"minutes\"` omits smaller units.",
+    "steps": [
+      [
+        "2",
+        "Read timestamp",
+        "datetime.fromisoformat(\"2025-03-31 23:50\")",
+        "start is ten minutes before April 1"
+      ],
+      [
+        "3",
+        "Advance",
+        "start + timedelta(minutes=30)",
+        "end represents 2025-04-01 00:20"
+      ],
+      [
+        "4",
+        "Display",
+        "end.isoformat(sep=\" \", timespec=\"minutes\")",
+        "Prints 2025-04-01 00:20"
+      ]
+    ],
+    "fault": "The demo uses `timedelta(30)` for a half-hour booking. Why is the result nearly a month late?",
+    "repair": "Use `timedelta(minutes=30)`. The first positional argument specifies days, so name the minute unit explicitly.",
+    "watch": "Saving only 00:20 drops the fact that the appointment ends tomorrow.",
+    "method": "`timedelta(…)`, `isoformat(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Twenty minutes cross New Year and leave five minutes after midnight."
+      },
+      {
+        "channel": "Result",
+        "reason": "Exactly 1,440 minutes reach the same clock time on leap day."
+      },
+      {
+        "channel": "Result",
+        "reason": "Thirty minutes carry `14:55` into `15:25` on the same date."
+      }
+    ],
+    "predictWhy": "Ten minutes carry the hour forward. The minute property returns a number.",
+    "hint": "Add the duration to the whole datetime and ask that result for isoformat with sep and timespec.",
+    "diagnostic": "If the result contains a capital T or includes seconds, the arithmetic may already be correct. Set the two formatting options on the result, then retry a time just after midnight.",
+    "success": "Adding minutes produced the right finishing date and time, including past midnight.",
+    "transfer": "A kiln starts at `\"2027-04-30 22:55\"` and runs for 70 minutes on one clock. Give the finish in the requested format.",
+    "answer": "`\"2027-05-01 00:05\"`. The first 65 minutes reach midnight and five remain.",
+    "reading": [
+      "Python reference · datetime",
+      "https://docs.python.org/3/library/datetime.html"
+    ]
+  },
+  "py-time-zone": {
+    "number": 113,
+    "page": 500,
+    "topic": "Time zones and UTC",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "local",
+        "moment"
+      ],
+      "library": [
+        "datetime",
+        "timezone"
+      ]
+    },
+    "review": [
+      51,
+      111,
+      112
+    ],
+    "when": "Convert offset-bearing timestamps to UTC when ordering events recorded by different clocks. For a local sign showing opening hours, keep the local reading.",
+    "before": [
+      "READING AN OFFSET",
+      "A timestamp may contain two separate pairs of hours and minutes. In `\"2027-01-09T08:45-03:30\"` the first pair gives the local clock reading. The signed final pair says this clock is three hours and thirty minutes behind UTC. The minus sign belongs to the offset."
+    ],
+    "explain": "A positive offset means the displayed clock is ahead of UTC. In the example the clock reads `01:30` with two hours added, so the UTC date falls on the previous day. The method `astimezone(timezone.utc)` returns a converted value and leaves `local` unchanged. Formatting preserves the offset of whichever value you format.",
+    "steps": [
+      [
+        "2",
+        "Read local time",
+        "datetime.fromisoformat(\"2026-05-0 5T01:30+02:00\")",
+        "local is two hours ahead of UTC"
+      ],
+      [
+        "3",
+        "Convert to UTC",
+        "local.astimezone(timezone.utc)",
+        "moment is May 4 at 23:30 UTC"
+      ],
+      [
+        "4",
+        "Display",
+        "moment.isoformat(timespec=\"minute s\")",
+        "Prints 2026-05-04T23:30+00:00"
+      ]
+    ],
+    "fault": "A teammate uses `local.replace(tzinfo=timezone.utc)`. Why does the timestamp still show the original hour?",
+    "repair": "Call `local.astimezone(timezone.utc)` to adjust the clock and preserve the instant. Replacing the label alone reinterprets the clock.",
+    "watch": "Replacing an offset in the text changes what instant the label describes. Converting the moment adjusts the date and clock too.",
+    "method": "`astimezone(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Subtracting one hour crosses midnight into the previous year."
+      },
+      {
+        "channel": "Result",
+        "reason": "A four-hour negative offset moves UTC forward into June 4."
+      },
+      {
+        "channel": "Result",
+        "reason": "Subtracting five hours and thirty minutes gives `02:45` UTC."
+      },
+      {
+        "channel": "Result",
+        "reason": "An existing zero offset leaves the UTC date and time unchanged."
+      }
+    ],
+    "predictWhy": "The incoming clock is three hours ahead. What hour is it in UTC?",
+    "hint": "Convert the datetime before formatting it. Let Python handle offsets that include a half hour.",
+    "diagnostic": "If the output still ends with `+05:30`, check which object receives `isoformat`. Format the value returned by the conversion. Try a negative offset too, where the UTC clock moves forward.",
+    "success": "The UTC time identified the same instant as the original booking.",
+    "transfer": "A camera records `\"2027-10-31T22:45-03:30\"`. Give the UTC timestamp to the minute.",
+    "answer": "`\"2027-11-01T02:15+00:00\"`. Adding three hours and thirty minutes crosses midnight.",
+    "reading": [
+      "Python reference · datetime",
+      "https://docs.python.org/3/library/datetime.html"
+    ]
+  },
+  "py-cancel-booking": {
+    "number": 114,
+    "page": 504,
+    "topic": "Safe cancellations",
+    "names": {
+      "python": [
+        "if",
+        "print",
+        "len"
+      ],
+      "chosen": [
+        "book",
+        "removed"
+      ]
+    },
+    "review": [
+      48,
+      55,
+      102,
+      108,
+      110
+    ],
+    "when": "Use `pop` after checking ownership to remove one record. Use `get` alone to leave the records intact.",
+    "before": [
+      "KEYS VERSUS NAMES",
+      "In `book.get(\"09\")` the quotes request the literal time label. In `book.get(slot)` Python first looks up the local variable `slot` and uses its current value as the key. Writing `book.get(\"slot\")` would search for the four letters of that variable's name."
+    ],
+    "explain": "The caller and the parameter `book` refer to the same dictionary. Looking up a time with `get` leaves the entry in place and gives `None` for a missing key by default. In this exercise owners are strings, so a missing entry cannot match an owner's name. A successful `pop` changes the caller's dictionary and returns the removed name.",
+    "steps": [
+      [
+        "1-2",
+        "Check owner",
+        "book.get(\"09\") == \"Lee\"",
+        "True, so removal runs"
+      ],
+      [
+        "3",
+        "Remove",
+        "removed = book.pop(\"09\")",
+        "removed is \"Lee\" and book is {\"10\": \"Kim\"}"
+      ],
+      [
+        "4",
+        "Show owner",
+        "print(removed)",
+        "Prints Lee"
+      ],
+      [
+        "5",
+        "Show size",
+        "print(len(book))",
+        "Prints 1"
+      ]
+    ],
+    "fault": "The cancellation branch now calls `book.clear()` after confirming Lee owns 09. Why is Kim's booking gone?",
+    "repair": "Use `book.pop(\"09\")` in that branch. Removing a single matching key preserves every other reservation.",
+    "watch": "`pop` on a missing key can raise KeyError. Look first or supply a fallback value.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Lee cannot cancel Kim's time, so the entire dictionary must remain unchanged."
+      },
+      {
+        "channel": "Result",
+        "reason": "Lee owns 09. Remove only that booking and refuse any repeat."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty book cannot contain Kim's requested time."
+      }
+    ],
+    "predictWhy": "Read what pop returns before you check membership.",
+    "hint": "Knowing a booking exists is only half the check. Compare the stored name before calling pop.",
+    "diagnostic": "If Lee can cancel Kim's booking, the starter checked only whether the time existed. Compare the stored name with the requester before removal and inspect the dictionary after a refused attempt.",
+    "success": "Cancellation freed a slot only when the booking belonged to the right guest.",
+    "transfer": "A locker register starts as `{\"A\": \"Mo\", \"B\": \"Bo\"}`. Bo tries to release A, then Mo tries. Give both decisions and the remaining register.",
+    "answer": "`False` then `True`, leaving `{\"B\": \"Bo\"}`. Only the second request matches A's owner.",
+    "reading": [
+      "Foundations of Python Programming · 20",
+      "https://runestone.academy/ns/books/published/fopp/Classes/toctree.html"
+    ]
+  },
+  "py-save-schedule": {
+    "number": 115,
+    "page": 508,
+    "topic": "Restoring saved information",
+    "names": {
+      "python": [
+        "import",
+        "class",
+        "def",
+        "__init__",
+        "print"
+      ],
+      "chosen": [
+        "Desk",
+        "self",
+        "old",
+        "text",
+        "new"
+      ],
+      "library": [
+        "json"
+      ]
+    },
+    "review": [
+      72,
+      73,
+      100,
+      104,
+      114
+    ],
+    "when": "Use JSON when a future program needs a portable text record of simple data. Use an in-memory copy for a snapshot needed only during this run.",
+    "before": [
+      "ATTRIBUTE THEN KEY",
+      "In `new.bookings[\"10\"]` Python first retrieves the dictionary from the new desk and then selects its entry. A failure at the bracket step can mean the saved information is still a string. Decoding that string is what restores dictionary lookup by time."
+    ],
+    "explain": "Python evaluates the inner call `a.save()` before giving its result to `b.load`. The functions `json.dumps` and `json.loads` work with strings, so this round trip needs no file. Decoding creates a new dictionary from the text. The methods still come from the class of the receiving object.",
+    "steps": [
+      [
+        "5-6",
+        "Store on old desk",
+        "old.bookings[\"10\"] = \"Jo\"",
+        "old.bookings holds {\"10\": \"Jo\"}"
+      ],
+      [
+        "7",
+        "Encode",
+        "text = json.dumps(old.bookings)",
+        "text is the string '{\"10\": \"Jo\"}'"
+      ],
+      [
+        "8-9",
+        "Restore on new desk",
+        "new = Desk() then json.loads(text)",
+        "new.bookings holds a fresh {\"10\": \"Jo\"}"
+      ],
+      [
+        "10",
+        "Look up time",
+        "print(new.bookings[\"10\"])",
+        "Prints Jo"
+      ]
+    ],
+    "fault": "A save routine calls `json.dumps(old)` and fails on a `Desk` object. What should it encode?",
+    "repair": "Use `json.dumps(old.bookings)`. The dictionary contains the serializable time and name data, while the class provides the methods.",
+    "method": "`dumps(…)`, `loads(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Maya must reappear at 12. Loading must also replace any stale entries."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty schedule round-trips as an empty dictionary."
+      },
+      {
+        "channel": "Result",
+        "reason": "Both distinct times and their original guest names survive reopening."
+      }
+    ],
+    "predictWhy": "The text was created before the change.",
+    "hint": "Think about the direction of each step. Dumps produces text. Loads turns that text back into a dictionary.",
+    "diagnostic": "If old bookings remain after loading, check whether you updated an existing dictionary. Assign the decoded dictionary to the receiving object's attribute, then try loading `\"{}\"` over a nonempty schedule.",
+    "success": "A saved schedule reopened in place of the old bookings.",
+    "transfer": "A scorekeeper saves `{\"Red\": 6}` as JSON text and later changes Red to 9. Load the saved text into another scorekeeper that already has Blue at 4. What scores remain there?",
+    "answer": "`{\"Red\": 6}`. The text captured the earlier score and loading replaces the receiving record.",
+    "reading": [
+      "Foundations of Python Programming · 20",
+      "https://runestone.academy/ns/books/published/fopp/Classes/toctree.html"
+    ]
+  },
+  "py-reservation-desk": {
+    "number": 116,
+    "page": 515,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "if",
+        "print",
+        "else"
+      ],
+      "chosen": [
+        "slots",
+        "name"
+      ]
+    },
+    "review": [
+      48,
+      55,
+      72,
+      100,
+      102,
+      103,
+      104,
+      114,
+      115
+    ],
+    "when": "Use a class to coordinate changes to a schedule. One function suffices for an isolated calculation.",
+    "before": [
+      "KEEPING RESULTS AND STATE",
+      "A method can produce two observable effects. In `ok = desk.book(\"12\", \"May\")` the variable `ok` receives the decision, while the changed schedule belongs to `desk`. A test can check both immediately, then use the same desk in a second call."
+    ],
+    "explain": "Start each desk with its own dictionary. Membership checks examine time keys, so an existing key blocks another booking even for the same guest. Cancellation also checks the value because ownership matters. A saved string preserves the schedule even after later methods change the desk.",
+    "steps": [
+      [
+        "1",
+        "Initialize",
+        "slots = {}",
+        "No time keys exist yet"
+      ],
+      [
+        "2-3,5-6",
+        "First pass",
+        "name = \"Ana\" and \"10\" in slots is False",
+        "slots becomes {\"10\": \"Ana\"}"
+      ],
+      [
+        "2-4",
+        "Second pass",
+        "name = \"Lee\" and \"10\" in slots is True",
+        "Prints Taken"
+      ],
+      [
+        "7",
+        "Check the owner",
+        "print(slots[\"10\"])",
+        "Prints Ana"
+      ]
+    ],
+    "fault": "A changed demo tests `if name in slots:` before assigning to `slots[\"10\"]`. Why can Lee replace Ana?",
+    "repair": "Restore `if \"10\" in slots:`. Membership examines dictionary keys, which are times here. Ana is stored as a value.",
+    "watch": "A correct booking message means very little if the previous name got overwritten. Verify what the desk remembers.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Kim gets unused 09. Conflicts cannot overwrite an entry or affect another desk."
+      },
+      {
+        "channel": "Result",
+        "reason": "Jo cannot cancel missing 12. Only its actual owner may later release it."
+      },
+      {
+        "channel": "Result",
+        "reason": "A new desk starts empty. Restoring bookings must preserve rules and independence."
+      }
+    ],
+    "predictWhy": "The cancellation affects the live dictionary. The saved text still describes its earlier state.",
+    "hint": "Build one method at a time. Check the dictionary after success and after a refusal. Save its contents, start another desk and load the saved text.",
+    "diagnostic": "If a conflicting request returns `False` but the first guest disappeared, find where you wrote the new name. Move that write after every refusal and verify the saved contents as well as the Boolean.",
+    "success": "Your desk kept the first booking safe when a second person requested the same time.",
+    "transfer": "A tool register lends drill D to Ren and saves a snapshot. Jo tries to claim D, then Ren releases it. Restore the snapshot into a fresh register. Give each decision and the restored owner.",
+    "answer": "`True`, `False`, `True`. Ren owns D in the restored register because the snapshot predates the release.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  }
+}

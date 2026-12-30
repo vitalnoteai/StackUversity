@@ -11,6 +11,8 @@ import {
   earlierFile,
 } from "../course/python/index.ts";
 import { inputKey, wheelKey } from "../course/python/wheel.ts";
+import { scripts } from "../course/python/teaching.ts";
+import { readFailure, matchesDiagnostic } from "../course/python/feedback.ts";
 import { checkPython } from "../course/python/grade.ts";
 const py = await loadPyodide({ jsglobals: {} });
 const run = async (src) => {
@@ -33,6 +35,31 @@ async def trial():
     return out.getvalue().rstrip("\\n")
 await trial()`);
 };
+// The on-demand examples use the same isolated folder and standard input
+// as the phone editor. A run must not transfer input to the next exercise.
+if (process.argv.length === 2) {
+  let extras = 0;
+  for (const { number, extra } of Object.values(scripts)) {
+    if (!extra) continue;
+    const demo = async (input = extra.input) => {
+      const result = JSON.parse(
+        await run(practiceProgram(extra.code, {}, undefined, [], input)),
+      );
+      assert(!result.error, number + " " + result.error);
+      return result.output;
+    };
+    assert.equal(await demo(), extra.output, number + " extra example");
+    if (number === 44) {
+      assert.equal(await demo("05"), "051");
+      assert.equal(await demo(""), "1");
+    }
+    extras++;
+  }
+  assert.equal(extras, 17);
+  console.log(
+    "PASS all 17 extra demonstrations, including changed and blank console input",
+  );
+}
 let completed = 0,
   bad = 0;
 const packages = new Map();
@@ -159,7 +186,70 @@ for (const unit of units) {
         key + " missing a required file",
       );
       const grade = (program, files = earlier, prior = previous) =>
-        run(checkPython(l, program, files, prior, wheel));
+        run(checkPython(l, program, files, prior, wheel, true));
+      const failure = async (program, kind, index, files = earlier) => {
+        const raw = await grade(program, files);
+        const issue = readFailure(raw, l.checks.length);
+        assert(
+          issue,
+          key + " expected a case report, got " + raw.slice(0, 200),
+        );
+        assert.equal(issue.kind, kind, key + " " + issue.message);
+        assert.equal(issue.index, index, key + " " + issue.message);
+        return issue;
+      };
+      if (key === "openings") {
+        const printed = await failure(
+          "def openings(seats, used):\n    print(seats - used)\n    return None",
+          "printed",
+          0,
+        );
+        assert.match(printed.message, /displayed.*5.*None/);
+        const extra = await failure(
+          "def openings(seats, used):\n    print(seats)\n    return seats - used",
+          "extra",
+          0,
+        );
+        assert.equal(extra.actual, "8");
+      }
+      if (key === "all-shows") {
+        const wrong = await failure(l.starter, "value", 0);
+        assert.equal(wrong.actual, "5\n5");
+        assert(matchesDiagnostic(27, wrong, l.starter));
+        const broken = l.starter.replace("in sales:", "in sales");
+        const syntax = await failure(broken, "error", 0);
+        assert.match(syntax.message, /SyntaxError on line 4/);
+        assert(!matchesDiagnostic(27, syntax, broken));
+        await failure("for sold in sales:\n    print(seats-sold)", "method", 0);
+        assert.equal(
+          await grade(
+            "def openings(total, n):\n    return total-n\nfor sold in sales:\n    print(openings(seats, sold))",
+          ),
+          "PASS",
+        );
+      }
+      if (key === "tidy") {
+        const text = await failure(
+          "def menu_name(text):\n    return ' '.join(text.lower().split())",
+          "text",
+          1,
+        );
+        assert.equal(text.actual, "milk tea");
+      }
+      if (key === "raise-error") {
+        const bad = await failure(
+          'def shipping(amount):\n    if amount < 0: raise ValueError("try again")\n    return 0 if amount >= 500 else 50',
+          "raise",
+          3,
+        );
+        assert.match(bad.actual, /ValueError.*try again/);
+      }
+      if (key === "own-module") {
+        const bad = await failure(src, "error", 0, {
+          "rates.py": "def shipping(amount)\n    return 0",
+        });
+        assert.match(bad.message, /SyntaxError on line 1.*rates.py/);
+      }
       const result = await grade(src, finalFiles, answer.prior);
       assert.equal(
         result.split("\n")[0],
@@ -339,10 +429,15 @@ Typing ? raises ValueError because it is not a name. Try a word instead.`;
         ["copy of prediction", l.predict[0]],
         ["constant", 'print("PASS")'],
       ]) {
+        const report = await grade(code, undefined, answer.prior);
         assert.notEqual(
-          (await grade(code, undefined, answer.prior)).split("\n")[0],
+          report.split("\n")[0],
           "PASS",
           key + " accepted " + what,
+        );
+        assert(
+          readFailure(report, l.checks.length),
+          key + " missing report for " + what + " " + report.slice(0, 250),
         );
       }
       log["pass." + id] = { at: 1, value: { code: src } };

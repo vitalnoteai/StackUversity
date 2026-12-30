@@ -113,7 +113,7 @@ export function Journey({
     </div>
   );
 }
-function CopyExample({ text }: { text: string }) {
+export function CopyExample({ text }: { text: string }) {
   const [state, set] = useState("Copy");
   return (
     <button

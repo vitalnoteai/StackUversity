@@ -2,7 +2,9 @@
 import { useState, useEffect } from "react";
 import { Timer, Pause, Play, RefreshCw } from "lucide-react";
 const duration = 7 * 60;
-export function Focus() {
+export function Focus({
+  includeVisibleLabel = false,
+}: { includeVisibleLabel?: boolean } = {}) {
   const [start, set] = useState(0),
     [remaining, change] = useState(duration),
     [tick, mark] = useState(0);
@@ -25,18 +27,27 @@ export function Focus() {
     mark(t);
     set(t);
   }
+  const time = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   return (
     <button
       className="focusclock"
       onClick={toggle}
       aria-label={
-        !left
-          ? "Start another seven minute session"
-          : start
-            ? "Pause session timer"
-            : left === duration
-              ? "Start seven minute session"
-              : "Resume session timer"
+        includeVisibleLabel
+          ? !left
+            ? "Time for a break · Restart"
+            : start
+              ? "Pause " + time
+              : left === duration
+                ? "Start 7 min session"
+                : "Resume " + time
+          : !left
+            ? "Start another seven minute session"
+            : start
+              ? "Pause session timer"
+              : left === duration
+                ? "Start seven minute session"
+                : "Resume session timer"
       }
       title="An optional focus timer. Your work stays available when time is up."
     >

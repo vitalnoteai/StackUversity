@@ -3,6 +3,11 @@ import integrity from "./python-integrity.json" with { type: "json" };
 type Asset = (typeof integrity.files)[number];
 // Never share a pending request. A cancelled or suspended run owns its requests.
 const memory = new Map<string, ArrayBuffer>();
+// The separate, owner-only preview host also authenticates its static assets.
+// No account credentials are sent to the sandbox or to a different origin.
+declare const STACKU_PRIVATE_PREVIEW: boolean;
+const privateAssets =
+  typeof STACKU_PRIVATE_PREVIEW !== "undefined" && STACKU_PRIVATE_PREVIEW;
 
 async function verified(file: Asset, bytes: ArrayBuffer) {
   if (bytes.byteLength !== file.size) return false;
@@ -31,6 +36,54 @@ async function optional<T>(work: () => Promise<T>): Promise<T | undefined> {
   }
 }
 
+// Some mobile WebKit profiles retain the CacheStorage bucket but discard
+// its bodies on navigation. Keep one verified runtime file per path in
+// IndexedDB. No student code, credentials, or account records go here.
+async function openRuntime() {
+  if (!("indexedDB" in globalThis)) return;
+  let abandoned = false;
+  const db = await optional(
+    () =>
+      new Promise<IDBDatabase>((resolve, reject) => {
+        const req = indexedDB.open("stack-python-runtime", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("files");
+        req.onblocked = req.onerror = () =>
+          reject(Error("Runtime storage unavailable"));
+        req.onsuccess = () => {
+          const database = req.result;
+          if (abandoned) {
+            database.close();
+            return;
+          }
+          database.onversionchange = () => database.close();
+          resolve(database);
+        };
+      }),
+  );
+  abandoned = true;
+  return db;
+}
+
+function readRuntime(db: IDBDatabase, file: Asset) {
+  return new Promise<ArrayBuffer | undefined>((resolve, reject) => {
+    const request = db.transaction("files").objectStore("files").get(file.path);
+    request.onsuccess = () =>
+      resolve(
+        request.result instanceof ArrayBuffer ? request.result : undefined,
+      );
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function writeRuntime(db: IDBDatabase, file: Asset, bytes: ArrayBuffer) {
+  return new Promise<boolean>((resolve, reject) => {
+    const tx = db.transaction("files", "readwrite");
+    tx.oncomplete = () => resolve(true);
+    tx.onabort = () => reject(tx.error);
+    tx.objectStore("files").put(bytes, file.path);
+  });
+}
+
 async function download(file: Asset, url: string, signal: AbortSignal) {
   const request = new AbortController();
   const cancel = () => request.abort();
@@ -39,7 +92,7 @@ async function download(file: Asset, url: string, signal: AbortSignal) {
   const deadline = setTimeout(cancel, 45000);
   async function read() {
     const response = await fetch(url, {
-      credentials: "omit",
+      credentials: privateAssets ? "same-origin" : "omit",
       cache: "no-store",
       signal: request.signal,
       redirect: "error",
@@ -85,12 +138,21 @@ async function download(file: Asset, url: string, signal: AbortSignal) {
 async function asset(
   file: Asset,
   cache: Cache | undefined,
+  db: IDBDatabase | undefined,
   signal: AbortSignal,
   report: (s: string) => void,
 ) {
   const resident = memory.get(file.hash);
   if (resident) return resident;
   const key = "/" + file.path + "?v=" + file.hash;
+  if (db) {
+    const stored = await optional(() => readRuntime(db, file));
+    signal.throwIfAborted();
+    if (stored && (await verified(file, stored))) {
+      memory.set(file.hash, stored);
+      return stored;
+    }
+  }
   if (cache) {
     const saved = await optional(async () => {
       const hit = await cache.match(key);
@@ -117,7 +179,14 @@ async function asset(
       if (!(await verified(file, bytes))) throw Error("Invalid file");
       signal.throwIfAborted();
       memory.set(file.hash, bytes);
-      if (cache) void optional(() => cache.put(key, new Response(bytes)));
+      // A storage failure must never delay a run or turn it into a failed run.
+      const fallback = () =>
+        cache && optional(() => cache.put(key, new Response(bytes)));
+      if (db)
+        void optional(() => writeRuntime(db, file, bytes)).then((ok) => {
+          if (!ok) void fallback();
+        });
+      else void fallback();
       return bytes;
     } catch {
       signal.throwIfAborted();
@@ -140,24 +209,31 @@ export async function pythonAssets(
   const files = ontology ? integrity.files : integrity.files.slice(0, 6);
   const pending = files.some((file) => !memory.has(file.hash));
   if (pending) report("Checking saved Python files…");
-  const cache = pending
-    ? await optional(() => caches.open("stack-python-v1"))
-    : undefined;
-  signal.throwIfAborted();
-  let ready = 0;
-  return Promise.all(
-    files.map(async (file) => {
-      const bytes = await asset(file, cache, signal, report);
-      signal.throwIfAborted();
-      if (pending)
-        report(
-          "Loading Python · " +
-            ++ready +
-            " of " +
-            files.length +
-            " files ready",
-        );
-      return bytes;
-    }),
-  );
+  const [cache, db] = pending
+    ? await Promise.all([
+        optional(() => caches.open("stack-python-v1")),
+        openRuntime(),
+      ])
+    : [];
+  try {
+    signal.throwIfAborted();
+    let ready = 0;
+    return await Promise.all(
+      files.map(async (file) => {
+        const bytes = await asset(file, cache, db, signal, report);
+        signal.throwIfAborted();
+        if (pending)
+          report(
+            "Loading Python · " +
+              ++ready +
+              " of " +
+              files.length +
+              " files ready",
+          );
+        return bytes;
+      }),
+    );
+  } finally {
+    db?.close();
+  }
 }

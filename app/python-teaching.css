@@ -1,0 +1,453 @@
+.py-script,
+.py-script > *,
+.py-script .learn > *,
+.py-script .py-note > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.py-script .between {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.py-script .tag {
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+.py-script .learn p {
+  margin: 10px 0 14px;
+  line-height: 1.58;
+}
+.py-script .learn h3 {
+  margin: 16px 0 6px;
+}
+.py-script h3 + small,
+.py-script .py-case small,
+.py-script .py-terms dt,
+.py-script .py-difference small,
+.py-script .py-transfer small {
+  display: block;
+}
+.py-script .py-note p:last-child {
+  margin-bottom: 0;
+}
+.py-script .py-note span {
+  white-space: pre-wrap;
+}
+.py-script .py-note .tag {
+  font: 700 0.82rem/1.5 var(--face);
+}
+.py-script .py-before {
+  border-left: 3px solid var(--mint);
+}
+.py-script .advance {
+  width: 100%;
+  margin: 12px 0 0;
+}
+.py-script a.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.py-script details > summary {
+  padding: 10px 0;
+  line-height: 1.45;
+  min-height: 44px;
+  cursor: pointer;
+}
+.py-script a {
+  color: var(--mint);
+  text-underline-offset: 4px;
+}
+.py-script
+  :is(.py-note, .py-fault, .py-case, .py-feedback, .py-transfer, .py-difference)
+  pre,
+.py-script .py-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  padding: 11px;
+  margin: 8px 0;
+  max-width: 100%;
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  line-height: 1.55;
+  font-size: 0.94rem;
+  color: var(--white);
+  background: var(--bg);
+}
+.py-script :is(.py-note, .py-transfer, .py-terms, .py-feedback, .py-case) code {
+  white-space: pre-wrap;
+}
+.py-script .py-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0;
+}
+.py-script .py-pills button {
+  padding: 7px 11px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  color: var(--white);
+  background: var(--raised);
+  border: 1px solid #555;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.py-script .py-pills button:is([aria-pressed="true"], [aria-expanded="true"]) {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.py-script .py-pills button:disabled {
+  opacity: 0.6;
+}
+.py-campus .unitname > small {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.py-script .py-read-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 13px;
+}
+.py-script .py-read-actions button {
+  min-height: 44px;
+}
+.py-script .py-read-actions .copycode {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--mint);
+}
+.py-script .py-read {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: transparent;
+}
+.py-script .py-read .anatomy-line {
+  border: 1px solid var(--stroke);
+  font: 1rem/1.72 var(--mono);
+}
+.py-script .anatomy-line code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.py-script .anatomy-line .py-span {
+  display: inline;
+  appearance: none;
+  white-space: inherit;
+  overflow-wrap: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  user-select: text;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  min-width: 0;
+  text-align: left;
+  vertical-align: baseline;
+  cursor: pointer;
+  box-decoration-break: clone;
+}
+.py-script .anatomy-line .py-span[data-selected="true"] {
+  color: var(--mint);
+  background: #2b321e;
+}
+.py-script .anatomy-line .py-span span {
+  display: inline;
+  white-space: inherit;
+  overflow-wrap: inherit;
+}
+.py-script .anatomy-line .py-span [data-row]:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.py-script .py-read .grammar-tabs button {
+  min-height: 44px;
+  min-width: 44px;
+  line-height: 1.5;
+}
+.py-script .py-read .grammar-tabs code {
+  font: 600 1rem/1 var(--mono);
+  color: var(--white);
+}
+.py-script .anatomy-line > code {
+  display: block;
+}
+.py-script .anatomy-line > code:focus-visible,
+.py-script :is(button, summary, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.py-script .anatomy .py-note {
+  min-height: 0;
+}
+.py-script .py-marks {
+  margin: 14px 0;
+}
+.py-script .py-marks code {
+  font: 0.9rem/1.4 var(--mono);
+  white-space: pre-wrap;
+  color: inherit;
+}
+.py-script .py-terms {
+  margin: 4px 0 0;
+}
+.py-script .py-terms > div {
+  margin-top: 10px;
+}
+.py-script .py-terms dt {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--sub);
+}
+.py-script .py-terms dd {
+  margin: 5px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.py-script .py-terms dd code {
+  display: inline-block;
+  background: #212121;
+  color: var(--white);
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin: 2px;
+}
+.py-script :is(.py-think, .py-extra label, .py-fault label),
+.py-transfer label {
+  display: block;
+  margin: 14px 0;
+  font-size: 0.94rem;
+  font-weight: 620;
+}
+.py-think small {
+  font-weight: 400;
+}
+.py-script :is(.py-think textarea, .py-fault textarea, .py-extra input),
+.py-transfer textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  max-width: 100%;
+  margin: 7px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #696969;
+  border-radius: 10px;
+  font:
+    400 1rem/1.45 "Inter Variable",
+    sans-serif;
+  background: var(--bg);
+  color: var(--white);
+}
+.py-script .py-trace {
+  border-top: 1px solid var(--stroke);
+  margin-top: 18px;
+  padding-top: 10px;
+}
+.py-script .py-trace .py-lines {
+  padding: 8px 0;
+  max-height: 38vh;
+  overflow-y: auto;
+}
+.py-script .py-lines span {
+  display: flex;
+  align-items: baseline;
+  padding: 3px 8px;
+  color: var(--sub);
+  border-left: 3px solid transparent;
+}
+.py-script .py-lines span[data-focus="true"] {
+  color: var(--mint);
+  background: #262c1c;
+  border-left-color: var(--mint);
+}
+.py-script .py-lines span::before {
+  content: attr(data-line);
+  color: var(--dim);
+  font: 0.8rem/1.4 var(--mono);
+  flex: 0 0 2.25em;
+  user-select: none;
+}
+.py-script .py-lines code {
+  white-space: pre-wrap;
+  line-height: 1.48;
+  min-width: 0;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.py-script .py-trace .py-note strong {
+  color: var(--mint);
+}
+.py-script .py-trace .py-terms dd {
+  font: 0.94rem/1.5 var(--mono);
+}
+.py-all-steps {
+  padding-left: 20px;
+}
+.py-all-steps li + li {
+  border-top: 1px solid var(--stroke);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.py-fault,
+.py-extra {
+  border-top: 1px solid var(--stroke);
+  margin: 20px 0;
+  padding-top: 18px;
+}
+.py-script .py-fault .tag {
+  color: var(--yellow);
+}
+.py-script .py-task {
+  align-items: start;
+}
+.py-task {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  grid-template-areas: "brief cases" "work cases";
+  align-items: start;
+  gap: 16px;
+}
+.py-task .py-brief {
+  grid-area: brief;
+}
+.py-task .py-work {
+  grid-area: work;
+}
+.py-task .py-cases {
+  grid-area: cases;
+  position: sticky;
+  top: 14px;
+}
+.py-task .py-cases:has(.py-case-list[data-open="true"]) {
+  position: static;
+}
+.py-task .py-cases h3 {
+  margin: 0;
+}
+.py-case-list {
+  margin: 12px 0;
+  scroll-padding: 8px;
+  padding-right: 4px;
+}
+.py-case-list[data-open="false"] {
+  max-height: min(52dvh, 690px);
+  overflow: auto;
+  scrollbar-color: #656565 transparent;
+}
+.py-task .py-case {
+  border: 1px solid var(--stroke);
+  padding: 14px;
+  border-radius: 12px;
+  background: #131313;
+}
+.py-task .py-case + .py-case {
+  margin-top: 12px;
+}
+.py-script .py-case :is(pre, p),
+.py-script .py-feedback p {
+  font-size: 0.95rem;
+}
+.py-script .py-case .py-target,
+.py-script .py-feedback .py-target {
+  color: var(--mint);
+}
+.py-script .py-why p {
+  margin: 4px 0 0;
+}
+.py-script .py-why {
+  padding-top: 5px;
+}
+.py-script .py-why small {
+  font-weight: 600;
+}
+.py-script .py-feedback {
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.py-script .py-feedback > b,
+.py-script .py-difference b {
+  color: var(--yellow);
+}
+.py-script .py-feedback .py-diagnostic {
+  margin: 12px 0;
+  padding: 12px;
+  background: #302916;
+  border-radius: 10px;
+}
+.py-script .py-feedback .py-diagnostic p {
+  margin-bottom: 0;
+}
+.py-script .py-feedback .link {
+  display: block;
+  min-height: 44px;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--mint);
+  font-weight: 600;
+}
+.py-script .py-feedback .py-difference {
+  margin: 10px 0;
+}
+.py-script .py-feedback .py-difference pre:first-of-type {
+  color: var(--mint);
+}
+.py-difference mark {
+  border-radius: 3px;
+  background: var(--yellow);
+  color: #151515;
+}
+.celebration .py-transfer {
+  margin: 20px auto 22px;
+  max-width: 580px;
+  text-align: left;
+}
+.celebration .py-transfer :is(p, h2, b, span) {
+  text-align: left;
+  max-width: 100%;
+  margin: 8px 0;
+  line-height: 1.52;
+}
+.celebration .py-transfer .secondary {
+  margin: 6px 0 14px;
+}
+.celebration .py-transfer small {
+  display: block;
+}
+.celebration .py-transfer h2 {
+  font-size: 1.3rem;
+}
+@media (max-width: 780px) {
+  .py-task {
+    grid-template-areas: "brief" "cases" "work";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .py-task .py-cases {
+    position: static;
+  }
+  .py-case-list[data-open="false"] {
+    max-height: min(41dvh, 410px);
+  }
+  .py-script .py-case {
+    padding: 10px;
+  }
+  .py-script .py-read .anatomy-line {
+    padding: 10px;
+    line-height: 1.65;
+  }
+  .py-script .py-pills button {
+    padding: 7px 9px;
+  }
+}

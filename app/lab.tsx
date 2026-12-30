@@ -126,7 +126,9 @@ export default function Lab({
   workspace,
   lineTools,
   onRunning,
+  feedback,
 }: {
+  feedback?: (raw: string, code: string) => React.ReactNode;
   onRunning?: (value: boolean) => void;
   lineTools?: boolean;
   workspace?: {
@@ -156,21 +158,27 @@ export default function Lab({
     [result, display] = useState(""),
     [busy, pending] = useState(false);
   const python = engine === "Python" && !predict && !semantic;
-  const help = python ? errorTip(result) : "";
+  const reported =
+    feedback &&
+    !busy &&
+    /^(?:PY_CHECK |Run stopped after \d+ seconds)/.test(result);
+  const help = python && !reported ? errorTip(result) : "";
   const dispose = useRef(() => {});
   const lab = useRef<HTMLDivElement>(null);
   const tools = !!(lineTools || workspace);
   const { expanded, expand } = useFullEditor(lab);
   const [reset, confirmReset] = useState(false);
   const fault =
-    tools && !busy ? result.match(/on line (\d+)(?: in ([\w.\/-]+))?/) : null;
+    tools && !busy
+      ? result.match(/on line (\d+)(?: in (?!case\b)([\w.\/-]+))?/)
+      : null;
   const canJump =
     fault &&
     (!fault[2] || fault[2].replace(/\.$/, "") === filename.split("/").at(-1));
   useEffect(() => {
     if (expanded && result && !busy)
       lab.current
-        ?.querySelector("pre[role=status]")
+        ?.querySelector("[role=status]")
         ?.scrollIntoView({ block: "nearest" });
   }, [expanded, result, busy]);
   useEffect(() => () => dispose.current(), []);
@@ -370,7 +378,11 @@ export default function Lab({
         result && (
           <>
             <h3>{judge ? "Test results" : "Output"}</h3>
-            <pre role="status">{result}</pre>
+            {reported ? (
+              feedback(result, program)
+            ) : (
+              <pre role="status">{result}</pre>
+            )}
             {canJump && (
               <button
                 type="button"

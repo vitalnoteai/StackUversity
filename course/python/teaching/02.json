@@ -1,0 +1,1499 @@
+{
+  "py-openings": {
+    "number": 25,
+    "page": 107,
+    "topic": "Functions with multiple inputs",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "free",
+        "total",
+        "used"
+      ]
+    },
+    "review": [
+      13,
+      23,
+      24
+    ],
+    "when": "Put a calculation in a function when its rule stays the same across different inputs. Keep the changing numbers in the calls that supply them.",
+    "before": [
+      "WHO RUNS YOUR FUNCTION",
+      "The example calls `free` itself. In the exercise the lab calls `openings(8, 3)` for you. Keep the required function name so it can find your work. The lab reads the number your function returns even if your code displays nothing."
+    ],
+    "explain": "In `free(total, used)` you choose two parameter names and their order. A call such as `free(6, 2)` fills them from left to right. Python follows the written subtraction even if the two arguments were accidentally reversed. Nothing in a parameter's spelling tells Python which quantity should be bigger.",
+    "steps": [
+      [
+        "1-2",
+        "Define",
+        "def free(total, used):",
+        "Stores the rule return total - used"
+      ],
+      [
+        "3,1-2",
+        "Day call",
+        "free(6, 2)",
+        "6 - 2 returns 4"
+      ],
+      [
+        "3",
+        "Day display",
+        "print(\"Day\", free(6, 2))",
+        "Prints Day 4"
+      ],
+      [
+        "4,1-2",
+        "Night call and display",
+        "free(9, 3) returns 6 for the \"Night\" label",
+        "Prints Night 6"
+      ]
+    ],
+    "fault": "The demo calls `free(2, 6)` for six seats and two bookings. Why does it report a negative answer?",
+    "repair": "Use `free(6, 2)`. The first parameter takes capacity and the second takes bookings, so the result is four.",
+    "watch": "Swapping the two numbers changes the answer. A room with six chairs and two people has four empty chairs.",
+    "method": "return",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Eight seats minus three bookings leaves `5` openings."
+      },
+      {
+        "channel": "Result",
+        "reason": "Four bookings fill four seats exactly, leaving `0`."
+      },
+      {
+        "channel": "Result",
+        "reason": "With zero bookings all `12` seats remain available."
+      },
+      {
+        "channel": "Result",
+        "reason": "Subtracting two from ten gives `8` on this call."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero capacity and zero bookings leave `0` seats."
+      }
+    ],
+    "predictWhy": "Read the two numbers in order. Take the second away from the first and keep the label.",
+    "hint": "Imagine eight chairs and three people sitting down. Which number should get smaller?",
+    "diagnostic": "If `openings(8, 3)` gives eleven, occupied seats are increasing the answer. Keep the two parameters and choose an operation that leaves fewer seats as bookings rise.",
+    "success": "One function calculated the free seats for several different shifts.",
+    "transfer": "Define `balance(start, spent)` for a gift card. What should `balance(20, 6)` and `balance(7, 7)` return?",
+    "answer": "The calls return `14` and `0`. Subtracting each purchase from its own starting amount handles an exact spend.",
+    "reading": [
+      "Foundations of Python Programming · 12",
+      "https://runestone.academy/ns/books/published/fopp/Functions/toctree.html"
+    ]
+  },
+  "py-local-count": {
+    "number": 26,
+    "page": 111,
+    "topic": "Variable scope and namespaces",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "used",
+        "free",
+        "seats"
+      ]
+    },
+    "review": [
+      13,
+      23,
+      25
+    ],
+    "when": "Pass a value as a parameter when each call needs its own input. Read an outside name only when all calls should deliberately share that value.",
+    "before": [
+      "WHICH NAME GETS READ",
+      "When a call supplies `8` to a parameter named `capacity`, imagine a new label on that call's own sheet of paper. Inside the function Python reads that label first. Back on the outside sheet, `capacity` can still hold twenty."
+    ],
+    "explain": "Python gives each function call its own place for parameters and local names. A parameter named `capacity` inside the function can coexist with the outside `capacity` set to twenty. A name such as `size` accepts the number just as well, but the calculation must actually read that name to use it.",
+    "steps": [
+      [
+        "1",
+        "Outside the call",
+        "used = 8",
+        "The outside name used refers to 8"
+      ],
+      [
+        "5,2-4",
+        "Call free",
+        "free(3) sets local used to 3 and seats to 10",
+        "return seats - used gives 7"
+      ],
+      [
+        "5",
+        "Display the result",
+        "print(free(3))",
+        "Prints 7"
+      ],
+      [
+        "6",
+        "Read outside used",
+        "print(used)",
+        "Prints 8"
+      ]
+    ],
+    "fault": "In the demo, someone renames the parameter to `booked` but keeps `return seats - used`. Why does `free(3)` now give two?",
+    "repair": "Use `return seats - booked`. The calculation now reads the three supplied to this call instead of the outside eight.",
+    "watch": "A local name such as seats is gone when the call ends. Trying to print seats on the next line outside the function raises NameError.",
+    "method": "return",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The local capacity eight minus three gives `5`."
+      },
+      {
+        "channel": "Result",
+        "reason": "This call uses nineteen seats and two bookings to return `17`."
+      },
+      {
+        "channel": "Result",
+        "reason": "A local six minus six must produce `0`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Calling `left(capacity, used)` with eleven and two must preserve the outside `20`."
+      }
+    ],
+    "predictWhy": "Follow the 5 into more. Which count is still available on the last line?",
+    "hint": "Use capacity as the first parameter. Inside the function that name will refer to the number the caller sent.",
+    "diagnostic": "If `left(8, 3)` gives seventeen, the subtraction read the outside twenty. Give the first parameter the required name `capacity` and check the outside value again after the call.",
+    "success": "Each call used its own capacity and left the outside value of 20 alone.",
+    "transfer": "Outside a function, `price = 50`. Inside `sale(price)`, the rule is `return price - 5`. Predict `print(sale(12), price)`.",
+    "answer": "`7 50` appears. The call works with twelve and the outside name still refers to fifty.",
+    "reading": [
+      "Foundations of Python Programming · 12",
+      "https://runestone.academy/ns/books/published/fopp/Functions/toctree.html"
+    ]
+  },
+  "py-all-shows": {
+    "number": 27,
+    "page": 115,
+    "topic": "Loops",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "for",
+        "in",
+        "print"
+      ],
+      "chosen": [
+        "openings",
+        "seats",
+        "used",
+        "sales"
+      ],
+      "provided": [
+        "sales",
+        "seats"
+      ]
+    },
+    "review": [
+      18,
+      20,
+      25
+    ],
+    "when": "Use a loop for every item. Select a position when you want just one.",
+    "before": [
+      "NAMES IN A LOOP",
+      "In `for sold in sales:` the words `for` and `in` belong to Python. The lab supplies `sales`. You invent `sold`. With sales of `[4, 1]`, picture Python doing `sold = 4` before the first visit and `sold = 1` before the second. Python never guesses a singular name from a plural one."
+    ],
+    "explain": "The example uses `used`. You could choose `sold` in `for sold in sales:`. Python reads the existing list, assigns its next item to `sold` before each pass and stops when the list runs out. `sold` needs no earlier value, while `count = count + 1` reads a previous count. Even `print(\"Visit\")` runs once per item because the loop controls repetition whether the body reads `sold` or ignores it.",
+    "steps": [
+      [
+        "1-3",
+        "Before the loop",
+        "sales = [2, 5, 2]",
+        "openings is defined and sales has three entries"
+      ],
+      [
+        "4-5,2",
+        "Visit 1",
+        "used = 2 and openings(6, 2) returns 4",
+        "Prints 4"
+      ],
+      [
+        "4-5,2",
+        "Visit 2",
+        "used = 5 and openings(6, 5) returns 1",
+        "Prints 1"
+      ],
+      [
+        "4-5,2",
+        "Visit 3",
+        "used = 2 and openings(6, 2) returns 4 again",
+        "Prints 4"
+      ]
+    ],
+    "fault": "A loop over `[2, 5, 2]` counts shows using `count = count + sold`. Why does it report nine?",
+    "repair": "Start with `count = 0` before the loop. Use `count = count + 1` inside it. Three visits add three even when you ignore `sold`.",
+    "watch": "The list is the whole schedule. The loop name holds just the show you’re visiting.",
+    "extra": {
+      "title": "Count visits, then count tickets",
+      "prompt": "Does the number of visits depend on using sold in both calculations?",
+      "code": "sales = [2, 5, 2]\nshows = 0\ntickets = 0\nfor sold in sales:\n    shows = shows + 1\n    tickets = tickets + sold\nprint(shows, tickets)",
+      "output": "3 9",
+      "reason": "The loop assigns 2, 5 and 2 to sold. The first update adds one on every pass. The second adds the value from that pass. Rename sold in the header and second update. The first update stays untouched. An empty list leaves both totals at zero."
+    },
+    "method": "a for loop, `openings(…)`",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Eight seats minus each sale gives `5` then `2`."
+      },
+      {
+        "channel": "Display",
+        "reason": "An empty schedule produces no visits and no output."
+      },
+      {
+        "channel": "Display",
+        "reason": "Repeated threes each leave `6`, then nine sales leave `0`."
+      },
+      {
+        "channel": "Display",
+        "reason": "One show with zero sales still displays all `2` seats."
+      }
+    ],
+    "predictWhy": "Work from left to right. A repeated count still gets a line of its own.",
+    "hint": "The zero in `sales[0]` never moves. Which name changes on every visit?",
+    "diagnostic": "Repeated first answers come from `sales[0]`. Pass the loop name instead. Rename it in the header and call together, leaving the function's own parameter unchanged.",
+    "success": "Your loop used each show's own sales. It also stayed quiet when there were no shows.",
+    "transfer": "With `scores = [8, 8, 5]` and `count = 0`, run `for score in scores:` with `count = count + 1` indented. Predict the final count, then retry with `[]`.",
+    "answer": "`3` then `0`. Each visit adds one to the old count. Equal scores still get separate visits.",
+    "reading": [
+      "Foundations of Python Programming · 7",
+      "https://runestone.academy/ns/books/published/fopp/Iteration/toctree.html"
+    ]
+  },
+  "py-room-cards": {
+    "number": 28,
+    "page": 120,
+    "topic": "Grouping related information",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "print"
+      ],
+      "chosen": [
+        "rooms",
+        "room",
+        "left"
+      ],
+      "provided": [
+        "rooms"
+      ]
+    },
+    "review": [
+      21,
+      27
+    ],
+    "when": "Group facts about one room into a dictionary. Put those dictionaries in a list when you want to process several rooms in order.",
+    "before": [
+      "BUILDING A LIST ACROSS LINES",
+      "The opening `[` after `rooms =` keeps the list unfinished until Python reaches the matching `]`. You can place each room's dictionary on a separate line inside that pair. The comma after the first closing brace separates the two rooms."
+    ],
+    "explain": "In `rooms[0][\"seats\"]` the first brackets choose one dictionary and the second choose a value inside it. Looping through these rooms selects a dictionary for you on each pass. Because you chose `room`, you can rename it `card` throughout the loop. The quoted key must match the supplied data exactly.",
+    "steps": [
+      [
+        "2,5-6",
+        "Blue calculation",
+        "room[\"seats\"] - room[\"used\"] gives 6 - 2",
+        "left = 4"
+      ],
+      [
+        "7",
+        "Blue display",
+        "print(room[\"name\"], left)",
+        "Prints Blue 4"
+      ],
+      [
+        "3,5-6",
+        "Gold calculation",
+        "room[\"seats\"] - room[\"used\"] gives 4 - 3",
+        "left = 1"
+      ],
+      [
+        "7",
+        "Gold display",
+        "print(room[\"name\"], left)",
+        "Prints Gold 1"
+      ]
+    ],
+    "fault": "In the room loop, what goes wrong with `rooms[\"used\"]` when you need the current booking count?",
+    "repair": "Use `room[\"used\"]`. Each pass assigns one dictionary to `room`. The whole list `rooms` expects a numerical position.",
+    "watch": "`rooms` holds all the cards. `room` holds one. A label such as `\"name\"` belongs to one card.",
+    "method": "a for loop, a bracket lookup",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Red has seven free and Loft has two using their own capacities."
+      },
+      {
+        "channel": "Display",
+        "reason": "No room cards means no names or counts to display."
+      },
+      {
+        "channel": "Display",
+        "reason": "Full B shows `0` before empty A shows `4`, preserving order."
+      }
+    ],
+    "predictWhy": "Read both labels on the first card before moving to the second.",
+    "hint": "Read both numbers from the same room. Follow the second card through the subtraction.",
+    "diagnostic": "If Loft shows six openings, you paired Red's nine seats with Loft's three bookings. Trace both bracket lookups on the second pass and make them start from the same current dictionary.",
+    "success": "Each line paired a room's name with the seats left in that room.",
+    "transfer": "For `pets = [{\"name\": \"Kit\", \"age\": 4}, {\"name\": \"Bo\", \"age\": 2}]`, predict `print(pets[1][\"name\"], pets[1][\"age\"])`.",
+    "answer": "`Bo 2` appears because both lookups use the second pet.",
+    "reading": [
+      "Foundations of Python Programming · 7",
+      "https://runestone.academy/ns/books/published/fopp/Iteration/toctree.html"
+    ]
+  },
+  "py-available": {
+    "number": 29,
+    "page": 124,
+    "topic": "Filtering information",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "if",
+        "print"
+      ],
+      "chosen": [
+        "spaces",
+        "name"
+      ],
+      "provided": [
+        "rooms"
+      ]
+    },
+    "review": [
+      17,
+      18,
+      28
+    ],
+    "when": "Put a decision inside the loop to filter individual items. Put one outside the loop when a single decision governs the entire job.",
+    "before": [
+      "FROM NAMES TO RECORDS",
+      "In the example the loop gives you a string such as `\"Pine\"`. In the exercise it gives you a whole dictionary. Read `room[\"name\"]` for the name and calculate openings from the other two fields before asking whether that room qualifies."
+    ],
+    "explain": "In `spaces[name]`, Python reads the current value of `name` and uses that text as the dictionary key. Each pass gets a fresh comparison. A false result skips the deeper block and the next pass can still succeed. With no matches the display line never runs.",
+    "steps": [
+      [
+        "1",
+        "Build the lookup",
+        "spaces = {\"Oak\": 0, \"Pine\": 3, \"Elm\": 1}",
+        "Each name has its own count"
+      ],
+      [
+        "2-3",
+        "Visit Oak",
+        "spaces[\"Oak\"] > 0 gives False for 0",
+        "Skips print(name)"
+      ],
+      [
+        "2-4",
+        "Visit Pine",
+        "spaces[\"Pine\"] > 0 gives True for 3",
+        "Prints Pine"
+      ],
+      [
+        "2-4",
+        "Visit Elm",
+        "spaces[\"Elm\"] > 0 gives True for 1",
+        "Prints Elm"
+      ]
+    ],
+    "fault": "Why does `if spaces[\"name\"] > 0:` fail when the first room name is Oak?",
+    "repair": "Write `if spaces[name] > 0:`. Python retrieves the current name, then looks up that room's count.",
+    "watch": "A line aligned with `if` runs for every visit. Move the line that depends on the answer one level deeper.",
+    "method": "a for loop, an if decision",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Full Oak drops out, leaving Pine followed by Elm."
+      },
+      {
+        "channel": "Display",
+        "reason": "Overbooked Red and full Green both fail, so nothing appears."
+      },
+      {
+        "channel": "Display",
+        "reason": "Hall and Box qualify despite the overbooked Yard between them."
+      },
+      {
+        "channel": "Display",
+        "reason": "An empty room list produces no names or blank lines."
+      },
+      {
+        "channel": "Display",
+        "reason": "Room One has two spare chairs, so its name appears once."
+      }
+    ],
+    "predictWhy": "Skip only the numbers that fail the test. A zero does not end the loop.",
+    "hint": "Put the question under the calculation. Indent the display line once more so it only runs for a match.",
+    "diagnostic": "If Oak appears, compare the left edges of `if` and `print`. A display aligned with the test runs for every room. Move it under the test and display only the name.",
+    "success": "Your decision inside the loop kept full rooms off the visitor list.",
+    "transfer": "A trail lists distances `[0, 6, 2, 8]`. Write a loop that displays only distances greater than five. Predict the lines.",
+    "answer": "The lines are `6` and `8`. Two and zero fail independently, so neither prevents a later match.",
+    "reading": [
+      "Foundations of Python Programming · 8",
+      "https://runestone.academy/ns/books/published/fopp/Conditionals/toctree.html"
+    ]
+  },
+  "py-three-ways": {
+    "number": 30,
+    "page": 128,
+    "topic": "Multiple possible outcomes",
+    "names": {
+      "python": [
+        "if",
+        "print",
+        "elif",
+        "else"
+      ],
+      "chosen": [
+        "left"
+      ],
+      "provided": [
+        "rooms"
+      ]
+    },
+    "review": [
+      19,
+      29
+    ],
+    "when": "Use an `if`, `elif` and `else` chain when every item must receive exactly one label. Separate checks suit decisions that can both apply.",
+    "before": [
+      "READING A NEGATIVE COUNT",
+      "The minus in `5 - 6` asks for subtraction. In the result `-1` the same mark is part of the number, meaning one below zero. A comparison such as `-1 < 0` therefore gives `True` and identifies a shortage."
+    ],
+    "explain": "Python checks conditions from the top and takes the first true branch. Python reaches the final `else` only when every earlier comparison came out false. Inside a loop, Python starts the whole decision again for the next item. Zero needs its own test because it is neither above nor below zero.",
+    "steps": [
+      [
+        "1",
+        "Calculate",
+        "left = 5 - 6",
+        "left = -1"
+      ],
+      [
+        "2",
+        "Test the shortage",
+        "left < 0",
+        "-1 < 0 gives True"
+      ],
+      [
+        "3",
+        "First branch",
+        "print(\"Check\")",
+        "Prints Check"
+      ],
+      [
+        "4-7",
+        "End the decision",
+        "The first branch has already run",
+        "Skips the Full and Open branches"
+      ]
+    ],
+    "fault": "What happens to zero if the first test becomes `if left <= 0:`, meaning less than or equal to zero?",
+    "repair": "Restore `if left < 0:`. Otherwise zero reaches `Check` before the equality test can select `Full`.",
+    "watch": "Two separate `if` questions can both lead to messages. One chain chooses a single answer.",
+    "method": "a for loop, elif",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Oak is full while Pine and Elm both have openings."
+      },
+      {
+        "channel": "Display",
+        "reason": "Red needs checking at minus one, while Green is exactly full."
+      },
+      {
+        "channel": "Display",
+        "reason": "Hall and Box are open on either side of Yard's booking error."
+      },
+      {
+        "channel": "Display",
+        "reason": "Without rooms there are no status lines to print."
+      },
+      {
+        "channel": "Display",
+        "reason": "Room One has two free seats, so it receives `Open`."
+      }
+    ],
+    "predictWhy": "Choose a single message for each number. The order of the messages follows the list.",
+    "hint": "Keep the three decision lines lined up. Print one label per room, including the ones you used to skip.",
+    "diagnostic": "If a full room gets two messages, check for a second independent `if`. Align `elif` with the first question and verify that each branch displays both the room name and its status.",
+    "success": "Your report separated available rooms, full rooms and counts that need a check.",
+    "transfer": "Classify balances `[-2, 0, 7]` as `Owed`, `Even` or `Credit` according to sign. Give one line per balance.",
+    "answer": "The lines read `Owed`, `Even` and `Credit`. Each balance follows exactly one branch.",
+    "reading": [
+      "Foundations of Python Programming · 8",
+      "https://runestone.academy/ns/books/published/fopp/Conditionals/toctree.html"
+    ]
+  },
+  "py-remaining": {
+    "number": 31,
+    "page": 132,
+    "topic": "Running totals",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "if",
+        "print"
+      ],
+      "chosen": [
+        "total",
+        "left"
+      ],
+      "provided": [
+        "rooms"
+      ]
+    },
+    "review": [
+      10,
+      13,
+      29,
+      30
+    ],
+    "when": "Add one to count qualifying entries. Add each entry's value to measure their combined amount.",
+    "before": [
+      "WHEN A NAME CHANGES",
+      "Imagine each visit has just finished. With `total = 0` and an opening count of three, the update stores three under `total`. On the next visit Python assigns a new value to the loop name alone. The stored three survives until another instruction changes it."
+    ],
+    "explain": "Start `total` once before the loop. Python evaluates the entire right side of `total = total + left` using the old total before saving the new total. For `[3, 0, 2, -1]`, keeping only positives leaves the running total at three, three, five and five. Printing after the loop shows one result even for an empty list.",
+    "steps": [
+      [
+        "1",
+        "Start",
+        "total = 0",
+        "No seats counted yet"
+      ],
+      [
+        "2-4",
+        "Visits 1 and 2",
+        "left is 3, then 0",
+        "0 + 3 gives 3, then zero leaves total at 3"
+      ],
+      [
+        "2-4",
+        "Visits 3 and 4",
+        "left is 2, then -1",
+        "3 + 2 gives 5, then -1 fails the positive test"
+      ],
+      [
+        "5",
+        "After the loop",
+        "print(total)",
+        "Prints 5"
+      ]
+    ],
+    "fault": "Why does the demo produce two when you change its addition to `total = total + 1`?",
+    "repair": "Restore `total = total + left` under the positive check. Two rooms qualify, but their three and two seats add to five.",
+    "watch": "Adding one per room counts rooms. Adding the free seats counts chairs. Decide which question you’re answering.",
+    "extra": {
+      "title": "Repeating a known number of times",
+      "prompt": "What happens when you want three passes and have no list of sales?",
+      "code": "for turn in range(3):\n    print(turn)",
+      "output": "0\n1\n2",
+      "reason": "The built-in range describes a sequence. A single argument is the excluded stop, with zero as the start. That gives exactly three visits. Use the original list directly when its items are what you need."
+    },
+    "method": "a for loop",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Pine contributes three seats and Elm seven for `10`."
+      },
+      {
+        "channel": "Display",
+        "reason": "Negative one and zero add nothing, leaving `0`."
+      },
+      {
+        "channel": "Display",
+        "reason": "Hall contributes ten and Box one, giving `11` despite Yard's error."
+      },
+      {
+        "channel": "Display",
+        "reason": "Zero visits leave the starting total `0` ready to print."
+      },
+      {
+        "channel": "Display",
+        "reason": "Room One contributes two openings, so the total is `2`."
+      }
+    ],
+    "predictWhy": "Keep a running count. There is only one display line after the loop.",
+    "hint": "An assignment can throw away the previous total. Which side should still mention it? Check where you print, too.",
+    "diagnostic": "Several lines showing single room counts mean the old total was replaced and the display ran too soon. Keep the addition inside the positive test and move the final display outside the loop.",
+    "success": "One running total counted only available seats. An empty schedule left it at zero.",
+    "transfer": "For donations `[5, 0, 5, -2, 3]`, count positive gifts and sum their values separately. Give both results.",
+    "answer": "The count is `3` and the sum is `13`. Both fives qualify separately and the three contributes once.",
+    "reading": [
+      "Foundations · 7.6",
+      "https://runestone.academy/ns/books/published/fopp/Iteration/TheAccumulatorPattern.html"
+    ]
+  },
+  "py-collect": {
+    "number": 32,
+    "page": 137,
+    "topic": "Collecting matching results",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "if",
+        "print",
+        "else"
+      ],
+      "chosen": [
+        "found",
+        "name"
+      ],
+      "provided": [
+        "rooms"
+      ]
+    },
+    "review": [
+      20,
+      22,
+      29,
+      31
+    ],
+    "when": "Collect matches in a list when another step will need them together. Print each match immediately when seeing separate messages is enough.",
+    "before": [
+      "WHY PRINTED LISTS SHOW QUOTES",
+      "Compare `print(\"Elm\")` with `print([\"Elm\"])`. The first shows `Elm`. The second shows `['Elm']` because Python displays the brackets and marks text entries with quotes when showing the whole list. Leave those marks out of the name you append."
+    ],
+    "explain": "The assignment `found = []` creates one list that starts empty. Each call to `found.append(name)` changes that list by placing one value at its end. The call itself returns `None`. By the time the loop ends, the list holds the successful values in visit order, including any duplicates.",
+    "steps": [
+      [
+        "2-3,5-6",
+        "Visit Oak",
+        "found starts as [] and \"Oak\" == \"Fir\" is False",
+        "found.append(name) leaves ['Oak']"
+      ],
+      [
+        "2-4",
+        "Visit Fir",
+        "\"Fir\" == \"Fir\" gives True, so found stays ['Oak']",
+        "Prints Full"
+      ],
+      [
+        "2-3,5-6",
+        "Visit Elm",
+        "\"Elm\" == \"Fir\" gives False",
+        "found.append(name) leaves ['Oak', 'Elm']"
+      ],
+      [
+        "7",
+        "After the loop",
+        "print(found)",
+        "Prints ['Oak', 'Elm']"
+      ]
+    ],
+    "fault": "Why does `found = found.append(name)` leave you unable to append the next match?",
+    "repair": "Use `found.append(name)` alone. It changes the list in place. Assigning the returned `None` makes `found` refer to that value instead.",
+    "watch": "`append` changes the list you already have. Assigning its return value back to the name loses your list.",
+    "method": "`append(…)`",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "The collected list contains Pine then Elm because Oak is full."
+      },
+      {
+        "channel": "Display",
+        "reason": "Neither Red nor Green qualifies, so display `[]`."
+      },
+      {
+        "channel": "Display",
+        "reason": "Hall and Box remain together in order after skipping Yard."
+      },
+      {
+        "channel": "Display",
+        "reason": "Even with no rooms, display the initialized list `[]`."
+      },
+      {
+        "channel": "Display",
+        "reason": "A single match still produces a list containing `\"One\"`."
+      }
+    ],
+    "predictWhy": "Print the whole list with brackets. A name can appear twice.",
+    "hint": "Make one list before the loop. Where you used to show a single name, add it to the list instead.",
+    "diagnostic": "If only the last match survives, look for an empty list being created again on every pass. Create it before the loop and display it once after all rooms have been checked.",
+    "success": "Your list kept the open rooms in their original order.",
+    "transfer": "Collect every color except `\"red\"` from `[\"blue\", \"red\", \"blue\", \"gold\"]`. What list should remain?",
+    "answer": "`[\"blue\", \"blue\", \"gold\"]` remains. The repeated color is appended twice and the skipped color takes no place.",
+    "reading": [
+      "Foundations · 7.6",
+      "https://runestone.academy/ns/books/published/fopp/Iteration/TheAccumulatorPattern.html"
+    ]
+  },
+  "py-values": {
+    "number": 33,
+    "page": 141,
+    "topic": "Mutable and immutable values",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "guest",
+        "line"
+      ],
+      "provided": [
+        "line"
+      ]
+    },
+    "review": [
+      13,
+      20,
+      22,
+      32
+    ],
+    "when": "Change a supplied list when the caller wants to see the update. Keep the original string available when two spellings serve different purposes.",
+    "before": [
+      "TWO WAYS TO CHECK",
+      "A caller can check both what a function returns and what happened to a supplied list. For `sign_in(line, \"Jo\")`, picture looking at the returned greeting first and then reopening the original `line`. Both results must be correct."
+    ],
+    "explain": "Calling `guest.upper()` produces text you can pass directly to `line.append`. Python evaluates that inner call first, then gives its result to the outer call. The parameter `guest` still refers to the original spelling unless you explicitly assign a new value to it. Anyone holding the same list can see its new entry.",
+    "steps": [
+      [
+        "1-2",
+        "Start",
+        "guest = \"Jo\" followed by line = []",
+        "The line is empty"
+      ],
+      [
+        "3",
+        "Unused result",
+        "guest.upper()",
+        "Produces \"JO\" but guest still holds \"Jo\""
+      ],
+      [
+        "4",
+        "Add the guest",
+        "line.append(guest)",
+        "line now holds ['Jo']"
+      ],
+      [
+        "5",
+        "Display",
+        "print(line)",
+        "Prints ['Jo']"
+      ]
+    ],
+    "fault": "A function appends `guest.upper()` but returns `line[-1]`. Why does the caller lose the original spelling of Jo?",
+    "repair": "Use `return guest`. The list's last entry is already uppercase, while the parameter still holds the original text.",
+    "watch": "Writing line = line.append(guest) loses your handle on the list. append changes it and returns None.",
+    "method": "`append(…)`, `upper(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Append `JO` after Al and return the original `Jo`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Store `BO LI` as one entry and return `Bo Li`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Keep both earlier `JO` entries, append `ADA` and return `Ada`."
+      }
+    ],
+    "predictWhy": "Trace the new spelling into the list and the original spelling into the first print.",
+    "hint": "Pass the new spelling straight to append. Which name still holds the spelling you received?",
+    "diagnostic": "If the line correctly contains `\"JO\"` but the function also returns `\"JO\"`, you replaced the local name too early. Send the uppercase version directly to the list and return the original name.",
+    "success": "The guest list got the uppercase name and the caller got the original spelling.",
+    "transfer": "With `tags = [\"A\"]` and `word = \"Mint\"`, run `tags.append(word.upper())`. What are both values afterward?",
+    "answer": "`tags` holds `[\"A\", \"MINT\"]` and `word` holds `\"Mint\"`. The call to `append` saved the uppercase result and left the original text available.",
+    "reading": [
+      "Foundations of Python Programming · 9",
+      "https://runestone.academy/ns/books/published/fopp/TransformingSequences/toctree.html"
+    ]
+  },
+  "py-share-list": {
+    "number": 34,
+    "page": 145,
+    "topic": "References and copies",
+    "names": {
+      "python": [
+        "print",
+        "is"
+      ],
+      "chosen": [
+        "early",
+        "late"
+      ],
+      "provided": [
+        "current"
+      ]
+    },
+    "review": [
+      20,
+      32,
+      33
+    ],
+    "when": "Share a list when everyone should see later edits. Copy it before preparing a different version that must leave the first list untouched.",
+    "before": [
+      "TESTING FOR A SEPARATE LIST",
+      "Make a prediction before adding anyone. If `late = early`, the question `late is early` gives `True`. If `late = early.copy()`, it gives `False` immediately, even when both lists are empty and will look identical on screen."
+    ],
+    "explain": "With `later = current` both names lead to one list, so appending through either name updates that same object. Calling `current.copy()` creates a separate outer list containing the existing items in order. If an item is itself a list, both outer lists still point to that inner list.",
+    "steps": [
+      [
+        "1-2",
+        "Give two names",
+        "early = [\"Jo\"] followed by late = early",
+        "Both names refer to one list"
+      ],
+      [
+        "3",
+        "Compare identity",
+        "print(early is late)",
+        "Prints True"
+      ],
+      [
+        "4",
+        "Compare contents",
+        "print(early == late)",
+        "Prints True"
+      ],
+      [
+        "5-6",
+        "Edit and display",
+        "late.append(\"Kim\") followed by print(early)",
+        "Prints ['Jo', 'Kim']"
+      ]
+    ],
+    "fault": "Why does `late = early.copy` fail on `late.append(\"Kim\")`?",
+    "repair": "Write `late = early.copy()`. Calling the method creates a separate list you can edit.",
+    "watch": "Two lists can pass == and still belong to different shifts. Use is for identity and == for matching contents.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Only the copy gains Li after Jo, leaving the original alone."
+      },
+      {
+        "channel": "Result",
+        "reason": "Ari belongs in a fresh list while the original stays empty."
+      },
+      {
+        "channel": "Result",
+        "reason": "Append Kim again after May, preserving the earlier Kim and the original list."
+      }
+    ],
+    "predictWhy": "Ask about the guests first and the number of separate lists second.",
+    "hint": "Make the new list before appending. Look at the line that gives later its starting value.",
+    "diagnostic": "If the new shift looks correct but the old one gained Li too, compare `later is current` just before appending. Make a copy first and confirm that identity test now gives `False`.",
+    "success": "The new guest appeared on a separate list. The current shift's list stayed intact.",
+    "transfer": "Set `draft = [\"Intro\"]` and `final = draft.copy()`. Predict `print(draft == final, draft is final)` before any edits.",
+    "answer": "`True False` appears. Matching contents satisfy the first comparison while separate lists fail the identity check.",
+    "reading": [
+      "Foundations of Python Programming · 9",
+      "https://runestone.academy/ns/books/published/fopp/TransformingSequences/toctree.html"
+    ]
+  },
+  "py-release-name": {
+    "number": 35,
+    "page": 149,
+    "topic": "References and memory management",
+    "names": {
+      "python": [
+        "del",
+        "print"
+      ],
+      "chosen": [
+        "desk",
+        "backup"
+      ],
+      "provided": [
+        "desk"
+      ]
+    },
+    "review": [
+      21,
+      26,
+      33,
+      34
+    ],
+    "when": "Remove a dictionary entry when a shift is over but the list still belongs in a report. Clear the list itself only when every reader should see an empty list.",
+    "before": [
+      "A KEY SUPPLIED BY NAME",
+      "If a caller asks for `close(desk, \"night\")`, Python puts the text `\"night\"` under the local name `shift`. In this call, `desk[shift]` reaches the night list. Writing `desk[\"shift\"]` would search for an entry literally labeled `\"shift\"`."
+    ],
+    "explain": "In `desk[shift]`, Python uses the value supplied for `shift` as the key. Saving the list under `guests` gives you another way to reach it. After `del desk[shift]` that key disappears, but the saved name still reaches the original list. Python can reclaim the list once nothing can reach it.",
+    "steps": [
+      [
+        "1-2",
+        "Keep a reference",
+        "backup = desk[\"day\"]",
+        "backup reaches the original list ['Bo']"
+      ],
+      [
+        "3",
+        "Remove a key",
+        "del desk[\"day\"]",
+        "Only the night entry remains in desk"
+      ],
+      [
+        "4",
+        "Display the desk",
+        "print(desk)",
+        "Prints {'night': ['Jo']}"
+      ],
+      [
+        "5",
+        "Display the saved list",
+        "print(backup)",
+        "Prints ['Bo']"
+      ]
+    ],
+    "fault": "Why does `del backup` leave the day list available through `desk` when you meant to close that shift?",
+    "repair": "Keep `backup` and use `del desk[\"day\"]`. This removes the dictionary entry while preserving your reference to its list.",
+    "watch": "Clearing the list changes what all its readers see. Removing the dictionary entry leaves the list itself alone.",
+    "method": "del",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Return the original day list containing Bo and retain the night entry.",
+        "situation": "A second name refers to the day list."
+      },
+      {
+        "channel": "Result",
+        "reason": "Closing late empties the desk but returns that same empty list.",
+        "situation": "A second name refers to the late list."
+      },
+      {
+        "channel": "Result",
+        "reason": "Return Li and Mo from night while keeping Li on day."
+      }
+    ],
+    "predictWhy": "Read the empty register first. Which name still leads to the original list?",
+    "hint": "The key comes from shift. Keep a way to reach the list before removing the key.",
+    "diagnostic": "A missing-key error after deletion means you tried to retrieve the list too late. Save it first, remove the entry, then return the saved reference.",
+    "success": "You removed the desk entry and kept the guest list available to its reader.",
+    "transfer": "Given `shelf = {\"A\": [4], \"B\": [9]}`, run `saved = shelf[\"A\"]` and `del shelf[\"A\"]`. What survives?",
+    "answer": "`shelf` is `{\"B\": [9]}` and `saved` is `[4]` because deleting one entry leaves the saved list reachable.",
+    "reading": [
+      "Foundations of Python Programming · 9",
+      "https://runestone.academy/ns/books/published/fopp/TransformingSequences/toctree.html"
+    ]
+  },
+  "py-choices": {
+    "number": 36,
+    "page": 153,
+    "topic": "Returning lists from functions",
+    "names": {
+      "python": [
+        "def",
+        "for",
+        "in",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "copy_names",
+        "names",
+        "saved",
+        "name"
+      ]
+    },
+    "review": [
+      23,
+      25,
+      32,
+      34
+    ],
+    "when": "Return after the loop when the caller needs every match. Return during a pass only when one discovery completely answers the question.",
+    "before": [
+      "COUNTING INDENTATION LEVELS",
+      "With a function starting at the left edge, its loop header begins four spaces in. A line inside that loop begins eight spaces in. To finish collecting and return from the function, step back to four spaces. At zero spaces you would be outside the function."
+    ],
+    "explain": "Each function call creates its own empty list before processing the rooms. An indented `return` belongs to whichever block contains it and ends the entire function immediately. A return aligned with the loop header sits outside that loop but inside the function, so even zero visits lead to a result.",
+    "steps": [
+      [
+        "6,1-2",
+        "Call the function",
+        "copy_names([\"Oak\", \"Ash\"])",
+        "names holds both strings and saved starts as []"
+      ],
+      [
+        "3-4",
+        "Visit Oak",
+        "saved.append(name) with name = \"Oak\"",
+        "saved holds ['Oak']"
+      ],
+      [
+        "3-4",
+        "Visit Ash",
+        "saved.append(name) with name = \"Ash\"",
+        "saved holds ['Oak', 'Ash']"
+      ],
+      [
+        "5-6",
+        "Return and display",
+        "return saved supplies the list to print",
+        "Prints ['Oak', 'Ash']"
+      ]
+    ],
+    "fault": "A function creates `saved = []` inside the loop and returns it afterward. Why does only Ash survive from Oak and Ash?",
+    "repair": "Create `saved = []` before the loop. Each append then uses the same list, even when earlier names already filled it.",
+    "watch": "Printing the list and returning it are different actions. The lab calls the function and reads what it gets back.",
+    "method": "return",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Continue past full Oak to return Pine and Elm together."
+      },
+      {
+        "channel": "Result",
+        "reason": "Neither Red nor Green has openings, so return `[]`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Hall and Box both survive the failed Yard check."
+      },
+      {
+        "channel": "Result",
+        "reason": "No passes still return the empty list created before the loop."
+      },
+      {
+        "channel": "Result",
+        "reason": "The only room qualifies, giving a list containing One."
+      }
+    ],
+    "predictWhy": "Only positive numbers go in. Follow the indentation of return.",
+    "hint": "Try an empty list. If there are no visits, can Python still reach your return line?",
+    "diagnostic": "Getting `[]` when Oak is full but Pine is open means the function finished during the first pass. Move the return back one indentation level and try an empty input too.",
+    "success": "The caller received a usable list, including an empty list when no room was open.",
+    "transfer": "Write a function that returns all positive numbers from `[0, 6, 1]`. What should it return for that list and for `[]`?",
+    "answer": "`[6, 1]` and `[]`. The function finishes collecting before returning, even when the loop makes no visits.",
+    "reading": [
+      "Foundations of Python Programming · 12",
+      "https://runestone.academy/ns/books/published/fopp/Functions/toctree.html"
+    ]
+  },
+  "py-threshold": {
+    "number": 37,
+    "page": 157,
+    "topic": "Checking exact matches",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "enough",
+        "free",
+        "needed"
+      ]
+    },
+    "review": [
+      19,
+      25,
+      31,
+      36
+    ],
+    "when": "Pass the required size as a parameter when the request can change. Use a fixed threshold only when every request follows the same limit.",
+    "before": [
+      "COMPARING TWO CHANGING VALUES",
+      "The comparison can read a name on each side. In `left >= group`, the room supplies the changing number on the left. The person calling the function supplies the required number on the right. That requirement stays fixed for this search."
+    ],
+    "explain": "In `fits(rooms, group)`, the first argument supplies the records and the second gives one requirement for this call. Calculate the remaining capacity of each room separately. The comparison `left >= group` accepts equality, so a group using the very last chair still fits. Each new room gets its own capacity calculation.",
+    "steps": [
+      [
+        "3,1",
+        "Call enough",
+        "enough(3, 3)",
+        "free = 3 and needed = 3"
+      ],
+      [
+        "2",
+        "Compare",
+        "free >= needed",
+        "3 >= 3 gives True"
+      ],
+      [
+        "2-3",
+        "Hand back and display",
+        "print(enough(3, 3))",
+        "Prints True"
+      ]
+    ],
+    "fault": "Why does `return free > needed` turn away three people when exactly three chairs remain?",
+    "repair": "Use `return free >= needed`. Equality is a successful fit because every person has a seat.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Pine fits three exactly and Elm has room to spare."
+      },
+      {
+        "channel": "Result",
+        "reason": "Even one person cannot fit in Red or Green."
+      },
+      {
+        "channel": "Result",
+        "reason": "Only Hall fits two because Box has just one opening."
+      },
+      {
+        "channel": "Result",
+        "reason": "Four people have no candidate rooms, so return `[]`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Room One has two openings, one short of the required three."
+      },
+      {
+        "channel": "Result",
+        "reason": "A and B each have two, so neither fits three together."
+      }
+    ],
+    "predictWhy": "The equal sign lets four through as well as five.",
+    "hint": "Change both the function name and the inputs. The old test accepted any free chair. Compare with the whole group now.",
+    "diagnostic": "If a group of three misses a room with exactly three free seats, test the comparison using `3` on both sides. Include the equality case and keep collecting other qualifying names.",
+    "success": "A room with exactly enough seats qualified for the group.",
+    "transfer": "Three shelves A, B and C have 2, 4 and 5 open slots. Which can each hold an entire set of four books?",
+    "answer": "`[\"B\", \"C\"]` qualify. Four is an exact fit and five leaves one opening.",
+    "reading": [
+      "Foundations of Python Programming · 8",
+      "https://runestone.academy/ns/books/published/fopp/Conditionals/toctree.html"
+    ]
+  },
+  "py-empty-request": {
+    "number": 38,
+    "page": 162,
+    "topic": "Validating requests",
+    "names": {
+      "python": [
+        "def",
+        "if",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "tickets",
+        "people"
+      ]
+    },
+    "review": [
+      23,
+      37
+    ],
+    "when": "Use an early check for a request that invalidates the whole search. Keep tests about individual rooms inside the loop so the other rooms still get a chance.",
+    "before": [
+      "HOW A GUARD ENDS",
+      "In the ticket example, `return \"Search\"` lines up with `if`. The earlier return already ends the function for an invalid request. Only a request that passes the check can reach the search line, so an extra `else` would be optional."
+    ],
+    "explain": "A request for zero could satisfy `left >= group` even in a full room. Decide whether the request is valid before comparing any rooms. When `group < 1`, returning `[]` ends this call immediately. For one person or more, the original search proceeds unchanged.",
+    "steps": [
+      [
+        "5,1",
+        "Call tickets",
+        "tickets(0)",
+        "The parameter people receives 0"
+      ],
+      [
+        "2",
+        "Check the request",
+        "people < 1",
+        "0 < 1 gives True"
+      ],
+      [
+        "3",
+        "Return early",
+        "return \"Check\"",
+        "Ends the call before return \"Search\""
+      ],
+      [
+        "5",
+        "Display",
+        "print(tickets(0))",
+        "Prints Check"
+      ]
+    ],
+    "fault": "In the ticket demo, why does `if people < 0:` let zero people through?",
+    "repair": "Use `if people < 1:`. Zero is below one, so the new check catches it.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "An invalid group of zero rules out Pine and Elm."
+      },
+      {
+        "channel": "Result",
+        "reason": "Minus one rules out both Red and Green."
+      },
+      {
+        "channel": "Result",
+        "reason": "One fits Hall and exactly fills Box."
+      },
+      {
+        "channel": "Result",
+        "reason": "Two people have no rooms to choose from."
+      },
+      {
+        "channel": "Result",
+        "reason": "Room One has exactly two openings for two people."
+      },
+      {
+        "channel": "Result",
+        "reason": "Three fit both Pine and Elm in order."
+      },
+      {
+        "channel": "Result",
+        "reason": "Neither Red nor Green fits one visitor."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero disqualifies even Hall's ten available seats."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty schedule and zero people yield `[]`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Minus two invalidates the request despite One's openings."
+      }
+    ],
+    "predictWhy": "Trace the first return the program reaches. Does it get to multiply?",
+    "hint": "Handle zero and negative groups before visiting the rooms. Then leave your working search in place.",
+    "diagnostic": "If zero returns every room, your comparison is doing exactly what the numbers say. Add the request check before the loop and verify that a group of one still qualifies for one free chair.",
+    "success": "Invalid group sizes produced no matches. Valid groups still got their choices.",
+    "transfer": "A parcel finder accepts positive weights only. A holds 1 unit and B holds 3. Give the matching lists for weights 0 and 1.",
+    "answer": "Weight 0 yields `[]`. Weight 1 yields `[\"A\", \"B\"]` because both capacities meet the valid request.",
+    "reading": [
+      "Foundations of Python Programming · 8",
+      "https://runestone.academy/ns/books/published/fopp/Conditionals/toctree.html"
+    ]
+  },
+  "py-first-match": {
+    "number": 39,
+    "page": 168,
+    "topic": "Stopping when a match is found",
+    "names": {
+      "python": [
+        "def",
+        "for",
+        "in",
+        "if",
+        "return",
+        "None",
+        "print"
+      ],
+      "chosen": [
+        "first_size",
+        "sizes",
+        "group",
+        "size"
+      ]
+    },
+    "review": [
+      36,
+      37,
+      38
+    ],
+    "when": "End a search at its first match when the input order represents preference. Continue and collect when the caller wants all alternatives.",
+    "before": [
+      "THREE POSSIBLE ANSWERS",
+      "A string such as `\"Oak\"` names a match. An empty list `[]` represents a collection with zero entries. The special value `None` signals that a search for one name found nothing. The required kind of result depends on what the caller asked for."
+    ],
+    "explain": "A failed comparison tells you only that this room is unsuitable. A successful comparison settles the first-match question, so the function can immediately return that name. Only after all valid candidates have failed can it return `None` for no match. Invalid groups can return `None` before the search begins.",
+    "steps": [
+      [
+        "6,1",
+        "Call first_size",
+        "first_size([2, 4, 6], 3)",
+        "sizes holds [2, 4, 6] and group is 3"
+      ],
+      [
+        "2-3",
+        "Pass 1 with size 2",
+        "2 >= 3",
+        "False, so the search continues"
+      ],
+      [
+        "2-4",
+        "Pass 2 with size 4",
+        "4 >= 3",
+        "True, so return size gives 4 before visiting 6"
+      ],
+      [
+        "6",
+        "Display",
+        "print(first_size([2, 4, 6], 3))",
+        "Prints 4"
+      ]
+    ],
+    "fault": "Why does `first_size([2, 4], 3)` return `None` after rejecting two?",
+    "repair": "Move `return None` after the loop so four gets checked.",
+    "extra": {
+      "title": "Stop the loop or leave the function",
+      "prompt": "Which entries reach the display, and why does the final message still appear?",
+      "code": "for size in [0, 2, 4, 8]:\n    if size == 0:\n        continue\n    if size >= 4:\n        break\n    print(size)\nprint(\"Done\")",
+      "output": "2\nDone",
+      "reason": "continue skips the rest of the current pass. break exits this loop. Both leave the later display reachable. A return inside a function would leave the function itself."
+    },
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Pine fits three before Elm gets considered."
+      },
+      {
+        "channel": "Result",
+        "reason": "Neither Red nor Green fits one, yielding `None`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Hall fits one before Box gets considered."
+      },
+      {
+        "channel": "Result",
+        "reason": "Two visitors and no rooms yield `None`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Reject zero visitors despite the two openings in One."
+      },
+      {
+        "channel": "Result",
+        "reason": "Skip Pine with three openings. Elm has seven for five visitors."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero visitors must yield `None` even though Green has zero openings."
+      },
+      {
+        "channel": "Result",
+        "reason": "Minus one cancels the search before Hall."
+      },
+      {
+        "channel": "Result",
+        "reason": "One visitor has no choices, yielding `None`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Room One fits two exactly and wins immediately."
+      }
+    ],
+    "predictWhy": "Stop at the very first return that runs.",
+    "hint": "Return a name during the search. Save the no-match return for after every room has had a chance.",
+    "diagnostic": "If the first room is full and the second fits but you get `None`, inspect where the failure return sits. Move it outside the loop so a single rejection leaves the search running.",
+    "success": "The first suitable room won. The caller got `None` when there was no match.",
+    "transfer": "A delivery route offers stops A, B and C with 1, 5 and 4 minutes available. Find the first with at least 4 minutes.",
+    "answer": "`\"B\"` wins. It appears before C and has enough time even though C is an exact fit.",
+    "reading": [
+      "Foundations of Python Programming · 7",
+      "https://runestone.academy/ns/books/published/fopp/Iteration/toctree.html"
+    ]
+  },
+  "py-van-finder": {
+    "number": 40,
+    "page": 175,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "if",
+        "print"
+      ],
+      "chosen": [
+        "cars",
+        "car",
+        "free"
+      ]
+    },
+    "review": [
+      25,
+      26,
+      28,
+      32,
+      36,
+      37,
+      38,
+      39
+    ],
+    "when": "Reuse a search rule when a new setting asks the same question. Read the new data labels and the required result before carrying over any code.",
+    "before": [
+      "STARTING FROM A BLANK EDITOR",
+      "The request `rides(vans, people)` tells you how the lab will call your code. To supply that operation, begin with `def rides(vans, people):` and place its instructions beneath it. The lab supplies the actual vans and group size each time."
+    ],
+    "explain": "The lab calls `rides` with a van list followed by the group size. Your parameter names connect those inputs to the function body. The quoted keys `\"seats\"` and `\"taken\"` come from each van's record. A new result list for each call keeps one travel party's answers separate from the next.",
+    "steps": [
+      [
+        "2,5-7",
+        "Visit Blue",
+        "4 - 3 gives free = 1",
+        "1 >= 4 is False, so no name appears"
+      ],
+      [
+        "3,5-7",
+        "Visit Gold",
+        "6 - 2 gives free = 4",
+        "4 >= 4 is True"
+      ],
+      [
+        "8",
+        "Display the match",
+        "print(car[\"name\"])",
+        "Prints Gold"
+      ],
+      [
+        "9",
+        "After the loop",
+        "print(\"Done\")",
+        "Prints Done"
+      ]
+    ],
+    "fault": "Why does a loop that returns `[van[\"name\"]]` on a match omit a second suitable van?",
+    "repair": "Set `names = []` before the loop and use `names.append(van[\"name\"])` for each match. Place `return names` after the loop to include every option.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Only Sky has three seats left for three people."
+      },
+      {
+        "channel": "Result",
+        "reason": "One traveler and no vans produce `[]`."
+      },
+      {
+        "channel": "Result",
+        "reason": "P fits two exactly and precedes the larger A."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero travelers disqualify A despite three empty seats."
+      },
+      {
+        "channel": "Result",
+        "reason": "Minus one is invalid even when A is overbooked by one."
+      },
+      {
+        "channel": "Result",
+        "reason": "A and B each seat two more, so neither fits four."
+      }
+    ],
+    "predictWhy": "Keep every qualifying item in the order encountered.",
+    "hint": "Start with one van on paper. Check an exact fit, then put a smaller van before it. Where must you return so the second van gets a chance?",
+    "diagnostic": "A missing key named `\"used\"` means the room code still expects its old data. Check the van keys, then try two qualifying vans to catch a return placed too early.",
+    "success": "Your new function used each van's remaining seats to keep the group together.",
+    "transfer": "Lockers A, B and C have capacity and occupied pairs of 8 and 6, 6 and 3, 9 and 5. Which fit three bags together?",
+    "answer": "`[\"B\", \"C\"]`. Their free capacities are three and four. A has just two.",
+    "reading": [
+      "Foundations of Python Programming · 7",
+      "https://runestone.academy/ns/books/published/fopp/Iteration/toctree.html"
+    ]
+  }
+}

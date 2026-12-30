@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { groups, path } from "../course/python/index.ts";
+import { scripts, topics } from "../course/python/teaching.ts";
 import { mastery } from "../course/python/mastery.ts";
 const number = (key) => {
   const n = path.find((n) => n.id === "py-" + key);
@@ -33,8 +34,10 @@ const rows = [
   "",
   "## Using the course on a phone",
   "",
-  "- Tap each part of a worked example. Run it, change one thing, and explain the result before trying the challenge.",
-  "- From lesson 25 use **Expand editor** to work on one file, jump to a line, keep long lines whole, or show spaces. Closing the expanded view returns to the same lesson.",
+  "- In **Learn**, start with a real task. Choose a line or symbol to see its job. The numbered review buttons open earlier examples without leaving your lesson.",
+  "- In **Practice**, predict what will change and run the example. Step through the original, try the suggested edit and compare the two runs. Give the repair a try before reading its explanation.",
+  "- In **Challenge**, predict the new output. Then write your own code and run the visible checks. Look at the first difference or error and try again. After passing, apply the same idea in a different setting and explain your answer.",
+  "- Use **Expand editor** to work on one file, jump to a line, keep long lines whole, or show spaces. Closing the expanded view returns to the same lesson.",
   `- From lesson ${number("install-python")} **Manage practice files** lets you create, rename, import or download small text files. Run code always starts practice.py. A ZIP import shows the affected files and asks for confirmation. Only run code you trust.`,
   "- If files change on another device with a lesson open, compare the copies before continuing. You can save both as a ZIP. Select any earlier files you want to keep, then confirm. For offline edits, keep a backup and let one device finish syncing before switching devices.",
   "- Practice and Challenge keep separate drafts. A later task may open a copy of your passed work. Earlier passes remain available. Choose **Profile and progress** to sync and export a backup.",
@@ -58,28 +61,39 @@ const rows = [
   "",
   "## Course map",
   "",
-  "Each number links to the lesson definition. The last column points to earlier lessons used in the new work.",
+  "Choose a lesson number to see its executable definition. The topic links to the corresponding teaching script. The last column lists earlier skills and work used in the new lesson.",
   "",
 ];
-for (const group of groups) {
+for (const [part, group] of groups.entries()) {
   const start = group.steps[0].ordinal,
     end = group.steps.at(-1).ordinal;
   rows.push(
-    "### " + start + "–" + end + " · " + group.name,
+    "### " + start + "–" + end + " · " + topics[part],
+    "",
+    "**" + group.name + "**",
     "",
     group.purpose,
     "",
-    "| Lesson | Skill | What you will do | Builds on |",
-    "| --- | --- | --- | --- |",
+    "| Lesson | Topic | Title | What you will do | Builds on |",
+    "| --- | --- | --- | --- | --- |",
   );
   for (const n of group.steps) {
     const t = n.tests[0],
       l = t.python;
+    const script = scripts[n.id];
+    const teaching =
+      "course/python/teaching/" + String(part + 1).padStart(2, "0") + ".json";
+    const line =
+      readFileSync(teaching, "utf8")
+        .split("\n")
+        .findIndex((row) => row.startsWith('  "' + n.id + '":')) + 1;
+    assert.ok(line && script, n.id);
     const file = l ? locations.get(l.key) : "course/basics.ts";
     assert(file, n.id);
     const deps = l
       ? [
           ...new Set([
+            ...script.review,
             ...l.needs,
             ...Object.values(l.context ?? {}),
             ...Object.values(l.from ?? {}),
@@ -90,12 +104,19 @@ for (const group of groups) {
           .join(", ")
       : n.ordinal === 1
         ? "Start here"
-        : n.ordinal - 1;
+        : script.review.join(", ");
     rows.push(
       "| [" +
         n.ordinal +
         "](" +
         file +
+        ") | " +
+        "[" +
+        text(script.topic) +
+        "](" +
+        teaching +
+        "#L" +
+        line +
         ") | " +
         text(n.title) +
         " | " +

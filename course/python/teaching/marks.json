@@ -1,0 +1,46 @@
+[
+  [
+    "print(\"Go\")",
+    "Python supplies print. The parentheses ask it to act now. The two quotes set the limits of the text. Only Go appears."
+  ],
+  [
+    "n = 2",
+    "You choose the name n. Python works out the right side and connects the name to that value. Reading an unassigned name too early can fail."
+  ],
+  [
+    "n == 2",
+    "Two equal signs ask whether the values compare equal. The answer is True or False. This line leaves n as it was."
+  ],
+  [
+    "count = count + 1",
+    "Read the old count first, add one, then attach count to the result. Give count a starting value before the first update."
+  ],
+  [
+    "for task in tasks:",
+    "Python supplies for and in. The collection tasks must already exist. Each pass assigns its next item to the name task. A body can count visits without reading the item."
+  ],
+  [
+    "    print(task)",
+    "Leading spaces place a line inside a block. Use four spaces per level. Lines aligned with the loop header after its body run after the loop. Spaces inside quotes belong to the text."
+  ],
+  [
+    "items[0]  ·  row[\"id\"]",
+    "A list position starts at zero. A dictionary uses a key. The outer brackets look up one value. The quotes here identify the text key id."
+  ],
+  [
+    "def double(x):",
+    "Defining the function saves a rule. A later call such as double(3) gives the local name x the value 3 for that call. The indented body runs then."
+  ],
+  [
+    "return x * 2",
+    "Hand the result back to the caller and leave this call. A script can use that value in another calculation, save it or pass it to print for display."
+  ],
+  [
+    "name.strip()",
+    "The dot looks up a method on this string. The parentheses call it. The returned string drops whitespace at either end. Save it if you need it later."
+  ],
+  [
+    "import math",
+    "Load a module and make its name available. In math.ceil(2.2), look up ceil in that module and call it with 2.2 to obtain 3."
+  ]
+]

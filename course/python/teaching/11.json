@@ -1,0 +1,486 @@
+{
+  "py-window-title": {
+    "number": 137,
+    "page": 609,
+    "topic": "Creating Tkinter windows",
+    "names": {
+      "python": [
+        "import",
+        "as",
+        "print"
+      ],
+      "chosen": [
+        "tk",
+        "window",
+        "sign"
+      ],
+      "library": [
+        "tkinter"
+      ]
+    },
+    "review": [
+      41,
+      44,
+      90,
+      101,
+      136
+    ],
+    "when": "Build a desktop window for an interactive screen that stays available. Use ordinary printed output for a report someone simply reads once.",
+    "before": [
+      "WHICH NAMES BELONG TO TKINTER",
+      "With `sign = tk.Label(window, text=\"Welcome\")`, you choose the names `sign` and `window`. Tkinter defines the class name `Label` and the option `text`. The quotation marks around `\"Welcome\"` make that part the actual display content, which can change without renaming anything."
+    ],
+    "explain": "The alias `tk` is the short name chosen for the imported library. Calling `tk.Tk()` creates a top-level window, and passing it to `tk.Label` tells the label which window owns it. The title belongs to the window and the displayed text belongs to the label. After setup, `mainloop()` lets the program wait for and respond to window events.",
+    "steps": [
+      [
+        "1-5",
+        "Build the window",
+        "window.title(\"Guest desk\") then sign.pack()",
+        "The Guest desk window contains the Welcome label"
+      ],
+      [
+        "6",
+        "Read title",
+        "print(window.title())",
+        "Prints Guest desk"
+      ],
+      [
+        "7",
+        "Read label",
+        "print(sign.cget(\"text\"))",
+        "Prints Welcome"
+      ],
+      [
+        "8",
+        "Run window",
+        "window.mainloop()",
+        "The window waits for events"
+      ]
+    ],
+    "fault": "The demo uses `sign = tk.Label(window, text=\"Welcome\").pack()`. Why does `sign.cget(\"text\")` fail?",
+    "repair": "Store `sign = tk.Label(window, text=\"Welcome\")` first, then call `sign.pack()`. Packing returns `None`, so keep the label separately.",
+    "method": "`Tk(…)`, `pack(…)`, `mainloop(…)`",
+    "environment": "The phone preview models widgets and actions. Use the desktop exercise to verify native windows and event handling.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "North must title the running window with a visible Open label."
+      },
+      {
+        "channel": "Result",
+        "reason": "Another supplied title, Evening desk, changes the title while Open stays visible."
+      }
+    ],
+    "predictWhy": "The call with a word sets the title. The empty call reads it.",
+    "hint": "Read the supplied name when setting the title. A label needs its own pack call before you return the window.",
+    "diagnostic": "If the title is right but the window is blank, the label exists without placement. Call its `pack()` method before returning the window. Then pass another title to check that the function uses its parameter.",
+    "success": "The window used the requested title and showed its label.",
+    "transfer": "A tool calls `window.title(\"Export\")` and creates a packed label with `text=\"Waiting\"`. Predict `window.title()` and `label.cget(\"text\")`.",
+    "answer": "`\"Export\"` and `\"Waiting\"`. The two calls read settings from different objects.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  },
+  "py-window-field": {
+    "number": 138,
+    "page": 614,
+    "topic": "Text boxes and user input",
+    "names": {
+      "python": [
+        "import",
+        "as",
+        "print"
+      ],
+      "chosen": [
+        "tk",
+        "window",
+        "field"
+      ],
+      "library": [
+        "tkinter"
+      ]
+    },
+    "review": [
+      45,
+      137
+    ],
+    "when": "Use an entry for a short editable response. Use a label for a fixed prompt.",
+    "before": [
+      "READING AFTER SETUP",
+      "A `def` statement stores instructions for a later call. Python can define `read_name` while the box is empty because `field.get()` inside its body waits until someone calls `read_name()`. The lab places text in `field` before it calls your function, then edits that same field and calls again."
+    ],
+    "explain": "The name `field` holds the control, while `field.get()` returns its text at the moment of the call. In `field.insert(0, \" Jo \")` zero is the insertion position before the first character. The resulting string's `strip()` method returns a trimmed value and leaves the visible contents alone. Placing the entry after the packed prompt puts it below that prompt here.",
+    "steps": [
+      [
+        "2-6",
+        "Place controls",
+        "Label then Entry in the Guest name window",
+        "field begins empty"
+      ],
+      [
+        "7",
+        "Insert example",
+        "field.insert(0, \" Jo \")",
+        "field holds \" Jo \" including the outer spaces"
+      ],
+      [
+        "8",
+        "Read and trim",
+        "print(field.get().strip())",
+        "Prints Jo"
+      ],
+      [
+        "9",
+        "Run window",
+        "window.mainloop()",
+        "The entry still contains \" Jo \""
+      ]
+    ],
+    "separate": true,
+    "fault": "Why does `field.get.strip()` fail even though the entry contains text?",
+    "repair": "Write `field.get().strip()`. Call `get` first to obtain a string, then ask that string to remove its outer whitespace.",
+    "method": "`Tk(…)`, `pack(…)`, `mainloop(…)`, `Entry(…)`, `get(…)`",
+    "environment": "The phone preview models widgets and actions. Use the desktop exercise to verify native windows and event handling.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Trim the outer spaces in `\" Jo  Park \"` while keeping both internal spaces."
+      },
+      {
+        "channel": "Display",
+        "reason": "Kim already has clean edges, so all three letters remain."
+      },
+      {
+        "channel": "Display",
+        "reason": "An all-space entry becomes empty text when trimmed."
+      }
+    ],
+    "predictWhy": "The field returns text. Joining another piece of text puts the characters side by side.",
+    "hint": "Place the box with pack. Call get inside read_name so the answer keeps up with the person typing.",
+    "diagnostic": "If the first name keeps reappearing after edits, check whether you saved the text during setup. Keep the control available and read it inside `read_name`. Retest with two spaces between words.",
+    "success": "The input box started empty and supplied the text entered by the user.",
+    "transfer": "An entry holds `\"  Elm  St  \"`. Read it with `.get().strip()`, then read it again with `.get()` alone. What are the two strings?",
+    "answer": "`\"Elm  St\"` and `\"  Elm  St  \"`. Trimming preserves internal spaces and changes only the returned text.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  },
+  "py-window-click": {
+    "number": 139,
+    "page": 619,
+    "topic": "Buttons and callbacks",
+    "names": {
+      "python": [
+        "import",
+        "as",
+        "def",
+        "print"
+      ],
+      "chosen": [
+        "tk",
+        "w",
+        "field",
+        "reply",
+        "welcome",
+        "button"
+      ],
+      "library": [
+        "tkinter"
+      ]
+    },
+    "review": [
+      126,
+      137,
+      138
+    ],
+    "when": "Use a callback for user-triggered work. Call functions directly during setup to prepare the initial display.",
+    "before": [
+      "USING AN OUTSIDE NAME",
+      "The callback takes no arguments, yet it can read `field` and `reply`. Python can look up these names in the file where the function was defined. Calling `reply.configure(...)` updates the label object while leaving the name `reply` attached to that same object."
+    ],
+    "explain": "Tkinter calls the function stored in `command` without arguments. The example's `button.invoke()` triggers that action programmatically. Each call looks up the entry and label created earlier. A call to `configure` changes the displayed text on that existing label, so later clicks can replace an earlier response.",
+    "steps": [
+      [
+        "2-8,11-12",
+        "Set up controls",
+        "field.insert(0, \"Jo\") and reply text \"Ready\"",
+        "The Welcome button holds command=welcome"
+      ],
+      [
+        "13,9-10",
+        "Invoke",
+        "button.invoke() runs welcome with field.get()",
+        "reply text becomes \"Hi Jo\""
+      ],
+      [
+        "14",
+        "Read reply",
+        "print(reply.cget(\"text\"))",
+        "Prints Hi Jo"
+      ],
+      [
+        "15",
+        "Run window",
+        "w.mainloop()",
+        "Further presses can update the same label"
+      ]
+    ],
+    "fault": "The button uses `command=welcome()` and greets Jo before any click. Why do later clicks fail to update it?",
+    "repair": "Use `command=welcome`. This stores the callable so Tkinter can execute it when the button is pressed.",
+    "method": "`Tk(…)`, `pack(…)`, `mainloop(…)`, `Button(…)`, `get(…)`",
+    "environment": "The phone preview models widgets and actions. Use the desktop exercise to verify native windows and event handling.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Pressing Greet with Ana must update the reply to `\"Hello Ana\"`."
+      },
+      {
+        "channel": "Display",
+        "reason": "Both parts of Jo Kim must appear after Hello with spacing preserved."
+      },
+      {
+        "channel": "Display",
+        "reason": "Greet Bo first, then respond to the changed entry on the next press."
+      }
+    ],
+    "predictWhy": "The function is connected. Nobody has pressed the button before the print.",
+    "hint": "Use field.get inside greet. Give the button command=greet so each press uses the latest name.",
+    "diagnostic": "If the label stays at Ready, the starter defined a function but never connected it. Supply the function as `command` and read the box inside that function. Change the name and press twice to check for stale text.",
+    "success": "Each press read the current name and updated the same reply.",
+    "transfer": "A button copies the current entry into a label initially reading `\"Idle\"`. Type A, press, replace A with B and wait. What does the label say before and after a second press?",
+    "answer": "`\"A\"` then `\"B\"`. Editing the entry alone does not trigger this button.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  },
+  "py-window-error": {
+    "number": 140,
+    "page": 625,
+    "topic": "Helping users correct mistakes",
+    "names": {
+      "python": [
+        "import",
+        "as",
+        "def",
+        "if",
+        "not",
+        "raise",
+        "ValueError",
+        "return",
+        "try",
+        "except",
+        "str",
+        "print"
+      ],
+      "chosen": [
+        "tk",
+        "w",
+        "field",
+        "reply",
+        "text",
+        "clean",
+        "check",
+        "message",
+        "b"
+      ],
+      "library": [
+        "tkinter"
+      ]
+    },
+    "review": [
+      45,
+      70,
+      84,
+      139
+    ],
+    "when": "Handle correctable input errors in the callback. Let the underlying rule raise errors so different interfaces can respond differently.",
+    "before": [
+      "JOINING TWO POSSIBLE PATHS",
+      "Follow the indentation of `reply.configure(text=message)`. It lines up with `try` and `except`, placing it after both paths. Each path must first give `message` a value. That lets one shared line update the display after either a good entry or a handled mistake."
+    ],
+    "explain": "Python evaluates `clean(field.get())` before it can use the returned text. If cleaning raises `ValueError`, execution jumps to the matching handler and skips the unfinished success message. In `except ValueError as problem` the programmer chose `problem` to refer to this exception. Calling `str(problem)` retrieves its message for the label.",
+    "steps": [
+      [
+        "24,15-17,10-12",
+        "Invoke Check",
+        "b.invoke() runs check() with an empty field",
+        "clean(\"\") raises ValueError(\"Type a guest\")"
+      ],
+      [
+        "18-20",
+        "Handle the error",
+        "str(problem) supplies message",
+        "reply.configure sets the text to \"Type a guest\""
+      ],
+      [
+        "25",
+        "Read reply",
+        "print(reply.cget(\"text\"))",
+        "Prints Type a guest"
+      ],
+      [
+        "26",
+        "Run window",
+        "w.mainloop()",
+        "The same controls remain available"
+      ]
+    ],
+    "separate": true,
+    "fault": "Why does changing the handler to `except TypeError:` leave the demo's blank input uncaught?",
+    "repair": "Restore `except ValueError as problem:`. The supplied rule raises that class for blanks, and `str(problem)` provides the reply.",
+    "method": "`Tk(…)`, `pack(…)`, `mainloop(…)`, a try block, `clean(…)`",
+    "environment": "The phone preview models widgets and actions. Use the desktop exercise to verify native windows and event handling.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Outer spaces disappear before the success label displays `\"Saved Jo\"`."
+      },
+      {
+        "channel": "Display",
+        "reason": "Four spaces trim to nothing, so show `\"Enter a name\"`."
+      },
+      {
+        "channel": "Display",
+        "reason": "An empty box needs the same correction and must accept another attempt."
+      },
+      {
+        "channel": "Display",
+        "reason": "Valid Ana Li keeps its inner space in `\"Saved Ana Li\"`."
+      }
+    ],
+    "predictWhy": "After stripping spaces the text is empty. Which message traveled with the error?",
+    "hint": "Call clean inside try. Catch ValueError and update the label with the error’s text instead of letting the callback stop.",
+    "diagnostic": "If a blank submission leaves a previous success visible, update the reply on the error path too. Start the success text with `\"Saved \"` only after cleaning succeeds and try a corrected name in the same box.",
+    "success": "The screen showed the problem with a blank entry and accepted a corrected name afterward.",
+    "transfer": "A search rule trims input and raises `ValueError(\"Enter a city\")` for blanks. The callback prefixes valid cities with `\"Find \"`. Submit `\" \"` then `\" Oslo \"`.",
+    "answer": "`\"Enter a city\"` then `\"Find Oslo\"`. The second press runs the validation again with the edited value.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  },
+  "py-window-app": {
+    "number": 141,
+    "page": 632,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "import",
+        "as",
+        "def",
+        "int",
+        "if",
+        "raise",
+        "ValueError",
+        "return",
+        "str",
+        "try",
+        "except",
+        "print"
+      ],
+      "chosen": [
+        "tk",
+        "tickets",
+        "text",
+        "count",
+        "w",
+        "box",
+        "answer",
+        "show",
+        "go"
+      ],
+      "library": [
+        "tkinter"
+      ]
+    },
+    "review": [
+      40,
+      52,
+      84,
+      99,
+      137,
+      138,
+      139,
+      140
+    ],
+    "when": "Combine a rule and callback for interactive calculations with retries. A script can call the rule directly.",
+    "before": [
+      "CONSTRUCTING THE CONTROLS ONCE",
+      "Separate setup time from click time. Create and place the entry, reply label and button before starting `mainloop()`. If you create a label inside the button function instead, every press can add another label. A stored label can display many successive answers."
+    ],
+    "explain": "The entry returns text even when someone types digits. The call `int(\" 3 \")` accepts outer whitespace, while blank or nonnumeric text can raise `ValueError`. Zero and negative numbers convert successfully, so a separate positivity check is needed. Multiply the converted integer before turning the result into display text.",
+    "steps": [
+      [
+        "21-22,14-16",
+        "Invoke Price",
+        "box.insert(0, \"2\") then go.invoke()",
+        "show sends \"2\" to tickets and int gives 2"
+      ],
+      [
+        "3-5,7,16",
+        "Compute cost",
+        "2 < 1 is False, so count * 3 gives 6",
+        "answer text becomes \"Cost 6\""
+      ],
+      [
+        "23",
+        "Read answer",
+        "print(answer.cget(\"text\"))",
+        "Prints Cost 6"
+      ],
+      [
+        "24",
+        "Run window",
+        "w.mainloop()",
+        "The user can enter another count"
+      ]
+    ],
+    "fault": "In the demo `if count < 0:` allows zero tickets. Which condition rejects zero too?",
+    "repair": "Use `if count < 1:` before multiplying. This catches every nonpositive integer.",
+    "method": "`Tk(…)`, `pack(…)`, `mainloop(…)`, `Entry(…)`, `Button(…)`, `int(…)`, `get(…)`",
+    "environment": "The phone preview models widgets and actions. Use the desktop exercise to verify native windows and event handling.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Four pairs make eight seats, displayed as `\"Seats 8\"`."
+      },
+      {
+        "channel": "Display",
+        "reason": "Padded three converts to three and doubles to six."
+      },
+      {
+        "channel": "Display",
+        "reason": "Zero converts successfully but requires `\"Enter pairs\"`."
+      },
+      {
+        "channel": "Display",
+        "reason": "The text `\"no\"` fails conversion, so prompt for pairs."
+      },
+      {
+        "channel": "Display",
+        "reason": "Negative one fails positivity, so the label must show `\"Enter pairs\"`."
+      },
+      {
+        "channel": "Display",
+        "reason": "An empty entry needs a prompt and another chance."
+      },
+      {
+        "channel": "Display",
+        "reason": "Ten pairs double numerically to twenty seats."
+      }
+    ],
+    "predictWhy": "Three pairs need two seats each. Keep the space after the label.",
+    "hint": "Build the conversion and doubling rule, then place the three controls with pack. Connect a callback that catches ValueError. Start mainloop last.",
+    "diagnostic": "If 4 shows 44, Python repeated a string. Convert the input inside the callback, reject nonpositive values and double the number. Retry after an invalid attempt in the same window.",
+    "success": "Your window connected the entry and button to the rule and handled an invalid request.",
+    "transfer": "A carton holds six jars. A button shows `\"Jars \"` plus the total for positive whole cartons and `\"Enter cartons\"` otherwise. Try `\"0\"`, `\"2.5\"` and `\" 3 \"`.",
+    "answer": "`\"Enter cartons\"` twice, then `\"Jars 18\"`. Zero fails the quantity rule and the decimal text fails integer conversion.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  }
+}

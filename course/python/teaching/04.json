@@ -1,0 +1,1721 @@
+{
+  "py-tidy": {
+    "number": 45,
+    "page": 199,
+    "topic": "Cleaning text",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "entry",
+        "trimmed",
+        "item"
+      ]
+    },
+    "review": [
+      16,
+      22,
+      25,
+      40,
+      44
+    ],
+    "when": "Clean text before matching orders when capitalization and accidental edge spaces should make no difference. Keep the original spelling for a receipt that must reproduce what someone typed.",
+    "before": [
+      "READING CHAINED METHODS",
+      "The line `safe = entry.strip().lower()` combines two steps. Each new dot starts from the value immediately to its left. You can pause between operations by saving `trimmed = entry.strip()` and then writing `safe = trimmed.lower()`."
+    ],
+    "explain": "A call to `strip()` removes whitespace from both ends, stopping at the first real character on each side. The spaces between words stay in place. Calling `lower()` on that result converts uppercase letters to lowercase. Each method hands back text that the next step must actually receive.",
+    "steps": [
+      [
+        "1",
+        "Read the entry",
+        "entry = \"  Iced Tea \"",
+        "Two leading spaces and one trailing space"
+      ],
+      [
+        "2",
+        "Trim",
+        "trimmed = entry.strip()",
+        "trimmed holds \"Iced Tea\""
+      ],
+      [
+        "3",
+        "Lowercase",
+        "item = trimmed.lower()",
+        "item holds \"iced tea\""
+      ],
+      [
+        "4",
+        "Compare and display",
+        "print(item == \"iced tea\")",
+        "Prints True"
+      ]
+    ],
+    "fault": "Why does `trimmed = entry.strip()` followed by `item = entry.lower()` keep unwanted spaces around `Iced Tea`?",
+    "repair": "Use `item = trimmed.lower()`. Start the second operation with the text returned by the first.",
+    "watch": "Calling `text.strip()` by itself leaves the original value under `text`. Keep the new value.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Outer padding disappears and the capital S becomes lowercase in `soup`."
+      },
+      {
+        "channel": "Result",
+        "reason": "`milk  tea` keeps both interior spaces while changing the letters."
+      },
+      {
+        "channel": "Result",
+        "reason": "Trimming the surrounding tab and newline leaves `roll` after lowercasing."
+      },
+      {
+        "channel": "Result",
+        "reason": "A string consisting entirely of spaces becomes empty text."
+      }
+    ],
+    "predictWhy": "Start with the original text. Do the operation nearest the text first.",
+    "hint": "Calling strip gives you another piece of text. You can use a second method on that result.",
+    "diagnostic": "If the result still starts with spaces, check which value reaches `lower()`. Keep the result of trimming or call the two methods in sequence on the same line.",
+    "success": "Your cleanup removed the outside spaces and kept the spaces within a name.",
+    "transfer": "A filename label arrives as `\"  Field  Notes  \"`. Apply the same cleanup and give the exact resulting string.",
+    "answer": "`\"field  notes\"` keeps the two interior spaces. Only the outer spaces disappear and the letters change case.",
+    "reading": [
+      "Foundations of Python Programming · 9",
+      "https://runestone.academy/ns/books/published/fopp/TransformingSequences/toctree.html"
+    ]
+  },
+  "py-read-docs": {
+    "number": 46,
+    "page": 203,
+    "topic": "Reading Python documentation",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "label"
+      ]
+    },
+    "review": [
+      3,
+      22,
+      41,
+      45
+    ],
+    "when": "Read a method's reference entry when an example leaves a detail uncertain, such as how many matches will change. Use plain replacement without a limit when every match should change.",
+    "before": [
+      "READING THE REFERENCE NOTATION",
+      "In a reference entry, labels such as `old` and `new` explain the jobs of the inputs. To replace a dash with a space, put the actual text values in those places, as in `\"A-B\".replace(\"-\", \" \")`. The labels themselves stay in the reference."
+    ],
+    "explain": "In `str.replace` the name `str` identifies the text type. Call the method on your actual string. The first argument supplies what to find, the second supplies the replacement and the optional third limits how many matches change from the left. If there are fewer matches, Python changes just those available.",
+    "steps": [
+      [
+        "1",
+        "Set the label",
+        "label = \"red-blue-green\"",
+        "Stores text with two hyphens"
+      ],
+      [
+        "2",
+        "Replace once",
+        "label.replace(\"-\", \" \", 1)",
+        "Returns \"red blue-green\" with the last hyphen intact"
+      ],
+      [
+        "2",
+        "Display",
+        "print(label.replace(\"-\", \" \", 1))",
+        "Prints red blue-green"
+      ]
+    ],
+    "fault": "Why does `label.replace(\"-\", \" \", \"1\")` fail to change a single hyphen?",
+    "repair": "Use `label.replace(\"-\", \" \", 1)`. The limit must be a whole number, while the two text arguments describe the replacement.",
+    "watch": "The equals sign in the reference shows a default. For this exercise supply the number itself after the second comma.",
+    "method": "`replace(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The first two separators become spaces, leaving `Box_4` intact."
+      },
+      {
+        "channel": "Result",
+        "reason": "One available underscore gives `Hot Tea` despite the limit of two."
+      },
+      {
+        "channel": "Result",
+        "reason": "`Soup` contains no underscores, so its spelling stays unchanged."
+      },
+      {
+        "channel": "Result",
+        "reason": "Both leading underscores become spaces, preserving the one in `one_more`."
+      }
+    ],
+    "predictWhy": "Count the marks from the left until the optional limit is reached.",
+    "hint": "The third place sets a maximum. Try a label with three underscores so you can see where the changes stop.",
+    "diagnostic": "If `Green_Tea_Box_4` loses its final underscore, the call replaced every match. Supply a numerical limit after the replacement text and test a label with only one underscore too.",
+    "success": "The replacement limit left later underscores untouched.",
+    "transfer": "Predict the value of `\"A/B/C/D\".replace(\"/\", \"-\", 2)` on a route card.",
+    "answer": "`\"A-B-C/D\"` results. The first two slashes use up the limit and the final slash stays in place.",
+    "reading": [
+      "Foundations of Python Programming · 9",
+      "https://runestone.academy/ns/books/published/fopp/TransformingSequences/toctree.html"
+    ]
+  },
+  "py-clean-label": {
+    "number": 47,
+    "page": 207,
+    "topic": "Advanced text manipulation",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "item",
+        "name"
+      ]
+    },
+    "review": [
+      22,
+      45,
+      46
+    ],
+    "when": "Remove a prefix or suffix when a tag has meaning only at one edge. Use replacement when every matching occurrence should change, including ones in the middle.",
+    "before": [
+      "AN EDGE CAN MOVE",
+      "With `\" NEW-Book\"`, the first character is a space, so an exact search for the prefix `\"NEW-\"` fails. After trimming, the N moves to the start. The same prefix check can now succeed without changing any letters inside the title."
+    ],
+    "explain": "Each method receives the previous method's result. Trimming exposes the true edges, then each tag removal checks the exact spelling once and leaves unmatched text alone. Finally `casefold()` prepares text for comparison, including converting the German letter `ß` to `ss`. Folding earlier could erase a distinction needed to recognize an uppercase tag.",
+    "steps": [
+      [
+        "1-2",
+        "Remove the prefix",
+        "item.removeprefix(\"ID:\") on \"ID:Straße!\"",
+        "Returns \"Straße!\""
+      ],
+      [
+        "2",
+        "Remove the suffix",
+        ".removesuffix(\"!\") on the previous result",
+        "name holds \"Straße\""
+      ],
+      [
+        "3",
+        "Fold the case",
+        "name.casefold()",
+        "Returns \"strasse\""
+      ],
+      [
+        "3",
+        "Display",
+        "print(name.casefold())",
+        "Prints strasse"
+      ]
+    ],
+    "fault": "A label reads `\"ID:ID:Book!\"`. Why does `item.replace(\"ID:\", \"\")` remove too much?",
+    "repair": "Use `item.removeprefix(\"ID:\")`. It removes one leading tag and preserves the second as part of the name.",
+    "watch": "replace can remove matching text in the middle of a name. Here the position of the tag matters.",
+    "method": "`casefold(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "After trimming and removing both tags, case folding produces `strasse`."
+      },
+      {
+        "channel": "Result",
+        "reason": "The internal tag survives in `tea-new-leaf` while the final size disappears."
+      },
+      {
+        "channel": "Result",
+        "reason": "Removing just the first prefix leaves `new-milk` after folding."
+      },
+      {
+        "channel": "Result",
+        "reason": "Lowercase tags fail the exact match, leaving `new-rice-xl` after folding."
+      },
+      {
+        "channel": "Result",
+        "reason": "`two  words` preserves its double space after trimming and folding."
+      }
+    ],
+    "predictWhy": "Only one exact prefix is removed. Then put the remaining letters in comparison form.",
+    "hint": "Use the two end-specific methods before casefold. Test a name with NEW- in the middle.",
+    "diagnostic": "If `NEW-NEW-Milk` becomes `\"milk\"`, you removed more than the single allowed prefix. Check the start once and retain the remaining letters for case folding.",
+    "success": "Your cleanup removed only the exact tags at the ends and made names comparable.",
+    "transfer": "A catalog strips outer spaces, one leading `PRE-` and one trailing `-US` before folding case. Clean `\" PRE-Map-US-East-US \"`.",
+    "answer": "`\"map-us-east\"` remains. The inner tag survives because it was never at either outer edge.",
+    "reading": [
+      "Foundations of Python Programming · 9",
+      "https://runestone.academy/ns/books/published/fopp/TransformingSequences/toctree.html"
+    ]
+  },
+  "py-valid-item": {
+    "number": 48,
+    "page": 211,
+    "topic": "Combining conditions",
+    "names": {
+      "python": [
+        "False",
+        "in",
+        "print",
+        "and"
+      ],
+      "chosen": [
+        "menu",
+        "item",
+        "open_now",
+        "listed"
+      ]
+    },
+    "review": [
+      15,
+      16,
+      17,
+      45
+    ],
+    "when": "Use `and` when every requirement must pass. Use `or` when a single success is enough to permit the action.",
+    "before": [
+      "GROUPING THE TWO QUESTIONS",
+      "Read `item in menu and stock > 0` as `(item in menu) and (stock > 0)`. The parentheses make the two questions easier to see. A positive stock count alone tells you nothing about whether this menu lists the requested item."
+    ],
+    "explain": "In `item in menu`, the word `in` asks whether the list contains a value equal to `item`. Earlier, `for item in menu:` assigned each entry to a name. Here both names already have values. With Boolean checks joined by `and`, Python can stop at the first false answer because the whole decision is settled.",
+    "steps": [
+      [
+        "1-3",
+        "Set the inputs",
+        "menu = [\"tea\", \"coffee\"] and item = \"tea\"",
+        "open_now is then set to False"
+      ],
+      [
+        "4",
+        "Check the menu",
+        "listed = item in menu",
+        "listed holds True because tea is present"
+      ],
+      [
+        "5",
+        "Check both",
+        "listed and open_now",
+        "True and False gives False"
+      ],
+      [
+        "5",
+        "Display",
+        "print(listed and open_now)",
+        "Prints False"
+      ]
+    ],
+    "fault": "In the demo, why does `\"item\" in menu` reject tea when `item = \"tea\"`?",
+    "repair": "Ask `item in menu`. Python now reads the stored value instead of searching for the literal word `item`.",
+    "watch": "Combining two checks with `or` lets a single yes win. Try a sold-out item and watch the answer.",
+    "extra": {
+      "title": "When Python skips a check",
+      "prompt": "Can Python safely reach the first item of an empty list here?",
+      "code": "names = []\nif names and names[0] == \"Jo\":\n    print(\"First\")\nelse:\n    print(\"No match\")",
+      "output": "No match",
+      "reason": "In a condition, an empty list, empty text, zero, False and None count as false. A nonempty list counts as true. The left side of and settles this decision, so Python skips the invalid index. With or, a true first side is enough."
+    },
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Soup appears on the menu but zero stock makes the answer `False`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Eight units of milk cannot overcome its missing menu entry."
+      },
+      {
+        "channel": "Result",
+        "reason": "Tea is listed and one remaining unit is enough for `True`."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty menu and negative stock both fail the requirements."
+      }
+    ],
+    "predictWhy": "Decide the list question and the number question separately.",
+    "hint": "Would you sell an item that has sold out just because its name is on the menu?",
+    "diagnostic": "A sold-out soup passing the check means its name alone was enough. Require both checks, then try an unlisted item with positive stock to test the other condition.",
+    "success": "Ordering required both a menu listing and available stock.",
+    "transfer": "A badge opens a door if its code appears in `[\"A\", \"C\"]` and it has credits above zero. Test B with 4 and C with 1.",
+    "answer": "`False` then `True`. B lacks permission and C meets both requirements.",
+    "reading": [
+      "Foundations of Python Programming · 8",
+      "https://runestone.academy/ns/books/published/fopp/Conditionals/toctree.html"
+    ]
+  },
+  "py-split-line": {
+    "number": 49,
+    "page": 216,
+    "topic": "Splitting text",
+    "names": {
+      "python": [
+        "print",
+        "len"
+      ],
+      "chosen": [
+        "line",
+        "parts"
+      ]
+    },
+    "review": [
+      20,
+      22,
+      45,
+      48
+    ],
+    "when": "Split text when a known separator marks the boundary between fields. Count the resulting pieces before trusting their positions.",
+    "before": [
+      "WHAT A SEPARATOR CONSUMES",
+      "In `\"tea:3\".split(\":\")`, the first colon belongs to the order and the second tells the method which character to find. Python leaves that character out of the pieces. Both pieces remain text, including the digit `\"3\"`."
+    ],
+    "explain": "The quoted colon in `line.split(\":\")` is a character to find in the input. Each occurrence creates a boundary, including one at the very beginning or end. The built-in function `len` counts entries in the resulting list, including empty strings. Two pieces establish the shape of the record while leaving the contents for a later check.",
+    "steps": [
+      [
+        "1",
+        "Read the order",
+        "line = \"tea:3\"",
+        "The whole order is one string"
+      ],
+      [
+        "2",
+        "Split",
+        "parts = line.split(\":\")",
+        "parts holds ['tea', '3']"
+      ],
+      [
+        "3",
+        "Count the pieces",
+        "print(len(parts))",
+        "Prints 2"
+      ],
+      [
+        "4",
+        "Read position zero",
+        "print(parts[0])",
+        "Prints tea"
+      ]
+    ],
+    "fault": "Why does splitting `\"tea:3\"` and returning `parts[1]` discard the item name?",
+    "repair": "Check `len(parts) == 2` and use `return parts` on success. The whole list preserves both fields. Return `[]` for other lengths.",
+    "watch": "A missing separator does not cause an error. You get a list containing the whole line. Check its length before using position one.",
+    "extra": {
+      "title": "One match or every match",
+      "prompt": "What does an empty group do to a test for at least one match and a test for every match?",
+      "code": "checks = [True, False, True]\nprint(any(checks), all(checks))\nprint(any([]), all([]))",
+      "output": "True False\nFalse True",
+      "reason": "any stops at a true item. all stops at a false one. With no items there is no success for any and no counterexample for all. Require a nonempty list separately if the rule needs one."
+    },
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "One colon separates cake and the text digit `\"2\"`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Tea alone gives one piece, so return `[]`."
+      },
+      {
+        "channel": "Result",
+        "reason": "Two colons produce three fields, so return `[]`."
+      },
+      {
+        "channel": "Result",
+        "reason": "The lone separator creates two empty strings, a valid pair."
+      },
+      {
+        "channel": "Result",
+        "reason": "The two pieces `\" Pie \"` and `\" 2\"` retain every original space."
+      }
+    ],
+    "predictWhy": "First count the pieces, then read the piece at position one.",
+    "hint": "Check the separator first. A line without it leaves one piece. Ask how many you have before accepting it.",
+    "diagnostic": "If `\"a:b:c\"` passes, you may have stopped splitting after the first colon. Split at every colon and accept only a list whose length is exactly two.",
+    "success": "Your split accepted only lines with exactly two pieces.",
+    "transfer": "A log accepts exactly two pieces separated by a slash. Give the returned lists for `\"A/\"` and `\"A/B/C\"`, rejecting bad shapes with `[]`.",
+    "answer": "`[\"A\", \"\"]` and `[]`. The empty ending counts as a field, while the extra slash creates a third field.",
+    "reading": [
+      "Foundations of Python Programming · 6",
+      "https://runestone.academy/ns/books/published/fopp/Sequences/toctree.html"
+    ]
+  },
+  "py-unpack": {
+    "number": 50,
+    "page": 221,
+    "topic": "Unpacking values",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "pair",
+        "item",
+        "count"
+      ]
+    },
+    "review": [
+      20,
+      21,
+      38,
+      45,
+      47,
+      49
+    ],
+    "when": "Unpack a known pair when each position has a distinct role. Keep a collection intact when its size varies and you intend to process its items the same way.",
+    "before": [
+      "NAMES ON BOTH SIDES",
+      "In `{\"item\": item}` the quoted word on the left of the colon is the field label other code will request. The bare name on the right supplies its value. If `item = \"tea\"`, the resulting dictionary is `{\"item\": \"tea\"}`."
+    ],
+    "explain": "In `item, count = pair` the first value goes to the first name and the second goes to the second name. The names themselves cannot change the order. In the returned dictionary, the quoted keys label the fields and the unquoted names supply their cleaned values. Trimming digits as text preserves leading zeros.",
+    "steps": [
+      [
+        "1-2",
+        "Unpack",
+        "item, count = pair using (\" Soup \", \" 4\")",
+        "item holds \" Soup \" and count holds \" 4\""
+      ],
+      [
+        "3",
+        "First argument",
+        "item.strip().lower()",
+        "\" Soup \" becomes \"Soup\" and then \"soup\""
+      ],
+      [
+        "3",
+        "Second argument",
+        "count.strip()",
+        "\" 4\" becomes the text \"4\""
+      ],
+      [
+        "3",
+        "Display both",
+        "print(item.strip().lower(), count.strip())",
+        "Prints soup 4"
+      ]
+    ],
+    "fault": "Why does `item, count = \"tea:3\"` fail to give you the name and quantity?",
+    "repair": "Use `item, count = \"tea:3\".split(\":\")`. The original string supplies five characters, while splitting first gives exactly two fields.",
+    "watch": "Unpacking three pieces into two names raises a ValueError. Use the length check from the last lesson first when the order can be malformed.",
+    "method": "a tuple",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The item becomes `soda` and the text count keeps its leading zero."
+      },
+      {
+        "channel": "Result",
+        "reason": "The tuple unpacks in order, giving `pie` and the string `\"5\"`."
+      },
+      {
+        "channel": "Result",
+        "reason": "`ice tea` preserves its inner space and the empty count remains text."
+      }
+    ],
+    "predictWhy": "The assignment follows the input order. Look closely at the order in the print call.",
+    "hint": "Which piece is first? Keep any leading zero in the quantity. It is still text.",
+    "diagnostic": "If `\"02\"` appears as the item, check the order of the two names before the equals sign. Then verify that only the item gets lowercased.",
+    "success": "The pair's two positions became named fields with the right values.",
+    "transfer": "A library receives `[\" Atlas \", \" 007 \"]`. Unpack it into a lowercase `title` and a trimmed text `code`. Return a dictionary.",
+    "answer": "`{\"title\": \"atlas\", \"code\": \"007\"}`. The first field changes case and the second keeps all three digits.",
+    "reading": [
+      "Foundations of Python Programming · 13",
+      "https://runestone.academy/ns/books/published/fopp/Tuples/toctree.html"
+    ]
+  },
+  "py-ticket-pair": {
+    "number": 51,
+    "page": 225,
+    "topic": "Tuples",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "address",
+        "orders",
+        "table",
+        "ticket"
+      ]
+    },
+    "review": [
+      21,
+      33,
+      50
+    ],
+    "when": "Choose a tuple when the positions together identify one thing, such as a seat. Use a list if the positions themselves must change.",
+    "before": [
+      "ONE ITEM VERSUS ONE PAIR",
+      "The comma makes a tuple. In `(7,)` the comma preserves the shape of a one-item tuple. In `(7)` the parentheses only group the expression, so the value is the integer seven. A pair needs two positions."
+    ],
+    "explain": "The comma in `(2, 7)` builds a pair. Unpacking reads those positions from left to right and assigns two names. Python looks up the entire pair at once. Both numbers can be used as keys, so the pair can too. A tuple containing a list would fail that test.",
+    "steps": [
+      [
+        "1",
+        "Build key",
+        "(2, 7)",
+        "address holds a pair"
+      ],
+      [
+        "2",
+        "Index orders",
+        "address",
+        "\"tea\" is stored under that pair"
+      ],
+      [
+        "3",
+        "Unpack",
+        "table, ticket = address",
+        "table = 2 and ticket = 7"
+      ],
+      [
+        "4",
+        "Read again",
+        "orders[(table, ticket)]",
+        "Displays 2 7 tea"
+      ]
+    ],
+    "fault": "Why does changing `address` to `[2, 7]` break the dictionary?",
+    "repair": "Restore the tuple. The list can change and cannot serve as a dictionary key.",
+    "watch": "A tuple fixes the positions. If a position contains a list, that list can still change. This key uses just two numbers.",
+    "extra": {
+      "title": "Pair two sequences",
+      "prompt": "When do two sources have enough information to form the next pair?",
+      "code": "for bus, driver in zip([\"A\", \"B\"], [\"Jo\", \"Sam\"]):\n    print(bus, driver)",
+      "output": "A Jo\nB Sam",
+      "reason": "zip takes one value from each sequence. The two loop names receive those values by unpacking. The default stops at the shorter sequence. Use zip with strict=True when unequal lengths must be reported as an error."
+    },
+    "method": "a tuple",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "The table occupies the first position and the ticket the second."
+      },
+      {
+        "channel": "Observe",
+        "reason": "Another table can reuse the same ticket number."
+      },
+      {
+        "channel": "Observe",
+        "reason": "New values expose a hard-coded example or reversed pair."
+      }
+    ],
+    "predictWhy": "Read the fixed pair in order, then follow the order chosen for print.",
+    "hint": "Keep the comma. Use parentheses and check the order of the two values. The lab prints the pair so you can see its shape.",
+    "diagnostic": "If two tables share a ticket, inspect what your function returns before the lookup. Returning only the ticket throws away the distinction. Display the two positions and check their order.",
+    "success": "The table and ticket together made a fixed key the dictionary could use.",
+    "transfer": "Create keys for aisle 3, shelf 8 and aisle 8, shelf 3. Are they interchangeable?",
+    "answer": "`(3, 8)` and `(8, 3)` are different keys. Reversing the positions changes the address.",
+    "reading": [
+      "Foundations of Python Programming · 13",
+      "https://runestone.academy/ns/books/published/fopp/Tuples/toctree.html"
+    ]
+  },
+  "py-quantity": {
+    "number": 52,
+    "page": 230,
+    "topic": "Converting text into numbers",
+    "names": {
+      "python": [
+        "if",
+        "int",
+        "print",
+        "else"
+      ],
+      "chosen": [
+        "typed",
+        "number"
+      ]
+    },
+    "review": [
+      10,
+      22,
+      38,
+      45,
+      50
+    ],
+    "when": "Convert text when you need arithmetic. Preserve the original text when leading zeros distinguish identifiers.",
+    "before": [
+      "DIGITS AND LEADING ZEROS",
+      "You may write `\"03\"` between quotes because it is text. Once converted with `int`, the value is three. Typing `03` as an ordinary integer in your Python code would instead produce a syntax error."
+    ],
+    "explain": "A method call works on the value to the left of its dot. Here `strip()` supplies new text and `isdecimal()` checks whether that text consists of at least one decimal digit. The check accepts zero. A second rule about quantity belongs after numeric conversion.",
+    "steps": [
+      [
+        "1",
+        "Trim",
+        "\" 03 \"",
+        "\"03\""
+      ],
+      [
+        "2",
+        "Test",
+        "\"03\".isdecimal()",
+        "True, so the first block runs"
+      ],
+      [
+        "3",
+        "Convert",
+        "int(\"03\")",
+        "number = 3"
+      ],
+      [
+        "4",
+        "Display",
+        "number + 1",
+        "4"
+      ]
+    ],
+    "fault": "What if `int(typed)` runs before the empty-text check?",
+    "repair": "Check the stripped text first. An empty string cannot be converted to an integer.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Outer spaces are ignored and a leading zero does not change seven."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty entry gives no quantity to convert."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero is a whole number but fails the positive quantity rule."
+      },
+      {
+        "channel": "Result",
+        "reason": "A minus sign violates the digits-only rule."
+      },
+      {
+        "channel": "Result",
+        "reason": "The point prevents a whole-item interpretation."
+      },
+      {
+        "channel": "Result",
+        "reason": "Number words are outside this input format."
+      },
+      {
+        "channel": "Result",
+        "reason": "Read both digits together as ten."
+      }
+    ],
+    "predictWhy": "Convert the text to a number before doubling it.",
+    "hint": "Check the cleaned text before calling int. Check whether the resulting number is positive afterward.",
+    "diagnostic": "If a blank entry causes an error, the conversion ran too early. If the entry `\"0\"` is accepted, you checked spelling but skipped the rule about how many items a customer may buy.",
+    "success": "Your function turned valid text into a usable quantity and handled bad input.",
+    "transfer": "A badge reads `\"007\"`. The equipment desk receives the same text as a quantity. What should each system retain?",
+    "answer": "Keep `\"007\"` for the badge and use integer `7` for the quantity. Only the second value is meant for arithmetic.",
+    "reading": [
+      "Foundations of Python Programming · 2",
+      "https://runestone.academy/ns/books/published/fopp/SimplePythonData/toctree.html"
+    ]
+  },
+  "py-match-ticket": {
+    "number": 53,
+    "page": 235,
+    "topic": "Regular expressions",
+    "names": {
+      "python": [
+        "import",
+        "print",
+        "is",
+        "not",
+        "None"
+      ],
+      "chosen": [
+        "code",
+        "match"
+      ],
+      "library": [
+        "re"
+      ]
+    },
+    "review": [
+      16,
+      41,
+      48,
+      52
+    ],
+    "when": "Use a full match to validate a fixed shape. Use a substring search to locate a code inside a longer message.",
+    "before": [
+      "TWO READERS, TWO RULES",
+      "A string containing a pattern is data you give to a second reader, the regular expression engine. In `r\"[A-Z]\"`, Python supplies the text. The pattern reader understands the dash as the range from A through Z."
+    ],
+    "explain": "Python first reads a raw string, marked by `r`. The pattern reader then interprets square brackets as a choice of one character and braces as a repeat count. A successful match returns an object describing the matched text. Comparing that object with `None` produces a Boolean.",
+    "steps": [
+      [
+        "1,3",
+        "Choose rule",
+        "[A-Z][0-9]{2}",
+        "One uppercase letter and two digits"
+      ],
+      [
+        "2-3",
+        "Match",
+        "\"B42\"",
+        "All three characters fit"
+      ],
+      [
+        "4",
+        "Compare",
+        "match is not None",
+        "Displays True"
+      ]
+    ],
+    "fault": "Why does the demo reject `B4` even though it has a letter and a digit?",
+    "repair": "The final group requires two digits. Supply `B04` for this example. Keep the separate challenge lengths in mind.",
+    "method": "`fullmatch(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Two uppercase letters and three digits allow leading zeros."
+      },
+      {
+        "channel": "Result",
+        "reason": "One letter leaves the prefix short."
+      },
+      {
+        "channel": "Result",
+        "reason": "A fourth digit extends beyond the required code."
+      },
+      {
+        "channel": "Result",
+        "reason": "Lowercase letters fail the uppercase range."
+      },
+      {
+        "channel": "Result",
+        "reason": "The upper endpoints of the letter and digit ranges are allowed."
+      },
+      {
+        "channel": "Result",
+        "reason": "A space cannot substitute for the second letter."
+      },
+      {
+        "channel": "Result",
+        "reason": "Full-width digits lie outside the stated ASCII range."
+      },
+      {
+        "channel": "Result",
+        "reason": "The final space counts as an extra character."
+      },
+      {
+        "channel": "Result",
+        "reason": "Only two digits follow the prefix."
+      },
+      {
+        "channel": "Result",
+        "reason": "An extra letter displaces the first digit."
+      },
+      {
+        "channel": "Result",
+        "reason": "A letter cannot appear inside the number."
+      },
+      {
+        "channel": "Result",
+        "reason": "Even a final newline lies outside the pattern."
+      },
+      {
+        "channel": "Result",
+        "reason": "An accented capital falls outside A through Z."
+      },
+      {
+        "channel": "Result",
+        "reason": "The required prefix cannot begin with a number."
+      },
+      {
+        "channel": "Result",
+        "reason": "Leading whitespace invalidates an otherwise well-formed code."
+      }
+    ],
+    "predictWhy": "The first character must be T. Count both digits, including the zero.",
+    "hint": "Put a repetition count right after each bracketed group. Try AB007 and AB0070.",
+    "diagnostic": "If an extra letter slips through, check the boundaries of the match. If only the last digit is constrained, mark the single pattern element immediately before each pair of braces.",
+    "success": "Your check tested the entire ticket code, including the number of letters and digits.",
+    "transfer": "A rack label needs one uppercase letter, a literal hyphen and two ASCII digits. Classify `R-03`, `r-03` and `R-034`.",
+    "answer": "Only `R-03` fits. The lowercase letter fails the first position and the third digit extends beyond the permitted shape.",
+    "reading": [
+      "Python reference · re",
+      "https://docs.python.org/3/library/re.html"
+    ]
+  },
+  "py-unique-orders": {
+    "number": 54,
+    "page": 241,
+    "topic": "Sets and duplicate detection",
+    "names": {
+      "python": [
+        "set",
+        "for",
+        "in",
+        "if",
+        "print"
+      ],
+      "chosen": [
+        "seen",
+        "ticket"
+      ]
+    },
+    "review": [
+      32,
+      48,
+      52,
+      53
+    ],
+    "when": "Choose a set for a yes-or-no membership question. Keep the original list when the order of arrival matters.",
+    "before": [
+      "AN EMPTY COLLECTION",
+      "Empty braces `{}` create a dictionary. Use `set()` for an empty set. Both support membership checks with `in`. For a dictionary that check searches keys, while a set holds only the distinct members themselves."
+    ],
+    "explain": "At the first visit, `seen` is empty. The test asks about earlier visits, so it must happen before the current value is added. Adding the same value again keeps one copy. The sample can report several repeats. A function seeking the first repeat stops at that first success.",
+    "steps": [
+      [
+        "1-3,5",
+        "First 14",
+        "seen is empty",
+        "Store 14 without printing"
+      ],
+      [
+        "2-3,5",
+        "First 15",
+        "seen contains 14",
+        "Add 15 without printing"
+      ],
+      [
+        "2-5",
+        "Second 14",
+        "14 in seen",
+        "Display 14, then the set stays the same"
+      ]
+    ],
+    "fault": "What happens if you add a ticket immediately before asking whether you have seen it?",
+    "repair": "Every ticket now looks repeated. Test membership first and add only after the decision.",
+    "watch": "A set remembers which numbers appeared. To find the earliest repeat, walk the original list in order.",
+    "extra": {
+      "title": "Compare two sets",
+      "prompt": "Who attended both days and who attended only the first day?",
+      "code": "first = {\"Ada\", \"Jo\"}\nsecond = {\"Jo\", \"Kai\"}\nprint(first & second)\nprint(first - second)\nprint(len(first.union(second)))",
+      "output": "{'Jo'}\n{'Ada'}\n3",
+      "reason": "For sets, & keeps the shared members. Subtracting excludes members of the second set. The union contains everyone from either day once. Set order is unspecified, so this example prints only singletons and a count."
+    },
+    "method": "`set(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Nine arrives first, but two repeats first."
+      },
+      {
+        "channel": "Result",
+        "reason": "All arrivals differ, so there is no repeat."
+      },
+      {
+        "channel": "Result",
+        "reason": "No arrivals means no second visit."
+      },
+      {
+        "channel": "Result",
+        "reason": "Text labels obey the same membership rule."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero itself is a valid repeated value."
+      }
+    ],
+    "predictWhy": "Count distinct ticket numbers after the loop.",
+    "hint": "If you stamp a ticket before looking at it, every ticket looks used.",
+    "diagnostic": "If the first item always looks repeated, pause immediately before the check. See whether your program has already added the item it is supposed to be investigating.",
+    "success": "Your set helped you find the first repeated ticket in arrival order.",
+    "transfer": "Scan badge numbers `[4, 9, 9, 4]` for the earliest repeated arrival. What happens on a list containing just `4`?",
+    "answer": "The first repeat is `9` on visit three. A single arrival has no earlier match and gives `None`.",
+    "reading": [
+      "Python reference · datastructures",
+      "https://docs.python.org/3/tutorial/datastructures.html"
+    ]
+  },
+  "py-tallies": {
+    "number": 55,
+    "page": 246,
+    "topic": "Grouping and totaling information",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "print"
+      ],
+      "chosen": [
+        "orders",
+        "counts",
+        "item",
+        "number",
+        "old"
+      ]
+    },
+    "review": [
+      21,
+      31,
+      45,
+      50,
+      52
+    ],
+    "when": "Accumulate by key when each category needs its own running total. A single counter is enough for a grand total.",
+    "before": [
+      "AN EXPRESSION AS A KEY",
+      "In `counts[item]`, Python first finds the current value of `item`. If that value is `\"tea\"`, the lookup uses the key `\"tea\"`. Writing `counts[\"item\"]` instead asks for a fixed four-letter word every time."
+    ],
+    "explain": "Every pass unpacks one pair into two names. The first name chooses a dictionary entry. The second supplies the increase. `get` can supply a starting value without creating an entry. Assignment writes the result. Cleaning the key must precede both the read and the write.",
+    "steps": [
+      [
+        "1-5",
+        "First tea",
+        "0 + 2",
+        "Tea total is 2"
+      ],
+      [
+        "3-5",
+        "Soup",
+        "0 + 1",
+        "Soup total is 1"
+      ],
+      [
+        "3-5",
+        "Second tea",
+        "2 + 1",
+        "Tea total is 3"
+      ],
+      [
+        "6",
+        "Read",
+        "counts[\"tea\"]",
+        "Displays 3"
+      ]
+    ],
+    "fault": "What goes wrong if you clear the dictionary inside the loop?",
+    "repair": "Earlier entries disappear. Create one dictionary before processing the first pair.",
+    "watch": "A dictionary can only have one value under a particular name. Assigning the last quantity alone loses the earlier orders.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Whitespace and case differences must merge into a single key."
+      },
+      {
+        "channel": "Result",
+        "reason": "No orders yield an empty mapping."
+      },
+      {
+        "channel": "Result",
+        "reason": "Separate totals survive an intervening order for another item."
+      },
+      {
+        "channel": "Result",
+        "reason": "Keep the space inside a multiword item name."
+      }
+    ],
+    "predictWhy": "The missing item contributes the starting value you supplied.",
+    "hint": "Put matching names in the same form before reading the old total. Add to it instead of replacing it.",
+    "diagnostic": "If the last order wins, compare the value you read with the quantity you store. If two spellings create separate totals, inspect the exact string used on each side of the assignment.",
+    "success": "Orders with the same cleaned name contributed to a single total.",
+    "transfer": "Combine `(\" Pen \", 2)`, `(\"pen\", 4)` and `(\"Ink\", 1)` into one inventory using lowercase labels.",
+    "answer": "The inventory is `{\"pen\": 6, \"ink\": 1}`. The first two names become identical before either lookup.",
+    "reading": [
+      "Foundations of Python Programming · 11",
+      "https://runestone.academy/ns/books/published/fopp/Dictionaries/toctree.html"
+    ]
+  },
+  "py-count-orders": {
+    "number": 56,
+    "page": 250,
+    "topic": "Specialized collections",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "orders",
+        "counts"
+      ],
+      "library": [
+        "collections",
+        "Counter"
+      ]
+    },
+    "review": [
+      21,
+      32,
+      41,
+      55
+    ],
+    "when": "Use Counter when each occurrence contributes one. Use explicit addition when one record can represent several units.",
+    "before": [
+      "IMPORTING ONE NAME",
+      "With `from collections import Counter`, the part after `from` identifies a module already available with Python. The import makes one name available directly. If you use `import collections`, the corresponding call starts with `collections.Counter`."
+    ],
+    "explain": "The import binds the name `Counter` to a tool supplied by Python. Calling it visits the input once and builds a frequency table. Reading the same key twice returns its full count twice. Looking up an absent key by brackets gives zero here, unlike an ordinary dictionary.",
+    "steps": [
+      [
+        "1-3",
+        "Build",
+        "tea, soup, tea",
+        "Two tea and one soup"
+      ],
+      [
+        "4",
+        "Look up",
+        "\"tea\" then \"water\"",
+        "2 then 0 for the missing name"
+      ],
+      [
+        "4",
+        "Display",
+        "Two separate arguments",
+        "2 0"
+      ]
+    ],
+    "fault": "Why does counting `\"tea\"` give a count of zero for the word `\"tea\"`?",
+    "repair": "The string supplies individual characters. Pass `[\"tea\"]` to count the word as one item.",
+    "watch": "Counting the text tea on its own counts letters. Wrap complete names in a list to count orders.",
+    "method": "`Counter(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A present name and an absent name test two lookup outcomes."
+      },
+      {
+        "channel": "Result",
+        "reason": "Both counts stay zero with no observations."
+      },
+      {
+        "channel": "Result",
+        "reason": "Results follow the request order, even when it differs from input order."
+      },
+      {
+        "channel": "Result",
+        "reason": "A repeated question receives the same answer twice."
+      }
+    ],
+    "predictWhy": "Count only exact matches. A missing name gets zero.",
+    "hint": "Count the whole list before either lookup. Use the names supplied by the caller as your two keys.",
+    "diagnostic": "If your answer includes an unexpected pair or a missing key, separate building the table from answering the two questions. Look up the requested names in the order they were given.",
+    "success": "One tally answered both requests, including an item that never appeared.",
+    "transfer": "Count visits `[\"lab\", \"gym\", \"lab\"]`. Report gym first, then cafe, then lab.",
+    "answer": "The result is `[1, 0, 2]`. The report order follows the questions, and cafe never occurred.",
+    "reading": [
+      "Foundations of Python Programming · 11",
+      "https://runestone.academy/ns/books/published/fopp/Dictionaries/toctree.html"
+    ]
+  },
+  "py-menu-sort": {
+    "number": 57,
+    "page": 254,
+    "topic": "Sorting",
+    "names": {
+      "python": [
+        "sorted",
+        "for",
+        "in",
+        "print"
+      ],
+      "chosen": [
+        "counts",
+        "names",
+        "name"
+      ]
+    },
+    "review": [
+      21,
+      32,
+      36,
+      55
+    ],
+    "when": "Choose sorted when you need a new ordered view. Preserve insertion order if the original sequence tells the story.",
+    "before": [
+      "ORDER AND SPELLING",
+      "Python compares strings from left to right at the first point where they differ. Simple lowercase English words suit this example. Capitals and accents can give surprising orders because the default comparison follows character codes, independent of a dictionary's insertion order."
+    ],
+    "explain": "Iterating over a dictionary supplies its keys. Sorting those keys builds a separate list, leaving the dictionary available for lookups. To order by price or quantity, you would need to specify a different rule. Here the labels themselves decide the order.",
+    "steps": [
+      [
+        "1-2",
+        "Sort",
+        "Keys tea and cake",
+        "names holds cake then tea"
+      ],
+      [
+        "3-4",
+        "First lookup",
+        "counts[\"cake\"]",
+        "Displays cake 1"
+      ],
+      [
+        "3-4",
+        "Next lookup",
+        "counts[\"tea\"]",
+        "Displays tea 3"
+      ]
+    ],
+    "fault": "If you sort the values, can you still use each result as an item name?",
+    "repair": "Sort the keys. The values are quantities and several names can share one quantity.",
+    "watch": "The sorted names have no quantities attached. Use each name to read its count from the dictionary.",
+    "extra": {
+      "title": "Choose the question first",
+      "prompt": "Do you need the count, combined value, smallest value or largest value?",
+      "code": "seats = [5, 2, 5]\nprint(len(seats), sum(seats), min(seats), max(seats))",
+      "output": "3 12 2 5",
+      "reason": "len counts entries. sum adds values. min and max select extremes. On an empty list len and sum give zero. min and max need at least one value or an explicit default."
+    },
+    "method": "`sorted(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Zero stock disappears and the remaining keys are sorted."
+      },
+      {
+        "channel": "Result",
+        "reason": "There are no names to return."
+      },
+      {
+        "channel": "Result",
+        "reason": "Exclude negative counts even though they are nonzero."
+      },
+      {
+        "channel": "Result",
+        "reason": "Alphabetical order differs from insertion order."
+      }
+    ],
+    "predictWhy": "Alphabetical order keeps both copies of a repeated word.",
+    "hint": "Walk the sorted names and check each quantity before appending the name.",
+    "diagnostic": "If an item with zero stock appears, check which values your condition examines. A nonempty name can still point to a zero count. Filter using the count and keep the name.",
+    "success": "The list showed only items with positive counts, in alphabetical order.",
+    "transfer": "Given `{\"van\": 0, \"bus\": 3, \"bike\": 1}`, report the available vehicle names in alphabetical order.",
+    "answer": "Expect `[\"bike\", \"bus\"]`. The quantities determine eligibility, while the letters determine position.",
+    "reading": [
+      "Foundations of Python Programming · 16",
+      "https://runestone.academy/ns/books/published/fopp/Sorting/toctree.html"
+    ]
+  },
+  "py-pennies": {
+    "number": 58,
+    "page": 259,
+    "topic": "Whole numbers and remainders",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "cents",
+        "dollars",
+        "change"
+      ]
+    },
+    "review": [
+      11,
+      12,
+      31,
+      55,
+      56
+    ],
+    "when": "Use whole groups and remainders when every item belongs to a complete group or to the leftover portion.",
+    "before": [
+      "OPERATOR MEANING DEPENDS ON VALUES",
+      "Here `%` sits between two numbers, so it asks for the remainder. In `\"20%\"` it is part of a message. Before interpreting a symbol, identify whether it is inside text and which values surround it."
+    ],
+    "explain": "For positive group sizes and nonnegative counts, `//` gives the complete groups and `%` gives what remains. Both calculations start with the same original amount. Multiply the first result by the group size and add the second result to recover the starting amount.",
+    "steps": [
+      [
+        "1-2",
+        "Group",
+        "235 // 100",
+        "dollars = 2"
+      ],
+      [
+        "3",
+        "Remainder",
+        "235 % 100",
+        "change = 35"
+      ],
+      [
+        "4",
+        "Check",
+        "2 × 100 + 35 equals 235",
+        "Displays 2 35"
+      ]
+    ],
+    "fault": "A colleague divides the whole-dollar answer by 100 again to obtain cents. What was lost?",
+    "repair": "The whole-dollar result already discarded the remainder. Take the remainder from the original amount.",
+    "watch": "One slash gives ordinary division. Two slashes give the number of complete groups here.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "One full group leaves nine cents."
+      },
+      {
+        "channel": "Result",
+        "reason": "Just below one dollar there is no complete group."
+      },
+      {
+        "channel": "Result",
+        "reason": "An exact dollar has no leftover cents."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero produces zero for both components."
+      },
+      {
+        "channel": "Result",
+        "reason": "A larger amount exercises several groups and a two-digit remainder."
+      }
+    ],
+    "predictWhy": "Take out the complete hundreds, then count what remains.",
+    "hint": "Try 99, 100 and 101 on paper. One answer counts bundles, the other counts loose coins.",
+    "diagnostic": "If you see a fractional dollar value, inspect the division operator. If you see 100 or more leftover cents, check which quantity is being divided by which.",
+    "success": "Your calculation split the price into whole dollars and leftover cents.",
+    "transfer": "Pack 53 pencils in boxes of 12. Return the number of full boxes and the number of loose pencils. Repeat with 48.",
+    "answer": "The answers are `[4, 5]` and `[4, 0]`. An exact fit has no remainder.",
+    "reading": [
+      "Foundations of Python Programming · 2",
+      "https://runestone.academy/ns/books/published/fopp/SimplePythonData/toctree.html"
+    ]
+  },
+  "py-exact-money": {
+    "number": 59,
+    "page": 263,
+    "topic": "Decimal arithmetic",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "paid"
+      ],
+      "library": [
+        "decimal",
+        "Decimal"
+      ]
+    },
+    "review": [
+      10,
+      11,
+      41,
+      52,
+      58
+    ],
+    "when": "Use Decimal with decimal text when exact base-ten quantities are part of the rule. Integer minor units also work when every value uses the same fixed scale.",
+    "before": [
+      "THE SOURCE OF PRECISION",
+      "A float stores numbers using powers of two. A half has an exact representation in that system. A tenth requires an approximation, much as writing one third with a finite number of decimal places requires an approximation."
+    ],
+    "explain": "A decimal point in ordinary numeric code usually produces a binary float. Some fractions have only a nearby binary representation. Quoted digits preserve the original spelling until Decimal reads them. The arithmetic then follows the decimal context, including its precision limit.",
+    "steps": [
+      [
+        "2",
+        "Float sum",
+        "0.1 + 0.2",
+        "Approximately 0.30000000000000004"
+      ],
+      [
+        "2",
+        "Compare",
+        "Float sum == 0.3",
+        "Displays False"
+      ],
+      [
+        "3",
+        "Decimal sum",
+        "0.10 plus 0.20 as decimal text",
+        "paid holds Decimal(\"0.30\")"
+      ],
+      [
+        "4",
+        "Compare",
+        "paid == Decimal(\"0.30\")",
+        "Displays True"
+      ]
+    ],
+    "fault": "Why might `Decimal(0.1)` still contain unexpected digits?",
+    "repair": "Python evaluates the float first. Construct the decimal from `\"0.1\"` to preserve the supplied decimal digits.",
+    "watch": "Decimal(0.1) receives an already rounded binary number. Keep the quotes around a price you write directly in code.",
+    "method": "`Decimal(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The classic tenths sum should balance exactly."
+      },
+      {
+        "channel": "Result",
+        "reason": "A one-cent shortfall is significant."
+      },
+      {
+        "channel": "Result",
+        "reason": "Equivalent values can have different numbers of displayed places."
+      },
+      {
+        "channel": "Result",
+        "reason": "Amounts below one cent still count before rounding."
+      },
+      {
+        "channel": "Result",
+        "reason": "A large whole part must not erase the final cent."
+      }
+    ],
+    "predictWhy": "Multiply a dollar and a quarter by three using the digits inside the quotes.",
+    "hint": "Joining two strings would put the digits side by side. Convert all three amounts before comparing.",
+    "diagnostic": "If a balanced payment fails, trace the first conversion. Converting a float to Decimal later preserves the float's approximation. Start again from the supplied strings and inspect all three operands.",
+    "success": "The payment check compared decimal amounts directly from their written prices.",
+    "transfer": "Two containers record `\"0.10\"` and `\"0.70\"` liters. Compare their exact sum with `\"0.80\"` and then `\"0.81\"`.",
+    "answer": "The comparisons give `True` then `False`. Each value starts from decimal text and the difference in the second check is one hundredth.",
+    "reading": [
+      "Python reference · decimal",
+      "https://docs.python.org/3/library/decimal.html"
+    ]
+  },
+  "py-round-money": {
+    "number": 60,
+    "page": 267,
+    "topic": "Precision and rounding",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "cost",
+        "cent"
+      ],
+      "library": [
+        "decimal",
+        "Decimal",
+        "ROUND_HALF_UP"
+      ]
+    },
+    "review": [
+      11,
+      41,
+      59
+    ],
+    "when": "Apply the rounding rule at the stage specified by the business. Rounding each line and rounding the grand total can produce different bills.",
+    "before": [
+      "NAMES IN A CALL",
+      "In `rounding=ROUND_HALF_UP`, the left side names an option the method accepts. The right side names a value brought in by the import. The equals sign here supplies an argument for this call. It does not create a separate variable called rounding."
+    ],
+    "explain": "The multiplication in the example produces 0.015. The argument `Decimal(\"0.01\")` supplies a two-place scale. The named argument sets the tie rule for this operation. Converting the resulting decimal to text preserves the two displayed places.",
+    "steps": [
+      [
+        "2",
+        "Multiply",
+        "Decimal(\"0.005\") times 3",
+        "Exact cost 0.015"
+      ],
+      [
+        "3",
+        "Choose scale",
+        "Decimal(\"0.01\")",
+        "Two places after the decimal point"
+      ],
+      [
+        "4",
+        "Apply tie rule",
+        "ROUND_HALF_UP",
+        "Displays 0.02"
+      ]
+    ],
+    "fault": "What if you round a half-cent rate up before multiplying by three?",
+    "repair": "That gives three cents. Multiply to 0.015 first, then round once to get two cents.",
+    "watch": "Changing the number of digits shown cannot tell you whether the underlying calculation followed the shop’s tie rule.",
+    "method": "`quantize(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Three half cents show why rounding belongs at the end."
+      },
+      {
+        "channel": "Result",
+        "reason": "An exact half cent tests the specified tie direction."
+      },
+      {
+        "channel": "Result",
+        "reason": "A whole-dollar total must retain both decimal places."
+      },
+      {
+        "channel": "Result",
+        "reason": "Small fractions can accumulate into a billable cent."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero items should still produce properly formatted zero."
+      }
+    ],
+    "predictWhy": "The third digit after the point is five. Apply the shop’s tie rule.",
+    "hint": "Apply quantize to total. Give it a cent and the named rounding rule before passing the result to str.",
+    "diagnostic": "If the bill is a cent high, write down the unrounded extension of the rate first. Compare it with three separately rounded rates. Check the returned type as well as the digits.",
+    "success": "Your calculation rounded the complete charge once, including halfway amounts.",
+    "transfer": "A print shop bills five labels at `\"0.005\"` dollars each. Round the total once to cents using half-up rounding.",
+    "answer": "The text is `\"0.03\"`. The exact charge of 0.025 is halfway between two cents and three cents.",
+    "reading": [
+      "Python reference · decimal",
+      "https://docs.python.org/3/library/decimal.html"
+    ]
+  },
+  "py-price-tag": {
+    "number": 61,
+    "page": 271,
+    "topic": "Formatting prices",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "amount",
+        "dollars",
+        "coins",
+        "label"
+      ]
+    },
+    "review": [
+      7,
+      13,
+      58,
+      60
+    ],
+    "when": "Use a format specification when a value must appear in a particular shape. Keep the original integer available for later arithmetic.",
+    "before": [
+      "INSIDE AN F-STRING",
+      "The letter `f` just before a quote marks a formatted string. If `n` holds 3, `f\"Box {n + 1}\"` produces `\"Box 4\"`. Expressions inside braces run first. The surrounding text stays where you placed it."
+    ],
+    "explain": "Inside the quoted template, the dollar sign and decimal point are literal text. Inside braces, the expression comes before the colon. In `02d`, zero requests zero padding, 2 is the minimum width and d requests a decimal integer. Width does not truncate a larger value.",
+    "steps": [
+      [
+        "1-2",
+        "Whole part",
+        "205 // 100",
+        "dollars = 2"
+      ],
+      [
+        "3",
+        "Fractional part",
+        "205 % 100",
+        "coins = 5"
+      ],
+      [
+        "4",
+        "Format",
+        "coins with 02d",
+        "The field becomes 05"
+      ],
+      [
+        "4-5",
+        "Combine",
+        "Dollar sign, 2, point, 05",
+        "Displays $2.05"
+      ]
+    ],
+    "fault": "Why does a value of five appear as `5` when the format says `2d`?",
+    "repair": "Width alone adds space. Use a leading zero in the specification for a two-digit field like `05`.",
+    "watch": "Without the `f` at the start, the braces and names appear in the message.",
+    "method": "an f-string",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Three cents require a leading zero."
+      },
+      {
+        "channel": "Result",
+        "reason": "Even zero needs a dollar field and two cents digits."
+      },
+      {
+        "channel": "Result",
+        "reason": "A single-digit amount has zero whole dollars."
+      },
+      {
+        "channel": "Result",
+        "reason": "Three whole-dollar digits must remain intact."
+      }
+    ],
+    "predictWhy": "Keep the space inside the message. Give the number two positions.",
+    "hint": "Look at an amount ending in three cents. Which value needs a width of two?",
+    "diagnostic": "If five cents appears as fifty cents, inspect the part after the point. The final field should occupy two places even when its integer value takes one digit.",
+    "success": "Your price always had two digits for cents, even for a five-cent purchase.",
+    "transfer": "Display elapsed time for 125 seconds as minutes and seconds, padding only the seconds. Repeat for 60.",
+    "answer": "Expect `2:05` and `1:00`. Divide by 60 and apply the two-place display rule to the remainder.",
+    "reading": [
+      "Foundations of Python Programming · 9",
+      "https://runestone.academy/ns/books/published/fopp/TransformingSequences/toctree.html"
+    ]
+  },
+  "py-receipt-lines": {
+    "number": 62,
+    "page": 275,
+    "topic": "Joining lines of text",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "lines",
+        "receipt"
+      ]
+    },
+    "review": [
+      8,
+      22,
+      32,
+      57,
+      61
+    ],
+    "when": "Use join when a separator belongs only between finished pieces. Add a final newline separately when a file format explicitly requires one.",
+    "before": [
+      "CHARACTERS AND ESCAPES",
+      "In Python source, the two characters backslash and n inside `\"\\\\n\"` represent one line break. The spelling `\"/n\"` uses a forward slash and remains two visible characters. Inspect the output area for a real change of line."
+    ],
+    "explain": "The quoted separator owns the method. The list supplies the pieces. The escape `\\\\n` stands for one newline character in the resulting text. With two pieces there is one separator. With one piece there are none. Joining an empty list produces empty text.",
+    "steps": [
+      [
+        "1",
+        "Collect",
+        "Two finished strings",
+        "Tea comes before Pie"
+      ],
+      [
+        "2",
+        "Join",
+        "One newline in the gap",
+        "One string with two lines"
+      ],
+      [
+        "3",
+        "Display",
+        "receipt",
+        "Tea $2.00\\nPie $3.00"
+      ]
+    ],
+    "fault": "A receipt contains a visible letter n between items. Where should you look?",
+    "repair": "Check the separator. Use the escaped newline `\"\\\\n\"` instead of the literal letter `\"n\"`.",
+    "watch": "All the pieces must be text. An f-string can turn each quantity into part of its line before you join the list.",
+    "method": "`join(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Alphabetical order and a single internal newline both matter."
+      },
+      {
+        "channel": "Result",
+        "reason": "One item requires no separator."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty sequence joins into empty text."
+      },
+      {
+        "channel": "Result",
+        "reason": "Preserve the internal name space and a two-digit quantity."
+      }
+    ],
+    "predictWhy": "Put the dash between neighboring pieces only.",
+    "hint": "Sort the names first. The join method belongs to the text you want between two lines.",
+    "diagnostic": "If the result ends with an extra blank line, inspect each piece before joining. A line break already attached to a piece remains present when the separator is added.",
+    "success": "The kitchen received one ordered block of text with a line for each item.",
+    "transfer": "Join the labels `A`, `B` and `C` with a slash. Predict the result when only `A` remains.",
+    "answer": "The results are `A/B/C` and `A`. Separators fill the gaps between pieces.",
+    "reading": [
+      "Foundations of Python Programming · 9",
+      "https://runestone.academy/ns/books/published/fopp/TransformingSequences/toctree.html"
+    ]
+  },
+  "py-checkout": {
+    "number": 63,
+    "page": 279,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "for",
+        "in",
+        "sorted",
+        "print"
+      ],
+      "chosen": [
+        "line",
+        "name",
+        "number",
+        "cost",
+        "counts",
+        "prices",
+        "lines",
+        "item"
+      ]
+    },
+    "review": [
+      31,
+      45,
+      50,
+      55,
+      57,
+      58,
+      61,
+      62
+    ],
+    "when": "Separate collection, arithmetic and presentation when a report needs both line totals and a final total. Each stage then has an answer you can check.",
+    "before": [
+      "ONE ARGUMENT AT A TIME",
+      "The expression `line(item, counts[item], prices[item])` supplies three arguments. Read one matching name, find its quantity and then its unit price. The function receives those three resulting values in that order. The dictionaries themselves remain outside it."
+    ],
+    "explain": "The helper receives one name, its combined quantity and the price of one unit. Both dictionaries use the same cleaned key. Evaluate the two lookups before the call, calculate the line in cents and add that numeric amount to the running total. Format the line only after the amount is known.",
+    "steps": [
+      [
+        "3-6",
+        "Order",
+        "sorted(counts)",
+        "bun then tea"
+      ],
+      [
+        "6-7,1-2",
+        "First line",
+        "1 × 80",
+        "Appends bun x1 80 cents"
+      ],
+      [
+        "6-7,1-2",
+        "Second line",
+        "2 × 75",
+        "Appends tea x2 150 cents"
+      ],
+      [
+        "8",
+        "Join",
+        "One newline between pieces",
+        "Two lines in alphabetical order"
+      ]
+    ],
+    "fault": "If two tea lines appear after spelling changes, which stage needs repair?",
+    "repair": "Normalize and group names before looking up prices or formatting any line.",
+    "watch": "If you turn cents into a label too early, adding two labels joins the words. Keep a separate numeric total.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Different spellings combine before line pricing and sorting."
+      },
+      {
+        "channel": "Result",
+        "reason": "Even an empty basket needs the zero total line."
+      },
+      {
+        "channel": "Result",
+        "reason": "Single-digit cents require padding on both lines."
+      },
+      {
+        "channel": "Result",
+        "reason": "A free item is listed without increasing the total."
+      }
+    ],
+    "predictWhy": "Multiply each price by that item’s count, then add the two costs.",
+    "hint": "Reuse the ideas from combine, price and kitchen. First get one line right, then add the repeated items and total.",
+    "diagnostic": "If quantities look correct but the total is high, inspect how many times you charge each grouped item. If the empty case has no total, locate the step that adds the final line relative to the loop.",
+    "success": "Your receipt combined repeated orders, calculated prices and showed the total.",
+    "transfer": "A booth sells two maps at 125 cents each and one badge at 50 cents. State the ordered lines and total using the receipt convention.",
+    "answer": "The lines are `badge x1 $0.50`, `map x2 $2.50`, then `Total $3.00`. Each grouped quantity contributes exactly once.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  }
+}

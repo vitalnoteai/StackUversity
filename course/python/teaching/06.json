@@ -1,0 +1,1473 @@
+{
+  "py-trace-bill": {
+    "number": 78,
+    "page": 347,
+    "topic": "Tracing calculations",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "count",
+        "price",
+        "fee",
+        "items",
+        "total"
+      ]
+    },
+    "review": [
+      11,
+      12,
+      24,
+      63,
+      77
+    ],
+    "when": "Trace intermediate values when several formulas could explain the same bad answer. Leave only the requested result in the final program.",
+    "before": [
+      "PRINTED EVIDENCE",
+      "A temporary display such as `print(\"Items\", items)` labels a value at a particular moment. The first argument stays literal and the second is looked up. The display can be removed without removing the calculation that produced the value."
+    ],
+    "explain": "Calculate the item subtotal by hand first. For three items at 200 cents, the intermediate value must be 600. The fee belongs to the box and enters once, after multiplication. A zero-item case exercises a separate rule about whether a box exists.",
+    "steps": [
+      [
+        "1-3",
+        "Inputs",
+        "3 items at 200 each",
+        "Fee is 50 per box"
+      ],
+      [
+        "4-5",
+        "Subtotal",
+        "3 × 200",
+        "Displays Items 600"
+      ],
+      [
+        "6-7",
+        "Add fee",
+        "600 + 50",
+        "Displays Total 650"
+      ]
+    ],
+    "fault": "A fee appears three times for three items. Which two values should you compare?",
+    "repair": "Compare the subtotal with the final charge. Add the fee once after multiplying count by price.",
+    "watch": "A correct total for one item does not prove the fee was charged just once. Test with several items too.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Three items share one fee."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty box incurs no charge."
+      },
+      {
+        "channel": "Result",
+        "reason": "A zero fee leaves the item cost unchanged."
+      },
+      {
+        "channel": "Result",
+        "reason": "Ten items reveal a fee applied per item."
+      }
+    ],
+    "predictWhy": "Predict what this code actually does, even when its rule looks wrong.",
+    "hint": "Compare two and three items with a fixed fee. Which part should change? Handle an empty box first.",
+    "diagnostic": "A correct bill for one item can hide a repeated fee. Compare one item and two items at the same price. Their difference should be the price of one item. Check where the fee enters the calculation.",
+    "success": "A nonempty box paid the fee once. An empty box cost nothing.",
+    "transfer": "A printer charges 12 cents per page and 30 cents once for a nonempty job. Find the cost for zero, one and four pages.",
+    "answer": "Expect 0, 42 and 78 cents. Four pages cost 48 before the single job fee.",
+    "reading": [
+      "Foundations of Python Programming · 3",
+      "https://runestone.academy/ns/books/published/fopp/Debugging/toctree.html"
+    ]
+  },
+  "py-boundary": {
+    "number": 79,
+    "page": 351,
+    "topic": "Testing boundary cases",
+    "names": {
+      "python": [
+        "def",
+        "if",
+        "return",
+        "for",
+        "in",
+        "print"
+      ],
+      "chosen": [
+        "postage",
+        "amount"
+      ]
+    },
+    "review": [
+      16,
+      19,
+      37,
+      78
+    ],
+    "when": "Choose cases on both sides of a boundary and directly on it when a single comparison determines the result.",
+    "before": [
+      "INPUTS AND OUTCOMES",
+      "The number used to test a rule and the number expected back have separate jobs. A purchase of 499 cents can have a fee of 50. When you choose neighboring test inputs, change the purchase amount and keep the policy fixed."
+    ],
+    "explain": "The input unit here is one cent, so the nearest representable neighbors differ by one. Write the expected decision at the exact limit before looking at the operator. An inclusive cutoff accepts the tie. The list in the example preserves the order of your observations.",
+    "steps": [
+      [
+        "5-6,2,4",
+        "Below",
+        "499 >= 500 is false",
+        "Displays 499 50"
+      ],
+      [
+        "5-6,2-3",
+        "Tie",
+        "500 >= 500 is true",
+        "Displays 500 0"
+      ],
+      [
+        "5-6,2-3",
+        "Above",
+        "501 >= 500 is true",
+        "Displays 501 0"
+      ]
+    ],
+    "fault": "Why do 498, 499 and 500 make a weak test of the 500 cutoff?",
+    "repair": "They never cross above it. Center the supplied limit between its two neighboring values.",
+    "watch": "A test using the same comparison as the faulty program can repeat its mistake. Decide the expected outcome from the sign.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Use the nearest whole cent on each side."
+      },
+      {
+        "channel": "Result",
+        "reason": "A changed cutoff catches fixed sample values."
+      },
+      {
+        "channel": "Result",
+        "reason": "The lower neighbor of one is exactly zero."
+      }
+    ],
+    "predictWhy": "Which numbers include the threshold itself?",
+    "hint": "Describe each neighbor as a change to the limit. Avoid tying the answer to a particular sign.",
+    "diagnostic": "If your cases work only for the example shop, inspect which number is supplied by the caller. Change the limit and check that all three values move together.",
+    "success": "Your three test amounts covered the limit and one cent on either side.",
+    "transfer": "A storage quota allows up to and including 20 files. Identify three consecutive test inputs and expected decisions.",
+    "answer": "Use 19, 20 and 21. The first two are allowed and only 21 exceeds the quota.",
+    "reading": [
+      "Foundations of Python Programming · 18",
+      "https://runestone.academy/ns/books/published/fopp/TestCases/toctree.html"
+    ]
+  },
+  "py-last-frame": {
+    "number": 80,
+    "page": 355,
+    "topic": "Reading error tracebacks",
+    "names": {
+      "python": [
+        "import",
+        "def",
+        "return",
+        "int",
+        "try",
+        "except",
+        "ValueError",
+        "as",
+        "__traceback__",
+        "print"
+      ],
+      "chosen": [
+        "count",
+        "text",
+        "receipt",
+        "frames"
+      ],
+      "library": [
+        "traceback"
+      ],
+      "provided": [
+        "error"
+      ]
+    },
+    "review": [
+      23,
+      70,
+      78,
+      79
+    ],
+    "when": "Read the traceback when the visible request and the operation that failed live in different functions. Look at both the failing call and the value its caller supplied.",
+    "before": [
+      "AN EXCEPTION AND ITS HISTORY",
+      "The name after `as` refers to the caught error while its handler runs. The special attribute `__traceback__` holds information about the calls in progress when the error occurred. Keep both pairs of underscores in that spelling."
+    ],
+    "explain": "Each active call contributes a frame. The traceback records the path to the failure. In the extracted list, position `-1` is the deepest recorded frame and `-2` is the one immediately before it. A frame's name identifies the executing function.",
+    "steps": [
+      [
+        "8,5-6",
+        "Call",
+        "receipt(\"two\")",
+        "Calls count with text"
+      ],
+      [
+        "3-4",
+        "Convert",
+        "int(\"two\")",
+        "Raises ValueError"
+      ],
+      [
+        "9-10",
+        "Handle",
+        "Extract the traceback frames",
+        "The last frame is the failing helper"
+      ],
+      [
+        "11",
+        "Display",
+        "frames[-1].name",
+        "count"
+      ]
+    ],
+    "fault": "What does picking the first frame reveal when an extra wrapper calls the program?",
+    "repair": "It identifies the outer entry. Read the innermost two frames to isolate the direct connection.",
+    "watch": "Frame zero is where this chain began. The failing helper can be many calls deeper.",
+    "method": "`extract_tb(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The bill passes the bad input into price."
+      },
+      {
+        "channel": "Result",
+        "reason": "A different call chain should yield different names."
+      },
+      {
+        "channel": "Result",
+        "reason": "Return the caller before the failing stock helper."
+      }
+    ],
+    "predictWhy": "Start at the last name and take one step back.",
+    "hint": "Read .name on the last two frames. Put the caller at position zero of the answer.",
+    "diagnostic": "If your pair contains the top-level launcher, try a chain with an extra wrapper. Starting at the outer end makes the result depend on the number of callers. Count from the failure back toward its caller.",
+    "success": "You located the call where the error started, even when other functions called it.",
+    "transfer": "A report calls `read`, which calls `parse`, which calls `to_number`. Conversion fails inside `to_number`. Give the final two frame names in call order.",
+    "answer": "`[\"parse\", \"to_number\"]`. The direct caller comes before the helper that failed.",
+    "reading": [
+      "Foundations of Python Programming · 19",
+      "https://runestone.academy/ns/books/published/fopp/Exceptions/toctree.html"
+    ]
+  },
+  "py-pause-debug": {
+    "number": 81,
+    "page": 359,
+    "topic": "Interactive debugging",
+    "names": {
+      "python": [
+        "def",
+        "breakpoint",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "bill",
+        "count",
+        "total"
+      ]
+    },
+    "review": [
+      25,
+      78,
+      79,
+      80
+    ],
+    "when": "Pause when you need to inspect several values at one precise point. For repeated automatic checks, capture the rule as a test.",
+    "before": [
+      "THE PAUSED FRAME",
+      "A frame holds the names and current execution position for one call. At a breakpoint, inspect the current call's local values before continuing. In the desktop debugger `p total` displays the value and `continue` resumes the program."
+    ],
+    "explain": "A breakpoint stops at the current stage of execution. The local name `total` should already hold the subtotal. Continuing resumes the remaining instructions. The course preview inspects the paused variable automatically. A desktop debugger lets you inspect it yourself.",
+    "steps": [
+      [
+        "7,1-2",
+        "Calculate",
+        "4 × 25",
+        "total = 100"
+      ],
+      [
+        "3",
+        "Pause",
+        "The lab inspects total",
+        "Displays Paused 100"
+      ],
+      [
+        "4-5,7",
+        "Continue",
+        "100 + 10",
+        "Returns 110 to print"
+      ]
+    ],
+    "fault": "A pause shows the final bill. Where should the breakpoint be?",
+    "repair": "Place it after the subtotal exists and before adding the fee. Continue once to finish.",
+    "watch": "Pausing before assigning total gives the debugger nothing to inspect. Pausing after the fee hides the intermediate value.",
+    "method": "`breakpoint(…)`",
+    "environment": "The preview automatically inspects total at the pause. On desktop, inspect the variable yourself.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Observe 300 before the single fee adds 15."
+      },
+      {
+        "channel": "Result",
+        "reason": "One item still has an observable subtotal of 20."
+      },
+      {
+        "channel": "Result",
+        "reason": "The intermediate product is 84 before adding nine."
+      }
+    ],
+    "predictWhy": "The lab asks for total before the next line runs. Then the program displays the new value.",
+    "hint": "Use two separate calculations. Put the pause between them so the fee cannot be part of the inspected amount.",
+    "diagnostic": "If your final bill passes but the pause fails, the grader observed a different moment. Identify the last assignment before the breakpoint. The fee must still be absent from total there.",
+    "success": "The pause showed the item total before the fee went on the bill.",
+    "transfer": "For five tickets at 24 cents and one 15-cent charge, what should you see at the pause and after continuing?",
+    "answer": "The pause shows 120. Continuing adds the charge once, so the function returns 135.",
+    "reading": [
+      "Python reference · pdb",
+      "https://docs.python.org/3/library/pdb.html"
+    ]
+  },
+  "py-assert-bill": {
+    "number": 82,
+    "page": 363,
+    "topic": "Assertions",
+    "names": {
+      "python": [
+        "try",
+        "assert",
+        "print",
+        "except",
+        "AssertionError"
+      ],
+      "chosen": [
+        "actual"
+      ]
+    },
+    "review": [
+      16,
+      70,
+      78,
+      79,
+      80,
+      81
+    ],
+    "when": "Use an assertion in a check that should expose a broken assumption. Use an explicit decision for input validation that must run in every configuration.",
+    "before": [
+      "WHAT A SUCCESSFUL CHECK RETURNS",
+      "A function can do useful work without writing a return statement. When execution reaches the end, the caller receives `None`. A failed assertion takes a different path, leaving the function by raising an exception before it reaches that end."
+    ],
+    "explain": "With assertions enabled, Python evaluates the condition following `assert`. A true result lets execution proceed. A false result raises `AssertionError`. The example catches it to display a lesson message. The challenge expects the caller to receive the error itself.",
+    "steps": [
+      [
+        "1",
+        "Start",
+        "actual = 650",
+        "Enter the checked block"
+      ],
+      [
+        "2-3",
+        "Compare",
+        "650 == 650",
+        "The assertion succeeds"
+      ],
+      [
+        "4",
+        "Next line",
+        "No exception occurred",
+        "Displays Matches"
+      ]
+    ],
+    "fault": "The check returns False for an incorrect value. Why does the test still fail?",
+    "repair": "The caller expects an exception on disagreement. Assert equality and let a failed assertion propagate.",
+    "watch": "Keep assertions in tests. For an input rule that must always protect a real customer, use an explicit decision. Python can run with assertions switched off.",
+    "method": "assert",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The exact expected value completes without a return statement."
+      },
+      {
+        "channel": "Raise",
+        "reason": "An overcharge must raise a failure."
+      },
+      {
+        "channel": "Raise",
+        "reason": "One cent too little must also fail."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Zero cannot bypass the comparison."
+      }
+    ],
+    "predictWhy": "The sum is seven. Follow the failed check to its handler.",
+    "hint": "Checking that a price is positive still lets an overcharge through. Compare it with the exact known bill.",
+    "diagnostic": "If an incorrect value looks like a successful test, inspect whether your code swallowed the assertion. Let the exception leave the checking function, then run the exact expected value to confirm normal completion.",
+    "success": "Your assertion accepted the correct price and flagged the wrong ones.",
+    "transfer": "A calibration test requires exactly 40 units. State what happens when a checking function with only the assertion receives 40 and then 39.",
+    "answer": "At 40 the function finishes and returns `None`. At 39 it raises `AssertionError` with assertions enabled.",
+    "reading": [
+      "Foundations of Python Programming · 18",
+      "https://runestone.academy/ns/books/published/fopp/TestCases/toctree.html"
+    ]
+  },
+  "py-table-check": {
+    "number": 83,
+    "page": 367,
+    "topic": "Testing multiple scenarios",
+    "names": {
+      "python": [
+        "def",
+        "if",
+        "return",
+        "for",
+        "in",
+        "assert",
+        "print",
+        "len"
+      ],
+      "chosen": [
+        "fee",
+        "n",
+        "cases",
+        "amount",
+        "expected"
+      ]
+    },
+    "review": [
+      50,
+      55,
+      79,
+      82
+    ],
+    "when": "Put examples in a table when the same rule should hold across many inputs. Use independently calculated expected values so the table can reveal a broken formula.",
+    "before": [
+      "THE ASSERTION MESSAGE",
+      "In `assert answer == expected, \"Check this case\"`, the expression before the comma is the check. The expression after it supplies information if the check fails. That second part can include the specific input in a formatted string."
+    ],
+    "explain": "Each loop pass assigns one pair to two names. The calculation produces the observed result. Equality compares it with the stored expectation. A failure stops the loop and identifies the case. A success count belongs after the last assertion.",
+    "steps": [
+      [
+        "6-7,2,4",
+        "Below cutoff",
+        "fee(499) compared with 50",
+        "First check passes"
+      ],
+      [
+        "6-7,2-3",
+        "At cutoff",
+        "fee(500) compared with 0",
+        "Second check passes"
+      ],
+      [
+        "6-7,2-3",
+        "Above cutoff",
+        "fee(501) compared with 0",
+        "Third check passes"
+      ],
+      [
+        "8",
+        "Finish",
+        "len(cases) is 3",
+        "Displays Passed 3"
+      ]
+    ],
+    "fault": "What if your checker returns immediately after the first successful example?",
+    "repair": "Later failures are invisible. Return the count after the loop has completed.",
+    "watch": "A smaller number of passing checks can mean that an important example disappeared.",
+    "method": "assert, a for loop",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Both products match, so two examples complete."
+      },
+      {
+        "channel": "Result",
+        "reason": "No examples should yield a count of zero."
+      },
+      {
+        "channel": "Raise",
+        "reason": "The incorrect second row must still be tested."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A one-cent discrepancy must fail even in the only row."
+      }
+    ],
+    "predictWhy": "Both comparisons match. Only the final line prints.",
+    "hint": "A return during the first visit can hide a bad second example. Empty rows should return zero.",
+    "diagnostic": "If a bad pair at the end escapes detection, locate the first return. Check whether it ends the function immediately after the first passing example. Include an empty table when you retry.",
+    "success": "Your loop checked each price against the quantity on that same row.",
+    "transfer": "A stamp costs 4 cents. Test `[(1, 4), (2, 8), (3, 11)]`. Identify the first failure and predict the count after correcting it.",
+    "answer": "The third pair fails because three stamps cost 12. Replacing 11 with 12 allows all three cases to pass.",
+    "reading": [
+      "Foundations of Python Programming · 18",
+      "https://runestone.academy/ns/books/published/fopp/TestCases/toctree.html"
+    ]
+  },
+  "py-raise-error": {
+    "number": 84,
+    "page": 371,
+    "topic": "Rejecting invalid information",
+    "names": {
+      "python": [
+        "def",
+        "if",
+        "raise",
+        "ValueError",
+        "return",
+        "try",
+        "print",
+        "except",
+        "as"
+      ],
+      "chosen": [
+        "cost",
+        "n"
+      ]
+    },
+    "review": [
+      38,
+      52,
+      70,
+      82
+    ],
+    "when": "Raise an exception when the supplied value violates a rule and there is no valid ordinary result. Reserve zero for a valid calculation that costs nothing.",
+    "before": [
+      "AN EXCEPTION INSTANCE",
+      "The built-in name `ValueError` identifies a kind of failure. Parentheses create a particular error carrying your message. The keyword `raise` initiates the failure. Constructing an error object alone would leave ordinary execution running."
+    ],
+    "explain": "Python builds a ValueError object with the supplied message. `raise` interrupts the normal return path and transfers control to a matching handler. The handler can name the error with `as`. The caller chooses how to present it.",
+    "steps": [
+      [
+        "6,1-2",
+        "Call",
+        "cost(0)",
+        "0 < 1 is true"
+      ],
+      [
+        "3",
+        "Raise",
+        "ValueError",
+        "Return and outer result display are skipped"
+      ],
+      [
+        "7-8",
+        "Handle",
+        "Caught error's message",
+        "Displays Enter at least one item"
+      ]
+    ],
+    "fault": "An invalid input returns an error string. What will an exception handler do?",
+    "repair": "It will never run. Raise the specified exception to enter that handling path.",
+    "watch": "Returning an error message would give the caller ordinary text. Raising an error sends the call down a separate path.",
+    "method": "raise",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "One cent below the cutoff still costs 50."
+      },
+      {
+        "channel": "Result",
+        "reason": "The exact cutoff qualifies for free shipping."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero is valid and below the cutoff."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A negative amount raises the specified error with its required message."
+      },
+      {
+        "channel": "Result",
+        "reason": "Amounts above the cutoff remain free."
+      }
+    ],
+    "predictWhy": "The handler displays the message carried by the exception.",
+    "hint": "Reject a negative amount before checking the free-delivery rule. Let the lab catch the error.",
+    "diagnostic": "If a negative amount receives a normal fee, trace which test sees the number first. Deal with values outside the allowed range before classifying valid ones. Check the exact error wording separately.",
+    "success": "The rule returned the right fees and refused a negative amount with the requested message.",
+    "transfer": "A ticket policy rejects negative ages, admits ages under six free and charges everyone else 5. Give the outcomes for -1, 0 and 6.",
+    "answer": "Expect a ValueError, then 0 and 5. An invalid age and a free ticket need different signals.",
+    "reading": [
+      "Foundations of Python Programming · 19",
+      "https://runestone.academy/ns/books/published/fopp/Exceptions/toctree.html"
+    ]
+  },
+  "py-log-visit": {
+    "number": 85,
+    "page": 375,
+    "topic": "Logging program activity",
+    "names": {
+      "python": [
+        "import",
+        "False",
+        "if",
+        "else"
+      ],
+      "chosen": [
+        "log",
+        "missing"
+      ],
+      "library": [
+        "logging",
+        "sys"
+      ],
+      "provided": [
+        "log"
+      ]
+    },
+    "review": [
+      41,
+      70,
+      78,
+      84
+    ],
+    "when": "Use a logger when the consumer needs severity and routing as well as text. Return ordinary data separately so other code can keep working.",
+    "before": [
+      "WHERE A LOG GOES",
+      "The logger chooses which events to emit. Its handler sends them somewhere. `sys.stdout` is the standard destination for ordinary printed text. The example chooses that destination for its handler, so you can see the messages in the lab."
+    ],
+    "explain": "In a condition, integer zero counts as false. A positive count counts as true. The logger's level determines which events can pass, and a handler directs accepted events to a destination. The demonstration sends them to the output stream and prevents forwarding to a parent logger.",
+    "steps": [
+      [
+        "1-6",
+        "Configure",
+        "INFO level and standard output",
+        "The handler accepts warnings"
+      ],
+      [
+        "7-8",
+        "Decide",
+        "missing = 2",
+        "A nonzero count takes the first branch"
+      ],
+      [
+        "9",
+        "Record",
+        "log.warning",
+        "Displays Missing orders"
+      ]
+    ],
+    "fault": "Why could a log event look right yet fail the check?",
+    "repair": "The event also carries a severity. Use the supplied logger and inspect its event level as well as its words.",
+    "watch": "A print call can show the right words and still leave the log empty. Send the message through the logger the caller supplied.",
+    "method": "`warning(…)`, `info(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Two missing entries trigger one warning and return two."
+      },
+      {
+        "channel": "Result",
+        "reason": "A complete delivery produces one informational event."
+      },
+      {
+        "channel": "Result",
+        "reason": "Seven missing entries still require just one warning."
+      }
+    ],
+    "predictWhy": "Log levels have an order. A warning calls for more attention than a routine update.",
+    "hint": "Decide which message to send with if and else. The lab has already set up the logger and will check the level as well as the words.",
+    "diagnostic": "If the message is visible but the check reports no event, inspect which object received it. Use the logger supplied by the caller. Compare the level, exact words and number of calls separately.",
+    "success": "Your log recorded the right event and count for each situation.",
+    "transfer": "A sync job reports `\"Complete\"` at info for zero failures and `\"Retry\"` at warning for two. What must a recorder see over those runs?",
+    "answer": "Exactly two events in order, info with `\"Complete\"` and warning with `\"Retry\"`. Returning a failure count is independent of those events.",
+    "reading": [
+      "Python reference · logging",
+      "https://docs.python.org/3/howto/logging.html"
+    ]
+  },
+  "py-test-errors": {
+    "number": 86,
+    "page": 379,
+    "topic": "Testing expected errors",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "int",
+        "with",
+        "ValueError",
+        "print"
+      ],
+      "chosen": [
+        "check",
+        "count"
+      ],
+      "library": [
+        "unittest",
+        "TestCase"
+      ]
+    },
+    "review": [
+      68,
+      82,
+      83,
+      84
+    ],
+    "when": "Use an equality assertion for an ordinary result. Use an exception assertion for an operation that must refuse a particular input.",
+    "before": [
+      "CHECKS THAT CALL OTHER CHECKS",
+      "Calling `TestCase()` gives you an object with testing methods. In `check.assertEqual(actual, expected)`, the dot chooses the checking method and the parentheses supply the two results. A disagreement raises an assertion failure that the lab can observe."
+    ],
+    "explain": "The context manager enters before the indented operation runs. It observes whether that operation raises the expected exception. Returning normally makes the assertion fail. Raising an unrelated exception surfaces a different problem. Run the success and failure paths separately.",
+    "steps": [
+      [
+        "2-4",
+        "Compare",
+        "int(\"7\") and 7",
+        "Equal, so the first check passes"
+      ],
+      [
+        "5-6",
+        "Enter check",
+        "ValueError is expected",
+        "int(\"tea\") raises that exact error"
+      ],
+      [
+        "7",
+        "Leave check",
+        "Expected error handled",
+        "Displays Checked 7"
+      ]
+    ],
+    "fault": "Why does calling the risky function before entering the assertion block cause a problem?",
+    "repair": "The exception occurs before the check can observe it. Make the call inside the managed block.",
+    "watch": "`assertRaises` needs the operation that can fail inside its indented block. If nothing raises the expected error, the test should fail.",
+    "assignment": "Use `TestCase` in `test_shipping()`. The lab supplies the `shipping` rule from lesson 84. Check with `assertEqual` that `shipping(500)` returns zero and with `assertRaises` that `shipping(-1)` raises `ValueError`. Let a broken version fail the test.",
+    "method": "`assertEqual(…)`, `assertRaises(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The proper implementation satisfies both promises."
+      },
+      {
+        "channel": "Raise",
+        "reason": "The test should catch a bad charge at the exact boundary."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A missing exception must cause the test itself to fail."
+      }
+    ],
+    "predictWhy": "The expected error is caught by the checker. What runs next?",
+    "hint": "Put only the negative call under the error check. If a faulty version allows a negative amount, your test must notice.",
+    "diagnostic": "If the exception escapes before the test begins, find where the risky call is evaluated. If your test passes a broken rule, check whether the requested input actually reaches that call.",
+    "success": "Your tests caught a broken shipping rule and accepted a working one.",
+    "transfer": "A parser should convert `\"12\"` into 12 and reject `\"twelve\"` with ValueError. A faulty version returns zero for words. Which check detects it?",
+    "answer": "The successful conversion still passes. The expected-exception check fails because the faulty parser returned normally.",
+    "reading": [
+      "Foundations of Python Programming · 18",
+      "https://runestone.academy/ns/books/published/fopp/TestCases/toctree.html"
+    ]
+  },
+  "py-clear-code": {
+    "number": 87,
+    "page": 383,
+    "topic": "Python naming and coding conventions",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "BAG_FEE_CENTS",
+        "bag_total",
+        "bag_count"
+      ]
+    },
+    "review": [
+      13,
+      25,
+      82,
+      86
+    ],
+    "when": "Give a shared setting a descriptive name when several readers need to understand a number's purpose. Include units when a mistaken scale would change the result.",
+    "before": [
+      "WHICH SPACING MATTERS",
+      "A blank line between definitions helps people see separate jobs. Indented lines inside a function tell Python which instructions belong to it. A convention can be required by this lesson even when Python accepts several different visual styles."
+    ],
+    "explain": "Python distinguishes names by exact spelling. Uppercase signals a shared setting to people reading the code. It does not prevent reassignment. The indentation makes the return part of the function. Spaces around the arithmetic operator make the two operands easy to locate.",
+    "steps": [
+      [
+        "1",
+        "Save rate",
+        "BAG_FEE_CENTS = 5",
+        "The shared rate is five cents"
+      ],
+      [
+        "8,4",
+        "Call",
+        "bag_total(4)",
+        "bag_count receives 4"
+      ],
+      [
+        "5,8",
+        "Multiply",
+        "4 × 5",
+        "Returns 20 to print"
+      ]
+    ],
+    "fault": "Can renaming only the definition of a setting repair an unclear name?",
+    "repair": "Update each use as well. Python looks up the exact spelling at the point of use.",
+    "watch": "Capital letters are a convention. Python still lets a program change the value, so choose one clear place to set it.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Three boxes at twelve cents cost 36."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero boxes test the zero product."
+      },
+      {
+        "channel": "Result",
+        "reason": "Five boxes verify that the shared rate scales."
+      }
+    ],
+    "predictWhy": "Read the unit in the constant, then follow the item count.",
+    "hint": "Start with the unit in the setting name. Use the same name in the calculation so a future price change needs one edit.",
+    "diagnostic": "If the calculation passes and the style check fails, inspect the source text. Verify the specified names, four leading spaces and spacing around each operator. Formatting and numerical behavior are separate checks here.",
+    "success": "The clearer names and layout kept the cost calculation working.",
+    "transfer": "Name a 15-cent charge per envelope using the shared-setting convention. Give the result for four envelopes.",
+    "answer": "One clear name is `ENVELOPE_FEE_CENTS`. The calculation should return 60. Another clear name with the same convention can communicate the same intent.",
+    "reading": [
+      "Beyond the Basic Stuff · 4",
+      "https://inventwithpython.com/beyond/chapter4.html"
+    ]
+  },
+  "py-small-helpers": {
+    "number": 88,
+    "page": 387,
+    "topic": "Breaking problems into smaller functions",
+    "names": {
+      "python": [
+        "def",
+        "if",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "fee",
+        "value",
+        "cost",
+        "count",
+        "price",
+        "subtotal"
+      ]
+    },
+    "review": [
+      23,
+      25,
+      61,
+      78,
+      84,
+      87
+    ],
+    "when": "Extract a helper when a rule can change independently of the calculation that uses it. Keep the decision to apply that rule with the caller.",
+    "before": [
+      "WAITING FOR A RETURN",
+      "In `subtotal + fee(subtotal)`, the outer expression needs a number from the helper. Python calls the helper, waits for its return, then completes the addition. Displaying the amount inside the helper would not supply that number."
+    ],
+    "explain": "In the sample the subtotal is stored once. Python then calls the fee function with that subtotal. Its returned number enters the addition. A supplied helper can change its decision without any changes to your multiplication. The empty case has its own rule.",
+    "steps": [
+      [
+        "8,5-6",
+        "Call",
+        "cost(2, 200)",
+        "subtotal = 400"
+      ],
+      [
+        "7,1-2,4",
+        "Delegate",
+        "fee(400)",
+        "The helper returns 50"
+      ],
+      [
+        "7-8",
+        "Combine",
+        "400 + 50",
+        "Displays 450"
+      ]
+    ],
+    "fault": "Why would a new price policy leave your answer unchanged?",
+    "repair": "Check that the caller obtains the fee from the supplied helper instead of storing a duplicate local price.",
+    "watch": "The caller decides when to use delivery. Copying a price into both functions makes the next change easy to miss.",
+    "method": "`shipping(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A 400-cent subtotal attracts the ordinary fee."
+      },
+      {
+        "channel": "Result",
+        "reason": "An exact 500-cent subtotal qualifies for free delivery."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty basket bypasses the helper's normal charge.",
+        "situation": "The supplied helper rejects any call for an empty basket."
+      },
+      {
+        "channel": "Result",
+        "reason": "A replacement helper adds ten percent of 360."
+      }
+    ],
+    "predictWhy": "Work from the inner call out. Then add the extra one.",
+    "hint": "Keep the first calculation in a local name. The lab provides shipping when it calls your function.",
+    "diagnostic": "If a different fee policy breaks the result, look for a copied number or threshold inside your total function. Inspect the argument passed to the helper and confirm it is the subtotal for the entire basket.",
+    "success": "The total used the existing shipping rule and handled an empty basket.",
+    "transfer": "A bike rental costs 8 per hour. A helper charges 3 on a nonempty hire, then changes to 5. What must a two-hour hire cost under each policy?",
+    "answer": "The subtotal remains 16. The totals are 19 and 21. Only the helper's result changes.",
+    "reading": [
+      "Beyond the Basic Stuff · 10",
+      "https://inventwithpython.com/beyond/chapter10.html"
+    ]
+  },
+  "py-own-module": {
+    "number": 89,
+    "page": 391,
+    "topic": "Working across multiple files",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "code"
+      ],
+      "library": [
+        "pathlib",
+        "Path",
+        "rates",
+        "fee"
+      ]
+    },
+    "review": [
+      26,
+      41,
+      64,
+      66,
+      84,
+      88
+    ],
+    "when": "Keep a shared rule in one importable module when more than one file needs it. Leave the caller responsible for using the rule's result.",
+    "before": [
+      "SOURCE STORED AS TEXT",
+      "The demonstration creates a small file containing another program. As long as the instructions are inside quotes they are text. A later import reads the saved file as Python source. Line breaks and indentation in that text now matter to the interpreter."
+    ],
+    "explain": "The example writes source text so a module exists before Python imports it. In the editor the companion file is already provided. The part after `from` is a module name. The part after `import` binds an available object to a local name. Call that function with the current input.",
+    "steps": [
+      [
+        "2-3",
+        "Write",
+        "Definition of fee in rates.py",
+        "A module file now exists"
+      ],
+      [
+        "4",
+        "Import",
+        "from rates import fee",
+        "The local name refers to the function"
+      ],
+      [
+        "5",
+        "Call and add",
+        "200 + fee()",
+        "Displays 250"
+      ]
+    ],
+    "fault": "What is wrong with writing `from rates.py import shipping` here?",
+    "repair": "Use the module name `rates`. The dot would refer to another level of a package.",
+    "assignment": "Open `rates.py` and fix `shipping` so delivery costs 50 below 500 cents and zero from exactly 500. In `challenge.py` import `shipping` from `rates`. Have `total(amount)` add the fee to the amount. The lab checks both files together.",
+    "method": "from … import, `shipping(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A low amount needs the imported delivery fee."
+      },
+      {
+        "channel": "Result",
+        "reason": "The helper makes the cutoff free."
+      },
+      {
+        "channel": "Result",
+        "reason": "The high amount keeps its original subtotal."
+      },
+      {
+        "channel": "Result",
+        "reason": "Just below the cutoff still attracts delivery."
+      }
+    ],
+    "predictWhy": "A module can share a number too. Find the value in the file contents.",
+    "hint": "First fix the boundary in rates.py. Then return to challenge.py to bring in the rule. Leave the .py off the import.",
+    "diagnostic": "If the helper works in isolation but the application fails, compare its saved filename, the import and the function called. Change the companion file itself and start a fresh run before judging the result.",
+    "success": "Your main program imported the repaired fee rule and handled the exact cutoff.",
+    "transfer": "A file named `rates.py` defines `tax(n)` returning twice its input. Import it by name and predict the result of `tax(4)`.",
+    "answer": "Use `from rates import tax`. Calling `tax(4)` returns 8. The module name omits the filename extension.",
+    "reading": [
+      "Python reference · modules",
+      "https://docs.python.org/3/tutorial/modules.html"
+    ]
+  },
+  "py-entry-point": {
+    "number": 90,
+    "page": 397,
+    "topic": "Running versus importing files",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print",
+        "if",
+        "__name__"
+      ],
+      "chosen": [
+        "fee",
+        "main"
+      ]
+    },
+    "review": [
+      17,
+      23,
+      89
+    ],
+    "when": "Use a main guard for a file that can be launched directly and imported by other code. Module-level work still runs during the first import.",
+    "before": [
+      "NAMES PYTHON SETS",
+      "The pairs of underscores in `__name__` are part of its spelling. Python sets the name for the current module. The quoted value `\"__main__\"` is text used in the comparison. The separate function called `main` is a name the author chose."
+    ],
+    "explain": "Python supplies the special name `__name__`. Direct launch gives it the value `\"__main__\"`. Importing the file normally gives it its module name. Function definitions make names available without executing their bodies. The guard decides whether the entry call runs.",
+    "steps": [
+      [
+        "1-4",
+        "Define",
+        "fee and main",
+        "Both functions are available"
+      ],
+      [
+        "5",
+        "Check",
+        "Direct launch sets __name__ to \"__main__\"",
+        "The guard allows the main call"
+      ],
+      [
+        "6,4,2",
+        "Run",
+        "fee() returns 50",
+        "Displays Fee 50"
+      ]
+    ],
+    "fault": "A colleague imports the module and sees the launch message. What should move?",
+    "repair": "Keep the definition at module scope and put the call to main inside the direct-run guard.",
+    "watch": "Defining main is safe during import. Calling it starts work. The placement of the call makes the difference.",
+    "method": "an if decision, `amount(…)`, `main(…)`",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "A direct launch produces the requested total once."
+      },
+      {
+        "channel": "Display",
+        "reason": "The launch result is retained while the separate import must stay quiet."
+      }
+    ],
+    "predictWhy": "The imported file has the name helper, so its demonstration stays quiet.",
+    "hint": "Line up the decision with the function definitions. Indent the call that actually starts the program.",
+    "diagnostic": "If importing the file prints an unsolicited report, check every line at the left margin. A print or call outside the guard will run during import. Leave definitions available in both modes.",
+    "success": "Running the file displayed its report. Importing the function stayed quiet.",
+    "transfer": "A file `hello.py` defines a function that prints `Ready` and calls it only under the main guard. Predict a direct run and an ordinary first import.",
+    "answer": "The direct run displays `Ready` once. Importing makes the function available and displays nothing.",
+    "reading": [
+      "Python reference · modules",
+      "https://docs.python.org/3/tutorial/modules.html"
+    ]
+  },
+  "py-repeat-until": {
+    "number": 91,
+    "page": 401,
+    "topic": "Controlling repeated attempts",
+    "names": {
+      "python": [
+        "while",
+        "print"
+      ],
+      "chosen": [
+        "remaining"
+      ]
+    },
+    "review": [
+      17,
+      27,
+      31,
+      38,
+      78
+    ],
+    "when": "Choose while when a changing condition decides whether work should continue. A for loop works well when the items to visit already describe the task.",
+    "before": [
+      "THE CHANGING CONDITION",
+      "A while loop does not assign a new item automatically. It asks the same question again using whatever values exist when the body finishes. Point to the exact line that changes the answer eventually. Otherwise the loop could continue indefinitely."
+    ],
+    "explain": "Python checks the condition before the very first pass and again after each completed body. Trace the sample from 3 through 2 and 1. The next check sees zero and skips the body. For a count up, identify the starting attempt, inclusive last attempt and the update that moves toward it.",
+    "steps": [
+      [
+        "1-4",
+        "First pass",
+        "remaining = 3",
+        "Display 3 and reduce to 2"
+      ],
+      [
+        "2-4",
+        "Second pass",
+        "remaining = 2",
+        "Display 2 and reduce to 1"
+      ],
+      [
+        "2-4",
+        "Third pass",
+        "remaining = 1",
+        "Display 1 and reduce to 0"
+      ],
+      [
+        "2,5",
+        "Next check",
+        "1 <= 0 is false",
+        "Leave the loop and display Stop"
+      ]
+    ],
+    "fault": "Why could a loop starting at zero make one extra attempt?",
+    "repair": "The required first attempt is number one. Check the starting value and the inclusive stop condition together.",
+    "watch": "`<` leaves out a tie. `<=` means less than or equal to, so the final allowed attempt gets a turn.",
+    "method": "a while loop",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Three attempts cover the starting and final numbers."
+      },
+      {
+        "channel": "Result",
+        "reason": "A single attempt still includes its endpoint."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero skips the body immediately."
+      },
+      {
+        "channel": "Result",
+        "reason": "Negative limits also leave the list empty."
+      },
+      {
+        "channel": "Result",
+        "reason": "A larger limit exposes a fixed three-attempt answer."
+      }
+    ],
+    "predictWhy": "The loop prints two numbers. The unindented line prints the final count.",
+    "hint": "Test a limit of one. Should the current condition admit the first attempt?",
+    "diagnostic": "If the loop repeats one number forever, stop the run and locate the update. If the last number disappears, compare the condition at exact equality. A nonpositive limit should fail the first check.",
+    "success": "Your loop counted from one through the limit and knew when to stop.",
+    "transfer": "Starting with 7 tokens, spend 2 repeatedly while at least 2 remain. Give the sequence of balances after each purchase.",
+    "answer": "The balances are `[5, 3, 1]`. The next check fails with one token left, so the loop never spends an unavailable pair.",
+    "reading": [
+      "Foundations of Python Programming · 14",
+      "https://runestone.academy/ns/books/published/fopp/MoreAboutIteration/toctree.html"
+    ]
+  },
+  "py-locate-row": {
+    "number": 92,
+    "page": 405,
+    "topic": "Finding incorrect information in files",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "enumerate",
+        "if",
+        "continue",
+        "break",
+        "print"
+      ],
+      "chosen": [
+        "rows",
+        "line",
+        "item"
+      ]
+    },
+    "review": [
+      20,
+      27,
+      50,
+      70,
+      91
+    ],
+    "when": "Use continue to skip one item, break to stop this loop and return to leave the entire function. Choose according to what work should remain possible.",
+    "before": [
+      "UNPACKING A NUMBERED PAIR",
+      "The built-in `enumerate` supplies pairs. For `enumerate([\"A\", \"B\"], 2)`, the first pair is `(2, \"A\")` and the next is `(3, \"B\")`. The comma in the loop header assigns the two parts to separate names."
+    ],
+    "explain": "The first row number comes from the second argument to enumerate. Each original entry receives its number before any decision. A skipped row therefore still occupies a position. Reaching the end marker stops further visits while leaving a final return after the loop reachable.",
+    "steps": [
+      [
+        "2-3,5,7",
+        "Line 2",
+        "Tea",
+        "Displays 2 Tea"
+      ],
+      [
+        "2-4",
+        "Line 3",
+        "Empty string",
+        "Skip this visit with continue"
+      ],
+      [
+        "2-3,5,7",
+        "Line 4",
+        "Pie",
+        "Displays 4 Pie"
+      ],
+      [
+        "2-3,5-6",
+        "Line 5",
+        "END",
+        "Break before visiting Milk"
+      ]
+    ],
+    "fault": "A blank row prevents all later rows from appearing. Which control word should change?",
+    "repair": "Use continue for the blank. Reserve break for the end marker, which stops the entire loop.",
+    "watch": "Counting only the lines you keep shifts every number after a blank. Number the original rows first.",
+    "method": "`enumerate(…)`, continue, break",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A skipped blank still uses a row number and the marker ends scanning."
+      },
+      {
+        "channel": "Result",
+        "reason": "No input means no bad row numbers."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero is digit text, while the letter, point and minus sign fail."
+      },
+      {
+        "channel": "Result",
+        "reason": "Nothing after an immediate marker is examined."
+      }
+    ],
+    "predictWhy": "The blank takes a number. The end marker prevents any further display.",
+    "hint": "Handle the blank and the end marker before the digit check. Count their places even though you never report them.",
+    "diagnostic": "If line numbers drift after a blank, check whether you created a filtered list before numbering. If later errors appear after the end marker, trace the next instruction after the marker is recognized.",
+    "success": "You kept the original line numbers, skipped blanks and stopped at the marker.",
+    "transfer": "A heading occupies line 1. Inspect `[\"\", \"7\", \"bad\", \"END\", \"x\"]`. Which original line numbers contain invalid values before the marker?",
+    "answer": "Return `[4]`. The blank occupies line 2, the digit occupies 3 and the marker ends the search before the final value.",
+    "reading": [
+      "Foundations of Python Programming · 13",
+      "https://runestone.academy/ns/books/published/fopp/Tuples/toctree.html"
+    ]
+  },
+  "py-postage-fix": {
+    "number": 93,
+    "page": 409,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "def",
+        "if",
+        "return",
+        "for",
+        "in",
+        "assert",
+        "print"
+      ],
+      "chosen": [
+        "discount",
+        "value",
+        "check_discount",
+        "amount",
+        "expected"
+      ]
+    },
+    "review": [
+      79,
+      82,
+      83,
+      84,
+      86,
+      87,
+      89,
+      90
+    ],
+    "when": "Use regression tests when repairing an existing rule. Demonstrate that each test can detect the particular defect it is meant to prevent.",
+    "before": [
+      "TEST THE TEST",
+      "A reliable test needs to succeed on a working implementation and fail on a relevant mistake. The lab temporarily supplies different versions of the same function. The function name stays the same so the same test can question every version."
+    ],
+    "explain": "Write down the three expected fees before opening the implementation. A wrong tie rule may pass both neighboring cases. A wrong amount may pass the tie. A function that only prints its verdict cannot tell an automated caller that the check failed.",
+    "steps": [
+      [
+        "6-7,2,4",
+        "Below",
+        "discount(99)",
+        "Returns 0 as expected"
+      ],
+      [
+        "6-7,2-3",
+        "At cutoff",
+        "discount(100)",
+        "Returns 10 as expected"
+      ],
+      [
+        "6-7,2-3",
+        "Above",
+        "discount(101)",
+        "Returns 10 as expected"
+      ],
+      [
+        "8-9",
+        "Finish",
+        "All three checks completed",
+        "Displays Discount checked"
+      ]
+    ],
+    "fault": "What is lost when a test calculates its expected value using the function under test?",
+    "repair": "The same defect appears on both sides. Write the three expected outcomes from the rule itself.",
+    "method": "assert, from … import",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The repaired helper must satisfy your whole suite."
+      },
+      {
+        "channel": "Raise",
+        "reason": "The original negative-input protection must still work."
+      },
+      {
+        "channel": "Result",
+        "reason": "An ordinary small delivery costs 80."
+      },
+      {
+        "channel": "Result",
+        "reason": "A large purchase has no delivery fee."
+      },
+      {
+        "channel": "Raise",
+        "reason": "The tie case exposes a charge at exactly 1000."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A below-threshold example exposes blanket free shipping."
+      },
+      {
+        "channel": "Raise",
+        "reason": "The upper neighbor detects an isolated fee at 1001."
+      }
+    ],
+    "predictWhy": "Treat eight as the first qualifying order and follow each call.",
+    "hint": "An exact purchase of 1000 exposed the bug. A version giving everyone free delivery would be broken too.",
+    "diagnostic": "If a flawed version gets through, isolate its wrong answer and find the assertion that should reject it. Confirm the test actually calls the supplied fee function and fails on disagreement.",
+    "success": "Your tests caught incorrect delivery fees around the exact cutoff.",
+    "transfer": "A locker is free from 20 minutes onward and costs 3 below that. One version uses strictly greater than 20. Which of 19, 20 and 21 reveals it?",
+    "answer": "Only 20 reveals that comparison error. Expected fees are 3, 0 and 0. The faulty version charges 3 at exactly 20.",
+    "reading": [
+      "Foundations of Python Programming · 18",
+      "https://runestone.academy/ns/books/published/fopp/TestCases/toctree.html"
+    ]
+  },
+  "py-refactor-fees": {
+    "number": 94,
+    "page": 416,
+    "topic": "Refactoring and maintaining existing code",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "if",
+        "print"
+      ],
+      "chosen": [
+        "FREE_AT",
+        "qualifies",
+        "amount",
+        "delivery"
+      ]
+    },
+    "review": [
+      83,
+      84,
+      87,
+      88,
+      89,
+      93
+    ],
+    "when": "Refactor when behavior is already correct but the structure makes changes risky. Make a separate change when the required behavior itself changes.",
+    "before": [
+      "KEEP THE PUBLIC PROMISE",
+      "A function's public promise includes how to call it, what it returns and which errors it raises. A helper is free to change how that work is organized. Earlier callers and tests should still be able to use their existing calls."
+    ],
+    "explain": "The helper answers a yes-or-no question. The public function uses the answer to choose an amount. Keep validation in a path that still runs before a negative value can be treated as an ordinary small purchase. Run the same checks before and after the change.",
+    "steps": [
+      [
+        "9,3-6,8",
+        "First call",
+        "qualifies(499) is false",
+        "delivery returns 30"
+      ],
+      [
+        "9,3-7",
+        "Second call",
+        "qualifies(500) is true",
+        "delivery returns 0"
+      ],
+      [
+        "9",
+        "Display",
+        "Both results in argument order",
+        "30 0"
+      ]
+    ],
+    "fault": "Your new helper returns the fee itself. Why does that make the condition confusing?",
+    "repair": "Have the eligibility helper answer yes or no. Let the public function choose the numeric amount from that answer.",
+    "method": "`ships_free(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The last ineligible amount retains its fee."
+      },
+      {
+        "channel": "Result",
+        "reason": "The exact threshold must qualify."
+      },
+      {
+        "channel": "Result",
+        "reason": "An amount above the threshold remains free."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Validation must survive the structural change."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero is valid and below the threshold."
+      }
+    ],
+    "predictWhy": "The exact cutoff belongs to the free side of the rule.",
+    "hint": "Keep the guard for a negative amount at the top. Move the cutoff into the new helper and ask it the question from fee.",
+    "diagnostic": "If the old tests cannot import the function, check its public name. If the tests pass but the helper is never used, inspect which condition still duplicates the threshold directly.",
+    "success": "You split out the free-shipping decision and the earlier tests still passed.",
+    "transfer": "An existing discount starts at 100 points. Extract an eligibility helper. State its outputs at 99 and 100 and the effect on existing callers.",
+    "answer": "The helper returns `False` and `True`. Existing callers keep the same function name, inputs and externally visible results.",
+    "reading": [
+      "Beyond the Basic Stuff · 5",
+      "https://inventwithpython.com/beyond/chapter5.html"
+    ]
+  }
+}

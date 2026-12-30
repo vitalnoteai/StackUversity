@@ -1,5 +1,14 @@
 # Release verification log
 
+## Python teaching edition · December 30, 2026
+
+The 200-lesson branch implements Teaching Python 1.0.0 against the pinned course at `f7061f35`. The [handoff](HANDOFF.md#teaching-python-100) describes the source mapping. `npm run verify` passed, including the 96 archive fingerprints, 800 active Python states, both graduation examples, file conflicts, progress continuity, private wheel checks, local login and Worker dry run. The browser checks used synthetic progress on loopback.
+
+- A fresh Chromium walkthrough ran Practice, the prediction and the coding task for every lesson through the upgrade. A test clock simulated the seven-day delay. WebKit also checked the early and eligible return. Layout checks covered 320, 390, 768 and 1280 CSS pixels.
+- `npm run test:python:browser` passed with Chrome and WebKit. The tests exercise lesson 27 through the transfer question and check the protected final lesson. They include keyboard navigation, mobile editing, an interrupted first download, recovery, offline execution and 13 automated accessibility scans per browser. A separate test corrupted one saved runtime file. Each browser rejected the bytes and fetched only that file again.
+- `python -X utf8 tests/python-desktop.py` passed with Tk, real commands, thread and process pools, virtual environments and offline installation. The browser-built versions 1.0.0 and 1.1.0 of both packages installed in separate temporary folders with pip. The upgraded app preview left the saved record intact.
+- These checks use browser emulation. Check a physical phone, its keyboard and a screen reader before production promotion. The student service and its database remain separate from the owner-only test build.
+
 ## Editing and runtime checks · December 27, 2026
 
 On the previous build the first prediction collapsed two lines. A rapid second line also reproduced a misplaced cursor in WebKit. With the change, the same typing test preserved both lines in WebKit and Chromium. Touch and keyboard checks covered insertion at a selection, immediate typing, paste, block indentation and restored drafts. A local WebKit learner passed One instruction per line, Show two lines in order and a Studio run with two printed lines. These walkthroughs used test identities and mobile browser sizes. They did not use a physical iPhone or a production learner account.

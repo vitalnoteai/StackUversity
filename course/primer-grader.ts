@@ -3,12 +3,13 @@ import { type Spec, judge } from "./grader.ts";
 
 // Run this only in the same isolated interpreter as all other learner work.
 // Check what the learner wrote as well as the result of actually executing it.
-export function checkEdit(b: Primer, program: string) {
+export function checkEdit(b: Primer, program: string, feedback = false) {
   const spec: Spec = {
     mode: "warm",
     key: "basics-" + b.key,
     tests: b.cases ?? [[{}, b.target]],
-    hint: b.hint,
+    hint: feedback ? "" : b.hint,
+    feedback,
   };
   const payload = JSON.stringify(JSON.stringify({ k: b.key, code: program }));
   return (
@@ -58,7 +59,7 @@ issue=grammar_check(json.loads(` +
     payload +
     `))
 if issue:
-    print(issue)
+    print("PY_CHECK "+json.dumps(dict(index=0,kind="method",message=issue)) if ${feedback ? "True" : "False"} else issue)
 else:
 ` +
     judge(program, spec)

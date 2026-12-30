@@ -1,0 +1,1506 @@
+{
+  "py-seat-rule": {
+    "number": 172,
+    "page": 772,
+    "topic": "Creating reusable program logic",
+    "names": {
+      "python": [
+        "def",
+        "if",
+        "or",
+        "raise",
+        "ValueError",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "spare",
+        "boxes",
+        "sent"
+      ]
+    },
+    "review": [
+      25,
+      84,
+      90,
+      94
+    ],
+    "when": "Share a rule when two callers need the same decision. Let each caller choose its own wording, language or display format.",
+    "before": [
+      "READING COMBINED REJECTION RULES",
+      "Python checks `or` conditions from left to right and stops at the first true one. With `spare(6, 7)`, both negative checks are false. The final comparison is true, so the error prevents the function from returning a misleading negative stock count."
+    ],
+    "explain": "The same subtraction can describe two very different situations. A zero answer can mean every seat is taken, while a negative answer exposes an impossible count. Also check each original number, since subtracting two negative values can produce a convincing positive answer.",
+    "steps": [
+      [
+        "5,1",
+        "Call spare",
+        "spare(6, 2)",
+        "boxes = 6 and sent = 2"
+      ],
+      [
+        "2,4",
+        "Check and subtract",
+        "Both counts are valid, so evaluate 6 -2",
+        "Returns 4"
+      ],
+      [
+        "5",
+        "Print",
+        "\"In stock\", 4",
+        "In stock 4"
+      ]
+    ],
+    "fault": "The demonstration checks only `sent > boxes`. What happens for `spare(4, -1)` and how should you repair it?",
+    "repair": "The subtraction gives 5. Reject negative inputs as well as counts above capacity before calculating.",
+    "method": "return",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Subtracting four occupied seats from nine leaves five openings."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero seats and zero used is a valid empty room."
+      },
+      {
+        "channel": "Result",
+        "reason": "Using all seven seats leaves exactly zero available."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Negative capacity is impossible even when nobody is seated."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Negative use would invent an extra seat, so reject it."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Four occupants exceed three seats and require an error."
+      }
+    ],
+    "predictWhy": "A request for three from a supply of two reaches the error handler.",
+    "hint": "Check both numbers and their order before subtracting. A count of zero is allowed.",
+    "diagnostic": "If `openings(0, 0)` raises an error, look for a check that excludes zero. If negative use produces extra seats, test the two inputs independently before performing arithmetic.",
+    "success": "Your seat calculation now refuses invalid counts before another program can use them.",
+    "transfer": "A bike rack has 6 spaces. Work out the result for 6 bikes, then for -1 bike, then for 7 bikes. Which results can another program use as numbers?",
+    "answer": "Six bikes leave 0 spaces. Both other inputs should raise `ValueError`. Only the first case describes a valid count.",
+    "reading": [
+      "Python reference · modules",
+      "https://docs.python.org/3/tutorial/modules.html"
+    ]
+  },
+  "py-seat-folder": {
+    "number": 173,
+    "page": 777,
+    "topic": "Organizing package folders",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "True",
+        "print"
+      ],
+      "chosen": [
+        "box"
+      ],
+      "library": [
+        "pathlib",
+        "Path",
+        "store",
+        "counts",
+        "spare"
+      ]
+    },
+    "review": [
+      64,
+      66,
+      89,
+      172
+    ],
+    "when": "Name the full package path when another file nearby has the same short name. A direct import from one file works when that file really is the intended top-level module.",
+    "before": [
+      "FILE NAMES AND IMPORT NAMES",
+      "The source file on disk is `store/counts.py`. Python's import spelling is `store.counts`. Writing `store.counts.py` in an import asks Python to keep searching for one more component called `py`. The file extension belongs to the filesystem spelling."
+    ],
+    "explain": "The example first writes Python source as text. The newline inside that text separates the function header from its indented body in the new file. The later import loads that module and binds `spare` in the caller. Importing a function gives you something to call. The calculation happens when you supply arguments.",
+    "steps": [
+      [
+        "2-4",
+        "Prepare folder",
+        "Path(\"store\") and mkdir(exist_ok=True)",
+        "store is available as a directory"
+      ],
+      [
+        "5",
+        "Write source",
+        "store/__init__.py and store/counts.py",
+        "The first file is empty, the second defines spare"
+      ],
+      [
+        "6",
+        "Import",
+        "from store.counts import spare",
+        "spare is bound to the packaged function"
+      ],
+      [
+        "7",
+        "Call and print",
+        "spare(8, 3) computes 8 - 3",
+        "5"
+      ]
+    ],
+    "fault": "The demo imports `spare` from a top-level `counts` module. How can you select the packaged copy reliably?",
+    "repair": "Write `from store.counts import spare`. The dotted path identifies the module under the store package.",
+    "method": "from … import",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The packaged function must compute seven openings from twelve seats and five used."
+      },
+      {
+        "channel": "Result",
+        "reason": "Equal counts test the package's valid zero result."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A request with three occupants and two seats must preserve `ValueError`."
+      },
+      {
+        "channel": "Result",
+        "reason": "The lab replaces the shared rule with multiplication by seven, giving 28.",
+        "situation": "The lab replaces the imported rule with seven times its first input."
+      }
+    ],
+    "predictWhy": "The last name in the import is the one you can use directly.",
+    "hint": "Use a dot between the folder and the file name. Give the imported function both numbers.",
+    "diagnostic": "A plausible number can come from the wrong file. Inspect `openings.__module__` to see where the imported function was defined. Check the package path before changing any arithmetic.",
+    "success": "The desk imported the seat rule from its own module.",
+    "transfer": "A project contains `rates.py` beside `shop/rates.py`. Import the function `total` defined inside the shop package. Which module name should it report?",
+    "answer": "Use `from shop.rates import total`. Its `__module__` is `shop.rates` because the dotted path selects the file inside the package.",
+    "reading": [
+      "Python reference · modules",
+      "https://docs.python.org/3/tutorial/modules.html"
+    ]
+  },
+  "py-seat-public": {
+    "number": 174,
+    "page": 783,
+    "topic": "Creating a public programming interface",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "True",
+        "print"
+      ],
+      "chosen": [
+        "p"
+      ],
+      "library": [
+        "pathlib",
+        "Path",
+        "pantry"
+      ]
+    },
+    "review": [
+      90,
+      173
+    ],
+    "when": "Offer a package-level name when callers should keep working even if you reorganize the files behind it. Keep an internal helper local when callers have no reason to depend on it.",
+    "before": [
+      "IMPORTING AND CALLING",
+      "The parentheses in `pantry.double(3)` perform the calculation. Evaluating `pantry.double` alone gives the callable itself. That distinction lets the package initializer expose one operation that every client can call later with different inputs, without selecting an argument during import."
+    ],
+    "explain": "The leading dot in `from .stock import double` starts from the current package. The initializer binds the name to the same function object defined in the child module. Calling `pantry.double` reaches that object through the package's namespace, the collection of names attached to it.",
+    "steps": [
+      [
+        "2-4",
+        "Write module",
+        "pantry/stock.py",
+        "Defines double(n) returning n * 2"
+      ],
+      [
+        "5",
+        "Write initializer",
+        "from .stock import double",
+        "The line is saved in pantry/__init__.py"
+      ],
+      [
+        "6",
+        "Import package",
+        "import pantry",
+        "The initializer exposes pantry.double"
+      ],
+      [
+        "7",
+        "Call and print",
+        "pantry.double(3) computes 3 * 2",
+        "6"
+      ]
+    ],
+    "fault": "The package initializer imports `stock` but `pantry.double(3)` fails. Which name is missing?",
+    "repair": "Use `from .stock import double` inside the initializer. This binds the function itself to the package namespace.",
+    "method": "from … import",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The public name must expose the original function and return five."
+      },
+      {
+        "channel": "Result",
+        "reason": "Calling through the package must still return zero for a full room."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Negative use must propagate the original function's validation error."
+      }
+    ],
+    "predictWhy": "Follow label from sign.py through the line in __init__.py.",
+    "hint": "Inside the package, start the file name with a single dot. Import the function by its original name.",
+    "diagnostic": "If `seatkit.counts.openings` works but `seatkit.openings` is missing, inspect which initializer you edited. A copied function may behave identically while still being a separate object.",
+    "success": "A caller could ask the package directly for the existing seat rule.",
+    "transfer": "A regular package called `paint` defines `mix` in `colors.py`. Expose that same function as `paint.mix` and predict whether the two names refer to one object.",
+    "answer": "Place `from .colors import mix` in `paint/__init__.py`. The identity check `paint.mix is paint.colors.mix` gives True because both names refer to the original function.",
+    "reading": [
+      "Python reference · modules",
+      "https://docs.python.org/3/tutorial/modules.html"
+    ]
+  },
+  "py-multi-program": {
+    "number": 175,
+    "page": 789,
+    "topic": "Organizing larger Python projects",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "def",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "openings",
+        "total",
+        "used",
+        "show"
+      ],
+      "library": [
+        "pathlib",
+        "Path",
+        "words",
+        "describe"
+      ]
+    },
+    "review": [
+      87,
+      88,
+      89,
+      90,
+      94,
+      172,
+      173,
+      174
+    ],
+    "when": "Separate calculation, wording and coordination when they change for different reasons. Closely related lines that always change together can remain in one helper.",
+    "before": [
+      "TWO LEVELS OF QUOTATION",
+      "The example writes a line containing an f-string into another Python file. Outer single quotes keep that source text together. The inner `f\"Open {n}\"` remains literal source until the imported function runs and supplies its own local value for `n`."
+    ],
+    "explain": "Read the nested expression from the inside out. The calculation finishes first and supplies a number to the formatting function. The outer call produces a string for the caller. If the calculation raises an exception, Python skips the formatting call because its argument never arrived.",
+    "steps": [
+      [
+        "2-3",
+        "Write and import",
+        "words.py defines describe(n)",
+        "describe can format a count"
+      ],
+      [
+        "10,7-8,5-6",
+        "Call show",
+        "show(8, 3) calls openings(8, 3)",
+        "The inner call returns 5"
+      ],
+      [
+        "8,2",
+        "Format",
+        "describe(5)",
+        "show returns \"Open 5\""
+      ],
+      [
+        "10",
+        "Print",
+        "Returned caption",
+        "Open 5"
+      ]
+    ],
+    "fault": "The demo returns `describe(used)` and prints \"Open 3\" for eight seats with three occupied. Which value belongs in the message?",
+    "repair": "Use `describe(openings(total, used))`. Calculate the remaining capacity before formatting it.",
+    "method": "from … import, `openings(…)`, `caption(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Blue checks that the two imported helpers combine into the exact caption."
+      },
+      {
+        "channel": "Result",
+        "reason": "West needs a visible zero even when the room is full."
+      },
+      {
+        "channel": "Raise",
+        "reason": "An overbooked Day room must fail before a caption is produced."
+      },
+      {
+        "channel": "Result",
+        "reason": "With zero used, Day retains all twelve available seats."
+      }
+    ],
+    "predictWhy": "The counting rule runs first. Which function turns its answer into a message?",
+    "hint": "Start with the message function. Import both helpers by their public names and pass the result of openings into caption.",
+    "diagnostic": "If your result is just 5, the count is correct and the missing step is presentation. Check where the name and count meet. If importing a helper starts the desk, inspect which module imports which.",
+    "success": "The desk used separate files for calculating seats and presenting the answer.",
+    "transfer": "A parcel app computes 3 remaining boxes and shows \"Dock A has 3 left\". The wording changes to \"Dock A has 3 waiting\". Which file should change and what should the calculation still return?",
+    "answer": "Change the reporting module. The calculation should still return the integer 3, so other screens can reuse it unchanged.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  },
+  "py-seat-guide": {
+    "number": 176,
+    "page": 795,
+    "topic": "Writing executable documentation examples",
+    "names": {
+      "python": [
+        "import",
+        "def",
+        "return",
+        "globals",
+        "print"
+      ],
+      "chosen": [
+        "pairs",
+        "boxes"
+      ],
+      "library": [
+        "doctest"
+      ]
+    },
+    "review": [
+      82,
+      86,
+      172,
+      174,
+      175
+    ],
+    "when": "Use an executable example to keep a short, predictable promise beside the function it explains. Use separate tests for long setup, variable output or many combinations.",
+    "before": [
+      "WHAT AN EXAMPLE DISPLAYS",
+      "An interactive prompt displays the representation of a returned value. A call that returns the string \"Open\" shows `'Open'` with quotes, while `print(\"Open\")` displays only the letters. Check which form your documentation demonstrates before writing its expected line."
+    ],
+    "explain": "Python recognizes a string literal as the function's docstring when it is the first statement of the body. `doctest` reads example prompts inside that string and compares displayed results with the lines below. The supplied `globals()` lets the example find the function by name.",
+    "steps": [
+      [
+        "2-8",
+        "Define pairs",
+        "The docstring expects 6 for pairs(3)",
+        "Python stores the example in pairs.__doc__"
+      ],
+      [
+        "9,5-6,8",
+        "Run doctest",
+        "pairs(3) computes 3 * 2",
+        "The expected 6 matches, so the check is quiet"
+      ],
+      [
+        "10,8",
+        "Call and print",
+        "pairs(4) computes 4 * 2",
+        "8"
+      ]
+    ],
+    "fault": "An example under `>>> pairs(3)` shows `\"6\"` and fails despite correct arithmetic. Which line needs repair?",
+    "repair": "Place the bare number `6` below the prompt. The function returns an integer, whose displayed result has no quotes.",
+    "assignment": "Add a docstring to `openings`. Explain how free seats are counted and mention `ValueError`. Include two working `>>> openings(...)` examples, one for a room with space and one for a full room. Keep the function working. The lab checks the examples inside your note.",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "The function must return five and its documented examples must execute successfully."
+      },
+      {
+        "channel": "Result",
+        "reason": "Six seats used out of six confirms the full-room example."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Documentation edits must preserve the error for excess occupancy."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Two negative counts remain invalid even though subtraction would give a positive answer."
+      }
+    ],
+    "predictWhy": "Read the first line of the note, then calculate the charge for three items.",
+    "hint": "Put the note before the first if. Give each call its own answer on the next line. Choose one answer above zero and one exactly zero.",
+    "diagnostic": "If your examples look right but none are found, inspect the first statement after the function header. If the function returns an integer, compare your expected line with how Python displays that number without quotes.",
+    "success": "The examples in your function's own documentation ran and matched its results.",
+    "transfer": "A function `dozens(n)` multiplies n by 12. For an executable example of two dozen, write its prompt and the exact line that belongs underneath.",
+    "answer": "Use `>>> dozens(2)` followed on the next line by `24`. Integer results appear without quotation marks.",
+    "reading": [
+      "Beyond the Basic Stuff · 11",
+      "https://inventwithpython.com/beyond/chapter11.html"
+    ]
+  },
+  "py-package-label": {
+    "number": 177,
+    "page": 800,
+    "topic": "Package information and settings",
+    "names": {
+      "python": [
+        "import",
+        "from",
+        "print"
+      ],
+      "chosen": [
+        "path",
+        "settings",
+        "label"
+      ],
+      "library": [
+        "tomllib",
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      64,
+      72,
+      174
+    ],
+    "when": "Read project metadata when you need the declared name or release before installing anything. Ask the installed environment when you need to know which release is actually running.",
+    "before": [
+      "CHOOSING A TOML READER",
+      "The final s in `tomllib.loads` is a useful reminder that the input is a string. `Path.read_text()` supplies that string. The related `tomllib.load` expects an open binary file. A filename such as \"draft.toml\" alone contains neither the parsed settings nor their text."
+    ],
+    "explain": "Square brackets around `project` in the settings file introduce a section. After parsing, Python square brackets look up a key in the resulting dictionary. The inner dictionary retains the version as text, so all three numbered parts stay intact.",
+    "steps": [
+      [
+        "3-4",
+        "Save label",
+        "path.write_text writes pyproject.toml",
+        "The project section has a name and version"
+      ],
+      [
+        "5",
+        "Read settings",
+        "tomllib.loads(path.read_text())",
+        "settings holds the parsed sections"
+      ],
+      [
+        "6",
+        "Select section",
+        "label = settings[\"project\"]",
+        "name is \"mixkit\" and version is \"1.2.0\""
+      ],
+      [
+        "7",
+        "Print",
+        "label[\"name\"], label[\"version\"]",
+        "mixkit 1.2.0"
+      ]
+    ],
+    "fault": "The demo reads `settings[\"name\"]` and raises `KeyError`. Where is the name stored?",
+    "repair": "Use `settings[\"project\"][\"name\"]`. The TOML heading creates a nested dictionary for its entries.",
+    "method": "`loads(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The project label comes from its own section after the build settings."
+      },
+      {
+        "channel": "Result",
+        "reason": "Use box-tools even when another section names sample and fields change order."
+      },
+      {
+        "channel": "Result",
+        "reason": "Single-quoted TOML strings must preserve the version 0.1.0 exactly."
+      }
+    ],
+    "predictWhy": "Find the project section first, then read the version as text.",
+    "hint": "Read the file as text. Ask tomllib.loads to turn that text into a dictionary. Open its project entry before looking for name and version.",
+    "diagnostic": "If a different filename still returns the original label, trace which path you opened. If the title comes from the wrong section, inspect the top-level keys before selecting the name.",
+    "success": "Your program read the project name and version from the settings file it was given.",
+    "transfer": "A settings file lists name \"draft\" under `[tool]`, then name \"seed-kit\" and version \"2.0.4\" under `[project]`. What should the project label be?",
+    "answer": "Expect `seed-kit 2.0.4`. A key's enclosing section determines which value the project reader retrieves.",
+    "reading": [
+      "PyPA · Writing pyproject.toml",
+      "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/"
+    ]
+  },
+  "py-isolate-project": {
+    "number": 178,
+    "page": 805,
+    "topic": "Virtual environments",
+    "names": {
+      "python": [
+        "import",
+        "True",
+        "print"
+      ],
+      "chosen": [
+        "folder",
+        "command",
+        "reply"
+      ],
+      "library": [
+        "sys",
+        "subprocess"
+      ]
+    },
+    "review": [
+      42,
+      44,
+      65,
+      97,
+      175,
+      177
+    ],
+    "when": "Create a separate environment when projects need independent installed libraries. If the project already has the intended environment, select its interpreter instead of creating another one.",
+    "before": [
+      "READING A PROCESS REPLY",
+      "The name `reply` holds a completed-process object. Its `returncode` attribute holds the number you need. Accessing `reply.returncode` reads that number. Adding parentheses would try to call an integer, which raises `TypeError`. The lab provides a simulated process reply for this command."
+    ],
+    "explain": "The first command element names the Python executable already running. The `-m` flag asks it to run the module named in the next element. The folder is a single argument even if it contains spaces. With `check=True`, a nonzero exit raises an exception before you read the return code.",
+    "steps": [
+      [
+        "3",
+        "Choose folder",
+        "folder = \"desk_env\"",
+        "The folder name is one string"
+      ],
+      [
+        "4",
+        "Build command",
+        "[sys.executable, \"-m\", \"venv\", folder]",
+        "Four separate arguments describe the request"
+      ],
+      [
+        "5",
+        "Run in lab",
+        "subprocess.run(command, check=True)",
+        "The simulated reply has returncode 0"
+      ],
+      [
+        "6",
+        "Print",
+        "folder, reply.returncode",
+        "desk_env 0"
+      ]
+    ],
+    "fault": "Why does `command.extend(folder)` add a string of unexpected arguments to a command list?",
+    "repair": "Use `command.append(folder)`. Extending a list with text iterates over its individual characters.",
+    "watch": "Creating a virtual environment leaves the current interpreter running. Select the new folder’s Python for your next command.",
+    "method": "`run(…)`",
+    "environment": "The lab checks the setup command. Creating a real environment is part of the desktop exercise.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The lab expects one environment request for desk_env and exit code zero."
+      },
+      {
+        "channel": "Result",
+        "reason": "Keep trip env together despite its space to receive the success code."
+      },
+      {
+        "channel": "Result",
+        "reason": "The conventional leading dot in .venv belongs to the folder name."
+      }
+    ],
+    "predictWhy": "Read the final argument. It names the environment folder.",
+    "hint": "Keep the entire folder name as the last word, even when it has a space. Read .returncode after the call.",
+    "diagnostic": "A literal 0 resembles success even when no command ran. Inspect the command recorded by the browser and count its arguments. On a computer, also verify which interpreter you select afterward.",
+    "success": "The command used the current Python to prepare the requested environment.",
+    "transfer": "Create a command list for an environment called \"art tools\" using the current Python. How many elements should it contain and what should a successful process report?",
+    "answer": "The list `[sys.executable, \"-m\", \"venv\", \"art tools\"]` has four elements. A successful process reports exit code 0. The browser validates this request locally.",
+    "reading": [
+      "Python reference · venv",
+      "https://docs.python.org/3/tutorial/venv.html"
+    ]
+  },
+  "py-get-package": {
+    "number": 179,
+    "page": 809,
+    "topic": "Installing third-party packages",
+    "names": {
+      "python": [
+        "import",
+        "True",
+        "print"
+      ],
+      "chosen": [
+        "command",
+        "text"
+      ],
+      "library": [
+        "subprocess",
+        "sys",
+        "tomli_w"
+      ]
+    },
+    "review": [
+      72,
+      97,
+      177,
+      178
+    ],
+    "when": "Use a bundled wheel and a pinned version when an exercise must work offline. For reading TOML alone, use the standard library reader.",
+    "before": [
+      "READING CAPTURED INSTALLER OUTPUT",
+      "The option `capture_output=True` asks the process runner to collect ordinary output and error output in the returned object. It explains why a successful installation can be quiet. The later call to the TOML writer is a separate operation that produces the text you display."
+    ],
+    "explain": "The installer looks for the distribution named `tomli-w`. Python imports the module named `tomli_w` because a hyphen would be read as subtraction in an expression. The writer receives a dictionary built from the caller's arguments and supplies formatted text, including its own final line break.",
+    "steps": [
+      [
+        "3-5",
+        "Request install",
+        "--no-index --find-links . tomli-w==1.2.0",
+        "The lab uses the bundled wheel"
+      ],
+      [
+        "6",
+        "Import",
+        "import tomli_w",
+        "The writer is available as tomli_w"
+      ],
+      [
+        "7",
+        "Format setting",
+        "tomli_w.dumps({\"desks\": 2})",
+        "text holds \"desks = 2\\n\""
+      ],
+      [
+        "8",
+        "Strip and print",
+        "text.strip()",
+        "desks = 2"
+      ]
+    ],
+    "fault": "The demo tries `import tomli-w` after installation and Python rejects the line. Which spelling belongs where?",
+    "repair": "Install `tomli-w` and write `import tomli_w` in Python. The distribution and import names use different separators.",
+    "watch": "If pip reports success but the import fails, check which Python ran pip. The install and the program need to use the same environment.",
+    "method": "`run(…)`, `dumps(…)`",
+    "environment": "The lab accepts only the bundled offline practice wheel. Real installation belongs in the desktop exercise.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The bundled writer must produce seats = 4 without a trailing newline."
+      },
+      {
+        "channel": "Result",
+        "reason": "The value zero must survive as an unquoted TOML integer."
+      },
+      {
+        "channel": "Result",
+        "reason": "The supplied key keeps its underscore and the value keeps both digits."
+      }
+    ],
+    "predictWhy": "The text after the two equals signs identifies one exact version.",
+    "hint": "Pass a dictionary with the supplied key and value to tomli_w.dumps. Strip the extra newline from the answer.",
+    "diagnostic": "If installation works but every setting says \"key\", inspect the dictionary key. Quoting the word creates a fixed label. Using the parameter retrieves the name supplied by the caller. Keep the bundled install outside the repeatedly called function.",
+    "success": "Your installation used the bundled version and the library wrote the project setting.",
+    "transfer": "A local configuration writer receives key \"pages\" and integer 12. What single line should the caller receive after the extra line break is removed?",
+    "answer": "The returned text is `pages = 12`. The writer leaves integers unquoted.",
+    "reading": [
+      "Python reference · venv",
+      "https://docs.python.org/3/tutorial/venv.html"
+    ]
+  },
+  "py-pin-version": {
+    "number": 180,
+    "page": 813,
+    "topic": "Managing dependency versions",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "name",
+        "number",
+        "line"
+      ],
+      "library": [
+        "importlib",
+        "metadata",
+        "version",
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      66,
+      70,
+      84,
+      178,
+      179
+    ],
+    "when": "Record the exact installed release to reproduce a tested setup. Choose a minimum version when you can support later releases.",
+    "before": [
+      "SEPARATING TEXT FROM FILE EFFECTS",
+      "A call to `write_text` returns the number of characters written. Assigning its result to `line` would replace your carefully built requirement with an integer. Keep the requirement string available while writing a separate expression that includes its final line break."
+    ],
+    "explain": "An installed package lookup can fail before a filename is needed. Catching `PackageNotFoundError` around that lookup preserves the difference between a missing package and a later write failure. The two equals signs are literal requirement text in the file. No Python comparison runs there.",
+    "steps": [
+      [
+        "3-4",
+        "Look up release",
+        "version(\"tomli-w\")",
+        "number = \"1.2.0\""
+      ],
+      [
+        "5",
+        "Join strings",
+        "name + \"==\" + number",
+        "line = \"tomli-w==1.2.0\""
+      ],
+      [
+        "6",
+        "Write requirement",
+        "line + \"\\n\" in UTF-8",
+        "requirements.txt contains the pin and a line break"
+      ],
+      [
+        "7",
+        "Print",
+        "line",
+        "tomli-w==1.2.0"
+      ]
+    ],
+    "fault": "A program opens requirements.txt in write mode before querying the package. What goes wrong on a missing package?",
+    "repair": "Look up the release first. Catch `PackageNotFoundError` before opening the file so a failed lookup cannot erase existing text.",
+    "watch": "A pin records one dependency. Keep track of other packages your project actually needs too. This exercise uses one library with no further dependencies.",
+    "method": "`version(…)`, a try block",
+    "environment": "The lab supplies the pinned offline package. Read the installed metadata for this environment.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The installed Tomli-W version supplies the exact saved and returned pin."
+      },
+      {
+        "channel": "Result",
+        "reason": "A second package must yield its own name and version 2.3.1."
+      },
+      {
+        "channel": "Result",
+        "reason": "A missing distribution should return Missing without creating a requirements file."
+      }
+    ],
+    "predictWhy": "Keep the installation name and both equals signs before the version.",
+    "hint": "Look up the version inside try. Return early on PackageNotFoundError. Build the line from the supplied name and the answer you just read.",
+    "diagnostic": "If the file exists after a missing-package attempt, check whether you opened or wrote it before the lookup succeeded. If a present package fails, compare the returned text with the file's final newline.",
+    "success": "The requirements file recorded the version that was actually installed.",
+    "transfer": "An installed practice library named \"page-tools\" reports version \"2.4.1\". Predict the returned string and the exact file contents with the line ending shown as an escape.",
+    "answer": "Return `\"page-tools==2.4.1\"` and write `\"page-tools==2.4.1\\n\"`. The file ends with one complete line, while the returned label has no line break.",
+    "reading": [
+      "Python reference · venv",
+      "https://docs.python.org/3/tutorial/venv.html"
+    ]
+  },
+  "py-package-python": {
+    "number": 181,
+    "page": 817,
+    "topic": "Python version compatibility",
+    "names": {
+      "python": [
+        "int",
+        "print"
+      ],
+      "chosen": [
+        "rule",
+        "parts",
+        "need",
+        "current"
+      ]
+    },
+    "review": [
+      50,
+      52,
+      84,
+      177,
+      180
+    ],
+    "when": "Use a pair of integers for the exercise's simple minimum Python version. Leave complex version rules and release labels to the installer.",
+    "before": [
+      "CHECKING A VERSION PREFIX",
+      "The two characters inside `removeprefix(\">=\")` form one exact prefix. Python removes it only when it occurs at the start. Outside quotes, `>=` compares two values. The same characters first represent data in the rule and later express an operation in Python."
+    ],
+    "explain": "Removing the leading comparison symbols leaves two numeric strings separated by a dot. Conversion gives each part the right numeric meaning. Python compares tuples from left to right and stops at the first unequal pair, so a higher major version wins even with a lower minor version.",
+    "steps": [
+      [
+        "1-2",
+        "Remove and split",
+        "\">=3.11\" loses \">=\" and splits at \".\"",
+        "parts = [\"3\", \"11\"]"
+      ],
+      [
+        "3",
+        "Convert both parts",
+        "int(parts[0]), int(parts[1])",
+        "need = (3, 11)"
+      ],
+      [
+        "4-5",
+        "Compare and print",
+        "(3, 9) >= (3, 11)",
+        "False"
+      ]
+    ],
+    "fault": "The demo constructs `need` from the split strings and comparing it with `(3, 9)` raises `TypeError`. What needs conversion?",
+    "repair": "Use `(int(parts[0]), int(parts[1]))` so corresponding version components are integers.",
+    "watch": "This helper handles one simple rule. Real installers also understand upper limits, exclusions and other combinations. Leave those to the installer.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Nine is below eleven within the same major release."
+      },
+      {
+        "channel": "Result",
+        "reason": "The minimum includes Python 3.11 itself."
+      },
+      {
+        "channel": "Result",
+        "reason": "Minor version twelve exceeds eight despite the different digit counts."
+      },
+      {
+        "channel": "Result",
+        "reason": "Major release four exceeds three even with minor version zero."
+      },
+      {
+        "channel": "Result",
+        "reason": "Minor version thirteen cannot make Python 3 satisfy a Python 4 minimum."
+      }
+    ],
+    "predictWhy": "The first numbers match. Compare ten with nine, treating each as a whole number.",
+    "hint": "Remove the two leading symbols. Split once at the dot and convert both pieces to integers before comparing the pairs.",
+    "diagnostic": "If 3.9 appears to satisfy a 3.11 minimum, inspect each part's type. Comparing text examines characters in order, and decimal arithmetic gives the dot a different meaning. Recheck the exact boundary as well.",
+    "success": "Your version check handled both the minimum release and versions on either side of it.",
+    "transfer": "A tool requires `>=3.10`. Classify versions `(3, 9)`, `(3, 10)` and `(4, 0)` in order.",
+    "answer": "The results are `[False, True, True]`. Nine is below ten, equality qualifies, and the higher major number settles the final comparison.",
+    "reading": [
+      "PyPA · Packaging Python projects",
+      "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    ]
+  },
+  "py-seat-build": {
+    "number": 182,
+    "page": 821,
+    "topic": "Building an installable Python package",
+    "names": {
+      "python": [
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "settings",
+        "p",
+        "name"
+      ],
+      "library": [
+        "tomllib"
+      ]
+    },
+    "review": [
+      174,
+      176,
+      177,
+      181
+    ],
+    "when": "Build a wheel when another environment must install a particular set of files. While changing a rule rapidly, keep the editable source and rebuild once the rule is ready to test.",
+    "before": [
+      "DECODING A WHEEL SUFFIX",
+      "Read the last three wheel tags separately. In `py3-none-any`, the first identifies Python 3, the second requires no specific binary interface and the third names no particular platform. The separate minimum-version setting can still exclude older Python 3 releases."
+    ],
+    "explain": "The build settings identify the tool used to assemble the project. The project settings identify the release being built. The sample constructs a possible filename for a pure Python wheel. The lab performs a separate build and clean installation before it checks the public function.",
+    "steps": [
+      [
+        "2-3",
+        "Read settings",
+        "tomllib.loads(settings)[\"project\"]",
+        "p contains \"box-tools\" and version \"1.0.0\""
+      ],
+      [
+        "4",
+        "Prepare name",
+        "p[\"name\"].replace(\"-\", \"_\")",
+        "name = \"box_tools\""
+      ],
+      [
+        "5",
+        "Join and print",
+        "name + \"-\" + p[\"version\"] + \"-py3-none-any.whl\"",
+        "box_tools-1.0.0-py3-none-any.whl"
+      ]
+    ],
+    "fault": "The sample filename still begins with `box-tools`. Which expression normalizes the distribution name for this example?",
+    "repair": "Use `p[\"name\"].replace(\"-\", \"_\")` while constructing the filename. Preserve the original project name in TOML.",
+    "assignment": "Correct the `[project]` settings in `pyproject.toml`. Use the name `stacku-seatkit`, version `1.0.0` and Python requirement `>=3.11`. Keep both Python files. The lab builds a real wheel, installs it in a fresh folder and checks the installed rule. Passing saves this build for the next lesson.",
+    "environment": "Use the private course package, seatkit 1.0.0.",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "The installed 1.0.0 build must report three openings from eight seats."
+      },
+      {
+        "channel": "Result",
+        "reason": "The new installation must accept zero capacity with zero occupants."
+      },
+      {
+        "channel": "Raise",
+        "reason": "The packaged function must reject occupancy above capacity."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Negative occupancy remains invalid after the wheel is installed."
+      }
+    ],
+    "predictWhy": "Choose the release number belonging to the project.",
+    "hint": "Only edit the three quoted values under [project]. Keep the dash in the project name and both dots in the version.",
+    "diagnostic": "If a working source file still fails after installation, inspect the project label and both package files. A correct filename alone cannot supply a missing initializer or expose a missing function.",
+    "success": "The project settings produced an installable wheel with the requested name and version.",
+    "transfer": "A pure Python project called \"paper-kit\" uses version \"2.1.0\" and the example's compatibility tags. Predict its wheel filename. What check would show that the package is usable?",
+    "answer": "Expect `paper_kit-2.1.0-py3-none-any.whl`. Install the wheel in a fresh folder, import its public rule and compare a known call with the expected answer.",
+    "reading": [
+      "PyPA · Packaging Python projects",
+      "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    ]
+  },
+  "py-wheel-inspect": {
+    "number": 183,
+    "page": 827,
+    "topic": "Inspecting package contents",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "with",
+        "as",
+        "print",
+        "in"
+      ],
+      "chosen": [
+        "box",
+        "archive",
+        "names"
+      ],
+      "library": [
+        "io",
+        "BytesIO",
+        "zipfile",
+        "ZipFile"
+      ],
+      "provided": [
+        "other"
+      ]
+    },
+    "review": [
+      68,
+      74,
+      182
+    ],
+    "when": "Inspect an archive's member list when checking whether a required file was packaged. Install and exercise the package separately when checking the behavior of that file.",
+    "before": [
+      "FINISHING A ZIP ARCHIVE",
+      "A ZIP writer finishes its directory of stored entries when it closes. Leaving the first `with` block completes that step. The surrounding memory buffer remains available because the example created it separately. Reading its bytes too early could capture an unfinished archive."
+    ],
+    "explain": "The byte stream holds the archive in memory. Opening it with `ZipFile` lets you read names without unpacking the contents. Each name is an entire path relative to the archive root. Testing membership in the list compares the proposed path with complete entries.",
+    "steps": [
+      [
+        "3-4",
+        "Open memory archive",
+        "ZipFile(box, \"w\")",
+        "A ZIP writer uses the BytesIO buffer"
+      ],
+      [
+        "5",
+        "Add and close",
+        "archive.writestr(\"tools/counts.py\", \"size = 2\")",
+        "Leaving the block finishes the archive"
+      ],
+      [
+        "6-7",
+        "Reopen and list",
+        "archive.namelist() on the saved bytes",
+        "names = [\"tools/counts.py\"]"
+      ],
+      [
+        "8",
+        "Check and print",
+        "\"tools/counts.py\" in names",
+        "True"
+      ]
+    ],
+    "fault": "The example checks `\"counts.py\" in names` after storing `tools/counts.py`. Why is the answer False?",
+    "repair": "Check `\"tools/counts.py\" in names`. Archive members include their folder path.",
+    "method": "`ZipFile(…)`, `namelist(…)`",
+    "environment": "Use the private course package, seatkit 1.0.0.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The wheel must include the rule inside the seatkit folder."
+      },
+      {
+        "channel": "Result",
+        "reason": "The shorter root path should fail the exact membership check."
+      },
+      {
+        "channel": "Result",
+        "reason": "The package initializer must travel with the rule."
+      },
+      {
+        "channel": "Result",
+        "reason": "The release metadata directory should contain its RECORD file."
+      },
+      {
+        "channel": "Result",
+        "reason": "This built wheel omits the source project's settings file."
+      },
+      {
+        "channel": "Result",
+        "reason": "A separate ZIP containing item.txt verifies that the supplied bytes are read.",
+        "situation": "A separate archive contains item.txt."
+      }
+    ],
+    "predictWhy": "Membership checks the entire name. The folder is part of the saved path.",
+    "hint": "Open ZipFile around BytesIO(data). Ask whether name is in the list returned by namelist().",
+    "diagnostic": "If a request for `counts.py` succeeds when only `seatkit/counts.py` is present, trace whether you removed folder names or checked a substring. Preserve the exact member names.",
+    "success": "Your check found exact file paths inside the saved wheel.",
+    "transfer": "A ZIP contains only `photos/index.py` and `photos/data.json`. Predict the checks for `index.py`, `photos/index.py` and `Photos/index.py`.",
+    "answer": "The results are `[False, True, False]`. The first omits a folder and the last changes its capitalization.",
+    "reading": [
+      "PyPA · Packaging Python projects",
+      "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    ]
+  },
+  "py-seat-publish": {
+    "number": 184,
+    "page": 832,
+    "topic": "Publishing to your private package library",
+    "names": {
+      "python": [
+        "def",
+        "assert",
+        "if",
+        "raise",
+        "AssertionError",
+        "return",
+        "try",
+        "print",
+        "except"
+      ],
+      "chosen": [
+        "check",
+        "double",
+        "twice",
+        "n"
+      ],
+      "provided": [
+        "openings"
+      ]
+    },
+    "review": [
+      82,
+      86,
+      126,
+      182,
+      183
+    ],
+    "when": "Require evidence from a finished build before saving it to the private release library. Use ordinary development tests earlier to catch mistakes while editing source.",
+    "before": [
+      "RETURNING QUIETLY FROM CHECKS",
+      "A successful assertion continues to the next statement. Reaching the end of a function without an explicit return supplies `None`. In this lab that quiet result is success. A checker that returns `False` for a bad release also finishes normally, so the caller needs a raised failure."
+    ],
+    "explain": "The lab passes your checker a different function on each run, including broken copies. A correct result lets an assertion continue. An expected exception is a different kind of promise. If an invalid call returns normally, the checker itself must report a failed test.",
+    "steps": [
+      [
+        "8,1",
+        "Call checker",
+        "check(twice)",
+        "double now refers to twice"
+      ],
+      [
+        "2,6",
+        "Check first case",
+        "double(3) == 6",
+        "The assertion passes"
+      ],
+      [
+        "3,6",
+        "Check zero",
+        "double(0) != 0",
+        "False, so check finishes quietly"
+      ],
+      [
+        "9",
+        "Print success",
+        "print(\"Ready\")",
+        "Ready"
+      ]
+    ],
+    "fault": "The demo changes its zero test to `if double(0) == 0:` before raising an error. Why does the correct copy fail?",
+    "repair": "Restore `if double(0) != 0:` so the failure branch runs only when the answer is wrong.",
+    "watch": "Use the function passed to your test. Importing your own working copy inside the test would hide faults in the version being checked.",
+    "assignment": "Write `check_release(openings)` to test the function you’re given. Assert that `openings(8, 3)` is 5 and `openings(4, 4)` is 0. Require `openings(2, 3)` to raise `ValueError`. Raise `AssertionError` if any check fails. A good copy returns None. The lab tries your wheel and three broken copies before publishing privately.",
+    "environment": "Use the private course package, seatkit 1.0.0.",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "The saved build meets all three promises and should finish quietly."
+      },
+      {
+        "channel": "Raise",
+        "reason": "The substituted function returns zero instead of five for eight seats."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A broken copy reports one remaining seat in a full room."
+      },
+      {
+        "channel": "Raise",
+        "reason": "The final copy subtracts impossible counts instead of raising the required error."
+      }
+    ],
+    "predictWhy": "The first call returns three. The second returns four where six is needed.",
+    "hint": "After the two ordinary assertions, try the impossible call. Catch ValueError and return. If the call succeeds, raise AssertionError.",
+    "diagnostic": "If every version passes, verify which function your checker actually calls. If even the good version fails, trace the expected rejection separately from the working examples. An expected rejection should let the checker finish quietly.",
+    "success": "Your release tests caught broken seat rules and the working package entered your private library.",
+    "transfer": "A shipping rule should refuse a weight of -1 with `ValueError`. A candidate returns 0 instead. What should the release checker report and what happens to this build?",
+    "answer": "The checker raises `AssertionError` because the promised exception never happened. The candidate remains unpublished in this private workflow.",
+    "reading": [
+      "PyPA · Packaging Python projects",
+      "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    ]
+  },
+  "py-seat-install": {
+    "number": 185,
+    "page": 836,
+    "topic": "Installing your package in a clean environment",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "with",
+        "as",
+        "try",
+        "print",
+        "finally"
+      ],
+      "chosen": [
+        "v",
+        "folder",
+        "label"
+      ],
+      "library": [
+        "pathlib",
+        "Path",
+        "tempfile",
+        "TemporaryDirectory",
+        "importlib",
+        "metadata",
+        "version",
+        "sys"
+      ]
+    },
+    "review": [
+      89,
+      177,
+      179,
+      184
+    ],
+    "when": "Use a clean installation to verify what a recipient actually gets. Reading source settings answers which release the author planned to build.",
+    "before": [
+      "A METADATA LOOKUP IN ISOLATION",
+      "The temporary example creates a distribution record a lookup can discover. It never creates a module containing the counter's functions. Finding a version number and importing working Python code therefore answer different questions. The private installation exercise asks you to verify both."
+    ],
+    "explain": "The practice example creates a temporary metadata folder and briefly adds its parent to the import search path. The `finally` block restores that path even on failure. The challenge already provides a real private installation, so ask its distribution record for the release and its imported module for the calculation.",
+    "steps": [
+      [
+        "5-9",
+        "Prepare label",
+        "v = \"1.2.0\" then create a temporary folder",
+        "counter-1.2.0.dist-info receives METADATA"
+      ],
+      [
+        "10",
+        "Set search order",
+        "sys.path.insert(0, folder)",
+        "The temporary folder is first in the search path"
+      ],
+      [
+        "12",
+        "Look up and print",
+        "version(\"counter\")",
+        "1.2.0"
+      ],
+      [
+        "13-14",
+        "Clean up",
+        "sys.path.pop(0), then leave the outer block",
+        "The entry is removed and temporary files disappear"
+      ]
+    ],
+    "fault": "The demonstration inserts a temporary folder into `sys.path` but removes it only after a successful lookup. What should change?",
+    "repair": "Put `sys.path.pop(0)` in `finally`. The temporary first entry must be removed even when lookup fails.",
+    "habit": "The practice example writes a tiny label so you can try version() on its own. The lab installs the real wheel and supplies the label automatically.",
+    "method": "`version(…)`, `openings(…)`",
+    "environment": "Use the private course package, seatkit 1.0.0.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The installed version and five openings must share a single report line."
+      },
+      {
+        "channel": "Result",
+        "reason": "A full room keeps the version label and visible zero."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Five occupants exceed three seats, so the installed error must propagate."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty room with twelve seats checks a two-digit result."
+      },
+      {
+        "channel": "Result",
+        "reason": "The lab substitutes addition to verify delegation, giving nine under version 1.0.0.",
+        "situation": "The installed rule has been replaced with addition."
+      }
+    ],
+    "predictWhy": "The display combines the name, a space and the release number.",
+    "hint": "Use version with the project name in quotes. Put that result and the answer from the package into an f-string.",
+    "diagnostic": "If the import works but the version lookup fails, compare the name in the project settings with the shorter Python package name. Check that your report combines the retrieved version and computed answer with exactly one space.",
+    "success": "The new desk read its answer and version from the installed package.",
+    "transfer": "A distribution named \"crop-counter\" provides an import called `crops`. Its installed version is \"1.3.2\" and the current count is 9. Which name goes into the metadata lookup and what report should appear?",
+    "answer": "Look up `version(\"crop-counter\")`. The report is `1.3.2 9` because the metadata uses the distribution name.",
+    "reading": [
+      "PyPA · Packaging Python projects",
+      "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    ]
+  },
+  "py-seat-upgrade": {
+    "number": 186,
+    "page": 841,
+    "topic": "Releasing compatible upgrades",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "if",
+        "raise",
+        "ValueError",
+        "print"
+      ],
+      "chosen": [
+        "remaining",
+        "total",
+        "used",
+        "enough",
+        "group"
+      ]
+    },
+    "review": [
+      37,
+      174,
+      182,
+      184,
+      185
+    ],
+    "when": "Use a compatible feature release when adding a capability without changing existing calls. Reserve a breaking release for changes that require callers to adapt under this versioning policy.",
+    "before": [
+      "WHERE FUNCTION NAMES RESOLVE",
+      "When a function defined in `counts.py` calls `openings`, Python looks for that global name in the defining module. Importing the function through `seatkit` leaves that lookup unchanged. This lets the lab substitute a different count and check whether your new rule uses it."
+    ],
+    "explain": "A new function can reuse the established calculation and inherit its input checks. The comparison must accept an exact fit, while a nonpositive group violates a separate rule. Exposing both functions through the initializer lets existing clients continue importing the original name.",
+    "steps": [
+      [
+        "7,1-2",
+        "Count openings",
+        "remaining(6, 2)",
+        "Returns 4"
+      ],
+      [
+        "3-4",
+        "Validate group",
+        "enough(6, 2, 4) tests 4 < 1",
+        "False, so the comparison can run"
+      ],
+      [
+        "6,2",
+        "Check fit",
+        "remaining(6, 2) >= 4",
+        "4 >= 4 yields True"
+      ],
+      [
+        "7",
+        "Print",
+        "Both returned values in argument order",
+        "4 True"
+      ]
+    ],
+    "fault": "The demo uses `remaining(total, used) > group`. What happens for an exact fit?",
+    "repair": "Use `>=`. Equality means every person has a place.",
+    "habit": "Change one file at a time. Put the new rule beside the old one, offer it in __init__.py and update the version in pyproject.toml. The lab checks all three together.",
+    "environment": "Use the private course package, seatkit 1.1.0.",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "Four remaining seats admit four through the existing openings rule."
+      },
+      {
+        "channel": "Result",
+        "reason": "Two available places cannot accommodate three people."
+      },
+      {
+        "channel": "Result",
+        "reason": "The original public calculation still returns seven."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Existing calls must still reject excess occupancy."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A zero group violates the new rule."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Invalid occupancy must also fail through the new function."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A negative group is invalid despite five openings."
+      },
+      {
+        "channel": "Result",
+        "reason": "One person fits with three places available."
+      }
+    ],
+    "predictWhy": "An exact fit counts. The original function still returns a number.",
+    "hint": "Leave openings in place. Add a second function beneath it. Use a comma between the two names after import. Change only the version in the project label.",
+    "diagnostic": "If old calls work but the new name is missing, inspect the initializer in the new build. If an exact fit fails, compare the number available with the requested group at equality. Keep the previous private release available for comparison.",
+    "success": "The new release added a group check and kept the earlier seat calculation working.",
+    "transfer": "Version 2.3.4 of a tray package gains a compatible function that checks whether a batch fits. A tray holds 10 and contains 7. Choose the next feature version and predict the check for 3 more.",
+    "answer": "Version 2.4.0 and True. The new feature advances the middle number under this policy. Three available places meet the request exactly.",
+    "reading": [
+      "PyPA · Packaging Python projects",
+      "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    ]
+  },
+  "py-seat-client": {
+    "number": 187,
+    "page": 848,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "def",
+        "for",
+        "in",
+        "if",
+        "return",
+        "print",
+        "lambda"
+      ],
+      "chosen": [
+        "list_items",
+        "items",
+        "available",
+        "names",
+        "name",
+        "count",
+        "n"
+      ]
+    },
+    "review": [
+      32,
+      38,
+      72,
+      84,
+      185,
+      186
+    ],
+    "when": "Validate the whole request once before scanning records. Recover from a single invalid row inside the scan when later rows can still give useful answers.",
+    "before": [
+      "CALLING A SUPPLIED PREDICATE",
+      "A predicate is a function that answers a yes-or-no question. In `lambda n: n >= 2`, the parameter receives one count. The challenge's installed predicate takes three arguments, so first unpack the row and distinguish its display name from its numeric fields."
+    ],
+    "explain": "The loop unpacks each row by position. The imported rule receives only that row's numbers and the shared group size. An exception for one row should skip only that row. A false result describes a valid room without enough space and also contributes no name.",
+    "steps": [
+      [
+        "7,1-2",
+        "Initialize",
+        "list_items receives the rows and lambda",
+        "names = []"
+      ],
+      [
+        "3-5",
+        "Check Hat",
+        "available(2) tests 2 >= 2",
+        "names becomes [\"Hat\"]"
+      ],
+      [
+        "3-4",
+        "Check Bag",
+        "available(1) tests 1 >= 2",
+        "False, so names stays [\"Hat\"]"
+      ],
+      [
+        "6-7",
+        "Return and print",
+        "names",
+        "['Hat']"
+      ]
+    ],
+    "fault": "The demo returns `names` inside its loop. How could a later qualifying item disappear?",
+    "repair": "Move the return outside the loop. Python must examine every row before returning.",
+    "environment": "Use the private course package, seatkit 1.1.0.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Skip invalid Bay while preserving qualifying Red and Oak in order."
+      },
+      {
+        "channel": "Raise",
+        "reason": "An empty list cannot make a zero-size request valid."
+      },
+      {
+        "channel": "Result",
+        "reason": "Full Red leaves no room for even one person."
+      },
+      {
+        "channel": "Result",
+        "reason": "A is invalid, B too small and C fits exactly."
+      },
+      {
+        "channel": "Result",
+        "reason": "A valid group with no rooms has no options."
+      },
+      {
+        "channel": "Result",
+        "reason": "The substituted rule accepts only capacity five, so B alone qualifies.",
+        "situation": "The substituted rule accepts only a capacity of five."
+      }
+    ],
+    "predictWhy": "Keep the values that meet the minimum in their original order.",
+    "hint": "Check the group before the loop. Catch ValueError only around the call for one room. Append the name only after a True answer.",
+    "diagnostic": "If the first invalid room hides a later valid one, trace where your exception handler resumes. If an empty room list accepts a zero-size group, find the rule that runs only inside the loop.",
+    "success": "An independent program used the upgraded package to find suitable rooms.",
+    "transfer": "For groups of two, check cabins A with 4 seats and 2 used, B with 2 and 3 used, and C with 8 and 3 used. What if the group is zero and there are no cabins?",
+    "answer": "Return `[\"A\", \"C\"]` for the first request. B has impossible data. The second request raises `ValueError` before any rows are needed.",
+    "reading": [
+      "PyPA · Packaging Python projects",
+      "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    ]
+  }
+}

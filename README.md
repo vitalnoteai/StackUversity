@@ -6,9 +6,9 @@
 
 Choose **Continue lesson** to return to the first unfinished lesson. Every lesson has the same three steps.
 
-1. **Learn** what the idea means, when someone would use it and why. Tap through an example and compare two versions.
-2. **Practice** in an ungraded editor. Run the example, change one thing and check what happened. From lesson 42 each practice folder can keep and transfer files.
-3. **Challenge** yourself to predict the output, then edit or write a program. Choose **Run tests** to check your work against different cases. Use a hint, fix one problem and try again.
+1. **Learn** how an idea helps with a familiar job. Review an earlier skill, then tap the code to see what each part means and who chose each name.
+2. **Practice** in an ungraded editor. Predict what will happen and run the example. Follow the highlighted lines, change one thing, compare the result and try a repair. From lesson 42 each practice folder can keep and transfer files.
+3. **Challenge** yourself to predict the output, then edit or write a program. Read the cases and why each one matters. Choose **Run tests** to see the first problem, fix it and try again. After passing, explain how you’d use the same idea in a new situation.
 
 Search **Lessons** by skill or number. [Find all 35 skills](PYTHON.md#where-the-35-skills-are-taught-and-challenged) in the course map. Learn to run Python on its own, turn a file job into a runnable script and build a Tkinter interface for your own app. Use **Try on a computer** for installation, real workers and native windows. A phone runs a limited preview of those desktop features.
 
@@ -21,6 +21,8 @@ The [earlier curriculum](CURRICULUM.md) and its saved work remain available thro
 Use Node 24 and npm. The full release workflow also uses Python 3.12 on Linux. Run `npm ci`, `npm run prepare:lab` and `npm run test:python` for the active course. Run `npm run verify` to build and test the whole application, archives, local database, Worker, login and sync. Verification performs a dry run of packaging. See [the maintenance guide](HANDOFF.md) for curriculum changes and phone checks.
 
 Use `npm run dev` with a separate test identity project configured through an untracked `.dev.vars`. Without account configuration the app stays closed. The local database lives under `.wrangler`. Never copy it into production. The synthetic case studies do not require clinical or customer data.
+
+For a separate private test build, see [Previewing the Python course](HANDOFF.md#previewing-the-python-course). Its progress stays in the test browser.
 
 ## Production
 

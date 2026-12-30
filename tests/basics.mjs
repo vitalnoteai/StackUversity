@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { loadPyodide } from "pyodide";
 import { introLesson, basics, introId, introUnits } from "../course/basics.ts";
+import { readFailure } from "../course/python/feedback.ts";
 import { checkEdit } from "../course/primer-grader.ts";
 import { fieldNotes, labGuides } from "../course/coach.ts";
 import warm from "../course/warm.json" with { type: "json" };
@@ -84,6 +85,22 @@ for (const b of basics) {
   }
   const grade = (src) => run(checkEdit(b, src));
   assert.equal(grade(fixes[b.key]), "PASS", b.key);
+  const withFeedback = (src) => run(checkEdit(b, src, true));
+  const failure = (src) => readFailure(withFeedback(src), b.cases?.length ?? 1);
+  assert.equal(withFeedback(fixes[b.key]), "PASS", b.key);
+  assert(failure(b.starter), b.key + " feedback on first attempt");
+  assert.match(failure('print("broken"').message, /SyntaxError on line 1/);
+  if (b.key === "comma")
+    assert.equal(failure('print("Team West")').kind, "method");
+  if (b.key === "spaces")
+    assert.equal(failure('print("Room7")').actual, "Room7");
+  if (b.key === "else") {
+    const issue = failure(
+      'if teams > 1:\n    print("Assign")\nelse:\n    print("Queue")',
+    );
+    assert.equal(issue.index, 1);
+    assert.equal(issue.actual, "Queue");
+  }
   assert.notEqual(grade(b.starter), "PASS", b.key);
   if (basics.indexOf(b) >= 6)
     assert.notEqual(

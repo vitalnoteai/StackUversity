@@ -1,0 +1,1220 @@
+{
+  "py-named-options": {
+    "number": 123,
+    "page": 549,
+    "topic": "Named function options",
+    "names": {
+      "python": [
+        "def",
+        "False",
+        "if",
+        "return",
+        "print",
+        "True"
+      ],
+      "chosen": [
+        "remind",
+        "name",
+        "urgent"
+      ]
+    },
+    "review": [
+      25,
+      66,
+      105,
+      116
+    ],
+    "when": "Use a keyword-only option for a setting whose meaning would be unclear as an extra positional value. Keep an obvious main input easy to supply by position.",
+    "before": [
+      "LABELS IN A CALL",
+      "In `remind(\"Kai\", urgent=True)` the word `urgent` names a parameter in the function heading. The caller needs no local variable named `urgent`. In `remind(\"Kai\", urgent=flag)` the name `flag` on the right must already have a value where the call is written."
+    ],
+    "explain": "Python matches supplied arguments to parameter names before it runs the body. A bare `*` in the heading marks where positional arguments must end. The default is used only when that option is absent, so even an explicitly supplied empty string counts as a choice.",
+    "steps": [
+      [
+        "5,1-2,4",
+        "First call",
+        "remind(\"Jo\") uses urgent=False",
+        "Returns \"Hello, Jo\""
+      ],
+      [
+        "5",
+        "First display",
+        "print receives \"Hello, Jo\"",
+        "Prints Hello, Jo"
+      ],
+      [
+        "6,1-3",
+        "Second call",
+        "remind(\"Kai\", urgent=True) takes the first return",
+        "Returns \"Today, Kai!\""
+      ],
+      [
+        "6",
+        "Second display",
+        "print receives \"Today, Kai!\"",
+        "Prints Today, Kai!"
+      ]
+    ],
+    "fault": "Why does `remind(\"Kai\", True)` fail before any greeting appears?",
+    "repair": "Call `remind(\"Kai\", urgent=True)`. The bare star requires the option to be supplied by name.",
+    "watch": "The star in the heading sets a rule for how you call the function. It does not multiply anything here.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Jo supplies no word, so the greeting starts with Hello."
+      },
+      {
+        "channel": "Result",
+        "reason": "Ali explicitly selects Welcome, replacing the default word."
+      },
+      {
+        "channel": "Raise",
+        "reason": "An unnamed second value for Ben must raise `TypeError`."
+      }
+    ],
+    "predictWhy": "Use the caller’s value for tag, then leave one space before the name.",
+    "hint": "Which value should the function use if the caller types only a name? Place a star before the named option.",
+    "diagnostic": "If `greet(\"Ben\", \"Hi\")` succeeds, a default alone still allows positional input. Place the bare star between the required name and the option. Retry with `word=\"Hi\"` to verify the intended call still works.",
+    "success": "The greeting used its default word unless the caller supplied the named option.",
+    "transfer": "Define `stamp(item, *, mark=\"+\")` to put the mark before the item. Predict `stamp(\"B\")`, `stamp(\"B\", mark=\"!\")` and `stamp(\"B\", \"!\")`.",
+    "answer": "`\"+B\"`, `\"!B\"` and a `TypeError`. The final call supplies a second positional argument.",
+    "reading": [
+      "Foundations of Python Programming · 15",
+      "https://runestone.academy/ns/books/published/fopp/AdvancedFunctions/toctree.html"
+    ]
+  },
+  "py-fresh-default": {
+    "number": 124,
+    "page": 553,
+    "topic": "Safe default values",
+    "names": {
+      "python": [
+        "def",
+        "None",
+        "if",
+        "is",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "invite",
+        "name",
+        "guests"
+      ]
+    },
+    "review": [
+      39,
+      104,
+      123
+    ],
+    "when": "Create a list inside the function to keep calls independent. Accept a supplied list directly when the caller wants to see the changes.",
+    "before": [
+      "CHANGING A SUPPLIED LIST",
+      "Suppose `team = [\"Jo\"]` before `invite(\"Kai\", team)`. Inside this call, `guests` and `team` refer to the same list. Appending changes what both names see. Assigning `guests = []` instead redirects the local name and leaves the caller's list where it was."
+    ],
+    "explain": "Python evaluates the default expression when execution reaches the function definition. Reusing an empty list from that point lets later calls see earlier additions. In the corrected version `None` represents an absent list. Testing `names is None` distinguishes that specific value from an empty list the caller intentionally supplied.",
+    "steps": [
+      [
+        "6,1-5",
+        "First call",
+        "invite(\"Ann\") gets guests=None",
+        "A new list gains \"Ann\""
+      ],
+      [
+        "6",
+        "First display",
+        "print receives the first returned list",
+        "Prints ['Ann']"
+      ],
+      [
+        "7,1-5",
+        "Second call",
+        "invite(\"Bea\") gets guests=None again",
+        "A separate list gains \"Bea\""
+      ],
+      [
+        "7",
+        "Second display",
+        "print receives the second returned list",
+        "Prints ['Bea']"
+      ]
+    ],
+    "fault": "A helper copies an existing list using `guests = guests[:]` before appending. Why does the caller miss the addition?",
+    "repair": "Allocate `guests = []` only under `if guests is None:`. Appending to the supplied object makes the change visible to its owner.",
+    "watch": "A fresh list belongs inside the function body. Its default value is chosen when the function is defined.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Pat gets a fresh list. The next omitted argument must start fresh too."
+      },
+      {
+        "channel": "Result",
+        "reason": "Sam follows Iz, and an explicitly empty list must retain its identity."
+      },
+      {
+        "channel": "Result",
+        "reason": "Explicit `None` means Ev starts a new list containing only Ev."
+      }
+    ],
+    "predictWhy": "An existing list was supplied. Start with its value, then add the new number.",
+    "hint": "An empty list can belong to the caller too. Only create a different list when the value is None.",
+    "diagnostic": "If the returned list looks right while the caller's empty list stays empty, a test like `if not names` replaced it. Try passing a named empty list and check that the result refers to that same object.",
+    "success": "Independent calls got fresh lists and a caller's own list stayed usable.",
+    "transfer": "Start with `log = []`. An event recorder follows this rule. Record `\"A\"` into `log`, then record `\"B\"` without supplying a list. What are `log` and the second result?",
+    "answer": "`[\"A\"]` and `[\"B\"]`. The second call creates its own storage.",
+    "reading": [
+      "Foundations of Python Programming · 15",
+      "https://runestone.academy/ns/books/published/fopp/AdvancedFunctions/toctree.html"
+    ]
+  },
+  "py-group-arguments": {
+    "number": 125,
+    "page": 557,
+    "topic": "Flexible inputs with *args and **kwargs",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "welcome",
+        "names",
+        "options",
+        "word",
+        "group",
+        "settings"
+      ]
+    },
+    "review": [
+      50,
+      55,
+      62,
+      123
+    ],
+    "when": "Use variable arguments when callers may supply different numbers of separate values. Prefer an ordinary list parameter if every caller already hands over one collection.",
+    "before": [
+      "FINDING THE SEPARATOR",
+      "In `\"-\".join((\"A\", \"B\", \"C\"))` the string before the dot provides the separator. The tuple supplies the pieces. Python places separators only between neighbors, so three pieces need two hyphens, a single piece needs none and zero pieces yield empty text."
+    ],
+    "explain": "In a definition `*names` collects positional inputs into a tuple, and `**options` gathers named inputs into a dictionary. At a call those symbols reverse the process, expanding a sequence into positions and a mapping into named arguments. The programmer chose the collection names. The option key `\"separator\"` must agree with the caller's spelling.",
+    "steps": [
+      [
+        "4-6,1",
+        "Expand arguments",
+        "*group and **settings",
+        "names = (\"Liz\", \"Ray\") and options = {\"word\": \"Hello\"}"
+      ],
+      [
+        "2",
+        "Choose word",
+        "options.get(\"word\", \"Hi\")",
+        "word becomes \"Hello\""
+      ],
+      [
+        "3",
+        "Join and combine",
+        "\", \".join(names) gives \"Liz, Ray\"",
+        "Returns \"Hello Liz, Ray\""
+      ],
+      [
+        "6",
+        "Display",
+        "print receives the returned text",
+        "Prints Hello Liz, Ray"
+      ]
+    ],
+    "fault": "The demo passes `welcome(group, **settings)` and `join` complains about a list. Where should the star go?",
+    "repair": "Call `welcome(*group, **settings)`. Expanding the list gives the function separate strings it can join.",
+    "watch": "A lone star in `def f(x, *, y)` creates a naming rule. A star attached to a name such as `*names` collects values.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Jo and Li must be separated by a slash with surrounding spaces."
+      },
+      {
+        "channel": "Result",
+        "reason": "Omitting the separator puts a comma and space between A and B."
+      },
+      {
+        "channel": "Result",
+        "reason": "With no names there is nothing to join, producing empty text."
+      },
+      {
+        "channel": "Result",
+        "reason": "Expanding both containers supplies three names and the hyphen between them."
+      },
+      {
+        "channel": "Result",
+        "reason": "The unrelated room option leaves Ana as the only displayed name."
+      }
+    ],
+    "predictWhy": "Count the unnamed arguments only. The room travels under its own label.",
+    "hint": "Look for a separator in the dictionary. The separator owns the join operation.",
+    "diagnostic": "If the requested slash never appears, the starter still joins with a fixed comma. Read the separator with a fallback for a missing key and call `join` on that string. Test an explicitly empty separator too.",
+    "success": "The function handled different numbers of names and a choice of separator.",
+    "transfer": "A route builder joins stops by the option `between`, defaulting to `\"/\"`. Evaluate `route(*[\"X\", \"Y\", \"Z\"], **{\"between\": \"\"})`.",
+    "answer": "`\"XYZ\"`. Expansion supplies three stops and an explicitly empty separator, so no slashes are added.",
+    "reading": [
+      "Foundations of Python Programming · 15",
+      "https://runestone.academy/ns/books/published/fopp/AdvancedFunctions/toctree.html"
+    ]
+  },
+  "py-pass-rule": {
+    "number": 126,
+    "page": 561,
+    "topic": "Passing functions into other functions",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "loud",
+        "name",
+        "label",
+        "rule"
+      ],
+      "provided": [
+        "extra"
+      ]
+    },
+    "review": [
+      3,
+      23,
+      32,
+      88,
+      125
+    ],
+    "when": "Pass a function when the sequence of steps stays the same but the transformation varies. Write a direct call when only one fixed transformation is needed.",
+    "before": [
+      "TRACING A CALLBACK",
+      "The caller and helper can choose different parameter names. In `apply_all([\"Sun\"], len)` the helper receives `len` under its own name `rule`. Within the loop `item` refers to `\"Sun\"`, so `rule(item)` becomes `len(\"Sun\")` and the list receives three."
+    ],
+    "explain": "In `label(\"Ada\", loud)` the caller supplies the function itself. The receiving parameter `rule` is a local name for that function, so `rule(name)` runs the same code as `loud(\"Ada\")` in this call. The next caller may supply a different function. The loop in the lab gives that function one item at a time.",
+    "steps": [
+      [
+        "5,3",
+        "Bind arguments",
+        "label(\"Ada\", loud)",
+        "name is \"Ada\" and rule refers to loud"
+      ],
+      [
+        "4,1-2",
+        "Run the rule",
+        "rule(name) calls loud(\"Ada\")",
+        "name.upper() returns \"ADA\""
+      ],
+      [
+        "5",
+        "Return and display",
+        "label returns \"ADA\" to print",
+        "Prints ADA"
+      ]
+    ],
+    "fault": "Why does `label(\"Ada\", loud())` fail before `label` starts?",
+    "repair": "Use `label(\"Ada\", loud)`. Calling `loud` immediately omits its required argument. Passing it lets `label` supply Ada.",
+    "watch": "`rule` is a function. Adding just that name to a list saves the function itself. `rule(item)` gives the result for this item.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Jo and Anne have lengths two and four in that order."
+      },
+      {
+        "channel": "Result",
+        "reason": "Integer conversion turns the strings into three and five, dropping the leading zero."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty source needs no rule calls and yields an empty list."
+      },
+      {
+        "channel": "Result",
+        "reason": "The new rule adds seven to two and one, producing nine and eight."
+      }
+    ],
+    "predictWhy": "Apply the supplied function first. The addition comes afterward.",
+    "hint": "What needs to happen to each item before you add it to the list?",
+    "diagnostic": "If you receive the original strings, inspect what goes into `append`. Evaluate the rule on the current item first and store its result. Try a conversion such as `int` to expose a type change.",
+    "success": "The supplied rule ran once for each item, in the same order.",
+    "transfer": "Use `apply_all` with `abs`, the function that gives a number's distance from zero, on `[-4, 0, 3]`. Predict the returned list.",
+    "answer": "`[4, 0, 3]`. Each item is transformed independently and keeps its position.",
+    "reading": [
+      "Foundations of Python Programming · 15",
+      "https://runestone.academy/ns/books/published/fopp/AdvancedFunctions/toctree.html"
+    ]
+  },
+  "py-short-rule": {
+    "number": 127,
+    "page": 565,
+    "topic": "Lambda functions",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print",
+        "lambda"
+      ],
+      "chosen": [
+        "label",
+        "name",
+        "rule",
+        "guest"
+      ]
+    },
+    "review": [
+      22,
+      88,
+      126
+    ],
+    "when": "Choose a lambda for a short, local rule. Use `def` for reusable rules or several statements.",
+    "before": [
+      "WHERE THE ARGUMENT GOES",
+      "A lambda can be read in isolation. In `(lambda fruit: fruit.upper())(\"pear\")` the first parentheses group the function and the second supply the argument. The result is `\"PEAR\"`. With a helper such as `apply_all`, that second step happens inside its loop."
+    ],
+    "explain": "In `lambda guest: guest.upper()` the author picked `guest` as the temporary name for one incoming value. The colon separates that name from an expression whose value is returned automatically when the helper calls the function. With chained text methods, the result of the first call becomes the object receiving the second call.",
+    "steps": [
+      [
+        "3,1",
+        "Pass the function",
+        "label(\"Jo\", lambda guest: guest.upper())",
+        "name is \"Jo\" and rule holds the lambda"
+      ],
+      [
+        "2-3",
+        "Call the function",
+        "rule(name) supplies \"Jo\" as guest",
+        "guest.upper() gives \"JO\""
+      ],
+      [
+        "3",
+        "Return and display",
+        "label returns \"JO\" to print",
+        "Prints JO"
+      ]
+    ],
+    "fault": "A lambda uses `lambda guest: guest.upper`. Why does the helper return method objects?",
+    "repair": "Write `lambda guest: guest.upper()`. The parentheses invoke the method for each string and produce the uppercase spelling.",
+    "watch": "Putting return after a lambda’s colon is a syntax error. Write only the expression for the answer.",
+    "method": "lambda, `apply_all(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The helper's rule must turn padded Jo into JO and Li into LI."
+      },
+      {
+        "channel": "Result",
+        "reason": "No names means no transformations and an empty result."
+      },
+      {
+        "channel": "Result",
+        "reason": "Keep the space in Bo Li and uppercase the accented letter in the second name."
+      }
+    ],
+    "predictWhy": "Trace 4 to n. The expression adds three.",
+    "hint": "Call apply_all with names first. After the comma write a lambda that takes one name and uses strip and upper.",
+    "diagnostic": "If a multiword name loses its middle space, check which characters you removed. Trim just the edges of the current string and uppercase that result. Return the helper's whole list, including repeated entries.",
+    "success": "Your short function cleaned and capitalized each name through the existing helper.",
+    "transfer": "Use `apply_all` with a lambda that trims each fragment and returns its length. Predict the result for `[\"  red \", \"x y\", \" \"]`.",
+    "answer": "`[3, 3, 0]`. The middle space is part of the second fragment, and the last fragment becomes empty.",
+    "reading": [
+      "Foundations of Python Programming · 15",
+      "https://runestone.academy/ns/books/published/fopp/AdvancedFunctions/toctree.html"
+    ]
+  },
+  "py-rank-guests": {
+    "number": 128,
+    "page": 569,
+    "topic": "Custom sorting rules",
+    "names": {
+      "python": [
+        "sorted",
+        "lambda",
+        "for",
+        "in",
+        "print"
+      ],
+      "chosen": [
+        "groups",
+        "line",
+        "pair",
+        "name",
+        "size"
+      ]
+    },
+    "review": [
+      57,
+      100,
+      126,
+      127
+    ],
+    "when": "Use `sorted` with a key to order a new list by one field. Use `sort` to reorder the original in place.",
+    "before": [
+      "TWO DIFFERENT KEY MEANINGS",
+      "In `sorted(records, key=lambda row: row[\"age\"])` the unquoted `key` is the fixed name of an option accepted by `sorted`. Inside the lambda, `\"age\"` is a dictionary key chosen by whoever built the records. The temporary name `row` is yours to choose."
+    ],
+    "explain": "The option `key` takes a function that Python calls once for each item to obtain a comparison value. In the example `pair[1]` selects the second member of a tuple. The challenge uses named dictionary entries instead. Python's sort is stable, meaning equal keys preserve the order in which their records arrived.",
+    "steps": [
+      [
+        "1-2",
+        "Compute keys",
+        "pair[1] for (\"Ana\", 4), (\"Jo\", 1), (\"Lee\", 4)",
+        "Keys are 4, 1, 4 in arrival order"
+      ],
+      [
+        "2",
+        "Order the pairs",
+        "sorted uses the sizes and keeps ties in order",
+        "line holds [(\"Jo\", 1), (\"Ana\", 4), (\"Lee\", 4)]"
+      ],
+      [
+        "3-4",
+        "Three loop passes",
+        "print(name) for Jo, Ana, then Lee",
+        "Prints Jo\\nAna\\nLee"
+      ]
+    ],
+    "fault": "Why does `key=lambda pair: pair[0]` put Ana first even when Jo has the smallest group?",
+    "repair": "Use `key=lambda pair: pair[1]`. Position zero contains the name and position one contains the size.",
+    "watch": "The comparison value decides the position. The item you return is still the complete booking.",
+    "method": "`sorted(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Al's one precedes Bo's three while the original list keeps its order."
+      },
+      {
+        "channel": "Result",
+        "reason": "Both sizes are two, so Z must stay ahead of A."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty arrival list has no records to order."
+      }
+    ],
+    "predictWhy": "Here the function len supplies the length of each name.",
+    "hint": "Give sorted a function that takes one dictionary and returns the number stored under size.",
+    "diagnostic": "If A moves ahead of Z when both groups have size two, an extra name comparison broke the tie. Select only the size as the key and return the sorted records.",
+    "success": "The ordering rule kept each group's details together, including ties.",
+    "transfer": "Jobs Q, Z and A have durations 5, 2 and 2. Sort by duration alone. Report the new order and the original list's order.",
+    "answer": "`[\"Z\", \"A\", \"Q\"]` and `[\"Q\", \"Z\", \"A\"]`. Z arrived before A and the original list stays intact.",
+    "reading": [
+      "Foundations of Python Programming · 16",
+      "https://runestone.academy/ns/books/published/fopp/Sorting/toctree.html"
+    ]
+  },
+  "py-callable-hint": {
+    "number": 129,
+    "page": 573,
+    "topic": "Advanced function type annotations",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "def",
+        "str",
+        "int",
+        "return",
+        "print",
+        "len"
+      ],
+      "chosen": [
+        "measure",
+        "name",
+        "rule"
+      ],
+      "library": [
+        "collections",
+        "abc",
+        "Callable"
+      ]
+    },
+    "review": [
+      105,
+      106,
+      126,
+      127,
+      128
+    ],
+    "when": "Use `Callable` to specify a function's expected shape. Use a value annotation for an already computed answer.",
+    "before": [
+      "PASSING A STRING METHOD",
+      "The calls `\"jo\".upper()` and `str.upper(\"jo\")` both produce `\"JO\"`. In the second form the particular string arrives as an argument. That allows a caller to pass `str.upper` as a rule for a helper that will supply the text later."
+    ],
+    "explain": "In `Callable[[str], int]` the inner brackets list one input type. The type after that list describes what the supplied function returns. The arrow outside the parameter list describes what the surrounding function returns. These can differ if the surrounding function does more work with the answer.",
+    "steps": [
+      [
+        "4,2",
+        "Bind arguments",
+        "measure(\"Ari\", len)",
+        "name is \"Ari\" and rule refers to len"
+      ],
+      [
+        "3",
+        "Call rule",
+        "rule(name) becomes len(\"Ari\")",
+        "Three characters give the integer 3"
+      ],
+      [
+        "4",
+        "Return and display",
+        "measure returns 3 to print",
+        "Prints 3"
+      ]
+    ],
+    "fault": "The demo annotates `len` as `Callable[[str], str]`. What part of that promise is wrong?",
+    "repair": "Use `Callable[[str], int]`. The incoming value is text, but the length it produces is an integer.",
+    "watch": "Writing Callable alone leaves the next reader guessing how many values to pass and what comes back.",
+    "extra": {
+      "title": "Connect input and result types",
+      "prompt": "How can a type hint say that the returned item has the same type as the list elements?",
+      "code": "from typing import TypeVar\nT = TypeVar(\"T\")\ndef first(items: list[T]) -> T:\n    return items[0]\nprint(first([4, 2]), first([\"Sun\", \"Mon\"]))",
+      "output": "4 Sun",
+      "reason": "T is a type variable. For this first call it relates integer elements to an integer result. For the next, it relates text elements to text. The function still needs a nonempty list. A type hint alone does not check its length."
+    },
+    "method": "`rule(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Uppercasing Jo gives JO. The callback and outer function both return text."
+      },
+      {
+        "channel": "Result",
+        "reason": "The supplied lambda adds a greeting to Ana, giving `\"Hi Ana\"`."
+      },
+      {
+        "channel": "Result",
+        "reason": "The stripping rule removes all surrounding spaces from Sam."
+      }
+    ],
+    "predictWhy": "The rule receives an integer and produces text.",
+    "hint": "Use the same str type for the single value inside the inner brackets, the rule’s answer and invite’s return.",
+    "diagnostic": "If `invite(\"Jo\", str.upper)` yields the original spelling, the hint has described a call that the body never made. Call `rule` on the name and return its answer. Check that both result annotations promise text for this task.",
+    "success": "Your annotations described what the supplied function accepts and hands back.",
+    "transfer": "Annotate a callback that takes two integers and returns text. A separate function uses the length of that text as its answer. What is its result annotation?",
+    "answer": "`Callable[[int, int], str]` describes the callback. The surrounding function uses `-> int` because it returns the length.",
+    "reading": [
+      "Python reference · typing",
+      "https://docs.python.org/3/library/typing.html"
+    ]
+  },
+  "py-rule-maker": {
+    "number": 130,
+    "page": 578,
+    "topic": "Closures",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "greeting",
+        "word",
+        "greet",
+        "name",
+        "say_hi"
+      ]
+    },
+    "review": [
+      23,
+      26,
+      88,
+      123,
+      126,
+      127
+    ],
+    "when": "Build a closure to reuse one setting across many later inputs. A regular two-argument function is simpler when both values always arrive together.",
+    "before": [
+      "INDENTATION AND RETURN PATHS",
+      "In a nested function definition, indentation tells you which call a `return` completes. The deeply indented greeting text belongs to the inner function. The less indented `return greet` belongs to the outer function, so it runs when you choose the greeting word."
+    ],
+    "explain": "Calling `greeting(\"Hi\")` creates an inner function and gives it access to this call's `word`. The inner function stays usable after the outer call finishes because it retains that connection. Its own parameter `name` receives a value only on a later call. Calling the factory again creates a separate setting.",
+    "steps": [
+      [
+        "5,1",
+        "Choose the word",
+        "greeting(\"Hi\")",
+        "word is \"Hi\" inside greeting"
+      ],
+      [
+        "2-5",
+        "Keep the function",
+        "return greet",
+        "say_hi holds greet with access to word"
+      ],
+      [
+        "6,2-3",
+        "Supply a name",
+        "say_hi(\"Maya\") evaluates f\"{word} {name}\"",
+        "Returns \"Hi Maya\""
+      ],
+      [
+        "6",
+        "Display",
+        "print receives \"Hi Maya\"",
+        "Prints Hi Maya"
+      ]
+    ],
+    "fault": "Why does replacing `return greet` with `return greet(\"Maya\")` break the later call to `say_hi`?",
+    "repair": "Return `greet` without parentheses. That preserves a callable which remembers the word and accepts a name later.",
+    "watch": "`minimum(3)(5)` means create the rule for three, then use it with five seats. It is the same as storing the rule under a name first.",
+    "extra": {
+      "title": "Change a remembered binding",
+      "prompt": "How can two functions keep separate running counts?",
+      "code": "def make_counter():\n    total = 0\n    def advance():\n        nonlocal total\n        total = total + 1\n        return total\n    return advance\na = make_counter()\nb = make_counter()\nprint(a(), a(), b())",
+      "output": "1 2 1",
+      "reason": "nonlocal directs assignment to an existing name in an enclosing function. Each factory call supplies its own binding. global would direct assignment to the module instead. Prefer a parameter and returned value when shared state is unnecessary."
+    },
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Three seats exactly meet three. Separately created minimums must remember different sizes."
+      },
+      {
+        "channel": "Result",
+        "reason": "Four available seats fall one short of five."
+      },
+      {
+        "channel": "Result",
+        "reason": "Five seats exceed the minimum of one, so the group fits."
+      }
+    ],
+    "predictWhy": "Keep three from the first call. Four arrives in the second call.",
+    "hint": "Return the inner function itself. The number of free seats will arrive on a later call.",
+    "diagnostic": "If Python says a Boolean cannot be called, the starter already ran `fits(0)`. Return the inner function itself, then test a group with exactly as many seats as it needs to catch a strict comparison.",
+    "success": "Each returned function remembered the group size that created it.",
+    "transfer": "A factory `at_least(n)` returns a function testing whether a score meets the minimum. Save rules for 6 and 9. Apply both to 6, then the first to 8.",
+    "answer": "`True`, `False`, `True`. Creating the second rule leaves the first minimum intact.",
+    "reading": [
+      "Software Design by Example · 8",
+      "https://third-bit.com/sdxpy/func/index.html"
+    ]
+  },
+  "py-wrap-rule": {
+    "number": 131,
+    "page": 583,
+    "topic": "Decorators",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "clean",
+        "fn",
+        "wrapped",
+        "name",
+        "greet"
+      ],
+      "provided": [
+        "greet"
+      ]
+    },
+    "review": [
+      107,
+      125,
+      126,
+      129,
+      130
+    ],
+    "when": "Use a decorator when several functions need the same change around their normal work. Keep an individual formatting decision inside the function that alone needs it.",
+    "before": [
+      "ONE NAME PER JOB",
+      "Trace `marked(str)(7)` in two stages. The first call supplies the built-in text converter under the parameter name `fn`. The returned wrapper then receives seven under `value`. Those names belong to different calls, yet the wrapper can use both when it runs."
+    ],
+    "explain": "When Python finishes defining `greet`, the line `@clean` has the effect of assigning `clean(greet)` back to the name `greet`. The returned wrapper keeps access to the original function through `fn`. Only a later call supplies the name to clean. The challenge instead edits the returned text.",
+    "steps": [
+      [
+        "5-7,1,4",
+        "Decorate greet",
+        "@clean supplies the original greet as fn",
+        "greet now refers to wrapped"
+      ],
+      [
+        "8,2-3",
+        "Call wrapper",
+        "greet(\" Ana \") passes \" Ana \" to wrapped",
+        "name.strip() produces \"Ana\""
+      ],
+      [
+        "6-7",
+        "Call original",
+        "fn(\"Ana\") evaluates f\"Hi {name}!\"",
+        "The wrapper returns \"Hi Ana!\""
+      ],
+      [
+        "8",
+        "Display",
+        "print receives \"Hi Ana!\"",
+        "Prints Hi Ana!"
+      ]
+    ],
+    "fault": "A wrapper ends with `fn(name.strip())` alone. Why does a caller receive `None` after a successful greeting?",
+    "repair": "Write `return fn(name.strip())`. Returning the wrapped function's answer passes its text back through the wrapper.",
+    "watch": "The wrapper needs a return of its own. Calling the original and dropping its answer gives the caller None.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Seven becomes text before the mark is appended, yielding `\"7!\"`."
+      },
+      {
+        "channel": "Result",
+        "reason": "The greeting for Ali gains a single final exclamation mark.",
+        "situation": "The supplied greet function prefixes the name with \"Hello \"."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty result leaves only `\"!\"`. The original still runs exactly once."
+      }
+    ],
+    "predictWhy": "Run the original addition first. The wrapper then doubles the result.",
+    "hint": "Add the punctuation to what the original function gives back. Return the wrapper without calling it.",
+    "diagnostic": "If marking the number seven causes a type error, you may be adding punctuation to the input. Pass the original value through the function once, then add punctuation to its text result.",
+    "success": "The wrapper kept the original call and changed the text it returned.",
+    "transfer": "A decorator puts square brackets around the result of a text function. Wrap a function that doubles its integer argument and converts the answer to text. What does passing 5 produce?",
+    "answer": "`\"[10]\"`. Doubling and text conversion finish before the wrapper adds brackets.",
+    "reading": [
+      "Software Design by Example · 9",
+      "https://third-bit.com/sdxpy/protocols/index.html"
+    ]
+  },
+  "py-opt-out": {
+    "number": 132,
+    "page": 587,
+    "topic": "Custom exceptions",
+    "names": {
+      "python": [
+        "class",
+        "ValueError",
+        "pass",
+        "try",
+        "raise",
+        "except",
+        "print"
+      ],
+      "chosen": [
+        "OptOut"
+      ]
+    },
+    "review": [
+      70,
+      84,
+      100,
+      118,
+      131
+    ],
+    "when": "Name exceptions that require different responses. Use `ValueError` alone when one remedy covers all invalid inputs.",
+    "before": [
+      "CREATING AND RAISING ERRORS",
+      "The expression `OptOut(\"No reminders\")` constructs an exception object carrying a message. Adding `raise` changes the flow of execution so Python looks for a handler. Writing `return OptOut(\"No reminders\")` would instead hand the object to the caller as an ordinary result."
+    ],
+    "explain": "Defining `OptOut(ValueError)` makes an opt-out a kind of value error. The first matching `except` block handles an exception, so a broad handler could otherwise claim both cases. A `raise` interrupts the current path immediately. When both conditions fail, check order determines which reason reaches the caller.",
+    "steps": [
+      [
+        "1-2",
+        "Define error",
+        "class OptOut(ValueError):",
+        "OptOut is a subclass of ValueError"
+      ],
+      [
+        "3-4",
+        "Raise",
+        "raise OptOut(\"No reminders\")",
+        "Python looks for the first matching handler"
+      ],
+      [
+        "5-6",
+        "Handle",
+        "except OptOut matches before except ValueError",
+        "Prints Skip"
+      ]
+    ],
+    "fault": "You catch `ValueError` before `OptOut` and see the wrong message for declined permission. Which handler moves?",
+    "repair": "Place `except OptOut:` first. The broader parent handler also matches an opt-out, so it must come later.",
+    "watch": "If the parent’s handler comes first it can swallow the specific reason. Handle the narrow case before the broad one.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Consent lets Jo through after trimming. OptOut must inherit from ValueError."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Lee declined, so raise `OptOut` despite the valid name."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A permitted but blank name requires plain `ValueError`."
+      },
+      {
+        "channel": "Raise",
+        "reason": "With both permission and name missing, `OptOut` takes priority."
+      }
+    ],
+    "predictWhy": "A handler for the parent can catch an instance of the child.",
+    "hint": "Handle permission first. Use distinct exception names for the two reasons a reminder cannot be prepared.",
+    "diagnostic": "If a blank name with permission denied raises a plain `ValueError`, the validation ran too soon. Check permission before inspecting the name. Retry the same blank input with permission granted and compare the exception classes.",
+    "success": "Callers could recognize a refusal by its own error type.",
+    "transfer": "A library uses `Suspended(ValueError)` for blocked accounts. It checks suspension before validating an empty book code. Which error should a blocked user and an active user receive for that same empty code?",
+    "answer": "`Suspended` for the blocked user and plain `ValueError` for the active one. The first failure determines the reason.",
+    "reading": [
+      "Foundations of Python Programming · 19",
+      "https://runestone.academy/ns/books/published/fopp/Exceptions/toctree.html"
+    ]
+  },
+  "py-finish-anyway": {
+    "number": 133,
+    "page": 591,
+    "topic": "Guaranteed cleanup",
+    "names": {
+      "python": [
+        "try",
+        "if",
+        "raise",
+        "ValueError",
+        "print",
+        "except",
+        "finally"
+      ],
+      "chosen": [
+        "name"
+      ],
+      "provided": [
+        "job"
+      ]
+    },
+    "review": [
+      70,
+      84,
+      126,
+      132
+    ],
+    "when": "Choose `finally` for work required on every exit. Choose `except` when you know how to respond to a particular failure.",
+    "before": [
+      "WHO HANDLES THE ERROR",
+      "The demo uses both `except` and `finally`, but a `try` block can pair directly with `finally`. That combination lets this function clean up while leaving the decision about handling errors to its caller. The lab can then check that the caller received the original exception."
+    ],
+    "explain": "A `return` inside `try` first evaluates the result, then Python runs `finally` before delivering it to the caller. If the job raises an exception, Python runs that same cleanup before continuing the error up to the caller. The caller can observe the addition because `notes` still refers to its original list.",
+    "steps": [
+      [
+        "1",
+        "Bind name",
+        "name = \"Kim\"",
+        "name holds a nonempty string"
+      ],
+      [
+        "2-3",
+        "Test for blank",
+        "name == \"\"",
+        "False, so no ValueError is raised"
+      ],
+      [
+        "5",
+        "Normal path",
+        "print(\"Ready\")",
+        "Prints Ready"
+      ],
+      [
+        "8-9",
+        "Cleanup",
+        "finally runs print(\"Free\")",
+        "Prints Free"
+      ]
+    ],
+    "fault": "A programmer adds `return \"done\"` inside `finally`. Why do failing jobs suddenly appear successful?",
+    "repair": "Remove that return. Return `job()` inside `try` and leave only cleanup in `finally` so the original outcome survives.",
+    "watch": "A return inside finally can replace the original answer or hide an error. Keep the return in the work itself.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Return `\"OK\"` and record closure once. A failure must still trigger cleanup.",
+        "situation": "The job returns \"OK\"."
+      },
+      {
+        "channel": "Raise",
+        "reason": "The job's `RuntimeError` must reach the caller after closing.",
+        "situation": "The job raises RuntimeError."
+      },
+      {
+        "channel": "Result",
+        "reason": "The integer seven must pass through unchanged by cleanup.",
+        "situation": "The job returns 7."
+      }
+    ],
+    "predictWhy": "Cleanup runs before the return value reaches the print outside the function.",
+    "hint": "If the call fails, what line gets skipped? Move the cleanup to a block Python will visit on the way out.",
+    "diagnostic": "If the failure case has no closing note, the call happened outside the protected block. Put the job inside `try` and the single append in `finally`. Let the original exception travel onward.",
+    "success": "The closing note appeared even when the job raised an error.",
+    "transfer": "A file export starts with `events = [\"start\"]`. The job appends `\"write\"` and raises `ValueError`. Cleanup appends `\"release\"`. What does the caller see?",
+    "answer": "`[\"start\", \"write\", \"release\"]` and a `ValueError`. The cleanup runs before the caller handles the failure.",
+    "reading": [
+      "Foundations of Python Programming · 19",
+      "https://runestone.academy/ns/books/published/fopp/Exceptions/toctree.html"
+    ]
+  },
+  "py-one-reminder": {
+    "number": 134,
+    "page": 595,
+    "topic": "Generators",
+    "names": {
+      "python": [
+        "def",
+        "for",
+        "in",
+        "yield",
+        "print",
+        "next"
+      ],
+      "chosen": [
+        "notices",
+        "names",
+        "name",
+        "messages"
+      ]
+    },
+    "review": [
+      27,
+      32,
+      68,
+      126,
+      133
+    ],
+    "when": "Use a generator to request one result at a time. Build a list to reuse all results.",
+    "before": [
+      "WHO REQUESTS ANOTHER VALUE",
+      "In `print(next(messages))` the inner call asks the generator to produce one message. That value travels back to `print`. A separate call such as `list(messages)` would keep requesting values until the generator finishes, collecting only the results still available."
+    ],
+    "explain": "The presence of `yield` makes the function a generator function. Calling it creates an object that can resume the work, and the first `next` starts the body. The loop may skip several blank inputs before one request produces a value. After a yield, the next request resumes just after that point with the loop position retained.",
+    "steps": [
+      [
+        "4,1",
+        "Create generator",
+        "notices([\"Ana\", \"Sam\", \"Bo\"])",
+        "messages holds the generator before its first pass"
+      ],
+      [
+        "5,2-3",
+        "First request",
+        "next(messages) yields \"Hi Ana\" and pauses",
+        "Prints Hi Ana"
+      ],
+      [
+        "6,2-3",
+        "Second request",
+        "next(messages) yields \"Hi Sam\" and pauses before Bo",
+        "Prints Hi Sam"
+      ]
+    ],
+    "fault": "The demo creates a new generator before each `next` and prints Ana twice. How do you reach Sam?",
+    "repair": "Create `messages = notices([\"Ana\", \"Sam\", \"Bo\"])` once and call `next(messages)` twice. The same generator remembers its position.",
+    "watch": "Once you reach the end, next without a fallback raises StopIteration. A for loop takes care of stopping for you.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Trim Jo, skip the blank and keep Lee. Yield without reading ahead."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty source produces no yielded values."
+      },
+      {
+        "channel": "Result",
+        "reason": "Drop the empty string and preserve both lowercase a entries."
+      }
+    ],
+    "predictWhy": "The first call asks for just the first doubled item.",
+    "hint": "A return ends the whole function. You need to pause and be able to resume at the next name.",
+    "diagnostic": "If the result is a list of individual letters, the starter returned a string and `list` iterated over its characters. Yield each complete trimmed name after checking it has content.",
+    "success": "The generator supplied the next usable name as it was requested.",
+    "transfer": "A generator trims parts and skips blanks from `[\" \", \" AB \", \"\", \"C\"]`. Call `next` once, then collect the rest with `list`. What appears each time?",
+    "answer": "`\"AB\"` then `[\"C\"]`. The blank values produce nothing and the first accepted part was already consumed.",
+    "reading": [
+      "Python reference · functional",
+      "https://docs.python.org/3/howto/functional.html"
+    ]
+  },
+  "py-managed-desk": {
+    "number": 135,
+    "page": 599,
+    "topic": "Context managers",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "def",
+        "print",
+        "try",
+        "yield",
+        "finally",
+        "with",
+        "as"
+      ],
+      "chosen": [
+        "desk",
+        "name"
+      ],
+      "library": [
+        "contextlib",
+        "contextmanager"
+      ],
+      "provided": [
+        "observe"
+      ]
+    },
+    "review": [
+      68,
+      131,
+      133,
+      134
+    ],
+    "when": "Use a context manager to share setup and cleanup across callers. For one use, local `try` and `finally` suffice.",
+    "before": [
+      "TWO INDEPENDENT NAMES",
+      "In `with desk() as label:` the caller chooses `label`. The function inside the manager does not need a variable with the same name. Whatever it yields becomes the caller's value, so `yield \"Desk 1\"` lets the block read that text through `label`."
+    ],
+    "explain": "The decorator transforms a generator function into a helper for `with`. On entry Python runs up to the single `yield` and assigns its value to the name following `as`. On normal exit it resumes after the yield. If the caller fails, that exception arrives back at the paused yield, so a surrounding `finally` can still run.",
+    "steps": [
+      [
+        "9,3-4",
+        "Enter",
+        "with desk() as name starts the manager",
+        "Prints Open"
+      ],
+      [
+        "6,9",
+        "Hand over",
+        "yield \"Desk 1\"",
+        "name receives \"Desk 1\" while desk pauses"
+      ],
+      [
+        "10",
+        "Run block",
+        "print(name)",
+        "Prints Desk 1"
+      ],
+      [
+        "7-8",
+        "Leave",
+        "The manager resumes and runs finally",
+        "Prints Closed"
+      ]
+    ],
+    "fault": "The context helper uses `yield \"Desk 1\"` twice. Why does leaving the block raise `RuntimeError`?",
+    "repair": "Remove the second yield. After the body finishes, the manager must run cleanup and terminate instead of yielding again.",
+    "watch": "A regular generator can yield repeatedly. A manager made this way hands over control once for each with block.",
+    "method": "yield, a try block",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Open comes first, the caller sees ready, and normal exit records close."
+      },
+      {
+        "channel": "Result",
+        "reason": "Even after the caller raises, cleanup must append close after ready."
+      }
+    ],
+    "predictWhy": "The caller uses the value between the two parts of the helper.",
+    "hint": "What if the caller fails at the exact point where your helper is paused? Protect the closing step.",
+    "diagnostic": "If the last note disappears only on the failing test, an ordinary line after `yield` was skipped. Put the yield inside `try` and append the closing note inside `finally`. Preserve the caller's error.",
+    "success": "Your session closed after normal use and after an error.",
+    "transfer": "A camera manager records `\"on\"`, yields `\"lens\"` and records `\"off\"` during cleanup. The caller records the yielded value and raises `RuntimeError`. Predict the log and outcome.",
+    "answer": "`[\"on\", \"lens\", \"off\"]` and a propagated `RuntimeError`. Exiting through an error still runs cleanup.",
+    "reading": [
+      "Python reference · contextlib",
+      "https://docs.python.org/3/library/contextlib.html"
+    ]
+  },
+  "py-reminder-service": {
+    "number": 136,
+    "page": 603,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "def",
+        "for",
+        "in",
+        "if",
+        "yield",
+        "return",
+        "True",
+        "False",
+        "print"
+      ],
+      "chosen": [
+        "allowed",
+        "rows",
+        "name",
+        "ok",
+        "welcome",
+        "people"
+      ]
+    },
+    "review": [
+      45,
+      92,
+      124,
+      126,
+      132,
+      133,
+      134,
+      135
+    ],
+    "when": "Separate selection from formatting when permissions stay fixed but wording varies. Keep cleanup around the whole batch when one session covers all messages.",
+    "before": [
+      "PASSING ONE VALUE ONWARD",
+      "Look closely at the two loops. The first consumes pairs such as `(\"Ana\", True)`, but `yield name` gives the next loop only the string `\"Ana\"`. The outer loop therefore needs one variable per result. Its variable can be called `guest` even when the generator uses `name`."
+    ],
+    "explain": "Each loop step unpacks two values into the author-chosen names `name` and `ok`. The generator should expose a name only after permission and trimmed content both qualify. The consumer requests the next accepted name, calls its supplied `style` once and stores the answer. Even an empty batch has a beginning and an end.",
+    "steps": [
+      [
+        "8,2-4",
+        "First row",
+        "(\"Ana\", True) assigns name = \"Ana\" and ok = True",
+        "allowed yields \"Ana\" to the outer loop"
+      ],
+      [
+        "9,5-6",
+        "Format and display",
+        "welcome(\"Ana\") returns \"Welcome Ana\"",
+        "Prints Welcome Ana"
+      ],
+      [
+        "8,2-3",
+        "Second row",
+        "(\"Li\", False) assigns name = \"Li\" and ok = False",
+        "No yield for Li. Both loops finish."
+      ]
+    ],
+    "fault": "The demo changes `if ok:` to `if name:`. Why does Li now receive a greeting?",
+    "repair": "Test `if ok:` before yielding. A nonempty name can belong to someone who declined permission.",
+    "watch": "Filter before you call the style. Calling it for someone who declined can have unintended effects even if you hide their message afterward.",
+    "method": "yield, `allowed(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Only Jo qualifies after trimming, checking permission and removing blanks."
+      },
+      {
+        "channel": "Result",
+        "reason": "Only Bo becomes BO. Call styling once per accepted name and always close."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty batch prepares no messages and returns an empty list."
+      }
+    ],
+    "predictWhy": "Keep the original order and honor each permission.",
+    "hint": "Get the generator working first. Start a new results list in each call. Put the closing step where an error cannot skip it.",
+    "diagnostic": "If the output looks correct but the style saw a declined name, you filtered too late. Loop over `allowed(rows)` in `prepare` and keep the closing append in a `finally` covering consumption.",
+    "success": "Your program selected the permitted names, applied the chosen style and finished its cleanup.",
+    "transfer": "Prepare labels from `[(\" x \", True), (\"y\", False), (\" \", True), (\"x\", True)]` with uppercase styling. Give the output, style call count and notes.",
+    "answer": "`[\"X\", \"X\"]`, `2` calls and `[\"open\", \"close\"]`. Both accepted records survive, including the repeat.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  }
+}

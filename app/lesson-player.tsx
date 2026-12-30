@@ -4,7 +4,11 @@ import { Editor } from "./editor";
 import { Beginner, EditCheck } from "./primer";
 import { Grammar } from "./grammar";
 import { Focus } from "./focus";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
+import type { Script } from "../course/python/teaching";
+import { ReadPython } from "./python-reading";
+import { PracticePython } from "./python-practice";
+import { Assignment, Difference, Transfer } from "./python-checks";
 import { useLessonStep } from "./lesson-step";
 import {
   Check,
@@ -154,6 +158,7 @@ export function Guide({
 // The same player renders every Python lesson and the earlier course. The
 // archive supplies its own data and panels when the learner actually opens it.
 export function Play({
+  script,
   archive,
   node,
   sub,
@@ -164,6 +169,7 @@ export function Play({
   next,
   resources,
 }: {
+  script?: Script;
   archive?: typeof import("./play").archive;
   resources?: ReactNode;
   node: Node;
@@ -183,6 +189,21 @@ export function Play({
     count = normal ? 2 : node.tests.length;
   const [won, win] = useState(false),
     [repeat] = useState(past);
+  const awarded = useRef(false);
+  // The teaching edition uses the complete example in variant 1. Preserve
+  // the earlier variant of any question a learner has already started.
+  const [variant] = useState(() => {
+    const saved = log[draft]?.value;
+    if (!script || script.number > 24) return 0;
+    if (
+      !past &&
+      saved &&
+      (saved.typed || saved.position === 1 || saved.variant === 0)
+    )
+      return saved.variant === 1 ? 1 : 0;
+    return 1;
+  });
+  const quizState = script ? { variant } : {};
   const [pos, setPos] = useState<number>(
     !past && log[draft]?.value?.position < count
       ? log[draft].value.position
@@ -204,9 +225,15 @@ export function Play({
     past,
   );
   const part = guided ? step.part : 2;
-  const go = step.go;
+  const [reference, lookAt] = useState<number>();
+  function go(to: number) {
+    lookAt(undefined);
+    step.go(to);
+  }
   const pts = isRev ? 25 : node.xp;
   function finish(data: any = true) {
+    if (awarded.current) return;
+    awarded.current = true;
     if (!past || node.build) save(pk, data);
     save(draft, { position: 0, typed: "" });
     win(true);
@@ -226,7 +253,13 @@ export function Play({
     l &&
     problem(
       l,
-      isRev ? [3, 4, 5][review!] : normal ? pos : node.kind === "exam" ? 2 : 6,
+      isRev
+        ? [3, 4, 5][review!]
+        : normal
+          ? pos || variant
+          : node.kind === "exam"
+            ? 2
+            : 6,
     );
   const exercise = l?.application;
   const primer = normal && l?.primer;
@@ -271,6 +304,8 @@ export function Play({
     }
     if (!p.prediction && (/____|⟦|⟧/.test(v) || v.length > p.answer.length + 3))
       return "Use only the part that replaces the marked section. Leave the surrounding code in place.";
+    if (script && p.prediction)
+      return "Read the inputs in order. Check each line that displays a result.";
     return l.hint;
   };
   const files =
@@ -286,7 +321,7 @@ export function Play({
     edit(s);
     miss(false);
     success(false);
-    if (!past) save(draft, { position: pos, typed: s });
+    if (!past) save(draft, { position: pos, typed: s, ...quizState });
   }
   function submit() {
     if (!check(typed, p.answer, !!l.primer && p.prediction)) {
@@ -307,7 +342,7 @@ export function Play({
     edit("");
     success(true);
     miss(false);
-    if (!past) save(draft, { position: pos + 1, typed: "" });
+    if (!past) save(draft, { position: pos + 1, typed: "", ...quizState });
     requestAnimationFrame(() =>
       document.getElementById("exercise")?.scrollIntoView({ block: "start" }),
     );
@@ -357,6 +392,7 @@ export function Play({
             log[pk].value.evidence.map((s: unknown, i: number) => (
               <p key={i}>{String(s)}</p>
             ))}
+          {script && <Transfer script={script} />}
           <button className="primary" onClick={isRev || repeat ? exit : next}>
             {isRev
               ? "Back to review"
@@ -388,7 +424,10 @@ export function Play({
               <Zap />
               {past ? "Practice" : "+" + pts + " XP"}
             </span>
-            <Focus key={exam ? Math.floor(pos / 3) : 0} />
+            <Focus
+              includeVisibleLabel={!!script}
+              key={exam ? Math.floor(pos / 3) : 0}
+            />
           </div>
           {pause ? (
             <section className="card learn">
@@ -425,7 +464,47 @@ export function Play({
             l && (
               <>
                 {guided && <Journey part={part} go={go} />}
-                {primer && part < 2 ? (
+                {script && primer && part === 0 ? (
+                  <ReadPython
+                    b={primer}
+                    script={script}
+                    go={go}
+                    initial={reference}
+                  />
+                ) : script && primer && part === 1 ? (
+                  <PracticePython
+                    l={l}
+                    id={node.id}
+                    script={script}
+                    log={log}
+                    save={save}
+                    go={go}
+                  />
+                ) : script && primer && pos === 1 ? (
+                  <Assignment
+                    l={l}
+                    script={script}
+                    code={submission}
+                    log={log}
+                    save={save}
+                    predicted={script.number > 24 || variant === 1}
+                    learn={(i) => {
+                      lookAt(i);
+                      step.go(0);
+                    }}
+                    change={(program) => {
+                      keep(program);
+                      if (!past)
+                        save(draft, {
+                          position: 1,
+                          typed: "",
+                          program,
+                          ...quizState,
+                        });
+                    }}
+                    finish={finish}
+                  />
+                ) : primer && part < 2 ? (
                   <Beginner
                     l={l}
                     id={node.id}
@@ -490,7 +569,11 @@ export function Play({
                     }
                   />
                 ) : (
-                  <div className={"split workbook " + (normal ? "" : "solo")}>
+                  <div
+                    className={
+                      "split workbook " + (normal && !script ? "" : "solo")
+                    }
+                  >
                     {primer && pos === 1 ? (
                       <EditCheck
                         l={l}
@@ -528,6 +611,11 @@ export function Play({
                           </p>
                         )}
                         {exam && <h3>{l.title}</h3>}
+                        {script && (
+                          <div className="tag">
+                            {script.number} · {script.topic}
+                          </div>
+                        )}
                         <h2>{taskText}</h2>
                         <div className="check-instruction">
                           <b>How to answer</b>
@@ -628,6 +716,15 @@ export function Play({
                               <span>{formatHint()}</span>
                             </div>
                           )}
+                          {fail && script && p.prediction && (
+                            <div className="py-script">
+                              <Difference
+                                prediction
+                                expected={p.answer}
+                                actual={typed}
+                              />
+                            </div>
+                          )}
                           <button className="primary" disabled={!typed.trim()}>
                             {reviewPatch
                               ? "Check case"
@@ -638,8 +735,8 @@ export function Play({
                                   : "Check answer"}
                           </button>
                         </form>
-                        {normal && node.si === 0 && <Grammar />}
-                        {(!exam || fail) && (
+                        {normal && node.si === 0 && !script && <Grammar />}
+                        {!script && (!exam || fail) && (
                           <Guide
                             key={pos}
                             l={l}
@@ -650,7 +747,7 @@ export function Play({
                         {!normal && <Sources refs={l.refs} />}
                       </section>
                     )}
-                    {normal && (
+                    {normal && !script && (
                       <Teaching
                         l={l}
                         id={node.id}

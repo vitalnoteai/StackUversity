@@ -3,6 +3,7 @@ import type { Log } from "../course/engine";
 import { earlierFile, previous } from "../course/python";
 import { rootFile, validFolder } from "../course/python/folder";
 import type { Files } from "../course/python/model";
+import { scripts } from "../course/python/teaching";
 import { Play } from "./lesson-player";
 import { saveFolder } from "./python-download";
 
@@ -17,7 +18,7 @@ type Change = {
 
 function changedFiles({ node, log }: Props, older: Log) {
   const id = node.id,
-    lesson = node.tests[0].python!;
+    lesson = node.tests[0].python;
   const list: Change[] = [];
   const compare = (
     key: string,
@@ -38,6 +39,16 @@ function changedFiles({ node, log }: Props, older: Log) {
       log[practice]?.value ?? demo,
     );
   }
+  const extra = "draft.extra." + id;
+  const demo = scripts[id]?.extra?.code;
+  if (demo !== undefined && log[extra] !== older[extra]) {
+    compare(
+      extra,
+      "Extra example/extra.py",
+      older[extra]?.value ?? demo,
+      log[extra]?.value ?? demo,
+    );
+  }
   const key = "draft.studio.folder." + id;
   const a = older[key]?.value ?? {},
     b = log[key]?.value ?? {};
@@ -46,12 +57,13 @@ function changedFiles({ node, log }: Props, older: Log) {
       compare(key, "Practice/" + f, a[f], b[f], f);
   }
   const challenge = "draft.pass." + id;
-  const main = lesson.file ?? "challenge.py";
+  const main = lesson?.file ?? "challenge.py";
   if (log[challenge]?.value !== older[challenge]?.value) {
-    const starter =
-      previous(lesson, older) ??
-      earlierFile(lesson, main, older) ??
-      lesson.starter;
+    const starter = lesson
+      ? (previous(lesson, older) ??
+        earlierFile(lesson, main, older) ??
+        lesson.starter)
+      : node.tests[0].primer!.starter;
     compare(
       challenge,
       "Challenge/" + main,
@@ -61,6 +73,7 @@ function changedFiles({ node, log }: Props, older: Log) {
         starter,
     );
   }
+  if (!lesson) return list;
   Object.entries(lesson.extras ?? {}).forEach(([file, initial], i) => {
     const k = "draft.files." + id + "-" + i;
     if (log[k] === older[k]) return;
@@ -107,7 +120,12 @@ function Compare({
         if (row.before === undefined) delete next[row.folder];
         else next[row.folder] = row.before;
       } else if (row.key.startsWith("draft.pass.")) {
-        pending[row.key] = { position: 1, typed: "", program: row.before };
+        pending[row.key] = {
+          ...log[row.key]?.value,
+          position: 1,
+          typed: "",
+          program: row.before,
+        };
       } else pending[row.key] = row.before;
     }
     const folder = pending["draft.studio.folder." + node.id];
@@ -189,7 +207,7 @@ export default function PythonSession(props: Props) {
   const { node, log, save, review } = props;
   const previousLog = useRef(log);
   const [held, hold] = useState<Log>();
-  const tracked = !!node.tests[0].python && review === undefined;
+  const tracked = !!scripts[node.id] && review === undefined;
 
   // Compare against our own last edits, including multiple saves from one
   // input action. Unrelated progress and navigation never interrupt typing.
@@ -222,5 +240,11 @@ export default function PythonSession(props: Props) {
         />
       );
   }
-  return <Play {...props} save={tracked ? write : save} />;
+  return (
+    <Play
+      {...props}
+      script={review === undefined ? scripts[node.id] : undefined}
+      save={tracked ? write : save}
+    />
+  );
 }

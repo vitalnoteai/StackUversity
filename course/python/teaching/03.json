@@ -1,0 +1,343 @@
+{
+  "py-import-tool": {
+    "number": 41,
+    "page": 181,
+    "topic": "Modules and imports",
+    "names": {
+      "python": [
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "people",
+        "seats"
+      ],
+      "library": [
+        "math"
+      ]
+    },
+    "review": [
+      11,
+      22,
+      25,
+      40
+    ],
+    "when": "Use `math.ceil` when even a partial group requires one whole resource. Keep the division result when fractions are meaningful, such as measuring distance.",
+    "before": [
+      "READING A NESTED CALCULATION",
+      "Follow `math.ceil(9 / 4)` in two steps. The name after the dot selects the rounding function from the imported module. The expression between the parentheses supplies one argument, `2.25`. The slash joins the two numbers in one calculation."
+    ],
+    "explain": "A module is a collection of named tools. Running `import math` makes the module available as `math`, and the dot selects its tool `ceil`. Python divides first, then finds the smallest integer at least as large as that result. An exact whole number stays unchanged, including zero.",
+    "steps": [
+      [
+        "1-3",
+        "Import and assign",
+        "import math, then people = 9 and seats = 4",
+        "The module and the two numbers are available"
+      ],
+      [
+        "4",
+        "Divide",
+        "people / seats",
+        "9 / 4 gives 2.25"
+      ],
+      [
+        "4",
+        "Round upward",
+        "math.ceil(2.25)",
+        "Returns the integer 3"
+      ],
+      [
+        "4",
+        "Display",
+        "print(math.ceil(people / seats))",
+        "Prints 3"
+      ]
+    ],
+    "fault": "Why does `math.ceil(people) / seats` still give `2.25` when nine people need four-seat vans?",
+    "repair": "Use `math.ceil(people / seats)`. The quotient is the number that must round upward to three whole vans.",
+    "watch": "Importing math gives you the name math. To reach ceil inside it, keep the dot between the two names.",
+    "method": "`ceil(…)`, import",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Ten riders fill two vans and need a third for two more."
+      },
+      {
+        "channel": "Result",
+        "reason": "Twelve riders fill exactly three four-seat vans."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero riders require zero vans, even with eight seats available."
+      },
+      {
+        "channel": "Result",
+        "reason": "One passenger still needs one whole twelve-seat van."
+      },
+      {
+        "channel": "Result",
+        "reason": "Three seven-seat vans hold twenty-one, so two more riders require a fourth."
+      }
+    ],
+    "predictWhy": "Two full vans account for twelve people. Where will the last person ride?",
+    "hint": "Put the import at the top, then pass the result of the division to the tool that rounds up.",
+    "diagnostic": "If ten riders give `2.5`, the function stopped at division. Pass the quotient into the rounding call and check that eight riders in four-seat vans still require only two.",
+    "success": "Your calculation included the last van even when it would be only partly full.",
+    "transfer": "A printer fits six stickers on one sheet. How many sheets are needed for 13 stickers and for 12?",
+    "answer": "`3` and `2`. One extra sticker needs an extra sheet, while twelve fills two exactly.",
+    "reading": [
+      "Foundations of Python Programming · 4",
+      "https://runestone.academy/ns/books/published/fopp/PythonModules/toctree.html"
+    ]
+  },
+  "py-install-python": {
+    "number": 42,
+    "page": 185,
+    "topic": "Installing Python",
+    "names": {
+      "python": [
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "major"
+      ],
+      "library": [
+        "sys"
+      ]
+    },
+    "review": [
+      16,
+      19,
+      22,
+      41
+    ],
+    "when": "Check the interpreter from inside a running project when you need to know which Python it actually uses. Check the terminal separately when setting up your own computer.",
+    "before": [
+      "TWO DIFFERENT PROMPTS",
+      "A terminal accepts commands that launch programs. After Python opens and shows `>>>`, the same window expects Python instructions instead. Enter `import sys` at the Python prompt. Use `exit()` to return to the terminal before trying another launch command."
+    ],
+    "explain": "The operating system starts a particular Python program when you run a command. Python's `sys` module describes that running program. The dots in `sys.version_info.minor` lead to stored information, so no calling parentheses follow `minor`. Version parts are separate integers, which is why version 3.10 has minor number ten.",
+    "steps": [
+      [
+        "1",
+        "Import",
+        "import sys",
+        "Makes the running interpreter's sys module available"
+      ],
+      [
+        "2",
+        "Find the version",
+        "sys.version_info",
+        "Retrieves the running Python version report"
+      ],
+      [
+        "2",
+        "Read and store",
+        "major = sys.version_info.major",
+        "The name major refers to the integer 3"
+      ],
+      [
+        "3",
+        "Display",
+        "print(\"Python\", major)",
+        "Prints Python 3"
+      ]
+    ],
+    "fault": "Why does `sys.version_info.major()` fail even though your interpreter has a major version?",
+    "repair": "Read `sys.version_info.major` without calling it. The field already holds an integer.",
+    "watch": "Type the version command in a terminal. If you see >>>, you are already inside Python. Type exit() and try the command in the terminal.",
+    "method": "an attribute lookup",
+    "environment": "The lab supplies controlled version reports. Verify the interpreter on a computer separately.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Version 3.13 supplies major three followed by minor thirteen."
+      },
+      {
+        "channel": "Result",
+        "reason": "The 3.12 report changes the minor number to twelve."
+      },
+      {
+        "channel": "Result",
+        "reason": "Version 3.14 requires fourteen as the second list entry."
+      },
+      {
+        "channel": "Result",
+        "reason": "The simulated 4.0 report changes the major and keeps minor zero."
+      }
+    ],
+    "predictWhy": "Read the first number in Python 3. The double equals sign asks a question.",
+    "hint": "Read .major and .minor from the same place. Put the two results between square brackets.",
+    "diagnostic": "If your answer stays `[3, 11]` across different reports, the numbers are fixed in the code. Read both fields inside `installed()` each time it runs and preserve their order.",
+    "success": "Your program read its Python version from each version record the lab supplied.",
+    "transfer": "A classroom machine reports Python 3.12.7. What two-number list should its version checker return?",
+    "answer": "`[3, 12]`. The third part identifies a patch release and falls outside the requested pair.",
+    "reading": [
+      "Foundations of Python Programming · 4",
+      "https://runestone.academy/ns/books/published/fopp/PythonModules/toctree.html"
+    ]
+  },
+  "py-console": {
+    "number": 43,
+    "page": 189,
+    "topic": "Using the interactive Python console",
+    "names": {
+      "chosen": [
+        "seats"
+      ],
+      "provided": [
+        "seats",
+        "used"
+      ]
+    },
+    "review": [
+      13,
+      25,
+      42
+    ],
+    "when": "Try the interactive console when you want immediate feedback on a calculation. Save a script when you need the same sequence again later.",
+    "before": [
+      "WHAT A CONSOLE SHOWS",
+      "Try `\"Bus\"` on a line by itself at a Python prompt. The console shows the value with quotes so you can recognize it as text. The call `print(\"Bus\")` displays the message without those quotes. Numbers often look identical in both places."
+    ],
+    "explain": "An expression is code that produces a value, including a name read by itself. The console prompt `>>>` means you can enter another instruction. An assignment stores its result quietly. Entering an expression on its own normally displays its value, and the calculation changes a saved name only if you assign a new value to it.",
+    "steps": [
+      [
+        "1",
+        "Save a count",
+        "seats = 12",
+        "Stores 12 quietly in the console"
+      ],
+      [
+        "2",
+        "First expression",
+        "seats - 3",
+        "Console shows 9"
+      ],
+      [
+        "3",
+        "Second expression",
+        "seats - 5 with seats still at 12",
+        "Console shows 7"
+      ]
+    ],
+    "fault": "After `seats = 12`, someone runs `seats = seats - 3` before asking for `seats - 5`. Why does four appear instead of seven?",
+    "repair": "Use `seats - 3` as the first expression. Without reassignment both calculations start from twelve, displaying nine and seven.",
+    "watch": "The prompt belongs to the console. Typing >>> as part of your code causes a syntax error. A saved file also needs print if you want to see the answer.",
+    "method": "assignment",
+    "environment": "Use the interactive prompt. It displays bare expressions as well as remembering assignments.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Twelve minus four shows eight, then one fewer shows seven."
+      },
+      {
+        "channel": "Display",
+        "reason": "Five minus four shows one, then the console still displays zero."
+      },
+      {
+        "channel": "Display",
+        "reason": "Nineteen minus two gives seventeen before the next expression gives sixteen."
+      }
+    ],
+    "predictWhy": "The console echoes both expressions. Which line actually changes the saved name?",
+    "hint": "At a console, an assignment stores a value and a line with just a calculation displays one. Use three lines in all.",
+    "diagnostic": "If you see just one answer, count the lines. Store the difference first, then put the two expressions on separate lines and let the console display each one.",
+    "success": "The prompt remembered your assignment and showed the results of later expressions.",
+    "transfer": "Enter `pages = 12`, `pages - 4` and `pages` separately in a console. What appears?",
+    "answer": "The assignment is quiet. The next answers are `8` and `12` because the subtraction leaves `pages` unchanged.",
+    "reading": [
+      "Foundations of Python Programming · 4",
+      "https://runestone.academy/ns/books/published/fopp/PythonModules/toctree.html"
+    ]
+  },
+  "py-file-run": {
+    "number": 44,
+    "page": 193,
+    "topic": "Saving and running Python scripts",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "seats",
+        "used"
+      ]
+    },
+    "review": [
+      7,
+      23,
+      25,
+      41,
+      42,
+      43
+    ],
+    "when": "Save a script when someone should be able to repeat your work from the beginning. Use the console for a quick experiment with values already on hand.",
+    "before": [
+      "FINDING YOUR SAVED FILE",
+      "A terminal keeps track of the folder you are working in. A command that names only `ride.py` asks Python to open that file in the current folder. If the file cannot be found, compare the folder and the exact saved filename before editing the code."
+    ],
+    "explain": "A new run of a saved file starts without names from your earlier console session. The file must supply its own starting values and execute the function definition before the call. A bare call computes and returns an answer quietly in a script. Pass that answer to `print` if a reader needs to see it.",
+    "steps": [
+      [
+        "1-2",
+        "Save the counts",
+        "seats = 16 followed by used = 5",
+        "Two values are available in the script"
+      ],
+      [
+        "3",
+        "Bare expression",
+        "seats - used",
+        "16 - 5 gives 11 without displaying it"
+      ],
+      [
+        "4",
+        "Prepare arguments",
+        "\"Available\" and seats - used",
+        "The second calculation also gives 11"
+      ],
+      [
+        "4",
+        "Call",
+        "print(\"Available\", seats - used)",
+        "Prints Available 11"
+      ]
+    ],
+    "fault": "Why does saving the demo with only `seats - used` after the assignments leave the terminal blank?",
+    "repair": "Write `print(\"Available\", seats - used)`. A saved file needs an explicit display call to show that calculation.",
+    "watch": "If you see a blank terminal after a run, check that the last step actually displays the answer. Saving or returning it alone is quiet.",
+    "extra": {
+      "title": "Ask a person for text",
+      "prompt": "Type 7 in the input box. On a computer, type it in the terminal and press Enter. Predict the result before running it.",
+      "code": "entry = input()\nprint(entry + \"1\")",
+      "output": "71",
+      "reason": "The built-in input pauses for a line and returns text without the final line break. Joining two strings produces 71. The typed 7 belongs to the user input, outside the printed answer. Lesson 52 converts digit text into an integer.",
+      "input": "7"
+    },
+    "method": "`print(…)`, `left(…)`, return",
+    "environment": "Use a saved script. Only explicit output is visible here.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "The saved counts twelve and five produce a single `Open 7` line."
+      },
+      {
+        "channel": "Display",
+        "reason": "The file still prints `Open 7` while other calls return four and zero."
+      }
+    ],
+    "predictWhy": "The file ignores the unused result. Only one line asks to display something.",
+    "hint": "Read the file as if you just opened a new terminal. Save the numbers, define the rule, then print the result of calling it.",
+    "diagnostic": "Getting `Open 17` shows that the display works but the calculation adds the two counts. Correct the function and test it with different arguments so a fixed answer cannot pass unnoticed.",
+    "success": "Your saved script set up its own counts and displayed the ride report on a fresh run.",
+    "transfer": "A script saves `cost = 6 * 4` and ends with `cost` on its own line. What change displays `Total 24`?",
+    "answer": "Replace the last line with `print(\"Total\", cost)`. The script explicitly displays `Total 24`.",
+    "reading": [
+      "Foundations of Python Programming · 4",
+      "https://runestone.academy/ns/books/published/fopp/PythonModules/toctree.html"
+    ]
+  }
+}

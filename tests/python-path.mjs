@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { act, createElement as h } from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import { createHash } from "node:crypto";
-import baseline from "./primer-screens.json" with { type: "json" };
+import { scripts } from "../course/python/teaching.ts";
 import { JSDOM } from "jsdom";
 import { introId, basics } from "../course/basics.ts";
 import { problem, reviews } from "../course/engine.ts";
@@ -49,34 +49,6 @@ new Function("module", "exports", "require", outputFiles[0].text)(
   createRequire(import.meta.url),
 );
 const Play = mod.exports.default;
-for (const node of path.slice(0, 24)) {
-  const id = node.id;
-  for (const [i, [part, position]] of [
-    [0, 0],
-    [1, 0],
-    [2, 0],
-    [2, 1],
-  ].entries()) {
-    const html = render(
-      h(Play, {
-        node,
-        sub: "Python",
-        log: {
-          ["draft.guide." + id]: { at: 1, value: part },
-          ["draft.pass." + id]: { at: 1, value: { position } },
-        },
-        exit() {},
-        save() {},
-        next() {},
-      }),
-    );
-    assert.equal(
-      createHash("sha256").update(html).digest("hex"),
-      baseline[id][i],
-      id + " active player state " + i,
-    );
-  }
-}
 const log = {};
 const start = 1710000000000;
 assert.equal(path.length, 200);
@@ -172,6 +144,137 @@ const explain = new Set();
 let screens = 0;
 const dom = new JSDOM("<!doctype html><body></body>");
 const { document } = dom.window;
+function checkScreen(html, node, part, position) {
+  const { id } = node,
+    lab = node.tests[0],
+    b = lab.primer,
+    l = lab.python;
+  const script = scripts[id];
+  document.body.innerHTML = html;
+  const el = (s) => document.querySelector(s);
+  assert.deepEqual(
+    [...document.querySelectorAll(".journey button")].map((b) => b.textContent),
+    ["1Learn", "2Practice", "3Challenge"],
+    id + " tabs",
+  );
+  assert.equal(
+    el(".journey [aria-current=step] span").textContent,
+    String(part + 1),
+  );
+  const text = document.body.textContent;
+  assert(!text.includes("ENGINEERING ONLY"));
+  assert(!el(".py-transfer") && !el(".py-diagnostic"));
+  if (part === 0) {
+    assert.equal(
+      el(".anatomy-line").textContent,
+      lab.demo,
+      id + " source, whitespace and punctuation",
+    );
+    assert.deepEqual(
+      [...document.querySelectorAll(".py-span")].map((c) => c.textContent),
+      b.parts.map((c) => c[0]),
+      id + " selectable fragments",
+    );
+    assert.equal(
+      document.querySelectorAll(".py-review button").length,
+      script.review.length,
+    );
+    assert(!el(".py-output, .py-case, .py-trace"));
+    const heading = el(".learn h2"),
+      intro = heading.nextElementSibling;
+    assert.equal(heading.textContent, b.goal);
+    assert.equal(intro.tagName, "P");
+    assert.equal(
+      intro.textContent,
+      b.idea.replaceAll("`", ""),
+      id + " concept must precede the example",
+    );
+    assert(
+      el(".anatomy") &&
+        text.includes("When to use it") &&
+        text.includes(b.er) &&
+        text.includes(script.before[0]) &&
+        text.includes("Open the practice editor"),
+      id + " teaching",
+    );
+    assert.equal(
+      document.querySelectorAll(".anatomy .grammar-tabs button").length,
+      b.parts.length,
+      id + " walkthrough",
+    );
+  } else if (part === 1) {
+    assert(!el(".py-output, .py-compare, .py-trace, .py-fault"));
+    assert(text.includes("What will happen first?"));
+    assert(
+      text.includes("Practice · Ungraded") &&
+        text.includes("Run code") &&
+        text.includes("Start challenge"),
+      id + " practice",
+    );
+    assert.equal(
+      el(".lab textarea").value,
+      lab.demo,
+      id + " example preloaded",
+    );
+    assert.equal(!!el('[aria-label="Practice folder"]'), !!l?.workspace, id);
+  } else if (position === 0) {
+    assert(
+      el("#solution") &&
+        text.includes("Check prediction") &&
+        !el("#exercise .lab, .py-case, .anatomy, .py-compare, .py-note"),
+      id + " prediction first",
+    );
+  } else {
+    assert(!el(".anatomy, .py-compare"));
+    const cases = [...document.querySelectorAll(".py-case")];
+    assert.equal(cases.length, script.cases.length);
+    for (const [i, card] of cases.entries()) {
+      assert.equal(
+        card.querySelector(".py-why p").textContent,
+        script.cases[i].reason.replaceAll("`", ""),
+        id + " explained check " + i,
+      );
+    }
+    assert(
+      text.includes("2 of 2") &&
+        text.includes("What to change") &&
+        text.includes("Run tests") &&
+        text.includes("Need a hint?"),
+      id + " edit check",
+    );
+    assert.equal(
+      el("#exercise .lab textarea").value,
+      b.starter,
+      id + " starting source",
+    );
+  }
+}
+for (const node of path.slice(0, 24)) {
+  const id = node.id;
+  for (const [part, position] of [
+    [0, 0],
+    [1, 0],
+    [2, 0],
+    [2, 1],
+  ]) {
+    const html = render(
+      h(Play, {
+        node,
+        sub: "Python",
+        log: {
+          ["draft.guide." + id]: { at: 1, value: part },
+          ["draft.pass." + id]: { at: 1, value: { position } },
+        },
+        exit() {},
+        save() {},
+        next() {},
+      }),
+    );
+    checkScreen(html, node, part, position);
+    screens++;
+  }
+}
+
 for (const node of path.slice(24)) {
   const id = node.id,
     lab = node.tests[0],
@@ -247,77 +350,7 @@ for (const node of path.slice(24)) {
         exit() {},
       }),
     );
-    document.body.innerHTML = html;
-    const el = (s) => document.querySelector(s);
-    assert.deepEqual(
-      [...document.querySelectorAll(".journey button")].map(
-        (b) => b.textContent,
-      ),
-      ["1Learn", "2Practice", "3Challenge"],
-      id + " tabs",
-    );
-    assert.equal(
-      el(".journey [aria-current=step] span").textContent,
-      String(part + 1),
-    );
-    const text = document.body.textContent;
-    if (part === 0) {
-      const heading = el(".learn h2"),
-        intro = heading.nextElementSibling;
-      assert.equal(heading.textContent, l.story);
-      assert.equal(intro.tagName, "P");
-      assert.equal(
-        intro.textContent,
-        l.idea.replaceAll("`", ""),
-        id + " concept must precede the example",
-      );
-      assert(
-        el(".anatomy") &&
-          text.includes("Why it works") &&
-          text.includes(l.everyday) &&
-          text.includes("Change one thing") &&
-          text.includes("Open the practice editor"),
-        id + " teaching",
-      );
-      assert.equal(
-        document.querySelectorAll(".anatomy .grammar-tabs button").length,
-        l.demo.length,
-        id + " walkthrough",
-      );
-    } else if (part === 1) {
-      assert(
-        text.includes("Practice · Ungraded") &&
-          text.includes("Run code") &&
-          text.includes("Start challenge"),
-        id + " practice",
-      );
-      assert.equal(
-        el(".lab textarea").value,
-        lab.demo,
-        id + " example preloaded",
-      );
-      assert.equal(!!el('[aria-label="Practice folder"]'), l.workspace, id);
-    } else if (position === 0) {
-      assert(
-        el("#solution") &&
-          text.includes("Check prediction") &&
-          !el("#exercise .lab"),
-        id + " prediction first",
-      );
-    } else {
-      assert(
-        text.includes("2 of 2") &&
-          text.includes("What to change") &&
-          text.includes("Run tests") &&
-          text.includes("Need a hint?"),
-        id + " edit check",
-      );
-      assert.equal(
-        el("#exercise .lab textarea").value,
-        l.starter,
-        id + " starting source",
-      );
-    }
+    checkScreen(html, node, part, position);
     screens++;
   }
   log["pass." + id] = {
@@ -344,7 +377,7 @@ assert.equal(position(log, start + returnDelay).complete, false);
 console.log(
   "PASS",
   screens,
-  "new Python screens, original flow, prerequisites, earlier files, archive isolation, timed return and progress",
+  "teaching edition screens, original flow, prerequisites, earlier files, archive isolation, timed return and progress",
 );
 
 // A newer draft may arrive with this lesson open. Check the actual player
@@ -370,10 +403,12 @@ const deviceLog = {
   ["draft.guide." + node.id]: { at: 1, value: 1 },
   [folderKey]: { at: 1, value: { "receipt.txt": "Phone receipt" } },
 };
+let activeLesson = node;
 function view() {
   root.render(
     h(Play, {
-      node,
+      key: activeLesson.id,
+      node: activeLesson,
       sub: "Python",
       exit: assert.fail,
       next: assert.fail,
@@ -416,8 +451,65 @@ await click("Open synced files");
 assert.equal(screen.querySelector(".lab textarea").value, "print(123)");
 await act(() => receive("draft.lab.some-other-lesson", "print(999)"));
 assert.equal(screen.querySelector(".lab textarea").value, "print(123)");
+// Open a draft from before the teaching edition. Restore both the main
+// program and the extra file, including an intentionally empty file.
+activeLesson = path[88];
+assert.equal(activeLesson.id, "py-own-module");
+const passDraft = "draft.pass." + activeLesson.id,
+  rateDraft = "draft.files." + activeLesson.id + "-0";
+const phone = "from rates import shipping\n# my unfinished calculation";
+deviceLog[passDraft] = {
+  at: ++clock,
+  value: { position: 1, typed: "", program: phone },
+};
+deviceLog[rateDraft] = { at: ++clock, value: "" };
+await act(view);
+assert.equal(screen.querySelector("#exercise .lab textarea").value, phone);
+await click("rates.py");
+assert.equal(screen.querySelector("#exercise .lab textarea").value, "");
+await act(() => {
+  receive(passDraft, { position: 1, typed: "", program: "# another device" });
+  receive(rateDraft, "# on desktop");
+});
+assert.equal(screen.querySelectorAll("details.steps").length, 2);
+assert(!screen.querySelector(".lab textarea"));
+await click("Choose earlier copy");
+await click("Confirm my file choices");
+assert.equal(screen.querySelector(".lab textarea").value, phone);
+await click("rates.py");
+assert.equal(screen.querySelector(".lab textarea").value, "# on desktop");
+assert.equal(deviceLog[passDraft].value.program, phone);
+assert.equal(deviceLog[rateDraft].value, "# on desktop");
+assert.equal(deviceLog["pass." + activeLesson.id], undefined);
+
+// A partial original prediction keeps its exact question. A pass opens a
+// replay without discarding the student's earlier work, reviews or XP.
+activeLesson = path[0];
+const firstDraft = "draft.pass." + activeLesson.id;
+deviceLog[firstDraft] = {
+  at: ++clock,
+  value: { position: 0, typed: "Unit 3" },
+};
+await act(view);
+assert.equal(screen.querySelector("#solution").value, "Unit 3");
+assert(
+  screen.body.textContent.includes(problem(activeLesson.tests[0], 0).code),
+);
+activeLesson = path[26];
+const oldPass = {
+  at: 1,
+  value: { code: "print('my finished program')", checks: 4 },
+};
+deviceLog["pass." + activeLesson.id] = oldPass;
+deviceLog["draft.guide." + activeLesson.id] = { at: ++clock, value: 2 };
+await act(view);
+assert(screen.querySelector(".py-read"));
+await click("Open the practice editor");
+await click("Start challenge");
+assert.equal(deviceLog["pass." + activeLesson.id], oldPass);
+assert.equal(deviceLog["draft.guide." + activeLesson.id].value, 2);
 await act(() => root.unmount());
 device.window.close();
 console.log(
-  "PASS open lesson sync, selective file restore, explicit confirmation and unchanged files",
+  "PASS open lesson sync, challenge and practice conflicts, explicit confirmation, original prediction and passed account replay",
 );

@@ -11,6 +11,7 @@ import {
   Search,
   Zap,
 } from "lucide-react";
+import { scripts, topics } from "../course/python/teaching";
 import { skillsFor } from "../course/python/mastery";
 import { reviews, type Log } from "../course/engine";
 import {
@@ -25,6 +26,7 @@ import { useLog } from "./sync";
 import { DesktopProject, Library, Program } from "./python-library";
 import "./practical/course.css";
 import "./python-work.css";
+import "./python-teaching.css";
 
 const Play = lazy(() => import("./python-session"));
 const MyApp = lazy(() =>
@@ -62,7 +64,11 @@ function LessonList({
           ? Number(term) === n.ordinal
           : [
               group.name,
+              topics[n.section],
               n.title,
+              scripts[n.id].topic,
+              scripts[n.id].extra?.title,
+              scripts[n.id].extra?.code,
               b.goal,
               b.idea,
               ...skillsFor(n.tests[0].python?.key ?? ""),
@@ -103,7 +109,7 @@ function LessonList({
                 <summary className="subjectTop">
                   <span className="courseicon">{digit(i + 1)}</span>
                   <span className="subjecttitle">
-                    <strong>{group.name}</strong>
+                    <strong>{topics[i]}</strong>
                     <small>
                       Lessons {group.steps[0].ordinal}–
                       {group.steps.at(-1)!.ordinal} ·{" "}
@@ -141,7 +147,9 @@ function LessonList({
                         )}
                       </span>
                       <span className="unitname">
-                        <small>Lesson {n.ordinal}</small>
+                        <small>
+                          Lesson {n.ordinal} · {scripts[n.id].topic}
+                        </small>
                         {n.title}
                       </span>
                       <span className="rowtype">
@@ -151,7 +159,7 @@ function LessonList({
                   );
                 })}
                 <div className="projectpreview">
-                  <small>What you’ll do on your own</small>
+                  <small>What you’ll do on your own · {group.name}</small>
                   <p>{group.finish}</p>
                 </div>
               </details>

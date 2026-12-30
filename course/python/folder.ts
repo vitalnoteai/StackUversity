@@ -44,17 +44,34 @@ export function practiceProgram(
   files: Files,
   desktop?: DesktopLab,
   clicks: WindowClick[] = [],
+  input?: string,
 ) {
   if (!validFolder(files)) throw Error("Invalid practice folder");
-  const payload = JSON.stringify(JSON.stringify({ code, files, clicks }));
+  const payload = JSON.stringify(
+    JSON.stringify({ code, files, clicks, input }),
+  );
   return (
     "# StackUversity practice folder\n" +
     String.raw`
 import sys, json, contextlib, tempfile, pathlib, inspect, ast, io, traceback, importlib
 ${desktopRuntime(desktop)}
+${
+  input === undefined
+    ? ""
+    : String.raw`
+@contextlib.contextmanager
+def _input_stream(line):
+    old=sys.stdin
+    try:
+        sys.stdin=io.StringIO(line+'\n')
+        yield
+    finally:
+        sys.stdin=old
+`
+}
 async def run_practice(data):
     stream=io.StringIO()
-    with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder)${desktop ? ", _device() as _desk" : ""}:
+    with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder)${input === undefined ? "" : ", _input_stream(data['input'])"}${desktop ? ", _device() as _desk" : ""}:
         root=pathlib.Path.cwd()
         old=list(sys.path)
         loaded=set(sys.modules)

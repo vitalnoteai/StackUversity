@@ -1,0 +1,1111 @@
+{
+  "py-app-idea": {
+    "number": 188,
+    "page": 855,
+    "topic": "Choose and confirm your own application",
+    "names": {
+      "python": [
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "text",
+        "plan"
+      ],
+      "library": [
+        "json"
+      ]
+    },
+    "review": [
+      72,
+      116,
+      141,
+      175,
+      187
+    ],
+    "when": "Choose a recurring action where one entry changes one record and the reply helps a person decide what to do next. Narrow a larger idea until you can describe that single action.",
+    "before": [
+      "EDITING A FORM CONTRACT",
+      "A JSON key is how the screen finds a value. In `plan[\"prompt\"]`, the programmer has already chosen the spelling \"prompt\". You choose what the person sees. Renaming the key to \"question\" would make the existing lookup fail even if your question were perfectly clear."
+    ],
+    "explain": "The four keys form an agreement with the form that reads your file. Keep their spelling and change the quoted values. The title identifies the app, the person and purpose explain its use, and the prompt becomes the question above the input box. Try answering that question before confirming your plan.",
+    "steps": [
+      [
+        "1-3",
+        "Read plan",
+        "json.loads(text)",
+        "plan holds four fields"
+      ],
+      [
+        "4",
+        "Read title",
+        "print(plan[\"title\"])",
+        "Water log"
+      ],
+      [
+        "5",
+        "Read prompt",
+        "print(plan[\"prompt\"])",
+        "Plant watered today"
+      ]
+    ],
+    "fault": "A plan labels its input box \"Water log\" and uses \"Plant watered today\" as the title. Which values should change places?",
+    "repair": "Use \"Water log\" for `title` and \"Plant watered today\" for `prompt`. The prompt tells the person what to enter.",
+    "watch": "A prompt like Enter data makes a person guess. Describe the one thing they should enter. You can still edit the plan before you confirm.",
+    "assignment": "Fill the four empty strings in `plan.json` with your own idea. Give it a title, name the person it helps, describe the purpose in a sentence and write a short prompt for one text box. Use a different phrase for each. The lab shows the plan for review. Confirm only when you like it.",
+    "environment": "Use your own plan throughout lessons 188 to 200. The reference project illustrates one valid choice.",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "All four distinct plan fields need enough information for meaningful review."
+      },
+      {
+        "channel": "Observe",
+        "reason": "The title and prompt must supply the actual words the form displays."
+      }
+    ],
+    "predictWhy": "The prompt is the short instruction for the person entering something.",
+    "hint": "Write inside the double quotes. A useful purpose explains what the person can do afterward. The prompt tells them exactly what to type now.",
+    "diagnostic": "If a reader asks what units to type, the prompt still leaves a decision to them. Replace a generic request with the specific quantity and unit. Read the form again from the user's point of view.",
+    "success": "Your plan names the person, the job and the question your app will ask.",
+    "transfer": "A student wants to track pages read during each session. Which prompt gives the right input, \"Reading log\", \"How many pages did you read this session?\" or \"What is your total?\"",
+    "answer": "Choose \"How many pages did you read this session?\" It requests one new amount. The app can calculate the running total from its saved record.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  },
+  "py-app-examples": {
+    "number": 189,
+    "page": 859,
+    "topic": "Define exactly how it should work",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "steps",
+        "cases",
+        "last"
+      ]
+    },
+    "review": [
+      72,
+      82,
+      188
+    ],
+    "when": "Write examples before implementing a stateful rule so you can separate what the person types, what they see and what the next visit inherits.",
+    "before": [
+      "FOLLOWING A NESTED LOOKUP",
+      "Trace `cases[\"steps\"][1][\"state\"][\"minutes\"]` one bracket pair at a time. The first selects a list, the second selects its second dictionary, the third reaches the saved record and the fourth reads a number. The shape of each result determines which lookup can follow."
+    ],
+    "explain": "The outer list preserves the order of visits. Each entry is a string because the screen supplies text, even for a number. The nested state is a complete snapshot after the visit. Preserve earlier fields that still belong in the record and use a distinct rejected entry to describe the rule's boundary.",
+    "steps": [
+      [
+        "1-5",
+        "Group visits",
+        "cases holds steps and a rejected entry \"-2\"",
+        "steps contains two ordered records"
+      ],
+      [
+        "6",
+        "Find second row",
+        "last = cases[\"steps\"][1]",
+        "last is the row for entry \"4\""
+      ],
+      [
+        "7",
+        "Read reply",
+        "print(last[\"reply\"])",
+        "5 minutes"
+      ],
+      [
+        "8",
+        "Read total",
+        "print(last[\"state\"][\"minutes\"])",
+        "5"
+      ]
+    ],
+    "fault": "The second step adds four minutes to one saved minute but records only four. How should the example change?",
+    "repair": "Set the second total to 5 and its reply to \"5 minutes\". Each visit starts with the prior record.",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "Two ordered visits must each show an accepted entry and a changed record."
+      },
+      {
+        "channel": "Observe",
+        "reason": "The rejected entry must differ from both accepted inputs and be nonempty."
+      }
+    ],
+    "predictWhy": "The entry is what someone just typed. The score includes what they already had.",
+    "hint": "Each step is one dictionary. The state inside it is another dictionary, such as {\"minutes\": 5}. In JSON, names and text use double quotes. Numbers you’ll add can stay numbers.",
+    "diagnostic": "If the second visit looks like a fresh start, cover its result and calculate it again from the first saved dictionary. Check that the second entry changes the record and that the reply describes the same result.",
+    "success": "Your examples now say exactly what should change after two visits and which input should fail.",
+    "transfer": "A gardener logs \"3\" and then \"2\" seedlings. Replies follow the pattern \"3 planted\" and the record stores an integer under \"plants\". Predict the second reply and full state. Zero is invalid.",
+    "answer": "The second reply is \"5 planted\" and the state is `{\"plants\": 5}`. The entries contribute 3 and 2. The text \"0\" can be the separate refused case.",
+    "reading": [
+      "Foundations of Python Programming · 18",
+      "https://runestone.academy/ns/books/published/fopp/TestCases/toctree.html"
+    ]
+  },
+  "py-app-heart": {
+    "number": 190,
+    "page": 865,
+    "topic": "Write its main logic from a blank file",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "handle",
+        "state",
+        "entry",
+        "color",
+        "votes"
+      ]
+    },
+    "review": [
+      52,
+      55,
+      88,
+      102,
+      189
+    ],
+    "when": "Change the supplied dictionary when a caller expects to retain the update. Construct a separate dictionary when the caller explicitly asks for a trial calculation.",
+    "before": [
+      "PREPARING A DICTIONARY UPDATE",
+      "For an unseen color, `state.get(color, 0)` supplies a temporary starting value without adding a key. The later assignment creates the entry. Using `state[color]` on the right before that first assignment would raise `KeyError` because the vote has no stored count yet."
+    ],
+    "explain": "At the first call, the caller and the local parameter refer to the same dictionary. An assignment to one of its keys changes that shared object. Reassigning the parameter itself would leave the caller pointing to the old object. The return value travels separately and carries the screen message.",
+    "steps": [
+      [
+        "5",
+        "Start count",
+        "votes = {}",
+        "No color has a stored count"
+      ],
+      [
+        "6,2-4",
+        "First vote",
+        "handle(votes, \"Blue\") adds 1 to the default 0",
+        "Prints blue has 1"
+      ],
+      [
+        "7,2-4",
+        "Second vote",
+        "handle(votes, \"blue\") adds 1 to the saved 1",
+        "Prints blue has 2"
+      ],
+      [
+        "8",
+        "Show shared record",
+        "print(votes)",
+        "{'blue': 2}"
+      ]
+    ],
+    "fault": "A vote counter recreates an empty `state` inside every call. Why does blue always get one vote?",
+    "repair": "Remove the reset. Update the caller's existing dictionary using its previous count so repeated votes accumulate.",
+    "method": "a function, return",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "The two calls must match both chosen replies and both state snapshots."
+      },
+      {
+        "channel": "Observe",
+        "reason": "A fresh dictionary must reproduce the sequence without carrying earlier visits forward."
+      }
+    ],
+    "predictWhy": "The first call has no print line, but it still changes the dictionary.",
+    "hint": "Read the two rows together. Which values come from entry? Which should already be in state? Work out one change, then return what the person should see.",
+    "diagnostic": "If the message is correct but the second visit starts at zero, inspect the original dictionary immediately after the first call. Check whether you updated its contents or attached a different dictionary to the local name.",
+    "success": "Your rule produced the chosen reply and saved state for both visits.",
+    "transfer": "A reading tracker starts at `{\"pages\": 7}`. It accepts \"4\" and uses replies like \"7 pages\". Predict the reply, the original dictionary afterward and the result of the same entry on a fresh record.",
+    "answer": "The first call replies \"11 pages\" and leaves `{\"pages\": 11}`. A fresh record produces \"4 pages\". Earlier totals belong to their own dictionary.",
+    "reading": [
+      "Foundations of Python Programming · 12",
+      "https://runestone.academy/ns/books/published/fopp/Functions/toctree.html"
+    ]
+  },
+  "py-app-refuse": {
+    "number": 191,
+    "page": 870,
+    "topic": "Protect existing information from invalid input",
+    "names": {
+      "python": [
+        "def",
+        "if",
+        "not",
+        "in",
+        "raise",
+        "ValueError",
+        "try",
+        "except",
+        "as",
+        "print"
+      ],
+      "chosen": [
+        "vote",
+        "board",
+        "text",
+        "word",
+        "votes"
+      ]
+    },
+    "review": [
+      38,
+      84,
+      190
+    ],
+    "when": "Validate before making a change whenever a refused entry must leave the entire record intact. Use a normal return for success and the agreed error type for refusal.",
+    "before": [
+      "AN EXCEPTION CARRIES INFORMATION",
+      "In `except ValueError as error:`, Python binds the actual exception object to the local name `error` while the handler runs. Calling `str(error)` retrieves its readable message. Choose that message where you detect the invalid entry so the interface can explain the correction."
+    ],
+    "explain": "Removing surrounding whitespace makes an all-space entry empty. A second rule must decide whether nonempty text is meaningful for your app. Raising an exception stops the remaining statements in the function, but it cannot reverse an earlier dictionary update. Even creating a default key counts as a change.",
+    "steps": [
+      [
+        "6",
+        "Prepare board",
+        "votes = {\"red\": 1}",
+        "One red vote is saved"
+      ],
+      [
+        "8,2",
+        "Clean entry",
+        "\" \".strip().lower()",
+        "word = \"\""
+      ],
+      [
+        "3-4,9-10",
+        "Reject and print",
+        "Empty text fails the color test, raising ValueError",
+        "Choose blue or red."
+      ],
+      [
+        "11",
+        "Inspect votes",
+        "print(votes)",
+        "{'red': 1}"
+      ]
+    ],
+    "fault": "The demonstration increments a vote before checking its color. Why might a refused color stay on the board?",
+    "repair": "Move the membership check and `raise ValueError` ahead of the first write. An exception leaves previous changes in place.",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "Blank, whitespace and rejected entries must preserve new and existing records."
+      },
+      {
+        "channel": "Observe",
+        "reason": "Both accepted visits must still update the record after a refusal."
+      }
+    ],
+    "predictWhy": "The exception skips the addition.",
+    "hint": "Place the checks before the first change to state. Check the actual reason an entry is wrong so similar mistakes will be caught too.",
+    "diagnostic": "If an error appears and the saved state still changes, mark the earliest write, including updates to nested lists. Repeat the failed case on an empty dictionary and a populated one. Both must retain their exact prior contents.",
+    "success": "The app refused invalid entries without damaging its earlier state.",
+    "transfer": "A tracker accepts only positive distances. The saved total is 8. Predict the result for three spaces, then \"-2\", then \"3\".",
+    "answer": "The first two entries raise `ValueError` and leave the total at 8. The third succeeds and updates it to 11. Recovery starts from the last accepted state.",
+    "reading": [
+      "Foundations of Python Programming · 19",
+      "https://runestone.academy/ns/books/published/fopp/Exceptions/toctree.html"
+    ]
+  },
+  "py-app-storage": {
+    "number": 192,
+    "page": 875,
+    "topic": "Implement reliable permanent storage",
+    "names": {
+      "python": [
+        "import",
+        "from",
+        "if",
+        "not",
+        "raise",
+        "FileNotFoundError",
+        "isinstance",
+        "dict",
+        "ValueError",
+        "print"
+      ],
+      "chosen": [
+        "f",
+        "state",
+        "pending",
+        "again"
+      ],
+      "library": [
+        "json",
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      72,
+      73,
+      76,
+      191
+    ],
+    "when": "Start with an empty record only when the file is absent. A damaged record needs an explicit failure so a later save cannot silently replace somebody's work.",
+    "before": [
+      "EMPTY, MISSING OR DAMAGED",
+      "A file containing `{}` represents a valid empty dictionary. A zero-byte file has no JSON value to decode. A missing file has no directory entry at all. Decide which condition you observed before selecting a starting record or reporting damaged data."
+    ],
+    "explain": "Decoding checks that the bytes represent readable JSON. A second check asks whether the result is the dictionary your rule expects. For saving, prepare the complete replacement beside the destination and close it before replacing the old file. A value that JSON cannot represent should fail before the original is touched.",
+    "steps": [
+      [
+        "3-6",
+        "Prepare next file",
+        "json.dumps(state) with blue count 2",
+        "The UTF-8 text goes into votes.json.tmp"
+      ],
+      [
+        "7",
+        "Replace file",
+        "pending.replace(f)",
+        "votes.json now exists"
+      ],
+      [
+        "8,10-11",
+        "Read and validate",
+        "json.loads(f.read_text(encoding=\"utf -8\"))",
+        "again is a dictionary containing blue with value 2"
+      ],
+      [
+        "13",
+        "Print",
+        "again[\"blue\"]",
+        "2"
+      ]
+    ],
+    "fault": "The demo accepts a JSON list and later tries to read a color key. Where should the shape error be caught?",
+    "repair": "After decoding, check `isinstance(again, dict)` and raise `ValueError` when false. Lists cannot provide the expected named fields.",
+    "watch": "Catching every error and returning an empty dictionary treats damage as a new user. Only a missing file should start empty.",
+    "method": "`replace(…)`, `loads(…)`, `dumps(…)`",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "Valid records reopen and damaged or wrongly shaped records survive failed reads."
+      },
+      {
+        "channel": "Observe",
+        "reason": "An unserializable value must leave the previously saved bytes untouched."
+      }
+    ],
+    "predictWhy": "An empty list is valid JSON but can’t act as a dictionary.",
+    "hint": "Use Path(path) for each name. Convert state into JSON before touching the destination. In load, check for a missing file first and check the decoded type last.",
+    "diagnostic": "If a file containing `[]` loads successfully, you checked JSON syntax alone. Inspect the decoded value's type. If a failed save leaves an empty original, check which path you opened for writing first.",
+    "success": "Your storage code distinguished a missing file from a damaged one and reopened saved data.",
+    "transfer": "An inventory loader encounters a missing file, a file containing `[]` and a file containing `{\"pens\": 0}`. Predict each result and whether loading should change any file.",
+    "answer": "Return `{}`, raise `ValueError`, then return `{\"pens\": 0}`. Reading creates or changes no file. A valid zero count survives the round trip.",
+    "reading": [
+      "Foundations of Python Programming · 10",
+      "https://runestone.academy/ns/books/published/fopp/Files/toctree.html"
+    ]
+  },
+  "py-app-submit": {
+    "number": 193,
+    "page": 880,
+    "topic": "Connect the application’s actions",
+    "names": {
+      "python": [
+        "def",
+        "if",
+        "not",
+        "raise",
+        "ValueError",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "change",
+        "state",
+        "entry",
+        "submit",
+        "book",
+        "working",
+        "reply"
+      ]
+    },
+    "review": [
+      174,
+      191,
+      192
+    ],
+    "when": "Give the screen one operation to call when a successful submission must both calculate and save a result. Keep the rule alone available to callers that only need a calculation.",
+    "before": [
+      "PASSING THE CHANGED OBJECT",
+      "Follow two separate values through a successful submission. The dictionary contains what the next visit needs, while the string returned by the rule tells the person what happened. Passing the reply to storage would make the next load find text where it expects a dictionary."
+    ],
+    "explain": "The leading dots in the imports locate siblings inside the app package. The path identifies whose record to load and where to save. Keep the reply in a local name while saving the changed dictionary. A failed load prevents calculation, and a rejected calculation prevents saving.",
+    "steps": [
+      [
+        "11-12,7",
+        "Make working copy",
+        "submit(book, \"Read\") copies the empty book",
+        "working = {}"
+      ],
+      [
+        "8,2,4-5",
+        "Apply rule",
+        "change(working, \"Read\")",
+        "working[\"task\"] = \"Read\" and reply = \"Added Read\""
+      ],
+      [
+        "9-10,12",
+        "Commit and return",
+        "book.update(working) then return reply",
+        "Prints Added Read"
+      ],
+      [
+        "13",
+        "Inspect book",
+        "print(book[\"task\"])",
+        "Read"
+      ]
+    ],
+    "fault": "The demo returns `reply` before `book.update(working)`. Why does the next visit miss the change?",
+    "repair": "Apply `book.update(working)` before returning. Python skips every later statement on that path after a return.",
+    "method": "from … import, `handle(…)`, `load(…)`, `save(…)`",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "Two visits in one file must remain independent of a second person's file."
+      },
+      {
+        "channel": "Observe",
+        "reason": "A rejected entry or damaged input must prevent a replacement write."
+      }
+    ],
+    "predictWhy": "An error skips the rest of the function, including the success message.",
+    "hint": "Follow the same path through load and save. Store the reply in its own name until the save finishes. Don’t return early.",
+    "diagnostic": "If a message appears once but disappears after reopening, trace the path given to each storage call. If a rejected entry still writes a file, look for an unconditional save in a cleanup block.",
+    "success": "Your program joined the rule and storage while keeping separate records independent.",
+    "transfer": "A walk tracker saves 4 for Jo and 7 for Lee in separate files. Jo enters 2, then Lee submits invalid text. What should reopening both files show?",
+    "answer": "Jo's total is 6 and Lee's is 7. The valid submission saves to Jo's path, while Lee's failure prevents a write.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  },
+  "py-app-tests": {
+    "number": 194,
+    "page": 885,
+    "topic": "Write automated tests for your application",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "def",
+        "try",
+        "except",
+        "ValueError",
+        "assert",
+        "else",
+        "raise",
+        "AssertionError",
+        "if",
+        "not",
+        "print"
+      ],
+      "chosen": [
+        "expect_refusal",
+        "change",
+        "state",
+        "before",
+        "register",
+        "book",
+        "name"
+      ],
+      "library": [
+        "copy",
+        "deepcopy"
+      ]
+    },
+    "review": [
+      83,
+      86,
+      109,
+      122,
+      184,
+      193
+    ],
+    "when": "Test both the returned reply and the complete state whenever an operation has visible and stored effects. Give your checker deliberately faulty implementations to see which promises it actually protects.",
+    "before": [
+      "TESTING AN INJECTED FUNCTION",
+      "In `check(handle, cases)`, the caller decides which implementation the local name `handle` refers to on each run. An import inside your checker can replace that local name. If it always selects your own working function, none of the deliberately broken versions gets exercised."
+    ],
+    "explain": "A deep copy captures nested values before an attempted change. In the refusal test, the `except` block checks the resulting state when the expected error arrives. The `else` block runs only if the protected call completed normally. For a required rejection, normal completion is itself a failed test.",
+    "steps": [
+      [
+        "14-15,3",
+        "Save snapshot",
+        "deepcopy(state) with names [\"Jo\"]",
+        "before holds an independent copy"
+      ],
+      [
+        "5,11-12",
+        "Try blank entry",
+        "register receives an empty name",
+        "ValueError occurs before append"
+      ],
+      [
+        "6-7",
+        "Verify refusal",
+        "assert state == before",
+        "The list still contains only Jo"
+      ],
+      [
+        "16",
+        "Print",
+        "book[\"names\"]",
+        "['Jo']"
+      ]
+    ],
+    "fault": "A refusal test saves `before = state.copy()` and misses an unwanted append to a nested list. What protects the comparison?",
+    "repair": "Use `before = deepcopy(state)` so a later append cannot also alter your saved expectation.",
+    "method": "assert, a for loop, a try block",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "The correct rule must pass quietly, ruling out a test that always fails."
+      },
+      {
+        "channel": "Observe",
+        "reason": "Checking the second reply catches incorrect text despite a valid record."
+      },
+      {
+        "channel": "Observe",
+        "reason": "Comparing the full state exposes an extra stored field."
+      },
+      {
+        "channel": "Observe",
+        "reason": "An accepted invalid entry must trigger the checker's own failure."
+      },
+      {
+        "channel": "Observe",
+        "reason": "Even the expected exception cannot excuse changing the record before refusal."
+      }
+    ],
+    "predictWhy": "With no exception the else block runs.",
+    "hint": "For each row in cases[\"steps\"], call handle once with state and row[\"entry\"]. Assert the reply and saved state. After the loop, take a deep copy before trying cases[\"reject\"].",
+    "diagnostic": "If a faulty rule appends an item and then raises the correct exception, catching the error alone lets it pass. Inspect whether your before-and-after values share a list, and check all fields after every accepted entry.",
+    "success": "Your tests caught broken replies and wrong changes to the saved state.",
+    "transfer": "A basket contains `{\"items\": [\"pen\"]}`. A bad rule adds \"ink\" and then raises the required `ValueError`. Should the checker pass? Which observation decides?",
+    "answer": "The checker must raise `AssertionError`. The extra \"ink\" changes the nested list, which violates the promise to preserve the original basket after refusal.",
+    "reading": [
+      "Foundations of Python Programming · 18",
+      "https://runestone.academy/ns/books/published/fopp/TestCases/toctree.html"
+    ]
+  },
+  "py-app-repair": {
+    "number": 195,
+    "page": 892,
+    "topic": "Diagnose and repair duplicate submissions",
+    "names": {
+      "python": [
+        "def",
+        "if",
+        "in",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "saved",
+        "book",
+        "ticket"
+      ],
+      "provided": [
+        "replies",
+        "update"
+      ]
+    },
+    "review": [
+      79,
+      88,
+      126,
+      166,
+      194
+    ],
+    "when": "Use a request identifier to recognize retries when the same text may also describe a legitimate new action. This exercise assumes sequential calls sharing one in-memory record.",
+    "before": [
+      "PRESENCE AND SAVED REPLIES",
+      "Suppose a valid earlier request returned an empty string. `if replies.get(ticket):` would treat that saved reply as false and could repeat the action. `if ticket in replies:` asks the separate question that matters here, whether the ticket already has an entry."
+    ],
+    "explain": "A ticket identifies the attempt. The entry describes the work. Check the ticket before invoking a function that can change anything. Record its answer only after success so a failed attempt can be retried. The same successful ticket keeps its first answer even if the repeated message contains different text.",
+    "steps": [
+      [
+        "1",
+        "Prepare saved reply",
+        "saved holds \"Already booked\" under \"A\"",
+        "The earlier booking is available"
+      ],
+      [
+        "8,3-4",
+        "Look up ticket",
+        "book(\"A\") tests \"A\" in saved",
+        "True, so return saved[\"A\"] immediately"
+      ],
+      [
+        "8",
+        "Print",
+        "The caller prints the saved reply",
+        "Already booked"
+      ]
+    ],
+    "fault": "The ticket handler reads `saved[ticket]` before checking membership. How should a brand-new ticket be handled?",
+    "repair": "Check `if ticket in saved:` before reading. Otherwise do the work once and store the successful result by ticket.",
+    "watch": "This fix handles one request at a time in one running program. Two devices acting at the same time would need a shared place that can accept a ticket only once.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "New ticket A runs blue once and stores BLUE under A."
+      },
+      {
+        "channel": "Result",
+        "reason": "Repeated A must return its saved BLUE without running red.",
+        "situation": "Ticket A already has the reply BLUE."
+      },
+      {
+        "channel": "Result",
+        "reason": "Ticket B earns a separate call despite reusing blue.",
+        "situation": "Only ticket A is cached."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A new bad entry raises the worker's validation error.",
+        "situation": "The helper rejects bad input."
+      },
+      {
+        "channel": "Result",
+        "reason": "C returns NEW, while failed D remains available for a successful retry.",
+        "situation": "The cache starts empty."
+      }
+    ],
+    "predictWhy": "The second 3 is already recorded. Ticket 4 still needs work.",
+    "hint": "On paper, give both requests the same ticket. Mark each time apply runs. Check which key you used for the saved answer.",
+    "diagnostic": "A duplicate can return the correct reply and still run the action twice. Count calls to `apply` before examining the returned text. Then check whether your dictionary keys are the tickets or the entries.",
+    "success": "A repeated ticket reused its answer and a failed attempt could be tried again.",
+    "transfer": "A stamp counter receives ticket A with \"red\", A again with \"blue\", then B with \"red\". The worker uppercases the text. Predict the three replies and the number of worker calls.",
+    "answer": "Replies are \"RED\", \"RED\", \"RED\" with two calls. The second A reuses the saved answer. B identifies a separate action despite repeating the original text.",
+    "reading": [
+      "Foundations of Python Programming · 18",
+      "https://runestone.academy/ns/books/published/fopp/TestCases/toctree.html"
+    ]
+  },
+  "py-app-third": {
+    "number": 196,
+    "page": 896,
+    "topic": "Handle a new requirement",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "int",
+        "print"
+      ],
+      "chosen": [
+        "steps",
+        "score",
+        "row"
+      ]
+    },
+    "review": [
+      154,
+      193,
+      194,
+      195
+    ],
+    "when": "Add a case that separates the intended rule from an easy but incorrect shortcut. Keep earlier cases fixed so a change in behavior remains visible.",
+    "before": [
+      "A NEW CASE IN CONTEXT",
+      "In the example, `score += int(row[\"entry\"])` reads the old numeric score and adds the converted entry. Because initialization occurs before the loop, each pass inherits the previous total. Resetting the score inside the loop can pass the first example and fail every later one."
+    ],
+    "explain": "The new entry starts from the full state after visit two. Write the predicted answer before asking the program for its answer. Extending the list also tests your checker. A checker that explicitly reads only positions zero and one can miss a defect in the third response.",
+    "steps": [
+      [
+        "1-2",
+        "Extend steps",
+        "Append entry \"1\" with expected total 7",
+        "Three rows are ready and score starts at 0"
+      ],
+      [
+        "3-6",
+        "First row",
+        "0 + int(\"2\") gives 2",
+        "2 == 2 prints True"
+      ],
+      [
+        "4-6",
+        "Second row",
+        "2 + int(\"4\") gives 6",
+        "6 == 6 prints True"
+      ],
+      [
+        "4-6",
+        "Third row",
+        "6 + int(\"1\") gives 7",
+        "7 == 7 prints True"
+      ]
+    ],
+    "fault": "A score checker visits `steps[:2]` after you append the third entry. What line needs to change?",
+    "repair": "Loop over `steps` directly. Slicing at two permanently excludes the new example.",
+    "assignment": "Add one new step to the end of `cases.json`. Use a different entry that should be accepted, its exact reply and the resulting changed state. Keep the first two steps and reject entry. The lab tries your app and your own checks. Repair any code or tests that only worked for two entries.",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "The third case must extend both saved visits without changing the original refusal."
+      },
+      {
+        "channel": "Observe",
+        "reason": "Reopening and replaying all three steps checks the application and its own tests."
+      }
+    ],
+    "predictWhy": "Start from two saved visits. Add one, then three.",
+    "hint": "Copy the shape of the second step and put a comma before the new one. Start your calculation from the end of step two. Your tests should loop over all the steps.",
+    "diagnostic": "If your third response is wrong, first recalculate it from the previous saved state. If the app is right and a deliberately broken third response still passes, trace how many rows your own checking loop visits.",
+    "success": "Your app handled a new example and kept its earlier behavior.",
+    "transfer": "A scorekeeper starts at zero and adds \"3\", then \"5\". Choose \"1\" next. Predict the resulting total and the wrong result from a program that replaces the total with each new entry.",
+    "answer": "The correct result is 9. A replacement rule gives 1. A test that visits all three steps can expose the difference while keeping the earlier expectations intact.",
+    "reading": [
+      "Foundations of Python Programming · 17",
+      "https://runestone.academy/ns/books/published/fopp/NestedData/toctree.html"
+    ]
+  },
+  "py-personal-window": {
+    "number": 197,
+    "page": 902,
+    "topic": "Build your application’s graphical interface",
+    "names": {
+      "python": [
+        "import",
+        "as",
+        "def",
+        "if",
+        "not",
+        "raise",
+        "ValueError",
+        "return",
+        "try",
+        "except",
+        "str",
+        "print"
+      ],
+      "chosen": [
+        "tk",
+        "plan",
+        "submit",
+        "path",
+        "entry",
+        "w",
+        "text",
+        "box",
+        "reply",
+        "save",
+        "go"
+      ],
+      "library": [
+        "tkinter"
+      ]
+    },
+    "review": [
+      72,
+      90,
+      140,
+      141,
+      175,
+      188,
+      193,
+      196
+    ],
+    "when": "Use a Tkinter window when a desktop user needs visible controls. Reuse the same tested submission function that serves the phone form so both interfaces enforce the same rule.",
+    "before": [
+      "KEEPING A WIDGET REFERENCE",
+      "The expression `tk.Entry(w)` supplies an editable widget. Calling its `pack()` method arranges it and returns `None`. If you write `box = tk.Entry(w).pack()`, the box appears but your callback loses the object it needs for `box.get()`."
+    ],
+    "explain": "Passing `command=save` registers a function for a future click. Parentheses would run it during construction. The example invokes a button to demonstrate its result. Leave startup idle in your own app and read the entry inside the callback so every click sees the current text. The phone shows a preview of the controls.",
+    "steps": [
+      [
+        "2,8-14,21-22",
+        "Prepare window",
+        "Trip list with Item to pack and a Save button",
+        "reply starts at \"Ready\" and save is registered"
+      ],
+      [
+        "23-24,15-17,4-5,7",
+        "Simulate press",
+        "box.insert(0, \"soap\") then go.invoke()",
+        "save reads \"soap\" and calls the demo submit"
+      ],
+      [
+        "20,25",
+        "Update and print",
+        "reply.configure(text=text) then reply.cget(\"text\")",
+        "Packed soap"
+      ],
+      [
+        "26",
+        "Enter event loop",
+        "w.mainloop()",
+        "The window can handle later events"
+      ]
+    ],
+    "separate": true,
+    "fault": "The button uses `command=save()` and tries to submit before you type. How do you delay the call?",
+    "repair": "Register `command=save`. Tkinter then calls the function on a button press, when the current field value is available.",
+    "method": "`Tk(…)`, `pack(…)`, `mainloop(…)`, `Button(…)`, `Entry(…)`, `submit(…)`, a try block",
+    "environment": "The phone preview models widgets and actions. Use the desktop exercise to verify native windows and event handling.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Each button press must submit its own entry and display the corresponding reply."
+      },
+      {
+        "channel": "Display",
+        "reason": "A refusal must display its message and leave the next valid click usable."
+      }
+    ],
+    "predictWhy": "Use the title across the top and the prompt above the box.",
+    "hint": "Start with the working window you built for pairs. Read the words from plan, then give your callback the real submit function. The lab replays your own entries and a mistake.",
+    "diagnostic": "If the saved file changes when the window opens, look for an early call or a demonstration press left in your code. If only the first entry works, check when you read the text and whether you keep the event loop alive.",
+    "success": "Your screen connected the person's entry to the real app and displayed its reply.",
+    "transfer": "A desktop counter receives \"2\", a blank, then \"3\" on three clicks. It reports \"Enter a number\" for blank text. Predict the number of submission calls and the final total, starting from zero.",
+    "answer": "Three calls occur, all on clicks. The middle click displays \"Enter a number\" and preserves 2. The final accepted entry brings the total to 5.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  },
+  "py-app-guide": {
+    "number": 198,
+    "page": 909,
+    "topic": "Write instructions another person can follow",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "row",
+        "example",
+        "reason"
+      ]
+    },
+    "review": [
+      176,
+      196,
+      197
+    ],
+    "when": "Document a reproducible first success and an error a real person might encounter. Include a reason for the order of operations when a future maintainer could accidentally undo a safeguard.",
+    "before": [
+      "WRITING THE EXAMPLE AS PROSE",
+      "The f-string in the demonstration is a tool for constructing a sentence. The reader of `README.md` sees whatever text you save. Curly braces in that document do not run Python. Put the actual entry and resulting reply where a reader can compare them directly."
+    ],
+    "explain": "Your guide has two readers. The person using the app needs the exact starting condition, entry, reply and recovery action. The person changing the code needs to understand what `handle` preserves when `ValueError` interrupts the operation. Running your example with prior state may produce a different reply, so name the starting point.",
+    "steps": [
+      [
+        "1-2",
+        "Build example",
+        "row[\"entry\"] is \"4\" and row[\"reply\"] is \"4 votes\"",
+        "example holds \"Enter 4 to see 4 votes.\""
+      ],
+      [
+        "3",
+        "Set reason",
+        "The provided sentence about checking before saving",
+        "reason holds the complete sentence"
+      ],
+      [
+        "4",
+        "Print example",
+        "print(example)",
+        "Enter 4 to see 4 votes."
+      ],
+      [
+        "5",
+        "Print the reason",
+        "print(reason)",
+        "We check the number before saving so a mistake cannot erase earlier votes."
+      ]
+    ],
+    "fault": "The guide promises \"4 vote\" but the app returns \"4 votes\". What should you correct before handing it to another reader?",
+    "repair": "Copy the exact verified reply \"4 votes\" into the worked example. A reader needs a precise result to compare.",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "The guide must include a working case, the refusal and its recovery explanation."
+      },
+      {
+        "channel": "Observe",
+        "reason": "Replaying the documented entry confirms that the text still matches actual behavior."
+      }
+    ],
+    "predictWhy": "Use the values in the example, including the capital letter.",
+    "hint": "Give one line each to the person, a successful try, the reasoning and a mistake. Open the saved examples above if you need the exact wording.",
+    "diagnostic": "If a reader follows the guide but sees a different number, compare the starting record and the exact wording in your first saved case. Replace vague recovery advice with one valid next entry and the result it should produce.",
+    "success": "Your guide included a working example and explained what happens when an entry fails.",
+    "transfer": "A fresh points app accepts \"4\", replies \"4 points\" and rejects \"-1\". Draft a brief recovery instruction that tells a user what remains and what adding \"2\" would do.",
+    "answer": "One clear instruction is \"After -1 is refused, your 4 points are safe. Enter 2 to see 6 points.\" It states both the preserved value and a verifiable next step.",
+    "reading": [
+      "Beyond the Basic Stuff · 11",
+      "https://inventwithpython.com/beyond/chapter11.html"
+    ]
+  },
+  "py-app-release": {
+    "number": 199,
+    "page": 914,
+    "topic": "Publish, install and run your application",
+    "names": {
+      "python": [
+        "import",
+        "if",
+        "print",
+        "else"
+      ],
+      "chosen": [
+        "text",
+        "label",
+        "ready"
+      ],
+      "library": [
+        "tomllib"
+      ]
+    },
+    "review": [
+      182,
+      184,
+      185,
+      196,
+      197,
+      198
+    ],
+    "when": "Release the installed version when another person needs to run your work independently of the development folder. Keep editable source alongside it for future revisions.",
+    "before": [
+      "SEPARATING SETTINGS FROM CHECKS",
+      "Inside the settings file, `version = \"1.0.0\"` records text. After parsing, Python's `label[\"version\"] == \"1.0.0\"` asks a question about that text. The two equal signs produce a Boolean. Replacing the comparison with an assignment would change the evidence you meant to inspect."
+    ],
+    "explain": "The release name identifies the distribution the private installer handles. The import name identifies the package the app will load. A clean installation forces missing files and imports to become visible. Replay the original three visits and the refusal against that installed copy before treating the release as complete.",
+    "steps": [
+      [
+        "2-3",
+        "Parse settings",
+        "tomllib.loads(text)[\"project\"]",
+        "label holds club-meter and version \"1.0.0\""
+      ],
+      [
+        "4",
+        "Compare release",
+        "label[\"version\"] == \"1.0.0\"",
+        "ready = True"
+      ],
+      [
+        "5-6",
+        "Choose and print",
+        "if ready selects the first branch",
+        "Test the installed copy"
+      ]
+    ],
+    "fault": "Your project file has `version = 1.0` but the release expects \"1.0.0\". How should it be written?",
+    "repair": "Use `version = \"1.0.0\"`. TOML preserves the three-part release identifier as text when quoted.",
+    "assignment": "Complete `pyproject.toml` for `stacku-my-app` version `1.0.0` with `requires-python` set to `>=3.11`. Keep the build settings and your earlier files. The lab installs your wheel privately, replays the three visits, checks failures and runs your tests. Passing makes your app available under Projects. The last lesson opens seven days later.",
+    "environment": "Use the private course package, my_app 1.0.0.",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "The release must retain the confirmed plan, three examples and matching guide."
+      },
+      {
+        "channel": "Observe",
+        "reason": "The clean installation must pass its working, failure and learner-written checks."
+      }
+    ],
+    "predictWhy": "The tests stay in your source folder. Both files in this list contain code the app uses.",
+    "hint": "Keep the values inside double quotes. Check the spelling of the project name. If a test fails, open the file named in the message and fix one issue at a time.",
+    "diagnostic": "If the source works and the installed version fails, identify the first missing import, file or state change. Compare the contents of the built package with the files used by the working version. Preserve the confirmed plan and expected cases while repairing the cause.",
+    "success": "The first release installed from your private library and ran against your own examples.",
+    "transfer": "A notebook app passes in its project folder. The installed copy cannot import its storage module. Should the private release pass, and what evidence would support a retry?",
+    "answer": "Hold the release. Confirm that storage is included and importable, then replay accepted and refused entries from a fresh installation. A successful local source run alone cannot establish that the wheel is complete.",
+    "reading": [
+      "PyPA · Packaging Python projects",
+      "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    ]
+  },
+  "py-app-return": {
+    "number": 200,
+    "page": 919,
+    "topic": "Final examination",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "scores",
+        "trial"
+      ]
+    },
+    "review": [
+      109,
+      186,
+      193,
+      199
+    ],
+    "when": "Offer a preview when a user needs the exact consequence of an action before deciding whether to save. A real submission is still the only operation that should commit that change.",
+    "before": [
+      "RETURNING A TRIAL RESULT",
+      "A preview may change the dictionary it freshly loaded while leaving the saved file untouched. The caller expects the same reply a real submission would produce. Returning the trial dictionary would expose internal state to a screen that expects text, even if the file stayed untouched."
+    ],
+    "explain": "After the seven-day return interval, trace the installed version's submission from file read through reply. A fresh load gives the preview a working dictionary that the rule can change in memory. The example's shallow copy is enough for an integer field. Nested mutable fields need an independent working record. The preview must also leave an absent file absent.",
+    "steps": [
+      [
+        "1-2",
+        "Copy scores",
+        "trial = scores.copy()",
+        "Both dictionaries start with team at 4"
+      ],
+      [
+        "3",
+        "Update trial",
+        "trial[\"team\"] += 2",
+        "trial holds 6 and scores still holds 4"
+      ],
+      [
+        "4",
+        "Print preview",
+        "\"Preview\", trial[\"team\"]",
+        "Preview 6"
+      ],
+      [
+        "5",
+        "Print original",
+        "\"Saved\", scores[\"team\"]",
+        "Saved 4"
+      ]
+    ],
+    "fault": "The preview demonstration assigns `trial = scores` and the saved score becomes 6. What repairs this flat example?",
+    "repair": "Use `trial = scores.copy()`. The integer change then updates a distinct dictionary and the original stays at 4.",
+    "environment": "Unlock seven days after the lesson 199 pass. Start from the saved release and preserve its existing behavior. Use the private course package, my_app 1.1.0.",
+    "cases": [
+      {
+        "channel": "Observe",
+        "reason": "Preview must match submit while leaving absent files absent and existing bytes unchanged."
+      },
+      {
+        "channel": "Observe",
+        "reason": "The upgraded installation must keep prior submissions, error handling and saved examples working."
+      }
+    ],
+    "predictWhy": "Only the dictionary in memory changed. Reading the old text again gives the original count.",
+    "hint": "Trace which parts of submit only read or calculate. Reuse them. Keep the write in the action that is supposed to save. Test a preview twice before committing anything.",
+    "diagnostic": "If the next submission counts twice, compare the saved bytes before and after two previews. Check for a write hidden inside a reused helper. If old clients fail after the upgrade, retest the original public submission function independently.",
+    "success": "The upgrade kept the old behavior and previewed a change without writing it to disk.",
+    "transfer": "A saved reading total is 12. Preview adding 5 twice, submit 5 once, then preview 5 again. Give all four reported totals and the final stored value.",
+    "answer": "The replies report 17, 17, 17 and 22. The saved value is 17. Only the third operation writes, so every preview starts from the latest committed record.",
+    "reading": [
+      "PyPA · Packaging Python projects",
+      "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    ]
+  }
+}

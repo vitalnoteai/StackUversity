@@ -12,6 +12,7 @@ export function checkPython(
   files: Files = l.extras ?? {},
   prior: Files = {},
   wheel?: string,
+  feedback = false,
 ) {
   const spec = JSON.stringify(
     JSON.stringify({
@@ -24,7 +25,8 @@ export function checkPython(
       main: l.file || "challenge.py",
       checks: l.checks,
       uses: l.uses || [],
-      hint: l.hint,
+      hint: feedback ? "" : l.hint,
+      feedback,
     }),
   );
   return (
@@ -56,6 +58,15 @@ async def _execute(code,ns,filename):
 async def _assess(data):
     main,src,hint=data['main'],data['source'],data['hint']
     label=''
+    index=0
+    def issue(message,kind="error",actual=None):
+        if data["feedback"]:
+            # A single failing case. The player already has its public inputs,
+            # expected result and explanation. Never return file contents here.
+            report={"index":index,"kind":kind,"message":message.strip()}
+            if actual is not None:report["actual"]=actual[:480]
+            return "PY_CHECK "+json.dumps(report,ensure_ascii=False)
+        return label+message+hint
     reports=[]
     plan=data.get("plan")
     wheel=data.get("wheel")
@@ -65,8 +76,10 @@ async def _assess(data):
             tree=ast.parse(src,main)
             for key in data['uses']:
                 if not _uses(tree,key):
-                    names={'For':'a for loop','If':'an if decision','Return':'a return line','Subscript':'a lookup with square brackets','ListComp':'a list comprehension','With':'a with block','Try':'a try block','Yield':'yield','FunctionDef':'a function','ClassDef':'a class','AsyncFunctionDef':'an async function','Await':'await'}
-                    return 'This exercise asks you to practice '+names.get(key,key.removeprefix('call:'))+'. '+hint
+                    names={'For':'a for loop','If':'an if decision','Return':'a return line','Subscript':'a lookup with square brackets','ListComp':'a list comprehension','With':'a with block','Try':'a try block','Yield':'yield','FunctionDef':'a function','ClassDef':'a class','AsyncFunctionDef':'an async function','Await':'await',
+                           'elif':'elif','Delete':'del','Import':'import','Attribute':'an attribute lookup','Assign':'assignment','Tuple':'a tuple','JoinedStr':'an f-string',
+                           'Assert':'assert','Raise':'raise','ImportFrom':'from … import','While':'a while loop','Continue':'continue','Break':'break','Slice':'a slice','Lambda':'lambda','GeneratorExp':'a generator expression','AsyncWith':'async with'}
+                    return issue('This exercise asks you to practice '+names.get(key,key.removeprefix('call:')+('(…)' if key.startswith('call:') else ''))+'. ',"method")
         for index,probe in enumerate(data['checks']):
             key=probe.get('label') or probe.get('call') or (str(probe['input']) if 'input' in probe else '')
             label='Check '+str(index+1)+((' · '+key[:200]) if key else '')+'\n'
@@ -109,10 +122,10 @@ async def _assess(data):
                                 ns['result']=got
                                 await _execute(probe['verify'],ns,'checks')
                                 got=ns['result']
-                            if probe.get('raises'):return label+'Expected '+probe['raises']+' for this input. '+hint
+                            if probe.get('raises'):return issue('Expected '+probe['raises']+' for this input. The program finished without raising it. ',"raise",_brief(got))
                         except Exception as err:
                             if type(err).__name__==probe.get('raises'):
-                                if 'message' in probe and str(err)!=probe['message']:return label+'Right error. Check the message. Expected '+_brief(probe['message'])
+                                if 'message' in probe and str(err)!=probe['message']:return issue('Right error type. Check the message. ',"raise",type(err).__name__+" "+repr(str(err)))
                                 continue
                             raise
                     if 'verify' in probe and 'evidence' in probe['verify'] and isinstance(ns.get('evidence'),str):
@@ -120,10 +133,15 @@ async def _assess(data):
                     want=probe['want']
                     if not _match(got,want):
                         if got is None and output.getvalue() and probe.get('call'):
-                            return label+'Your function displayed '+_brief(output.getvalue().strip())+' but handed back None. '+hint
+                            return issue('Your function displayed '+_brief(output.getvalue().strip())+' but handed back None. ',"printed","None")
+                        if data["feedback"]:
+                            display=not probe.get("call") and isinstance(got,str) and not probe.get("observation")
+                            if isinstance(got,str) and isinstance(want,str) and probe.get("call") and not probe.get("observation"):
+                                return issue("The text handed back by the call differs.","text",got)
+                            return issue("The result differs.","value",got if display else _brief(got))
                         return label+'Expected '+_brief(want)+'\nYour result was '+_brief(got)+'\n'+hint
                     if probe.get('call') and output.getvalue() and not probe.get('verify'):
-                        return label+'The result was correct. Remove the extra printed lines so the caller can decide what to show.'
+                        return issue('The result was correct. Remove the extra printed lines so the caller can decide what to show.',"extra",output.getvalue().rstrip('\n'))
                 finally:
                     sys.path[:]=original
                     for mod in list(set(sys.modules)-loaded):
@@ -133,11 +151,11 @@ async def _assess(data):
             reports.insert(0,'${wheelOutput}'+wheel)
         return 'PASS'+(('\n'+'\n'.join(reports[:3])) if reports else '')
     except SyntaxError as e:
-        return label+type(e).__name__+' on line '+str(e.lineno)+' in '+str(e.filename)+'. '+e.msg+'. '+hint
+        return issue(type(e).__name__+' on line '+str(e.lineno)+' in '+str(e.filename)+'. '+e.msg+'. ')
     except BaseException as e:
         frames=[f for f in traceback.extract_tb(e.__traceback__) if f.filename==main or f.filename.startswith('/tmp/')]
         where=' on line '+str(frames[-1].lineno)+' in '+os.path.basename(frames[-1].filename) if frames else ''
-        return label+type(e).__name__+where+'. '+str(e)[:180]+' '+hint
+        return issue(type(e).__name__+where+'. '+str(e)[:180]+' ')
 print(await _assess(json.loads(` +
     spec +
     `)))`

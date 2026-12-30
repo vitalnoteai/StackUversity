@@ -1,0 +1,81 @@
+.preview-bar {
+  background: #181818;
+  border-bottom: 1px solid #454545;
+}
+.preview-bar .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.preview-bar a,
+.preview-missing a {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #c6ff00;
+}
+.preview-bar span,
+.preview-missing {
+  color: #d0d0d0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.preview-bar select,
+.preview-bar button {
+  border-radius: 9px;
+  background: #262626;
+  color: var(--white);
+  font-size: 1rem;
+  min-height: 44px;
+  border: 1px solid #585858;
+  padding: 7px 11px;
+}
+.preview-bar select {
+  min-width: 0;
+  width: min(100%, 360px);
+  margin-left: auto;
+  appearance: none;
+  padding-right: 35px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 16px;
+  background-position: right 12px center;
+}
+.preview-bar button {
+  font-weight: 650;
+}
+.preview-missing {
+  padding-block: 12px;
+}
+@media (max-width: 830px) {
+  .preview-bar .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 70px;
+  }
+  .preview-bar select {
+    grid-column: 1;
+    width: 100%;
+  }
+  .preview-bar span {
+    grid-row: 1;
+    grid-column: 1/-1;
+    justify-self: end;
+  }
+  .preview-bar a {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    font-size: 0.85rem;
+  }
+  .preview-bar span {
+    font-size: 0.8rem;
+    pointer-events: none;
+  }
+}
+@media (max-width: 357px) {
+  .preview-bar span {
+    font-size: 0.74rem;
+  }
+}

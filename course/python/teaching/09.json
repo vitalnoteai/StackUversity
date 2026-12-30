@@ -1,0 +1,564 @@
+{
+  "py-special-count": {
+    "number": 117,
+    "page": 521,
+    "topic": "Special methods",
+    "names": {
+      "python": [
+        "class",
+        "def",
+        "__init__",
+        "__len__",
+        "return",
+        "len",
+        "print"
+      ],
+      "chosen": [
+        "Line",
+        "self",
+        "names",
+        "line"
+      ]
+    },
+    "review": [
+      32,
+      100,
+      101,
+      116
+    ],
+    "when": "Implement `__len__` when an object has one natural count. Give distinct named methods to competing measures such as unique visitors and total visits.",
+    "before": [
+      "TWO LEVELS OF COUNTING",
+      "Trace `len(line)` inward. The outer call receives your custom object. Inside its method, `len(self.names)` receives a regular list, whose length Python already knows how to obtain. These calls use the same built-in function with different kinds of inputs."
+    ],
+    "explain": "The double underscores on both sides are part of a name Python recognizes. Calling `len(line)` asks the object's class for its length method and supplies the instance. That method must return a nonnegative integer. Reading the underlying collection each time keeps the answer current even when two entries contain the same person.",
+    "steps": [
+      [
+        "6,2-3",
+        "Create line",
+        "line = Line([\"Jo\", \"Ari\"])",
+        "line.names holds [\"Jo\", \"Ari\"]"
+      ],
+      [
+        "7,4",
+        "Request length",
+        "len(line) invokes Line.__len__ on line",
+        "self refers to line"
+      ],
+      [
+        "5",
+        "Count names",
+        "len(self.names) counts both entries",
+        "Returns 2 to the outer call"
+      ],
+      [
+        "7",
+        "Display",
+        "print receives 2",
+        "Prints 2"
+      ]
+    ],
+    "fault": "An initializer sets `self.count = len(names)` and `__len__` returns that count. Why does adding a name leave the length unchanged?",
+    "repair": "Return `len(self.names)` inside `__len__` to ask the current list each time instead of reading an earlier measurement.",
+    "watch": "Calling len(self) from inside __len__ asks the same question again forever. Ask the stored collection for its length.",
+    "method": "a class",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Jo occupies two times. Later insertions and removals must also change length."
+      },
+      {
+        "channel": "Result",
+        "reason": "A dictionary with no bookings has length zero."
+      },
+      {
+        "channel": "Result",
+        "reason": "One time assigned to Al contributes exactly one entry."
+      }
+    ],
+    "predictWhy": "Look inside the method that answers the length question.",
+    "hint": "Put the special method at the same indentation as __init__. Ask for the length of the dictionary inside the desk.",
+    "diagnostic": "If two times for Jo give a length of one, you counted different guests. Count dictionary entries instead. Check an empty desk, add a booking and ask the very same desk for its length again.",
+    "success": "The length of the desk followed its current number of bookings.",
+    "transfer": "A playlist contains `[\"Blue\", \"Blue\", \"Red\"]` and counts tracks. Predict its length, remove the last track and predict its length again.",
+    "answer": "`3` then `2`. Repeated titles still occupy separate positions.",
+    "reading": [
+      "Beyond the Basic Stuff · 17",
+      "https://inventwithpython.com/beyond/chapter17.html"
+    ]
+  },
+  "py-inherit-rate": {
+    "number": 118,
+    "page": 525,
+    "topic": "Inheritance and overriding",
+    "names": {
+      "python": [
+        "class",
+        "def",
+        "return",
+        "super",
+        "print"
+      ],
+      "chosen": [
+        "Ticket",
+        "price",
+        "self",
+        "Balcony"
+      ]
+    },
+    "review": [
+      100,
+      101,
+      102,
+      117
+    ],
+    "when": "Choose inheritance when a specialized object can stand in for a more general one and reuse its behavior. Use composition when one object simply owns or consults another.",
+    "before": [
+      "TWO SETS OF PARENTHESES",
+      "Read `Balcony().price()` as two calls. The first creates a particular balcony ticket. The dot locates the price method on that new ticket and the second call runs it. Splitting the expression into `ticket = Balcony()` and `ticket.price()` makes the temporary object visible."
+    ],
+    "explain": "Writing `class Balcony(Ticket)` puts `Ticket` in the sequence Python searches for inherited methods. Calling `price` on a balcony finds its own version first. Inside that version, `super()` continues the search after `Balcony` using the same instance. A child with no initializer of its own can also inherit the parent's setup.",
+    "steps": [
+      [
+        "7,2-3",
+        "Ordinary price",
+        "Ticket().price()",
+        "First print argument is 10"
+      ],
+      [
+        "6,2-3",
+        "Inherited rule",
+        "Balcony().price() calls super().price()",
+        "Ticket.price supplies 10"
+      ],
+      [
+        "5-6",
+        "Balcony surcharge",
+        "10 + 3",
+        "Second print argument is 13"
+      ],
+      [
+        "7",
+        "Display",
+        "print receives 10 and 13 in order",
+        "Prints 10 13"
+      ]
+    ],
+    "fault": "The balcony rule now uses `return self.price() + 3`. Why does it call itself repeatedly?",
+    "repair": "Use `return super().price() + 3`. The next implementation in the search order supplies the underlying price.",
+    "method": "`super(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Ten plus five gives fifteen. A revised parent rule must flow through."
+      },
+      {
+        "channel": "Result",
+        "reason": "A zero starting price still incurs the five-unit premium."
+      },
+      {
+        "channel": "Result",
+        "reason": "Twenty-one plus the fixed charge of five gives twenty-six."
+      }
+    ],
+    "predictWhy": "Ask the parent for the original amount, then apply the child’s change.",
+    "hint": "Name Seat in the class heading. Inherit its setup and ask super for the current price before adding the premium.",
+    "diagnostic": "If `Premium(10)` rejects the argument, inspect the class heading. Connect it to `Seat` so the existing initializer receives the amount. Recheck with two different starting prices to catch a fixed answer.",
+    "success": "The premium seat reused its parent's starting price and applied its own change.",
+    "transfer": "A delivery class computes cost as twice the distance. Its express subclass adds a fixed 4 through `super()`. Give ordinary and express costs for 7 units.",
+    "answer": "`14` and `18`. Both use the inherited calculation, and only express applies the extra charge.",
+    "reading": [
+      "Foundations of Python Programming · 22",
+      "https://runestone.academy/ns/books/published/fopp/Inheritance/toctree.html"
+    ]
+  },
+  "py-common-rule": {
+    "number": 119,
+    "page": 530,
+    "topic": "Polymorphism",
+    "names": {
+      "python": [
+        "class",
+        "def",
+        "return",
+        "for",
+        "in",
+        "print"
+      ],
+      "chosen": [
+        "Ticket",
+        "price",
+        "self",
+        "Gift",
+        "items",
+        "total",
+        "item"
+      ],
+      "provided": [
+        "items"
+      ]
+    },
+    "review": [
+      27,
+      31,
+      101,
+      118
+    ],
+    "when": "Use one operation across different object types that can produce compatible results. A direct numeric sum suffices when the values have already been calculated.",
+    "before": [
+      "CLASSES AND INSTANCES",
+      "In `[Ticket(), Gift(), Ticket()]` each pair of parentheses constructs an object before the loop starts. A list written as `[Ticket, Gift]` would hold the classes themselves. A regular instance method such as `price(self)` needs a particular ticket or gift to receive the call."
+    ],
+    "explain": "The loop assigns the next object to the programmer's chosen name `item`. Each time Python reaches `item.price()` it looks up the method on that particular object. Two classes can support this call without sharing a parent you wrote. Starting at zero gives the correct empty answer because an empty loop never changes the total.",
+    "steps": [
+      [
+        "10-11,2-3",
+        "First pass",
+        "item.price() on the first Ticket gives 8",
+        "total goes from 0 to 8"
+      ],
+      [
+        "10-11,6-7",
+        "Second pass",
+        "item.price() on the Gift gives 0",
+        "total stays at 8"
+      ],
+      [
+        "10-11,2-3",
+        "Third pass",
+        "item.price() on the last Ticket gives 8",
+        "total becomes 16"
+      ],
+      [
+        "12",
+        "Display",
+        "print(total)",
+        "Prints 16"
+      ]
+    ],
+    "fault": "The loop now calls `Ticket().price()` for every item. Why does a gift suddenly cost eight?",
+    "repair": "Use `item.price()`. Asking the object already in the basket lets each type choose its own price.",
+    "watch": "Using item.price without parentheses gives you the method itself. Call it to get the number.",
+    "method": "`price(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Eight, zero and three give eleven. The gift still receives a call."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty basket makes no calls and retains the zero total."
+      },
+      {
+        "channel": "Result",
+        "reason": "Two separate items priced twelve each both contribute, giving twenty-four."
+      },
+      {
+        "channel": "Result",
+        "reason": "Two plus five plus seven gives fourteen with one call per item."
+      }
+    ],
+    "predictWhy": "Follow the objects in list order. Each one knows its own price.",
+    "hint": "Replace the fixed price with a call on the current item. Treat every item the same way.",
+    "diagnostic": "If a free gift increases the bill by ten, the loop is adding the starter's fixed amount. Call the current item's method once and add the returned number, even when it is zero.",
+    "success": "One billing loop handled different kinds of items through their shared price method.",
+    "transfer": "Three different sensors implement `reading()`, returning `4`, `-1` and `0` in order. Ask each once and report the combined reading and number of calls.",
+    "answer": "The total is `3` across `3` calls. Each object contributes its own result.",
+    "reading": [
+      "Foundations of Python Programming · 22",
+      "https://runestone.academy/ns/books/published/fopp/Inheritance/toctree.html"
+    ]
+  },
+  "py-abstract-rate": {
+    "number": 120,
+    "page": 534,
+    "topic": "Abstract base classes",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "class",
+        "def",
+        "pass",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "Pass",
+        "price",
+        "self",
+        "Day"
+      ],
+      "library": [
+        "abc",
+        "ABC",
+        "abstractmethod"
+      ]
+    },
+    "review": [
+      103,
+      118,
+      119
+    ],
+    "when": "Choose an abstract base class when you control a family of classes and need missing operations detected before use. For unrelated objects, agreeing on a callable method can be enough.",
+    "before": [
+      "CAPITALIZATION CHANGES MEANING",
+      "The example uses both `Pass` and `pass`. Capitalized `Pass` is the author's name for a class and could be changed consistently throughout the example. Lowercase `pass` is a Python keyword that completes an otherwise empty block without performing an action."
+    ],
+    "explain": "The imported `ABC` provides the machinery for tracking unfinished methods. The decorator `@abstractmethod` marks the method directly beneath it as required. A bare `pass` is only a placeholder statement and imposes no requirement by itself. A child supplies its own concrete implementation to become constructible, but independent tests still need to check the answer.",
+    "steps": [
+      [
+        "3-6",
+        "Define requirement",
+        "Pass inherits ABC and marks price abstract",
+        "Pass still requires a concrete price"
+      ],
+      [
+        "7-9",
+        "Define child",
+        "Day defines its own price method",
+        "Day can now be constructed"
+      ],
+      [
+        "11,8-9",
+        "Ask for price",
+        "Day().price()",
+        "Returns 6"
+      ],
+      [
+        "11",
+        "Display",
+        "print receives 6",
+        "Prints 6"
+      ]
+    ],
+    "fault": "You implement `prices(self)` on `Day` but construction still fails. Which name must match?",
+    "repair": "Rename it to `price(self)` and return `6`. Python tracks the exact abstract method name inherited from `Pass`.",
+    "extra": {
+      "title": "A shared operation without a shared parent",
+      "prompt": "How do you describe the one operation you need an object to provide?",
+      "code": "from typing import Protocol\nclass Priced(Protocol):\n    def price(self) -> int: ...\nclass Ticket:\n    def price(self) -> int:\n        return 5\ndef read_price(item: Priced) -> int:\n    return item.price()\nprint(read_price(Ticket()))",
+      "output": "5",
+      "reason": "A protocol describes the operations a type checker should expect. The three dots mark a declaration with no implementation here. Ticket supplies a compatible price method. The annotation tells a checker what read_price needs. At runtime, the method call itself produces the value."
+    },
+    "method": "a class",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Free returns zero while a sibling without a price remains abstract."
+      },
+      {
+        "channel": "Raise",
+        "reason": "Constructing unfinished Rate must raise `TypeError` because price is abstract."
+      },
+      {
+        "channel": "Result",
+        "reason": "Free still returns zero while a separate paid child can return nine."
+      }
+    ],
+    "predictWhy": "The parent still has a required method with no concrete implementation. Python refuses to create it.",
+    "hint": "Add ABC to the heading, put the decorator above price in Rate and define a real price method in Free.",
+    "diagnostic": "If `Rate()` succeeds, inspect both the base class in the heading and the marker above `price`. If `Free()` fails, check that its own method has the exact required name and no abstract marker.",
+    "success": "The base rate required a price rule and the free rate supplied one.",
+    "transfer": "An abstract `Writer` requires `send(self)`. Child `Draft` adds only `save`. Child `Console` implements `send`. Which children can be constructed?",
+    "answer": "Only `Console`. Attempting `Draft()` raises `TypeError` because the required operation is still abstract.",
+    "reading": [
+      "Foundations of Python Programming · 22",
+      "https://runestone.academy/ns/books/published/fopp/Inheritance/toctree.html"
+    ]
+  },
+  "py-test-class": {
+    "number": 121,
+    "page": 540,
+    "topic": "Automated test suites",
+    "names": {
+      "python": [
+        "import",
+        "def",
+        "return",
+        "class",
+        "for",
+        "in",
+        "with",
+        "print"
+      ],
+      "chosen": [
+        "doubled",
+        "n",
+        "DoubleTests",
+        "test_examples",
+        "self",
+        "expected",
+        "tests",
+        "report"
+      ],
+      "library": [
+        "unittest"
+      ]
+    },
+    "review": [
+      83,
+      86,
+      93,
+      118,
+      120
+    ],
+    "when": "Use subtests to check many examples of one rule and identify the failing input. Give unrelated behaviors separate test methods so a failure explains which promise broke.",
+    "before": [
+      "WHO RUNS THE TEST",
+      "The example hands the class `DoubleTests` to a test loader. The loader gathers tests, and `tests.run(...)` executes them while recording results. In the lab another program does that work for you and supplies `fee`. Your task is to write the checks that program will run."
+    ],
+    "explain": "Here the runner finds methods beginning with `test_`. In `for n, expected` the two names receive the input and the independently chosen answer from each pair. In `self.subTest(n=n)` the left name labels the case and the right name supplies its current value. An assertion failure is recorded for that case so the loop can try the others.",
+    "steps": [
+      [
+        "10-11",
+        "Load tests",
+        "loadTestsFromTestCase(DoubleTests)",
+        "The suite contains test_examples"
+      ],
+      [
+        "7-9,4",
+        "First subtest",
+        "n = 2 and expected = 4",
+        "doubled(2) gives 4, matching 4"
+      ],
+      [
+        "7-9,4",
+        "Second subtest",
+        "n = 3 and expected = 6",
+        "doubled(3) gives 6, matching 6"
+      ],
+      [
+        "12",
+        "Check report",
+        "print(report.wasSuccessful())",
+        "Prints True"
+      ]
+    ],
+    "fault": "The example method becomes `check_examples`. Why might the runner report success without checking any cases?",
+    "repair": "Rename the method `test_examples`. The default loader discovers it by its prefix. Confirm the report ran at least one test.",
+    "watch": "Computing expected with the same function you are testing can make a broken program pass every check.",
+    "method": "`subTest(…)`, `assertEqual(…)`",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "The correct policy charges 30 at 499 and zero at 500 and 501."
+      },
+      {
+        "channel": "Display",
+        "reason": "Charging at 500 violates the first amount qualifying for zero fees."
+      },
+      {
+        "channel": "Display",
+        "reason": "A discount at 499 removes the required 30 one unit early."
+      },
+      {
+        "channel": "Display",
+        "reason": "A charge at 501 incorrectly restores the fee above the threshold."
+      }
+    ],
+    "predictWhy": "Count the methods beginning with test. The loader finds one.",
+    "hint": "Put the three input and answer pairs in a list. Let each subtest call the supplied fee function and compare it with the written answer.",
+    "diagnostic": "If a rule that charges exactly 500 slips through, write down the expected charge at 500 before calling `fee`. Compare against that fixed answer inside its own subtest.",
+    "success": "Your separate test cases checked the fee just below, at and above the cutoff.",
+    "transfer": "A printer allows jobs of at most 20 pages. Choose three neighboring page counts and expected Boolean values to test the boundary.",
+    "answer": "`[(19, True), (20, True), (21, False)]`. The limit includes exactly 20 pages.",
+    "reading": [
+      "Foundations of Python Programming · 18",
+      "https://runestone.academy/ns/books/published/fopp/TestCases/toctree.html"
+    ]
+  },
+  "py-test-double": {
+    "number": 122,
+    "page": 544,
+    "topic": "Mocking and testing side effects",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "def",
+        "print"
+      ],
+      "chosen": [
+        "notify",
+        "send",
+        "guest",
+        "recorder"
+      ],
+      "library": [
+        "unittest",
+        "mock",
+        "Mock"
+      ]
+    },
+    "review": [
+      86,
+      119,
+      121
+    ],
+    "when": "Use a mock to test an interaction such as who receives a message and how often. Check a return value directly when that result is the entire promise.",
+    "before": [
+      "SILENT SUCCESS IN TESTS",
+      "An assertion reports a broken promise by raising an error. When `recorder.assert_called_once_with(\"Jo\")` succeeds, execution simply continues. The number shown on the next line comes from `recorder.call_count`, a stored count you read without parentheses. Printing the assertion itself would show `None`."
+    ],
+    "explain": "A call to `Mock()` creates a fresh recorder. Passing `recorder` gives the function under test something it can call through its own parameter `send`. Both names lead to the same recorder. The assertion examines the recorded history without triggering another send.",
+    "steps": [
+      [
+        "5",
+        "Create recorder",
+        "recorder = Mock()",
+        "recorder.call_count starts at 0"
+      ],
+      [
+        "6,3-4",
+        "Call notify",
+        "notify(recorder, \"Jo\") calls send(guest)",
+        "recorder records one call with \"Jo\""
+      ],
+      [
+        "7",
+        "Verify",
+        "recorder.assert_called_once_with(\"J o\")",
+        "Both the count and argument match"
+      ],
+      [
+        "8",
+        "Display",
+        "print(recorder.call_count)",
+        "Prints 1"
+      ]
+    ],
+    "fault": "The demo calls `notify(recorder(), \"Jo\")`. Why does the recorder log an unexpected call with no name?",
+    "repair": "Pass `recorder` without parentheses in `notify(recorder, \"Jo\")`. The notification function should perform the only call.",
+    "watch": "Calling the mock yourself in place of the real receipt function only proves that the mock works.",
+    "method": "`Mock(…)`, `receipt(…)`, `assert_called_once_with(…)`",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Exactly one call with Ana satisfies both count and recipient."
+      },
+      {
+        "channel": "Display",
+        "reason": "Two deliveries to Ana violate the once-only requirement."
+      },
+      {
+        "channel": "Display",
+        "reason": "No recorded call means the function skipped Ana's receipt."
+      },
+      {
+        "channel": "Display",
+        "reason": "A single call for someone else fails the recipient check."
+      }
+    ],
+    "predictWhy": "Count the calls, regardless of who received them.",
+    "hint": "Pass the mock itself as the first argument to receipt. After that call, ask the same mock to check the name and count.",
+    "diagnostic": "If a double receipt passes, an assertion that checks only the most recent call can miss the first one. Use the assertion that checks both the total count and the exact argument. Pass the recorder itself into `receipt`.",
+    "success": "The mock confirmed who received the reply and how many times it was sent.",
+    "transfer": "A shipping function calls a mock twice with `\"box7\"` both times. Predict `call_count` and the outcome of `assert_called_once_with(\"box7\")`.",
+    "answer": "The count is `2` and the assertion raises `AssertionError`. Matching arguments cannot compensate for an extra call.",
+    "reading": [
+      "Python reference · unittest.mock",
+      "https://docs.python.org/3/library/unittest.mock.html"
+    ]
+  }
+}

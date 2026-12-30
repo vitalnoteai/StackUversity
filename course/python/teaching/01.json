@@ -1,0 +1,1573 @@
+{
+  "1-basics-read": {
+    "number": 1,
+    "page": 9,
+    "topic": "Your first instruction",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [],
+    "when": "Use `print` to show someone a message now. If you only want to inspect or change the instructions, stay in the editor until you are ready to run them.",
+    "before": [
+      "WHAT TO TYPE",
+      "When a lesson shows `print(\"Go\")` and the result `Go`, enter only the instruction in the editor. Type every visible mark in that instruction. Running it asks Python to produce the result for you."
+    ],
+    "explain": "The editor holds your program. The output area shows what happened the last time you ran it. In `print(\"Ready\")`, you chose the word `Ready` and Python supplies the operation named `print`. Python reads the surrounding marks as directions for handling that word.",
+    "steps": [
+      [
+        "1",
+        "Find the action",
+        "print",
+        "Finds Python's built-in display function"
+      ],
+      [
+        "1",
+        "Read the message",
+        "\"Ready\"",
+        "One string containing five letters"
+      ],
+      [
+        "1",
+        "Call",
+        "print(\"Ready\")",
+        "Prints Ready"
+      ]
+    ],
+    "edit": "The next run shows `Waiting`. Only the letters between the two quotes changed.",
+    "fault": "A sign should say `Ready`, but the editor contains `print(\"print Ready\")`. Which copy of `print` belongs there?",
+    "repair": "Keep `print(\"Ready\")`. The word outside the quotes gives the instruction. The extra word inside them became part of the sign.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "`Open` is the new message, with no surrounding quotes in the output.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Find the first quote. Read only the characters up to its partner.",
+    "hint": "Typing into an editor changes the instructions. The program uses your edits the next time you run it.",
+    "diagnostic": "Still seeing `Closed`? Select the whole word inside the quotes in the editor, type `Open` in its place and run the line again.",
+    "success": "The screen changed to `Open` when you changed the message inside the quotes.",
+    "transfer": "Write one line that displays the word `Launch` on a rocket control screen.",
+    "answer": "`Launch` appears. In `print(\"Launch\")` only the letters inside the quotes become the message.",
+    "reading": [
+      "Foundations of Python Programming · 1",
+      "https://runestone.academy/ns/books/published/fopp/GeneralIntro/toctree.html"
+    ]
+  },
+  "1-basics-case": {
+    "number": 2,
+    "page": 13,
+    "topic": "Capital letters",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [
+      1
+    ],
+    "when": "When a name already belongs to Python, copy its spelling exactly. For a label inside quotes, choose the capitalization the reader should see.",
+    "before": [
+      "READING AN UNFAMILIAR ERROR",
+      "A message such as `NameError: name 'PRint' is not defined` repeats the spelling Python saw. Compare the word between those quotes with `print`. The P and R are both uppercase, so both need attention."
+    ],
+    "explain": "Python first tries to find an operation for the name before the opening parenthesis. Here it knows the lowercase name `print`. If you type `Print`, the capital letter sends Python looking for another name, and the message never reaches the screen. The words inside quotes bypass that lookup.",
+    "steps": [
+      [
+        "1",
+        "Look up the name",
+        "print",
+        "All five lowercase letters match the built-in name"
+      ],
+      [
+        "1",
+        "Read the text",
+        "\"READY\"",
+        "Keeps the capital letters as typed"
+      ],
+      [
+        "1",
+        "Call",
+        "print(\"READY\")",
+        "Prints READY"
+      ]
+    ],
+    "edit": "`Print` is a different name. Here Python raises `NameError`. Restoring lowercase `print` displays `READY` again.",
+    "fault": "A display should read `READY`. Why does `print(\"ready\")` run successfully yet show the wrong sign?",
+    "repair": "Change only the text to get `print(\"READY\")`. Python preserves the case of the characters inside the quotes.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Lowercase `print` runs the action while `North` keeps its capital N.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "The operation has a fixed lowercase spelling. The message can contain capitals.",
+    "hint": "A name can be spelled correctly in English and still fail in Python. Compare character by character.",
+    "diagnostic": "Seeing `NameError` about `PRINT` means Python could not find that name. Change only the five letters before the opening parenthesis, keeping the capital N inside the quotes.",
+    "success": "Python recognized the lowercase function name and kept the capital letter in the message.",
+    "transfer": "Fix `pRint(\"NASA\")` so a museum sign preserves all four capital letters.",
+    "answer": "`print(\"NASA\")` displays `NASA`. Lowercase selects the display operation and uppercase preserves the sign.",
+    "reading": [
+      "Foundations of Python Programming · 1",
+      "https://runestone.academy/ns/books/published/fopp/GeneralIntro/toctree.html"
+    ]
+  },
+  "1-basics-pairs": {
+    "number": 3,
+    "page": 17,
+    "topic": "Parentheses",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [
+      2
+    ],
+    "when": "Put parentheses after a function name when you want the operation to run. Put quotes around the words you want the operation to receive.",
+    "before": [
+      "AN EMPTY CALL",
+      "In `print()` the two parentheses touch. There is nothing inside for Python to display, yet the call still runs and produces a blank line. Leaving them both out would simply refer to the operation by its name."
+    ],
+    "explain": "Start at the left and track what is still open. In `print(\"Arrived\")` the opening parenthesis starts a call and the first quote starts its text. Finish the text first. Python then needs the closing parenthesis to know that the call is complete.",
+    "steps": [
+      [
+        "1",
+        "Find the function",
+        "print",
+        "Selects the display operation"
+      ],
+      [
+        "1",
+        "Read the argument",
+        "\"Arrived\"",
+        "One complete string between the parentheses"
+      ],
+      [
+        "1",
+        "Close the call",
+        "print(\"Arrived\")",
+        "Prints Arrived"
+      ]
+    ],
+    "edit": "The unfinished call causes a `SyntaxError`. Replace the missing `)` and the message is `Arrived`.",
+    "separate": true,
+    "fault": "Why does `print(\"Arrived)\")` put an unwanted mark after the word? Which parenthesis can go?",
+    "repair": "Use `print(\"Arrived\")`. Remove the parenthesis inside the text and keep the one that closes the call.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Closing the call after the quote lets Python display `Inbound`.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Trace the opening symbols from left to right, then close them in reverse order.",
+    "hint": "The closing quote and the closing parenthesis have different jobs. One ends the text. The other ends the function call.",
+    "diagnostic": "If the editor reports an unclosed parenthesis, check the very last mark in `print(\"Inbound\"`. The text already has both quotes. Close the pair that opened immediately after `print`.",
+    "success": "The closing parenthesis completed the call, so Python could run it.",
+    "transfer": "A label maker has `print\"Fragile\")` in its editor. Insert one character to make the line work.",
+    "answer": "`print(\"Fragile\")` displays `Fragile`. The opening parenthesis gives the final one a partner.",
+    "reading": [
+      "Foundations of Python Programming · 1",
+      "https://runestone.academy/ns/books/published/fopp/GeneralIntro/toctree.html"
+    ]
+  },
+  "1-basics-quotes": {
+    "number": 4,
+    "page": 21,
+    "topic": "Quotation marks",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [
+      3
+    ],
+    "when": "Quote words you want copied into the output. Leave the operation name outside the quotes so Python can find and run it.",
+    "before": [
+      "STRAIGHT KEYBOARD MARKS",
+      "A phone may bend quotation marks automatically as you type. Python accepts the straight marks in `\"Bus\"` and `'Bus'` as text boundaries. If an error points at a curved mark, replace both outer marks using the code keyboard."
+    ],
+    "explain": "Python uses the first straight quote to decide which mark will end this piece of text. A different kind of quote inside it counts as a character. Two matching quotes with nothing between them form empty text, so `print(\"\")` gives a blank line.",
+    "steps": [
+      [
+        "1",
+        "Look up the action",
+        "print",
+        "Finds the display function"
+      ],
+      [
+        "1",
+        "Read the string",
+        "'North'",
+        "The two single quotes enclose five letters"
+      ],
+      [
+        "1",
+        "Display",
+        "print('North')",
+        "Prints North"
+      ]
+    ],
+    "edit": "Both versions display `North`. Use matching straight marks on each side of the text.",
+    "fault": "Why does `print(North)` report an unknown name when you meant to display a compass direction?",
+    "repair": "Write `print('North')`. Matching quotes tell Python to use those letters as text instead of searching for a value named `North`.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "A matching pair of quotes leaves just `Dispatch` visible.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Look for the matching straight quotes. Do they belong to the message or to the instruction?",
+    "hint": "Opening with one style and closing with the other leaves Python looking for the end of the string.",
+    "diagnostic": "In the broken dispatch label, the double quote after the final h is still inside text opened by a single quote. Make the outer marks match and check that the closing parenthesis sits beyond both.",
+    "success": "Matching quotes told Python where the message started and ended.",
+    "transfer": "Repair `print(\"Harbor')` using single quotes. What does the reader see?",
+    "answer": "`print('Harbor')` displays `Harbor`. Both single quotes mark the boundaries and stay off the sign.",
+    "reading": [
+      "Foundations of Python Programming · 1",
+      "https://runestone.academy/ns/books/published/fopp/GeneralIntro/toctree.html"
+    ]
+  },
+  "1-basics-apostrophe": {
+    "number": 5,
+    "page": 25,
+    "topic": "Apostrophes",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [
+      4
+    ],
+    "when": "Choose the outer quote style by looking at the punctuation the reader needs. Double quotes leave an apostrophe free, and single quotes can surround a phrase containing double quotes.",
+    "before": [
+      "SPOT THE INNER MARK",
+      "Read `\"I'll go\"` from the outside inward. Imagine covering the first and last double quotes. What remains is exactly the message to show, including the apostrophe between the capital I and the first lowercase L."
+    ],
+    "explain": "In `\"I'm ready\"` the first double quote tells Python to collect characters until the next double quote. The apostrophe between I and m is one of those characters. Python sees the marks you typed and has no special rule for contractions.",
+    "steps": [
+      [
+        "1",
+        "Open the call",
+        "print",
+        "Finds print and begins reading its argument"
+      ],
+      [
+        "1",
+        "Read the string",
+        "\"I'm ready\"",
+        "The apostrophe stays between I and m"
+      ],
+      [
+        "1",
+        "Display",
+        "print(\"I'm ready\")",
+        "Prints I'm ready"
+      ]
+    ],
+    "edit": "You should see `We're here`. The apostrophe sits safely inside the double quotes.",
+    "separate": true,
+    "fault": "How do you repair `print(\"Say \"Go\"\")` while keeping visible double quotes around `Go`?",
+    "repair": "Write `print('Say \"Go\"')`. The single quotes enclose the whole message, leaving the double quotes available for the reader.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "The apostrophe in `We're open` stays visible between the outer double quotes.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Keep punctuation inside the surrounding pair, including the apostrophe.",
+    "hint": "Counting all quote marks together can mislead you. Track the kind of quote you opened with.",
+    "diagnostic": "Deleting the apostrophe makes the line run but changes the sentence. Restore it between e and r in `We're` and change both marks surrounding the whole message.",
+    "success": "The apostrophe stayed in the word because the outer quotes kept the message together.",
+    "transfer": "Put `Dad's bike` on a rental tag with a single call to `print`.",
+    "answer": "`print(\"Dad's bike\")` displays `Dad's bike`. The apostrophe belongs to the name on the tag.",
+    "reading": [
+      "Foundations of Python Programming · 1",
+      "https://runestone.academy/ns/books/published/fopp/GeneralIntro/toctree.html"
+    ]
+  },
+  "1-basics-spaces": {
+    "number": 6,
+    "page": 29,
+    "topic": "Spaces in text",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [
+      5
+    ],
+    "when": "Add a space within quoted text when the reader needs a gap. Use spaces outside text to arrange code, respecting the left edge of each instruction.",
+    "before": [
+      "COUNTING INVISIBLE CHARACTERS",
+      "Put `print(\"A B\")` and `print(\"A  B\")` on separate lines. The letters make the gap visible. On the second line, the cursor needs two single-character moves to cross the gap, because each space occupies its own place."
+    ],
+    "explain": "Trace the characters that lie between the quotes. A space before the first quote or after the last one falls outside the message. Two spaces between the word and number inside the quotes occupy two positions, even if they are hard to distinguish on a small screen.",
+    "steps": [
+      [
+        "1",
+        "Look up the action",
+        "print",
+        "Finds the display function"
+      ],
+      [
+        "1",
+        "Read the string",
+        "\"Room 4\"",
+        "Four letters, one space and the digit 4"
+      ],
+      [
+        "1",
+        "Display",
+        "print(\"Room 4\")",
+        "Prints Room 4"
+      ]
+    ],
+    "edit": "The first change gives `Room4`. The next gives `Room  4` with two spaces inside the message.",
+    "separate": true,
+    "fault": "A screen shows too wide a gap from `print(\"Room  4\")`. Which space can you remove without joining the words?",
+    "repair": "Use `print(\"Room 4\")`. Delete one of the two spaces inside the quotes. Both spaces currently reach the screen.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "`Room 7` contains exactly one space between the word and digit.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Count only the spaces between the opening and closing quotes.",
+    "hint": "A space between letters in a name splits it into two names. A space between letters inside a string becomes part of the text.",
+    "diagnostic": "If you still see `Room7`, the spaces beside the parentheses never reached the label. Remove that padding and put a single gap immediately after the m inside the quotes.",
+    "success": "The space inside the quotes separated the word and number on the screen.",
+    "transfer": "Predict the exact output of `print( \"Gate  9\" )`, including the number of spaces.",
+    "answer": "`Gate  9` contains two spaces between e and 9. The two outer spaces are ignored.",
+    "reading": [
+      "Foundations of Python Programming · 1",
+      "https://runestone.academy/ns/books/published/fopp/GeneralIntro/toctree.html"
+    ]
+  },
+  "1-basics-comma": {
+    "number": 7,
+    "page": 33,
+    "topic": "Commas",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [
+      6
+    ],
+    "when": "Pass separate values to `print` when each part of a label can stand alone. Use a single quoted message when you need to control all its punctuation yourself.",
+    "before": [
+      "ONE VALUE OR TWO",
+      "Count the pieces being passed to the function. `print(\"Red Blue\")` supplies one message, while `print(\"Red\", \"Blue\")` supplies two. Their displayed lines look alike. To tell which approach the code uses, look between the two words for a comma outside the quotes."
+    ],
+    "explain": "Look at where the first closing quote falls. A comma after it separates the values supplied to the call. By default, `print` places one space between those values. Two quoted pieces side by side without a comma become one combined piece, even when the code shows a gap between them.",
+    "steps": [
+      [
+        "1",
+        "First argument",
+        "\"Bay\"",
+        "First value for print is the text Bay"
+      ],
+      [
+        "1",
+        "Second argument",
+        ", \"North\"",
+        "The comma separates the second value from the first"
+      ],
+      [
+        "1",
+        "Call",
+        "print(\"Bay\", \"North\")",
+        "Prints Bay North"
+      ]
+    ],
+    "edit": "Deleting the space after the comma still gives `Bay North`. A space inside the first string combines with the separator to give `Bay  North` with two spaces.",
+    "separate": true,
+    "fault": "How do you remove the unwanted comma from the output of `print(\"Bay,\", \"North\")` while keeping the two separate values?",
+    "repair": "Use `print(\"Bay\", \"North\")`. Remove the comma inside the first string and keep the one separating the arguments.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Two separate arguments produce `Team West` with one automatic space.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "The default separator appears once between the values.",
+    "hint": "Two quoted strings side by side with no comma can silently join into one string. Valid code can still produce the wrong label.",
+    "diagnostic": "`TeamWest` means the two pieces joined before printing. Put the comma between the first closing quote and the next opening quote. Leave the lettering untouched.",
+    "success": "Your comma gave `print` two separate pieces. It put a space between them.",
+    "transfer": "Predict what a route sign will display for `print(\"Lake,\", \"Road\")`.",
+    "answer": "`Lake, Road` appears. The first comma is visible punctuation. The second separates the two values.",
+    "reading": [
+      "Foundations of Python Programming · 1",
+      "https://runestone.academy/ns/books/published/fopp/GeneralIntro/toctree.html"
+    ]
+  },
+  "1-basics-lines": {
+    "number": 8,
+    "page": 37,
+    "topic": "Order of instructions",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [
+      7
+    ],
+    "when": "Use separate calls when each event needs its own output line. Use a single call with several values for one line containing several details.",
+    "before": [
+      "CREATING A BLANK LINE",
+      "Pressing Return in the editor moves your cursor. To leave an actual blank line between two displayed messages, put `print()` on its own line between the two calls. Python now has three instructions to run."
+    ],
+    "explain": "Python starts with the top instruction in this file and works downward. Each completed `print` call normally leaves the next message at the start of a fresh output line. A phone may wrap a long instruction across the screen without creating another instruction. The editor's line numbers help you tell the difference.",
+    "steps": [
+      [
+        "1",
+        "First argument",
+        "\"Called\"",
+        "Supplies the first message to print"
+      ],
+      [
+        "1",
+        "First call",
+        "print(\"Called\")",
+        "Prints Called"
+      ],
+      [
+        "2",
+        "Next argument",
+        "\"Arrived\"",
+        "Supplies a new message to print"
+      ],
+      [
+        "2",
+        "Second call",
+        "print(\"Arrived\")",
+        "Prints Arrived"
+      ]
+    ],
+    "edit": "The empty line in your code has no effect. The empty call adds a visible blank line between `Called` and `Arrived`.",
+    "separate": true,
+    "fault": "The editor has `print(\"Called\")print(\"Arrived\")` on one line. Where should you press Return to run the calls in order?",
+    "repair": "Break the line immediately after `print(\"Called\")`. Start `print(\"Arrived\")` at the left edge so Python reads a second instruction.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "The first call displays `Assigned` and the next displays `Departed` below it.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Read the text inside each pair of quotes. Give each call its own line, with no blank line between them.",
+    "hint": "A line break in the editor separates statements. The default ending of print controls the line break in the output.",
+    "diagnostic": "If `Departed` still appears first, check which complete call occupies line 1. Move the entire call displaying `Assigned` above the departure call and rerun both lines together.",
+    "success": "Both messages appeared in the order you put the calls in the file.",
+    "transfer": "A camera runs `print(\"Flash\")` followed on the next line by `print(\"Save\")`. Predict the display.",
+    "answer": "Line 1 reads `Flash` and line 2 reads `Save`. The calls run in file order.",
+    "reading": [
+      "Foundations of Python Programming · 1",
+      "https://runestone.academy/ns/books/published/fopp/GeneralIntro/toctree.html"
+    ]
+  },
+  "1-basics-comments": {
+    "number": 9,
+    "page": 41,
+    "topic": "Comments",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [
+      8
+    ],
+    "when": "Use a comment to explain a decision to the next reader of the program. Keep information intended for the customer inside a displayed message.",
+    "before": [
+      "READING PAST A COMMENT",
+      "An entire line can be a note. If you type `# print(\"Test\")` above `print(\"Start\")`, the first line produces nothing. Removing just the first hash and its following space brings that display call back into use."
+    ],
+    "explain": "When reading a quoted message, Python accepts a hash mark as an ordinary character. Outside that message, a hash starts a note that extends through the rest of the current line. Reading resumes normally on the next line, so a comment can explain one action without hiding the next.",
+    "steps": [
+      [
+        "1",
+        "Read the string",
+        "\"Bed #5\"",
+        "Keeps the first hash inside the text"
+      ],
+      [
+        "1",
+        "Read the comment",
+        "# demo",
+        "Ignores this note after the closing parenthesis"
+      ],
+      [
+        "1",
+        "Call",
+        "print(\"Bed #5\")",
+        "Prints Bed #5"
+      ]
+    ],
+    "edit": "Changing the comment leaves `Bed #5` alone. Changing the digit inside the quotes changes the displayed bed number.",
+    "separate": true,
+    "fault": "Why does `print(\"Bed #5\" # demo)` leave a call unfinished even though you see a closing parenthesis?",
+    "repair": "Use `print(\"Bed #5\")  # demo`. The second hash hides the remaining characters on that line, so the call must close earlier.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "`Room #2` keeps its number while the local note stays private.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Follow the quotes first. Which hash is outside them?",
+    "hint": "A hash before the closing parenthesis can hide a required closing symbol from Python.",
+    "diagnostic": "If `local note` appears in the output, the second hash is inside the message. Close the text and the call after the room number, then put the private note after them.",
+    "success": "The room number appeared on screen. The note after the call stayed in the file.",
+    "transfer": "What does `print(\"Track #8\")  # rehearsal` put on a music player's screen?",
+    "answer": "`Track #8` appears. Only the second hash starts a comment.",
+    "reading": [
+      "Foundations of Python Programming · 1",
+      "https://runestone.academy/ns/books/published/fopp/GeneralIntro/toctree.html"
+    ]
+  },
+  "1-basics-types": {
+    "number": 10,
+    "page": 45,
+    "topic": "Text and numbers",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [
+      9
+    ],
+    "when": "Keep identifiers such as seat codes in quotes when every digit matters. Use unquoted whole numbers for quantities you need to add.",
+    "before": [
+      "TWO NUMBERS OR ONE",
+      "In `print(4, 2)` the comma gives the display function two separate numbers, so it shows `4 2`. In `print(4 + 2)` the addition happens before display. Only one value reaches the function, giving `6`."
+    ],
+    "explain": "Python decides what kind of value each piece is before applying `+`. With two strings the same symbol joins the characters in order. With two integers it computes a sum. A single printed digit can look identical in both cases, so inspect what went into the calculation.",
+    "steps": [
+      [
+        "1",
+        "Find the action",
+        "print",
+        "The call needs the value of its argument"
+      ],
+      [
+        "1",
+        "Add two integers",
+        "3 + 2",
+        "5"
+      ],
+      [
+        "1",
+        "Pass the sum",
+        "print(3 + 2)",
+        "Prints 5"
+      ]
+    ],
+    "edit": "The calculation gives `5`. Quoting the entire expression displays `3 + 2`. Adding the two quoted digits joins them into `32`.",
+    "fault": "Why does `print(\"3\" + 2)` fail when you want to count five tickets?",
+    "repair": "Write `print(3 + 2)`. Removing the quotes makes both pieces whole numbers that Python can add.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Adding the integers six and two produces `8` instead of joined digits.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Read the two pieces side by side in the same order.",
+    "hint": "Trying to add a string and an integer directly causes TypeError. Decide whether you want a sum or a label.",
+    "diagnostic": "Seeing `62` means both pieces were text. Removing just one pair of quotes leaves two incompatible kinds of value. Make both operands numbers, then check the sum.",
+    "success": "Python added the two numbers and gave you their sum.",
+    "transfer": "A warehouse prints `print(\"4\" + \"5\")` and then `print(4 + 5)`. Predict the two lines.",
+    "answer": "Line 1 is `45` because the digits join. Line 2 is `9` because the quantities add.",
+    "reading": [
+      "Foundations of Python Programming · 2",
+      "https://runestone.academy/ns/books/published/fopp/SimplePythonData/toctree.html"
+    ]
+  },
+  "1-basics-arithmetic": {
+    "number": 11,
+    "page": 49,
+    "topic": "Arithmetic",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [
+      10
+    ],
+    "when": "Multiply to count equal groups, then add any loose items. Divide when you already know the total and want an equal share.",
+    "before": [
+      "WHAT DIVISION DISPLAYS",
+      "Whole numbers can produce a result with a decimal point. Python uses `/` for division, so `print(6 / 2)` shows `3.0` and `print(7 / 2)` shows `3.5`. The final zero in the first result adds no extra quantity."
+    ],
+    "explain": "Read each number with its unit. In `2 * 3 + 1`, two groups of three give six items and the last item brings the count to seven. Python evaluates the multiplication first even if you write the extra item on the left as `1 + 2 * 3`.",
+    "steps": [
+      [
+        "1",
+        "Multiply first",
+        "2 * 3",
+        "6"
+      ],
+      [
+        "1",
+        "Add the extra",
+        "6 + 1",
+        "7"
+      ],
+      [
+        "1",
+        "Pass the result",
+        "print(2 * 3 + 1)",
+        "Prints 7"
+      ]
+    ],
+    "edit": "Multiplication gives six first. Subtract one from that six and you see `5`.",
+    "separate": true,
+    "fault": "A calculation reads `print(2 x 3 + 1)`. How do you make Python multiply the first two quantities?",
+    "repair": "Write `print(2 * 3 + 1)`. The asterisk requests multiplication, while the letter x can be part of a name.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Three groups of four plus one loose kit give `13`.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Find the product before you add the loose item.",
+    "hint": "The multiplication symbol on a calculator and the letter x cannot replace the asterisk in Python.",
+    "diagnostic": "A result of `8` counts the bags themselves alongside four kits and one extra. Identify the operator between the number of bags and the number inside each bag. Replace that operator and rerun.",
+    "success": "Your calculation counted the kits in all three bags and added the extra kit once.",
+    "transfer": "A print shop makes five packs of six postcards plus two singles. Write the calculation and predict its value.",
+    "answer": "`5 * 6 + 2` gives `32`. The packs supply thirty postcards before the singles are counted.",
+    "reading": [
+      "Foundations of Python Programming · 2",
+      "https://runestone.academy/ns/books/published/fopp/SimplePythonData/toctree.html"
+    ]
+  },
+  "1-basics-group": {
+    "number": 12,
+    "page": 53,
+    "topic": "Order of operations",
+    "names": {
+      "python": [
+        "print"
+      ]
+    },
+    "review": [
+      11
+    ],
+    "when": "Group a sum inside parentheses when every group receives the extra item. Add outside the product when there is just one extra for the entire order.",
+    "before": [
+      "TRACKING MATCHING PAIRS",
+      "In `print((4 + 1) * 2)`, the first closing parenthesis pairs with the most recent opening parenthesis. That pair surrounds just the addition. The last closing parenthesis reaches all the way back to the opening one beside `print`."
+    ],
+    "explain": "A pair of parentheses immediately after `print` encloses what to display. The inner pair in `print(2 * (3 + 1))` tells Python to treat three plus one as one calculated value. The multiplication uses that whole value. Close the inner pair before the outer pair.",
+    "steps": [
+      [
+        "1",
+        "Group the sum",
+        "(3 + 1)",
+        "4"
+      ],
+      [
+        "1",
+        "Multiply",
+        "2 * 4",
+        "8"
+      ],
+      [
+        "1",
+        "Pass the result",
+        "print(2 * (3 + 1))",
+        "Prints 8"
+      ]
+    ],
+    "edit": "Without the inner pair the total is `7`. Restoring the pair adds one to three before doubling, giving `8`.",
+    "fault": "Why does `print(2(3 + 1))` fail even though the inner sum is grouped correctly?",
+    "repair": "Write `print(2 * (3 + 1))`. Without the asterisk Python tries to call the number two as an operation.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Each team gets three kits including its spare, so three teams receive `9`.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Finish the inner addition before multiplying.",
+    "hint": "`2(3 + 1)` looks like school algebra. Python tries to call 2 as a function. Write the multiplication operator explicitly.",
+    "diagnostic": "If the result is `7`, only one spare reached the entire order. Find the two numbers describing what one team receives and group that sum before multiplying by the team count.",
+    "success": "The parentheses made Python include a spare for each team.",
+    "transfer": "Four campers each carry three snacks and two drinks. How many items are packed? Write one expression.",
+    "answer": "`4 * (3 + 2)` gives `20`. Each of four campers carries five items.",
+    "reading": [
+      "Foundations of Python Programming · 2",
+      "https://runestone.academy/ns/books/published/fopp/SimplePythonData/toctree.html"
+    ]
+  },
+  "1-basics-assign": {
+    "number": 13,
+    "page": 57,
+    "topic": "Variables",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "open_rooms"
+      ]
+    },
+    "review": [
+      12
+    ],
+    "when": "Give a value a name when another line will need it or the name explains its meaning. Use quoted text when you want the spelling of the label itself.",
+    "before": [
+      "A SAVED CALCULATION",
+      "After `a = 3` and `b = a + 2`, the name `b` refers to five. Setting `a = 9` afterward leaves `b` at five. Python calculated the sum when it ran that line. Run the calculation again to update it."
+    ],
+    "explain": "You choose the name on the left of `=`. Python works out the right side and connects that name to the resulting value. A later assignment can give the same name a new value. Reading a name before any assignment has provided it causes a lookup error.",
+    "steps": [
+      [
+        "1",
+        "Store",
+        "open_rooms = 4",
+        "The name open_rooms now refers to 4"
+      ],
+      [
+        "2",
+        "Look up the name",
+        "open_rooms",
+        "Retrieves the integer 4"
+      ],
+      [
+        "2",
+        "Display",
+        "print(open_rooms)",
+        "Prints 4"
+      ]
+    ],
+    "edit": "With a starting count of 7, the three runs show `7`, `open_rooms` and `7`. Quoting the name asks for its spelling.",
+    "separate": true,
+    "fault": "Why does `open rooms = 4` fail to create a single name for the count?",
+    "repair": "Write `open_rooms = 4` and then `print(open_rooms)`. The underscore connects the two words into one valid name.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Reading `room_count` retrieves its assigned value of `6`.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Do the calculation to the right of the equals sign, then substitute that value for the unquoted name.",
+    "hint": "`open_rooms` and `Open_rooms` refer to different names. Both the spelling and case must match.",
+    "diagnostic": "If the output says `room_count`, Python copied text exactly as instructed. Remove its surrounding quotes in the display call, then change the first line's number to check that the display follows it.",
+    "success": "Your second line read the value stored under the name.",
+    "transfer": "Run `points = 8`, `points = 12` and `print(points)` on separate lines. What is displayed?",
+    "answer": "`12` appears. The second assignment changes what the name refers to before the display call reads it.",
+    "reading": [
+      "Foundations of Python Programming · 2",
+      "https://runestone.academy/ns/books/published/fopp/SimplePythonData/toctree.html"
+    ]
+  },
+  "1-basics-keywords": {
+    "number": 14,
+    "page": 61,
+    "topic": "Safe variable names",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "unit_name"
+      ]
+    },
+    "review": [
+      13
+    ],
+    "when": "Choose descriptive names for your own data. Keep reserved words for Python's grammar and leave built-in function names available for their usual work.",
+    "before": [
+      "NAMES INSIDE TEXT",
+      "A reserved word can still appear in ordinary text. In `label = \"class\"`, Python reads `label` as the name you picked and `\"class\"` as its value. Removing the quotes makes Python try to read that word as part of the instruction."
+    ],
+    "explain": "Python has to understand the structure of a program before running it. It sees `class` as a word introducing a particular kind of instruction, so that word cannot label the color. A name such as `team_color` is yours to define. Renaming it requires changing every place that asks for the same value.",
+    "steps": [
+      [
+        "1",
+        "Assign",
+        "unit_name = \"West\"",
+        "Connects the name unit_name to the string \"West\""
+      ],
+      [
+        "2",
+        "Read the argument",
+        "unit_name",
+        "Retrieves the stored text"
+      ],
+      [
+        "2",
+        "Display",
+        "print(unit_name)",
+        "Prints West"
+      ]
+    ],
+    "edit": "Renaming both occurrences to `station` keeps `West`. Python uses `if` to start a decision, so using it as the assigned name raises `SyntaxError`.",
+    "separate": true,
+    "fault": "The lines `print = \"West\"` and `print(print)` fail when run together. How can you keep the word West and recover the display function?",
+    "repair": "Replace the lines with `unit_name = \"West\"` and `print(unit_name)`, then run them in a fresh session. The new name leaves the built-in function available.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "The legal name `team_color` carries the text `Red` into the display call.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "A reserved word has its grammar role only when Python reads it as code.",
+    "hint": "`print = 4` is valid assignment but calling print afterward fails. Reset the editor to recover from an unintended assignment.",
+    "diagnostic": "Still getting a syntax error after changing line 1? The display call may still contain the reserved word. Use the new name there too and keep the color inside quotes on line 1.",
+    "success": "Python could store and read the color using the name you chose.",
+    "transfer": "Choose a safe name for a ticket price from `if`, `print` and `ticket_price`. Store seven and display it.",
+    "answer": "`ticket_price = 7` followed by `print(ticket_price)` displays `7`. The choice leaves the keyword and the built-in function free for their usual jobs.",
+    "reading": [
+      "Foundations of Python Programming · 2",
+      "https://runestone.academy/ns/books/published/fopp/SimplePythonData/toctree.html"
+    ]
+  },
+  "1-basics-tokens": {
+    "number": 15,
+    "page": 65,
+    "topic": "Required spaces",
+    "names": {
+      "python": [
+        "print",
+        "not",
+        "False"
+      ]
+    },
+    "review": [
+      14
+    ],
+    "when": "Use `not` to reverse a yes-or-no answer. Keep the original name alone when you want to report its existing answer.",
+    "before": [
+      "READING A BOOLEAN NAME",
+      "Choose a name you can read as a question. If `door_open = True`, read `door_open` as “Is the door open?” and `not door_open` as “Is the door closed?” Python uses the stored answer. It cannot check a real door by itself."
+    ],
+    "explain": "A Boolean is a value with two possibilities, `True` and `False`. Python reads a run of letters and underscores together as one name, so a space separates the keyword `not` from `on_call`. Python reads the stored value and produces its opposite. This step leaves the stored value available for later use.",
+    "steps": [
+      [
+        "1",
+        "Read the value",
+        "False",
+        "A Boolean value"
+      ],
+      [
+        "1",
+        "Reverse the answer",
+        "not False",
+        "True"
+      ],
+      [
+        "1",
+        "Display",
+        "print(not False)",
+        "Prints True"
+      ]
+    ],
+    "edit": "`notFalse` is read as one missing name. Restoring the space and using `not True` displays `False`.",
+    "fault": "A student expects `print(not \"False\")` to show `True`. Why does it show `False` instead?",
+    "repair": "Use `print(not False)`. A nonempty string counts as true in this test. The unquoted Boolean `False` reverses to `True`.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "`on_call` holds `True`, so reversing that answer produces `False`.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Read the original value once, then take its opposite. Use Python capitalization.",
+    "hint": "The strings `\"False\"` and `\"True\"` are text. Both are nonempty, so both count as true in a condition.",
+    "diagnostic": "An error mentioning `noton_call` shows that Python tried to find one long name. Split it immediately after the t and leave the underscore inside the original name.",
+    "success": "The last line reversed the saved yes-or-no answer.",
+    "transfer": "A store sets `locked = False`. Predict `print(not locked)` followed by `print(locked)`.",
+    "answer": "The two lines read `True` and `False`. Reversing the answer for display leaves the stored value unchanged.",
+    "reading": [
+      "Foundations of Python Programming · 2",
+      "https://runestone.academy/ns/books/published/fopp/SimplePythonData/toctree.html"
+    ]
+  },
+  "1-basics-equals": {
+    "number": 16,
+    "page": 69,
+    "topic": "Saving and comparing values",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "rooms"
+      ]
+    },
+    "review": [
+      15
+    ],
+    "when": "Use `=` to give a name a value. Choose `==` to ask whether two values match, such as a stock count and the number requested.",
+    "before": [
+      "SAVING A COMPARISON",
+      "You can keep the answer to a question for later. After `count = 4`, the line `full = count == 4` first compares the two fours. The single equals sign then gives the resulting value `True` the name `full`."
+    ],
+    "explain": "In `print(rooms == 3)` Python retrieves the current value of `rooms`, compares it with the integer three and passes the resulting Boolean to `print`. Reading that answer does not change the count. Comparing the number `3` with the text `\"3\"` gives `False` even though the characters look alike when printed.",
+    "steps": [
+      [
+        "1",
+        "Assign",
+        "rooms = 3",
+        "The stored count is 3"
+      ],
+      [
+        "2",
+        "Read the name",
+        "rooms",
+        "3"
+      ],
+      [
+        "2",
+        "Compare",
+        "3 == 3",
+        "True"
+      ],
+      [
+        "2",
+        "Display",
+        "print(rooms == 3)",
+        "Prints True"
+      ]
+    ],
+    "edit": "Three equals four is `False`. Three differs from four is `True`. The saved number stays 3 in both runs.",
+    "separate": true,
+    "fault": "After `rooms = 3`, why does `print(rooms == \"3\")` give the wrong answer for a count of three?",
+    "repair": "Write `print(rooms == 3)`. Both values now represent whole numbers. The quoted digit was text.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Four bays equal the requested four, so the comparison gives `True`.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Compare the values without replacing the number saved on line 1.",
+    "hint": "Spaces around `==` are conventional. A space in the middle breaks the operator in two.",
+    "diagnostic": "With `print(bays = 4)`, Python treats `bays` as a label for an input to `print`, which accepts no input by that name. Use a comparison inside the call and keep the original assignment.",
+    "success": "The second line compared the count with four and left the saved count alone.",
+    "transfer": "A library sets `copies = 2`. Predict `print(copies == 1)` and then `print(copies)`.",
+    "answer": "The lines read `False` and `2`. One copy differs from two, and the comparison leaves the count alone.",
+    "reading": [
+      "Foundations of Python Programming · 2",
+      "https://runestone.academy/ns/books/published/fopp/SimplePythonData/toctree.html"
+    ]
+  },
+  "1-basics-colon": {
+    "number": 17,
+    "page": 73,
+    "topic": "Decisions",
+    "names": {
+      "python": [
+        "if",
+        "print"
+      ],
+      "chosen": [
+        "free"
+      ]
+    },
+    "review": [
+      16
+    ],
+    "when": "Choose `if` when a condition decides whether an action should happen at all. To display the answer to the question itself, print the comparison directly.",
+    "before": [
+      "READING THE POINTED SIGN",
+      "In `free > 0` the narrow end of the symbol points toward zero. Read the whole question from left to right as “Is the free count greater than zero?” Only the answer decides whether Python reaches the next indented line."
+    ],
+    "explain": "Python evaluates the expression between `if` and the colon. The colon ends the question and signals that the indented instructions belong to it. For `waiting > 0`, both zero and a negative value skip the action. A skipped display produces no line, even though the comparison had an answer.",
+    "steps": [
+      [
+        "1",
+        "Assign",
+        "free = 2",
+        "The stored count is 2"
+      ],
+      [
+        "2",
+        "Evaluate",
+        "free > 0",
+        "2 > 0 gives True"
+      ],
+      [
+        "2-3",
+        "Follow the decision",
+        "if free > 0:",
+        "Enters the indented block"
+      ],
+      [
+        "3",
+        "Display",
+        "print(\"Open\")",
+        "Prints Open"
+      ]
+    ],
+    "edit": "Two displays `Open`. Zero displays nothing. Removing the colon breaks the decision on line 2 before Python can run it.",
+    "fault": "With `free = 0`, a sign controlled by `if free >= 0:` still says `Open`. Which comparison excludes zero?",
+    "repair": "Use `if free > 0:` above the indented display. Strictly greater than zero requires at least one free place for whole-number counts.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Two people are waiting, so the positive-count condition displays `Queue`.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "The header needs a boundary before the indented statement.",
+    "hint": "A colon belongs at the end of the condition header. Ordinary assignment and print statements need no trailing colon.",
+    "diagnostic": "If Python expects a colon, find the line starting with `if`. Place the colon immediately after the condition and keep the action on the next indented line.",
+    "success": "The colon told Python where the decision ended and its action began.",
+    "transfer": "An alarm displays `High` only when `level > 8`. Predict the output for separate runs with levels 7, 8 and 9.",
+    "answer": "Levels 7 and 8 produce no output. Level 9 displays `High` because only nine exceeds eight.",
+    "reading": [
+      "Foundations of Python Programming · 8",
+      "https://runestone.academy/ns/books/published/fopp/Conditionals/toctree.html"
+    ]
+  },
+  "1-basics-indent": {
+    "number": 18,
+    "page": 77,
+    "topic": "Indentation",
+    "names": {
+      "python": [
+        "False",
+        "if",
+        "print"
+      ],
+      "chosen": [
+        "ready"
+      ]
+    },
+    "review": [
+      17
+    ],
+    "when": "Indent an action when it depends on a decision. Move it back to the original left edge when it should also happen after a failed test.",
+    "before": [
+      "SEEING THE LEFT EDGE",
+      "A tab and several spaces may look alike on screen even though Python reads them differently. If two actions should belong together, remove the leading whitespace on both lines and put four ordinary spaces before each action."
+    ],
+    "explain": "Trace two routes through the program. When `ready` is true, Python enters the indented block and then continues at the first line outside it. When `ready` is false, Python jumps directly to that outside line. Blank lines between instructions do not decide where the block ends.",
+    "steps": [
+      [
+        "1",
+        "Assign",
+        "ready = False",
+        "The stored answer is False"
+      ],
+      [
+        "2-3",
+        "Test",
+        "if ready:",
+        "False skips the indented print(\"Send\")"
+      ],
+      [
+        "4",
+        "Outside the block",
+        "print(\"Logged\")",
+        "Prints Logged"
+      ]
+    ],
+    "edit": "At the left edge `Logged` appears. Moving that line inside the false branch silences both calls. Moving it back restores `Logged`.",
+    "fault": "Both display lines have moved to the left edge under `if ready:`. Why does Python report an indentation error before displaying anything?",
+    "repair": "Indent `print(\"Send\")` under the header and leave `print(\"Logged\")` at the left edge. An empty decision block cannot run at all.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "With `ready = False`, only the independent message `Saved` appears.",
+        "situation": "Run the script."
+      }
+    ],
+    "predictWhy": "Look for the statement that begins all the way at the left edge.",
+    "hint": "An unexpected indent at the top of a script is an error. Add indentation only inside a block or for a continued expression.",
+    "diagnostic": "A blank result with `ready = False` means both messages are still inside the decision. Move only the line displaying `Saved` back one level and try both Boolean values.",
+    "success": "Saving ran even when sending was skipped. The indentation made those jobs separate.",
+    "transfer": "A printer displays `Ink low` only if `low` is true, then always displays `Done`. Give the exact lines for `low = True`.",
+    "answer": "Line 1 is `Ink low` and line 2 is `Done`. Execution continues beyond the conditional action.",
+    "reading": [
+      "Foundations of Python Programming · 8",
+      "https://runestone.academy/ns/books/published/fopp/Conditionals/toctree.html"
+    ]
+  },
+  "1-basics-else": {
+    "number": 19,
+    "page": 81,
+    "topic": "Two possible outcomes",
+    "names": {
+      "python": [
+        "if",
+        "print",
+        "else"
+      ],
+      "chosen": [
+        "teams"
+      ],
+      "provided": [
+        "teams"
+      ]
+    },
+    "review": [
+      18
+    ],
+    "when": "Use an `if` and its matching `else` when exactly one action should happen. Use separate decisions if both actions can be appropriate together.",
+    "before": [
+      "WHERE TEAMS COMES FROM",
+      "In this lab, each check supplies `teams` before your code starts. For a check showing zero, imagine `teams = 0` just above your first line. Leave that assignment out of your submission so the next check can supply a different number."
+    ],
+    "explain": "The operator `>=` reads as greater than or equal to. When `teams` is exactly one, the first branch runs and Python passes over the alternative. At zero it goes straight to the alternative. The lab supplies the value of `teams` before your first line runs.",
+    "steps": [
+      [
+        "1",
+        "Assign",
+        "teams = 0",
+        "No teams available"
+      ],
+      [
+        "2",
+        "Compare",
+        "teams >= 1",
+        "0 >= 1 gives False"
+      ],
+      [
+        "2,4",
+        "Choose the branch",
+        "else:",
+        "Skips print(\"Assign\") and enters the alternative"
+      ],
+      [
+        "5",
+        "Display",
+        "print(\"Queue\")",
+        "Prints Queue"
+      ]
+    ],
+    "edit": "At one team, `>= 1` accepts equality and displays `Assign`. The stricter `> 1` displays `Queue`.",
+    "fault": "Why does `if teams > 1:` followed by the demo's alternative send one available team to the queue?",
+    "repair": "Use `if teams >= 1:`. Including equality lets a single team take the assignment and reserves the alternative for counts below one.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Zero teams cannot take an assignment, so display `Queue`."
+      },
+      {
+        "channel": "Display",
+        "reason": "One meets the threshold exactly and must display `Assign`."
+      },
+      {
+        "channel": "Display",
+        "reason": "Five teams exceed the threshold, so `Assign` appears once."
+      }
+    ],
+    "predictWhy": "Decide whether the number reaches the threshold before reading either message.",
+    "hint": "An else indented underneath a print call does not match the intended if. Compare the left edges of the headers.",
+    "diagnostic": "If the editor points to `else`, compare its position with `if`. Line up the two headers, then check that each message still begins four spaces farther right than its header.",
+    "success": "The two branches handled both zero teams and a positive team count.",
+    "transfer": "A parcel gets `Large` when `weight >= 5` and `Small` otherwise. Predict the label for weights 4 and 5 in separate runs.",
+    "answer": "Weight 4 produces `Small`. Weight 5 produces `Large` because the threshold itself qualifies.",
+    "reading": [
+      "Foundations of Python Programming · 8",
+      "https://runestone.academy/ns/books/published/fopp/Conditionals/toctree.html"
+    ]
+  },
+  "1-basics-brackets": {
+    "number": 20,
+    "page": 85,
+    "topic": "Lists",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "bays"
+      ],
+      "provided": [
+        "bays"
+      ]
+    },
+    "review": [
+      19
+    ],
+    "when": "Select by position when order gives an item its meaning, such as the first person in a line. If you need every person, reading just one position will miss the others.",
+    "before": [
+      "MOVING BETWEEN BRACKETS",
+      "The brackets in `bays = [\"East\", \"West\"]` make a list. Later, in `print(bays[1])`, the brackets sit after an existing name. Python selects one entry first, then hands that entry alone to `print`."
+    ],
+    "explain": "In `bays[1]`, Python first retrieves the list named `bays`. The number in brackets tells it how many places to move from the beginning. With two items, the possible forward positions are zero and one. The empty list `[]` has no first position at all.",
+    "steps": [
+      [
+        "1",
+        "Make the list",
+        "bays = [\"East\", \"West\"]",
+        "East is at position 0 and West at position 1"
+      ],
+      [
+        "2",
+        "Select",
+        "bays[1]",
+        "\"West\""
+      ],
+      [
+        "2",
+        "Display",
+        "print(bays[1])",
+        "Prints West"
+      ]
+    ],
+    "edit": "Zero selects `East`, one selects `West`, and two raises `IndexError`. There are two positions beginning at zero.",
+    "fault": "The list `[\"East\", \"West\"]` has two entries. Why does `bays[2]` fail when you want West?",
+    "repair": "Use `bays[1]`. The first position is zero, so moving one position reaches the second and last item.",
+    "extra": {
+      "title": "How long is the list?",
+      "prompt": "A list might change between runs. Which expression still finds its last item when it grows?",
+      "code": "bays = [\"North\", \"West\", \"East\"]\nprint(len(bays))\nprint(bays[len(bays) - 1])",
+      "output": "3\nEast",
+      "reason": "The built-in len counts the items. Indexing starts at zero, so three items occupy positions 0, 1 and 2. For an empty list, the length is zero and there is no last item. Check for at least one item before indexing."
+    },
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Position zero selects `North` before the second entry, `South`."
+      },
+      {
+        "channel": "Display",
+        "reason": "The single entry `West` still occupies position zero."
+      }
+    ],
+    "predictWhy": "Count zero for the first item and one for the next.",
+    "hint": "`bays(1)` requests a call. `bays[1]` requests an item. The kind of bracket changes the operation.",
+    "diagnostic": "A message that a list is not callable means the inner parentheses asked the list to perform an operation. Change only that inner pair to square brackets and keep `print` callable.",
+    "success": "Your lookup read the first bay from each list the lab supplied.",
+    "transfer": "Given `stops = [\"Hill\", \"Lake\", \"Pier\"]`, display the middle stop using a position.",
+    "answer": "`print(stops[1])` displays `Lake`. Moving one place from the start reaches the second stop.",
+    "reading": [
+      "Foundations of Python Programming · 6",
+      "https://runestone.academy/ns/books/published/fopp/Sequences/toctree.html"
+    ]
+  },
+  "1-basics-mapping": {
+    "number": 21,
+    "page": 90,
+    "topic": "Dictionaries",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "board"
+      ],
+      "provided": [
+        "board"
+      ]
+    },
+    "review": [
+      20
+    ],
+    "when": "Use a dictionary when a label such as `\"open\"` identifies the fact you need. Use a list position when the item's order determines the answer.",
+    "before": [
+      "A KEY AND VALUE",
+      "Read `{\"open\": 4, \"held\": 1}` as two pairs. Each colon connects the label immediately before it to the value immediately after it. The comma ends the first pair. To request one value later, carry just its label into the lookup."
+    ],
+    "explain": "The name `board` refers to the whole dictionary. In `board[\"open\"]` Python looks for the exact string inside the brackets. In `board[key]` it first looks up the value stored under `key`, so `key = \"open\"` leads to the same result. A stored zero still counts as a successful lookup.",
+    "steps": [
+      [
+        "1",
+        "Build the dictionary",
+        "board = {\"open\": 3, \"held\": 1}",
+        "Stores two labels and their counts"
+      ],
+      [
+        "2",
+        "Look up the key",
+        "board[\"open\"]",
+        "3"
+      ],
+      [
+        "2",
+        "Display",
+        "print(board[\"open\"])",
+        "Prints 3"
+      ]
+    ],
+    "edit": "`\"held\"` retrieves `1`. A key such as `\"closed\"` raises `KeyError` because it has no entry in this board.",
+    "separate": true,
+    "fault": "Why does `board[open]` fail to read the key `\"open\"` from the demo dictionary?",
+    "repair": "Use `board[\"open\"]`. Without quotes Python looks up the name `open`, which normally refers to a built-in function.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "The open field gives `4` while the held field contains one."
+      },
+      {
+        "channel": "Display",
+        "reason": "The open key comes second and its stored zero must remain `0`."
+      }
+    ],
+    "predictWhy": "Match the quoted key inside the square brackets to the key before a colon.",
+    "hint": "`{}` creates an empty dictionary. `[]` creates an empty list. They have different lookup rules.",
+    "diagnostic": "If the answer follows the held count, the brackets request the wrong label. Read the requested key in the task and test the case in which that key holds zero.",
+    "success": "Your lookup found the value under `\"open\"` even when it was zero.",
+    "transfer": "With `scores = {\"red\": 7, \"blue\": 2}` and `pick = \"blue\"`, predict `print(scores[pick])`.",
+    "answer": "`2` appears. Python reads `pick` as the name carrying the string `\"blue\"`, then finds that key.",
+    "reading": [
+      "Foundations of Python Programming · 11",
+      "https://runestone.academy/ns/books/published/fopp/Dictionaries/toctree.html"
+    ]
+  },
+  "1-basics-dot": {
+    "number": 22,
+    "page": 94,
+    "topic": "Methods",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "unit"
+      ],
+      "provided": [
+        "unit"
+      ]
+    },
+    "review": [
+      21
+    ],
+    "when": "Choose a method when a particular value provides the operation you need. Use `print` to display the value a method produces.",
+    "before": [
+      "READING TWO CALLS",
+      "Start with `print(\"go\".upper())`. The quoted text itself can sit before the dot, so no saved name is required. The first closing parenthesis finishes the uppercase operation. The next finishes the display call that receives `\"GO\"`."
+    ],
+    "explain": "In `unit.upper()`, the name before the dot is yours and gives Python the text to work on. Python's string type supplies the method name `upper`. Empty parentheses mean the method gets no extra inputs. The call produces uppercase text while the original value remains available.",
+    "steps": [
+      [
+        "1",
+        "Assign",
+        "unit = \"West\"",
+        "The original text is \"West\""
+      ],
+      [
+        "2",
+        "Find the method",
+        "unit.upper",
+        "Selects the uppercase operation for this string"
+      ],
+      [
+        "2",
+        "Inner call",
+        "unit.upper()",
+        "Returns \"WEST\" and leaves unit unchanged"
+      ],
+      [
+        "2",
+        "Outer call",
+        "print(unit.upper())",
+        "Prints WEST"
+      ]
+    ],
+    "edit": "The method returns `west`. A second line with `print(unit)` still displays `West`. The original name has kept its old value.",
+    "separate": true,
+    "fault": "After `unit = \"West\"`, a line runs `unit.upper()` and the next prints `unit`. Why is the result still mixed case?",
+    "repair": "Use `print(unit.upper())`. Display the new text returned by the call because the original string retains its spelling.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "The mixed-case name `East` becomes the uppercase label `EAST`."
+      },
+      {
+        "channel": "Display",
+        "reason": "`BAY 7` preserves the original space and digit during conversion."
+      }
+    ],
+    "predictWhy": "Transform the letters. Leave the number and space in place.",
+    "hint": "Leaving the parentheses off a method refers to the operation itself. It does not perform the conversion.",
+    "diagnostic": "Seeing a description of a method instead of the label means your code found `upper` and stopped there. Add its own pair of parentheses just before the final closing parenthesis of `print`.",
+    "success": "Calling the method produced an uppercase copy of the label.",
+    "transfer": "Set `code = \"a7\"`. Predict `print(code.upper())` followed by `print(code)`.",
+    "answer": "The lines read `A7` and `a7`. The method produces an uppercase copy and the digit stays the same.",
+    "reading": [
+      "Foundations of Python Programming · 9",
+      "https://runestone.academy/ns/books/published/fopp/TransformingSequences/toctree.html"
+    ]
+  },
+  "1-basics-return": {
+    "number": 23,
+    "page": 98,
+    "topic": "Functions",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "print"
+      ],
+      "chosen": [
+        "spare",
+        "total"
+      ],
+      "provided": [
+        "total"
+      ]
+    },
+    "review": [
+      22
+    ],
+    "when": "Return a result when another line needs to use it. Print inside a function when the display itself is the intended action.",
+    "before": [
+      "MATCHING NAMES ACROSS CALLS",
+      "A caller is the line that asks a function to run. Suppose `tickets = 5` and the caller uses `spare(tickets)`. Python passes the value five to the function. The function may call it `total` even though the caller called it `tickets`."
+    ],
+    "explain": "Python records the instructions beneath `def` and waits for a call. In `spare(5)` the number five becomes the value of the parameter `total` during this call. On reaching `return`, Python ends that call and supplies its result to the waiting outer expression. Reaching the end without returning a result gives `None`.",
+    "steps": [
+      [
+        "1-2",
+        "Define",
+        "def spare(total):",
+        "Saves the rule without running its body"
+      ],
+      [
+        "3,1",
+        "Inner call",
+        "spare(5)",
+        "The parameter total receives 5"
+      ],
+      [
+        "2",
+        "Return",
+        "return total - 1",
+        "5 - 1 gives 4 to the waiting print call"
+      ],
+      [
+        "3",
+        "Outer call",
+        "print(spare(5))",
+        "Prints 4"
+      ]
+    ],
+    "edit": "Eight gives `7`. Adding `print(spare(3))` on the next line displays `2` underneath. Each call supplies its own total.",
+    "separate": true,
+    "fault": "The function `spare(total)` now returns `total` before a second line says `return total - 1`. Why does `spare(5)` give five?",
+    "repair": "Remove the first return and leave `return total - 1`. The first return ended the call before the subtraction could run.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Six places minus one reserved place leaves `5`."
+      },
+      {
+        "channel": "Display",
+        "reason": "Reserving the only place gives the legitimate result `0`."
+      },
+      {
+        "channel": "Display",
+        "reason": "With ten places the same subtraction must yield `9`."
+      }
+    ],
+    "predictWhy": "Put the supplied number in place of n, then follow the return line.",
+    "hint": "An indented call can accidentally become part of the function body. Return to the left edge when you want to call your new function from outside it.",
+    "diagnostic": "Two lines ending with `None` mean the inner function already displayed the number and the outer call displayed what it received back. Change the inner action so it hands back the calculation.",
+    "success": "Your function handed back one less than the input and the caller displayed it once.",
+    "transfer": "A function `double(n)` returns `n * 2`. Predict the output of `print(double(4) + 1)`.",
+    "answer": "`9` appears. The call supplies eight to the addition before the outer display runs.",
+    "reading": [
+      "Foundations of Python Programming · 12",
+      "https://runestone.academy/ns/books/published/fopp/Functions/toctree.html"
+    ]
+  },
+  "1-basics-repair": {
+    "number": 24,
+    "page": 102,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "print"
+      ],
+      "chosen": [
+        "staffed",
+        "used",
+        "free"
+      ],
+      "provided": [
+        "staffed",
+        "used"
+      ]
+    },
+    "review": [
+      23
+    ],
+    "when": "Repair a program that cannot run by following its error location first. When it runs but reports a wrong number, test the calculation with small known inputs.",
+    "before": [
+      "LOCATING A BROKEN LINE",
+      "A small pointed mark such as `^` in an error report marks where Python noticed a problem. If it appears at the end of a call, scan backward for a missing partner. Leave the pointed mark out of your code."
+    ],
+    "explain": "Python checks the structure of the entire file before executing its first instruction. An unfinished call can hide a second problem until you close it. Once the structure is valid, Python looks up names as each instruction runs. Two spellings that differ only in case still request different names.",
+    "steps": [
+      [
+        "1",
+        "First count",
+        "staffed = 6",
+        "staffed refers to 6"
+      ],
+      [
+        "2",
+        "Second count",
+        "used = 2",
+        "used refers to 2"
+      ],
+      [
+        "3",
+        "Compute and store",
+        "free = staffed - used",
+        "6 - 2 gives 4, stored under free"
+      ],
+      [
+        "4",
+        "Read both arguments",
+        "print(\"Open\", free)",
+        "Prints Open 4"
+      ]
+    ],
+    "edit": "The unfinished final call raises `SyntaxError`. Once repaired, it displays `Open 4`. Addition gives `Open 8` by counting the occupied places again.",
+    "separate": true,
+    "fault": "The report runs without an error, yet `staffed = 6` and `used = 2` produce `Open 8`. Which calculation needs repair?",
+    "repair": "Change the calculation to `free = staffed - used`. The earlier addition counted occupied places twice. Check for `Open 4`.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Eight staffed places minus three occupied gives `Open 5`."
+      },
+      {
+        "channel": "Display",
+        "reason": "Three occupied out of three still requires the label `Open 0`."
+      },
+      {
+        "channel": "Display",
+        "reason": "Eleven staffed and two occupied leave nine, displayed as `Open 9`."
+      }
+    ],
+    "predictWhy": "Compute the count, then include the label and the space supplied by print.",
+    "hint": "A caret can point to where Python finally noticed a problem. Check the previous line for an unfinished quote, bracket or call.",
+    "diagnostic": "A new error pointing to `Free` after fixing the parenthesis is progress. Compare that spelling with the name on the left of the subtraction line and use the same capitalization in both places.",
+    "success": "Your repaired program calculated and displayed the free count for different shifts.",
+    "transfer": "A shop runs `stock = 9 - 4` followed by `print(Stock`. Name the two errors in order and predict the repaired output.",
+    "answer": "`SyntaxError` comes first, then `NameError`. Closing the call and using `stock` displays `5`.",
+    "reading": [
+      "Foundations of Python Programming · 3",
+      "https://runestone.academy/ns/books/published/fopp/Debugging/toctree.html"
+    ]
+  }
+}

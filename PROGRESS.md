@@ -1,6 +1,6 @@
 # StackUversity progress
 
-The [Python course](PYTHON.md) has 200 lessons. Lessons 1–24 retain their original screens. Lessons 25–200 use the same three steps and two checks, with real Python work that builds toward the learner’s own app.
+The [Python course](PYTHON.md) has 200 lessons. All 15 sections follow the Teaching Python 1.0.0 edition. The same Learn, Practice and Challenge flow covers the first instruction through the independent app upgrade. The 749 selectable code fragments, 716 walkthrough steps, 699 explained challenge checks and 17 extra examples use the original executable course and saved work.
 
 All 35 skills are interleaved from lesson 25. The original lesson keys remain stable. When a new prerequisite appears earlier in a saved path, Continue takes the learner there without removing later work.
 

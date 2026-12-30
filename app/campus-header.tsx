@@ -157,18 +157,24 @@ export function CampusHeader({
                 </button>
               </div>
               <small>{status}</small>
-              <p>Sign in with the same email on another device to continue.</p>
-              <button
-                className="link"
-                onClick={() => {
-                  show(false);
-                  settings("profile");
-                }}
-              >
-                <BadgeCheck size={16} />
-                Manage account
-              </button>
-              {openArchive && (
+              {account && (
+                <>
+                  <p>
+                    Sign in with the same email on another device to continue.
+                  </p>
+                  <button
+                    className="link"
+                    onClick={() => {
+                      show(false);
+                      settings("profile");
+                    }}
+                  >
+                    <BadgeCheck size={16} />
+                    Manage account
+                  </button>
+                </>
+              )}
+              {openArchive && account && (
                 <button
                   className="link"
                   onClick={() => {

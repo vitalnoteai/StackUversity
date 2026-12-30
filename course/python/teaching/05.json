@@ -1,0 +1,1211 @@
+{
+  "py-file-path": {
+    "number": 64,
+    "page": 285,
+    "topic": "File paths",
+    "names": {
+      "python": [
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "folder",
+        "ticket"
+      ],
+      "library": [
+        "pathlib"
+      ]
+    },
+    "review": [
+      22,
+      41,
+      44,
+      62,
+      63
+    ],
+    "when": "Use a Path to describe a location independently of the machine's folder separator. Use its name when a person only needs the final component.",
+    "before": [
+      "RELATIVE LOCATIONS",
+      "A path like `Path(\"orders\")` starts from the folder the program is currently using. A filename can be the same in two different folders. The lab's working folder is a practice space, separate from files on your computer."
+    ],
+    "explain": "The slash combines paths because its left operand is a Path. With two numbers the same symbol would divide. The dot in `ticket.name` reads a property and needs no call parentheses. Building the address leaves the file system untouched.",
+    "steps": [
+      [
+        "1-2",
+        "Construct",
+        "Path(\"orders\")",
+        "A folder path in memory"
+      ],
+      [
+        "3",
+        "Combine",
+        "folder / \"day.txt\"",
+        "A path inside orders"
+      ],
+      [
+        "4",
+        "Read attribute",
+        "ticket.name",
+        "Displays day.txt"
+      ]
+    ],
+    "fault": "Why does calling `ticket.name()` raise an error?",
+    "repair": "The property already supplies text. Read `ticket.name` without calling that text.",
+    "watch": "A path can point to a file that does not exist yet. Lesson 66 creates a file in the practice folder.",
+    "method": "`Path(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Drop the outer directory from a simple path."
+      },
+      {
+        "channel": "Result",
+        "reason": "Drop nested directories as well as the base folder."
+      },
+      {
+        "channel": "Result",
+        "reason": "Preserve spaces that belong to the final name."
+      }
+    ],
+    "predictWhy": "Read just the last piece of the address.",
+    "hint": "Make the full path before reading its name. Ask which piece comes after the last slash.",
+    "diagnostic": "If the result still contains folders, check the final operation. A Path, the text of a whole path and the final filename are three different results.",
+    "success": "Your path lookup returned just the final filename, even inside a subfolder.",
+    "transfer": "Join the folder `photos` with `summer/beach.jpg`. Return just the filename. Does the file have to exist?",
+    "answer": "Return `beach.jpg`. The last component can be read from the path even when there is no file yet.",
+    "reading": [
+      "Python reference · pathlib",
+      "https://docs.python.org/3/library/pathlib.html"
+    ]
+  },
+  "py-folder-setting": {
+    "number": 65,
+    "page": 289,
+    "topic": "Operating system settings",
+    "names": {
+      "python": [
+        "import",
+        "from",
+        "print"
+      ],
+      "chosen": [
+        "folder"
+      ],
+      "library": [
+        "os",
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      21,
+      41,
+      44,
+      64
+    ],
+    "when": "Read an environment setting for a choice that may differ across machines. Keep a constant in code for a value that is part of the program's rules.",
+    "before": [
+      "PROCESS SETTINGS",
+      "A running copy of a program is a process. The operating system can give it a set of named text settings. `os.environ` lets Python read those settings. Changing a value here affects this running process, without editing your saved Python source."
+    ],
+    "explain": "The demonstration creates a setting for the running process. In the challenge, the lab chooses whether a setting is present before it calls your function. Reading the setting inside the function lets successive calls observe different values. A missing key activates the default.",
+    "steps": [
+      [
+        "3",
+        "Set",
+        "DESK_BOX",
+        "Its value becomes evening"
+      ],
+      [
+        "4",
+        "Read setting",
+        "The key exists",
+        "folder holds evening"
+      ],
+      [
+        "5",
+        "Join and render",
+        "Path(folder) / \"one.txt\"",
+        "Displays evening/one.txt"
+      ]
+    ],
+    "fault": "A setting exists but your app always uses the default. What should you compare?",
+    "repair": "Compare the exact spelling in the environment and the lookup. A different key triggers the fallback.",
+    "watch": "A setting that exists with an empty string is still present. The fallback is for a missing name.",
+    "method": "`as_posix(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The configured late folder overrides the default."
+      },
+      {
+        "channel": "Result",
+        "reason": "A missing setting activates the receipts folder."
+      },
+      {
+        "channel": "Result",
+        "reason": "The configured folder contains a space and a nested directory.",
+        "situation": "RECEIPT_BOX is set to \"north desk/log\"."
+      }
+    ],
+    "predictWhy": "Start with the requested setting. Use red only if that name is absent.",
+    "hint": "Replace the fixed folder with the result of os.environ.get. Leave the test setting alone.",
+    "diagnostic": "If every case uses the same folder, look for a line that overwrites the caller's choice or reads it too early. Restore the supplied environment before repeating the two cases.",
+    "success": "The program used the chosen folder when available and the default otherwise.",
+    "transfer": "A scanner reads `SCAN_DIR` with fallback `inbox`. Give the path of `page.txt` when the setting is missing and when it is `day`.",
+    "answer": "The paths are `inbox/page.txt` and `day/page.txt`. The explicit folder takes priority over the fallback.",
+    "reading": [
+      "Python reference · pathlib",
+      "https://docs.python.org/3/library/pathlib.html"
+    ]
+  },
+  "py-keep-text": {
+    "number": 66,
+    "page": 293,
+    "topic": "Writing and reading files",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "bill"
+      ],
+      "library": [
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      22,
+      62,
+      64
+    ],
+    "when": "Write the entire text when the new version should replace the previous contents. Use an append operation when every earlier entry must survive.",
+    "before": [
+      "CHARACTERS AND BYTES",
+      "A byte is a small unit of stored data. One text character may take several bytes. For example, `\"é\".encode(\"utf-8\")` turns one character into two bytes. A matching decode turns those bytes back into the same character."
+    ],
+    "explain": "Python strings hold characters. An encoding gives a rule for turning those characters into stored bytes. UTF-8 may use several bytes for one letter. Reading with the same encoding reverses the conversion. The write and read calls each open and close the file for you.",
+    "steps": [
+      [
+        "2",
+        "Address",
+        "Path(\"receipt.txt\")",
+        "bill points to a file"
+      ],
+      [
+        "3",
+        "Write",
+        "\"Café $2.00\" encoded as UTF-8",
+        "The file contains the text bytes"
+      ],
+      [
+        "4",
+        "Read and decode",
+        "Same file and encoding",
+        "Displays Café $2.00"
+      ]
+    ],
+    "fault": "Why does printing the write result show a number?",
+    "repair": "The write reports how many characters it accepted. Read the file separately to obtain the stored text.",
+    "watch": "The number returned by write_text is a character count. Read the file when you need the message itself.",
+    "extra": {
+      "title": "Characters and stored bytes",
+      "prompt": "How can one character occupy two bytes?",
+      "code": "text = \"é\"\ndata = text.encode(\"utf-8\")\nprint(len(text), len(data))\nprint(data.decode(\"utf-8\"))",
+      "output": "1 2\né",
+      "reason": "encode converts a string to a byte sequence. decode interprets those bytes using an encoding. Count the bytes when a limit describes storage, and count the characters when it describes this string."
+    },
+    "method": "`write_text(…)`, `read_text(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The accented letter must survive UTF-8 storage."
+      },
+      {
+        "channel": "Result",
+        "reason": "The new two-line message must replace the old contents."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty string still requires a saved file."
+      }
+    ],
+    "predictWhy": "Only the last write to that address survives.",
+    "hint": "Use the name the caller gave you. Write and read at the same address.",
+    "diagnostic": "A correct returned string can hide an unchanged file. Inspect the named file after the call. Check for the accent, spacing and any line break that the function may have added.",
+    "success": "The saved file contained the exact supplied text, including non-English characters.",
+    "transfer": "Save `\"Crème\"` to a practice file, then save `\"Pi\"` to that same path. What should a fresh read contain?",
+    "answer": "`\"Pi\"` alone. The second full write replaces the longer text, including the characters beyond the new end.",
+    "reading": [
+      "Foundations of Python Programming · 10",
+      "https://runestone.academy/ns/books/published/fopp/Files/toctree.html"
+    ]
+  },
+  "py-file-lines": {
+    "number": 67,
+    "page": 298,
+    "topic": "Cleaning file contents",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "for",
+        "in",
+        "if",
+        "print"
+      ],
+      "chosen": [
+        "p",
+        "text",
+        "line"
+      ],
+      "library": [
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      27,
+      32,
+      45,
+      62,
+      66
+    ],
+    "when": "Use splitlines for small text you already have in memory. For a large source, visit the file one line at a time.",
+    "before": [
+      "HOW LINE ENDINGS DIFFER",
+      "Some files mark a new line with `\\\\n`, others with `\\\\r\\\\n`. Both describe a boundary between lines. The string method `splitlines()` recognizes both and, by default, leaves the markers out of each returned line."
+    ],
+    "explain": "The example reads one string. Splitting creates a list of lines without their end markers. Stripping creates a new string for each line. Two identical nonblank lines are still two observations, so add each separately to the result.",
+    "steps": [
+      [
+        "3-4",
+        "Read",
+        "Tea, blank line, Pie",
+        "One string becomes three lines"
+      ],
+      [
+        "5-7",
+        "First two lines",
+        "\"Tea\" and \"\"",
+        "Display Tea, then skip the blank"
+      ],
+      [
+        "5-7",
+        "Last line",
+        "\"Pie\"",
+        "Displays Pie"
+      ]
+    ],
+    "fault": "What happens if you split at spaces rather than at line endings?",
+    "repair": "A multiword order can become several orders. Use line boundaries first and trim each result.",
+    "watch": "A line with spaces looks blank to a person. Strip those spaces before you compare it to empty text.",
+    "method": "`splitlines(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Discard the whitespace-only row and normalize case."
+      },
+      {
+        "channel": "Result",
+        "reason": "Two equal entries survive Windows line endings."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty file contributes no orders."
+      },
+      {
+        "channel": "Result",
+        "reason": "The accent survives trimming and case conversion."
+      }
+    ],
+    "predictWhy": "Count all pieces, including the one between the two breaks.",
+    "hint": "Clean each line before comparing it with empty text. Add only the ones you keep.",
+    "diagnostic": "If a line of spaces becomes an empty order, inspect the value at the instant of the decision. Make the decision from the cleaned value and retain its original position relative to the other lines.",
+    "success": "Your reader kept the useful lines in order and skipped blank ones.",
+    "transfer": "A file contains the lines `\" Lab \"`, `\"   \"` and `\"LAB\"`. Return lowercase nonblank entries in order.",
+    "answer": "The list is `[\"lab\", \"lab\"]`. Whitespace disappears, while two independent observations remain.",
+    "reading": [
+      "Foundations of Python Programming · 10",
+      "https://runestone.academy/ns/books/published/fopp/Files/toctree.html"
+    ]
+  },
+  "py-open-file": {
+    "number": 68,
+    "page": 302,
+    "topic": "Opening and closing files",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "with",
+        "open",
+        "as",
+        "for",
+        "in",
+        "print"
+      ],
+      "chosen": [
+        "source",
+        "line"
+      ],
+      "library": [
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      18,
+      27,
+      31,
+      66,
+      67
+    ],
+    "when": "Use with when work temporarily needs an open resource. Iterate over the file directly when only one line is needed at a time.",
+    "before": [
+      "AN OPEN FILE",
+      "Opening with `\"r\"` requests reading. The file object remembers a position that advances as you consume lines. Reading the same open file a second time at the end gives no more lines unless you reopen it or deliberately move its position."
+    ],
+    "explain": "The context manager opens the file in read mode. The name after `as` receives the open file object. The inner indentation repeats once per line. Leaving the outer block closes the file, even if an exception interrupts reading. The name can still describe the closed object.",
+    "steps": [
+      [
+        "3",
+        "Enter",
+        "open in read mode",
+        "source refers to an open file"
+      ],
+      [
+        "4-5",
+        "Iterate",
+        "Two lines with outer whitespace stripped",
+        "Displays Tea and then Pie"
+      ],
+      [
+        "6",
+        "Exit",
+        "Check source.closed after the block",
+        "Displays True"
+      ]
+    ],
+    "fault": "Why might the closed flag still be false at your final print?",
+    "repair": "Check indentation. Read the flag after leaving the with block so cleanup has run.",
+    "watch": "A blank line can contain a line break. Check the stripped text before adding to your count.",
+    "method": "a with block, a for loop, `open(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A line containing a space is blank after trimming."
+      },
+      {
+        "channel": "Result",
+        "reason": "Opening a zero-length file still gives zero entries."
+      },
+      {
+        "channel": "Result",
+        "reason": "The last line counts without a trailing newline."
+      }
+    ],
+    "predictWhy": "Check where each question sits relative to the with block.",
+    "hint": "Try the example with a line made entirely of spaces. Add to the count only after you have checked that line.",
+    "diagnostic": "If only the first entry is counted, locate the return statement. A return ends the function immediately. See which lines can still be reached after the first iteration.",
+    "success": "The loop counted nonblank lines as it read the open file.",
+    "transfer": "A file contains one blank line, one line with only spaces and two lines with words. Count the nonblank lines. What is the file's closed flag afterward?",
+    "answer": "The count is `2` and the flag is `True`. Only the lines with words contribute, and leaving the block closes the handle.",
+    "reading": [
+      "Foundations of Python Programming · 10",
+      "https://runestone.academy/ns/books/published/fopp/Files/toctree.html"
+    ]
+  },
+  "py-append-file": {
+    "number": 69,
+    "page": 306,
+    "topic": "Adding information to existing files",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "with",
+        "open",
+        "as",
+        "print"
+      ],
+      "chosen": [
+        "p",
+        "log"
+      ],
+      "library": [
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      62,
+      66,
+      68
+    ],
+    "when": "Choose append mode for a continuing log. A full rewrite is appropriate when you intentionally replace the record.",
+    "before": [
+      "A STORED LINE ENDING",
+      "If a file ends with `\"Tea\"` and you append `\"Pie\"`, the result is `\"TeaPie\"`. A file does not create a separator automatically. This lesson starts with either an empty file or an existing complete line."
+    ],
+    "explain": "The letter `a` selects append mode. The file can be created on the first write. Appending starts at the end of existing data. The exercise guarantees earlier entries already have line endings. The new entry must provide its own ending before the updated file is read.",
+    "steps": [
+      [
+        "2-3",
+        "Prepare",
+        "Tea\\n",
+        "File ends in a line break"
+      ],
+      [
+        "4-5",
+        "Append",
+        "Pie\\n",
+        "The earlier Tea line remains"
+      ],
+      [
+        "6",
+        "Close and read",
+        "Strip outer whitespace",
+        "Displays Tea and Pie on separate lines"
+      ]
+    ],
+    "fault": "The log loses yesterday's entry when today's arrives. Which mode should change?",
+    "repair": "Use append mode `\"a\"`. Opening for ordinary writing would truncate the old contents.",
+    "watch": "Unlike print, the write method leaves line endings up to you.",
+    "method": "a with block, `write(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Retain the earlier entry before adding the new line."
+      },
+      {
+        "channel": "Result",
+        "reason": "A missing log is created and preserves the accent."
+      },
+      {
+        "channel": "Result",
+        "reason": "Numeric-looking text and the final newline must both survive."
+      }
+    ],
+    "predictWhy": "No line break was supplied between the two letters.",
+    "hint": "Two things must survive the edit. Check the old entry, then check the character after the new one.",
+    "diagnostic": "If two entries touch, inspect the actual stored characters. A call to print can make a missing final newline hard to see. Compare the returned text with an explicit escaped string.",
+    "success": "The new entry went on its own line and earlier orders stayed in the log.",
+    "transfer": "Start with an empty file. Append `Start` and then `Stop`, each as a complete line. Show the stored string using newline escapes.",
+    "answer": "The exact text is `\"Start\\\\nStop\\\\n\"`. Both entries have a terminator, including the last entry.",
+    "reading": [
+      "Foundations of Python Programming · 10",
+      "https://runestone.academy/ns/books/published/fopp/Files/toctree.html"
+    ]
+  },
+  "py-missing-file": {
+    "number": 70,
+    "page": 310,
+    "topic": "Handling missing files",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "try",
+        "except",
+        "FileNotFoundError",
+        "print"
+      ],
+      "chosen": [
+        "p",
+        "text"
+      ],
+      "library": [
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      24,
+      38,
+      66,
+      67,
+      68
+    ],
+    "when": "Recover from a missing file when starting without one is expected. Preserve the distinction between a missing file, an empty file and a file that cannot be read.",
+    "before": [
+      "WHICH NAME PYTHON SUPPLIES",
+      "Python provides `FileNotFoundError` as a built-in exception type. You do not create a variable with that name. The operation raises an instance of that type. A matching except clause tells Python where recovery should begin."
+    ],
+    "explain": "The try block is the operation that might fail. Python jumps to a matching handler only when it raises the specified exception. An empty file is a successful read that returns an empty string. Unrelated exceptions continue to the caller.",
+    "steps": [
+      [
+        "2",
+        "Look up",
+        "first.txt in a fresh folder",
+        "The path is absent"
+      ],
+      [
+        "3-4",
+        "Read",
+        "read_text",
+        "Raises FileNotFoundError"
+      ],
+      [
+        "5-7",
+        "Handle",
+        "The matching except block sets text",
+        "Displays No orders yet"
+      ]
+    ],
+    "separate": true,
+    "fault": "Your handler treats a folder as a missing file. How do you narrow it?",
+    "repair": "Catch only `FileNotFoundError`. An existing directory is a different problem for the caller.",
+    "watch": "Catching every error as if the file were missing could hide a typing mistake or an unreadable file.",
+    "method": "a try block",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A genuinely absent path receives the fallback."
+      },
+      {
+        "channel": "Result",
+        "reason": "An existing entry keeps all spaces and its newline."
+      },
+      {
+        "channel": "Result",
+        "reason": "Empty text is a successful read."
+      },
+      {
+        "channel": "Raise",
+        "reason": "An existing directory produces a distinct error."
+      }
+    ],
+    "predictWhy": "The first line inside try fails in this fresh folder. Continue after the matching handler.",
+    "hint": "An empty file was successfully read. Keep its empty text. Only a missing file should take the recovery path.",
+    "diagnostic": "If an existing empty file receives the missing-file message, examine what triggered the fallback. An empty result and failure to find the file are different observations.",
+    "success": "The reader handled a missing file differently from a file that already existed.",
+    "transfer": "A note reader returns `\"New\"` for an absent note. Predict the returns for an absent note, an empty note and a note containing one space.",
+    "answer": "The three results are `\"New\"`, `\"\"` and `\" \"`. Reading succeeded in the last two cases, so preserve the contents.",
+    "reading": [
+      "Foundations of Python Programming · 19",
+      "https://runestone.academy/ns/books/published/fopp/Exceptions/toctree.html"
+    ]
+  },
+  "py-scan-folder": {
+    "number": 71,
+    "page": 314,
+    "topic": "Searching folders",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "True",
+        "for",
+        "in",
+        "if",
+        "and",
+        "print",
+        "sorted"
+      ],
+      "chosen": [
+        "box",
+        "found",
+        "entry"
+      ],
+      "library": [
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      29,
+      32,
+      57,
+      64,
+      66,
+      70
+    ],
+    "when": "Use iterdir for a single folder. Descend into subfolders only if the request explicitly includes them.",
+    "before": [
+      "SHORT-CIRCUIT DECISIONS",
+      "For `A and B`, Python checks A first. A false first test settles the combined condition, so B is skipped. In the folder example, an entry that fails the file test never needs a suffix comparison."
+    ],
+    "explain": "Each entry retains its path, so it can answer questions about its location and kind. The suffix includes the final dot. Test the file kind before accepting a suffix, collect only the final names and sort them because directory order is unspecified.",
+    "steps": [
+      [
+        "2-6",
+        "Prepare",
+        "tea.txt and plan.csv",
+        "Both files are in box"
+      ],
+      [
+        "7-9",
+        "Inspect",
+        "Each regular file and its suffix",
+        "Only tea.txt meets both tests"
+      ],
+      [
+        "10",
+        "Sort and show",
+        "found",
+        "Displays ['tea.txt']"
+      ]
+    ],
+    "fault": "A folder named `old.txt` is in your results. Which test did you miss?",
+    "repair": "Check `is_file()` on the entry before collecting its name. The suffix alone is insufficient.",
+    "watch": "The name alone drops the folder. Use the whole Path while checking the entry, then keep just its name for the list.",
+    "method": "`iterdir(…)`, `is_file(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Sort the direct CSV files and ignore nested files and unrelated text."
+      },
+      {
+        "channel": "Result",
+        "reason": "Neither the nested entry nor the uppercase suffix qualifies."
+      },
+      {
+        "channel": "Result",
+        "reason": "Only the final extension determines eligibility here."
+      }
+    ],
+    "predictWhy": "The suffix includes the dot. Ignore the folder at the front.",
+    "hint": "Loop over Path(folder).iterdir(). Check both the kind of entry and the suffix before saving its name.",
+    "diagnostic": "If a folder appears in your report, inspect the object used for the file test. A directory can have a period in its name. If order varies, sort the accepted names at the end.",
+    "success": "Your search picked the matching files directly inside the requested folder.",
+    "transfer": "A folder contains files `b.csv`, `A.CSV`, `a.csv` and a directory named `day.csv`. List only regular files with the exact lowercase suffix.",
+    "answer": "The result is `[\"a.csv\", \"b.csv\"]`. The uppercase suffix fails the exact test and the directory fails the file test.",
+    "reading": [
+      "Python reference · pathlib",
+      "https://docs.python.org/3/library/pathlib.html"
+    ]
+  },
+  "py-json-state": {
+    "number": 72,
+    "page": 318,
+    "topic": "Saving structured information with JSON",
+    "names": {
+      "python": [
+        "import",
+        "from",
+        "print"
+      ],
+      "chosen": [
+        "board",
+        "p",
+        "text",
+        "saved",
+        "restored"
+      ],
+      "library": [
+        "json",
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      21,
+      55,
+      66,
+      70
+    ],
+    "when": "Choose JSON when lists, simple records and numbers must survive a text-only boundary. Use plain text for a message with no structure to recover.",
+    "before": [
+      "PYTHON OBJECTS AND JSON",
+      "JSON is text with rules for describing values. A Python dictionary becomes a JSON object, a Python list becomes an array and Python's `None` becomes `null`. A decoder reverses those conversions when the text is valid."
+    ],
+    "explain": "The letter s in `dumps` and `loads` points to a string. Encoding a dictionary creates text in memory. Writing stores that text. Reading produces text again. Decoding rebuilds values a Python program can use. Keep keys as strings for this round trip.",
+    "steps": [
+      [
+        "3,5",
+        "Serialize",
+        "A tea count of 3",
+        "JSON text holds the integer value"
+      ],
+      [
+        "4,6-7",
+        "Store and read",
+        "board.json",
+        "saved contains text"
+      ],
+      [
+        "8",
+        "Decode",
+        "json.loads(saved)",
+        "restored is a dictionary"
+      ],
+      [
+        "9",
+        "Calculate",
+        "restored[\"tea\"] + 1",
+        "Displays 4"
+      ]
+    ],
+    "fault": "Why does indexing the saved JSON text with a word fail?",
+    "repair": "It is still a string. Decode it into a dictionary before looking up a key.",
+    "watch": "The text that displays a Python dictionary can use single quotes. JSON uses double quotes for its labels. Let the module do the conversion.",
+    "method": "`dumps(…)`, `loads(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A numeric count should return as a number."
+      },
+      {
+        "channel": "Result",
+        "reason": "Even an empty mapping must replace the old file."
+      },
+      {
+        "channel": "Result",
+        "reason": "Keep both the accented key and the zero count."
+      }
+    ],
+    "predictWhy": "Use the label to get the list. Position one is its second item.",
+    "hint": "Write JSON text first. Read the file into a string and turn that string back into a dictionary.",
+    "diagnostic": "If indexing the result by an item name fails, determine whether the function returned file text or a decoded dictionary. If the file uses single-quoted keys, check how it was produced.",
+    "success": "The saved JSON reopened with its original keys and numeric values.",
+    "transfer": "Save a score board with key `\"blue\"` and integer value `4`. Reload it, add two in memory and read the unchanged file again. What values appear?",
+    "answer": "The edited object holds `6`. A fresh read still gives `4` because changing a decoded object does not write the file.",
+    "reading": [
+      "Foundations of Python Programming · 17",
+      "https://runestone.academy/ns/books/published/fopp/NestedData/toctree.html"
+    ]
+  },
+  "py-corrupt-json": {
+    "number": 73,
+    "page": 322,
+    "topic": "Handling damaged information",
+    "names": {
+      "python": [
+        "import",
+        "try",
+        "print",
+        "except"
+      ],
+      "chosen": [
+        "text",
+        "board"
+      ],
+      "library": [
+        "json"
+      ]
+    },
+    "review": [
+      38,
+      70,
+      72
+    ],
+    "when": "Distinguish a missing record from a damaged one whenever returning an empty value could cause someone to overwrite recoverable data.",
+    "before": [
+      "A NAME AFTER A DOT",
+      "The exception `JSONDecodeError` belongs to the imported `json` module. The dot in `json.JSONDecodeError` asks that module for the named exception type. The handler can then distinguish a decoding problem from a failed file operation."
+    ],
+    "explain": "Reading and decoding are separate operations with separate failures. A missing file can fail before there is any text. A blank file reads successfully but has no JSON value to decode. A valid empty object is a third case. Keep recovery decisions outside the reader.",
+    "steps": [
+      [
+        "2",
+        "Read text",
+        "'{\"tea\":'",
+        "A value is missing after the colon"
+      ],
+      [
+        "3-4",
+        "Decode",
+        "json.loads(text)",
+        "Raises JSONDecodeError before lookup"
+      ],
+      [
+        "6-7",
+        "Handle",
+        "Matching error branch",
+        "Displays Needs repair"
+      ]
+    ],
+    "fault": "A damaged entry becomes a new empty board. Why is that risky?",
+    "repair": "Preserve the input and return the damaged-data signal. An empty board could invite an overwrite.",
+    "extra": {
+      "title": "Choose by the shape of a record",
+      "prompt": "In Python 3.10 and later, match can name a value found inside a record. Which case runs?",
+      "code": "record = {\"kind\": \"add\", \"qty\": 3}\nmatch record:\n    case {\"kind\": \"add\", \"qty\": n} if n > 0:\n        print(n)\n    case _:\n        print(\"Check\")",
+      "output": "3",
+      "reason": "Python tries the cases in order. The quoted values must match, while n receives the quantity. The if guard checks that value. The underscore is a catch-all pattern. Use an ordinary if when you only need a single comparison."
+    },
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "An unfinished JSON value must signal damage."
+      },
+      {
+        "channel": "Result",
+        "reason": "Only a missing file gets the default empty board here."
+      },
+      {
+        "channel": "Result",
+        "reason": "A valid zero must remain in the restored dictionary."
+      },
+      {
+        "channel": "Result",
+        "reason": "An existing blank file has no JSON value to decode."
+      }
+    ],
+    "predictWhy": "Choose the handler that matches a failure to read JSON text.",
+    "hint": "One operation finds the file. A second understands the words inside it. Handle those two failures separately.",
+    "diagnostic": "If a damaged file comes back as an empty board, inspect which handler ran and which value it returned. A caller needs an unmistakable signal to pause before saving.",
+    "success": "Your reader distinguished a new board, a valid saved board and damaged data.",
+    "transfer": "Compare an absent inventory file, a file containing `{}` and one containing only an opening brace. Return the course recovery values.",
+    "answer": "The first two return `{}` for different reasons. The third returns `None`. All existing files should retain their original contents.",
+    "reading": [
+      "Foundations of Python Programming · 17",
+      "https://runestone.academy/ns/books/published/fopp/NestedData/toctree.html"
+    ]
+  },
+  "py-read-csv": {
+    "number": 74,
+    "page": 328,
+    "topic": "Reading CSV spreadsheets",
+    "names": {
+      "python": [
+        "import",
+        "from",
+        "with",
+        "open",
+        "as",
+        "for",
+        "in",
+        "print",
+        "int"
+      ],
+      "chosen": [
+        "data",
+        "f",
+        "row"
+      ],
+      "library": [
+        "csv",
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      27,
+      49,
+      52,
+      68,
+      72
+    ],
+    "when": "Use a CSV reader for tabular data whose fields may include commas, quotes or line breaks. Choose named columns when their positions may change.",
+    "before": [
+      "WHO OWNS THE COMMAS",
+      "A CSV file uses commas to separate fields. Inside a quoted field, a comma can belong to the item name. In the example, the outer Python quotes create a string and the inner double quotes are real CSV data."
+    ],
+    "explain": "The first row supplies the field names. The reader uses CSV quoting rules to keep an embedded comma inside one field, and supplies each cell as text. The sum needs the number represented by each quantity cell. The file's newline setting leaves record handling to the CSV reader.",
+    "steps": [
+      [
+        "4-5",
+        "Open",
+        "Headings name and qty",
+        "DictReader prepares two field names"
+      ],
+      [
+        "6",
+        "Decode row",
+        "Quoted name and quantity text",
+        "Name is Tea, iced and qty is \"2\""
+      ],
+      [
+        "7",
+        "Convert and show",
+        "int(\"2\")",
+        "Displays Tea, iced 2"
+      ]
+    ],
+    "fault": "Why does adding two quantities produce the text `32`?",
+    "repair": "The reader supplies text. Convert each quantity to an integer before adding it.",
+    "watch": "`len` of a list of orders counts rows. The kitchen needs the sum of their quantities.",
+    "method": "`DictReader(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A quoted comma belongs to the item, and the quantities add."
+      },
+      {
+        "channel": "Result",
+        "reason": "A header by itself has no units."
+      },
+      {
+        "channel": "Result",
+        "reason": "The quantity heading still identifies its field after reordering."
+      }
+    ],
+    "predictWhy": "The quotes keep an internal comma inside the item name.",
+    "hint": "One line can describe three items. Read the field by its heading and turn its text into a number.",
+    "diagnostic": "If the result is the number of rows, trace one row containing a quantity greater than one. If a column swap breaks the program, follow the heading that identifies the quantity.",
+    "success": "The reader counted quantities correctly even when an item name contained a comma.",
+    "transfer": "A CSV has headings `qty,item`. Its two rows are `3,\"Blue, small\"` and `2,Red`. How many units are represented?",
+    "answer": "The integer total is `5`. The internal comma belongs to the name. The first field of each row is identified by its heading.",
+    "reading": [
+      "Python reference · csv",
+      "https://docs.python.org/3/library/csv.html"
+    ]
+  },
+  "py-write-csv": {
+    "number": 75,
+    "page": 332,
+    "topic": "Writing CSV spreadsheets",
+    "names": {
+      "python": [
+        "import",
+        "from",
+        "with",
+        "open",
+        "as",
+        "print"
+      ],
+      "chosen": [
+        "f",
+        "table"
+      ],
+      "library": [
+        "csv",
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      50,
+      57,
+      68,
+      69,
+      74
+    ],
+    "when": "Use a CSV writer when someone else will read your output as rows and columns. A manually joined string can lose field boundaries.",
+    "before": [
+      "WHY USE NEWLINE",
+      "The argument `newline=\"\"` lets the CSV module manage row boundaries without extra newline translation by the text file layer. A field can even contain a line break, so a physical line and a logical row need not coincide."
+    ],
+    "explain": "A call to writerow consumes one sequence of cells. The writer decides which cells need quoting. Write the headings once before the loop. Count only rows that represent items. Closing the file makes the finished report available to a separate reader.",
+    "steps": [
+      [
+        "3-5",
+        "Set header",
+        "[\"name\", \"qty\"]",
+        "Writes name,qty"
+      ],
+      [
+        "6",
+        "Write data",
+        "[\"Tea, iced\", 2]",
+        "CSV adds quotes around the first cell"
+      ],
+      [
+        "7",
+        "Read report",
+        "Remove the outside line ending",
+        "Displays name,qty then \"Tea, iced\",2"
+      ]
+    ],
+    "fault": "Your first row contains one cell per letter. What did the writer receive?",
+    "repair": "Pass a sequence of complete field values. A bare string supplies individual characters.",
+    "watch": "Passing the word Tea directly to writerow can split it into individual letters. A list tells the writer where cells begin and end.",
+    "method": "`writerow(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Sort the names and preserve a comma inside one quoted cell."
+      },
+      {
+        "channel": "Result",
+        "reason": "Write the header even with zero data rows."
+      },
+      {
+        "channel": "Result",
+        "reason": "An accented name remains one complete field."
+      }
+    ],
+    "predictWhy": "Read the two cells with a comma between them and no brackets.",
+    "hint": "Use a loop inside the open block. Send the item and quantity to writerow as two values.",
+    "diagnostic": "If the file looks correct but the returned count is one too large, separate the header from your count. Verify the empty report before testing a populated report again.",
+    "success": "Your CSV gave each item its own row and kept names and counts in their columns.",
+    "transfer": "Export quantities for `\"Ink\"` and `\"Bag, large\"` under the standard headings. Give the first data row for two large bags and the returned count.",
+    "answer": "The first data row is `\"Bag, large\",2` and the count is `2`. The quoted name remains a single cell, and the header is excluded.",
+    "reading": [
+      "Python reference · csv",
+      "https://docs.python.org/3/library/csv.html"
+    ]
+  },
+  "py-safe-save": {
+    "number": 76,
+    "page": 336,
+    "topic": "Safely replacing files",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "if",
+        "print"
+      ],
+      "chosen": [
+        "live",
+        "draft"
+      ],
+      "library": [
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      38,
+      64,
+      66,
+      70,
+      73
+    ],
+    "when": "Prepare a replacement separately when an invalid draft must leave the current file untouched. Keep an independent backup for historical recovery.",
+    "before": [
+      "DIRECTION OF REPLACEMENT",
+      "Read a method call from its receiver. In `draft.replace(live)`, the receiver is a Path and the operation moves a file. A string's `replace` method has a different job. Check the type of the value before the dot."
+    ],
+    "explain": "Stripping is useful to decide whether the draft has any content. It can also remove intended spaces, so store the original text. The object before the dot is the draft. The argument to replace is the destination. The draft name disappears after a successful move.",
+    "steps": [
+      [
+        "2-5",
+        "Prepare",
+        "board.txt and board.tmp.txt",
+        "Live holds Old and draft holds New"
+      ],
+      [
+        "6",
+        "Check",
+        "Trimmed draft is nonempty",
+        "The replacement block runs"
+      ],
+      [
+        "7-8",
+        "Move",
+        "draft.replace(live)",
+        "Reading the live path now displays New"
+      ]
+    ],
+    "fault": "What would happen if you reversed the draft and live paths in the replace call?",
+    "repair": "The old file could overwrite the draft. Call replace on the validated draft and pass the live destination.",
+    "watch": "Replacing a file still removes the previous version when it succeeds. Keep a separate backup when you need a history of earlier versions.",
+    "method": "`replace(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A blank submission leaves yesterday's contents intact."
+      },
+      {
+        "channel": "Result",
+        "reason": "Use trimming only for validation and preserve the submitted whitespace."
+      },
+      {
+        "channel": "Result",
+        "reason": "The first accepted report can create a new live file."
+      }
+    ],
+    "predictWhy": "Which name now holds the text you wrote?",
+    "hint": "Check before replacing. Ask which file should still contain the original if the incoming text is empty.",
+    "diagnostic": "If a blank submission erases the old report, find the first line that writes to the live path. The decision must come before any destructive write. Test that the accepted text keeps its original spacing.",
+    "success": "A blank update left the earlier report safe. A valid one replaced it.",
+    "transfer": "The live report contains `\"Old\"`. Try an all-space draft and then `\" New \"`. Give the return value and live text after each attempt.",
+    "answer": "First expect `False` with `\"Old\"`. Then expect `True` with `\" New \"`. Validation may inspect a trimmed copy while the write preserves the original.",
+    "reading": [
+      "Foundations of Python Programming · 10",
+      "https://runestone.academy/ns/books/published/fopp/Files/toctree.html"
+    ]
+  },
+  "py-delivery-report": {
+    "number": 77,
+    "page": 340,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "if",
+        "and",
+        "int",
+        "else",
+        "print"
+      ],
+      "chosen": [
+        "lines",
+        "units",
+        "rejected",
+        "raw"
+      ]
+    },
+    "review": [
+      45,
+      52,
+      55,
+      70,
+      71,
+      72,
+      74,
+      75,
+      76
+    ],
+    "when": "Build a pipeline of small decisions when one bad input must never erase good work. Keep the source separate from the report.",
+    "before": [
+      "TWO LEVELS OF RESULTS",
+      "In `{\"counts\": {\"tea\": 5}, \"bad\": 1}`, the outer dictionary describes the entire report. One value is another dictionary. Reading the amount for tea takes two steps, first the key `\"counts\"`, then the key `\"tea\"`."
+    ],
+    "explain": "Python evaluates the left side of `and` first. If it is false, the right side is skipped. Here that protects the conversion from letters. Each row contributes either a positive amount to one cleaned key or exactly one rejection. The finished summary is the value you both return and save.",
+    "steps": [
+      [
+        "1-3",
+        "Start",
+        "units = 0 and rejected = 0",
+        "Ready to visit three entries"
+      ],
+      [
+        "4-6",
+        "Read \"3\"",
+        "Digit text and positive",
+        "units = 3"
+      ],
+      [
+        "4-5,7-8",
+        "Read \"bad\"",
+        "Digit check fails, conversion skipped",
+        "rejected = 1"
+      ],
+      [
+        "4-6,9",
+        "Read \"2\"",
+        "Add two more units",
+        "Displays {'units': 5, 'bad': 1}"
+      ]
+    ],
+    "fault": "What if a rejected row ends the entire function?",
+    "repair": "Mark the row once and let the loop proceed. Save the completed summary after all rows.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Combine two tea orders and count one invalid quantity."
+      },
+      {
+        "channel": "Result",
+        "reason": "A header alone produces empty counts and zero rejections."
+      },
+      {
+        "channel": "Result",
+        "reason": "Keep the quoted comma and reject each of three invalid rows once."
+      },
+      {
+        "channel": "Result",
+        "reason": "Access reordered columns by heading and preserve the accented item."
+      }
+    ],
+    "predictWhy": "Reject zero and the word. The last display is outside the loop.",
+    "hint": "Get the reader working first. Once your dictionary is right, save it with json.dumps. The number of bad rows is separate from the total of valid quantities.",
+    "diagnostic": "If the bad count rises twice for one row, trace which checks run after a rejection. If processing stops at a bad quantity, check whether the conversion happened before the spelling test.",
+    "success": "Your importer totaled the usable deliveries and counted the rows that needed review.",
+    "transfer": "A depot receives `(\" Box \",\"2\")`, `(\"box\",\"3\")`, `(\"\",\"0\")` and `(\"bag\",\"x\")`. Give the summary value.",
+    "answer": "`{\"counts\": {\"box\": 5}, \"bad\": 2}`. Two names combine, and even a row with two defects counts only once.",
+    "reading": [
+      "Foundations of Python Programming · 10",
+      "https://runestone.academy/ns/books/published/fopp/Files/toctree.html"
+    ]
+  }
+}

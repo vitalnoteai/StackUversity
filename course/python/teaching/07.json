@@ -1,0 +1,446 @@
+{
+  "py-arguments": {
+    "number": 95,
+    "page": 422,
+    "topic": "Command-line arguments",
+    "names": {
+      "python": [
+        "import",
+        "print"
+      ],
+      "chosen": [
+        "words"
+      ],
+      "library": [
+        "sys"
+      ]
+    },
+    "review": [
+      20,
+      42,
+      44,
+      90
+    ],
+    "when": "Use a positional argument when a small script needs a value at launch. Use a named option when the meaning would be unclear from position alone.",
+    "before": [
+      "LAUNCHING VERSUS TYPING CODE",
+      "In a terminal command such as `python desk.py \"late shift.txt\"`, the shell uses the quotes to keep a filename together. In Python, `sys.argv` begins with the script name. The interpreter command itself is outside that list."
+    ],
+    "explain": "The shell supplies an argument list to Python. At index zero is the script name in this exercise. The next position contains the first user choice, as text. Test the length before indexing. Extra words retain their own positions.",
+    "steps": [
+      [
+        "1-2",
+        "Launch",
+        "The lab supplies two words",
+        "A script name and one choice"
+      ],
+      [
+        "2",
+        "Assign",
+        "words = sys.argv",
+        "Both names refer to the argument list"
+      ],
+      [
+        "3",
+        "Index",
+        "words[1]",
+        "Displays orders.txt"
+      ]
+    ],
+    "fault": "The script reports its own name as the chosen file. Where does the first user choice sit?",
+    "repair": "The script name occupies index zero. Check for a second element before reading index one.",
+    "watch": "Asking for a position that is missing raises IndexError. Check how many words you have before reaching for the next one.",
+    "method": "a bracket lookup",
+    "environment": "The practice runner supplies command-line words. Run the downloaded script in a terminal for the desktop version.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A filename containing a space remains one argument."
+      },
+      {
+        "channel": "Result",
+        "reason": "A launch without a filename needs the fallback."
+      },
+      {
+        "channel": "Result",
+        "reason": "Ignore later choices after the first filename."
+      }
+    ],
+    "predictWhy": "Read one complete list item. The space inside the text stays in that item.",
+    "hint": "Check len(sys.argv) before reading position one. A list with only the script name has length one.",
+    "diagnostic": "If your program returns its own filename, compare positions zero and one. Try launching with no additional words. Check the length before reaching for a position that may be absent.",
+    "success": "Your script used the file named at launch and had a fallback when none was supplied.",
+    "transfer": "A tool has arguments `[\"scan.py\", \"june.csv\", \"extra\"]` and defaults to `today.csv`. Predict the selected file here and with only the script name.",
+    "answer": "Select `june.csv` first and `today.csv` on the shorter launch. The unused extra word cannot change the first choice.",
+    "reading": [
+      "Python reference · argparse",
+      "https://docs.python.org/3/howto/argparse.html"
+    ]
+  },
+  "py-flags": {
+    "number": 96,
+    "page": 426,
+    "topic": "Named command options",
+    "names": {
+      "python": [
+        "import",
+        "type",
+        "int",
+        "print"
+      ],
+      "chosen": [
+        "parser",
+        "args"
+      ],
+      "library": [
+        "argparse"
+      ]
+    },
+    "review": [
+      52,
+      64,
+      90,
+      95
+    ],
+    "when": "Use argparse when options need names, conversions, defaults or a usage message. A single positional value can often be read directly.",
+    "before": [
+      "A FUNCTION AS AN OPTION",
+      "Writing `type=int` supplies the conversion operation itself. Writing `type=int()` would call it immediately and supply zero instead. The parser needs an operation it can apply later, when it receives a word from the command line."
+    ],
+    "explain": "Adding an argument describes a rule for a future parse. The parser receives separate words. Passing `int` gives it a conversion function to call later. The object returned by parsing stores the resulting value under an attribute with the leading dashes removed.",
+    "steps": [
+      [
+        "2-4",
+        "Declare",
+        "item and --copies",
+        "One required value and an integer option"
+      ],
+      [
+        "5",
+        "Parse",
+        "tea, --copies, 2",
+        "item is \"tea\" and copies is 2"
+      ],
+      [
+        "6",
+        "Calculate",
+        "args.copies + 1",
+        "Displays tea 3"
+      ]
+    ],
+    "fault": "Why is `args.--copies` invalid?",
+    "repair": "The dashes mark a command option. Read the parsed attribute as `args.copies` inside the program.",
+    "watch": "The double dashes belong in the option you type. Use args.limit without the dashes to get the number inside Python.",
+    "method": "`ArgumentParser(…)`, `add_argument(…)`, `parse_args(…)`",
+    "environment": "The practice runner supplies command-line words. Run the downloaded script in a terminal for the desktop version.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The omitted option uses the numeric default."
+      },
+      {
+        "channel": "Result",
+        "reason": "A spaced filename remains whole and the supplied limit becomes an integer."
+      },
+      {
+        "channel": "Result",
+        "reason": "A zero option before the file is a valid explicit value."
+      }
+    ],
+    "predictWhy": "The empty list gives no options. Look at the default.",
+    "hint": "Add the named option before calling parse_args. Then read both values from the result.",
+    "diagnostic": "If arithmetic joins digits or raises a type error, inspect the type of the parsed limit. If the default always appears, inspect the list supplied to the parser. Use the caller's words rather than the demonstration list.",
+    "success": "The command accepted a filename and read the optional limit as a number.",
+    "transfer": "A label tool takes a required color and `--copies`, default 1. Parse `[\"red\", \"--copies\", \"3\"]` and then `[\"red\"]`.",
+    "answer": "The results are `[\"red\", 3]` and `[\"red\", 1]`. The option is numeric both when supplied and when omitted.",
+    "reading": [
+      "Python reference · argparse",
+      "https://docs.python.org/3/howto/argparse.html"
+    ]
+  },
+  "py-helper-program": {
+    "number": 97,
+    "page": 430,
+    "topic": "Running other programs from Python",
+    "names": {
+      "python": [
+        "import",
+        "from",
+        "True",
+        "print"
+      ],
+      "chosen": [
+        "command",
+        "reply"
+      ],
+      "library": [
+        "subprocess",
+        "sys",
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      41,
+      44,
+      66,
+      90,
+      95
+    ],
+    "when": "Start a helper when an independent program already does the work. Import a function when the same job is designed to run inside the current process.",
+    "before": [
+      "PARENT AND HELPER",
+      "The parent is the program requesting the work. The helper is the program asked to perform it. On a desktop, `sys.executable` points to the running Python interpreter. The lab runs the supported helper in its own practice namespace."
+    ],
+    "explain": "The executable selects Python, the next element identifies the helper and later elements become its arguments. One list element preserves a name containing spaces. Capturing keeps output available for the parent. Text mode decodes it. The course lab simulates this exchange locally.",
+    "steps": [
+      [
+        "4",
+        "Prepare",
+        "Write label.py",
+        "It uppercases its first user argument"
+      ],
+      [
+        "5-6",
+        "Submit",
+        "One argument \"front desk\"",
+        "The helper receives both words together"
+      ],
+      [
+        "6",
+        "Capture",
+        "Standard output as text",
+        "The reply includes a line break"
+      ],
+      [
+        "7",
+        "Clean",
+        "reply.stdout.strip()",
+        "Displays FRONT DESK"
+      ]
+    ],
+    "fault": "A two-word label arrives as two arguments. What construction caused it?",
+    "repair": "Splitting the label created extra list entries. Keep the complete label in one position of the argument list.",
+    "watch": "The lab supports a Python helper in this folder. Keep the command as a list and leave the shell off so punctuation in a person’s name stays text.",
+    "method": "`run(…)`",
+    "environment": "The preview runs the provided Python helper in a separate namespace. A desktop interpreter starts a real child process.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Both words belong to the same name."
+      },
+      {
+        "channel": "Result",
+        "reason": "UTF-8 text must retain the accented letter."
+      },
+      {
+        "channel": "Result",
+        "reason": "Punctuation and a space remain literal input."
+      }
+    ],
+    "predictWhy": "Count items in the list. Spaces inside one item stay together.",
+    "hint": "Use the list as the first input to run. Ask for captured text, check for failure and read .stdout from the result.",
+    "diagnostic": "If the second half of a name disappears, inspect the argument list just before the call. If the reply is invisible to the caller, inspect the captured output rather than the object representing the completed process.",
+    "success": "The helper received the whole name as one argument, including its spaces.",
+    "transfer": "A supplied helper uppercases its first argument. Send the single label `\"west gate\"`. Give the received argument count after the script name and the cleaned reply.",
+    "answer": "The helper receives one argument and the reply is `WEST GATE`. A space inside a list element stays in the value.",
+    "reading": [
+      "Python reference · stdlib",
+      "https://docs.python.org/3/tutorial/stdlib.html"
+    ]
+  },
+  "py-helper-failure": {
+    "number": 98,
+    "page": 435,
+    "topic": "Handling external program failures",
+    "names": {
+      "python": [
+        "import",
+        "from",
+        "True",
+        "False",
+        "if",
+        "print",
+        "else"
+      ],
+      "chosen": [
+        "code",
+        "run"
+      ],
+      "library": [
+        "subprocess",
+        "sys",
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      70,
+      84,
+      85,
+      95,
+      97
+    ],
+    "when": "Inspect the exit status yourself when a failed helper needs a friendly response. Request automatic exceptions when the caller should immediately stop on failure.",
+    "before": [
+      "TWO OUTPUT STREAMS",
+      "A program can write ordinary results to standard output and explanations of problems to standard error. The two streams can both contain text. The exit status is an additional number that tells this caller which result to use."
+    ],
+    "explain": "A finished helper supplies a numeric status and two text streams. Zero identifies success here. On failure the useful explanation may be in the error stream even when ordinary output also exists. Capturing both streams preserves that distinction.",
+    "steps": [
+      [
+        "4-6",
+        "Start",
+        "scan.py receives \"old\"",
+        "The helper takes its failure path"
+      ],
+      [
+        "4,6",
+        "Exit",
+        "sys.exit(\"Expired\")",
+        "Error text and nonzero status"
+      ],
+      [
+        "7,9-10",
+        "Choose stream",
+        "The status is not zero",
+        "Read the error text and display Expired"
+      ]
+    ],
+    "fault": "A helper failed but the result is empty. Where might its explanation be?",
+    "repair": "After a nonzero exit, inspect captured error text. Ordinary output can be empty even when the error is informative.",
+    "watch": "With check=True a failing command raises an exception before you get to read returncode. This exercise chooses to inspect the code yourself.",
+    "method": "`run(…)`",
+    "environment": "The preview runs the provided Python helper in a separate namespace. A desktop interpreter starts a real child process.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "A successful scan returns the normal reply."
+      },
+      {
+        "channel": "Result",
+        "reason": "An expired code selects the failure message."
+      },
+      {
+        "channel": "Result",
+        "reason": "A different nonzero exit also needs the problem prefix."
+      },
+      {
+        "channel": "Result",
+        "reason": "Another valid code must pass through the current value."
+      }
+    ],
+    "predictWhy": "Only zero takes the success path here.",
+    "hint": "Look at reply.returncode before picking the text. A helper can write ordinary output even when it fails.",
+    "diagnostic": "If one failure is handled and another is missed, check whether the decision recognizes only status 1. A helper can signal failure with other nonzero numbers. Test a status of 2 and inspect which stream is read.",
+    "success": "Your program read the exit status and chose the right reply for success and failure.",
+    "transfer": "A job ends with status 2, ordinary text `Scanning` and error text `No page`. What reply follows the challenge rule?",
+    "answer": "Return `Problem No page`. The exit status selects the error stream regardless of progress text.",
+    "reading": [
+      "Python reference · stdlib",
+      "https://docs.python.org/3/tutorial/stdlib.html"
+    ]
+  },
+  "py-standalone": {
+    "number": 99,
+    "page": 440,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "import",
+        "from",
+        "def",
+        "return",
+        "print",
+        "if",
+        "__name__"
+      ],
+      "chosen": [
+        "first",
+        "name",
+        "lines",
+        "main"
+      ],
+      "library": [
+        "sys",
+        "pathlib",
+        "Path"
+      ]
+    },
+    "review": [
+      66,
+      67,
+      70,
+      90,
+      92,
+      95,
+      96,
+      98
+    ],
+    "when": "Combine a reusable function with a guarded entry point when a file tool must work both from a terminal and inside another program.",
+    "before": [
+      "TWO WAYS TO START",
+      "An import loads the function definitions for another caller. A direct launch passes the command-line words and starts the report through the guarded entry point. Test both paths, because reading a specific filename during import would make the helper difficult to reuse."
+    ],
+    "explain": "The shell selects the filename. The reader counts nonblank lines without modifying the source. The entry point decides what to display and handles the missing-file case. The demonstration creates a file solely to supply its own example. In the assignment the caller supplies real practice files.",
+    "steps": [
+      [
+        "3",
+        "Prepare",
+        "orders.txt holds tea and pie",
+        "Two lines ready for this example"
+      ],
+      [
+        "10-11,8",
+        "Launch",
+        "Direct run and sys.argv[1]",
+        "main passes orders.txt to first"
+      ],
+      [
+        "4-6",
+        "Read",
+        "splitlines() then index 0",
+        "The function returns tea"
+      ],
+      [
+        "8",
+        "Display",
+        "Label and returned word",
+        "First tea"
+      ]
+    ],
+    "fault": "Why does a fresh report replace the source with demonstration orders?",
+    "repair": "Remove the fixture-writing step from the submitted program. The caller already provides the file.",
+    "watch": "Your program reads the file the caller chose. Writing a demonstration file inside the finished report could replace someone’s orders.",
+    "method": "`main(…)`, `count_rows(…)`, a try block",
+    "environment": "The practice runner supplies command-line words. Run the downloaded script in a terminal for the desktop version.",
+    "cases": [
+      {
+        "channel": "Display",
+        "reason": "Ignore the whitespace-only line between two real entries."
+      },
+      {
+        "channel": "Display",
+        "reason": "A spaced filename containing blank lines still opens and counts zero."
+      },
+      {
+        "channel": "Display",
+        "reason": "An accented final line counts without a newline."
+      },
+      {
+        "channel": "Display",
+        "reason": "Only the absent source receives the missing-file message."
+      }
+    ],
+    "predictWhy": "Count a line only when something remains after trimming its edges.",
+    "hint": "Build and test the counting rule first. Wrap the call in try and except FileNotFoundError. End the script with the direct-launch check.",
+    "diagnostic": "If an imported report prints immediately, inspect the main guard. If the count is always the same, check whether the code rewrites the file before reading it or ignores the supplied path. Try an empty file and an absent one separately.",
+    "success": "Your command counted the nonblank lines in a chosen file and stayed quiet on import.",
+    "transfer": "A field log has the lines `sun`, a blank and `wind`. A second empty file exists and a third is absent. Predict the three reports using the course's labels.",
+    "answer": "Expect `Orders 2`, `Orders 0` and `File missing`. An empty file was found and read successfully.",
+    "reading": [
+      "Foundations of Python Programming · 21",
+      "https://runestone.academy/ns/books/published/fopp/BuildingPrograms/toctree.html"
+    ]
+  }
+}

@@ -1,0 +1,1269 @@
+{
+  "py-make-sample": {
+    "number": 142,
+    "page": 640,
+    "topic": "Generating repeatable test information",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "range",
+        "print"
+      ],
+      "chosen": [
+        "names",
+        "number"
+      ]
+    },
+    "review": [
+      27,
+      91,
+      110,
+      136,
+      141
+    ],
+    "when": "Choose `range` when a pattern comes from counting whole numbers. Loop over the data itself when you already have the values you need.",
+    "before": [
+      "THE LETTER BEFORE QUOTES",
+      "In `f\"Guest {number}\"` the leading `f` tells Python to evaluate what appears inside the braces each time it reaches that line. Without the prefix, `\"Guest {number}\"` contains literal braces and letters, so every pass through the loop produces identical text."
+    ],
+    "explain": "In `range(1, 4)` the first value is included and the second sets a boundary the increasing sequence never reaches. On each pass `for` assigns the next integer to the name the author picked, here `number`. The braces in the formatted string insert that integer's text. Only the append operation stores each completed label.",
+    "steps": [
+      [
+        "1-3",
+        "First pass",
+        "range(1, 4) starts with number = 1",
+        "names becomes [\"Guest 1\"]"
+      ],
+      [
+        "2-3",
+        "Second pass",
+        "number = 2",
+        "names becomes [\"Guest 1\", \"Guest 2\"]"
+      ],
+      [
+        "2-3",
+        "Third pass",
+        "number = 3",
+        "Append \"Guest 3\" and stop before 4"
+      ],
+      [
+        "4",
+        "Display",
+        "print(names)",
+        "Prints ['Guest 1', 'Guest 2', 'Guest 3']"
+      ]
+    ],
+    "fault": "Why would `range(3)` produce a guest numbered zero in the demo?",
+    "repair": "Use `range(1, 4)`. The two-argument version starts at one and stops before four.",
+    "watch": "A range describes numbers cheaply. Turning all of them into a list of messages still needs space for those messages.",
+    "method": "`range(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Three labels must run from T1 through T3."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero requested tickets means no labels at all."
+      },
+      {
+        "channel": "Result",
+        "reason": "A single request must include T1 before the loop stops."
+      },
+      {
+        "channel": "Result",
+        "reason": "Fifteen labels continue in numeric order through T10 and T15."
+      }
+    ],
+    "predictWhy": "With one argument the first value is zero. Stop before three.",
+    "hint": "To include the number on the last ticket, where should the range stop?",
+    "diagnostic": "If a single ticket produces an empty list, trace `range(1, 1)`. Its first value already meets the stopping boundary. Move the boundary one beyond the last desired number and retry counts zero and one.",
+    "success": "The range produced exactly the requested number of ticket labels, starting at one.",
+    "transfer": "Make four shelf labels beginning with `\"S7\"`. Which range gives their numbers, and what labels result?",
+    "answer": "`range(7, 11)` gives `[\"S7\", \"S8\", \"S9\", \"S10\"]`. Four consecutive numbers fit before 11.",
+    "reading": [
+      "Foundations of Python Programming · 7",
+      "https://runestone.academy/ns/books/published/fopp/Iteration/toctree.html"
+    ]
+  },
+  "py-list-expression": {
+    "number": 143,
+    "page": 644,
+    "topic": "List comprehensions",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "if",
+        "print"
+      ],
+      "chosen": [
+        "names",
+        "clean",
+        "n"
+      ]
+    },
+    "review": [
+      29,
+      32,
+      45,
+      142
+    ],
+    "when": "Use a list comprehension when each input produces one value or gets skipped by a short test. Use a regular loop when several actions or explanations are needed per item.",
+    "before": [
+      "READING A COMPACT LOOP",
+      "In `[n * 2 for n in values]` the name `n` appears on the left before the part that supplies it. Read `for n in values` first. This introduces a temporary name inside the comprehension and needs no earlier assignment to `n`."
+    ],
+    "explain": "Although the result expression appears first on the page, Python first takes an item from the source and assigns it to the name after `for`. It then tests the optional condition. Only a passing item reaches the expression on the left, whose value becomes the next list entry. The original list stays in order.",
+    "steps": [
+      [
+        "1-2",
+        "First pass",
+        "n = \" Jo \" and n.strip() != \"\" is True",
+        "Keep \"Jo\""
+      ],
+      [
+        "2",
+        "Second pass",
+        "n = \"\" and n.strip() != \"\" is False",
+        "Skip the empty string"
+      ],
+      [
+        "2",
+        "Third pass",
+        "n = \" Kai\" and n.strip() != \"\" is True",
+        "Keep \"Kai\" after \"Jo\""
+      ],
+      [
+        "3",
+        "Display",
+        "print(clean)",
+        "Prints ['Jo', 'Kai']"
+      ]
+    ],
+    "fault": "A cleaner tests `if n != \"\"` before trimming. Why can a space-only name still appear as empty text?",
+    "repair": "Use `if n.strip() != \"\"`. Removing whitespace before the test lets you reject names made entirely of spaces.",
+    "watch": "A shorter line can still visit every item. Measure before claiming it made a slow job faster.",
+    "extra": {
+      "title": "Choose the result shape",
+      "prompt": "How can one expression produce unique lengths and a second one keep a length beside each word?",
+      "code": "words = [\"red\", \"sun\", \"blue\"]\nsizes = {len(word) for word in words}\nby_word = {word: len(word) for word in words}\nprint(sorted(sizes))\nprint(by_word[\"red\"])",
+      "output": "[3, 4]\n3",
+      "reason": "The set comprehension keeps each distinct result once. The dictionary comprehension has a key and value separated by a colon. If a key occurs twice, its later value replaces the earlier one."
+    },
+    "method": "a list comprehension",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Only two and four qualify, costing fifty and one hundred cents."
+      },
+      {
+        "channel": "Result",
+        "reason": "With no quantities there are no costs to collect."
+      },
+      {
+        "channel": "Result",
+        "reason": "Keep both singles around the triple, producing `[25, 75, 25]` cents."
+      }
+    ],
+    "predictWhy": "Keep values greater than one first, then double them.",
+    "hint": "The expression at the left makes each result. The condition goes after the input list.",
+    "diagnostic": "If the answer is `[2, 4]` for the first check, your filter works but the left expression still copies each quantity. Calculate its price there and keep the comparison on the right.",
+    "success": "Your comprehension kept positive quantities and calculated each one's cost.",
+    "transfer": "A pack contains six bottles. Use one comprehension to turn `[3, 0, -2, 1, 3]` into bottle counts for positive orders.",
+    "answer": "`[18, 6, 18]`. Two inputs are skipped, and the repeated order contributes twice.",
+    "reading": [
+      "Foundations of Python Programming · 23",
+      "https://runestone.academy/ns/books/published/fopp/AdvancedAccumulation/toctree.html"
+    ]
+  },
+  "py-nested-count": {
+    "number": 144,
+    "page": 649,
+    "topic": "Recursion",
+    "names": {
+      "python": [
+        "def",
+        "if",
+        "isinstance",
+        "int",
+        "return",
+        "for",
+        "in",
+        "print"
+      ],
+      "chosen": [
+        "total",
+        "group",
+        "people",
+        "part"
+      ]
+    },
+    "review": [
+      25,
+      27,
+      31,
+      51,
+      143
+    ],
+    "when": "Use recursion when a part can have the same nested shape as the whole. Use one ordinary loop for a flat list whose items are already final values.",
+    "before": [
+      "WHERE A CALL RESUMES",
+      "In `people += total(part)` the outer addition must wait for the smaller call's answer. A `return` inside that smaller call resumes the waiting calculation. The earlier loop can then continue to another sibling, even though the inner function just finished."
+    ],
+    "explain": "The call `isinstance(group, str)` checks whether the current argument is text. That stopping case treats a whole name as a single person before Python can loop over its letters. Each recursive call gets its own local total and returns one count to the waiting caller. With an empty list there are no additions, so its total stays zero.",
+    "steps": [
+      [
+        "8,5-6,2-3",
+        "First outer part",
+        "total([2, [3, 1]]) calls total(2)",
+        "The outer people count rises from 0 to 2"
+      ],
+      [
+        "4-7",
+        "Inner list",
+        "total([3, 1]) calls total(3) then total(1)",
+        "The inner people count goes from 0 to 3 to 4"
+      ],
+      [
+        "6-7",
+        "Resume outer call",
+        "Add the returned 4 to the waiting 2",
+        "The outer call returns 6"
+      ],
+      [
+        "8",
+        "Display",
+        "print receives 6",
+        "Prints 6"
+      ]
+    ],
+    "fault": "What happens if the demo uses `people += total(group)` for every part of a nonempty list?",
+    "repair": "Use `people += total(part)`. Repeating the original input never reaches a smaller problem and can raise `RecursionError`.",
+    "watch": "Calling guests on the full original group again makes no progress. Give each call one smaller part.",
+    "method": "`guests(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Jo contributes one and the inner pair contributes two, totaling three."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty outer list has no people to count."
+      },
+      {
+        "channel": "Result",
+        "reason": "Kim is one guest even though the name has three letters."
+      },
+      {
+        "channel": "Result",
+        "reason": "A, B, C and D contribute four across different nesting depths."
+      },
+      {
+        "channel": "Result",
+        "reason": "Several nested lists still contain zero text values."
+      }
+    ],
+    "predictWhy": "The empty group adds zero. Work from the inner list back to the outside.",
+    "hint": "The stopping case is already there. For a list, add the results of calling guests on each smaller part.",
+    "diagnostic": "If `[\"Jo\", [\"Ana\", \"Li\"]]` counts as two, `len` saw only the outer positions. Replace the list case with a total of the counts returned for each part. Trace the nested list separately.",
+    "success": "Your function counted every guest, including names inside deeper groups.",
+    "transfer": "A folder tree uses strings as filenames and lists as folders. Count the files in `[[\"memo\"], [], [\"photo\", [\"map\", \"log\"]]]`.",
+    "answer": "`4`. The three outer folders contribute one, zero and three files.",
+    "reading": [
+      "Think Python · 5",
+      "https://allendowney.github.io/ThinkPython/chap05.html"
+    ]
+  },
+  "py-count-work": {
+    "number": 145,
+    "page": 653,
+    "topic": "Measuring how much work code performs",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "if",
+        "break",
+        "print"
+      ],
+      "chosen": [
+        "people",
+        "checks",
+        "wanted",
+        "person"
+      ]
+    },
+    "review": [
+      27,
+      29,
+      31,
+      92,
+      142
+    ],
+    "when": "Count comparisons to study how input size and order affect a search. Measure elapsed time when device speed matters.",
+    "before": [
+      "WHERE COUNTERS RESTART",
+      "Every indented statement runs again whenever its enclosing loop reaches it. Placing `checks = 0` inside the outer loop would discard the earlier searches. Placing it above both loops keeps a single count, while each new request still starts its own search."
+    ],
+    "explain": "The outer loop assigns the next request to `target`. Each inner loop begins at the start of the names list and counts one comparison for every entry examined, including the successful one. A `break` leaves that inner loop only. Across many unsuccessful requests the maximum count is the number of requests multiplied by the number of names.",
+    "steps": [
+      [
+        "1-2",
+        "Start",
+        "people = [\"A\", \"B\", \"C\"]",
+        "checks starts at 0"
+      ],
+      [
+        "3-7",
+        "Search for B",
+        "Compare A then B and break on B",
+        "checks goes from 0 to 1 to 2"
+      ],
+      [
+        "3-7",
+        "Search for C",
+        "Compare A, B, then C and break on C",
+        "checks goes from 2 to 3 to 4 to 5"
+      ],
+      [
+        "8",
+        "Display",
+        "print(checks)",
+        "Prints 5"
+      ]
+    ],
+    "fault": "Suppose `checks += 1` runs only after the equality test and its `break`. Which work goes uncounted?",
+    "repair": "Move `checks += 1` before the test. The successful comparison also takes work, even when it ends the search.",
+    "watch": "A return inside the inner loop ends the entire function. Break ends the nearest loop and lets you handle the next request.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Finding B costs two checks and finding A costs one, totaling three."
+      },
+      {
+        "channel": "Result",
+        "reason": "The first K costs one, missing X costs two, totaling three."
+      },
+      {
+        "channel": "Result",
+        "reason": "No names means zero comparisons even with a request."
+      },
+      {
+        "channel": "Result",
+        "reason": "Two missing X requests each scan both names, totaling four."
+      }
+    ],
+    "predictWhy": "Run three inner visits for each of the two outer visits.",
+    "hint": "Stop only the inner loop on a match. A duplicate name later on should cost no extra comparisons.",
+    "diagnostic": "If two requests for B and A cost six checks in a three-name list starting A, B, the starter kept scanning after each match. Increment before checking equality and exit the inner loop immediately on a match.",
+    "success": "Your count showed how much work it takes to compare every request with every name.",
+    "transfer": "Search `[\"red\", \"blue\", \"red\", \"gold\"]` from the beginning for each request in `[\"red\", \"gold\", \"pink\"]`. Count the comparisons.",
+    "answer": "`9`. The first match costs one, the last match costs four and the missing color costs four more.",
+    "reading": [
+      "Beyond the Basic Stuff · 13",
+      "https://inventwithpython.com/beyond/chapter13.html"
+    ]
+  },
+  "py-index-records": {
+    "number": 146,
+    "page": 657,
+    "topic": "Building faster lookups",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "if",
+        "not",
+        "print"
+      ],
+      "chosen": [
+        "assignments",
+        "rooms",
+        "name",
+        "room"
+      ]
+    },
+    "review": [
+      21,
+      48,
+      50,
+      55,
+      145
+    ],
+    "when": "Build an index for repeated queries or a one-pass source. A direct scan can cost less for one early match.",
+    "before": [
+      "TWO USES OF NAME",
+      "In `for name, room in assignments:` the variable `name` receives the first part of a pair. Later, `for name in requests:` assigns a request to that same local name. Earlier dictionary entries stay stored under their original key values even as the variable changes."
+    ],
+    "explain": "The first loop unpacks each pair into a key and value. Assigning an existing key normally replaces its value, so the first-record rule needs a membership check before assignment. A second loop follows the request list, which determines both output order and repeats. A dictionary's `get` returns `None` for a missing key when no fallback is supplied.",
+    "steps": [
+      [
+        "1-5",
+        "First pair",
+        "(\"Lee\", \"Oak\") with rooms empty",
+        "rooms becomes {\"Lee\": \"Oak\"}"
+      ],
+      [
+        "3-5",
+        "Second pair",
+        "(\"Kim\", \"Bay\") with Kim missing",
+        "rooms becomes {\"Lee\": \"Oak\", \"Kim\": \"Bay\"}"
+      ],
+      [
+        "3-4",
+        "Third pair",
+        "(\"Kim\", \"Park\") with Kim already present",
+        "rooms[\"Kim\"] stays \"Bay\""
+      ],
+      [
+        "6-7",
+        "Three lookups",
+        "rooms.get(name, \"Unknown\") for Kim, Jo, then Kim",
+        "Prints Bay\\nUnknown\\nBay"
+      ]
+    ],
+    "fault": "A lookup uses `if room not in rooms:` before assignment. Why can a repeated name overwrite the first room?",
+    "repair": "Check `if name not in rooms:`. A membership test examines keys, and this index uses guest names as keys.",
+    "watch": "Without the check, assigning the same key twice replaces its earlier value. Compare the two ways before deciding which record wins.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Kim keeps B from the first pair and missing Lee yields `None`."
+      },
+      {
+        "channel": "Result",
+        "reason": "One request against an empty index still produces one `None`."
+      },
+      {
+        "channel": "Result",
+        "reason": "A, K, A map to B, Z, B after one pass."
+      }
+    ],
+    "predictWhy": "A second assignment to the same key replaces the earlier value.",
+    "hint": "Only store a room when the name does not yet have one. Read each request from the finished dictionary.",
+    "diagnostic": "If Kim gets A after B was recorded first, check which line writes repeated keys. Only write for a name missing from the index. Run the build loop once before handling any requests.",
+    "success": "One lookup table answered repeated requests in their original order.",
+    "transfer": "Record the first color per code from `[(\"X\", \"red\"), (\"X\", \"blue\"), (\"Y\", \"gold\")]`. Look up `[\"Y\", \"Z\", \"X\", \"Y\"]`.",
+    "answer": "`[\"gold\", None, \"red\", \"gold\"]`. The first X survives and the missing Z retains its output position.",
+    "reading": [
+      "Beyond the Basic Stuff · 13",
+      "https://inventwithpython.com/beyond/chapter13.html"
+    ]
+  },
+  "py-single-pass": {
+    "number": 147,
+    "page": 661,
+    "topic": "Reading iterators",
+    "names": {
+      "python": [
+        "iter",
+        "print",
+        "next",
+        "list"
+      ],
+      "chosen": [
+        "items"
+      ]
+    },
+    "review": [
+      68,
+      92,
+      134,
+      146
+    ],
+    "when": "Use `next` to read a few values and leave the rest. Loop to consume the whole source.",
+    "before": [
+      "A SHARED READING POSITION",
+      "After `reader = iter([3, 6, 9])`, assigning `other = reader` gives you a second name for the same reader. Calling `next(reader)` gives three, then `next(other)` gives six. Advancing either name changes which value the other one receives next."
+    ],
+    "explain": "A list is iterable, meaning it can supply an iterator, but it has no single built-in reading position for `next` to advance. Calling `iter` on a list creates a reader. Calling `iter` on an iterator returns that same reader at its current position. A fallback to `next` applies only after exhaustion, so zero is preserved.",
+    "steps": [
+      [
+        "1-2",
+        "First request",
+        "next(items, \"Empty\") takes \"Ana\"",
+        "Prints Ana"
+      ],
+      [
+        "3",
+        "Second request",
+        "next(items, \"Empty\") takes \"Bea\"",
+        "Prints Bea"
+      ],
+      [
+        "4",
+        "Third request",
+        "next(items, \"Empty\") uses the fallback",
+        "Prints Empty"
+      ],
+      [
+        "5",
+        "Collect remainder",
+        "print(list(items)) with no names left",
+        "Prints []"
+      ]
+    ],
+    "fault": "Why can `next(iter(names))` repeated twice return Ana twice when `names` is a list?",
+    "repair": "Store `reader = iter(names)` once, then call `next(reader)` twice. Each fresh list iterator restarts at position zero.",
+    "watch": "Calling `iter` twice on a list gives two fresh starting points. Keep the iterator under one name.",
+    "method": "`next(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Read four and seven only, leaving any third iterator value available."
+      },
+      {
+        "channel": "Result",
+        "reason": "Eight is present and the missing second position needs `None`."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty list needs two separate `None` placeholders."
+      }
+    ],
+    "predictWhy": "List consumes the remaining items after the first one has been taken.",
+    "hint": "Get one iterator at the start. Use that same object twice, with a fallback each time.",
+    "diagnostic": "If a list produces a type error, obtain one iterator before either read. Use it for both requests with `None` as the fallback each time. Avoid converting the entire source to a list, which would consume the remainder.",
+    "success": "Your code took at most two items and handled an early end to the sequence.",
+    "transfer": "A stream starts as `iter([0, 5, 9])`. Read two values with `None` as fallback, then collect the remainder. What do you get?",
+    "answer": "`[0, 5]` and `[9]`. Zero was a real item and the third was untouched.",
+    "reading": [
+      "Software Design by Example · 9",
+      "https://third-bit.com/sdxpy/protocols/index.html"
+    ]
+  },
+  "py-ticket-iterator": {
+    "number": 148,
+    "page": 665,
+    "topic": "Creating custom iterators",
+    "names": {
+      "python": [
+        "class",
+        "def",
+        "__init__",
+        "__iter__",
+        "return",
+        "__next__",
+        "if",
+        "raise",
+        "StopIteration",
+        "print",
+        "next",
+        "list"
+      ],
+      "chosen": [
+        "Countdown",
+        "self",
+        "n",
+        "value",
+        "roll"
+      ],
+      "provided": [
+        "take_five"
+      ]
+    },
+    "review": [
+      84,
+      101,
+      117,
+      134,
+      147
+    ],
+    "when": "Implement an iterator class when an object manages its progress across calls. Use a generator for a simple sequence that can keep its place inside a function.",
+    "before": [
+      "RECOGNIZING THE END",
+      "A `for` loop gets an iterator, repeatedly asks it for the next value and handles `StopIteration` by ending the loop. A direct `next(roll)` has no such loop around it. Without a fallback you see the exception yourself when the roll runs out."
+    ],
+    "explain": "Python asks `__iter__` for the reader and `__next__` for each value. Returning `self` lets a later loop continue where an earlier `next` stopped. In this challenge `number` means the next unused number, so equality with `last` still permits one issue. Once that boundary is passed, every later request should raise `StopIteration`.",
+    "steps": [
+      [
+        "13-14,7-8,10-12",
+        "First request",
+        "next(roll) saves 3 and decreases self.left to 2",
+        "Prints 3"
+      ],
+      [
+        "15,5-6,10-12",
+        "Collect remainder",
+        "list(roll) uses roll itself as the iterator",
+        "It takes 2, then 1, leaving self.left at 0"
+      ],
+      [
+        "7-9",
+        "End of roll",
+        "self.left <= 0 raises StopIteration",
+        "list finishes with [2, 1]"
+      ],
+      [
+        "15",
+        "Display list",
+        "print receives [2, 1]",
+        "Prints [2, 1]"
+      ]
+    ],
+    "fault": "In the countdown demo, what breaks if the exhausted branch uses `return None`?",
+    "repair": "Restore `raise StopIteration`. Returning `None` would keep delivering items forever because a loop accepts it as data.",
+    "watch": "Returning None is another item to a for loop. Raise StopIteration to signal the end.",
+    "method": "a class, raise",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Issue one through three without restarting and stay exhausted after three."
+      },
+      {
+        "channel": "Raise",
+        "reason": "A last ticket of zero means the first request raises `StopIteration`."
+      },
+      {
+        "channel": "Result",
+        "reason": "A last ticket of one permits precisely one issue."
+      },
+      {
+        "channel": "Result",
+        "reason": "A negative limit lies below the first number, yielding no tickets."
+      }
+    ],
+    "predictWhy": "The first item has already been handed out when the list asks for what remains.",
+    "hint": "Check whether number has passed last. Save the value to return and move number forward by one before you hand it over.",
+    "diagnostic": "If the first ticket is 2, the counter advanced before you saved its old value. Capture the current number, advance the attribute, then return the captured number. Test a roll ending at one.",
+    "success": "Your iterator issued the last ticket once and then signaled the end.",
+    "transfer": "An iterator issues page numbers 4 through 6 inclusive. Read once with `next`, collect the rest with `list`, then call `next` with fallback `\"done\"`.",
+    "answer": "`4`, `[5, 6]` and `\"done\"`. Reusing the same iterator preserves its exhausted position.",
+    "reading": [
+      "Software Design by Example · 9",
+      "https://third-bit.com/sdxpy/protocols/index.html"
+    ]
+  },
+  "py-stream-totals": {
+    "number": 149,
+    "page": 671,
+    "topic": "Processing information without loading everything into memory",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "if",
+        "print",
+        "sum",
+        "list"
+      ],
+      "chosen": [
+        "numbers",
+        "positive",
+        "n"
+      ]
+    },
+    "review": [
+      31,
+      68,
+      134,
+      143,
+      147,
+      148
+    ],
+    "when": "Use a generator expression with `sum` for a final total. Keep a list to inspect or reuse individual contributions.",
+    "before": [
+      "PARENTHESES AND GENERATORS",
+      "Compare `(n * 2)` with `(n * 2 for n in data)`. The first groups one calculation and needs an existing `n`. The second includes a `for` clause that supplies successive values of `n` when the consumer asks for them."
+    ],
+    "explain": "For each pair the loop assigns its first value to `price` and its second to `count`. A trailing condition decides which pairs qualify before the expression on the left produces one number. The consumer `sum` keeps a running total starting at zero and requests values until exhaustion. A generator that has been consumed cannot deliver those values again.",
+    "steps": [
+      [
+        "1-3",
+        "First two items",
+        "sum(positive) accepts 2 and skips -3",
+        "Running total is 2"
+      ],
+      [
+        "1-3",
+        "Last two items",
+        "Accept 5 and skip 0",
+        "Running total reaches 7 and the generator ends"
+      ],
+      [
+        "3",
+        "Display sum",
+        "print receives 7",
+        "Prints 7"
+      ],
+      [
+        "4",
+        "Collect remainder",
+        "list(positive) reads the exhausted generator",
+        "Prints []"
+      ]
+    ],
+    "fault": "After `sum(positive)` the demo tries `list(positive)`. How can you keep the accepted numbers for both operations?",
+    "repair": "Build `positive = [n for n in numbers if n > 0]`. This keeps the values so summing leaves them available for another pass.",
+    "watch": "You can unpack each price and count inside a generator just as in a loop. When a generator is the only argument to sum, one pair of parentheses is enough.",
+    "method": "a generator expression, `sum(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Only three units at twenty qualify, contributing sixty."
+      },
+      {
+        "channel": "Result",
+        "reason": "One pass gives ten plus twelve, totaling twenty-two."
+      },
+      {
+        "channel": "Result",
+        "reason": "No sales leave the starting sum of zero unchanged."
+      }
+    ],
+    "predictWhy": "Keep two and three, double each, then add the results.",
+    "hint": "The part before for supplies a single contribution. Which two numbers make up that contribution?",
+    "diagnostic": "If the total is six for two units at five and four units at three, you added quantities. Make each accepted pair contribute its price multiplied by its count. Filter on the count itself.",
+    "success": "The generator contributed each sale's price times quantity to the total.",
+    "transfer": "A delivery log contains kilograms per box and box count in `[(3, 2), (5, -1), (4, 3)]`. Sum the weight for positive counts only.",
+    "answer": "`18` kilograms. The two accepted contributions are 6 and 12.",
+    "reading": [
+      "Software Design by Example · 9",
+      "https://third-bit.com/sdxpy/protocols/index.html"
+    ]
+  },
+  "py-stopwatch": {
+    "number": 150,
+    "page": 675,
+    "topic": "Measuring execution time",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "range",
+        "sum",
+        "print"
+      ],
+      "chosen": [
+        "data",
+        "start",
+        "answer",
+        "seconds"
+      ],
+      "library": [
+        "time",
+        "perf_counter"
+      ],
+      "provided": [
+        "job"
+      ]
+    },
+    "review": [
+      78,
+      142,
+      149
+    ],
+    "when": "Use an elapsed-time clock to measure a particular operation. Count operations separately when the goal is to compare how algorithms scale across inputs.",
+    "before": [
+      "WHAT THE LAB CLOCK CHECKS",
+      "The lab supplies a replacement clock so the same readings can be used on every device. It also records when the job runs. Two clock calls in a row could still produce the expected difference, which is why the order of all three events matters."
+    ],
+    "explain": "The caller passes a function as `job` so you can control when it runs. Reading `perf_counter()` before and after that call gives two values in seconds measured from the same reference point. Their difference includes time spent waiting during the job. Saving the answer lets you return it without repeating the work.",
+    "steps": [
+      [
+        "3",
+        "Start timing",
+        "data = range(1000) then start = perf_counter()",
+        "start holds the first clock reading"
+      ],
+      [
+        "4-5",
+        "Add and stop",
+        "sum(data) totals 0 through 999, then read the clock",
+        "answer is 499500 and seconds measures elapsed time"
+      ],
+      [
+        "6",
+        "Show total",
+        "print(answer)",
+        "Prints 499500"
+      ],
+      [
+        "7",
+        "Check duration",
+        "print(seconds >= 0)",
+        "Prints True"
+      ]
+    ],
+    "separate": true,
+    "fault": "A stopwatch uses `seconds = start - perf_counter()`. Why can elapsed time be negative?",
+    "repair": "Use `seconds = perf_counter() - start` after the job. Subtract the earlier reading from the later one.",
+    "watch": "If you call the job after stopping the clock, the result may be right but the time only measures two clock reads.",
+    "method": "`perf_counter(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The job returns nineteen between readings eight and eleven, taking three seconds."
+      },
+      {
+        "channel": "Result",
+        "reason": "Keep `\"Done\"` first. The clock advances from thirteen to 14.5, taking 1.5 seconds."
+      }
+    ],
+    "predictWhy": "These are sample clock readings in seconds. Subtract the earlier reading from the later one.",
+    "hint": "Look at the order of events. The job belongs after the first reading and before the second.",
+    "diagnostic": "If your elapsed number looks correct but the order check fails, look at the return line. The starter calls the job only after the second reading. Store its result between the readings and reuse that stored value.",
+    "success": "The clock readings surrounded exactly one call to the job.",
+    "transfer": "A renderer returns `\"frame\"` once. Its test clock reads 41.25 immediately before rendering and 41.75 immediately after. Give the two-item result and event order.",
+    "answer": "`[\"frame\", 0.5]` with clock, render, clock. Subtracting the earlier reading gives half a second.",
+    "reading": [
+      "Python reference · timeit",
+      "https://docs.python.org/3/library/timeit.html"
+    ]
+  },
+  "py-repeat-timing": {
+    "number": 151,
+    "page": 679,
+    "topic": "Comparing performance fairly",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "def",
+        "return",
+        "sum",
+        "range",
+        "min",
+        "print",
+        "len"
+      ],
+      "chosen": [
+        "task",
+        "times",
+        "best"
+      ],
+      "library": [
+        "timeit",
+        "repeat"
+      ],
+      "provided": [
+        "job"
+      ]
+    },
+    "review": [
+      126,
+      142,
+      150
+    ],
+    "when": "Use repeated batches to compare small, repeatable operations. For a one-time startup, measure a fresh launch each time.",
+    "before": [
+      "READING A TIMING CHECK",
+      "A clock can report slightly different numbers for identical work. In `print(len(times), best >= 0)`, the comma supplies two arguments. The comparison produces a Boolean, so you can predict the displayed count and truth value without guessing your device's speed."
+    ],
+    "explain": "In `repeat(task, repeat=3, number=10)`, the first `repeat` names the imported function. Inside the parentheses, `repeat=` names one of its settings. Python calls `task` ten times per batch and returns three durations in seconds. Dividing the shortest duration by ten estimates the time per call in that batch.",
+    "steps": [
+      [
+        "4,2-3",
+        "Measure task",
+        "repeat(task, repeat=3, number=10)",
+        "times holds three batch durations for 30 calls"
+      ],
+      [
+        "5",
+        "Estimate one call",
+        "min(times) / 10",
+        "best is nonnegative"
+      ],
+      [
+        "6",
+        "Print",
+        "len(times), best >= 0",
+        "3 True"
+      ]
+    ],
+    "fault": "The demo divides `min(times)` by 3. Why does the result misrepresent a single call?",
+    "repair": "Use `min(times) / 10`. Each duration covers ten calls. Three is the number of batches.",
+    "watch": "Timing the same generator repeatedly can be misleading if the first run used all its values. Build a fresh source inside the job.",
+    "method": "`repeat(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "The smaller sum needs three readings with four calls apiece."
+      },
+      {
+        "channel": "Result",
+        "reason": "The larger sum changes elapsed time but still produces three readings."
+      }
+    ],
+    "predictWhy": "The smallest measurement is eight. A single slash returns a decimal result.",
+    "hint": "The two settings have different jobs. How many numbers did you promise to return?",
+    "diagnostic": "Twelve calls can be grouped in two ways here. If you got four readings, your total work was right. Check which setting controls the length of the returned list.",
+    "success": "Your measurement produced three timings with four calls in each batch.",
+    "transfer": "A label printer runs five batches of eight labels. Its fastest batch takes 0.024 seconds. Find the number of calls and the fastest batch's average time per label.",
+    "answer": "40 calls and 0.003 seconds per label. Multiply for total work and divide the single batch time by eight.",
+    "reading": [
+      "Python reference · timeit",
+      "https://docs.python.org/3/library/timeit.html"
+    ]
+  },
+  "py-profile-job": {
+    "number": 152,
+    "page": 683,
+    "topic": "Profiling slow programs",
+    "names": {
+      "python": [
+        "import",
+        "def",
+        "return",
+        "for",
+        "in",
+        "range",
+        "print"
+      ],
+      "chosen": [
+        "label",
+        "n",
+        "job",
+        "watch",
+        "answer"
+      ],
+      "library": [
+        "cProfile"
+      ],
+      "provided": [
+        "job"
+      ]
+    },
+    "review": [
+      82,
+      126,
+      145,
+      151
+    ],
+    "when": "Use a profiler to find where time goes. Use a timer to compare the total duration of two completed versions.",
+    "before": [
+      "READING PROFILER COLUMNS",
+      "In a profiler's table, `ncalls` counts visits. The `tottime` column shows time spent in the function's own work. The `cumtime` column includes calls it made. Adding a parent's cumulative time to its child's would count some work twice."
+    ],
+    "explain": "Creating `watch` gives you a recorder. Recording starts when `runcall` invokes the supplied function. The calculation's result comes back from that call, while the observations stay on `watch`. A helper can dominate a run through many inexpensive visits or a few long ones.",
+    "steps": [
+      [
+        "6-7",
+        "Start recording",
+        "watch.runcall(job)",
+        "job runs under the profiler"
+      ],
+      [
+        "5,2-3",
+        "Build list",
+        "label(n) for n in range(3)",
+        "answer gets [1, 2, 3] from adding one to each n"
+      ],
+      [
+        "8",
+        "Print",
+        "answer",
+        "[1, 2, 3]"
+      ]
+    ],
+    "separate": true,
+    "fault": "Someone replaces `watch.runcall(job)` with `watch.runcall(job())`. Where did the helper visits go?",
+    "repair": "Pass `job` without parentheses. Otherwise the inner call runs before recording and supplies its answer instead of a callable.",
+    "watch": "`watch.runcall(job())` runs the job before the profiler receives it. Supply the function name itself.",
+    "method": "`runcall(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Three observed helper calls return 1, 2 and 3, totaling 6."
+      },
+      {
+        "channel": "Result",
+        "reason": "Five observed helper calls must total 15 as the workload grows."
+      }
+    ],
+    "predictWhy": "Use 0, 1 and 2 as the three inputs.",
+    "hint": "Creating the watcher is only the first step. Ask that watcher to run the job for you.",
+    "diagnostic": "If you received 6 and the report shows no helper visits, your arithmetic worked. Trace whether the recorder or your own direct call started the job. Repeat with the recorder in charge.",
+    "success": "The profiler recorded the work and the caller still received the job's result.",
+    "transfer": "A profiled scan calls a helper once per word in \"tea tea pie\". The helper returns each word's length. What call count and total length should you see?",
+    "answer": "Three helper calls and a sum of 9. Repeated words still trigger separate calls.",
+    "reading": [
+      "Software Design by Example · 15",
+      "https://third-bit.com/sdxpy/perf/index.html"
+    ]
+  },
+  "py-known-answers": {
+    "number": 153,
+    "page": 687,
+    "topic": "Caching previous results",
+    "names": {
+      "python": [
+        "from",
+        "import",
+        "def",
+        "print",
+        "return"
+      ],
+      "chosen": [
+        "price",
+        "n"
+      ],
+      "library": [
+        "functools",
+        "lru_cache"
+      ]
+    },
+    "review": [
+      107,
+      126,
+      131,
+      146,
+      152
+    ],
+    "when": "Cache a costly answer when the same arguments keep giving the same result. Recalculate when a live reading or a required side effect matters.",
+    "before": [
+      "CHOOSING A CACHE KEY",
+      "Python needs a reliable way to look up earlier arguments. It requires cache arguments to be hashable, meaning they have a stable hash value and support equality checks. An integer like 3 works. A changeable list like `[3]` would raise `TypeError` before the calculation."
+    ],
+    "explain": "The `@` line runs when Python defines the function. It binds the name to a wrapper that checks remembered answers before deciding whether to run the body. A hit refreshes that entry's place in the usage order. The example therefore prints the calculation message once and the returned price twice.",
+    "steps": [
+      [
+        "2-3",
+        "Wrap price",
+        "@lru_cache(maxsize=2)",
+        "Cache starts empty"
+      ],
+      [
+        "6,4-5",
+        "First price(2)",
+        "No saved answer for 2",
+        "Prints Calculate 2"
+      ],
+      [
+        "6",
+        "First outer print",
+        "2 * 25",
+        "Stores and prints 50"
+      ],
+      [
+        "7,2",
+        "Second price(2)",
+        "Cached answer for 2",
+        "Prints 50 without another calculation"
+      ]
+    ],
+    "fault": "The price example recalculates twice after setting `maxsize=0`. How do you restore reuse?",
+    "repair": "Set `maxsize=2` on the decorator. Zero disables storage, leaving nothing to reuse on the next request.",
+    "watch": "The decorator can skip the function body. Never rely on that body to record an event that must happen every time.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Repeating 3 must reuse 9 and register a cache hit."
+      },
+      {
+        "channel": "Result",
+        "reason": "Squaring -4 gives 16. Two later inputs test the two-entry limit."
+      },
+      {
+        "channel": "Result",
+        "reason": "Zero multiplied by itself gives zero, a valid cached answer."
+      }
+    ],
+    "predictWhy": "The first two calls fill both spaces. The last asks for an answer still in the cache.",
+    "hint": "Put the decorator on the line directly above the function and choose a maximum of two.",
+    "diagnostic": "A correct square can still fail the reuse check. Compare the hit count before and after a repeated input, then inspect the maximum size. A cache recreated inside the call forgets earlier work.",
+    "success": "The cache reused saved answers and kept within its two-answer limit.",
+    "transfer": "A two-entry image cache receives A, B, A, C, B in order. Which requests require fresh rendering, assuming an empty cache?",
+    "answer": "Requests 1, 2, 4 and 5. The second A refreshes A, so adding C drops B. The final B needs another render.",
+    "reading": [
+      "Python reference · functools",
+      "https://docs.python.org/3/library/functools.html"
+    ]
+  },
+  "py-prove-equal": {
+    "number": 154,
+    "page": 691,
+    "topic": "Verifying optimized code",
+    "names": {
+      "python": [
+        "def",
+        "return",
+        "for",
+        "in",
+        "if",
+        "print",
+        "break"
+      ],
+      "chosen": [
+        "old",
+        "n",
+        "new",
+        "number"
+      ],
+      "provided": [
+        "new",
+        "old"
+      ]
+    },
+    "review": [
+      82,
+      83,
+      126,
+      146,
+      151
+    ],
+    "when": "Compare a replacement against a trusted implementation when the behavior must stay the same. For a deliberate rule change, write new expectations for the changed cases.",
+    "before": [
+      "COMPARING RESULTS AND FUNCTIONS",
+      "In `old(number) != new(number)`, parentheses ask Python to run each version. The comparison then sees two answers. Writing `old != new` compares the function objects themselves. Two separately defined functions can be different objects while giving identical answers for every input."
+    ],
+    "explain": "Both calls receive the same current input. The comparison tests their returned values. In the example, `break` leaves the loop and execution continues at the final print. In a function, `return` also ends the function, carrying the chosen value back to its caller.",
+    "steps": [
+      [
+        "5-6,2,4",
+        "number = 0",
+        "0 * 2 and 0 + 0",
+        "0 != 0 is False"
+      ],
+      [
+        "5-6,2,4",
+        "number = 1",
+        "1 * 2 and 1 + 1",
+        "2 != 2 is False"
+      ],
+      [
+        "5-6,2,4",
+        "number = 4",
+        "4 * 2 and 4 + 4",
+        "8 != 8 is False"
+      ],
+      [
+        "9",
+        "After loop",
+        "print(\"Checked\")",
+        "Checked"
+      ]
+    ],
+    "fault": "A comparison prints every mismatch after someone removes `break`. How do you keep just the first report and the final \"Checked\" line?",
+    "repair": "Restore `break` inside the mismatch branch. It exits the loop and allows the following print to run.",
+    "watch": "The number zero is a valid failing input. Use `is None` to distinguish no failure from a failure on zero.",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "Doubling and squaring first disagree at 3 after agreeing at 2."
+      },
+      {
+        "channel": "Result",
+        "reason": "Doubling and adding each number to itself agree on both inputs.",
+        "situation": "Compare doubling with adding a number to itself."
+      },
+      {
+        "channel": "Result",
+        "reason": "The very first mismatch is 0, a legitimate input to return.",
+        "situation": "Compare identity with adding one."
+      },
+      {
+        "channel": "Result",
+        "reason": "An empty list provides no evidence of disagreement, so return `None`."
+      }
+    ],
+    "predictWhy": "Stop at the first disagreement between doubling and squaring.",
+    "hint": "Call both functions with one example at a time. Return the input that exposed a disagreement.",
+    "diagnostic": "A match on the first example settles only that example. If the second result differs and you still get `None`, trace where your no-difference path exits. Try a mismatch at zero, too.",
+    "success": "Your check found the first input where the two rules disagreed.",
+    "transfer": "A bakery compares `n + 2` with `n * 2` on inputs 2, 0, 4. Which input should the comparison report?",
+    "answer": "0. Both give 4 at input 2. At zero they produce 2 and 0. The later mismatch does not replace the first one.",
+    "reading": [
+      "Foundations of Python Programming · 18",
+      "https://runestone.academy/ns/books/published/fopp/TestCases/toctree.html"
+    ]
+  },
+  "py-fast-search": {
+    "number": 155,
+    "page": 695,
+    "topic": "Project",
+    "names": {
+      "python": [
+        "for",
+        "in",
+        "enumerate",
+        "if",
+        "not",
+        "print"
+      ],
+      "chosen": [
+        "names",
+        "places",
+        "position",
+        "name",
+        "wanted"
+      ]
+    },
+    "review": [
+      126,
+      145,
+      146,
+      147,
+      150,
+      152,
+      154
+    ],
+    "when": "Build an index when many requests search the same records. One quick scan may cost less for a single request and a tiny input.",
+    "before": [
+      "MISSING KEYS AND ZERO",
+      "When Python evaluates `places.get(\"Bo\")`, the dictionary can return position 0. A missing name gives `None` by default. Both values fail a simple truth test. Use key membership to decide whether a name already has a position, even when that position is zero."
+    ],
+    "explain": "A dictionary stores one value per key. A later assignment to that key replaces its value, so check whether the key is already present before storing. Read requests separately to preserve their order and repetitions. For timing, capture the clock immediately before and after the same single call whose answer you keep.",
+    "steps": [
+      [
+        "1-5",
+        "First two visits",
+        "(0, \"Bo\"), (1, \"Kim\")",
+        "places holds Bo at 0 and Kim at 1"
+      ],
+      [
+        "3-4",
+        "Third visit",
+        "(2, \"Bo\")",
+        "\"Bo\" already exists, so its position stays 0"
+      ],
+      [
+        "6-7",
+        "First lookup",
+        "places.get(\"Bo\")",
+        "Prints 0"
+      ],
+      [
+        "6-7",
+        "Second lookup",
+        "places.get(\"Jo\")",
+        "Prints None"
+      ]
+    ],
+    "fault": "A simplified index uses `places[name] = position` on every visit. Which position will Bo get, and how do you fix it?",
+    "repair": "Bo gets 2. Guard the assignment with `if name not in places:` so the first position, 0, survives.",
+    "watch": "The timer and the record count answer different questions. One measures time on this device. The other shows how much repeated reading you removed.",
+    "method": "`perf_counter(…)`",
+    "cases": [
+      {
+        "channel": "Result",
+        "reason": "B comes first, A keeps 2, and missing X gives `None`.",
+        "situation": "The reference keeps the first match."
+      },
+      {
+        "channel": "Result",
+        "reason": "Two requests against no records still require two missing answers."
+      },
+      {
+        "channel": "Result",
+        "reason": "Kim appears twice, so Sky must appear in both corresponding positions."
+      },
+      {
+        "channel": "Result",
+        "reason": "An existing record alone produces no answers without requests."
+      }
+    ],
+    "predictWhy": "The second pair does not replace the first entry.",
+    "hint": "Use a dictionary for the records and a separate result for the requests. Put a clock reading on either side of the job call.",
+    "diagnostic": "If the duplicate returns 5 instead of 2, inspect the second assignment for A. If answers agree but visits are high, locate the loop that rereads the source for every request.",
+    "success": "The faster lookup preserved the first match and the answers of the original search.",
+    "transfer": "A library lists books as `[(\"X\", 0), (\"Y\", 4), (\"X\", 8)]`. Find the first shelf for Y, X, Q and X in order. How many source rows need indexing?",
+    "answer": "The answers are `[4, 0, None, 0]` after three source visits. Zero is a valid shelf and the first X retains it.",
+    "reading": [
+      "Foundations of Python Programming · 18",
+      "https://runestone.academy/ns/books/published/fopp/TestCases/toctree.html"
+    ]
+  }
+}
