@@ -1,4 +1,6 @@
-# StackUversity course map
+# Archived StackUversity course map
+
+The active path is [Python](PYTHON.md). This map describes the earlier multi-tool course under **Profile and progress → Archived courses**.
 
 Lessons [1–24](course/basics.ts) introduce Python. At 25, students turn a single list lookup into a loop. They see each line explained, change the example in practice, predict a different loop’s output, then repair a program that repeats the first item. The tests vary the list, including an empty list and repeated items.
 

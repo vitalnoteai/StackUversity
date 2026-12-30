@@ -2,7 +2,18 @@
 
 This repository contains the independent Cloudflare edition. Read OPERATIONS.md before a release. Public source and enrollment are separate. Production credentials, email addresses and learner records stay outside Git.
 
-## Maintaining the practical curriculum
+## Maintaining the Python course
+
+[PYTHON.md](PYTHON.md) is the active map. The signed-in entry is `app/python-course.tsx`. The first 24 IDs, progress keys and lesson markup come from `course/basics.ts`. Every lesson uses the same `Play`, `Beginner`, `Journey` and `EditCheck` flow. Keep the four rendered states covered by the original screen fingerprints and `tests/python-path.mjs`.
+
+1. Start with one human problem. State the reason before the worked example. Explain its parts, give an everyday comparison and change one thing. Write a fresh prediction and a task that needs only what has been taught. Check real behavior with different inputs and specific failures. Use `needs` for earlier lessons, `carry` or `from` for editable copies and `context` for reference files.
+2. Edit the appropriate unit in `course/python`. Keep the lesson key and extra file order stable because they identify saved work. Store independent example submissions under `tests/python` only. Run `npm run python:map`, `npm run test:python` and then `npm run verify`.
+3. Python runs in a fresh on-device worker. The host sends only the exercise, supplied files and relevant saved work. Practice reads and writes small UTF-8 files in a temporary directory, then saves a validated result. Errors, cancellation, bad files and incomplete output must preserve the previous folder. Practice data is separate from passed submissions. Use invented data and never run learner code in the Worker handling accounts.
+4. `course/python/wheel.ts` builds a small pure Python wheel locally. The installer checks each member and the RECORD list, unpacks to a fresh site-packages directory and verifies the import location. Only the supplied modules and standard library are supported. Never fetch packages in the exercise runtime. Versions live as separate account progress records. Exported wheels also work with standard pip. The optional public TestPyPI guide does not upload anything.
+5. The app project begins with a confirmed plan, working examples and a blank Python file. `course/python/project.ts` checks replies, state, errors and the learner’s tests against broken rules. It checks the presence of concrete details in the guide. Clarity and usefulness require a reader. `app/python-app.tsx` runs the installed package and saves only successful submissions. A week after lesson 143, a final change must preserve the earlier examples. The delay uses progress timestamps and the device clock. The delay supports practice. It does not provide independent certification.
+6. On a phone-sized test profile, finish 24, start 25, fail and retry, reload, and compare the next task with the previous pass. Open an archived course and return. Check the small editor with the keyboard open, rotation, a line jump, a pending reset and a stopped run. Transfer a source ZIP out and back. Verify the install after reloading, then check both sides of the seven-day boundary with a test clock. Confirm preview leaves the saved file intact. Test physical devices separately when available.
+
+## Earlier multi-tool curriculum
 
 The default campus in `app/trail.tsx` uses `course/practical/index.ts`. Levels 1–24 come from `course/basics.ts` and continue to render through the original player. The previous path is available from `app/electives.tsx`. Preserve existing IDs, passes, earlier XP and saved drafts.
 

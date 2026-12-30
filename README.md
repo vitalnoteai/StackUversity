@@ -1,22 +1,22 @@
 # StackUversity
 
-Learn software and AI engineering through ten projects. The [course map](CURRICULUM.md) lists all 65 tools and technologies, their lessons, the challenges and the skills each challenge builds on.
+[Learn Python](PYTHON.md) by writing real programs on your phone or computer. The active course has 144 lessons. The original 24 teach the basics. Lesson 25 starts with the calculation you just fixed and puts it to work on two different shifts.
 
 ## Where to begin
 
-Choose **Continue quest** for the first unfinished level. The first 24 Python lessons retain their original screens, progress and drafts. Level 25 starts with a loop over a list of tasks. Levels 25–283 include 249 lessons and ten projects.
+Choose **Continue lesson** to return to the first unfinished lesson. Every lesson has the same three steps.
 
-1. **Learn** starts with a plain-language explanation directly under the goal. Then explore the parts of a worked example and compare what happens when one thing changes.
-2. **Practice** in a separate workspace. Run or try the example, change it, inspect the result and reset at any time. From level 25, the opening explanation stays visible above practice and challenges.
-3. **Challenge** yourself to predict a fresh result, then make and test a change. Open **Review earlier lessons** for a refresher without leaving the editor.
+1. **Learn** what the idea means, when someone would use it and why. Tap through an example and compare two versions.
+2. **Practice** in an ungraded editor. Run the example, change one thing and check what happened. From lesson 49 each practice folder can keep and transfer files.
+3. **Challenge** yourself to predict the output, then edit or write a program. Choose **Run tests** to check your work against different cases. Use a hint, fix one problem and try again.
 
-Search **Skills** to preview future lessons and download a practice package. Previews earn no credit. **Practice** schedules reviews. **Portfolio** keeps the source and a runnable download of each passed project. **Electives & earlier work** preserves the previous program and Studio, including existing records. Earlier post-introduction passes do not skip the new challenges.
+**Lessons** finds a topic by name or number. **Practice** schedules reviews. **Mastery** tracks what you can do at the end of each section. **Projects** keeps your programs and private packages. Your final app uses your own idea, with a separate confirmation before you commit to it. A week after the first release, come back to make a change and check that earlier work still holds up.
 
-Code runs locally. Tool simulations, service adapters, payment events and AI responses use training data. Optional fieldwork includes setup instructions, starter files and self-checks. Course scores show practice progress and do not certify work on a live system.
+The [earlier curriculum](CURRICULUM.md) and its saved work remain available through **Profile and progress → Archived courses**. The first 24 lessons share their existing progress. Old post-introduction credits remain in the archive.
 
 ## Run and test
 
-Use a current Node 24 release, npm and Python 3.12 on Linux. Install with `npm ci`. Run `npm run prepare:lab` followed by `npm run test:practical` for the new course checks. For a complete release check run `npm run verify` from the repository root. The checks build the browser app, exercise D1 and the Worker locally, render and test the interface, execute course fixtures, check registration and session rules, package a dry run and test the HTTP boundary. The simulated identity and OAuth providers exist only in the tests. Production requires real credentials.
+Use Node 24 and npm. The full release workflow also uses Python 3.12 on Linux. Run `npm ci`, `npm run prepare:lab` and `npm run test:python` for the active course. Run `npm run verify` to build and test the whole application, archives, local database, Worker, login and sync. Verification performs a dry run of packaging. See [the maintenance guide](HANDOFF.md) for curriculum changes and phone checks.
 
 Use `npm run dev` with a separate test identity project configured through an untracked `.dev.vars`. Without account configuration the app stays closed. The local database lives under `.wrangler`. Never copy it into production. The synthetic case studies do not require clinical or customer data.
 
