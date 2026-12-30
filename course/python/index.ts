@@ -5,8 +5,9 @@ import { seating } from "./seating.ts";
 import { orders } from "./orders.ts";
 import { files } from "./files.ts";
 import { testing } from "./testing.ts";
+import { design } from "./design.ts";
 
-export const units: Unit[] = [seating, orders, files, testing];
+export const units: Unit[] = [seating, orders, files, testing, design];
 
 // The first 24 and every later lesson use the same Primer and player.
 // Additional information only describes the work the real Python lab checks.
