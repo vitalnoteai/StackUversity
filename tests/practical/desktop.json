@@ -1,0 +1,105 @@
+{
+  "windows-name": [
+    "run.py",
+    "Shown"
+  ],
+  "windows-rename": [
+    "daily.py.txt",
+    "weekly.py"
+  ],
+  "mac-path": [
+    "Sam",
+    "Downloads",
+    "reports"
+  ],
+  "mac-terminal": [
+    "/Users/Ari/work",
+    "At selection",
+    "pwd"
+  ],
+  "terminal-ls": [
+    "/work/test",
+    "ls"
+  ],
+  "terminal-cd": [
+    "cd drafts",
+    "ls"
+  ],
+  "vscode-save": [
+    "report.py",
+    "Weekly",
+    "Save"
+  ],
+  "vscode-debug": [
+    "0",
+    "2",
+    "Step Over"
+  ],
+  "linux-permissions": [
+    "run.sh",
+    "ls -l run.sh"
+  ],
+  "linux-mode": [
+    "check.sh",
+    "chmod u+x check.sh"
+  ],
+  "bash-path": [
+    "cat",
+    "\"weekly plan.txt\""
+  ],
+  "bash-pipe": [
+    "cat next.txt",
+    "| wc -l"
+  ],
+  "ps-read": [
+    "Get-Content",
+    "\"open list.txt\""
+  ],
+  "ps-lines": [
+    "Get-Content notes.txt",
+    "| Measure-Object -Line"
+  ],
+  "venv-create": [
+    "report",
+    "python -m venv weekly"
+  ],
+  "venv-use": [
+    "PowerShell",
+    ".\\.venv\\Scripts\\Activate.ps1",
+    "sys.executable"
+  ],
+  "pip-add": [
+    "report",
+    "python -m pip install totals"
+  ],
+  "pip-show": [
+    "report",
+    "python -m pip show totals"
+  ],
+  "pytest-command": [
+    "report",
+    "python -m pytest test_weekly.py"
+  ],
+  "git-stage": [
+    "No files staged",
+    "git add report.py\ngit status"
+  ],
+  "git-commit": [
+    "No files staged",
+    "git add report.py\ngit commit -m \"Fix report\"\ngit status"
+  ],
+  "git-branch": [
+    "Staged report",
+    "git switch -c weekly-fix\ngit commit -m \"Update weekly count\""
+  ],
+  "github-pr": [
+    "main",
+    "weekly-fix",
+    "Create pull request"
+  ],
+  "github-revise": [
+    "weekly-fix",
+    "Add empty-input test",
+    "Run checks"
+  ]
+}

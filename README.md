@@ -1,24 +1,22 @@
 # StackUversity
 
-A project-based software and AI engineering course. Start with a Python interpreter, develop a dispatch system called Harbor and use it in later engineering and research assignments. The 24 subjects share a single ordered path, 28 projects and capstones, and a private progress log.
-
-The curriculum and grading fixtures in this repository are public. Treat scores as practice evidence. Independent evaluation of professional work and original research requires people.
+Learn software and AI engineering through ten projects. The [course map](CURRICULUM.md) lists all 65 tools and technologies, their lessons, the challenges and the skills each challenge builds on.
 
 ## Where to begin
 
-Choose **Continue** to open the first unfinished level. The opening three chapters cover Python grammar in 24 short lessons. Tap any highlighted part, compare versions, try the program and pass both the short answer and the code edit. The editor can show spaces, indent a whole line and repair curly quotes. The Python grammar guide remains available while coding. After an update, new requirements can appear before previously completed work. Existing credit and saved drafts remain in place.
+Choose **Continue quest** for the first unfinished level. The first 24 Python lessons retain their original screens, progress and drafts. Level 25 starts with a loop over a list of tasks. The next 249 lessons and ten projects bring the total to 283 checkpoints.
 
-Every course lesson uses the same three steps.
+1. **Learn** how the parts of a worked example fit together. Compare what happens when one thing changes.
+2. **Practice** in a separate workspace. Run or try the example, change it, inspect the result and reset at any time.
+3. **Challenge** yourself to predict a fresh result, then make and test a change. Open **Review earlier lessons** for a refresher without leaving the editor.
 
-- **Learn** lets you explore a worked example and select its parts.
-- **Practice** keeps the original sandbox for the first 24 lessons. From lesson 25 onward, try a different problem using the same skill and answer format as the challenge. Practice drafts are separate and earn no XP. Look here for the lesson example, related tools, setup help and project context.
-- **Challenge** opens the original assessment or workspace. In an applied tool lesson, use **Guided checks**, **Apply** and **Review** here to continue work or submit evidence.
+Search **Skills** to preview future lessons and download a practice package. Previews earn no credit. **Practice** schedules reviews. **Portfolio** keeps the source and a runnable download of each passed project. **Electives & earlier work** preserves the previous program and Studio, including existing records. Earlier post-introduction passes do not skip the new challenges.
 
-The practice queue on the home screen is for scheduled reviews. Studio and the skill index remain available for independent work.
+Code runs locally. Tool simulations, service adapters, payment events and AI responses use training data. Optional fieldwork includes setup instructions, starter files and self-checks. Course scores show practice progress and do not certify work on a live system.
 
 ## Run and test
 
-Use a current Node 24 release, npm and Python 3.12 on Linux. Install with `npm ci`. Run `npm run verify` from the repository root. The checks build the browser app, exercise D1 and the Worker locally, render and test the interface, execute course fixtures, check registration and session rules, package a dry run and test the HTTP boundary. The simulated identity and OAuth providers exist only in the tests. Production requires real credentials.
+Use a current Node 24 release, npm and Python 3.12 on Linux. Install with `npm ci`. Run `npm run prepare:lab` followed by `npm run test:practical` for the new course checks. For a complete release check run `npm run verify` from the repository root. The checks build the browser app, exercise D1 and the Worker locally, render and test the interface, execute course fixtures, check registration and session rules, package a dry run and test the HTTP boundary. The simulated identity and OAuth providers exist only in the tests. Production requires real credentials.
 
 Use `npm run dev` with a separate test identity project configured through an untracked `.dev.vars`. Without account configuration the app stays closed. The local database lives under `.wrangler`. Never copy it into production. The synthetic case studies do not require clinical or customer data.
 

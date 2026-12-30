@@ -1,0 +1,45 @@
+{
+  "s3-put": "async function save(team,csv){\n await s3.send(new PutObjectCommand({Bucket:\"reports-lab\",Key:team+\"/usage.csv\",Body:csv}));\n}",
+  "s3-get": "async function verify(team,expected){\n const response=await s3.send(new GetObjectCommand({Bucket:\"reports-lab\",Key:team+\"/usage.csv\"}));\n return (await response.Body.transformToString())===expected;\n}",
+  "azure-setting": [
+    "staging",
+    "west-2",
+    "Keep with slot",
+    "Save and restart"
+  ],
+  "azure-config": "function publicInfo(env){\n return {version:env.RELEASE_LABEL || \"unset\"};\n}",
+  "cloud-run": [
+    "reports",
+    "r2",
+    "reports"
+  ],
+  "cloud-recover": [
+    "reports · r3 · missing template",
+    "reports",
+    "r2",
+    "100%"
+  ],
+  "dns-name": [
+    "CNAME",
+    "staging",
+    "ui.apps.test",
+    "staging.example.test"
+  ],
+  "https-probe": [
+    "https://staging.example.test/health",
+    "staging.example.test",
+    "Billing"
+  ],
+  "worker-route": "async function handle(request){\n const path = new URL(request.url).pathname;\n if(path===\"/health\")return new Response(\"Billing\");\n return new Response(\"missing\",{status:404});\n}",
+  "kube-scale": [
+    "kubectl scale deployment/reports --replicas=4",
+    "After readiness checks"
+  ],
+  "kube-rollout": [
+    "reports · v3 · missing template",
+    "kubectl rollout undo deployment/reports",
+    "kubectl rollout status deployment/reports"
+  ],
+  "release-alert": "function shouldRecover(logs,release){\n return logs.filter(r=>r.release===release&&r.status>=500&&r.status<600).length>=3;\n}",
+  "build-plans": "function App(){\n  const [id,pick]=React.useState(\"Pine\");\n  const [role,asRole]=React.useState(\"admin\");\n  const [day,setDay]=React.useState(29);\n  const [release,deploy]=React.useState(\"v3\");\n  const [teams,setTeams]=React.useState({\n    Pine:{plan:\"Free\",used:4,limit:10,cancelAtEnd:false,endDay:30},\n    Lake:{plan:\"Free\",used:2,limit:8,cancelAtEnd:false,endDay:30}\n  });\n  const team=teams[id];\n  const access=team.cancelAtEnd && day>=team.endDay?\"Free\":team.plan;\n  function upgrade(){\n    if(role===\"admin\")setTeams({...teams,[id]:{...team,plan:\"Pro\",cancelAtEnd:false}});\n  }\n  function cancel(){\n    if(role===\"admin\"&&access===\"Pro\")setTeams({...teams,[id]:{...team,cancelAtEnd:true}});\n  }\n  function restore(){\n    if(role===\"admin\")deploy(\"v2\");\n  }\n  return <div>\n    <label>Team <select id=\"team\" value={id} onChange={e=>pick(e.target.value)}>\n      <option>Pine</option><option>Lake</option></select></label>\n    <label>Role <select id=\"role\" value={role} onChange={e=>asRole(e.target.value)}>\n      <option>admin</option><option>member</option></select></label>\n    <label>{id} {team.used}/{team.limit}\n      <meter min=\"0\" max={team.limit} value={team.used}/></label>\n    <button id=\"upgrade\" onClick={upgrade}>Confirm test upgrade</button>\n    <button id=\"cancel\" onClick={cancel}>Cancel renewal</button>\n    <button id=\"next\" onClick={()=>setDay(day+1)}>Day {day} · Advance</button>\n    <output>{access} / {access===\"Pro\"?\"Export\":\"Locked\"}</output>\n    <p id=\"renew\">{team.cancelAtEnd?\"Ending\":\"Current\"}</p>\n    <p id=\"log\">{release===\"v3\"?\"v3 · 503, 500, 503 · template missing\":\"v2 · 200 · report ready\"}</p>\n    <button id=\"undo\" onClick={restore}>Restore healthy release</button>\n  </div>;\n}"
+}

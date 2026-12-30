@@ -1,0 +1,17 @@
+{
+  "ws-send": "function submit(text){\n  if(socket.readyState!==WebSocket.OPEN || !text.trim())return;\n  socket.send(text.trim());\n}",
+  "ws-receive": "socket.onmessage = event => {\n  received.push(event.data);\n};",
+  "ws-json": "socket.onmessage = event => {\n  const m = JSON.parse(event.data);\n  received.push(m.id);\n};",
+  "ws-once": "const seen = new Set();\nsocket.onmessage = event => {\n  const m=JSON.parse(event.data);\n  if(seen.has(m.id))return;\n  seen.add(m.id);\n  received.push(m.text);\n};",
+  "room-member": "function history(room,user){\n  if (!room.members.includes(user))return [];\n  return room.messages;\n}",
+  "mongo-store": "async function record(room,seq,text){\n  await messages.insertOne({room,seq,text});\n}",
+  "mongo-find": "async function history(room){\n  return await messages.find({room}).sort({seq:1}).toArray();\n}",
+  "mongo-page": "async function older(room,before){\n  return await messages.find({room,seq:{$lt:before}}).sort({seq:-1}).limit(2).toArray();\n}",
+  "fire-save": "async function setMuted(value){\n const ref=doc(db,\"prefs\",current);\n await updateDoc(ref,{muted:value});\n}",
+  "fire-read": "async function alertsOn(){\n const snapshot=await getDoc(doc(db,\"prefs\",current));\n return !snapshot.data().muted;\n}",
+  "push-choice": [
+    "Alerts on",
+    "denied",
+    "Keep unread badge"
+  ]
+}

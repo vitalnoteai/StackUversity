@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Message practice</title>
+<label>Message <input maxlength="100"></label>
+<button disabled>Send</button>
+<ol></ol>
+<script>
+  const ws = new WebSocket("ws://127.0.0.1:8768");
+  const button = document.querySelector("button");
+  const field = document.querySelector("input");
+  const seen = new Set();
+  ws.onopen = () => { button.disabled = false; };
+  button.onclick = () => {
+    if (field.value.trim()) ws.send(field.value.trim());
+    field.value = "";
+  };
+  ws.onmessage = event => {
+    const row = JSON.parse(event.data);
+    // Skip a previously seen ID and remember each new one.
+    const item = document.createElement("li");
+    item.textContent = row.id + " " + row.text;
+    document.querySelector("ol").append(item);
+  };
+</script>

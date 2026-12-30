@@ -1,0 +1,10 @@
+<label>Task <input></label>
+<button>Add</button>
+<ul></ul>
+<script>
+  document.querySelector("button").addEventListener("click", () => {
+    const item = document.createElement("li");
+    item.textContent = document.querySelector("input").value;
+    document.querySelector("ul").append(item);
+  });
+</script>

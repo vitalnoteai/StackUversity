@@ -1,0 +1,775 @@
+{
+  "python": {
+    "requires": "Python 3 and a text editor",
+    "files": [
+      "report.py"
+    ],
+    "steps": [
+      "Open report.py. Predict all four lines before running python report.py. On macOS or Linux use python3 if needed.",
+      "Keep the heading. Change the loop body so it prints the current task at each visit. Run it again.",
+      "Try [], [\"Ship\"] and [\"Plan\", \"Book\", \"Plan\"] as the list. An empty list leaves just the heading. Check the other outputs against the items in order."
+    ]
+  },
+  "vscode": {
+    "requires": "A folder you can open in VS Code",
+    "files": [
+      "report.py",
+      "demo.py"
+    ],
+    "steps": [
+      "Open the extracted folder in VS Code. Use Explorer to compare report.py with demo.py. Check the path in each tab.",
+      "Change only the heading in report.py from Daily to Weekly. Save the file and close both tabs.",
+      "Reopen both scripts from Explorer. The headings should now be Weekly and Sample. With a Python debugger available, pause on the print inside the loop and step to see task change."
+    ]
+  },
+  "terminal": {
+    "requires": "A terminal opened in the extracted folder",
+    "files": [
+      "first/demo.py",
+      "second/weekly.py"
+    ],
+    "steps": [
+      "Use pwd to print your current folder in Bash or zsh. In PowerShell, use Get-Location.",
+      "List the two projects with ls or Get-ChildItem. Enter the second using cd second or Set-Location second.",
+      "Print the path and list again. Verify that weekly.py is present and demo.py is absent. Move back up with cd .. or Set-Location .. and check the parent path."
+    ]
+  },
+  "windows": {
+    "requires": "File Explorer on Windows",
+    "files": [
+      "weekly.py.txt"
+    ],
+    "steps": [
+      "Extract the folder. In File Explorer, enable file name extensions under View. Open weekly.py.txt in a text editor and read the one line.",
+      "Close the editor. Rename only this training file to weekly.py. Check for a repeated extension before confirming.",
+      "Check Properties and reopen with the same editor. It should still display the original print instruction. Renaming a file alone does not change its contents."
+    ]
+  },
+  "powershell": {
+    "requires": "PowerShell in the extracted folder",
+    "files": [
+      "notes.txt",
+      "today.txt"
+    ],
+    "steps": [
+      "Read today.txt with Get-Content .\\today.txt and count its lines yourself.",
+      "Run Get-Content .\\today.txt | Measure-Object -Line and compare the Lines value with your count.",
+      "Change only the path to notes.txt. Confirm that the first count was two and the second is four. Add a fifth line and repeat."
+    ]
+  },
+  "linux": {
+    "requires": "A Linux shell in a writable practice folder",
+    "files": [
+      "run.sh",
+      "check.sh"
+    ],
+    "steps": [
+      "Run ls -l run.sh check.sh and cat check.sh. Record the owner, group and other permissions separately.",
+      "Use chmod u+x check.sh. Read its long listing again and compare it with run.sh.",
+      "Run ./check.sh to see Checked. Make sure only the owner execute bit on check.sh was added. If the training file already had it, remove it first on this copy with chmod u-x check.sh."
+    ]
+  },
+  "bash": {
+    "requires": "Bash in the extracted folder",
+    "files": [
+      "weekly plan.txt",
+      "weekly"
+    ],
+    "steps": [
+      "Read the two names using ls. Predict how many arguments the unquoted name weekly plan.txt would become.",
+      "Try cat \"weekly plan.txt\" so Bash treats the spaces as part of one name. Check that the wrong file was never printed.",
+      "Repeat using cat weekly\\ plan.txt. Compare both outputs and pipe one of them to wc -l to count the two newline-terminated lines."
+    ]
+  },
+  "mac": {
+    "requires": "Finder and Terminal on macOS",
+    "files": [
+      "first/demo.py",
+      "second/weekly.py"
+    ],
+    "steps": [
+      "Extract the practice folder. In Finder, locate its first and second folders. Open second and identify weekly.py.",
+      "Type cd followed by a space in Terminal. Drag the second folder from Finder onto the terminal window to insert its full path. Press Return.",
+      "Run pwd and ls. Check the path ends in second and the file is weekly.py. Move up one folder and repeat for first."
+    ]
+  },
+  "venv": {
+    "requires": "Python 3 with venv installed",
+    "files": [
+      "check.py"
+    ],
+    "steps": [
+      "Run python check.py in a new shell. Substitute python3 on systems that use that name.",
+      "Run python -m venv .venv here. From Bash or zsh run source .venv/bin/activate. In PowerShell use .\\.venv\\Scripts\\Activate.ps1 if already permitted.",
+      "Run python check.py again. Look for the .venv path and Isolated. Close the shell and repeat in a fresh one. You can also run .venv/bin/python check.py or .\\.venv\\Scripts\\python.exe check.py directly."
+    ]
+  },
+  "pip": {
+    "requires": "A fresh virtual environment with pip and setuptools available",
+    "files": [
+      "totals/pyproject.toml",
+      "totals/totals.py",
+      "inspect_helper.py",
+      "check.py"
+    ],
+    "steps": [
+      "Activate a clean .venv and run python check.py. Only proceed in the isolated environment. Read the distribution name and version in totals/pyproject.toml.",
+      "Run python -m pip install ./totals to install the included helper. The local path matters. pip may fetch build dependencies.",
+      "Run python -m pip show training-totals and python inspect_helper.py. Check version 1.2.0 and count 2. From another clean environment, verify the package is absent."
+    ]
+  },
+  "pytest": {
+    "requires": "An activated Python virtual environment with pytest",
+    "files": [
+      "tasks.py",
+      "test_tasks.py"
+    ],
+    "steps": [
+      "Read both files. Run python -m pytest -q in the folder. The existing example covers just one unfinished task.",
+      "In test_tasks.py add a separate function named test_all_done. Assert that two \"done\" values yield zero. Run both tests.",
+      "Temporarily replace the return expression in tasks.py with len(states). Confirm that only the new check fails. Restore the working expression and rerun."
+    ]
+  },
+  "git": {
+    "requires": "Git with a local author identity in a standalone training folder",
+    "files": [
+      "report.py",
+      "notes.md"
+    ],
+    "steps": [
+      "Extract outside any existing repository. Run git init -b main, then git add report.py and git commit -m \"Add daily report\" to establish the starting point.",
+      "Run git switch -c weekly-fix. Fix the repeated first task in report.py and edit notes.md. Inspect git status --short.",
+      "Stage only report.py. Read git diff --staged and commit with git commit -m \"Print each task\". Inspect git show --stat and git status --short. Your note should still be untracked."
+    ]
+  },
+  "github": {
+    "requires": "A private practice repository you control with report.py on main",
+    "files": [
+      "report.py",
+      "review.md"
+    ],
+    "steps": [
+      "Use a disposable private repository containing the unchanged report.py on main. Create a weekly-fix branch. On that branch, repair the repeated first task.",
+      "Check empty and repeated tasks. Commit only report.py. Push only your practice branch to that private repository if you have permission.",
+      "Open a draft comparison with main as base and weekly-fix as head. Use review.md as a template for the description and inspect Files changed. Save a draft pull request only in your own practice repository. Leave main unchanged."
+    ]
+  },
+  "figma": {
+    "requires": "A private design draft in Figma",
+    "files": [
+      "design.txt"
+    ],
+    "steps": [
+      "Create a phone frame. Use the labels and spacing in design.txt to make two cards. Choose vertical auto layout for the list.",
+      "Make a text layer in an auto-layout frame with eight pixels of padding. Create a component from it. Place an instance on each card and change the instance text to match the design.",
+      "Increase the main tag padding to sixteen. Confirm that both instances update, retain their separate text and stay within the card. Test a longer label."
+    ]
+  },
+  "html": {
+    "requires": "A browser and a text editor",
+    "files": [
+      "portfolio.html"
+    ],
+    "steps": [
+      "Open portfolio.html in both tools. Find the section with id work. Use Tab to note the controls the page currently offers.",
+      "Replace the comment above the introductory paragraph with a link labeled Projects. Use the section ID after a # for its destination.",
+      "Reload. Move to the link using only Tab and press Enter. Check the URL ends in #work and the destination is the Projects section. Shift plus Tab should move backward."
+    ]
+  },
+  "css": {
+    "requires": "A browser with responsive view and a text editor",
+    "files": [
+      "portfolio.html"
+    ],
+    "steps": [
+      "Open portfolio.html. Confirm the project cards start in a single column. Locate the .tiles declaration in the style block.",
+      "Add a min-width media rule for 800px. Inside it, override just grid-template-columns for .tiles to give both columns equal shares.",
+      "Use responsive view to compare widths of 799, 800 and 1000 CSS pixels. Check the computed grid and watch both the cards and the page edges when you lengthen a title."
+    ]
+  },
+  "devtools": {
+    "requires": "Chrome and a text editor",
+    "files": [
+      "inspect.html",
+      "site.css"
+    ],
+    "steps": [
+      "Open inspect.html. Open Elements and expand main. Identify the Projects link in the document even though the page appears to skip it.",
+      "In Styles, turn off the declaration hiding it. Note the file and selector. Reload once to see why a temporary change disappears.",
+      "Edit the responsible rule in site.css, save, and reload. Verify the link is visible, receives keyboard focus and still works after another reload."
+    ]
+  },
+  "js": {
+    "requires": "A browser and a text editor",
+    "files": [
+      "portfolio.html"
+    ],
+    "steps": [
+      "Find the contact button, the status paragraph and confirmContact in portfolio.html. Click both buttons to see the initial behavior.",
+      "Use document.querySelector to find #status. Change its text in the function and use addEventListener on the #contact button to call the function on a click.",
+      "Save and reload. Ready should remain after More work. Contact should display Available. Repeat with the keyboard and check the console for errors."
+    ]
+  },
+  "vercel": {
+    "requires": "An authorized private preview project with no production connection",
+    "files": [
+      "index.html"
+    ],
+    "steps": [
+      "Compare the title and heading of a reference page with the included index.html. Change the training copy heading to Gallery preview 2.",
+      "Use a separate training branch and an existing isolated preview environment. Select the folder containing index.html. Review the target before building a preview. Stop if a paid or public deployment is required.",
+      "Inspect the preview title and heading yourself. Check that your reference page did not change. If you have no private sandbox, compare two local copies and keep the hosting exercise in simulation."
+    ]
+  },
+  "jira": {
+    "requires": "A private project board or an offline draft",
+    "files": [
+      "issue.txt"
+    ],
+    "steps": [
+      "Use issue.txt to reproduce the open count on paper, then mark Print badges complete. Identify which row should still count.",
+      "In a practice backlog, draft a ticket. Describe the actor, the click, the expected finished state and the starting and ending counts. Record the wrong result separately.",
+      "Write an acceptance check that also reopens the row. Read the ticket as a tester. It should tell you how to see both count changes without guessing."
+    ]
+  },
+  "node": {
+    "requires": "Node.js and a terminal",
+    "files": [
+      "summary.js"
+    ],
+    "steps": [
+      "Open the extracted folder in a terminal. Use node --version to check your install. Run node summary.js and compare Tasks 3 with the array.",
+      "Edit the heading to Open. Save the script and run the same command again. Look for Open 3.",
+      "Remove one array item without changing the display logic. Run again and check the new count. A missing-file error means you should check the current folder first."
+    ]
+  },
+  "npm": {
+    "requires": "Node.js and npm",
+    "files": [
+      "summary.js",
+      "npm/package.json"
+    ],
+    "steps": [
+      "Move summary.js into npm beside package.json. Open a terminal in that npm folder. Run node summary.js directly first.",
+      "Under \"scripts\" add the name \"report\" mapped to the command \"node summary.js\". Use double quotes and valid JSON. Run npm run report.",
+      "Extract another copy. Transfer only your updated package.json and the script into the same folder there. Repeat npm run report. Check the final line matches Tasks 3 and that no dependencies were needed."
+    ]
+  },
+  "ts": {
+    "requires": "Node.js with the TypeScript compiler available",
+    "files": [
+      "tasks.ts"
+    ],
+    "steps": [
+      "Run tsc --strict --noEmit tasks.ts. Read the errors and match each one to the original line.",
+      "Use a Boolean completion flag. Keep title as a required string. Repair the second task to represent finished work. Type-check again.",
+      "Remove the title from the first item, then separately try done: \"true\". Expect a type error for each, then restore the valid version. Avoid any or disabling the compiler."
+    ]
+  },
+  "react": {
+    "requires": "Node.js 24, npm and a browser",
+    "files": [
+      "board/package.json",
+      "board/index.html",
+      "board/main.jsx",
+      "board/vite.config.mjs",
+      "board/style.css"
+    ],
+    "steps": [
+      "In the board folder run npm install then npm run dev. Open the local address printed by Vite. Press Pack’s button and note which labels change.",
+      "Read the map in main.jsx. Use the supplied id to return the original row for every other item. Return a copy with the opposite flag for the selected one.",
+      "Refresh. Both should be Open. Click the second twice and check that only its label changes, then do the same to the first. Stop the server with Ctrl+C."
+    ]
+  },
+  "tailwind": {
+    "requires": "Node.js 24, npm and a browser",
+    "files": [
+      "board/package.json",
+      "board/index.html",
+      "board/main.jsx",
+      "board/vite.config.mjs",
+      "board/style.css"
+    ],
+    "steps": [
+      "From board run npm install followed by npm run dev. Open the local address and find the grid classes on main in main.jsx.",
+      "Keep the small-screen grid at one column. Add the md variant for two columns. Leave the spacing utilities alone.",
+      "In responsive view at default font settings check just below and at 48rem, usually 767 and 768 pixels. Verify the cards share a row only at the wider size. Stop the server with Ctrl+C."
+    ]
+  },
+  "vitest": {
+    "requires": "Node.js 24 and npm",
+    "files": [
+      "filter/package.json",
+      "filter/open.mjs",
+      "filter/open.test.mjs"
+    ],
+    "steps": [
+      "In filter run npm install and npm test. Read open.mjs. Think about why reversing its condition could still pass the initial test.",
+      "Add a mixed-list test in open.test.mjs. Compare open(rows).map(row => row.title) with the exact titles you expect to keep. Run npm test.",
+      "Temporarily remove the ! from the filter. Check that the mixed-list test fails even though the empty one passes. Restore the correct condition and rerun."
+    ]
+  },
+  "playwright": {
+    "requires": "Node.js 24 and npm with a training Chromium browser",
+    "files": [
+      "browser/package.json",
+      "browser/tasks.html",
+      "browser/task.spec.mjs"
+    ],
+    "steps": [
+      "In browser run npm install. If the test browser is missing and installation is allowed, use npx playwright install chromium. Run npm test.",
+      "In task.spec.mjs use getByLabel(\"Task\").fill(...) and getByRole(\"button\", {name:\"Add\"}).click(). Await both. Check the listitem with toHaveText using the submitted title.",
+      "Temporarily remove the append line from tasks.html. Run again and confirm that the row check fails. Restore it and rerun to verify the real action."
+    ]
+  },
+  "sql": {
+    "requires": "The SQLite command line in the extracted folder",
+    "files": [
+      "inventory.sql"
+    ],
+    "steps": [
+      "Start sqlite3 :memory: and enter .read inventory.sql to create four rows. Read the quantities before writing the filter.",
+      "Select code and quantity from stock for rows strictly below three. Sort by code. Check that Book and Pen appear and Bag is excluded.",
+      "Run UPDATE stock SET quantity=1 WHERE code='Bag'; and repeat the same query. Check that Bag now appears too. Leave with .quit."
+    ]
+  },
+  "sqlite": {
+    "requires": "The SQLite command line in a fresh training folder",
+    "files": [
+      "inventory.sql"
+    ],
+    "steps": [
+      "Use sqlite3 practice.db then .read inventory.sql once. Check all four initial amounts. Type .backup before.db to save a copy.",
+      "Update only Book to 8. Use the code in a WHERE condition. Read all four rows, then leave with .quit.",
+      "Open sqlite3 practice.db in a new session. Check SELECT * FROM stock ORDER BY code; again. Open before.db separately and check that only Book differs."
+    ]
+  },
+  "postgres": {
+    "requires": "psql connected to an isolated PostgreSQL database",
+    "files": [
+      "products.sql"
+    ],
+    "steps": [
+      "Enter \\i products.sql in psql. The temporary table lasts only for this connection. Verify that Pen and Book each appear once.",
+      "Use ALTER TABLE products ADD UNIQUE with the code column in parentheses. Insert a new code Bag with quantity 3. Leave autocommit enabled.",
+      "Try a separate insert of Bag with a different quantity. Expect a duplicate error. Select all rows in code order and confirm the first Bag quantity remains. Exit with \\q."
+    ]
+  },
+  "rest": {
+    "requires": "Python 3 and a browser with developer tools",
+    "files": [
+      "server.py",
+      "contract.txt"
+    ],
+    "steps": [
+      "Run python server.py in the training folder. The local server listens only on this computer. Open the item 1 address in your browser with Network recording.",
+      "Use contract.txt to predict the second lookup. Change the final path segment to 2 and inspect the method, status, Content-Type and JSON body in Network.",
+      "Repeat for ID 9. Compare the missing-item response to the earlier success. Record all three examples. Stop the server in your terminal with Ctrl+C."
+    ]
+  },
+  "postman": {
+    "requires": "Python 3 and a local Postman workspace",
+    "files": [
+      "server.py",
+      "contract.txt"
+    ],
+    "steps": [
+      "Start python server.py. In a private scratch workspace use a local environment variable named baseUrl with value http://127.0.0.1:8765 and select that environment.",
+      "Create a collection with two GET requests. For the first URL enter {{baseUrl}}/items/2. Duplicate it and request ID 9 instead. Predict the status of each request.",
+      "Run the collection locally and inspect both responses using contract.txt. Confirm the variable still resolves to the local address and the failed lookup returns Missing. Stop the server with Ctrl+C."
+    ]
+  },
+  "fastapi": {
+    "requires": "Python 3 with FastAPI and Uvicorn in a virtual environment",
+    "files": [
+      "contract.txt",
+      "main.py"
+    ],
+    "steps": [
+      "Activate a fresh virtual environment. If needed, run python -m pip install fastapi uvicorn. Start python -m uvicorn main:app --host 127.0.0.1 --port 8765 --reload.",
+      "Read contract.txt and use the local /docs page to request IDs 1 and 2. In main.py pass the requested ID to lookup. When it returns None, raise HTTPException with status_code=404 and detail set to Missing.",
+      "Save and let the server reload. Make all three requests again and verify their status codes and JSON bodies. Stop the server with Ctrl+C."
+    ]
+  },
+  "docker": {
+    "requires": "A local Docker engine and free loopback port 9091",
+    "files": [
+      "inventory/Dockerfile",
+      "inventory/api.py"
+    ],
+    "steps": [
+      "In the inventory folder read Dockerfile. Check the port used inside api.py, then build with docker build -t stock:v4 .",
+      "Run the training image with docker run --rm -p 127.0.0.1:9091:8000 stock:v4 in a dedicated terminal. Match the two ports to the computer and container.",
+      "Open http://127.0.0.1:9091/health and expect ready. Inspect docker ps in a second terminal to confirm the mapping. Stop only this foreground container with Ctrl+C."
+    ]
+  },
+  "compose": {
+    "requires": "Docker Compose in a fresh local practice folder",
+    "files": [
+      "warehouse/compose.yaml",
+      "warehouse/Dockerfile",
+      "warehouse/api.py"
+    ],
+    "steps": [
+      "Check the two service names in warehouse/compose.yaml. In its own container, localhost would refer to the API itself. Change DB_HOST to the name of the database service.",
+      "In warehouse run docker compose -p stacku-lab up --build -d. Check docker compose -p stacku-lab ps. Use a fresh project name if that one already exists on your machine.",
+      "Run curl -i -X POST http://127.0.0.1:9092/items/pen and expect 201. In a browser, open that URL to read 4. Use curl.exe in Windows PowerShell.",
+      "Use docker compose -p stacku-lab down and start the same two services again. Check the stored value before writing anything. Finish with the same down command. The named practice volume is retained."
+    ]
+  },
+  "java": {
+    "requires": "A local JDK with javac and java",
+    "files": [
+      "Product.java"
+    ],
+    "steps": [
+      "Read the two starting quantities. Trace each delivery on paper, keeping a separate running total for a and b.",
+      "Run javac Product.java followed by java Product. Look at restock. Repair the assignment to use the current object's previous stock and the new amount.",
+      "Compile again. Check 11, 8 and then change just b’s delivery to 4. Verify that only b’s result changes after recompiling."
+    ]
+  },
+  "c": {
+    "requires": "A C17 compiler on Linux or macOS",
+    "files": [
+      "stock.c"
+    ],
+    "steps": [
+      "Trace the loop condition for lengths 0, 1 and 3. Identify the last valid index for each nonempty input.",
+      "Run cc -std=c17 -Wall -Wextra -fsanitize=address,undefined stock.c -o stock followed by ./stock using a compiler with these checks. Read the failing assertion.",
+      "Change the loop condition so each valid element is counted exactly once. Recompile and run. All three assertions should pass with no memory error. Repeat after changing the final value and its expected total."
+    ]
+  },
+  "cpp": {
+    "requires": "A C++17 compiler on Linux or macOS",
+    "files": [
+      "stock.cpp"
+    ],
+    "steps": [
+      "Read the vector values in each assertion. Work out which bins should contribute to the result.",
+      "Compile with c++ -std=c++17 -Wall -Wextra stock.cpp -o stock and run ./stock. Identify which condition is counting stocked bins.",
+      "Repair the condition and rerun the build. Add a test for several zeros in a row and confirm each one contributes exactly one."
+    ]
+  },
+  "next": {
+    "requires": "Node.js 24 and npm",
+    "files": [
+      "bookings/package.json",
+      "bookings/app/layout.js",
+      "bookings/app/bookings/[id]/page.js"
+    ],
+    "steps": [
+      "From bookings run npm install and npm run dev. Open /bookings/42 and /bookings/17 under the local address printed in your terminal. Compare each heading to its detail.",
+      "Find the bracketed route folder. Pass the actual page parameter to lookup in page.js. Refresh both addresses directly.",
+      "Check that 42 shows Room A at 09, 17 shows Room B at 10 and 99 shows Missing. Stop the local server with Ctrl+C."
+    ]
+  },
+  "supabase": {
+    "requires": "A disposable local Supabase project and a SQL editor with its local database selected",
+    "files": [
+      "notes.sql"
+    ],
+    "steps": [
+      "Confirm this is a local training database. Read notes.sql from begin through rollback. Each request uses a simulated identity. The starting rule denies all reads.",
+      "Run the entire script with psql or a local SQL editor that displays each result. Change only the predicate inside using to compare auth.uid() with owner_id.",
+      "Rerun the entire transaction. Sam should see A at 09, Alex B at 10 and the guest count should be zero. Keep the final rollback. These tests cover the read rule, not a live sign-in."
+    ]
+  },
+  "oauth": {
+    "requires": "A browser and editor for a local consent simulation",
+    "files": [
+      "calendar.html"
+    ],
+    "steps": [
+      "Open calendar.html locally. This file uses a simulated response. Try Allow and Decline and note the current problem. No calendar service is contacted.",
+      "Inspect the two response objects. Change onResult so only a grant matching events.create reports Connected. For a denial, show Calendar unchanged and set retry.hidden to false.",
+      "Test Decline, Retry, then Allow and repeat in reverse. Clear the retry control on a successful connection. Use the simulated results only, with no client credentials."
+    ]
+  },
+  "redis": {
+    "requires": "A disposable local Redis instance and redis-cli",
+    "files": [
+      "availability.txt"
+    ],
+    "steps": [
+      "In redis-cli connected only to the isolated training database, run GET training:availability:B. On a miss, read the first value in availability.txt.",
+      "Use SET with that key, its first value and EX 15. Run GET and TTL for the key. Check the repeat lookup can reuse the cached response.",
+      "After the TTL has elapsed run GET again, then use the second database result for a new SET with the same expiry. Verify the value has changed. Never clear a shared database."
+    ]
+  },
+  "actions": {
+    "requires": "Node.js 24 and an optional private GitHub practice repository",
+    "files": [
+      "booking.test.mjs",
+      "booking.yml"
+    ],
+    "steps": [
+      "Run node --test booking.test.mjs in the extracted folder. Confirm that the duplicate rule fails and the free-slot rule passes.",
+      "Add an indented run step to booking.yml using the same command. In a disposable training repository place the workflow in .github/workflows and the test at the root.",
+      "If a private practice runner is available without charges, compare runs on one training pull request before and after repairing reserve. Otherwise rerun locally and identify the workflow trigger. Do not merge or deploy."
+    ]
+  },
+  "railway": {
+    "requires": "Node.js 24 and an optional isolated Railway training project",
+    "files": [
+      "health.mjs"
+    ],
+    "steps": [
+      "From the extracted folder run node health.mjs. Inspect http://127.0.0.1:8766/health and /bookings/42. The default display label is Booking.",
+      "In an authorized staging exercise only, set the start command to node health.mjs and the nonsecret RELEASE_LABEL value to West Desk. Use an existing private sandbox. Stop if the action would publish or cost money.",
+      "Compare the two responses after restart. If running locally, use RELEASE_LABEL='West Desk' node health.mjs in Bash or set $env:RELEASE_LABEL='West Desk' first in a fresh PowerShell window. Confirm only the label changes. Close the shell afterward."
+    ]
+  },
+  "express": {
+    "requires": "Node.js 24 and npm",
+    "files": [
+      "catalog/package.json",
+      "catalog/catalog.mjs"
+    ],
+    "steps": [
+      "In catalog run npm install and npm start. Open the printed local address. Change its ID to 2 and watch the response in the browser.",
+      "Find the route parameter in catalog.mjs. Use req.params.id in the comparison so the returned row follows the request. Keep the existing missing-item response.",
+      "Stop and restart the server. Request IDs 1, 2 and 9. Compare the two distinct products with the 404 response in Network. Stop with Ctrl+C."
+    ]
+  },
+  "jest": {
+    "requires": "Node.js 24 and npm",
+    "files": [
+      "cart/package.json",
+      "cart/total.js",
+      "cart/total.test.js"
+    ],
+    "steps": [
+      "In cart run npm install and npm test. Read total.js. Consider why a one-item test would still pass if the function returned only price.",
+      "Add a separate test for three $8 items. Calculate the expected total independently. Use expect and toBe to check that number.",
+      "Make the implementation temporarily ignore quantity. Run npm test again. Only the new case should fail. Restore multiplication and verify the whole suite."
+    ]
+  },
+  "graphql": {
+    "requires": "Node.js 24 and npm",
+    "files": [
+      "query/package.json",
+      "query/catalog.mjs",
+      "query/product.graphql"
+    ],
+    "steps": [
+      "In query run npm install and npm start. Inspect how catalog.mjs provides two products one at a time. Identify the id variable and the selected field.",
+      "In product.graphql keep the variable, but replace the selected ID with name and price. Run npm start again and inspect both JSON responses.",
+      "Check Pen with price 3 and Bag with price 12. Only the two requested fields should appear. Try a missing field, read the error and fix the query."
+    ]
+  },
+  "stripe": {
+    "requires": "Node.js 24 for a local checkout rehearsal with fake prices and sessions",
+    "files": [
+      "checkout.mjs"
+    ],
+    "steps": [
+      "Run node checkout.mjs. Identify the price IDs and which amount is stored in cents. The fixture models only session creation and cancellation.",
+      "In start pass the selected price ID and quantity into the line item. Keep prices in the server-side map. Run the program again.",
+      "Expect 800, 2400 and 3600 cents. Check unpaid after each cancellation. Keep this file free of keys. A real payment or webhook is outside this exercise."
+    ]
+  },
+  "ws": {
+    "requires": "Node.js 24, npm and two browser windows",
+    "files": [
+      "chat/package.json",
+      "chat/server.mjs",
+      "chat/client.html"
+    ],
+    "steps": [
+      "In chat run npm install then npm start. Open http://127.0.0.1:8768 in two tabs. Send a practice message and confirm why the server deliberately delivers the ID twice.",
+      "In client.html use seen.has(row.id) to skip existing IDs and seen.add(row.id) to remember new ones. Reload both clients to pick up your changes.",
+      "Alternate sends between tabs. Use identical text twice with distinct IDs. Both windows should show the same three messages exactly once without refreshing. Inspect the WebSocket frames and stop with Ctrl+C."
+    ]
+  },
+  "mongo": {
+    "requires": "mongosh connected to an isolated local MongoDB instance",
+    "files": [
+      "rooms.js"
+    ],
+    "steps": [
+      "Connect to a private local database, use a fresh training database name, and run load(\"rooms.js\") once in mongosh. Look at the ordering of room B.",
+      "Copy just the final query. Change the membership filter to A and set the sequence direction to ascending. Check the order Plan, Pack, Mail.",
+      "Repeat for B and then C. B should show Green then Blue. C should return an empty array. Try limiting the result to two without mixing rooms."
+    ]
+  },
+  "firebase": {
+    "requires": "Node.js 24, Java 21 and the local Firestore emulator",
+    "files": [
+      "mute/package.json",
+      "mute/firebase.json",
+      "mute/firestore.rules",
+      "mute/prefs.mjs"
+    ],
+    "steps": [
+      "In mute run npm install then npm test. The first run may download an emulator. Keep the supplied demo project ID and loopback address. This exercise uses two test contexts and no real account.",
+      "Read the rule and the save function in prefs.mjs. The initial write ignores the preference. Change the stored value to match the signed-in test user’s choice.",
+      "Rerun npm test. Inspect the two freshly loaded records and verify the cross-user read fails as expected. Leave the access rule intact."
+    ]
+  },
+  "pwa": {
+    "requires": "Python 3 and Chrome or another browser with service worker tools",
+    "files": [
+      "site/index.html",
+      "site/offline.html",
+      "site/sw.js"
+    ],
+    "steps": [
+      "In site run python -m http.server 8769 --bind 127.0.0.1. Open http://127.0.0.1:8769 in a fresh test browser profile. Wait for Ready and reload online once. Look for offline.html in Cache Storage.",
+      "In sw.js replace the plain response inside catch with a return of caches.match for the cached offline page. Close all training tabs and reopen the address while online. Check the updated worker is active.",
+      "Set only this tab to Offline in developer tools. Reload normally and check Chat offline. Return to Online and reload to see Chat online. Unregister this practice worker, clear only this test origin and stop the terminal with Ctrl+C."
+    ]
+  },
+  "linear": {
+    "requires": "A disposable Linear project or offline draft",
+    "files": [
+      "billing.txt"
+    ],
+    "steps": [
+      "Use billing.txt as a customer report. Write one title that identifies the affected team and the stale display.",
+      "Draft an issue with separate reproduction steps, current result and expected result. Include the confirmation and the page reload. Avoid real customer details.",
+      "Act as a second tester. From the draft alone, identify which screen to reopen and the status both teams should display after the fix. Add this as the verification step."
+    ]
+  },
+  "aws": {
+    "requires": "A preconfigured private S3 training bucket or two local folders",
+    "files": [
+      "pine.csv",
+      "lake.csv"
+    ],
+    "steps": [
+      "Use only an isolated private training bucket that someone has already made available for this exercise. Check that the two destination keys are unused. Use local directories instead if access or cost is uncertain.",
+      "Within an unused training prefix, place pine.csv at pine/usage.csv and lake.csv at lake/usage.csv. Check the bucket name separately from the two keys. Keep access private.",
+      "Read both objects back into separate folders. Compare each team and usage count with its original. Repeat the check after selecting the other key so a mistaken overwrite is visible."
+    ]
+  },
+  "azure": {
+    "requires": "An authorized isolated App Service training slot or a local Node.js 24 rehearsal",
+    "files": [
+      "health.mjs"
+    ],
+    "steps": [
+      "Read health.mjs and run node health.mjs. Open http://127.0.0.1:8766/health and record the reference label. Stop the process with Ctrl+C.",
+      "In a private training slot that already runs this sample, set only RELEASE_LABEL to west-2 and keep it specific to that slot. Restart the training copy. Skip any publish, swap or paid change.",
+      "Check that /health and /bookings/42 agree on west-2 and that the reference is unchanged. Locally use RELEASE_LABEL=west-2 node health.mjs in Bash or run $env:RELEASE_LABEL='west-2' first in a new PowerShell window."
+    ]
+  },
+  "gcp": {
+    "requires": "An authorized Cloud Run training service or a local recovery rehearsal",
+    "files": [
+      "revisions.json",
+      "probe.mjs"
+    ],
+    "steps": [
+      "Run node probe.mjs. Match the failing service and revision to revisions.json. Find the most recent healthy version that belongs to that service.",
+      "Change only the reports target in probe.mjs. In a dedicated preconfigured training service, the equivalent is moving the training traffic to its known good revision. Keep this local if the target is shared, public or billable.",
+      "Run both checks again. Compare the reports version, response status and the unchanged web result. For any authorized sandbox, confirm routing and health separately."
+    ]
+  },
+  "cloudflare": {
+    "requires": "A sandbox DNS exercise or Node.js 24 for the local model",
+    "files": [
+      "zone.mjs"
+    ],
+    "steps": [
+      "Run node zone.mjs and identify the record name, type and target. Compare the two separate hosts. The reserved .test names in this file are for local practice.",
+      "Change only the staging target so it resolves to ui.apps.test. Run again. Check that staging reaches Billing preview and www continues to show Public reference.",
+      "In a separate private training zone, use only the assigned training names and endpoint. Verify its record, then the HTTPS response and certificate for that host separately. Keep real domains and existing public records unchanged."
+    ]
+  },
+  "k8s": {
+    "requires": "kubectl pointed at an isolated disposable local cluster with a new training namespace",
+    "files": [
+      "workers.yaml"
+    ],
+    "steps": [
+      "Use kubectl config current-context to confirm your disposable local cluster. If there is any doubt, stop and use the simulator. In the local lab create an unused namespace using kubectl create namespace training-reports.",
+      "Run kubectl -n training-reports apply -f workers.yaml and inspect kubectl -n training-reports get deployments -o wide. The sample uses sleeping containers to make replica counts observable.",
+      "Scale only reports with kubectl -n training-reports scale deployment reports --replicas=4. Wait using kubectl -n training-reports rollout status deployment/reports. Compare both counts and images with the first listing. Stop the disposable cluster when finished."
+    ]
+  },
+  "chatgpt": {
+    "requires": "A private draft and optional access to ChatGPT",
+    "files": [
+      "support.txt"
+    ],
+    "steps": [
+      "Read support.txt. Mark the exact words that support question A. Decide in advance how to answer B using only this note.",
+      "Draft a prompt with the source, one question and the rule to include a note ID or say No evidence. Use only the fictional sample text. If you have access, run one question at a time.",
+      "Check each claim against the source words. Repeat after removing the sentence about CSV. An answer that still specifies a format now fails your evidence rule."
+    ]
+  },
+  "copilot": {
+    "requires": "Node.js 24 and an optional GitHub Copilot workspace",
+    "files": [
+      "filter.mjs",
+      "filter.test.mjs"
+    ],
+    "steps": [
+      "Read the captured suggestion in filter.mjs. Before accepting it, predict how it handles games. Check with node --test filter.test.mjs.",
+      "Review a completion limited to the matching function, or edit the captured one. Reject any logic that invents a result when no topic matches.",
+      "Run the tests again and inspect the change. Keep the three original tests unchanged. Explain which result made you accept, edit or reject the suggestion."
+    ]
+  },
+  "cursor": {
+    "requires": "A browser and a disposable Cursor workspace or text editor",
+    "files": [
+      "citation.js",
+      "citations.html"
+    ],
+    "steps": [
+      "Start python -m http.server 8770 --bind 127.0.0.1 from this folder and visit http://127.0.0.1:8770/citations.html. The last two examples are blank.",
+      "Request a change only in citation.js. Keep valid titles intact, replace missing or whitespace-only titles with Untitled and render them as text. Review the proposed changes before applying.",
+      "Reload the page. Check File formats followed by two Untitled labels. Confirm only citation.js changed and stop the local server."
+    ]
+  },
+  "codex": {
+    "requires": "Node.js 24 and a temporary repository for practicing code review",
+    "files": [
+      "links.mjs",
+      "links.test.mjs"
+    ],
+    "steps": [
+      "Open only the extracted training folder. Use a disposable Git branch with these two files committed. Run node --test links.test.mjs to reproduce the duplicate.",
+      "Draft a Codex request that permits changes only in links.mjs and links.test.mjs. Specify first-seen order, the failing test and two additional checks. Keep the existing expected result.",
+      "Inspect git diff and rerun node --test links.test.mjs yourself. Confirm repeated links, different links and an empty list all work. Explain why the previous mapping kept duplicates."
+    ]
+  },
+  "claude": {
+    "requires": "Node.js 24 and a read-only review of a disposable folder",
+    "files": [
+      "route.mjs",
+      "answer.mjs",
+      "lookup.mjs"
+    ],
+    "steps": [
+      "Record the initial files and run node route.mjs R7 and node route.mjs Z9. Identify which one produces No evidence.",
+      "Ask for a read-only explanation in Claude Code or trace manually. Require filenames, the functions reached in order and the branch that handles a missing row. Allow no edits.",
+      "Open each named file. Check imports, calls and the missing branch against the explanation. Verify the files are unchanged and correct any inaccurate reference in your notes."
+    ]
+  },
+  "lovable": {
+    "requires": "An unpublished prototype workspace or a paper mockup",
+    "files": [
+      "support.txt",
+      "states.json"
+    ],
+    "steps": [
+      "Use support.txt and states.json to specify an interface with a question input and three selectable example states. Use only the sample data. Leave all backend connections disabled.",
+      "Draft the interface in a private Lovable preview or draw it. Request a visible progress message, an answer with a source, and a clear missing-evidence state.",
+      "Switch from supported to missing and back to loading. Check that a stale citation never remains visible. Review the resulting change against your three cases and leave the draft unpublished."
+    ]
+  },
+  "mcp": {
+    "requires": "Node.js 24 and npm for a local, read-only MCP server",
+    "files": [
+      "lookup/package.json",
+      "lookup/server.mjs",
+      "lookup/client.mjs"
+    ],
+    "steps": [
+      "In lookup run npm install and npm start. Read the tool list. This client starts the included local server through standard input and output. It uses no model account.",
+      "Compare the requested and sent IDs. Repair the arguments object so each request sends its own ID. Leave the server and its note list unchanged.",
+      "Run again. Verify the CSV note for R7, the invitation note for T9 and Missing for Z9. Confirm each printed requested ID matches the sent ID and no previous answer leaks into a miss."
+    ]
+  }
+}

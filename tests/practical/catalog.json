@@ -1,0 +1,13 @@
+{
+  "express-route": "app.get(\"/products/:id\", (req, res) => {\n  res.json(lookup(req.params.id));\n});",
+  "express-missing": "app.get(\"/products/:id\",(req,res)=>{\n const item=lookup(req.params.id);\n if(!item)return res.status(404).json({error:\"Unknown product\"});\n res.json(item);\n});",
+  "graph-fields": "{ product(id:\"9\") { name price } }",
+  "graph-variable": "query Card($id: ID!) { product(id:$id) { id name } }",
+  "product-image": "<label>Photo <input id=\"photo\" type=\"file\" accept=\"image/png\"></label>\n<output id=\"label\">No photo</output>\n<script>\nconst input=document.querySelector(\"#photo\");\ninput.onchange=()=>{\n const file=input.files[0];\n document.querySelector(\"#label\").textContent=file?\"Selected \"+file.name:\"Choose a file\";\n};\n</script>",
+  "upload-image": "async function send(id,file){\n  if(!file || file.type !== \"image/png\")return \"Choose PNG\";\n  return await storage.put(\"photos/\"+id+\".png\",file);\n}",
+  "cart-value": "function total(line){return line.qty * line.price;}",
+  "jest-test": "test(\"Cart\", () => {\n  expect(price(2, 100)).toBe(200);\n});",
+  "jest-suite": "test(\"Cart\", () => {\n  expect(price(1, 100)).toBe(100);\n});\ntest(\"Mixed\", () => { expect(price(4, 150)).toBe(600); });",
+  "checkout-total": "app.post(\"/checkout\",(req,res)=>{\n  const item=lookup(req.body.id);\n  const qty=req.body.qty;\n  if(!item||!Number.isInteger(qty)||qty<1)return res.status(400).json({error:\"Invalid order\"});\n  res.json({total:item.price*qty});\n});",
+  "discount-edge": "function due(cents){\n  if(cents>=2000)return cents-250;\n  return cents;\n}"
+}

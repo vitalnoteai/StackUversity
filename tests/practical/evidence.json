@@ -1,0 +1,28 @@
+{
+  "gpt-source": [
+    "N2 · Exports use CSV.",
+    "What format is exported?",
+    "Use only the note. Cite its ID.",
+    "No evidence"
+  ],
+  "gpt-eval": [
+    "Use the supplied note only and cite it",
+    "7",
+    "T9",
+    "No evidence",
+    "T9 · Invitations expire in 7 days."
+  ],
+  "parse-note": "async function lines(file){\n const raw=await file.text();\n return raw.split(\"\\n\").map(s=>s.trim()).filter(s=>s.length>0);\n}",
+  "model-request": "async function answer(question,context){\n const result=await model.respond({question,context,fallback:\"No evidence\"});\n return result.text;\n}",
+  "token-window": [
+    "20",
+    "Target passage · 35",
+    "45"
+  ],
+  "token-cost": "function acceptable(run){\n const cost=run.input*2+run.output*5;\n return run.supported&&run.latencyMs<=500&&cost<=100;\n}",
+  "passage-id": "function passages(id,body){\n return body.split(\"\\n\\n\").map(s=>s.trim()).filter(s=>s.length>0)\n  .map((text,i)=>({id:id+\"-\"+(i+1),text}));\n}",
+  "text-match": "function find(rows,term){\n const q=term.trim().toLowerCase();\n if(!q)return [];\n return rows.filter(r=>r.text.toLowerCase().includes(q)).map(r=>r.id);\n}",
+  "vector-score": "function score(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}",
+  "rank-evidence": "function best(rows,min){\n const list=rows.filter(r=>r.score>=min).sort((a,b)=>b.score-a.score);\n return list.length?list[0].id:\"None\";\n}",
+  "answer-source": "function reply(row,question){\n if(!row||row.question!==question)return \"No evidence\";\n return row.answer+\" [\"+row.id+\"]\";\n}"
+}

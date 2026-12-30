@@ -1,0 +1,20 @@
+{
+  "each": "for item in items:\n    print(item)",
+  "tally": "count = 0\nfor job in jobs:\n    count = count + 1\nprint(count)",
+  "open-count": "n = 0\nfor state in statuses:\n    if state == \"done\":\n        n = n + 1\nprint(n)",
+  "return-count": "def count_open(states):\n    n = 0\n    for state in states:\n        if state == \"open\":\n            n = n + 1\n    return n",
+  "records": "for row in records:\n    print(row[\"state\"])",
+  "summary": "n = 0\nfor task in tasks:\n    if task[\"state\"] == \"open\":\n        print(task[\"name\"])\n        n = n + 1\nprint(\"Total\", n)",
+  "trim": "print(title.strip())",
+  "split": "print(record.split(\"|\")[1].strip())",
+  "collect": "names = []\nfor row in rows:\n    if row[\"state\"] == \"open\":\n        names.append(row[\"name\"])\nprint(names)",
+  "lines": "for line in text.splitlines():\n    print(line.split(\"|\")[0].strip())",
+  "assemble": "print(\"\\n\".join(labels))",
+  "sizes": "print(\"Tasks \" + str(len(jobs)))",
+  "read-file": "from pathlib import Path\nprint(Path(\"jobs.txt\").read_text())",
+  "write-file": "from pathlib import Path\nPath(\"result.txt\").write_text(message)",
+  "missing-file": "from pathlib import Path\ntry:\n    print(Path(\"data.txt\").read_text())\nexcept FileNotFoundError:\n    print(\"No report\")",
+  "csv-rows": "import csv\nfrom pathlib import Path\nfor row in csv.DictReader(Path(\"tasks.csv\").read_text().splitlines()):\n    if row[\"state\"] == \"open\":\n        print(row[\"name\"])",
+  "assertion": "assert count([]) == 0",
+  "pytest-discovery": "def test_done():\n    assert count_open([\"done\"]) == 0"
+}

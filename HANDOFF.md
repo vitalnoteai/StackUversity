@@ -2,6 +2,20 @@
 
 This repository contains the independent Cloudflare edition. Read OPERATIONS.md before a release. Public source and enrollment are separate. Production credentials, email addresses and learner records stay outside Git.
 
+## Maintaining the practical curriculum
+
+The default campus in `app/trail.tsx` uses `course/practical/index.ts`. Levels 1–24 come from `course/basics.ts` and continue to render through the original player. The previous path is available from `app/electives.tsx`. Preserve existing IDs, passes, earlier XP and saved drafts.
+
+1. Start with the behavior a student must demonstrate. Add the worked example, comparison, guided practice, fresh prediction, starter, instructions, hint and checks in the appropriate module under `course/practical`. Use earlier lesson keys in `needs`. Every project ends its section.
+2. Use only fictional data. Keep user code inside the isolated browser lab. The Node tests execute repository fixtures only. Store reference submissions under `tests/practical`, outside the app. A starter, demo, comparison or prediction copied unchanged must fail the task.
+3. Keep `tools.json`, `field.json` and `examples/practical` aligned. Only files listed for a skill are packaged by `scripts/prepare-practice.mjs`. Field notes are self-reported and never unlock a lesson.
+4. Run `npm run course:map` after editing lesson files. Then run `npm run verify`. It checks all dedicated skills, course order, screen states, original screen fingerprints, downloadable files, grading, progress and production packaging.
+5. Check the transition from 24 to 25, an unsuccessful attempt, reload, a future preview, a project download and the archive return on a phone-sized screen. Use a test profile. The project ZIP includes the passed source and a local demo. Project ten also includes the prior version and regression test when present.
+
+## Archived program maintenance
+
+The sections below apply to the optional earlier course and its stored work.
+
 ## Applied learning and review · December 28, 2026
 
 The existing course map, skill index, project, practice, mastery and portfolio all use the same fieldwork records. Preparation precedes first use of files, shell, Git, SQL, JavaScript and TypeScript. Existing passes and drafts retain their original checkpoints. Preparation uses stage.prep keys and applications use draft.field keys. Never create a pass from a file, checklist, delayed practice or choice response.

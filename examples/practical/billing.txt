@@ -1,0 +1,12 @@
+Team   Pine
+Starting display   Free
+Steps   Switch to Pro, wait for confirmation, reopen Billing
+Stored plan   Pro
+Screen after reload   Free
+Comparison team   Lake, still Free
+
+Title
+Reproduction
+Observed
+Expected
+Verification

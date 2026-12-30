@@ -1,0 +1,50 @@
+{
+  "figma-layout": [
+    "Column",
+    "16",
+    "8"
+  ],
+  "figma-component": [
+    "Instance",
+    "Instance",
+    "16"
+  ],
+  "headline": "<h1>Portfolio</h1>\n<p>Recent work</p>",
+  "landmarks": "<main><h1>Profile</h1>\n<section><h2>Projects</h2></section></main>",
+  "anchor": "<a href=\"#projects\">Projects</a>\n<section id=\"projects\"><h2>My work</h2></section>",
+  "label-input": "<label for=\"query\">Search</label>\n<input id=\"query\">\n<button>Find</button>",
+  "keyboard-path": "<a id=\"work\" href=\"#samples\">Projects</a>\n<section id=\"samples\">My examples</section>\n<button id=\"mail\">Ask</button>",
+  "css-rule": "<style>h1 { color:blue; } p { color:green; }</style><h1>Work</h1><p>Read</p>",
+  "css-class": "<style>.card { padding: 16px; }</style>\n<p class=\"card\">A</p><p class=\"card\">B</p><p>Caption</p>",
+  "text-contrast": "<style>.card{color:white;background-color:navy;padding:16px;}</style>\n<p class=\"card\">New work</p>",
+  "grid": "<style>.tiles { display:grid; grid-template-columns:1fr 1fr; gap:16px; }</style><div class=\"tiles\"><p>A</p><p>B</p></div>",
+  "breakpoint": "<style>.tiles { display: grid; grid-template-columns: 1fr; }\n@media (min-width: 800px) { .tiles { grid-template-columns: 1fr 1fr; } }</style>\n<div class=\"tiles\"><p>A</p><p>B</p></div>",
+  "devtools-style": [
+    "Link",
+    "Fix saved CSS",
+    "Reload"
+  ],
+  "devtools-request": [
+    "Network",
+    "/theme.css",
+    "Reload"
+  ],
+  "js-values": "console.log(heading);",
+  "js-text": "console.log(\"Project \" + name);",
+  "js-function": "function label(name) { return \"Open \" + name; }",
+  "js-branch": "function title(value) { if (value === \"\") { return \"Required\"; } return value; }",
+  "dom": "<h1 id=\"title\">Work</h1><p id=\"status\">Waiting</p><script>document.querySelector(\"#status\").textContent = \"Complete\";</script>",
+  "click": "<button id=\"show\">Show</button><button id=\"other\">Other</button><p id=\"note\">Waiting</p><script>function update(){ document.querySelector(\"#note\").textContent = \"Done\"; }document.querySelector(\"#show\").addEventListener(\"click\",update);</script>",
+  "form-feedback": "<label for=\"q\">Name</label><input id=\"q\">\n<button>Check</button><p id=\"note\"></p>\n<script>\nfunction checkName(){\n  const name = document.querySelector(\"#q\").value.trim();\n  const note = document.querySelector(\"#note\");\n  if (name === \"\") { note.textContent = \"Enter name\"; return; }\n  note.textContent = \"Welcome \" + name;\n}\ndocument.querySelector(\"button\").addEventListener(\"click\",checkName);\n</script>",
+  "preview-site": [
+    "gallery",
+    "Preview",
+    "index.html"
+  ],
+  "vercel-root": [
+    "team-site",
+    "web",
+    "Preview"
+  ],
+  "build-portfolio": "<style>\n.tiles { display: grid; grid-template-columns: 1fr; gap: 8px; }\n@media (min-width: 800px) { .tiles { grid-template-columns: 1fr 1fr; } }\n</style>\n<main>\n  <h1>River</h1>\n  <a href=\"#projects\">Projects</a>\n  <section id=\"projects\"><h2>Projects</h2>\n    <div class=\"tiles\"><p>Calendar</p><p>Notes</p></div>\n  </section>\n  <button>Contact</button><p id=\"status\">Ready</p>\n</main>\n<script>\nfunction contact() {\n  document.querySelector(\"#status\").textContent = \"Available\";\n}\ndocument.querySelector(\"button\").addEventListener(\"click\", contact);\n</script>"
+}

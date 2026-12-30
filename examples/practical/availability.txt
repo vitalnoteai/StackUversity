@@ -1,0 +1,6 @@
+Training room B
+First database result    free
+Second database result   busy
+Cache key                training:availability:B
+Time to live             15 seconds
+Record the first read, immediate repeat, expiry and updated result.

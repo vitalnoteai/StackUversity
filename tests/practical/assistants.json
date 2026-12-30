@@ -1,0 +1,36 @@
+{
+  "copilot-filter": [
+    "rows.filter(r => r.topic === q)",
+    "games",
+    "Accept"
+  ],
+  "copilot-patch": "function byTopic(rows,query){\n const q=query.trim().toLowerCase();\n if(!q)return [];\n return rows.filter(r=>r.topic===q);\n}",
+  "cursor-scope": [
+    "Citation.jsx",
+    "Use Untitled for a missing title",
+    "Citation.jsx only"
+  ],
+  "cursor-citation": "function Citation({source}){\n const title=(source.title||\"\").trim();\n return <span>{title||\"Source unavailable\"} [{source.id}]</span>;\n}\nfunction App(){return <Citation source={{id:\"A\"}}/>;}",
+  "codex-request": [
+    "fix/citations",
+    "links.js and links.test.js",
+    "A,B,A → A,B",
+    "npm test and review diff"
+  ],
+  "codex-links": "function uniqueLinks(rows){return [...new Set(rows.map(r=>r.url))];}",
+  "codex-regression": "test(\"Links\",()=>{\n expect(links([\"A\",\"B\",\"A\"]).join(\",\")).toBe(\"A,B\");\n});",
+  "claude-trace": [
+    "Explain only",
+    "route.js",
+    "route.js > reply.js > store.js",
+    "Clean"
+  ],
+  "claude-proof": "function inspect(id){\n const result=handle(id);\n return path.join(\">\")+\" \"+result;\n}",
+  "lovable-brief": [
+    "Searching",
+    "No source found",
+    "Supported only",
+    "Missing"
+  ],
+  "lovable-states": "function Reply({loading,source}){\n if(loading)return <p>Looking up</p>;\n if(!source)return <p>No evidence</p>;\n return <p>{source.text} <cite>{source.id}</cite></p>;\n}\nfunction App(){return <Reply loading={false} source={null}/>;}"
+}

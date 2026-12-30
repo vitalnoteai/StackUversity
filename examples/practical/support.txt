@@ -1,0 +1,11 @@
+Note R7
+Reports are downloaded as CSV files. Only team owners can export a full report.
+
+Question A
+Which file format is used for report downloads?
+
+Question B
+Do I get a refund if I leave the team?
+
+Review
+Answer | Exact supporting words | Note ID | Unsupported claim, if any

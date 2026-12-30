@@ -1,0 +1,4 @@
+{
+  "stock-import": "import csv\nfrom pathlib import Path\nrows=csv.DictReader(Path(\"stock.csv\").read_text().splitlines())\nunits=0\nproducts=0\nfor row in rows:\n    units=units+int(row[\"qty\"])\n    products=products+1\nprint(units)\nprint(products)",
+  "stock-export": "import csv\nwith open(\"inventory.csv\",\"w\",newline=\"\") as file:\n    writer=csv.writer(file)\n    writer.writerow([\"qty\",\"code\"])\n    for item in items:\n        writer.writerow([item[\"qty\"],item[\"code\"]])"
+}

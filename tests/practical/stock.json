@@ -1,0 +1,11 @@
+{
+  "columns": "SELECT units FROM deliveries;",
+  "where": "SELECT code FROM stock WHERE qty < 3;",
+  "order-limit": "SELECT code FROM stock ORDER BY qty DESC, code ASC LIMIT 1 OFFSET 1;",
+  "sql-join": "SELECT details.shelf, stock.qty FROM stock JOIN details ON stock.code = details.code ORDER BY stock.code;",
+  "sql-sum": "SELECT SUM(qty) FROM stock WHERE qty < 4;",
+  "create-table": "CREATE TABLE products(code TEXT PRIMARY KEY NOT NULL,qty INTEGER NOT NULL);",
+  "sql-insert": "INSERT INTO stock(code,qty) VALUES ('Box',2);",
+  "sql-update": "UPDATE stock SET qty = qty + 3 WHERE code = 'Pen';",
+  "sql-transaction": "BEGIN;\nUPDATE stock SET qty = qty - 1 WHERE code = 'Bag';\nUPDATE stock SET qty = qty + 1 WHERE code = 'Pad';\nCOMMIT;"
+}

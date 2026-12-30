@@ -1,0 +1,2 @@
+heading = "Sample"
+print(heading)

@@ -1,0 +1,457 @@
+{
+  "python": {
+    "name": "Python",
+    "doc": "https://docs.python.org/3/tutorial/",
+    "task": "Repair a loop that prints the first task repeatedly.",
+    "evidence": "Run the submitted Python against empty, single, repeated and reordered tasks. Keep every item in order.",
+    "again": "Count unfinished tasks in the report."
+  },
+  "vscode": {
+    "name": "Visual Studio Code",
+    "doc": "https://code.visualstudio.com/docs",
+    "task": "Change the heading in the actual report while leaving the sample alone.",
+    "evidence": "Inspect both files after reopening. Only the requested file has changed.",
+    "again": "Use a breakpoint to inspect an incorrect count in a later debugging lesson."
+  },
+  "terminal": {
+    "name": "Terminal",
+    "doc": "https://support.apple.com/guide/terminal/welcome/mac",
+    "task": "Navigate to the second project from its parent and list its files.",
+    "evidence": "The recorded working folder matches the target and the listing contains the supplied script.",
+    "again": "Run the report from its project directory."
+  },
+  "windows": {
+    "name": "Windows",
+    "doc": "https://support.microsoft.com/windows",
+    "task": "Rename a misnamed practice script to weekly.py without changing its contents.",
+    "evidence": "Inspect its full name and original contents in a Windows workspace.",
+    "again": "Locate the report output in a fresh Windows project folder."
+  },
+  "powershell": {
+    "name": "PowerShell",
+    "doc": "https://learn.microsoft.com/powershell/",
+    "task": "Adapt the pipeline to count lines in a different report.",
+    "evidence": "Run it in PowerShell on two supplied files of different lengths. Compare the measured counts.",
+    "again": "Check the generated report against its source data."
+  },
+  "linux": {
+    "name": "Linux",
+    "doc": "https://linuxcommand.org",
+    "task": "Make check.sh executable for its owner in the provided training folder.",
+    "evidence": "Check the file mode before and after. All unrelated permissions and the file contents stay the same.",
+    "again": "Run the report helper in a Linux test environment."
+  },
+  "bash": {
+    "name": "Bash",
+    "doc": "https://gnu.org/software/bash/manual/",
+    "task": "Repair the command for a different file with spaces in its path.",
+    "evidence": "Run the command in Bash. Its output must match the contents of the single requested file.",
+    "again": "Read a build log during deployment."
+  },
+  "mac": {
+    "name": "macOS",
+    "doc": "https://support.apple.com/guide/terminal/welcome/mac",
+    "task": "Open a second sample project from Finder and verify its location in Terminal.",
+    "evidence": "In a Mac lab, compare the displayed directory and the selected folder. Confirm a supplied file is present.",
+    "again": "Find a downloaded project and open the correct working folder."
+  },
+  "venv": {
+    "name": "venv",
+    "doc": "https://docs.python.org/3/library/venv.html",
+    "task": "Create a separate environment for the report and select its interpreter.",
+    "evidence": "The interpreter path belongs to the project environment. A fresh shell can activate it again.",
+    "again": "Keep the API project’s packages isolated from the report."
+  },
+  "pip": {
+    "name": "pip",
+    "doc": "https://pip.pypa.io",
+    "task": "Install the provided report helper in a clean environment and check its version.",
+    "evidence": "Import it in that environment and match its version to the supplied package. Leave the other project unchanged.",
+    "again": "Recreate the report dependencies from a requirements file after learning that format."
+  },
+  "pytest": {
+    "name": "pytest",
+    "doc": "https://docs.pytest.org",
+    "task": "Write a test for a list containing only finished tasks.",
+    "evidence": "Run it against a correct function and one that counts every task. The test must catch the faulty version.",
+    "again": "Protect the report when a new status is added."
+  },
+  "git": {
+    "name": "Git",
+    "doc": "https://git-scm.com/docs",
+    "task": "Commit the report fix while leaving a practice note out of the commit.",
+    "evidence": "Inspect the commit and working tree. The fix is recorded and the note remains local.",
+    "again": "Create a branch and resolve a small merge conflict in a later collaboration lesson."
+  },
+  "github": {
+    "name": "GitHub",
+    "doc": "https://docs.github.com",
+    "task": "Compare a report fix with main in a private practice repository you control.",
+    "evidence": "Check the branch pair and file changes in the review. The base remains untouched.",
+    "again": "Respond to code review and update the same pull request."
+  },
+  "figma": {
+    "name": "Figma",
+    "doc": "https://help.figma.com",
+    "task": "Make a shared project tag and update two instances through one change.",
+    "evidence": "Inspect the component links and change the master once. Both instances follow.",
+    "again": "Design the task manager’s reusable controls."
+  },
+  "html": {
+    "name": "HTML",
+    "doc": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+    "task": "Add a link to the supplied projects section of the portfolio.",
+    "evidence": "Activate the link by keyboard and verify the browser reaches the intended section.",
+    "again": "Connect the finished projects to the portfolio."
+  },
+  "css": {
+    "name": "CSS",
+    "doc": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+    "task": "Make the sample project grid switch to two columns at 800 pixels.",
+    "evidence": "Check calculated layout at 799, 800 and 1000 pixels. Content stays readable without horizontal scrolling.",
+    "again": "Make the store catalog usable on phones."
+  },
+  "devtools": {
+    "name": "Chrome DevTools",
+    "doc": "https://developer.chrome.com/docs/devtools/",
+    "task": "Identify the rule hiding the portfolio link and make a lasting fix in the training stylesheet.",
+    "evidence": "Review the identified rule and reload the page. The link remains visible and usable.",
+    "again": "Inspect a failed network request in the API project."
+  },
+  "js": {
+    "name": "JavaScript",
+    "doc": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+    "task": "Wire the supplied contact button to display its confirmation message.",
+    "evidence": "Test the page before and after a click and make sure a different button has no effect.",
+    "again": "Filter the project gallery as the visitor chooses a category."
+  },
+  "vercel": {
+    "name": "Vercel",
+    "doc": "https://vercel.com/docs",
+    "task": "Build a private portfolio preview and compare its heading with a reference copy.",
+    "evidence": "Read the preview title and heading and verify that the reference page is unchanged.",
+    "again": "Review a new task manager version before release."
+  },
+  "jira": {
+    "name": "Jira",
+    "doc": "https://support.atlassian.com/jira-software-cloud/",
+    "task": "Write a ticket for completing a task, including what happens to the open count.",
+    "evidence": "Review the ticket against the completion action, visible status and count change.",
+    "again": "Track a bug from reproduction to verification."
+  },
+  "node": {
+    "name": "Node.js",
+    "doc": "https://nodejs.org/api/",
+    "task": "Run the task summary file from the supplied project directory after editing its heading.",
+    "evidence": "Execute the saved script in Node and compare its output with the required heading and supplied count.",
+    "again": "Run a local server for the store."
+  },
+  "npm": {
+    "name": "npm",
+    "doc": "https://docs.npmjs.com",
+    "task": "Add a script that runs the existing task summary file.",
+    "evidence": "Run the new script from a clean project copy and inspect its exit status and output.",
+    "again": "Use the same script in continuous integration."
+  },
+  "ts": {
+    "name": "TypeScript",
+    "doc": "https://typescriptlang.org/docs/",
+    "task": "Define the required fields of a new task type and repair the supplied invalid task.",
+    "evidence": "Type-check valid and invalid examples. Reject a missing title and a text flag without bypassing the checker.",
+    "again": "Type the response from the inventory API."
+  },
+  "react": {
+    "name": "React",
+    "doc": "https://react.dev",
+    "task": "Complete the toggle in a real task row without changing the neighboring row.",
+    "evidence": "Mount two rows, click the second twice and inspect both labels after each click.",
+    "again": "Use the same pattern for a shopping cart quantity control."
+  },
+  "tailwind": {
+    "name": "Tailwind CSS",
+    "doc": "https://tailwindcss.com/docs",
+    "task": "Make the task board switch from one to two columns at the taught breakpoint.",
+    "evidence": "Check the rendered layout on both sides of the breakpoint and look for overflow.",
+    "again": "Lay out a responsive account dashboard."
+  },
+  "vitest": {
+    "name": "Vitest",
+    "doc": "https://vitest.dev/guide/",
+    "task": "Add a test for a mixed list that checks exactly which tasks remain.",
+    "evidence": "Run it on the correct filter and a reversed filter. Only the correct one should pass.",
+    "again": "Prevent a regression in search or sorting."
+  },
+  "playwright": {
+    "name": "Playwright",
+    "doc": "https://playwright.dev/docs/intro",
+    "task": "Write a browser test that adds a new task and checks the resulting row.",
+    "evidence": "Run in a fresh browser against working and broken submit behavior. Check the new row specifically.",
+    "again": "Verify the store’s checkout and booking confirmation in the browser."
+  },
+  "sql": {
+    "name": "SQL",
+    "doc": "https://sqlite.org/lang.html",
+    "task": "Write a query for products with fewer than three units.",
+    "evidence": "Run it on changed data with quantities of zero, two, three and four. Check the returned products.",
+    "again": "Join orders with products for a sales report."
+  },
+  "sqlite": {
+    "name": "SQLite",
+    "doc": "https://sqlite.org/docs.html",
+    "task": "Save a new quantity for one product and reopen the database.",
+    "evidence": "Query the file in a new connection. Only the requested product has changed.",
+    "again": "Store a local copy of the stock list."
+  },
+  "postgres": {
+    "name": "PostgreSQL",
+    "doc": "https://www.postgresql.org/docs/",
+    "task": "Add a uniqueness rule to a clean product table and verify a duplicate is rejected.",
+    "evidence": "Try a new code and a duplicate in separate transactions. Inspect the persisted rows.",
+    "again": "Prevent two bookings of the same fixed time slot for one resource."
+  },
+  "rest": {
+    "name": "REST",
+    "doc": "https://www.rfc-editor.org/rfc/rfc9110",
+    "task": "Complete the request and response examples for two new product IDs in a supplied API exercise.",
+    "evidence": "Compare method, URL, status and body against the provided contract for both cases.",
+    "again": "Define create, update and delete operations in later lessons."
+  },
+  "fastapi": {
+    "name": "FastAPI",
+    "doc": "https://fastapi.tiangolo.com",
+    "task": "Finish the item lookup route using a supplied lookup function and taught missing-item response.",
+    "evidence": "Make real requests for two known IDs and one unknown ID. Verify status and body.",
+    "again": "Build the inventory adjustment endpoint with validation."
+  },
+  "postman": {
+    "name": "Postman",
+    "doc": "https://learning.postman.com",
+    "task": "Save a request for a known product and another for a missing product.",
+    "evidence": "Replay both requests against the included local API. Confirm one successful lookup and one documented failure.",
+    "again": "Verify the booking endpoints before building their screens."
+  },
+  "docker": {
+    "name": "Docker",
+    "doc": "https://docs.docker.com",
+    "task": "Run the inventory API image on a specified free host port.",
+    "evidence": "Check the port mapping and reach the health endpoint from the host.",
+    "again": "Package the API in a later image-building lesson."
+  },
+  "compose": {
+    "name": "Docker Compose",
+    "doc": "https://docs.docker.com/compose/",
+    "task": "Repair the host value in a second configuration and start the two services.",
+    "evidence": "From a clean start, create an item through the API and read it back from the connected database.",
+    "again": "Start a repeatable development environment for the store."
+  },
+  "java": {
+    "name": "Java",
+    "doc": "https://dev.java/learn/",
+    "task": "Finish the restock method in a supplied class.",
+    "evidence": "Compile it and test two independent instances with different starting counts and multiple updates.",
+    "again": "Compare object state with an API product record."
+  },
+  "c": {
+    "name": "C",
+    "doc": "https://en.cppreference.com/w/c",
+    "task": "Repair a loop that skips the final stock count.",
+    "evidence": "Compile and test lengths zero, one and several. Verify the sum and check for invalid memory access.",
+    "again": "Explain why a stock scanner can miscount a final entry."
+  },
+  "cpp": {
+    "name": "C++",
+    "doc": "https://en.cppreference.com/w/cpp",
+    "task": "Finish a function that counts out-of-stock products in a vector of nonnegative quantities.",
+    "evidence": "Compile and test empty, mixed and repeated zero values.",
+    "again": "Cross-check a batch count against the SQL report."
+  },
+  "next": {
+    "name": "Next.js",
+    "doc": "https://nextjs.org/docs",
+    "task": "Finish a booking detail page using the route value and a provided lookup.",
+    "evidence": "Navigate directly to two booking URLs and refresh each. Verify that the correct record stays visible.",
+    "again": "Create dynamic product detail pages in the store."
+  },
+  "supabase": {
+    "name": "Supabase",
+    "doc": "https://supabase.com/docs",
+    "task": "Apply the taught read policy to a second table containing private booking notes.",
+    "evidence": "Run queries as both users and as a signed-out visitor. Only each user’s own rows appear.",
+    "again": "Build account registration, login, recovery and profiles in separate lessons."
+  },
+  "oauth": {
+    "name": "OAuth 2.0",
+    "doc": "https://www.rfc-editor.org/rfc/rfc6749",
+    "task": "Handle both acceptance and denial in a local calendar consent simulation.",
+    "evidence": "Try both responses. Declining should show that the calendar is unchanged and offer a retry.",
+    "again": "Offer an optional calendar connection in the subscription product."
+  },
+  "redis": {
+    "name": "Redis",
+    "doc": "https://redis.io/docs/",
+    "task": "Cache the supplied availability response for a specified short period.",
+    "evidence": "Check a first lookup, a repeat and another after expiry. Verify the source is consulted again.",
+    "again": "Refresh availability when a new booking changes the schedule."
+  },
+  "actions": {
+    "name": "GitHub Actions",
+    "doc": "https://docs.github.com/en/actions",
+    "task": "Add a booking test to a pull request workflow and run both the broken and corrected versions locally.",
+    "evidence": "Confirm the broken booking rule fails and the corrected version passes. Compare the jobs on a private practice runner if available.",
+    "again": "Block a broken release in the final project."
+  },
+  "railway": {
+    "name": "Railway",
+    "doc": "https://docs.railway.com",
+    "task": "Verify the booking API’s label in a local rehearsal or a dedicated Railway training environment.",
+    "evidence": "Check the training URL, health response and public setting after restart.",
+    "again": "Deploy a compatible service update and verify the previous version can be restored."
+  },
+  "express": {
+    "name": "Express",
+    "doc": "https://expressjs.com",
+    "task": "Finish the route that returns the selected product using the supplied catalog.",
+    "evidence": "Make real requests for different product IDs and inspect the returned objects.",
+    "again": "Handle a checkout request using the stored product prices."
+  },
+  "jest": {
+    "name": "Jest",
+    "doc": "https://jestjs.io/docs/getting-started",
+    "task": "Add a test that catches a cart function that ignores quantity.",
+    "evidence": "Run the test against working and deliberately broken versions. It should catch the broken calculation.",
+    "again": "Test discount boundaries and subscription plan changes."
+  },
+  "graphql": {
+    "name": "GraphQL",
+    "doc": "https://graphql.org/learn/",
+    "task": "Write a query for the name and price of a supplied product.",
+    "evidence": "Run the query against two sample catalogs. Check that the requested values and field names match.",
+    "again": "Power a product comparison view without requesting the entire catalog."
+  },
+  "stripe": {
+    "name": "Stripe",
+    "doc": "https://docs.stripe.com/testing",
+    "task": "Pass a second product and selected quantity to the local checkout fixture.",
+    "evidence": "Inspect the simulated session totals for both quantities. Cancellation must leave the order unpaid.",
+    "again": "Learn verified payment events, retries and duplicate handling before adding recurring billing."
+  },
+  "ws": {
+    "name": "WebSockets",
+    "doc": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+    "task": "Complete a receive handler that adds each incoming message once.",
+    "evidence": "Send three messages between real clients. Inspect their order and make sure each appears once without a refresh.",
+    "again": "Show typing status and handle reconnection in later lessons."
+  },
+  "mongo": {
+    "name": "MongoDB",
+    "doc": "https://www.mongodb.com/docs/",
+    "task": "Retrieve one room’s history in ascending sequence order.",
+    "evidence": "Seed two interleaved rooms. Check membership and ordering including an empty room.",
+    "again": "Load older messages using pagination."
+  },
+  "firebase": {
+    "name": "Firebase",
+    "doc": "https://firebase.google.com/docs",
+    "task": "Write a test user's preference and read it back using the local Firestore emulator.",
+    "evidence": "Check both user records. Only Sam should be muted. A user trying to read someone else’s profile should be denied.",
+    "again": "Apply that preference in later push notification lessons."
+  },
+  "pwa": {
+    "name": "PWA technologies",
+    "doc": "https://web.dev/learn/pwa/",
+    "task": "Make the chat app display its supplied offline page when connection is lost.",
+    "evidence": "Test a first online load, an offline reload and a return online. Check that the offline page appears only as needed.",
+    "again": "Add a queue for pending messages and synchronize after reconnecting."
+  },
+  "linear": {
+    "name": "Linear",
+    "doc": "https://linear.app/docs",
+    "task": "Document a stale plan display in a training issue using the supplied account details.",
+    "evidence": "Follow the written steps and confirm that the current and expected plan are easy to distinguish.",
+    "again": "Link the fix to the issue and close it after verification."
+  },
+  "aws": {
+    "name": "AWS",
+    "doc": "https://docs.aws.amazon.com",
+    "task": "Save the two account reports under separate keys in a private practice bucket or local folders.",
+    "evidence": "Read both files back. Compare their contents with the two source reports.",
+    "again": "Export a customer’s usage report."
+  },
+  "azure": {
+    "name": "Microsoft Azure",
+    "doc": "https://learn.microsoft.com/azure/",
+    "task": "Set a distinct release label on a training App Service slot or in a local rehearsal.",
+    "evidence": "Check the staging response after restart and confirm the reference deployment is unchanged.",
+    "again": "Diagnose a release that picked up the wrong setting."
+  },
+  "gcp": {
+    "name": "Google Cloud",
+    "doc": "https://cloud.google.com/docs",
+    "task": "Restore the most recent healthy revision of the reports service in the training exercise.",
+    "evidence": "Inspect the selected revision and repeat the health and version requests after the change.",
+    "again": "Practice recovery from a failed release."
+  },
+  "cloudflare": {
+    "name": "Cloudflare",
+    "doc": "https://developers.cloudflare.com/workers/",
+    "task": "Connect a staging name to a training app in the local model or a private sandbox.",
+    "evidence": "Check that only the selected host changes. Confirm HTTPS separately if a training endpoint is available.",
+    "again": "Connect the final product’s staging address."
+  },
+  "k8s": {
+    "name": "Kubernetes",
+    "doc": "https://kubernetes.io/docs/",
+    "task": "Scale the supplied worker deployment to a new target without changing the web deployment.",
+    "evidence": "Inspect desired and ready counts for both deployments and confirm the workers run the expected image.",
+    "again": "Manage background report workers and investigate a failed rollout."
+  },
+  "chatgpt": {
+    "name": "ChatGPT",
+    "doc": "https://help.openai.com/en/collections/3742473-chatgpt",
+    "task": "Write and evaluate an instruction for a new support note with one answerable and one unanswered question.",
+    "evidence": "Review the two responses against the source. Require a correct supporting passage or a clear statement that evidence is missing.",
+    "again": "Write the support assistant’s answer policy and build a small evaluation set."
+  },
+  "copilot": {
+    "name": "GitHub Copilot",
+    "doc": "https://docs.github.com/en/copilot",
+    "task": "Review a suggested search filter and check your decision with a test.",
+    "evidence": "Check the suggestion or captured example, the final diff and test results for matching and unmatched queries.",
+    "again": "Review AI suggestions before adding retrieval code."
+  },
+  "cursor": {
+    "name": "Cursor",
+    "doc": "https://cursor.com/docs",
+    "task": "Give the citation component a fallback for a missing title. Change only its implementation.",
+    "evidence": "Review the diff and render results with and without a title. Unrelated files stay untouched.",
+    "again": "Improve how supporting sources appear beside answers."
+  },
+  "codex": {
+    "name": "OpenAI Codex",
+    "doc": "https://developers.openai.com/codex/",
+    "task": "Review a narrow change that removes repeated links while keeping their original order.",
+    "evidence": "Inspect the change and test repeated links, distinct links and the empty case. Explain the cause in one sentence.",
+    "again": "Delegate a small maintenance fix in the final project."
+  },
+  "claude": {
+    "name": "Claude Code",
+    "doc": "https://code.claude.com/docs",
+    "task": "Trace a missing source from the request to the lookup and verify every step against the files.",
+    "evidence": "Review a short call trace against the supplied source files and confirm the working tree stayed unchanged.",
+    "again": "Investigate an unfamiliar project before planning a change."
+  },
+  "lovable": {
+    "name": "Lovable",
+    "doc": "https://docs.lovable.dev",
+    "task": "Create and inspect a prototype with loading, supported-answer and no-evidence states using the supplied data.",
+    "evidence": "Exercise all three states and inspect what a user sees. Review the resulting change before reuse.",
+    "again": "Compare the prototype with the implemented interface against the same checklist."
+  },
+  "mcp": {
+    "name": "Model Context Protocol",
+    "doc": "https://modelcontextprotocol.io/docs",
+    "task": "Connect the provided client to the course lookup tool and display the requested source or missing result.",
+    "evidence": "Inspect real tool calls with known and missing IDs and compare the responses with the displayed evidence.",
+    "again": "Use a read-only source lookup in the assistant and test tool failures."
+  }
+}
