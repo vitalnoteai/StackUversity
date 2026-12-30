@@ -9,6 +9,7 @@ export const chat: Module[] = [
         tool: "pwa",
         title: "Give the chat app a launch page",
         goal: "Configure a web app manifest for an installed chat experience.",
+        idea: "An installed web app needs a name, a page to open and a way to display that page. A web app manifest lists those settings in JSON. The link in the HTML tells the browser where to find the file. Its `start_url` controls what opens from the app icon.",
         why: "A progressive web app can use a web app manifest to describe itself to a browser. The name labels the app, start_url chooses the initial page and display requests how it should appear. Installation support varies. The practice browser reads these fields from the linked manifest.",
         fields: [
           [
@@ -71,6 +72,7 @@ export const chat: Module[] = [
         tool: "pwa",
         title: "Save a fallback while online",
         goal: "Choose the cache name and fallback document a service worker should store.",
+        idea: "A chat app can prepare for a lost connection while it is still online. A service worker is a script the browser can run in the background. During installation it can save files in a named cache. A new cache name keeps files for different versions separate.",
         why: "A service worker can intercept requests on behalf of a page. During installation, a worker can save a response for a later visit. caches.open returns a named cache. cache.add fetches and stores a resource. The training worker has an online connection during this step.",
         parts: [
           [
@@ -144,6 +146,7 @@ export const chat: Module[] = [
         tool: "pwa",
         title: "Recover an offline navigation",
         goal: "Try the network and fall back to a public cached page on failure.",
+        idea: "A page request can fail when the device loses its connection. A network-first strategy tries the live page in a `try` block. If the request fails, `catch` gets a chance to look for a saved page. A first-time visitor may need a message because there is no saved copy yet.",
         why: "A request can fail even after a device was online. A try block runs the normal path. If the awaited fetch rejects, catch runs instead. The cache lookup returns the saved response or undefined on a first visit without a cache.",
         parts: [
           [
@@ -232,6 +235,7 @@ export const chat: Module[] = [
         tool: "pwa",
         title: "Queue outgoing messages",
         goal: "Separate messages waiting for a connection from ones ready for delivery.",
+        idea: "A person can finish writing while their device is offline. Keep the whole message, including its ID, in a waiting list so the app knows what still needs delivery. Appending with `push` keeps several unsent messages in the order the person wrote them.",
         why: "A queue can hold local messages during a connection loss. When offline, keep the message ID and text for later. While connected, send immediately. This exercise keeps pending state in memory for one visit. A durable offline app can store it in IndexedDB.",
         parts: [
           [
@@ -310,6 +314,7 @@ export const chat: Module[] = [
         tool: "ws",
         title: "Reconcile history after reconnecting",
         goal: "Merge two message lists by ID and put them in server order.",
+        idea: "After a connection returns, the server may send a mix of familiar and missed messages. Use each message’s ID to decide whether to keep it. Then use its sequence number to decide where it belongs. Handling those questions separately prevents duplicates even when messages arrive out of order.",
         why: "A reconnect can deliver messages the client already saw. Use a Set to keep only the first copy of each ID. Spread both lists into one array, loop over it, skip known IDs and sort the new list by sequence. The original lists remain unchanged.",
         parts: [
           [
@@ -408,6 +413,7 @@ export const chat: Module[] = [
         tool: "react",
         title: "Give each client a history",
         goal: "Show a sent message in one or both views depending on the connection.",
+        idea: "A client is one running copy of the chat app. Two clients looking at the same room can have different histories while disconnected. Here each client has its own React state. Sending updates the writer’s screen immediately, and the connection determines whether the other screen receives the change.",
         why: "A local message appears immediately for the sender. When connected, the other client receives it as well. This small shared component gives each client its own array. On disconnect, do not overwrite the other client’s existing history.",
         parts: [
           [
@@ -489,6 +495,7 @@ export const chat: Module[] = [
         tool: "js",
         title: "Notify only for newly delivered messages",
         goal: "Count alerts for new arrivals without alerting for a replay or for your own messages.",
+        idea: "Imagine reconnecting to a room with ten messages. Eight are already on your screen and one of the remaining two is yours. Only one deserves an alert. Compare message IDs with the earlier history, then check the sender and the recipient’s mute setting before counting new arrivals.",
         why: "The same server history can arrive more than once. Compare the IDs already visible to the recipient with the merged, unique history. Count only previously unseen messages from another sender. A muted recipient should still get the conversation.",
         parts: [
           [
@@ -568,6 +575,7 @@ export const chat: Module[] = [
         tool: "react",
         title: "Build a two-client chat",
         goal: "Deliver messages in both directions and recover from a disconnect.",
+        idea: "Two devices can collect different parts of a conversation while offline. Reconnecting should bring both up to date without losing either person’s words. Combine their records, use the numeric IDs to remove repeat deliveries and restore the order, then compare each person’s old view with the combined one to decide about alerts.",
         why: "Each view can receive a new message immediately or keep a local entry while offline. When the connection returns, merge the histories by unique numeric ID, sort them and replace both lists. Compare old IDs before increasing the alert count.",
         parts: [
           [

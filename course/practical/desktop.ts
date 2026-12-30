@@ -10,6 +10,7 @@ export const desktop: Module[] = [
         tool: "windows",
         title: "Reveal the complete file name",
         goal: "Use the last extension to tell scripts and text documents apart.",
+        idea: "The last part of a file name, such as `.txt` or `.py`, is its extension. File Explorer can hide that part. A file that looks like `report.py` might have the full name `report.py.txt`. Turn on file name extensions before you decide which file to edit or run.",
         why: "In Windows File Explorer, turn on File name extensions under View. The extension after the final dot is part of a file’s name. It is easy to save a script with an extra .txt when extensions are hidden.",
         fields: [
           [
@@ -53,6 +54,7 @@ export const desktop: Module[] = [
         tool: "windows",
         title: "Rename the script without losing it",
         goal: "Correct an accidental .txt extension on an existing Python file.",
+        idea: "A rename changes the label on an existing file while keeping its contents. First select the file that already contains your code. Choose Rename and replace the whole name, including its last extension. If the old `.txt` remains at the end, Windows still sees a text file.",
         why: "Choose the file and Rename. Type the entire new name and confirm it. Renaming an existing script fixes its name, but cannot turn arbitrary text into Python.",
         fields: [
           [
@@ -101,6 +103,7 @@ export const desktop: Module[] = [
         tool: "mac",
         title: "Locate a folder in Finder",
         goal: "Match a Finder selection with a complete path.",
+        idea: "A path describes the folders you pass through to reach a file or folder. On a Mac, `/` separates the steps. In `/Users/Ari/Documents/reports`, start in Users, open Ari’s home folder, then Documents, then reports. Two people can have folders called reports in different places.",
         why: "Finder displays the contents of a folder. Show the path bar from the View menu to see its enclosing folders. Starting with a slash gives a path from the top of the file system.",
         fields: [
           [
@@ -148,6 +151,7 @@ export const desktop: Module[] = [
         tool: "mac",
         title: "Open Terminal at a project",
         goal: "Check that Terminal opens in the same directory selected in Finder.",
+        idea: "A Terminal window has a working directory, the folder where commands start looking for files. Opening Terminal at a Finder selection sets that starting point. Opening it at home can take you somewhere else. Type `pwd` to print the current folder’s full path before running a script.",
         why: "On a Mac, use the folder’s New Terminal at Folder service when available. Run pwd, short for print working directory. It reports where commands will start.",
         fields: [
           [
@@ -196,6 +200,7 @@ export const desktop: Module[] = [
         tool: "terminal",
         title: "List a project folder",
         goal: "Find your current directory and see its contents.",
+        idea: "A terminal lets you type instructions and read the result. The command `pwd` tells you where you are. The command `ls` lists the names inside that folder. If you see a folder named report, you may need to enter it before you can see the script it contains.",
         why: "A terminal is a place to type instructions to a shell. Press Enter after each command. This exercise uses a Unix-style shell. pwd prints the current directory. ls lists the names inside it.",
         fields: [
           [
@@ -247,6 +252,7 @@ export const desktop: Module[] = [
         tool: "terminal",
         title: "Navigate before running a command",
         goal: "Move from a parent folder into a project and inspect it.",
+        idea: "The command `cd` changes your working directory. In `cd reports`, the space separates the command from the folder name. Starting in `/work` makes that short name mean `/work/reports`. The next command runs there, so `ls` now lists the files inside reports.",
         why: "Use cd followed by a space and a child folder name. The next command runs in that folder. Here each attempt starts in /work, which has reports and drafts folders.",
         fields: [
           [
@@ -303,6 +309,7 @@ export const desktop: Module[] = [
         tool: "vscode",
         title: "Edit the file that runs",
         goal: "Use the active tab and save the correct Python script.",
+        idea: "VS Code can open several files at once. The active tab tells you which file your typing changes. Save writes that tab’s current text to disk. If you discard an edit, reopening the file brings back its last saved version. Check both the tab name and the text before saving.",
         why: "In Visual Studio Code, open the project folder and choose a file in Explorer. Its tab identifies the active file. A dot on the tab means an unsaved change. Save with Ctrl+S or Command+S on a Mac.",
         fields: [
           [
@@ -364,6 +371,7 @@ export const desktop: Module[] = [
         tool: "vscode",
         title: "Pause before a line runs",
         goal: "Use a breakpoint and step over an assignment.",
+        idea: "A debugger lets you pause a running program to inspect its values. Set a breakpoint by the line you want to study. When that line is highlighted, it is about to run. Read the value, choose Step Over, then read it again to see what the line changed.",
         why: "Open the Python file, click beside a line number, and start debugging. A breakpoint pauses before executing that line. Step Over executes the current line. Watch the value of count in Variables.",
         fields: [
           [
@@ -426,6 +434,7 @@ export const desktop: Module[] = [
         tool: "linux",
         title: "Read a Linux permission listing",
         goal: "Read the three rights that belong to a file owner.",
+        idea: "Linux records who can read, change or run each file. Use `ls -l` followed by a file name for a long listing. After the first character, read the permission letters in groups of three for the owner, group and everyone else. The letters `r`, `w` and `x` mean read, write and execute.",
         why: "ls -l prints a long listing. In -rw-r----- the first character identifies a regular file. The next three characters are the owner’s rights. The second and third groups apply to the group and everyone else.",
         fields: [
           [
@@ -483,6 +492,7 @@ export const desktop: Module[] = [
         tool: "linux",
         title: "Grant one execute permission",
         goal: "Give only the file owner permission to run a script.",
+        idea: "A script needs execute permission before you can run it directly. `chmod` changes a file’s permissions. In `u+x`, `u` means the owner, `+` means add and `x` means execute. Check the listing before and after so you can see exactly which permission changed.",
         why: "chmod changes file permissions. u selects the owner. A plus adds a right, and x is the execute right. The command leaves all unmentioned permissions alone.",
         fields: [
           [
@@ -536,6 +546,7 @@ export const desktop: Module[] = [
         tool: "bash",
         title: "Quote a path in Bash",
         goal: "Keep a file name with spaces together.",
+        idea: "Bash is the program that reads your command line. It normally treats spaces as boundaries between arguments. Quotes tell Bash to keep the words in a file name together. In `cat \"daily note.txt\"`, `cat` receives a single name and displays the contents of that file.",
         why: "Bash is a shell. It splits words at unquoted spaces. cat followed by a quoted file name displays the text of that one file. The quotes are part of the command syntax.",
         fields: [
           [
@@ -592,6 +603,7 @@ export const desktop: Module[] = [
         tool: "bash",
         title: "Pass text to a second command",
         goal: "Count complete lines from a file with a pipeline.",
+        idea: "A pipe, written `|`, sends the output of one command into the next. Read the pipeline from left to right. `cat` reads a file and `wc -l` counts the newline characters it receives. A final line without a newline can make that number smaller than you expect.",
         why: "The pipe character sends the output on its left to the command on its right. wc -l counts line breaks. These practice files end every line with a line break.",
         fields: [
           [
@@ -643,6 +655,7 @@ export const desktop: Module[] = [
         tool: "powershell",
         title: "Inspect a text file in PowerShell",
         goal: "Choose a file and read its lines.",
+        idea: "PowerShell commands often pair an action with the thing it acts on. `Get-Item` gives you information about a file. `Get-Content` reads what is inside it, one line at a time. Follow the command with a space and enclose a path containing spaces in quotes.",
         why: "PowerShell commands often have a verb and noun separated by a hyphen. Get-Content reads lines from a file. Wrap a file name containing spaces in quotes.",
         fields: [
           [
@@ -692,6 +705,7 @@ export const desktop: Module[] = [
         tool: "powershell",
         title: "Count lines in PowerShell",
         goal: "Send a list of lines to Measure-Object.",
+        idea: "PowerShell can pass the results of one command to another through `|`. `Get-Content` supplies the lines of a file. `Measure-Object -Line` counts the lines it receives. To check a second report the same way, change the input file and keep the measurement stage.",
         why: "A pipeline uses the vertical bar to pass results between commands. Measure-Object -Line counts lines. Read the Lines value in the result. In this lab each line has text.",
         fields: [
           [
@@ -745,6 +759,7 @@ export const desktop: Module[] = [
         tool: "venv",
         title: "Create a Python environment",
         goal: "Give one project its own interpreter and packages.",
+        idea: "A virtual environment gives a Python project a separate place to install its packages. In `python -m venv .venv`, `-m` runs the module named `venv` and the last word names the new folder. Your current directory determines where Python creates it.",
         why: "A virtual environment is a folder of tools for a project. In a terminal opened in the project, python -m runs an installed module. The standard venv module creates the folder you name. Here python is already installed.",
         fields: [
           [
@@ -791,6 +806,7 @@ export const desktop: Module[] = [
         tool: "venv",
         title: "Select the project interpreter",
         goal: "Check which Python a command will run.",
+        idea: "Activating an environment changes which Python program your current shell finds first. Bash and PowerShell use different activation scripts. After activation, Python’s `sys.executable` shows the actual interpreter path. Look for your project’s environment folder in that path before you install anything.",
         why: 'Activation puts the environment’s interpreter first for this shell. In Bash use source .venv/bin/activate. In PowerShell use .\\\\.venv\\\\Scripts\\\\Activate.ps1. The command python -c "import sys; print(sys.executable)" displays the selected Python path.',
         fields: [
           [
@@ -857,6 +873,7 @@ export const desktop: Module[] = [
         tool: "pip",
         title: "Install a package in one environment",
         goal: "Use the selected interpreter to run pip.",
+        idea: "A package is a collection of code you can install and reuse. `pip` is Python’s package installer. In `python -m pip install labels`, the selected Python runs its own installer and `labels` names the package. Selecting the right environment keeps a change to one project from affecting another.",
         why: "A package supplies reusable code. pip installs Python packages. Use python -m pip to run pip through the chosen Python. This offline lab offers two synthetic packages so nothing is downloaded.",
         fields: [
           [
@@ -912,6 +929,7 @@ export const desktop: Module[] = [
         tool: "pip",
         title: "Inspect the installed version",
         goal: "Read the package name, version and location together.",
+        idea: "To find out what a project already has, ask its Python interpreter. `python -m pip show labels` looks up the installed copy of a package and reports details such as its version and location. The same package name can refer to different versions in two environments.",
         why: "python -m pip show followed by the package name asks the active environment what is already installed. It changes nothing. Two projects can carry different versions.",
         fields: [
           [
@@ -969,6 +987,7 @@ export const desktop: Module[] = [
         tool: "pytest",
         title: "Run one test file",
         goal: "Run only the checks you are investigating.",
+        idea: "Running a test file means asking a test runner to find and call the tests inside it. In `python -m pytest test_daily.py`, the last argument limits the run to that file. Read the file name and the result separately. Finding a failing test can mean you ran exactly the right check.",
         why: "A test runner finds test functions in a named file. python -m pytest runs pytest through the active Python. Add a file name after pytest to narrow the run. The last line summarizes pass and failure counts. If the folder has no tests, our practice runner reports No tests collected.",
         fields: [
           [
@@ -1032,6 +1051,7 @@ export const desktop: Module[] = [
         tool: "git",
         title: "Stage exactly one change",
         goal: "Choose what the next commit should contain.",
+        idea: "Git tracks changes to files in a project. Before saving a piece of work in history, you choose which edits belong together. This is called staging. `git add notes.md` stages the current contents of one file. `git status` shows what is staged and what is still only in your working folder.",
         why: "Git tracks changes in a repository. The working tree holds edits. The staging area holds the versions you chose for the next snapshot. git add copies one file there. git status summarizes the result.",
         fields: [
           [
@@ -1081,6 +1101,7 @@ export const desktop: Module[] = [
         tool: "git",
         title: "Commit one reviewed change",
         goal: "Record the staged version and leave other edits alone.",
+        idea: "A commit is a saved snapshot in Git’s history. Git builds it from what you staged. In `git commit -m \"Update notes\"`, `-m` introduces a short message explaining the change. Check the staged files first, then look at `git status` afterward to see which edits remain.",
         why: "git commit makes a local snapshot. The -m option supplies its message. Put a short description in quotes. A normal commit uses the staged files. git status reports what still needs attention.",
         fields: [
           [
@@ -1139,6 +1160,7 @@ export const desktop: Module[] = [
         tool: "git",
         title: "Work on a branch",
         goal: "Put a new commit on a named branch.",
+        idea: "A branch gives a line of work its own name. Two branches can start at the same commit and then move forward separately. `git switch -c report-fix` creates and selects a new branch. When you commit, the selected branch moves forward while `main` keeps pointing to the earlier version.",
         why: "A branch points to a line of work. git switch -c creates a branch and moves to it. A later commit advances the selected branch. main stays at its previous version.",
         fields: [
           [
@@ -1188,6 +1210,7 @@ export const desktop: Module[] = [
         tool: "github",
         title: "Open a pull request",
         goal: "Compare a feature branch with the right destination.",
+        idea: "A pull request on GitHub lets someone review a proposed change. The head branch holds the work you want to bring in. The base branch is where it would go. Read the comparison as “bring these changes from head into base.” Opening the request leaves the base unchanged until a merge.",
         why: "Push a practice branch to the remote repository with git push -u origin and the branch name. On GitHub choose New pull request. The base receives a later merge. Compare is the branch with proposed work. Opening the request starts a review.",
         fields: [
           [
@@ -1251,6 +1274,7 @@ export const desktop: Module[] = [
         tool: "github",
         title: "Address a review on the same branch",
         goal: "Respond to a request for changes and rerun a check.",
+        idea: "A pull request follows its head branch as new commits arrive. When a reviewer asks for a missing test, add the test on that same branch and push the update. Check the new run before relying on an earlier result, since the earlier run covered different code.",
         why: "A pull request follows its source branch. Commit a fix locally and push the updated branch. Verify the new revision’s tests before resolving the review thread. A reply alone cannot fix a failing test.",
         fields: [
           [

@@ -9,6 +9,7 @@ export const exchange: Module[] = [
         tool: "python",
         title: "Read stock counts from a CSV export",
         goal: "Convert the quantity field from text before adding it to inventory.",
+        idea: "A CSV reader gives you text, even in a column that looks numeric. Convert the quantity with `int` before adding it to a running total. Keep a separate counter for the records you visit. A row containing six units increases the unit total by six and the record count by one.",
         why: "A supplier CSV file has a header followed by product rows. Even when a column contains digits, DictReader gives you text. The int function converts a whole-number string to a number. Use the real CSV reader so a quoted comma in a product name stays inside one field.",
         parts: [
           [
@@ -92,6 +93,7 @@ export const exchange: Module[] = [
         tool: "python",
         title: "Write a CSV another program can read",
         goal: "Export a header and the current quantities without corrupting product names.",
+        idea: "An export writes the same fields in the same order for every record. Open the destination for writing and give the file to `csv.writer`. Call `writerow` once for the column headings and once for each product. The writer handles names containing commas so they stay in a single field.",
         why: "A CSV writer adds quotes to fields containing commas. Open the target file for writing with newline set to the empty string so the CSV module controls line endings. A with block keeps the file open during the indented work and closes it afterward.",
         parts: [
           [

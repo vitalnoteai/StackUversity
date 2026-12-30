@@ -9,6 +9,7 @@ export const inventory: Module[] = [
         tool: "sqlite",
         title: "Connect a screen to SQLite",
         goal: "Open a small database in JavaScript and read one value.",
+        idea: "SQLite lets this page work with a database directly. A query can use `?` as a placeholder and pass the actual product code separately in an array. The result contains rows, and each row contains cells. For a lookup that selects one quantity, read the first cell of the first returned row.",
         why: "The lab loads the SQL library. new SQL.Database() opens an empty database. db.run executes a change. db.exec reads a list of result tables. The first table has a values list containing each returned row.",
         parts: [
           [
@@ -98,6 +99,7 @@ export const inventory: Module[] = [
         tool: "sqlite",
         title: "Avoid selling the last item twice",
         goal: "Apply the quantity test and the update in one SQL statement.",
+        idea: "A sale should change a quantity only if the product exists and enough units remain. Combine those conditions in the `WHERE` clause of the update. Bind each value in the order its question mark appears. After the update, `getRowsModified()` tells you how many rows actually changed.",
         why: "A second buyer might act between a separate check and write. Put the condition inside the update. Subtract only when enough units are still available. db.getRowsModified() reports how many rows the last change touched. For a nonpositive sale, use an early return of 0 before running SQL.",
         parts: [
           [
@@ -194,6 +196,7 @@ export const inventory: Module[] = [
         tool: "sqlite",
         title: "Prove a backup can be restored",
         goal: "Save the current database and reopen it independently.",
+        idea: "A database backup captures the state of the whole file at one moment. Here `db.export()` returns its bytes. Keep that copy while you make more changes. To restore it, close the current connection and open a new database from those saved bytes. Read more than one row to check the result.",
         why: "db.export() takes a snapshot of the current SQLite file as bytes. Passing those bytes to a new SQL.Database creates a fresh connection with that saved state. Later writes to the original do not change the saved bytes.",
         parts: [
           [
@@ -265,6 +268,7 @@ export const inventory: Module[] = [
         tool: "sqlite",
         title: "Receive a delivery from a form",
         goal: "Turn a form value into a checked change to the selected product.",
+        idea: "A button click turns a form entry into a database change. Read the chosen product and convert the quantity from text to a number. Check that it is a whole number in the allowed range before writing. Then read the saved counts again so the screen reflects what the database accepted.",
         why: "A number field still supplies text. Number converts it. Number.isInteger excludes fractions and invalid values. A guard clause returns early to leave invalid requests unchanged. The display is rebuilt from the saved values.",
         parts: [
           [
@@ -366,6 +370,7 @@ export const inventory: Module[] = [
         tool: "sqlite",
         title: "Build the inventory system",
         goal: "Connect stock adjustments and recovery in one working screen.",
+        idea: "An inventory screen must keep three things in agreement, the selected product, its saved quantity and the number shown to the user. Check each request before changing the database. A rejected sale should leave both products untouched. Save a backup, make another valid change, then restore to prove the saved copy works.",
         why: "Use one adjustment function for both buttons. A boolean sale flag chooses which SQL statement to run. A separate saved variable outlives a single click. A restore reads the saved bytes, then redraws the same screen from the new database.",
         parts: [
           [

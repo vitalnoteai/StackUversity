@@ -10,6 +10,7 @@ export const languages: Module[] = [
         tool: "java",
         title: "Return an integer from Java",
         goal: "Complete a method that calculates how much stock is left.",
+        idea: "A Java method groups a calculation under a name. The type before the method name describes what it returns. An `int` holds a whole number. Trace an inventory sale by putting the supplied quantities into the method’s parameters, then work out which expression gives the units that remain.",
         why: "Java declares the type of its inputs and its result. In static int left(int stock, int sold) the first int promises a whole number back. The other two name inputs. You supply the expression between return and the ending semicolon.",
         fields: [
           [
@@ -61,6 +62,7 @@ export const languages: Module[] = [
         tool: "java",
         title: "Store a count on an object",
         goal: "Update the field on the product receiving a delivery.",
+        idea: "An object can remember values between method calls. Each Product has its own `stock` field. Inside a method, `this` refers to the particular object that received the call. A delivery to A should use A’s existing stock and the new amount, leaving B’s stock alone.",
         why: "A class describes objects. Each new Product gets its own int stock field. The method void restock(int amount) changes that field. The word void means it returns no value. this.stock means the field on the product receiving this call.",
         fields: [
           [
@@ -112,6 +114,7 @@ export const languages: Module[] = [
         tool: "c",
         title: "Read a C array safely",
         goal: "Find a position from the length of a nonempty array.",
+        idea: "An array in C stores values in numbered positions. Counting starts at zero, so an array of length three has positions zero, one and two. Use the supplied `length` to find the last valid position of a nonempty array. Reading at the length itself would go past the end.",
         why: "An int array stores whole numbers side by side. The bracket holds an index measured from zero. For three elements, the valid positions are 0, 1 and 2. The caller supplies length separately because a C function given a pointer cannot infer the number of elements.",
         fields: [
           [
@@ -154,6 +157,7 @@ export const languages: Module[] = [
         tool: "c",
         title: "Include the final element",
         goal: "Use a C loop to sum every count without passing the end.",
+        idea: "A C `for` loop starts an index, checks a condition before each visit and advances the index afterward. For an array, begin at zero and stop as soon as the index reaches the length. Each visit adds the value at the current position. An empty array should cause no reads at all.",
         why: "Start with int total = 0. The loop for (int i = 0; i < length; i++) { total += counts[i]; } starts i at zero, checks the condition before every read and then moves forward by one. The += operator adds into the running total.",
         fields: [
           [
@@ -205,6 +209,7 @@ export const languages: Module[] = [
         tool: "cpp",
         title: "Use the vector’s size",
         goal: "Loop over a C++ collection that carries its own length.",
+        idea: "A C++ vector keeps track of how many elements it holds. Ask for that count with `counts.size()` whenever the loop checks whether another index is valid. The valid positions start at zero. Read `counts[i]` inside the loop to add the quantity at each position.",
         why: "A std::vector<int> manages storage for a changing number of integers. counts.size() reports how many values are present now. const std::vector<int>& passes a read-only reference so the function can inspect the vector without copying it.",
         fields: [
           [
@@ -257,6 +262,7 @@ export const languages: Module[] = [
         tool: "cpp",
         title: "Count out-of-stock products",
         goal: "Combine a range loop with a test on the current value.",
+        idea: "In a range-based C++ loop, `count` holds one product’s quantity at a time. If the goal is to count products meeting a condition, increase a separate counter by one whenever it matches. A product with zero units still represents one product, so adding its quantity would lose it.",
         why: "In for (int count : counts), each value becomes count in turn. The condition inside if chooses which items to include. A double equals sign tests equality. For every match, adding 1 counts the matching products.",
         fields: [
           [

@@ -9,6 +9,7 @@ export const tasks: Module[] = [
         tool: "jira",
         title: "Write a testable ticket",
         goal: "Describe one change and show how someone can verify it.",
+        idea: "A ticket describes a change clearly enough for another person to test. Name the task the user wants to perform, identify the action they take and say exactly what they should see afterward. “Add a task” becomes testable when a teammate knows which button to press and how many rows should appear.",
         why: "A Jira issue is a record of work. Give it a summary naming a user action. Acceptance criteria describe observable results. A reviewer should be able to test the issue without guessing what success means.",
         fields: [
           [
@@ -65,6 +66,7 @@ export const tasks: Module[] = [
         tool: "jira",
         title: "Move work through a sprint",
         goal: "Update the issue only as far as the evidence allows.",
+        idea: "A sprint is a short period in which a team works toward a goal. Each ticket moves through the team’s board as the work progresses. Before changing a ticket’s column, look at the evidence. Writing code, passing tests and receiving approval are three different milestones.",
         why: "A backlog holds planned work. In a sprint the team chooses a small set for a time period. This board moves an issue from To do to In progress to Review to Done. Our team requires passing checks and a review to mark work Done.",
         fields: [
           [
@@ -122,6 +124,7 @@ export const tasks: Module[] = [
         tool: "node",
         title: "Run JavaScript from a terminal",
         goal: "Run a saved .js file in Node.js.",
+        idea: "Node.js runs JavaScript outside the browser. In a terminal, `node welcome.js` starts Node and tells it which file to execute. A short file name is relative to your current folder. Check where the terminal is before you decide there is something wrong with the script.",
         why: "Node.js runs JavaScript without a browser page. In the project folder type node, a space and a file name. In this lab summary.js prints a count and welcome.js prints a greeting. Save edits before rerunning.",
         fields: [
           [
@@ -168,6 +171,7 @@ export const tasks: Module[] = [
         tool: "node",
         title: "Read a command-line argument",
         goal: "Pass a task title to a Node program as one input.",
+        idea: "A command can pass extra values to a Node program. Node collects them in a list called `process.argv`. Positions zero and one hold the program and script paths. The first value you supply follows those two. Put quotes around a multiword title to keep it in one position.",
         why: "Node exposes a list called process.argv. Position zero refers to Node and position one refers to the script. The first argument you supplied after the file is at position two. The shell groups quoted words.",
         fields: [
           [
@@ -216,6 +220,7 @@ export const tasks: Module[] = [
         tool: "npm",
         title: "Connect an npm script to a file",
         goal: "Give a repeatable command a short name.",
+        idea: "npm can give a frequently used command a short name. In the `scripts` section of `package.json`, put the name on the left and the command it stands for on the right. When you type `npm run hello`, npm looks up `hello` and runs the matching command.",
         why: "npm reads package.json in the project folder. JSON stores key and value pairs between braces, separated by commas. Use double quotes for strings. The scripts object pairs each short name with a command. Run it with npm run followed by the short name.",
         fields: [
           ["Script name", "This becomes the key in the scripts object."],
@@ -266,6 +271,7 @@ export const tasks: Module[] = [
         tool: "npm",
         title: "Keep a testing tool out of the production install",
         goal: "Separate runtime packages from development packages.",
+        idea: "A dependency is a package your project uses. npm records packages the app needs to run under `dependencies`. The `--save-dev` option records development tools under `devDependencies`. A lockfile records the versions chosen. With matching project files, `npm ci` can install that same set from a clean start.",
         why: "npm install saves a project dependency. The --save-dev flag records a tool needed by developers in devDependencies. A lockfile pins the resolved packages. npm ci recreates an installation from a matching lockfile.",
         fields: [
           [
@@ -324,6 +330,7 @@ export const tasks: Module[] = [
         tool: "js",
         title: "Describe a task as an object",
         goal: "Keep the title and completion status together.",
+        idea: "An object keeps related facts about one thing together. Inside braces, each property has a name and a value. A task might have a text `title` and a true-or-false `done` flag. Put a dot after the object’s name to read one property, as in `item.title`.",
         why: "An object holds named properties in braces. Separate a key from its value with a colon. Dot notation reads a property. The Boolean values true and false use lowercase letters and no quotation marks.",
         parts: [
           [
@@ -378,6 +385,7 @@ export const tasks: Module[] = [
         tool: "js",
         title: "Add an item without changing the old list",
         goal: "Use array spread to copy the existing entries.",
+        idea: "An array stores several values in order. To add a task while keeping the previous list available, make a new array. In `[...old, \"Call\"]`, the three dots copy the entries of `old` into that array, then the final value takes the next position.",
         why: "An array is an ordered list in JavaScript. Put its elements in square brackets. Three dots before an array copy its elements into a new array. This keeps an earlier view intact when you add a task.",
         parts: [
           [
@@ -443,6 +451,7 @@ export const tasks: Module[] = [
         tool: "js",
         title: "Show only open tasks",
         goal: "Filter an array using a small function.",
+        idea: "Filtering means keeping the items that pass a test. `filter` asks the same question about each row and returns a new array containing the matches in order. Read `row => row.done === false` as “given one row, is its done flag false?” A true answer keeps that row.",
         why: "An arrow function pairs its parameter with an expression after =>. filter runs that function once per item. Items for which the result is true go into a new array.",
         parts: [
           [
@@ -509,6 +518,7 @@ export const tasks: Module[] = [
         tool: "js",
         title: "Transform each item with map",
         goal: "Create a list of titles from a list of tasks.",
+        idea: "Use `map` when you need one new value for every existing item. The function after the opening parenthesis describes how to transform one item. In `tasks.map(task => task.title)`, each object contributes its title. The resulting list has the same length and order as the original.",
         why: "map calls a function on each item. Each returned value fills the corresponding position of a new array. Unlike filter, map preserves the number of items.",
         parts: [
           [
@@ -574,6 +584,7 @@ export const tasks: Module[] = [
         tool: "js",
         title: "Update one task by ID",
         goal: "Use an identifier to change just one matching record.",
+        idea: "To update one record, use its ID to find it even when titles repeat. Map over the list and return each untouched row as it was. For the selected row, `{...row, done: true}` copies the old fields and then replaces one. The order matters because a later value wins.",
         why: "An id distinguishes two tasks with the same title. Object spread copies existing properties. A later value overrides the matching key. A block inside map can decide which version to return.",
         parts: [
           [
@@ -646,6 +657,7 @@ export const tasks: Module[] = [
         tool: "ts",
         title: "Give a parameter a type",
         goal: "Use TypeScript to catch a wrong kind of input before a program runs.",
+        idea: "TypeScript checks the kinds of values your JavaScript code can use. In `total: number`, the part after the colon tells the compiler that total must be numeric. A second annotation after the parameter list describes the result. That lets the compiler catch an accidental text input before addition runs.",
         why: "TypeScript adds checks to JavaScript. Write a colon and a type after a parameter name. The type after the closing parenthesis describes the result. The compiler checks the source, then emits JavaScript to run.",
         parts: [
           [
@@ -705,6 +717,7 @@ export const tasks: Module[] = [
         tool: "ts",
         title: "Type a task object",
         goal: "Give every task a text title and a Boolean completion flag.",
+        idea: "A type describes the shape a value must have. A task needs a title people can read and a flag that answers yes or no. Give that shape the name `Task` and use it as the parameter type. Then TypeScript can catch a missing title or a quoted word where a Boolean belongs.",
         why: "A type alias assigns a name to a data shape. The compiler checks the properties supplied to a function against this shape. A Boolean is either true or false. Property names and type names have different jobs.",
         parts: [
           [
@@ -775,6 +788,7 @@ export const tasks: Module[] = [
         tool: "react",
         title: "Render a React component",
         goal: "Return a heading from a component called App.",
+        idea: "A React component is a function that describes what to show on screen. JSX lets you write markup inside that function. In `<h1>{title}</h1>`, the braces tell React to evaluate the JavaScript expression and put its value in the heading. Without braces the word title would appear literally.",
         why: "React builds a page from functions called components. A component starts with a capital letter. JSX lets a JavaScript function describe HTML elements. This lab renders App on the page for you.",
         parts: [
           [
@@ -837,6 +851,7 @@ export const tasks: Module[] = [
         tool: "react",
         title: "Pass data to a reusable component",
         goal: "Show two different rows with the same component.",
+        idea: "Props are the inputs a parent component gives a child. In `<Row title=\"Read\" />`, the parent supplies a value with the name `title`. Inside Row, `props.title` reads that value. The parent can use Row again with another title while keeping the layout the same.",
         why: "A parent sends values called props to a child. The child receives an object. Each attribute on the component becomes one property. A self-closing tag ends with />.",
         parts: [
           [
@@ -904,6 +919,7 @@ export const tasks: Module[] = [
         tool: "react",
         title: "Remember a change between clicks",
         goal: "Use state to make a button update its label.",
+        idea: "State is a value React remembers between renders. `useState(0)` supplies the initial value and a function for changing it. When a click calls the setter, React runs the component again with the updated value. A button that displays the current state can therefore change after every click.",
         why: "State is a value React remembers on the page. React.useState returns two things. The first is the current value. The second is a function that requests a new value and another render.",
         parts: [
           [
@@ -976,6 +992,7 @@ export const tasks: Module[] = [
         tool: "react",
         title: "Toggle a task independently",
         goal: "Keep a separate completion flag for each row.",
+        idea: "A toggle switches between two states. The `!` operator reverses a Boolean, so `!false` is true and `!true` is false. When each task row keeps its own completion flag, clicking one button can change that row’s label without affecting the next row.",
         why: "The exclamation mark reverses a Boolean. A conditional expression uses a question mark for the true result and a colon for the false result. Putting state in the child gives each instance its own copy.",
         parts: [
           [
@@ -1061,6 +1078,7 @@ export const tasks: Module[] = [
         tool: "react",
         title: "Keep a text field in sync",
         goal: "Use a controlled input to save the current text.",
+        idea: "A controlled input shows a value kept in React state. Each keystroke triggers `onChange`. Read the latest text from `e.target.value` and give it to the setter. React can then show that same text in the input and in another place, such as a live preview.",
         why: "A controlled field takes its visible value from React state. Each edit triggers onChange. React passes an event to the handler and event.target is the field being edited.",
         parts: [
           [
@@ -1147,6 +1165,7 @@ export const tasks: Module[] = [
         tool: "react",
         title: "Add a row from a form",
         goal: "Append a title to a stateful list, then clear the field.",
+        idea: "A task form has two things to remember, the draft in the field and the rows already saved. On Add, trim the draft and check that some text remains. Make the next list from the previous rows followed by the new task. Clear the draft only after saving a valid entry.",
         why: "React can render an array of JSX elements. map supplies each item. A key helps React match an item when the page changes. Give each task a stable, distinct title in this first exercise. Later you will use a separate id.",
         parts: [
           [
@@ -1237,6 +1256,7 @@ export const tasks: Module[] = [
         tool: "js",
         title: "Delete by ID",
         goal: "Remove one task even if two rows have the same title.",
+        idea: "Removing a row can be expressed as a rule about which rows to keep. `!==` asks whether two values differ. In `rows.filter(r => r.id !== 2)`, every row with a different ID survives in its original position relative to the others. Rows can share a title and still be removed separately.",
         why: "filter keeps a row when its condition is true. The strict inequality operator !== means the values differ. Compare the id to the one selected for removal.",
         parts: [
           [
@@ -1299,6 +1319,7 @@ export const tasks: Module[] = [
         tool: "js",
         title: "Match part of a task title",
         goal: "Search for a phrase regardless of capitalization.",
+        idea: "A search should find a word even when the person types a different mix of capital and lowercase letters. Convert both the title and search term to lowercase for the comparison. `includes` checks whether one string contains the other. Keep the original title for display.",
         why: "A string’s includes method checks whether a smaller string appears inside it. Without normalization, upper and lower case are different. Convert both the title and the query to lowercase for comparison. Return the original title for display.",
         parts: [
           [
@@ -1373,6 +1394,7 @@ export const tasks: Module[] = [
         tool: "js",
         title: "Sort a copy of a list",
         goal: "Return an ordered list without changing the source array.",
+        idea: "Sorting rearranges an array. If the original order matters, first spread its entries into a new array, then call `sort()` on the copy. For the simple text values in this exercise, the default order puts Ask before Call. You can still show the original list when sorting is turned off.",
         why: "The JavaScript sort method rearranges an array in place. Spread into a new array before sorting when other code needs the original order. Default string order compares characters, so in this exercise all starting letters use the same case.",
         parts: [
           [
@@ -1440,6 +1462,7 @@ export const tasks: Module[] = [
         tool: "js",
         title: "Search and sort titles",
         goal: "Match a phrase and sort the results without reordering the original list.",
+        idea: "A search result has two decisions behind it. First decide which titles match, then decide the order in which to show them. `filter` makes a separate array, so you can sort that result safely. Lowercase the values used for matching while keeping each title’s original spelling in the result.",
         why: "toLowerCase returns a lowercase copy of a string. includes reports whether one string contains another. sort changes the array it is called on. Here filter has already created a new array, so sorting it leaves the original unchanged.",
         parts: [
           [
@@ -1507,6 +1530,7 @@ export const tasks: Module[] = [
         tool: "js",
         title: "Save and reload a task list",
         goal: "Turn data into JSON text and recover it.",
+        idea: "A text store saves strings under names called keys. To save a list of objects, `JSON.stringify` turns it into text. Later, use the same key to look up the saved text and `JSON.parse` to turn it back into an array. Try reading a task’s title after the round trip.",
         why: "Storage such as localStorage saves text. JSON.stringify converts the array into a string. JSON.parse restores its records. This lab gives you an in-memory store with setItem and getItem, so it works without access to personal browser data.",
         parts: [
           [
@@ -1588,6 +1612,7 @@ export const tasks: Module[] = [
         tool: "tailwind",
         title: "Combine Tailwind utilities",
         goal: "Use className to share small style rules.",
+        idea: "Tailwind provides small CSS classes called utilities. Each applies a particular style. In React, put the names in `className` with a space between them. For example, `text-center` controls alignment and `underline` adds a line beneath the text. The same element can use both.",
         why: "Tailwind generates a CSS rule for each supported utility. In JSX use className to assign CSS classes. Leave a space between names. The lab includes compiled Tailwind utilities for these examples.",
         parts: [
           [
@@ -1644,6 +1669,7 @@ export const tasks: Module[] = [
         tool: "tailwind",
         title: "Change the grid by screen size",
         goal: "Use base classes first and a breakpoint prefix for wider screens.",
+        idea: "A responsive utility applies a style only when the screen reaches a chosen width. In the lab, `md:` starts at 48rem. Read the class list in two passes. Find the ordinary grid layout first, then look for the column count that takes over at the wider size.",
         why: "grid enables CSS Grid. grid-cols-1 creates one column. An md: prefix applies a utility starting at the medium breakpoint, 48rem in this lab. gap-4 adds the space between items. The example displays the classes as well as the layout.",
         parts: [
           ["function App(){\n", "Start", "Return a parent with two items."],
@@ -1711,6 +1737,7 @@ export const tasks: Module[] = [
         tool: "vitest",
         title: "Run a Vitest expectation",
         goal: "Compare a function’s actual result with an expected value.",
+        idea: "A unit test checks a small piece of code in isolation. `test` gives the check a name and a function to run. Inside it, put the actual result inside `expect` and the value you worked out yourself inside `toBe`. If they differ, the test tells you which behavior failed.",
         why: "The supplied remaining function counts tasks whose done flag is false. The test function names an example. Its second argument is an arrow function. expect receives the result. toBe compares it with one expected value.",
         parts: [
           [
@@ -1775,6 +1802,7 @@ export const tasks: Module[] = [
         tool: "vitest",
         title: "Exercise two different cases",
         goal: "Write a second test that catches a regression.",
+        idea: "A test suite is a collection of checks for different situations. A counter that returns the length of the list might pass a test where every task is open. Adding completed tasks exposes the difference between counting all rows and counting only the remaining work. Give each case its own name.",
         why: "A regression is an old bug coming back. One ordinary example can pass even when another case is broken. Keep a passing example and add one where correct behavior differs from the bug.",
         parts: [
           [
@@ -1839,6 +1867,7 @@ export const tasks: Module[] = [
         tool: "playwright",
         title: "Drive the browser like a visitor",
         goal: "Locate a field by label and a button by its accessible name.",
+        idea: "A browser test performs the actions a person would take. Playwright finds a field by its label or a button by its role and name. `fill` enters text and `click` activates a control. Put `await` before each action so the next step waits for it to finish.",
         why: "Playwright automates browser actions. An async function can wait for a step using await. A locator is a description of an element. fill replaces its text. click activates the button.",
         parts: [
           [
@@ -1907,6 +1936,7 @@ export const tasks: Module[] = [
         tool: "playwright",
         title: "Verify the new row",
         goal: "Assert what a visitor should see after saving.",
+        idea: "A click can succeed even when an app silently loses the task. To test the result, look for the text you just submitted and use `toBeVisible()` to check that a person can see it. Await the assertion so the page has time to finish updating.",
         why: "A click can succeed even if the app never displays the result. getByText locates the expected text. toBeVisible checks whether it appears. Use await for this check too.",
         parts: [
           [
@@ -1984,6 +2014,7 @@ export const tasks: Module[] = [
         tool: "react",
         title: "Build and test a task manager",
         goal: "Repair a board so its tasks survive edits, filters and restoring a saved copy.",
+        idea: "A task board keeps one complete list and derives smaller views from it. Give each new row its own ID. Use that ID for edits, completion and deletion. Compute the open count and filtered rows from the full list after each change. Save the full list so reloading can bring back hidden rows too.",
         why: "The ticket asks for a reliable open count. Our board keeps one list of records as the source for the controls. Everything visible is derived from that list. The tests use the same interactions you practiced.",
         parts: [
           [

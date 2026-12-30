@@ -9,6 +9,7 @@ export const evidence: Module[] = [
         tool: "chatgpt",
         title: "Give ChatGPT a source and a limit",
         goal: "Build a support prompt that distinguishes evidence from a guess.",
+        idea: "A support answer is easier to trust when you can check where it came from. Give ChatGPT a note to use, ask it to cite the note’s ID and tell it what to say when the note is silent. That last instruction gives the assistant a way to handle an unanswered question.",
         why: "A useful support request names a question, provides the source and says what to do if the source is silent. The practice desk assembles those pieces and replays a small set of recorded answer patterns. Compare each answer to the actual note before trusting it.",
         fields: [
           [
@@ -91,6 +92,7 @@ export const evidence: Module[] = [
         tool: "chatgpt",
         title: "Check a reply against its source",
         goal: "Test one answerable question and one that the note cannot answer.",
+        idea: "An evaluation checks an assistant’s answers against expectations you write ahead of time. Try a question the note answers and one it leaves open. For the first, look for the right fact and the source ID. For the second, check whether the assistant admits it lacks evidence.",
         why: "Keep a small evaluation set. Pair each question with the answer you expect. Include an unsupported question. Here note S7 says Orders can be downloaded for 30 days. It says nothing about the cost. A reply must match the duration and cite S7, or state that the evidence is missing.",
         fields: [
           [
@@ -194,6 +196,7 @@ export const evidence: Module[] = [
         tool: "js",
         title: "Read an uploaded support file",
         goal: "Turn a plain text document into an array of useful lines.",
+        idea: "Reading a text file gives your app one long string. To turn it into useful notes, wait for `file.text()`, split the string wherever a new line starts, then remove extra spaces from each piece. A line containing only spaces becomes empty after trimming, which makes it easy to skip.",
         why: "The browser can read a file chosen by its owner. Calling text() returns a promise for its content. Split the text at newline characters, remove extra space and discard empty lines. The lab supplies a small file with no private data.",
         parts: [
           [
@@ -264,6 +267,7 @@ export const evidence: Module[] = [
         tool: "js",
         title: "Send a bounded model request",
         goal: "Include instructions, a question and selected evidence in a request.",
+        idea: "A request to a model can carry the question, the information to use and what to say if the answer is missing. Those pieces serve different purposes. Keeping them in named fields helps the caller pass each one along unchanged. The reply arrives later, so wait for it before reading its text.",
         why: "A server can wrap a language model behind a small function. Here the supplied adapter expects an object with question, context and fallback. The context is supporting text. The adapter simulates a model result with a text field. Keep the request separate from the code that checks the answer.",
         parts: [
           [
@@ -344,6 +348,7 @@ export const evidence: Module[] = [
         tool: "chatgpt",
         title: "Leave room for the answer",
         goal: "Budget space for instructions, evidence and generated text.",
+        idea: "A model works with small pieces of text called tokens. Imagine a request and its reply sharing a box with room for 100 tokens. The instructions, question and any passages you include all take up space. Reserve room for the answer first, then choose the most useful passage that fits.",
         why: "Models process text in units called tokens. A token can be a word or part of a word. A context window limits how many units a single request and response can share. The toy model here allows 100 total tokens. Count the provided lengths rather than guessing from word counts.",
         fields: [
           [
@@ -408,6 +413,7 @@ export const evidence: Module[] = [
         tool: "js",
         title: "Compare cost and response time",
         goal: "Calculate usage for the same request under a sample rate card.",
+        idea: "A short question can still produce an expensive answer. The model reads input tokens and writes output tokens, and those two counts can have different prices. Work out the cost of each part, then add them. Evaluate the total alongside response time and whether the source supports the answer.",
         why: "Input and output tokens can have different rates. This exercise uses invented rates of two credits per input token and five per output token. Multiply each count by its own rate and add the results. Compare latency, meaning the time until the answer arrives, separately.",
         parts: [
           [
@@ -492,6 +498,7 @@ export const evidence: Module[] = [
         tool: "js",
         title: "Split a document into citable passages",
         goal: "Keep a short identifier with each paragraph.",
+        idea: "A long document may cover several subjects. Splitting it into passages lets a search return just the paragraph that helps. Pair the document ID with each paragraph’s position to give it a citation. Remove empty pieces before numbering so extra blank lines do not create gaps.",
         why: "A long document can be easier to search in smaller pieces. Start with paragraphs separated by a blank line. The second argument to a map callback is the zero-based position. Append one plus that position to a source ID so each passage has a unique address in this document version.",
         parts: [
           [
@@ -565,6 +572,7 @@ export const evidence: Module[] = [
         tool: "js",
         title: "Search the passages before answering",
         goal: "Return only passages containing a requested term.",
+        idea: "A text search looks for a sequence of characters inside a passage. To find “Hours” when someone types “ hours ”, strip the extra spaces from the query and compare both sides in the same letter case. Check for an empty query first because every string contains the empty string.",
         why: "A keyword search can retrieve a short set of candidate sources. Normalize the query and each passage with toLowerCase so capitalization differences do not block a match. A string’s includes method checks whether one piece of text occurs inside another.",
         parts: [
           [
@@ -655,6 +663,7 @@ export const evidence: Module[] = [
         tool: "js",
         title: "Compare two text embeddings",
         goal: "Compute a similarity score from two small lists of numbers.",
+        idea: "A vector is an ordered list of numbers. A search system can represent a question and a passage with vectors, then compare them with a dot product. Multiply the first pair of numbers, then the second pair, and add the products. Each matching position contributes to the score.",
         why: "An embedding is a list of numbers representing content. Related text may land near another passage even without matching words. This toy example uses two coordinates on a common scale. A dot product multiplies matching coordinates and adds them. For equal-length unit vectors, a larger dot product signals closer alignment.",
         parts: [
           [
@@ -724,6 +733,7 @@ export const evidence: Module[] = [
         tool: "js",
         title: "Rank candidate sources",
         goal: "Select the strongest available passage above a stated cutoff.",
+        idea: "A search may always find a top result, even when every result is poor. A minimum score lets the system return nothing in that situation. Filter out weak matches, then order the remaining candidates from highest score to lowest. An empty list means no candidate cleared the threshold.",
         why: "A retrieval system can attach a similarity score to every candidate. Use a minimum tested on real examples so weak results do not automatically fill an answer. Here the scores are training values from zero to one. Sorting a new filtered array preserves the original order of the supplied data.",
         parts: [
           [
@@ -810,6 +820,7 @@ export const evidence: Module[] = [
         tool: "js",
         title: "Give evidence or say it is missing",
         goal: "Attach a source to an answer that the document actually supports.",
+        idea: "A citation is a pointer back to the information behind an answer. Before adding one, check that the selected record actually answers the question. In this small example each record covers one exact question. A different question needs an honest message that evidence is missing, even if a record was found.",
         why: "The training knowledge base has reviewed entries with a question, an answer and an ID. A retrieved candidate may only be related. Check that it answers the exact normalized question before returning content. With no approved match, return a clear message and no citation.",
         parts: [
           [

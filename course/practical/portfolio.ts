@@ -9,6 +9,7 @@ export const portfolio: Module[] = [
         tool: "figma",
         title: "Lay out a project card",
         goal: "Use a frame and Auto layout to space two layers.",
+        idea: "A frame in Figma holds pieces of a design. Auto layout arranges those pieces and can make the frame grow to fit them. A row places items side by side. A column stacks them. Add the gap once between two items and count padding on both outside edges.",
         why: "In Figma a frame contains layers such as a heading and a button. Select the frame and add Auto layout. Direction controls whether the layers sit in a row or a column. Gap sets the space between them. Padding sets the space at the edges.",
         fields: [
           [
@@ -67,6 +68,7 @@ export const portfolio: Module[] = [
         tool: "figma",
         title: "Change two instances together",
         goal: "Reuse one button design in more than one place.",
+        idea: "A component is a design you expect to reuse, such as a button. Each linked copy is an instance. If you change the padding on the main component, its linked buttons can inherit that change together. A detached button keeps its own settings, so check the links before editing the design.",
         why: "A main component is a reusable design. Drag an instance from Assets for each use. Linked instances inherit the main component’s changes. Detaching an instance stops that link. This lab starts with two buttons at 8 pixels of padding.",
         fields: [
           [
@@ -128,6 +130,7 @@ export const portfolio: Module[] = [
         tool: "html",
         title: "Give the page a heading",
         goal: "Use HTML tags to identify titles and paragraphs.",
+        idea: "HTML tells the browser what each piece of a page represents. An opening tag starts an element and a closing tag ends it. In `<h1>Sam</h1>`, the two tags tell the browser that Sam is the main heading. Use `<p>` and `</p>` around a paragraph of ordinary text.",
         why: "HTML describes the meaning of content. An opening tag starts an element. A closing tag repeats the name after a slash. The browser turns the words between these tags into a page.",
         parts: [
           [
@@ -183,6 +186,7 @@ export const portfolio: Module[] = [
         tool: "html",
         title: "Give the page a structure",
         goal: "Nest related content inside a main region and a section.",
+        idea: "A page has an outline. The `<main>` element contains its main content. Give the page an `<h1>` heading and use an `<h2>` heading to introduce a section inside it. Close the inner section before closing the main area so the browser can tell which pieces belong together.",
         why: "Some tags describe regions. Place the main content in main. Use section for a named group inside it. A second-level heading, h2, introduces one section under the h1 title.",
         parts: [
           ["<main>\n", "Start", "Begin the central part of this page."],
@@ -247,6 +251,7 @@ export const portfolio: Module[] = [
         tool: "html",
         title: "Jump to a section with a link",
         goal: "Connect a link to an element on the same page.",
+        idea: "A link needs a label and a destination. The text between `<a>` and `</a>` is what the visitor selects. A destination beginning with `#` points to an element on this page. For example, `href=\"#work\"` looks for the element with `id=\"work\"`.",
         why: "An attribute supplies extra information inside an opening tag. id gives an element a unique name. href is a destination. A leading # refers to an id on this page. Links with a destination are keyboard accessible.",
         parts: [
           [
@@ -311,6 +316,7 @@ export const portfolio: Module[] = [
         tool: "html",
         title: "Label an input and a button",
         goal: "Make a field understandable and keyboard accessible.",
+        idea: "A form field needs a name people can see and a way for the browser to connect that name to the field. Put the visible text inside a `label`. Match its `for` value to the input’s `id`. Select the label to check whether the cursor moves into the right field.",
         why: "A label tells people what to enter. Its for attribute connects it to the matching input id. A button is an action that can be activated by a mouse or keyboard.",
         parts: [
           [
@@ -372,6 +378,7 @@ export const portfolio: Module[] = [
         tool: "html",
         title: "Make a page usable by keyboard",
         goal: "Give the visitor a predictable way to reach links and buttons.",
+        idea: "Some visitors move through a page using Tab and activate controls with the keyboard. With ordinary links and buttons, the order in the HTML gives you the order of those stops. Use a link with a destination for navigation and an enabled button for an action. A plain `span` adds text without a keyboard stop.",
         why: "With the basic controls in this exercise, Tab moves from one interactive element to the next in document order. Shift plus Tab moves back. An anchor with a destination and an enabled button are natural stops. A plain span just displays text. Press Enter on a link or Enter or Space on a button.",
         parts: [
           [
@@ -450,6 +457,7 @@ export const portfolio: Module[] = [
         tool: "css",
         title: "Read a CSS rule",
         goal: "Apply a property to one kind of element.",
+        idea: "CSS tells a browser how selected parts of a page should look. In `h1 { color: green; }`, `h1` selects a heading. Inside the braces, `color` names what you want to change and `green` gives it a value. Choosing a different selector changes which elements receive the rule.",
         why: "CSS describes appearance. Write rules inside a style element. A selector before the opening brace identifies which elements the rule affects. Each declaration has a property, colon, value and a closing semicolon.",
         parts: [
           ["<style>\n", "Style block", "The browser reads CSS here."],
@@ -505,6 +513,7 @@ export const portfolio: Module[] = [
         tool: "css",
         title: "Reuse a class on two cards",
         goal: "Style selected items without changing all paragraphs.",
+        idea: "A class is a reusable label for a group of elements. Put `class=\"card\"` on each item that should share a style. In CSS, the dot in `.card` means “find everything with this class.” A padding rule adds room between each item’s contents and its edges.",
         why: "A class groups related elements. Write the class value in HTML, then add a dot before that value in CSS. Padding is space between the content and the edge. Pixels are written px.",
         parts: [
           ["<style>\n", "Style block", "Place this before the cards."],
@@ -578,6 +587,7 @@ export const portfolio: Module[] = [
         tool: "css",
         title: "Check contrast instead of guessing",
         goal: "Choose text and background colors that keep a message easy to read.",
+        idea: "Text is easier to read when its brightness differs enough from the surface behind it. A contrast ratio measures that difference. For regular text in this exercise, look for at least 4.5 to 1. Set both the text and background colors so you know which pair the inspector is measuring.",
         why: "Contrast compares the brightness of text with its background. The inspector calculates a ratio for two solid colors. A larger ratio means greater contrast. For this exercise aim for at least 4.5 to 1 for regular text. Padding adds space inside the card without changing that ratio.",
         parts: [
           [
@@ -650,6 +660,7 @@ export const portfolio: Module[] = [
         tool: "css",
         title: "Arrange cards in a grid",
         goal: "Place children of a container in equal columns.",
+        idea: "A CSS grid arranges the children of a container into rows and columns. Set `display: grid` on the container. In the column list, each `1fr` takes one equal share of the leftover width. Two such shares give two columns. The `gap` sets the space between them.",
         why: "A div is a general-purpose container. display: grid makes its direct children grid items. Each 1fr is one share of the available space. gap leaves space between items.",
         parts: [
           ["<style>\n", "Begin styles", "The class belongs on the container."],
@@ -725,6 +736,7 @@ export const portfolio: Module[] = [
         tool: "css",
         title: "Switch layout on wide screens",
         goal: "Apply a different column count at a minimum width.",
+        idea: "A breakpoint is the width where a layout rule starts to change. Begin with a layout that works in a narrow window. A rule inside `@media (min-width: 700px)` takes effect when the window reaches 700 CSS pixels and stays active above that width. Check both sides of the boundary.",
         why: "A media query is a condition for styles. A rule inside @media (min-width: 700px) starts applying at exactly 700 pixels. A later rule with the same selector overrides the earlier value when both apply.",
         parts: [
           ["<style>\n", "Styles", "Start with a default layout."],
@@ -802,6 +814,7 @@ export const portfolio: Module[] = [
         tool: "devtools",
         title: "Inspect a hidden link",
         goal: "Find the style that hides a link and check whether a fix survives a reload.",
+        idea: "Chrome DevTools lets you investigate why an element looks wrong. Select the element in the Elements panel and look in Styles for the rule affecting it. Temporarily switching a declaration off tests your theory. To keep the change after a reload, edit the stylesheet the page loads.",
         why: "In Chrome, right-click an element and choose Inspect. Elements shows the selected HTML. Styles shows rules for it. display: none hides an element. Turning off that rule in Styles is a temporary experiment. Edit the stylesheet to keep a change.",
         fields: [
           [
@@ -858,6 +871,7 @@ export const portfolio: Module[] = [
         tool: "devtools",
         title: "Trace a missing page resource",
         goal: "Use the Network panel to distinguish a missing resource from a CSS problem.",
+        idea: "A page can load its HTML successfully while a separate stylesheet fails. Open the Network panel before reloading so it records each file request. Find the requested path and read its status. A `200` means the server returned the resource. A `404` means the requested path was missing.",
         why: "The browser requests each page resource by its address. Open the Network tab in DevTools before reloading. Each row lists the requested path and a status. Here 200 means the resource was found. 404 means the path did not match a file.",
         fields: [
           [
@@ -916,6 +930,7 @@ export const portfolio: Module[] = [
         tool: "js",
         title: "Read your first line of JavaScript",
         goal: "Store a label and display it in the console.",
+        idea: "JavaScript gives a page instructions it can run. `const` introduces a name for a value. In `const title = \"My page\"`, the name `title` refers to the text between the quotes. `console.log(title)` displays that stored value in the console. Quoting the name itself would display the word title.",
         why: "JavaScript gives a page behavior. In the lab, console.log displays a result in the output area. In Chrome, look in DevTools under Console. The semicolon ends a statement.",
         parts: [
           [
@@ -968,6 +983,7 @@ export const portfolio: Module[] = [
         tool: "js",
         title: "Build a label from two values",
         goal: "Join strings while preserving the intended spacing.",
+        idea: "JavaScript uses `+` to join strings. Build the fixed part of a label as quoted text, then add the variable that holds the changing part. In `\"Project \" + name`, the space before the closing quote separates the two words in the result.",
         why: "In JavaScript, + joins text when one side is a string. A space inside quotes is part of the result. Multiple statements run from top to bottom.",
         parts: [
           [
@@ -1024,6 +1040,7 @@ export const portfolio: Module[] = [
         tool: "js",
         title: "Return a result in JavaScript",
         goal: "Read a function declaration and reuse its parameter.",
+        idea: "A function packages instructions under a name so you can use them with different values. In `function label(name)`, `name` stands for the value supplied at each call. The braces hold the instructions. `return` sends the finished label back to the caller, which can display it or use it elsewhere.",
         why: "The function keyword introduces a reusable set of instructions. Put its inputs in parentheses and its body in braces. return passes a value out. The call supplies the actual input.",
         parts: [
           [
@@ -1083,6 +1100,7 @@ export const portfolio: Module[] = [
         tool: "js",
         title: "Handle an empty value",
         goal: "Use strict equality and a fallback in JavaScript.",
+        idea: "A function can give different answers for different inputs. `if` checks a condition and `===` asks whether two values match in both type and value. A pair of quotes with nothing between them, `\"\"`, is an empty string. Returning early for that case leaves the rest of the function for valid text.",
         why: "if puts a decision inside parentheses. The braces identify the instructions to run. Three equals signs compare a value and its type. A return ends the current call, so the line after the if handles all other cases.",
         parts: [
           [
@@ -1159,6 +1177,7 @@ export const portfolio: Module[] = [
         tool: "js",
         title: "Select and update a page element",
         goal: "Use a selector to update the text on the page.",
+        idea: "The browser turns HTML into a tree of objects called the DOM. JavaScript can find one of those objects using a CSS selector. `document.querySelector(\"#note\")` finds the first element whose ID is note. Setting its `textContent` changes the words on the page while the rest stays in place.",
         why: "The browser turns HTML into a document of objects, called the DOM. Inside a script element, document.querySelector finds the first matching element. Assigning to textContent replaces that element’s visible text.",
         parts: [
           [
@@ -1222,6 +1241,7 @@ export const portfolio: Module[] = [
         tool: "js",
         title: "Respond to a click",
         goal: "Run a function only when a visitor activates a button.",
+        idea: "An event is something that happens on a page, such as a button click. A listener connects that event to a function. Give `addEventListener` the event name and the function itself. Leaving the parentheses off the function name lets the browser call it later, when someone clicks that button.",
         why: "An event reports something the user did. addEventListener pairs an event name with a function. The browser calls it when the event happens. The example preview activates the button once to show the effect.",
         parts: [
           [
@@ -1300,6 +1320,7 @@ export const portfolio: Module[] = [
         tool: "js",
         title: "Validate a field and give feedback",
         goal: "Read a fresh value on each click, then show a helpful message.",
+        idea: "A form input’s `value` is the text currently in the field. Read it inside the click handler so you get what the visitor just typed. `trim()` removes whitespace from the ends. If nothing remains, show a helpful message. Otherwise use the cleaned text in your response.",
         why: "A text field stores what a visitor entered in its value property. trim() returns a copy without outer whitespace. Read it inside the handler, since a visitor can type again.",
         parts: [
           [
@@ -1395,6 +1416,7 @@ export const portfolio: Module[] = [
         tool: "vercel",
         title: "Publish a private preview",
         goal: "Build a preview from the intended branch.",
+        idea: "A deployment makes a particular version of a site available at an address. A preview lets you inspect the work on a branch before it reaches visitors. Choose the branch, check that the entry page is present and open the preview address. Compare its heading to the one on the public site.",
         why: "A preview is a separate address for testing a change. Production is the site visitors use. In a Vercel practice project connected to Git, choose the feature branch and inspect its Preview before you consider a production release.",
         fields: [
           [
@@ -1456,6 +1478,7 @@ export const portfolio: Module[] = [
         tool: "vercel",
         title: "Diagnose a failed static deployment",
         goal: "Choose the folder that contains the site entry.",
+        idea: "The root directory tells a hosting service where the website starts inside a repository. A repository can contain instructions, design files and a folder holding the actual page. Locate `index.html` in the file tree. For this static site, the folder containing it is the one to build.",
         why: "A build starts in the configured project root. A static portfolio in a nested folder needs that folder as its root. Inspect the build output before rebuilding the same commit.",
         fields: [
           [
@@ -1511,6 +1534,7 @@ export const portfolio: Module[] = [
         tool: "html",
         title: "Build your personal portfolio",
         goal: "Give visitors a responsive gallery and a working contact button.",
+        idea: "A portfolio needs to help a visitor answer three questions. Who made this? Where can I see their work? How do I contact them? Use headings and a link for the first two, a responsive grid for the project list and a button with visible feedback for the last. Test the page with Tab and at two widths.",
         why: "A visitor should be able to identify who made the work, move to the projects and reach the contact action. This page combines the landmarks, responsive grid and click handler from your lessons.",
         parts: [
           [

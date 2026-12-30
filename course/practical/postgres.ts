@@ -9,6 +9,7 @@ export const postgres: Module[] = [
         tool: "postgres",
         title: "Reject duplicate product codes",
         goal: "Apply a uniqueness rule to a second column.",
+        idea: "A product code should identify one product, even when two people submit it at once. A `UNIQUE` constraint makes PostgreSQL check the column whenever a row is inserted or changed. Add the rule to the existing table with `ALTER TABLE`. Test with both a repeated code and a new code.",
         why: "PostgreSQL can enforce constraints for all writers. A primary key identifies a row. A separate UNIQUE constraint can also prevent two different rows from sharing a product code. ALTER TABLE changes an existing table.",
         parts: [
           [
@@ -84,6 +85,7 @@ export const postgres: Module[] = [
         tool: "postgres",
         title: "Add a field without losing records",
         goal: "Migrate existing data to include a quantity column.",
+        idea: "A migration changes the structure of a database that already has data. When you add a required column, decide what belongs there for the older rows too. A `DEFAULT` supplies a starting value when none was provided. Check the old product codes and their new quantities after the change.",
         why: "A migration is a repeatable change to the structure of a database. ALTER TABLE ADD COLUMN preserves existing rows. A DEFAULT supplies the value when a row has no value for the new column.",
         parts: [
           [
@@ -155,6 +157,7 @@ export const postgres: Module[] = [
         tool: "postgres",
         title: "Add a lookup index",
         goal: "Index the column used in frequent product lookups.",
+        idea: "An index gives PostgreSQL another way to locate rows by a column, much like finding a topic at the back of a book. A `CREATE INDEX` statement names the index, the table and the column to look up. The database decides when using that index is faster than reading the table.",
         why: "An index is a separate structure that helps the database locate matching rows. It takes storage and work to update. A planner may prefer to scan a tiny table. Check which column is indexed before drawing conclusions about performance.",
         parts: [
           [

@@ -9,6 +9,7 @@ export const accounts: Module[] = [
         tool: "next",
         title: "Match a Next.js route",
         goal: "Turn the changing part of a URL into a page parameter.",
+        idea: "A route connects a web address to the page that should open. In Next.js, the folders under `app` describe the address. Rooms 7 and 8 share a layout, so one folder called `[id]` can stand in for either number. Its `page.js` file draws the chosen room.",
         why: "In the App Router a folder under app represents one segment of a path. A page.js file makes that path a page. A bracketed folder captures one value. For app/rooms/[id]/page.js, opening /rooms/7 supplies a parameter named id with value 7.",
         fields: [
           [
@@ -58,6 +59,7 @@ export const accounts: Module[] = [
         tool: "js",
         title: "Wait for an asynchronous result",
         goal: "Use await to get the value of a promise.",
+        idea: "A booking lookup may take time. Calling an `async` function gives you a promise, which represents the eventual result of that work. Use `await` to get the value when the work succeeds. If that value is an object, you can then read a field such as `.name`.",
         why: "An asynchronous function returns a promise, a value that becomes available later. await pauses this function until that value is ready. The rest of the page can continue handling other events.",
         parts: [
           [
@@ -119,6 +121,7 @@ export const accounts: Module[] = [
         tool: "next",
         title: "Read a booking on refresh",
         goal: "Use the route parameter each time the server page runs.",
+        idea: "When you open a link directly, the page needs a way to tell which record you want. Next.js gives the page the changing pieces of the address in `params`. Waiting for those values gives you an ID to look up. A valid address can still point to a missing record.",
         why: "A Next.js page can be an async function. The router passes an object with params. After awaiting params, read the name you put inside brackets. Look up the record on every visit so a direct link also works.",
         parts: [
           [
@@ -209,6 +212,7 @@ export const accounts: Module[] = [
         tool: "supabase",
         title: "Register a customer",
         goal: "Separate creating an account from confirming an address.",
+        idea: "Typing an email address tells the app where to reach someone. To check that they control the address, Supabase sends a confirmation link. Registration stays pending until the person follows that link. In this exercise the training inbox lets you see both sides of that exchange.",
         why: "This training Supabase project requires email confirmation. signUp creates a pending account and sends a link to its address. Only the owner of that inbox can open the link. The lab uses fictional mailboxes and never sends mail.",
         fields: [
           [
@@ -265,6 +269,7 @@ export const accounts: Module[] = [
         tool: "supabase",
         title: "Handle success and failure at sign-in",
         goal: "Read the result of an authentication call before opening a profile.",
+        idea: "Signing in asks Supabase to check an email and password. Its response has two places to look. An `error` explains a failed attempt. On success, `data.user` holds the account and `id` identifies it. Check for failure first so you only read the ID when a user exists.",
         why: "A client call can finish and still return an error. The supplied training client returns data and error. A failed sign-in has no user to display. Handle the failure before reading data.user.",
         parts: [
           [
@@ -346,6 +351,7 @@ export const accounts: Module[] = [
         tool: "supabase",
         title: "Recover access by email",
         goal: "Finish recovery only after a valid email link opens the reset screen.",
+        idea: "A password reset starts with a way to prove which account you control. Opening a valid email link gives this app temporary permission to accept a replacement password. The change happens when you submit that password. Requesting a link on its own leaves the old password in place.",
         why: "The request form calls resetPasswordForEmail. The supplied app handles the recovery link and opens a short-lived recovery session. Only then can updateUser change the password. The practice clock allows the newest link for one attempt.",
         fields: [
           [
@@ -401,6 +407,7 @@ export const accounts: Module[] = [
         tool: "supabase",
         title: "Update a user profile",
         goal: "Change one profile using its account ID.",
+        idea: "A table holds many profiles. An update needs both a change and a way to choose the rows it applies to. Here the name is what changes, and a stable ID picks the person. Two members can share a name, so matching the ID keeps their edits separate.",
         why: "The data client starts with a table, describes an update and then filters it. The eq filter compares a named column with a specific value. The next lesson adds a database policy to enforce who can read rows.",
         parts: [
           [
@@ -486,6 +493,7 @@ export const accounts: Module[] = [
         tool: "supabase",
         title: "Protect each customer’s notes",
         goal: "Use a row-level security policy to filter reads in PostgreSQL.",
+        idea: "A shared database can give each visitor a different view of the same table. With row-level security, a rule runs for each row a visitor tries to read. Think of `USING` as a yes or no question about that row. Does its owner match the signed-in account?",
         why: "Row-level security makes PostgreSQL check each row for a caller. The supplied auth.uid() returns the training session’s ID, or NULL when signed out. A SELECT policy lets a row through only when its USING expression is true. Table owners can bypass ordinary policies, so the tests read as a separate visitor.",
         parts: [
           [
@@ -568,6 +576,7 @@ export const accounts: Module[] = [
         tool: "postgres",
         title: "Prevent a double booking",
         goal: "Protect a combination of room and time with one constraint.",
+        idea: "Two customers can both see a room marked free before either finishes booking. A database constraint checks the reservation as it is saved. A `UNIQUE` rule on a pair of columns permits the same room at other times and other rooms at that time, while preventing the exact pair from repeating.",
         why: "Two customers can both see a room as available before either saves. A unique constraint at the database decides which insert succeeds. The room and slot together identify one reservation. A different room or a different time is still allowed.",
         parts: [
           [

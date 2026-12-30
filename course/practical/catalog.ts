@@ -9,6 +9,7 @@ export const catalog: Module[] = [
         tool: "express",
         title: "Read an Express route parameter",
         goal: "Return a product for the ID in the request path.",
+        idea: "Express connects a request to a JavaScript function called a handler. In a path like `/products/:id`, the colon marks a spot for a value. When a customer opens `/products/3`, the handler can read `\"3\"` from `req.params.id`, find the product and send it back as JSON.",
         why: 'Express connects a method and path with a function called a handler. A colon marks a variable part of the route. For /products/3, req.params.id is the string "3". The response object can send a JavaScript value as JSON.',
         parts: [
           [
@@ -89,6 +90,7 @@ export const catalog: Module[] = [
         tool: "express",
         title: "Return a useful 404",
         goal: "End the response when a product is missing.",
+        idea: "Every request needs one response. A product lookup can succeed or come back empty, and the status code tells the caller which happened. `404` means the requested item was missing. Returning as soon as you send that response keeps the handler from trying to send a second one.",
         why: "A lookup can return undefined. The response status tells the client what happened. res.status(404) selects the status and returns res so .json can send a reason. A return prevents a second response.",
         parts: [
           [
@@ -175,6 +177,7 @@ export const catalog: Module[] = [
         tool: "graphql",
         title: "Ask for specific fields",
         goal: "Return only the product fields a page displays.",
+        idea: "A product record might include a name, price, photo and description. With GraphQL the client chooses which fields it wants to receive. The argument inside parentheses identifies the product. The names inside the inner braces describe the information to bring back for that product.",
         why: "A GraphQL query describes the shape of the response. The product field finds one record with an id argument. The inner braces select the properties to return. Unlike the complete REST response, a short query can leave out unused fields.",
         parts: [
           ["{\n", "Begin", "Start the query selection."],
@@ -235,6 +238,7 @@ export const catalog: Module[] = [
         tool: "graphql",
         title: "Reuse a query for another product",
         goal: "Pass an ID separately from the query text.",
+        idea: "A GraphQL variable is a named space for a value supplied with a request. A shop can reuse one query for every product card by sending a different ID each time. In `$id: ID!`, the dollar sign marks the variable and the exclamation point makes a value required.",
         why: "A variable lets the screen send another product ID without rebuilding the query. The signature names the query, declares the variable and gives its type. ID! means a required identifier. The client sends a separate variables object.",
         parts: [
           [
@@ -314,6 +318,7 @@ export const catalog: Module[] = [
         tool: "html",
         title: "Choose a product image",
         goal: "Read the file selected in an image field.",
+        idea: "A file picker lets the visitor choose a file on their device. After the selection changes, the browser gives the page a list. Read the first entry with `files[0]` and check that it exists before reading its `name`. Showing the filename gives the visitor a chance to check their choice.",
         why: "A file input gives the page a list of files explicitly selected by the visitor. The first file is at files[0]. The change event fires after a selection. In this lab the image stays in the browser. A file picker does not send anything to a server by itself.",
         parts: [
           [
@@ -396,6 +401,7 @@ export const catalog: Module[] = [
         tool: "js",
         title: "Store the image with the right product",
         goal: "Check a file and call the supplied upload client with a product key.",
+        idea: "Uploading a photo means copying a selected file into storage where the app can find it later. The storage client needs the file and a key, the name it will use to find that copy. Building the key from the product ID gives each product its own location.",
         why: "A storage key identifies one object. Place each image under the product ID so changing one product leaves the others alone. The supplied client accepts a key and a file. Check the selected file first for quick feedback.",
         parts: [
           [
@@ -488,6 +494,7 @@ export const catalog: Module[] = [
         tool: "js",
         title: "Price a cart in cents",
         goal: "Multiply a quantity by a unit price without rounding each item.",
+        idea: "A line in a cart describes one product, its price for one unit and how many units the shopper wants. Multiply the price by the quantity to get the line total. Working in whole cents keeps the arithmetic simple. Three pins at 125 cents each cost 375 cents.",
         why: "This store keeps prices as whole cents. Three items at 125 cents each cost 375 cents. Keep totals in the same unit during calculations. Use a formatted amount only for display.",
         parts: [
           [
@@ -557,6 +564,7 @@ export const catalog: Module[] = [
         tool: "jest",
         title: "Run a Jest expectation",
         goal: "Compare a function’s actual result with an expected value.",
+        idea: "A unit test runs one small piece of code and checks its answer. In Jest, `test` gives the check a name. `expect` receives the value your code produced, and `toBe` states the value you calculated independently. A mismatch tells you which behavior needs attention.",
         why: "The supplied price(quantity, cents) function should return the line total in cents. The test function names an example. Its second argument is an arrow function. expect receives the result. toBe compares it with one expected value.",
         parts: [
           [
@@ -621,6 +629,7 @@ export const catalog: Module[] = [
         tool: "jest",
         title: "Exercise two different cases",
         goal: "Write a second test that catches a regression.",
+        idea: "A function can give the right answer for one input by accident. For example, a cart that always returns the unit price passes a one-item check. A test suite groups several checks together. Choose another quantity that makes the correct calculation and the faulty one give different answers.",
         why: "A regression is an old bug coming back. One ordinary example can pass even when another case is broken. Keep a passing example and add one where correct behavior differs from the bug.",
         parts: [
           [
@@ -685,6 +694,7 @@ export const catalog: Module[] = [
         tool: "express",
         title: "Recalculate the total on the server",
         goal: "Use the requested item and quantity with a stored catalog price.",
+        idea: "A checkout request tells the server which product the shopper wants and how many. The server looks up its own price and checks whether the quantity describes a real order. `Number.isInteger` rules out fractions. A separate comparison rules out zero and negative counts before any total is calculated.",
         why: "A POST request can carry an order in its body. In this exercise the supplied JSON middleware has already decoded it as req.body. A customer can change any submitted price. Use the server catalog for the unit price and reject a nonpositive or fractional quantity.",
         parts: [
           [
@@ -792,6 +802,7 @@ export const catalog: Module[] = [
         tool: "js",
         title: "Test the discount threshold",
         goal: "Apply a fixed discount at exactly the advertised minimum.",
+        idea: "A discount rule has a boundary where the result changes. If an offer starts at 1,000 cents, 999 is below the threshold and exactly 1,000 qualifies. The operator `>=` includes the boundary. Checking just below, at and just above it helps catch an easy one-cent mistake.",
         why: "This store subtracts 100 cents when a subtotal reaches 1,000 cents. A boundary test checks the last value below the threshold and the first eligible amount. Each value can expose a different mistake.",
         parts: [
           [

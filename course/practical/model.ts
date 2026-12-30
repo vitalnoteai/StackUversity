@@ -59,6 +59,7 @@ export type Lesson = Pick<
   Primer,
   | "title"
   | "goal"
+  | "idea"
   | "why"
   | "parts"
   | "output"
@@ -158,6 +159,7 @@ export type PanelSpec = {
   tool: Tool;
   title: string;
   goal: string;
+  idea: string;
   why: string;
   fields: Field[];
   demo: string[];
@@ -186,6 +188,7 @@ export function panel(s: PanelSpec): Lesson {
     tool,
     title,
     goal,
+    idea,
     why,
     fields,
     demo,
@@ -211,6 +214,7 @@ export function panel(s: PanelSpec): Lesson {
     tool,
     title,
     goal,
+    idea,
     why,
     needs,
     context,

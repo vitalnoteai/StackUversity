@@ -9,6 +9,7 @@ export const booking: Module[] = [
         tool: "react",
         title: "Choose a time on a form",
         goal: "Control a list of available times with React state.",
+        idea: "A dropdown offers several times but only one is selected. In a controlled React field, state holds that selection. The field reads its `value` from state, and `onChange` sends the new choice back. Any summary reading the same state then shows the time the customer picked.",
         why: "A select shows one of its option elements at a time. Its value comes from state. In onChange, read e.target.value just as you did for a text input. Labels give the choices a name. A new selection triggers a fresh render.",
         parts: [
           [
@@ -94,6 +95,7 @@ export const booking: Module[] = [
         tool: "react",
         title: "Keep an occupied slot intact",
         goal: "Read and update a single key in a schedule.",
+        idea: "A schedule can be an object where each key is a time and each value is the person who booked it. `slots[time]` looks up the chosen time. If it is free, copy the other entries with `...slots` and add the new name under the chosen key.",
         why: "A schedule can use each slot as a key. schedule[time] reads a key chosen at runtime. In an object literal, [time] sets that key. Spreading the previous object copies the other reservations. This one-screen model rehearses the rule enforced by PostgreSQL.",
         parts: [
           [
@@ -177,6 +179,7 @@ export const booking: Module[] = [
         tool: "react",
         title: "Build a booking app for two customers",
         goal: "Combine owner permissions, conflict checks and rescheduling.",
+        idea: "A booking page has to keep two facts straight. Who is using the page, and who owns each time? They can differ when an administrator helps a customer. Think of a move as one decision covering both times. A blocked move must leave the customer’s original reservation intact.",
         why: "A move changes two slots at once. Determine the other time first. The conditional expression test ? yes : no chooses one value. Check both permission and availability with && before changing either slot. Keep the original customer’s name even when staff help them.",
         parts: [
           [
