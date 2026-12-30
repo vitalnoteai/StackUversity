@@ -1,0 +1,14 @@
+{
+  "named-options": "def greet(name, *, word=\"Hello\"):\n    return f\"{word} {name}\"",
+  "fresh-default": "def queue(name, names=None):\n    if names is None:\n        names = []\n    names.append(name)\n    return names",
+  "group-arguments": "def roll(*names, **options):\n    return options.get(\"separator\", \", \").join(names)",
+  "pass-rule": "def apply_all(items, rule):\n    result = []\n    for item in items:\n        result.append(rule(item))\n    return result",
+  "rank-guests": "def seat_order(groups):\n    return sorted(groups, key=lambda group: group[\"size\"])",
+  "rule-maker": "def minimum(size):\n    def fits(free):\n        return free >= size\n    return fits",
+  "wrap-rule": "def marked(fn):\n    def wrapped(value):\n        return fn(value) + \"!\"\n    return wrapped",
+  "opt-out": "class OptOut(ValueError):\n    pass\n\ndef contact(name, allowed):\n    if not allowed:\n        raise OptOut(\"No reminders\")\n    name = name.strip()\n    if name == \"\":\n        raise ValueError(\"Blank name\")\n    return name",
+  "finish-anyway": "def run(job, notes):\n    try:\n        return job()\n    finally:\n        notes.append(\"closed\")",
+  "one-reminder": "def clean_names(names):\n    for name in names:\n        name = name.strip()\n        if name != \"\":\n            yield name",
+  "managed-desk": "from contextlib import contextmanager\n\n@contextmanager\ndef session(notes):\n    notes.append(\"open\")\n    try:\n        yield \"ready\"\n    finally:\n        notes.append(\"close\")",
+  "reminder-service": "def allowed(rows):\n    for name, ok in rows:\n        if ok and name.strip() != \"\":\n            yield name.strip()\n\ndef prepare(rows, style, notes):\n    notes.append(\"open\")\n    try:\n        messages = []\n        for name in allowed(rows):\n            messages.append(style(name))\n        return messages\n    finally:\n        notes.append(\"close\")"
+}
