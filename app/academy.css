@@ -1,0 +1,133 @@
+:root {
+  --bg: #0b0b0b;
+  --surface: #151515;
+  --raised: #1c1c1c;
+  --stroke: #3b3b3b;
+  --mint: #c6ff00;
+  --yellow: #ffd17c;
+  --white: #f5f1e6;
+  --sub: #d7d7d7;
+  --dim: #b9b9b9;
+  --shadow: 0 9px 24px #0001;
+}
+.wrap {
+  width: min(1184px, 92%);
+}
+.mast {
+  border-color: var(--stroke);
+  background: #0b0b0b;
+  padding-top: env(safe-area-inset-top);
+}
+.topbar {
+  height: 78px;
+  gap: 24px;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+  font: 800 1.48rem/1 var(--face);
+  letter-spacing: -1.2px;
+}
+.wordmark b {
+  color: var(--mint);
+  font-weight: inherit;
+}
+.wordmark img {
+  object-fit: contain;
+}
+.portrait {
+  width: 39px;
+  height: 39px;
+  font: 700 1.06rem var(--face);
+  color: #c6ff00;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #565656, #3b3b3b);
+  border: 1px solid #969696;
+}
+.campus {
+  padding: 32px 0 68px;
+}
+.campus-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #565656;
+  border-radius: 24px;
+  background: #0b0b0b;
+  box-shadow:
+    inset 0 1px 1px #ffffff04,
+    0 14px 40px #0b0b0b25;
+  display: flex;
+  align-items: center;
+  min-height: 344px;
+}
+.campus-hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      #1c1c1c 0%,
+      #151515fa 25%,
+      #151515ce 40%,
+      transparent 59%
+    ),
+    url(/island.webp) right center / auto 100% no-repeat;
+}
+.herocopy {
+  width: 54%;
+  padding: 40px 0 42px 4.3%;
+}
+.herocopy h1 {
+  font-size: clamp(2.2rem, 3.7vw, 3.16rem);
+  line-height: 1.13;
+  margin: 15px 0 13px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.cta {
+  display: flex;
+  gap: 21px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+.cta .primary {
+  min-height: 51px;
+  min-width: 166px;
+  font-size: 1.03rem;
+  gap: 11px;
+  box-shadow: 0 3px 16px #c6ff0021;
+}
+
+@media (max-width: 780px) {
+  .topbar {
+    height: 66px;
+    gap: 8px;
+  }
+  .mast .wordmark {
+    font-size: 1.16rem;
+    gap: 6px;
+  }
+  .campus {
+    padding-top: 22px;
+  }
+  .campus-hero {
+    display: block;
+  }
+  .campus-hero:before {
+    display: block;
+    position: static;
+    aspect-ratio: 3;
+    background: #0b0b0b url(/island.webp) center / contain no-repeat;
+  }
+  .herocopy {
+    width: 100%;
+    padding: 24px 20px 26px;
+  }
+  .cta { gap: 12px; }
+  .cta button { width: 100%; }
+}

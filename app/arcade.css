@@ -1,0 +1,44 @@
+:root {
+  --bg: #0b0b0b;
+  --surface: #151515;
+  --raised: #1c1c1c;
+  --stroke: #3b3b3b;
+  --mint: #c6ff00;
+  --white: #f5f1e6;
+  --sub: #d7d7d7;
+  --dim: #b9b9b9;
+  --face: "Inter Variable", system-ui, sans-serif;
+  accent-color: var(--mint);
+}
+::selection { background:#565656; color:white }
+@font-face {
+  font-family: Arcade;
+  src: url("/arcade.woff2") format("woff2");
+  font-display: swap;
+}
+body, .portal, .splash { background: #0b0b0b }
+.wordmark span, h1 {
+  font-family: Arcade, monospace;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.wordmark span { font-size: 1.34em }
+.wordmark img { width: 1.55em; height: 1.55em; image-rendering: pixelated }
+svg.lucide { stroke-linecap: square; stroke-linejoin: miter; stroke-width: 2; flex-shrink: 0 }
+.mast .portrait { background: #101010; border: 2px solid var(--mint) }
+.mast, .campus-hero { border-color: #666 }
+.campus-hero, .portal .authForm { border-radius: 14px }
+.primary, .portal .action { color: #0b0b0b; background: var(--mint); border-color: transparent }
+.primary, .secondary, .action { border-radius: 9px }
+.primary:enabled:hover, .portal .action:enabled:hover { background: #c6ff00; color: #0b0b0b }
+.portal .campusArt img { margin: 0; width: 100%; height: auto; object-fit: contain; mask-image: none }
+@media (max-width: 780px) {
+  .portal .campusArt img { height: 100%; transform: translateX(-50%); top: 0 }
+}
+@media (pointer: coarse) {
+  input { font-size: max(16px,1rem) }
+  button:is(.portrait,.secondary,.primary,.action,.textAction) { min-height: 44px; min-width: 44px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important }
+}

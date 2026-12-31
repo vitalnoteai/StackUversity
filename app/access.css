@@ -1,0 +1,564 @@
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.portal,
+.splash {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(70% 90% at 80% 45%, #1c1c1c 0%, transparent 77%), #0b0b0b;
+  color: var(--white);
+}
+.portal {
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) max(6vw, 24px) 0;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+.portal header,
+.portal footer,
+.accountBox header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  position: relative;
+}
+.portal header,
+.portal footer,
+.portal main {
+  width: min(1220px, 100%);
+  margin-inline: auto;
+}
+.portal header {
+  padding: 30px 0 22px;
+}
+.portal .wordmark,
+.splash .wordmark {
+  display: flex;
+  align-items: center;
+  letter-spacing: -0.055em;
+  font-size: 1.55rem;
+  gap: 11px;
+}
+.portal header > span,
+.smallLabel,
+.portal summary,
+.accountBox h3,
+.accessButtons,
+.accountTabs,
+.memberSearch,
+.updateNotice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.portal header > span,
+.portal footer {
+  color: var(--sub);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.portal header > span svg,
+.smallLabel,
+.textAction,
+.accountBox small svg {
+  color: var(--mint);
+}
+.portal main {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 46px 0;
+}
+.campusArt {
+  position: absolute;
+  right: -8%;
+  width: min(79%, 950px);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: -1;
+}
+.campusArt img {
+  display: block;
+  width: 150%;
+  max-width: none;
+  margin-left: -43%;
+  mix-blend-mode: lighten;
+  mask-image: radial-gradient(
+    ellipse 48% 63% at 69% 50%,
+    #000 54%,
+    transparent 96%
+  );
+}
+.authForm {
+  width: min(38%, 399px);
+  min-width: 330px;
+}
+.smallLabel {
+  font: 700 0.77rem/1.4 var(--face);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.authForm h1 {
+  font-size: clamp(2rem, 3.7vw, 3.2rem);
+  line-height: 1.13;
+  letter-spacing: -0.05em;
+  margin: 16px 0 12px;
+}
+.authForm > p {
+  margin-bottom: 26px;
+  color: var(--sub);
+  font-size: 1.01rem;
+}
+.authForm form,
+.accountBox form:not(.memberSearch),
+.accessList {
+  display: grid;
+  gap: 17px;
+}
+.authForm label,
+.accountBox label {
+  display: grid;
+  gap: 9px;
+  font-weight: 560;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.authForm input,
+.accountBox input {
+  border-radius: 11px;
+  border: 1px solid #565656;
+  background: #151515;
+  min-height: 52px;
+  padding: 12px 15px;
+  font-size: 1rem;
+  width: 100%;
+  min-width: 0;
+  font-weight: 440;
+  box-shadow: none;
+  color: var(--white);
+}
+.authForm input::placeholder,
+.accountBox input::placeholder {
+  color: #b9b9b9;
+}
+.passwordField {
+  position: relative;
+}
+.passwordField input {
+  padding-right: 51px;
+}
+.passwordField button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 50px;
+  color: #d7d7d7;
+}
+.portal .textAction,
+.accountBox .textAction {
+  font-size: 0.91rem;
+  font-weight: 620;
+  min-height: 40px;
+}
+.authForm .forgot {
+  justify-self: end;
+  margin: -11px 0 -7px;
+}
+.authForm .return {
+  margin-top: 18px;
+}
+.portal .action,
+.accountBox .action,
+.accountBox .danger,
+.splash .secondary,
+.portal .secondary,
+.accountBox .secondary {
+  border-radius: 11px;
+  min-height: 48px;
+  line-height: 1.4;
+  font-size: 0.96rem;
+  font-weight: 660;
+  letter-spacing: -0.01em;
+  padding: 11px 17px;
+  justify-content: center;
+}
+.authForm .action,
+.accountBox .action {
+  background: var(--mint);
+  color: #151515;
+  min-height: 52px;
+  font-weight: 740;
+}
+.authForm .action:hover,
+.accountBox .action:hover {
+  background: #c6ff00;
+}
+.accountBox .danger {
+  color: #240908;
+  background: #ffac95;
+}
+.accountBox .destructive {
+  color: #ffa69a;
+  display: block;
+  margin-top: 25px;
+}
+.splash .secondary,
+.portal .secondary,
+.accountBox .secondary {
+  background: #1c1c1c;
+  color: var(--white);
+  border: 1px solid #565656;
+}
+.portal .secondary:hover,
+.accountBox .secondary:hover {
+  background: #565656;
+}
+.portal button:disabled,
+.accountBox button:disabled {
+  opacity: 0.55;
+}
+.gateActions {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+  margin-top: 21px;
+}
+.gateActions small {
+  line-height: 1.65;
+}
+.portal footer {
+  padding: 22px 0 27px;
+  border-top: 1px solid #3b3b3b;
+}
+.portal details {
+  position: relative;
+}
+.portal summary,
+.accountBox summary {
+  cursor: pointer;
+  min-height: 40px;
+  font-weight: 600;
+  list-style: none;
+}
+.portal details p {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  width: min(300px, 80vw);
+  border: 1px solid #565656;
+  background: #1c1c1c;
+  box-shadow: 0 12px 42px #0006;
+  border-radius: 13px;
+  padding: 18px;
+  font-size: 0.96rem;
+}
+.splash {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 28px;
+  gap: 20px;
+}
+.accountBox {
+  background: #151515;
+  color: var(--white);
+  width: min(540px, 94vw);
+  max-height: 90vh;
+  max-height: 90dvh;
+  border: 1px solid #565656;
+  border-radius: 22px;
+  box-shadow: 0 25px 100px #0009;
+  padding: 26px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.accountBox::backdrop {
+  background: #0b0b0bc9;
+  backdrop-filter: blur(4px);
+}
+.accountBox header {
+  margin-bottom: 21px;
+}
+.accountBox header > button {
+  align-self: flex-start;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #565656;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.accountBox h2 {
+  margin-top: 8px;
+  font-size: 1.42rem;
+}
+.accountBox h3 {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  margin: 14px 0 8px;
+}
+.accountBox small,
+.accountBox p,
+.member,
+.sessionRow {
+  line-height: 1.55;
+}
+.accountBox small {
+  margin: 4px 0;
+}
+.accountBox p,
+.accountBox strong {
+  font-size: 0.95rem;
+}
+.accountBox .infoBlock {
+  background: #1c1c1c;
+  border: 1px solid #565656;
+  padding: 16px 18px;
+  border-radius: 13px;
+  margin: 20px 0;
+}
+.infoBlock h3:first-child {
+  margin-top: 0;
+}
+.infoBlock button,
+.infoBlock small {
+  margin-top: 10px;
+}
+.accountTabs,
+.accessButtons,
+.adminGrid {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.accountTabs {
+  border-bottom: 1px solid #565656;
+  margin-bottom: 18px;
+}
+.accountTabs button {
+  font-size: 0.92rem;
+  padding: 10px;
+  min-height: 45px;
+  color: var(--sub);
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+.accountTabs button[aria-pressed="true"] {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.accessList {
+  gap: 10px;
+  margin: 12px auto 24px;
+}
+.member,
+.sessionRow {
+  border-bottom: 1px solid #3b3b3b;
+  padding: 13px 0;
+  margin-bottom: 7px;
+}
+.accessButtons {
+  margin: 12px 0 4px;
+}
+.accountBox .accessButtons button {
+  font-size: 0.9rem;
+  min-height: 44px;
+}
+.adminGrid > div {
+  flex: 1;
+  min-width: 0;
+}
+.adminGrid strong {
+  font-size: 1.52rem;
+}
+.accountBox [role="status"],
+.accountBox [role="alert"],
+.portal [role="alert"] {
+  padding: 11px 13px;
+  background: #1c1c1c;
+  color: #c6ff00;
+  border-radius: 9px;
+  font-size: 0.92rem;
+}
+.accountBox [role="alert"],
+.portal [role="alert"] {
+  background: #3a1d2a;
+  color: #ffb7b7;
+}
+.updateNotice {
+  position: fixed;
+  inset: auto 12px calc(16px + env(safe-area-inset-bottom)) 12px;
+  z-index: 2000;
+  max-width: 480px;
+  margin: auto;
+  background: #3b3b3b;
+  box-shadow: 0 12px 40px #0007;
+  border-radius: 14px;
+  padding: 13px 18px;
+  font-size: 0.9rem;
+  justify-content: space-between;
+}
+.updateNotice button {
+  color: var(--mint);
+  min-height: 44px;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+@media (max-width: 960px) {
+  .campusArt {
+    right: -11%;
+    width: 74%;
+  }
+  .authForm {
+    width: 43%;
+  }
+}
+@media (max-width: 780px) {
+  .portal {
+    padding-inline: max(5vw, 20px);
+  }
+  .portal header,
+  .portal main,
+  .portal footer {
+    max-width: 470px;
+  }
+  .portal header {
+    padding: 20px 0 10px;
+  }
+  .portal .wordmark {
+    font-size: 1.23rem;
+    gap: 8px;
+  }
+  .portal .wordmark img {
+    width: 28px;
+    height: 30px;
+  }
+  .portal header > span {
+    font-size: 0.74rem;
+    gap: 5px;
+  }
+  .portal main {
+    padding: 12px 0 28px;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .campusArt {
+    width: 100%;
+    height: clamp(120px, 21dvh, 225px);
+    position: relative;
+    transform: none;
+    top: auto;
+    right: auto;
+    overflow: visible;
+    margin: 0 0 13px;
+  }
+  .campusArt img {
+    position: absolute;
+    left: 50%;
+    height: 118%;
+    top: -7%;
+    width: auto;
+    transform: translateX(-68%);
+    margin: 0;
+  }
+  .authForm {
+    width: 100%;
+    min-width: 0;
+  }
+  .authForm h1 {
+    font-size: 2rem;
+    margin: 10px 0 8px;
+  }
+  .authForm > p {
+    font-size: 0.94rem;
+    margin-bottom: 18px;
+  }
+  .authForm form {
+    gap: 15px;
+  }
+  .authForm label {
+    gap: 6px;
+  }
+  .authForm .action,
+  .authForm input {
+    min-height: 48px;
+  }
+  .gateActions {
+    margin-top: 13px;
+  }
+  .portal footer {
+    font-size: 0.75rem;
+    padding: 9px 0 15px;
+  }
+  .accountBox {
+    padding: 18px 16px;
+    max-height: 93dvh;
+  }
+  .accountTabs {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .accountTabs button {
+    font-size: 0.83rem;
+    gap: 5px;
+    padding: 10px 5px;
+  }
+  .accountBox .infoBlock {
+    padding: 14px;
+  }
+  .accountBox .accessButtons button {
+    flex: auto;
+  }
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+@media (max-width: 390px) {
+  .portal footer > div {
+    display: none;
+  }
+  .portal footer {
+    justify-content: flex-end;
+  }
+  .portal .wordmark {
+    font-size: 1.12rem;
+  }
+  .portal header > span {
+    font-size: 0.69rem;
+  }
+  .adminGrid small {
+    font-size: 0.76rem;
+  }
+  .accountTabs button svg {
+    display: none;
+  }
+}
+@media (max-height: 700px) and (max-width: 780px) {
+  .campusArt {
+    height: 98px;
+  }
+  .portal main {
+    padding-top: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+  }
+}
