@@ -108,13 +108,15 @@
   const finalKey = "stackuversity.final.2027-01-01.v1";
   function finalLink() {
     const exam = read(finalKey);
-    const n = Array.isArray(exam?.picks)
-      ? exam.picks.filter((v) => v != null).length
+    const n = Array.isArray(exam?.checked)
+      ? exam.checked.filter(Boolean).length
       : 0;
+    const hasDraft =
+      Array.isArray(exam?.picks) && exam.picks.some((v) => v != null);
     const label = exam?.submitted
       ? "Day 1 final · " + exam.correct + "/30 · Review →"
-      : n
-        ? "Resume final · " + n + "/30 →"
+      : n || hasDraft
+        ? "Resume final · " + n + "/30 submitted →"
         : "Day 1 final · 30 questions →";
     const link = one("a", "final-link", label);
     link.href = "./final/index.html";
@@ -476,6 +478,7 @@
           gamesCorrect: 0,
           gameFirst: 0,
           finalPicks: 0,
+          followUps: 0,
           terms: new Set(),
         });
       return byDate.get(date);
@@ -519,7 +522,13 @@
     }
     const exam = read(finalKey);
     if (Array.isArray(exam?.dates)) {
-      for (const date of exam.dates) if (date) entry(date).finalPicks++;
+      exam.dates.forEach((date, i) => {
+        if (date && (exam.submitted || exam.checked?.[i]))
+          entry(date).finalPicks++;
+      });
+      if (Array.isArray(exam.follow))
+        for (const record of exam.follow)
+          if (record?.date) entry(record.date).followUps++;
       if (exam.submitted) entry(exam.submitted).finalScore = exam.correct;
     }
     return [...byDate.entries()].sort(([a], [b]) => b.localeCompare(a));
@@ -715,7 +724,7 @@
             "",
             date +
               " · " +
-              (h.attempts + h.steps + h.plays + h.finalPicks) +
+              (h.attempts + h.steps + h.plays + h.finalPicks + h.followUps) +
               " responses",
           ),
           one(
@@ -733,14 +742,16 @@
           ),
           one("p", "", "Trace steps correct: " + h.trace + "/" + h.steps + "."),
         );
-        if (h.finalPicks || h.finalScore != null)
+        if (h.finalPicks || h.followUps || h.finalScore != null)
           item.append(
             one(
               "p",
               "",
               "Day 1 final · " +
                 h.finalPicks +
-                " answers selected" +
+                " submitted · " +
+                h.followUps +
+                " follow-ups" +
                 (h.finalScore != null
                   ? " · Submitted score " + h.finalScore + "/30."
                   : "."),

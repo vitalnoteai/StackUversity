@@ -336,3 +336,152 @@ footer {
     font-size: 0.744rem;
   }
 }
+/* The answer stays on screen while the feedback below it is read. */
+.steps .draft {
+  background: #9ecbfa;
+}
+.index .hit {
+  background: #1e291b;
+  border-color: #5e8320;
+}
+.index .hit .letter {
+  color: var(--lime);
+}
+.controls {
+  grid-template-columns: auto 1fr minmax(142px, 38%);
+}
+.controls .submit {
+  padding-inline: 7px;
+}
+.after {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+}
+.coaching {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  scroll-margin-top: 10px;
+  padding: 16px;
+  background: #161c12;
+  border: 1px solid #495d28;
+  border-left: 4px solid var(--lime);
+  border-radius: 14px;
+  font-size: 0.97rem;
+  line-height: 1.45;
+}
+.coaching.missed {
+  background: #1c1914;
+  border-color: #614925;
+  border-left-color: var(--amber);
+}
+.coaching .row {
+  gap: 6px;
+}
+.coaching .tag {
+  font: 700 0.74rem/1.3 var(--mono);
+  letter-spacing: 0.04em;
+  color: #c7d9ea;
+}
+.coaching h3:focus,
+.follow-result:focus {
+  outline: 0;
+}
+.coaching .skill {
+  font-size: 0.95rem;
+  color: #f7f6ee;
+}
+.coaching .pick {
+  background: #101214;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.coaching h4 {
+  margin: 0 0 2px;
+  font-size: 0.82rem;
+  color: #a7d7ff;
+}
+.translate h4:not(:first-child) {
+  margin-top: 8px;
+}
+.translate {
+  padding: 11px 14px;
+  background: #11161a;
+  border-radius: 10px;
+}
+.progression {
+  color: #dfe5e9;
+  font-size: 0.92rem;
+}
+.progression .small:first-child {
+  display: block;
+  color: #becbd3;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.progression p.small {
+  margin-top: 6px;
+}
+.coaching details {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.coaching summary {
+  padding: 10px 0;
+  min-height: 44px;
+  font-size: 0.92rem;
+  color: #d3e1ee;
+}
+.coaching .extra {
+  background: #101314;
+  padding: 0 11px;
+  border-radius: 10px;
+}
+.coaching .extra summary {
+  color: var(--lime);
+}
+.coaching p {
+  margin: 0;
+}
+.recheck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-block: 3px 12px;
+}
+.recheck pre {
+  margin: 0;
+}
+.follow-result {
+  display: grid;
+  gap: 6px;
+}
+.answer-list .coaching {
+  margin: 0;
+}
+@media (max-width: 520px) {
+  .coaching {
+    padding: 12px;
+    gap: 9px;
+  }
+  .coaching .output .choice {
+    gap: 6px;
+    padding: 6px;
+  }
+  .recheck pre.python {
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 365px) {
+  .controls {
+    grid-template-columns: auto 1fr 119px;
+  }
+  .controls .submit {
+    padding-inline: 4px;
+  }
+  .coaching .choices.output {
+    grid-template-columns: 1fr;
+  }
+}

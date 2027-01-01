@@ -8,7 +8,25 @@
     "code": "waiting = 11\nchecked_in = waiting\nwaiting = waiting - 2\nprint(waiting)\nprint(checked_in - waiting)",
     "options": ["11\n2", "9\n2", "9\n0", "9\n11"],
     "key": 1,
-    "why": "The desk saved 11 under both names. Subtracting 2 changes only `waiting`. The first print shows 9 waiting. The second subtracts 9 from the saved 11 and shows the change of 2."
+    "why": "The desk saved 11 under both names. Subtracting 2 changes only `waiting`. The first print shows 9 waiting. The second subtracts 9 from the saved 11 and shows the change of 2.",
+    "level": 2,
+    "related": 3,
+    "start": "Read one census count",
+    "goal": "Compare the handoff count with the live count",
+    "clinical": "Your handoff sheet records 11 patients waiting, and the live ER board shows 9 after two leave.",
+    "bridge": "Reassigning `waiting` leaves `checked_in` at 11, so the difference between the two variables is `11 - 9`.",
+    "miss": [
+      "11 is the opening count. The first print runs after two people leave.",
+      null,
+      "A change of zero would require both counts to be 9. The earlier count stays at 11.",
+      "11 is the saved count. The second print subtracts the current count from it."
+    ],
+    "check": {
+      "code": "beds = 8\nopening = beds\nbeds = beds - 3\nprint(opening)\nprint(beds)",
+      "options": ["5\n5", "8\n8", "8\n5", "5\n8"],
+      "key": 2,
+      "why": "Reassigning `beds` to 5 leaves `opening` at 8."
+    }
   },
   {
     "id": 2,
@@ -24,7 +42,25 @@
       "String, integer"
     ],
     "key": 3,
-    "why": "The ticket label `\"41\"` is a string (`str`). The waiting count `41` is an integer (`int`). Both look identical on the screen because `print()` leaves out the quotes around text."
+    "why": "The ticket label `\"41\"` is a string (`str`). The waiting count `41` is an integer (`int`). Both look identical on the screen because `print()` leaves out the quotes around text.",
+    "level": 1,
+    "related": 2,
+    "start": "Read digits on a screen",
+    "goal": "Tell a text label from a numeric count",
+    "clinical": "In ER registration, ticket 41 identifies one person, while a waiting count of 41 describes the entire queue.",
+    "bridge": "Quotes make the identifier `\"41\"` a string (`str`), while the unquoted count `41` is an integer (`int`).",
+    "miss": [
+      "The ticket has quotes in the assignment, even though the screen displays its digits without them.",
+      "The types are reversed. Only the ticket has quotes in the code.",
+      "The waiting count is written without quotes. Displaying it leaves its integer type unchanged.",
+      null
+    ],
+    "check": {
+      "code": "unit = \"2\"\ncrew = 2\nprint(unit + \"1\")\nprint(crew + 1)",
+      "options": ["21\n3", "3\n3", "3\n21", "21\n21"],
+      "key": 0,
+      "why": "The string digits join to make `21`, while the integers add up to `3`."
+    }
   },
   {
     "id": 3,
@@ -35,7 +71,25 @@
     "code": "forms = 44\ncopies = 4\nprint(forms - 7 * copies)",
     "options": ["16", "148", "37", "28"],
     "key": 0,
-    "why": "Multiplication takes precedence over subtraction. The clerk removes `7 * 4` duplicates, leaving `44 - 28`, or 16 forms."
+    "why": "Multiplication takes precedence over subtraction. The clerk removes `7 * 4` duplicates, leaving `44 - 28`, or 16 forms.",
+    "level": 2,
+    "related": 6,
+    "start": "Subtract one count",
+    "goal": "Calculate the size of a batch before subtracting",
+    "clinical": "Intake has 44 pages and removes seven duplicate referral packets of four pages each.",
+    "bridge": "Operator precedence groups `7 * copies` first, so Python subtracts all 28 duplicate pages from 44.",
+    "miss": [
+      null,
+      "148 comes from `(44 - 7) * 4`. The original expression multiplies before subtracting.",
+      "37 removes just seven pages. Each of the seven packets has four pages.",
+      "28 counts the duplicates removed. The print call asks for the number remaining."
+    ],
+    "check": {
+      "code": "kits = 10\nprint(kits - 2 * 3)",
+      "options": ["24", "6", "8", "4"],
+      "key": 3,
+      "why": "Multiplication comes first, leaving `10 - 6` kits."
+    }
   },
   {
     "id": 4,
@@ -51,7 +105,25 @@
       "booked > 13"
     ],
     "key": 2,
-    "why": "In an assignment, the name receiving the value sits on the left of `=`. `total = booked` reads `booked` and assigns its value to `total`."
+    "why": "In an assignment, the name receiving the value sits on the left of `=`. `total = booked` reads `booked` and assigns its value to `total`.",
+    "level": 1,
+    "related": 1,
+    "start": "Find a variable name",
+    "goal": "Identify which field receives a value",
+    "clinical": "Entering 13 in the Booked field updates the home health schedule.",
+    "bridge": "In the assignment `booked = 13`, the variable on the left receives the value on the right.",
+    "miss": [
+      "`print(booked)` displays the existing count without changing it.",
+      "The assignment target is `total`. Python only reads `booked` here.",
+      null,
+      "`>` compares the count with 13 and returns a Boolean value without updating the count."
+    ],
+    "check": {
+      "code": "visits = 7\nbooked = visits\nprint(booked)",
+      "options": ["booked", "7", "visits", "14"],
+      "key": 1,
+      "why": "The assignment `booked = visits` gives `booked` the current value of `visits`, which is 7."
+    }
   },
   {
     "id": 5,
@@ -62,7 +134,25 @@
     "code": "booked = 14\nlimit = 14\nspace = booked < limit\nprint(space)",
     "options": ["0", "False", "True", "14"],
     "key": 1,
-    "why": "The strict comparison `14 < 14` is false. The variable `space` holds the Boolean value `False`."
+    "why": "The strict comparison `14 < 14` is false. The variable `space` holds the Boolean value `False`.",
+    "level": 2,
+    "related": 10,
+    "start": "Read a limit",
+    "goal": "Check whether the limit itself qualifies",
+    "clinical": "With all 14 visit slots booked, the scheduler answers no when asked if there is room for another visit.",
+    "bridge": "The strict comparison `14 < 14` excludes equality and returns the Boolean value `False`.",
+    "miss": [
+      "Zero counts the openings. This code prints the result of a yes-or-no comparison.",
+      null,
+      "At equality, `<=` would return `True`. The code uses the strict operator `<`.",
+      "14 is the booking count and the limit. The print call displays the comparison result."
+    ],
+    "check": {
+      "code": "crews = 3\nprint(crews < 3)",
+      "options": ["3", "True", "False", "0"],
+      "key": 2,
+      "why": "The strict comparison `3 < 3` is false because the values are equal."
+    }
   },
   {
     "id": 6,
@@ -73,7 +163,25 @@
     "code": "desk = \"B4\"\nprint(\"desk\")\nprint(desk)",
     "options": ["desk\nB4", "B4\nB4", "desk\ndesk", "B4\ndesk"],
     "key": 0,
-    "why": "The quotes in `print(\"desk\")` make the word itself the message. In `print(desk)`, Python looks up the variable and finds `\"B4\"`."
+    "why": "The quotes in `print(\"desk\")` make the word itself the message. In `print(desk)`, Python looks up the variable and finds `\"B4\"`.",
+    "level": 2,
+    "related": 2,
+    "start": "Recognize quoted text",
+    "goal": "Distinguish a field name from its contents",
+    "clinical": "On a unit assignment sheet, desk is the field label and B4 is the entry beside it.",
+    "bridge": "The string literal `\"desk\"` prints as desk, then Python looks up the variable `desk` to display B4.",
+    "miss": [
+      null,
+      "The first call puts quotes around `desk`, so Python displays that word directly.",
+      "The second call uses `desk` without quotes, so Python retrieves its stored value.",
+      "The order is reversed. The quoted word appears first and the stored value appears second."
+    ],
+    "check": {
+      "code": "bay = \"A2\"\nprint(bay)\nprint(\"bay\")",
+      "options": ["bay\nA2", "bay\nbay", "A2\nA2", "A2\nbay"],
+      "key": 3,
+      "why": "The variable `bay` supplies A2 first, and the string literal `\"bay\"` supplies the word bay second."
+    }
   },
   {
     "id": 7,
@@ -84,7 +192,25 @@
     "code": "visitors = 9\nprint(visitors * 2)",
     "options": ["print", "visitors", "visitors * 2", "print(visitors * 2)"],
     "key": 3,
-    "why": "The function name is `print`. The expression inside the parentheses calculates the badge count. The entire call `print(visitors * 2)` displays 18."
+    "why": "The function name is `print`. The expression inside the parentheses calculates the badge count. The entire call `print(visitors * 2)` displays 18.",
+    "level": 1,
+    "related": 0,
+    "start": "Recognize print",
+    "goal": "Identify the entire function call",
+    "clinical": "At the visitor desk, nine people need two badges each, and you ask the computer to display the total.",
+    "bridge": "The function call `print(visitors * 2)` calculates 18 badges and passes 18 to `print` to display.",
+    "miss": [
+      "`print` names the function. The call also includes the parentheses and what is inside them.",
+      "`visitors` names the variable holding 9. The function uses that count in a calculation.",
+      "`visitors * 2` calculates 18. The surrounding `print(...)` displays it.",
+      null
+    ],
+    "check": {
+      "code": "teams = 3\nprint(teams * 2)",
+      "options": ["6", "3", "teams * 2", "5"],
+      "key": 0,
+      "why": "The function call `print(teams * 2)` displays the result of `3 * 2`."
+    }
   },
   {
     "id": 8,
@@ -95,7 +221,25 @@
     "code": "gap = 13\nslot = 15\nprint(gap // slot)\nprint(gap % slot)",
     "options": ["13\n0", "1\n2", "0\n13", "0\n0"],
     "key": 2,
-    "why": "A 15-minute slot cannot fit in a 13-minute gap. Floor division gives 0 full slots, and modulo returns all 13 unused minutes."
+    "why": "A 15-minute slot cannot fit in a 13-minute gap. Floor division gives 0 full slots, and modulo returns all 13 unused minutes.",
+    "level": 2,
+    "related": 7,
+    "start": "Divide a workload",
+    "goal": "Find whole slots and unused minutes",
+    "clinical": "A 13-minute gap on the visit schedule cannot hold a full 15-minute appointment, so all 13 minutes remain available.",
+    "bridge": "Floor division (`//`) counts complete appointments, and modulo (`%`) counts unused minutes.",
+    "miss": [
+      "13 is the number of unused minutes. The first print counts full appointments.",
+      "Two minutes is the shortfall. One full appointment would require more time than the gap allows.",
+      null,
+      "Zero full appointments use zero minutes, leaving all 13 minutes unused."
+    ],
+    "check": {
+      "code": "forms = 4\nprint(forms // 5)\nprint(forms % 5)",
+      "options": ["1\n1", "0\n4", "4\n0", "0\n0"],
+      "key": 1,
+      "why": "Four forms fill zero batches of five, so `//` gives 0 and `%` gives 4."
+    }
   },
   {
     "id": 9,
@@ -111,7 +255,25 @@
       "Model score"
     ],
     "key": 0,
-    "why": "The decision threshold is the cutoff used to choose an action. Here the score is 72, the cutoff is 80, and the comparison is false."
+    "why": "The decision threshold is the cutoff used to choose an action. Here the score is 72, the cutoff is 80, and the comparison is false.",
+    "level": 1,
+    "related": 0,
+    "start": "Read a model score",
+    "goal": "Identify the cutoff for action",
+    "clinical": "A home health inbox routes messages to a nurse for review when their score reaches 80.",
+    "bridge": "In `score >= 80`, the decision threshold is 80, and the model score is the value tested against it.",
+    "miss": [
+      null,
+      "The Boolean result is `False` because 72 falls below 80. The number 80 sets the cutoff.",
+      "A false positive would be an unnecessary flag. This message never triggered a flag.",
+      "The model produced 72. The routing rule supplied 80."
+    ],
+    "check": {
+      "code": "score = 6\nthreshold = 5\nprint(score >= threshold)",
+      "options": ["5", "6", "False", "True"],
+      "key": 3,
+      "why": "The score of 6 exceeds the decision threshold of 5, so `6 >= 5` returns `True`."
+    }
   },
   {
     "id": 10,
@@ -122,7 +284,25 @@
     "code": "calls = 6\ncalls = calls + 1\nprint(calls)\ncalls = calls - 4\nprint(calls)\ncalls = calls + 2",
     "options": ["7\n5", "7\n3\n5", "7\n3", "6\n3"],
     "key": 2,
-    "why": "The two print calls run when the count is 7 and then 3. The last assignment changes the count to 5 without printing it."
+    "why": "The two print calls run when the count is 7 and then 3. The last assignment changes the count to 5 without printing it.",
+    "level": 2,
+    "related": 3,
+    "start": "Update a count",
+    "goal": "Read the count at each print call",
+    "clinical": "The charge nurse records 7 pending calls, then 3, and two more arrive after the last entry.",
+    "bridge": "Each `print(calls)` displays the current variable value, so the final reassignment to 5 produces no log entry.",
+    "miss": [
+      "The second print runs before the last two calls arrive. The later update cannot revise that line.",
+      "The count reaches 5, but there is no third print call to display it.",
+      null,
+      "6 is the starting count. The first print runs after one more call arrives."
+    ],
+    "check": {
+      "code": "calls = 4\nprint(calls)\ncalls = calls + 2",
+      "options": ["6", "4\n6", "4", "2"],
+      "key": 2,
+      "why": "The only `print(calls)` runs when the count is 4, before two more calls arrive."
+    }
   },
   {
     "id": 11,
@@ -133,7 +313,25 @@
     "code": "new = 0\nold = 0\nif new > 0:\n    print(\"Intake\")\nelif old > 0:\n    print(\"Follow up\")\nelse:\n    print(\"Clear\")",
     "options": ["Intake\nFollow up", "Follow up", "Intake", "Clear"],
     "key": 3,
-    "why": "Both comparisons are false. Python reaches the `else` block and prints `Clear` once."
+    "why": "Both comparisons are false. Python reaches the `else` block and prints `Clear` once.",
+    "level": 2,
+    "related": 13,
+    "start": "Test one condition",
+    "goal": "Find the fallback when both tests fail",
+    "clinical": "At handoff, you mark the referral board clear after checking that both intake and follow-up queues are empty.",
+    "bridge": "The `else` branch is that fallback action when both the `if` and `elif` tests fail.",
+    "miss": [
+      "This chain can print only one message, even if both queues have work.",
+      "Reaching `elif` means Python checks `old > 0`. Zero fails that check.",
+      "Intake requires at least one new file. Here `new` is zero.",
+      null
+    ],
+    "check": {
+      "code": "faxes = 0\nif faxes > 0:\n    print(\"Sort\")\nelse:\n    print(\"Clear\")",
+      "options": ["Sort", "0", "Clear", "False"],
+      "key": 2,
+      "why": "Zero faxes makes `faxes > 0` false, so the `else` branch prints `Clear`."
+    }
   },
   {
     "id": 12,
@@ -149,7 +347,25 @@
       "Line 4 only"
     ],
     "key": 1,
-    "why": "Line 3 joins the two strings into `\"308\"`, keeping the zero in the room label. On line 4, `int(room)` returns the integer 8, so adding 1 produces the number 9."
+    "why": "Line 3 joins the two strings into `\"308\"`, keeping the zero in the room label. On line 4, `int(room)` returns the integer 8, so adding 1 produces the number 9.",
+    "level": 1,
+    "related": 4,
+    "start": "Spot quoted digits",
+    "goal": "Identify where Python joins text",
+    "clinical": "On the bed board, a nurse combines wing 3 with room 08 to find room 308.",
+    "bridge": "String concatenation joins both pieces on line 3, while `int(room)` enables numeric addition on line 4.",
+    "miss": [
+      "On line 3, both values are text, so `+` joins their characters.",
+      null,
+      "Line 4 adds two integers because `int(room)` converts the text before the addition.",
+      "Line 4 performs numeric addition. The two strings meet on line 3."
+    ],
+    "check": {
+      "code": "unit = \"2\"\nbed = \"05\"\nprint(unit + bed)",
+      "options": ["205", "7", "25", "052"],
+      "key": 0,
+      "why": "Both values are strings, so `+` joins the characters and preserves the zero in `\"05\"`."
+    }
   },
   {
     "id": 13,
@@ -160,7 +376,25 @@
     "code": "slots = 1\nopen_now = True\nprint(open_now and slots >= 2)",
     "options": ["2", "False", "1", "True"],
     "key": 1,
-    "why": "The office is open, but one slot fails the test `slots >= 2`. Both checks must be true for this `and` expression to be true."
+    "why": "The office is open, but one slot fails the test `slots >= 2`. Both checks must be true for this `and` expression to be true.",
+    "level": 2,
+    "related": 12,
+    "start": "Check one condition",
+    "goal": "Decide whether both requirements hold",
+    "clinical": "A clinic can be open and still lack the two slots needed for a double appointment.",
+    "bridge": "The logical operator `and` requires both checks to pass, so the failed `slots >= 2` check makes the result `False`.",
+    "miss": [
+      "Two is the minimum slot count in the comparison. The print call displays the result of the check.",
+      null,
+      "One is the value of `slots`. Python compares that count with 2 before printing.",
+      "Being open satisfies only the first check. The single slot fails the second."
+    ],
+    "check": {
+      "code": "rig_ready = True\ncrew = 2\nprint(rig_ready and crew >= 2)",
+      "options": ["False", "2", "1", "True"],
+      "key": 3,
+      "why": "The rig is ready and two people meet the crew minimum, so both sides of `and` are true."
+    }
   },
   {
     "id": 14,
@@ -171,7 +405,25 @@
     "code": "",
     "options": ["Modulo", "Floor division", "Multiplication", "True division"],
     "key": 3,
-    "why": "True division uses `/` to give the average. Here `37 / 4` gives 9.25 minutes per chart."
+    "why": "True division uses `/` to give the average. Here `37 / 4` gives 9.25 minutes per chart.",
+    "level": 1,
+    "related": 9,
+    "start": "Split a workload",
+    "goal": "Name the operation that preserves the fraction",
+    "clinical": "After four chart reviews in 37 minutes, sharing the extra minute evenly adds 15 seconds per chart.",
+    "bridge": "True division preserves the fraction, so `37 / 4` gives 9.25 minutes, or 9 minutes and 15 seconds.",
+    "miss": [
+      "Modulo gives the one minute left after allocating nine whole minutes per chart.",
+      "Floor division gives nine whole minutes per chart and leaves out the extra 15 seconds each.",
+      "Multiplying 37 by 4 would count 37 minutes for each chart, even though 37 covers all four.",
+      null
+    ],
+    "check": {
+      "code": "minutes = 15\ncharts = 2\nprint(minutes / charts)",
+      "options": ["7", "7.5", "1", "8"],
+      "key": 1,
+      "why": "True division with `/` includes the half minute per chart."
+    }
   },
   {
     "id": 15,
@@ -182,7 +434,25 @@
     "code": "west = 3\neast = 8\nif west > 0:\n    print(\"West\")\nelif east > 0:\n    print(\"East\")\nprint(\"Saved\")",
     "options": ["West\nSaved", "West\nEast\nSaved", "West", "East\nSaved"],
     "key": 0,
-    "why": "The first test succeeds, so Python skips the `elif` test even though the east queue is larger. The last print is outside the block and always runs here."
+    "why": "The first test succeeds, so Python skips the `elif` test even though the east queue is larger. The last print is outside the block and always runs here.",
+    "level": 2,
+    "related": 13,
+    "start": "Follow an if statement",
+    "goal": "Trace which matching branch runs first",
+    "clinical": "A home health coordinator checks West first, checks East only if West is empty, then saves the assignment either way.",
+    "bridge": "The first true branch skips the `elif` check, while the unindented `print(\"Saved\")` runs after the decision.",
+    "miss": [
+      null,
+      "Two independent `if` statements could print both regions. This `elif` runs only if the West test fails.",
+      "The last print call sits outside the decision, so the log also shows `Saved`.",
+      "East has more visits, but the first test asks only whether West has any."
+    ],
+    "check": {
+      "code": "calls = 5\nif calls > 0:\n    print(\"Review\")\nelif calls > 3:\n    print(\"Busy\")",
+      "options": ["Review", "Busy", "Review\nBusy", "Busy\nReview"],
+      "key": 0,
+      "why": "The first condition is true, so Python skips the entire `elif` branch."
+    }
   },
   {
     "id": 16,
@@ -198,7 +468,25 @@
       "Program output"
     ],
     "key": 2,
-    "why": "Program state is the snapshot of what Python is working with at a particular moment. Here `north` is 8 and `south` is 12. Nothing has been printed."
+    "why": "Program state is the snapshot of what Python is working with at a particular moment. Here `north` is 8 and `south` is 12. Nothing has been printed.",
+    "level": 1,
+    "related": 0,
+    "start": "Read one field",
+    "goal": "Name the snapshot of all current values",
+    "clinical": "A shift-change census captures 8 patients on North and 12 on South before the next discharge.",
+    "bridge": "That snapshot is the program state after line 2, when `north` still holds 8 and `south` holds 12.",
+    "miss": [
+      "Conditional branching selects a path based on a test. These lines only assign values.",
+      "Operator precedence determines which operations run first within an expression. The question asks what values exist at the pause.",
+      null,
+      "Python has stored the counts, but no line has displayed them as output."
+    ],
+    "check": {
+      "code": "beds = 5\nfree = beds - 2\nprint(free)\nfree = free - 1",
+      "options": ["2", "5", "4", "3"],
+      "key": 3,
+      "why": "At the print call, `free` still holds 3 because the final update has yet to run."
+    }
   },
   {
     "id": 17,
@@ -209,7 +497,25 @@
     "code": "booked = \"032\"\ncanceled = \"7\"\nlost = int(canceled)\nleft = int(booked) - lost\nprint(left)\nprint(booked)",
     "options": ["25\n032", "25\n32", "25\n25", "032\n25"],
     "key": 0,
-    "why": "The cancellations become the integer 7, and `int(booked)` gives 32. The difference of 25 goes to `left`. The original export field `booked` still contains all three characters."
+    "why": "The cancellations become the integer 7, and `int(booked)` gives 32. The difference of 25 goes to `left`. The original export field `booked` still contains all three characters.",
+    "level": 3,
+    "related": 5,
+    "start": "Convert text to a number",
+    "goal": "Calculate with the number while preserving the original text",
+    "clinical": "The clinic keeps the original booking report showing 032 while a separate tally shows 25 visits after seven cancellations.",
+    "bridge": "Type conversion with `int(booked)` supplies 32 for subtraction while `booked` retains the original text.",
+    "miss": [
+      null,
+      "The second print reads `booked`, which keeps its leading zero because the converted value was never assigned back to it.",
+      "Only `left` receives 25. There is no second assignment to `booked`.",
+      "The two values are in reverse order. Python prints `left` before `booked`."
+    ],
+    "check": {
+      "code": "booked = \"09\"\nleft = int(booked) - 3\nprint(left)\nprint(booked)",
+      "options": ["6\n9", "6\n09", "6\n6", "09\n6"],
+      "key": 1,
+      "why": "The calculation stores 6 in `left` while `booked` keeps its original text `\"09\"`."
+    }
   },
   {
     "id": 18,
@@ -220,7 +526,25 @@
     "code": "east = 10\nwest = 26\nprint((east + west) / 4)",
     "options": ["16.5", "9.0", "6.5", "9"],
     "key": 1,
-    "why": "The inner parentheses group the two counts into 36. Dividing by 4 with `/` produces a float, so Python displays `9.0`."
+    "why": "The inner parentheses group the two counts into 36. Dividing by 4 with `/` produces a float, so Python displays `9.0`.",
+    "level": 2,
+    "related": 9,
+    "start": "Divide one count",
+    "goal": "Group two counts and predict the exact numeric format",
+    "clinical": "The charge nurse pools 10 visits from East and 26 from West before splitting the workload among four nurses.",
+    "bridge": "Parentheses group both counts before true division with `/` returns the floating-point value `9.0`.",
+    "miss": [
+      "That would be `10 + 26 / 4`. The parentheses put both offices into the total before division.",
+      null,
+      "That divides only West’s 26 visits by four, leaving out East’s 10.",
+      "The amount is right. Python 3 prints the decimal point because `/` on two integers returns a `float`."
+    ],
+    "check": {
+      "code": "day = 4\nnight = 8\nprint((day + night) / 2)",
+      "options": ["12", "8.0", "6.0", "6"],
+      "key": 2,
+      "why": "Parentheses group the sum before `/` divides 12 by 2 and returns the float `6.0`."
+    }
   },
   {
     "id": 19,
@@ -236,7 +560,25 @@
       "open_slots >= 3"
     ],
     "key": 3,
-    "why": "The comparison produces `True`. Subtraction and modulo here give integers. Quotation marks make `\"True\"` a string."
+    "why": "The comparison produces `True`. Subtraction and modulo here give integers. Quotation marks make `\"True\"` a string.",
+    "level": 1,
+    "related": 11,
+    "start": "Read a yes or no field",
+    "goal": "Identify an expression that produces a Boolean",
+    "clinical": "A scheduler with seven openings can check yes on a form asking whether at least three slots are available.",
+    "bridge": "The comparison `open_slots >= 3` turns the count into a Boolean value, `True` or `False`.",
+    "miss": [
+      "The quotation marks make `\"True\"` a string. It says the same thing regardless of the slot count.",
+      "Modulo returns the integer remainder 1 after making groups of three.",
+      "Subtraction gives the integer 4, the number of slots left after booking three.",
+      null
+    ],
+    "check": {
+      "code": "bays = 4\nfull = 3\nprint(full >= bays)",
+      "options": ["True", "3", "1", "False"],
+      "key": 3,
+      "why": "Three occupied bays fall short of four, so `full >= bays` yields the Boolean value `False`."
+    }
   },
   {
     "id": 20,
@@ -247,7 +589,25 @@
     "code": "am = 9\npm = 6\nam = am - 1\npm = pm + 1\nprint(am + pm)\nprint(am - pm)",
     "options": ["14\n2", "15\n3", "15\n1", "16\n2"],
     "key": 2,
-    "why": "After the transfer, `am` is 8 and `pm` is 7. The total stays at 15, while the difference shrinks to 1."
+    "why": "After the transfer, `am` is 8 and `pm` is 7. The total stays at 15, while the difference shrinks to 1.",
+    "level": 3,
+    "related": 3,
+    "start": "Change one variable",
+    "goal": "Update both shifts and calculate the new total and gap",
+    "clinical": "Moving one home visit from morning to afternoon changes both shift totals while keeping all 15 visits on the schedule.",
+    "bridge": "Reassigning `am` to 8 and `pm` to 7 keeps the sum at 15 and narrows the difference to 1.",
+    "miss": [
+      "Those totals match removing the morning visit without adding it to the afternoon.",
+      "Three is the original gap. Moving one visit narrows it by two because both shifts change.",
+      null,
+      "Those totals match adding the afternoon visit without removing it from the morning."
+    ],
+    "check": {
+      "code": "day = 4\nnight = 2\nday = day - 1\nnight = night + 1\nprint(day - night)",
+      "options": ["2", "0", "1", "6"],
+      "key": 1,
+      "why": "Both shifts now have 3 visits, so `day - night` gives 0."
+    }
   },
   {
     "id": 21,
@@ -263,7 +623,25 @@
       "Remove the indentation from the first print call."
     ],
     "key": 2,
-    "why": "Matching indentation makes both calls part of the `if` block. A blank line has no effect on which block a statement belongs to."
+    "why": "Matching indentation makes both calls part of the `if` block. A blank line has no effect on which block a statement belongs to.",
+    "level": 1,
+    "related": 14,
+    "start": "Spot a conditional",
+    "goal": "Identify which statements it controls",
+    "clinical": "On a home health intake checklist, receiving and filing a referral both fall under “if a fax arrives.”",
+    "bridge": "Matching indentation puts both `print()` calls in the same conditional block under `if faxes > 0`.",
+    "miss": [
+      "A blank line adds space, but the last call still runs even when no fax arrives.",
+      "Changing `>` to `>=` lets zero faxes pass the test and leaves the second call outside the block.",
+      null,
+      "Removing the first indent leaves `if` without a body, so Python raises an `IndentationError`."
+    ],
+    "check": {
+      "code": "referrals = 0\nif referrals > 0:\n    print(\"Read\")\n    print(\"File\")\nprint(\"Done\")",
+      "options": ["Read\nFile\nDone", "File\nDone", "Done", "Read\nDone"],
+      "key": 2,
+      "why": "Zero referrals makes the condition false, so Python skips both indented lines and runs only `print(\"Done\")`."
+    }
   },
   {
     "id": 22,
@@ -274,7 +652,25 @@
     "code": "forms = 0\ncalls = 0\nprint(forms > 0 or calls > 0)\ncalls = calls + 3\nprint(forms > 0 or calls > 0)",
     "options": ["False\nTrue", "True\nFalse", "True\nTrue", "False\nFalse"],
     "key": 0,
-    "why": "Both queues are empty initially. With three calls, the second comparison becomes true. For `or`, one true comparison is enough."
+    "why": "Both queues are empty initially. With three calls, the second comparison becomes true. For `or`, one true comparison is enough.",
+    "level": 3,
+    "related": 12,
+    "start": "Test one queue",
+    "goal": "Repeat a two-queue check after an update",
+    "clinical": "The intake desk starts with no referrals or calls, then three calls arrive while the referral tray stays empty.",
+    "bridge": "The logical operator `or` makes the work flag true when either queue has an item.",
+    "miss": [
+      null,
+      "That reverses the checks. The three calls arrive after the first print and before the second.",
+      "At the first check both counts are zero, so neither comparison is true.",
+      "At the second check, `calls > 0` is true even though the forms queue is empty."
+    ],
+    "check": {
+      "code": "pages = 2\ncalls = 0\nprint(pages > 0 or calls > 0)",
+      "options": ["True", "False", "2", "0"],
+      "key": 0,
+      "why": "The page check is true, and `or` needs only one true comparison."
+    }
   },
   {
     "id": 23,
@@ -285,7 +681,25 @@
     "code": "",
     "options": ["Subtraction", "Modulo", "True division", "Floor division"],
     "key": 1,
-    "why": "Two full hours account for 120 minutes. Modulo gives the remainder, so `137 % 60` is 17."
+    "why": "Two full hours account for 120 minutes. Modulo gives the remainder, so `137 % 60` is 17.",
+    "level": 1,
+    "related": 8,
+    "start": "Count what is left",
+    "goal": "Identify the remainder operation in a time calculation",
+    "clinical": "A transport lasting 137 minutes takes two full hours plus another 17 minutes.",
+    "bridge": "Modulo gives the remainder after full hours are counted, so `137 % 60` returns `17`.",
+    "miss": [
+      "Subtracting 60 once leaves 77 minutes, which still contains another full hour.",
+      null,
+      "True division gives the entire duration in hours, including the fractional hour.",
+      "Floor division gives the two whole hours. The timer needs the minutes left over."
+    ],
+    "check": {
+      "code": "ride_minutes = 75\nprint(ride_minutes % 60)",
+      "options": ["1", "1.25", "60", "15"],
+      "key": 3,
+      "why": "Modulo in `75 % 60` returns the 15 minutes remaining after one full hour."
+    }
   },
   {
     "id": 24,
@@ -296,7 +710,25 @@
     "code": "a = \"6\"\nb = \"3\"\nprint(int(a + b))\nprint(int(a) + int(b))",
     "options": ["63\n63", "9\n63", "9\n9", "63\n9"],
     "key": 3,
-    "why": "In the first call, `a + b` joins the strings into `\"63\"` before `int()` reads it as 63. In the second, each field becomes an integer first, so Python adds 6 and 3 to get 9."
+    "why": "In the first call, `a + b` joins the strings into `\"63\"` before `int()` reads it as 63. In the second, each field becomes an integer first, so Python adds 6 and 3 to get 9.",
+    "level": 3,
+    "related": 4,
+    "start": "Join two strings",
+    "goal": "Compare converting before and after joining",
+    "clinical": "Wing 6 and room 3 form the label 63, while 6 morning visits plus 3 afternoon visits make 9.",
+    "bridge": "In `int(a + b)`, string concatenation happens first, while `int(a) + int(b)` converts each count before addition.",
+    "miss": [
+      "The second print call converts each digit separately, so its plus sign adds two integers.",
+      "The order is reversed. The first print call joins text inside the parentheses before converting it.",
+      "The first plus sign joins two strings, so the text entering `int()` is `\"63\"`.",
+      null
+    ],
+    "check": {
+      "code": "floor = \"2\"\nbay = \"5\"\nprint(int(floor + bay))",
+      "options": ["7", "25", "52", "2\n5"],
+      "key": 1,
+      "why": "The strings join to form `\"25\"` before `int()` converts the result to the number 25."
+    }
   },
   {
     "id": 25,
@@ -307,7 +739,25 @@
     "code": "forms = 9\nif forms >= 12:\n    print(\"Batch\")\nelif forms >= 6:\n    forms = forms - 2\n    print(\"Check\")\nelse:\n    print(\"Hold\")\nprint(forms)",
     "options": ["Batch\n7", "Check\n7", "Check\n9", "Hold\n9"],
     "key": 1,
-    "why": "Nine misses the first cutoff and meets the second. The `elif` block changes the count to 7 and prints `Check`. The last line prints the updated count."
+    "why": "Nine misses the first cutoff and meets the second. The `elif` block changes the count to 7 and prints `Check`. The last line prints the updated count.",
+    "level": 3,
+    "related": 13,
+    "start": "Select a branch",
+    "goal": "Follow a count that changes inside a branch",
+    "clinical": "Intake receives nine forms, sends the stack for review, and pulls two forms before handoff.",
+    "bridge": "The `elif` branch runs because nine meets the six-form cutoff, and reassignment updates `forms` to seven before handoff.",
+    "miss": [
+      "Nine forms fall short of the 12 needed for `Batch`. The subtraction belongs to a different branch.",
+      null,
+      "The branch is right. It subtracts two before the final `print(forms)`, so the opening count has changed.",
+      "Before reaching `else`, Python tests `9 >= 6`. That comparison is true, so it skips `Hold`."
+    ],
+    "check": {
+      "code": "charts = 4\nif charts >= 8:\n    print(\"Batch\")\nelif charts >= 4:\n    charts = charts - 1\nprint(charts)",
+      "options": ["4", "Batch\n4", "3", "Batch\n3"],
+      "key": 2,
+      "why": "Four misses the first cutoff but satisfies `charts >= 4`, so the `elif` block reduces the count to three."
+    }
   },
   {
     "id": 26,
@@ -318,7 +768,25 @@
     "code": "seats = 32\nbooked = 21\nopenings = seats - booked\nbooked = booked + 4\nprint(openings)\nprint(seats - booked)",
     "options": ["7\n7", "11\n11", "7\n11", "11\n7"],
     "key": 3,
-    "why": "`openings` stores the result 11 at the time of assignment. The second print recalculates with 25 bookings, leaving 7 seats."
+    "why": "`openings` stores the result 11 at the time of assignment. The second print recalculates with 25 bookings, leaving 7 seats.",
+    "level": 3,
+    "related": 3,
+    "start": "Calculate once",
+    "goal": "Distinguish a stored result from a new calculation",
+    "clinical": "A printed clinic schedule shows 11 of 32 slots open, but four later bookings leave seven on the live board.",
+    "bridge": "Assignment saves the earlier result in `openings`, while evaluating `seats - booked` again uses the latest count.",
+    "miss": [
+      "Seven is the live count. Reassigning `booked` does not recalculate the stored value of `openings`.",
+      "The second print subtracts all 25 bookings, including the four added after the first calculation.",
+      "The saved count prints first and the new calculation prints second. This choice reverses them.",
+      null
+    ],
+    "check": {
+      "code": "beds = 10\nused = 6\nfree = beds - used\nused = used + 1\nprint(free)\nprint(beds - used)",
+      "options": ["4\n3", "3\n3", "4\n4", "3\n4"],
+      "key": 0,
+      "why": "The saved `free` count stays at four, while the new calculation uses seven occupied beds and returns three."
+    }
   },
   {
     "id": 27,
@@ -329,7 +797,25 @@
     "code": "pages = 40\npages = pages - 2\nprint(pages % 8)\nprint(pages / 8)\nprint(pages // 8)",
     "options": ["6\n4.75\n5", "4\n4.75\n6", "6\n4.75\n4", "0\n5.0\n5"],
     "key": 2,
-    "why": "The updated count is 38. Eight reviewers can each take 4 whole pages with 6 left over. The code prints the remainder (6), then the average (4.75), then the whole share (4)."
+    "why": "The updated count is 38. Eight reviewers can each take 4 whole pages with 6 left over. The code prints the remainder (6), then the average (4.75), then the whole share (4).",
+    "level": 3,
+    "related": 16,
+    "start": "Distribute one count",
+    "goal": "Use a revised count for three kinds of division",
+    "clinical": "After two rejected pages, eight nurses can each review four of the remaining 38 pages, with six still unassigned.",
+    "bridge": "Modulo `%` gives six unassigned pages, true division `/` averages 4.75, and floor division `//` gives four whole pages each.",
+    "miss": [
+      "The first two values match. Five pages each would require 40, and floor division rounds 4.75 down to four.",
+      "The first and last results are swapped. The program asks for the remainder before the whole share.",
+      null,
+      "These results divide the original 40 pages. The scanner removes two before any division runs."
+    ],
+    "check": {
+      "code": "charts = 11\nprint(charts % 2)\nprint(charts / 2)\nprint(charts // 2)",
+      "options": ["5\n5.5\n1", "1\n5.5\n6", "1\n5\n5.5", "1\n5.5\n5"],
+      "key": 3,
+      "why": "With 11 charts and two reviewers, `%` gives one left, `/` averages 5.5 and `//` gives five each."
+    }
   },
   {
     "id": 28,
@@ -340,7 +826,25 @@
     "code": "score = 74\nlimit = 75\nflag = score >= limit\nscore = score + 1\nprint(flag)\nprint(score >= limit)",
     "options": ["False\nTrue", "True\nFalse", "False\nFalse", "True\nTrue"],
     "key": 0,
-    "why": "The saved flag comes from `74 >= 75`, which is false. The new score reaches 75. The fresh comparison includes equality, so it prints `True`."
+    "why": "The saved flag comes from `74 >= 75`, which is false. The new score reaches 75. The fresh comparison includes equality, so it prints `True`.",
+    "level": 3,
+    "related": 10,
+    "start": "Compare a score with a cutoff",
+    "goal": "Separate a saved flag from a fresh check at equality",
+    "clinical": "A handoff note captures the callback flag at 74, then the live score reaches the cutoff of 75.",
+    "bridge": "The saved Boolean `flag` stays false, while the fresh comparison `75 >= 75` is true because equality counts.",
+    "miss": [
+      null,
+      "The first check uses 74, below the cutoff. The second uses 75, exactly at the cutoff.",
+      "The second print evaluates `score >= limit` again. The updated score now equals the limit.",
+      "The original flag was saved when the score was 74. Updating the score does not rewrite that earlier result."
+    ],
+    "check": {
+      "code": "rides = 3\nfull = rides >= 3\nrides = 2\nprint(full)\nprint(rides >= 3)",
+      "options": ["False\nFalse", "True\nFalse", "True\nTrue", "False\nTrue"],
+      "key": 1,
+      "why": "The saved flag records `3 >= 3` as true, while the new comparison `2 >= 3` is false."
+    }
   },
   {
     "id": 29,
@@ -351,7 +855,25 @@
     "code": "file_no = \"4\"\nfile_no = file_no + \"9\"\nlabel = file_no\nfile_no = int(file_no) + 1\nprint(label)\nprint(file_no)",
     "options": ["49\n50", "50\n50", "49\n491", "13\n14"],
     "key": 0,
-    "why": "The first plus sign joins `\"4\"` and `\"9\"` into `\"49\"`. The name `label` keeps that text. The second plus sign adds 1 to the integer 49 and assigns 50 to `file_no`."
+    "why": "The first plus sign joins `\"4\"` and `\"9\"` into `\"49\"`. The name `label` keeps that text. The second plus sign adds 1 to the integer 49 and assigns 50 to `file_no`.",
+    "level": 3,
+    "related": 5,
+    "start": "Recognize a text label",
+    "goal": "Trace a change from text to a number across two names",
+    "clinical": "The records clerk prints chart label 49 from the digits 4 and 9, then advances the counter to 50.",
+    "bridge": "String concatenation builds `\"49\"`, assignment preserves it in `label`, and `int(file_no) + 1` advances the numeric counter.",
+    "miss": [
+      null,
+      "Changing `file_no` to 50 leaves the previously saved `label` pointing to the text `\"49\"`.",
+      "Appending a digit would produce 491. Here `int(file_no)` converts the label before adding one.",
+      "The first plus sign joins the quoted digits as text. Numeric addition starts only after the conversion."
+    ],
+    "check": {
+      "code": "tag = \"1\" + \"7\"\nprinted = tag\ntag = int(tag) + 1\nprint(printed)\nprint(tag)",
+      "options": ["17\n18", "18\n18", "17\n171", "8\n9"],
+      "key": 0,
+      "why": "The saved label keeps the joined text `\"17\"`, while `int(tag) + 1` updates the running number to 18."
+    }
   },
   {
     "id": 30,
@@ -367,6 +889,24 @@
       "Partial\n6\n1"
     ],
     "key": 2,
-    "why": "Convert the order to 28, add 9 to get 37, then subtract 4 to get 33. Five full sheets use 30 badges with 3 left. Both conditions are true, so the label is `Partial`, followed by 5 and 3."
+    "why": "Convert the order to 28, add 9 to get 37, then subtract 4 to get 33. Five full sheets use 30 badges with 3 left. Both conditions are true, so the label is `Partial`, followed by 5 and 3.",
+    "level": 3,
+    "related": 18,
+    "start": "Update an opening count",
+    "goal": "Convert, revise, divide and route the final order",
+    "clinical": "The charge nurse orders 28 badges, adds nine float staff and removes four cancellations, leaving 33 badges to print.",
+    "bridge": "Floor division gives five full sheets and modulo leaves three badges, so both conditions joined by `and` are true.",
+    "miss": [
+      "The counts are right. Five meets `>= 5` and three satisfies `> 0`, so the display says `Partial`.",
+      "Four full sheets and four extra badges describe the original 28. Apply both staffing changes before packing sheets.",
+      null,
+      "Six full sheets and one extra describe 37 badges. The four cancellations come before either division."
+    ],
+    "check": {
+      "code": "labels = 8\nlabels = labels + 2\nkits = labels // 3\nleft = labels % 3\nprint(kits >= 3 and left > 0)\nprint(left)",
+      "options": ["False\n2", "False\n1", "True\n1", "True\n3"],
+      "key": 2,
+      "why": "Ten labels make three full kits with one left over, so `3 >= 3 and 1 > 0` is true."
+    }
   }
 ]
