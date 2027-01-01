@@ -1,0 +1,372 @@
+[
+  {
+    "id": 1,
+    "topic": "Variables & state",
+    "kind": "output",
+    "skill": "Saving an earlier count",
+    "ask": "What two lines appear on the front desk display after checkout?",
+    "code": "waiting = 11\nchecked_in = waiting\nwaiting = waiting - 2\nprint(waiting)\nprint(checked_in - waiting)",
+    "options": ["11\n2", "9\n2", "9\n0", "9\n11"],
+    "key": 1,
+    "why": "The desk saved 11 under both names. Subtracting 2 changes only `waiting`. The first print shows 9 waiting. The second subtracts 9 from the saved 11 and shows the change of 2."
+  },
+  {
+    "id": 2,
+    "topic": "Text & numbers",
+    "kind": "term",
+    "skill": "String and integer types",
+    "ask": "The check-in screen shows 41 twice. What are the data types of `ticket` and `waiting`, in that order?",
+    "code": "ticket = \"41\"\nwaiting = 41\nprint(ticket)\nprint(waiting)",
+    "options": [
+      "Integer, integer",
+      "Integer, string",
+      "String, string",
+      "String, integer"
+    ],
+    "key": 3,
+    "why": "The ticket label `\"41\"` is a string (`str`). The waiting count `41` is an integer (`int`). Both look identical on the screen because `print()` leaves out the quotes around text."
+  },
+  {
+    "id": 3,
+    "topic": "Arithmetic & allocation",
+    "kind": "output",
+    "skill": "Operator precedence",
+    "ask": "A clerk removes duplicate forms from a print run. What count appears on screen?",
+    "code": "forms = 44\ncopies = 4\nprint(forms - 7 * copies)",
+    "options": ["16", "148", "37", "28"],
+    "key": 0,
+    "why": "Multiplication takes precedence over subtraction. The clerk removes `7 * 4` duplicates, leaving `44 - 28`, or 16 forms."
+  },
+  {
+    "id": 4,
+    "topic": "Variables & state",
+    "kind": "term",
+    "skill": "Assignment",
+    "ask": "Which line assigns a value to the variable named `booked`?",
+    "code": "",
+    "options": [
+      "print(booked)",
+      "total = booked",
+      "booked = 13",
+      "booked > 13"
+    ],
+    "key": 2,
+    "why": "In an assignment, the name receiving the value sits on the left of `=`. `total = booked` reads `booked` and assigns its value to `total`."
+  },
+  {
+    "id": 5,
+    "topic": "Boolean logic & thresholds",
+    "kind": "output",
+    "skill": "Equality at a boundary",
+    "ask": "The roster is exactly full. What does this capacity check print?",
+    "code": "booked = 14\nlimit = 14\nspace = booked < limit\nprint(space)",
+    "options": ["0", "False", "True", "14"],
+    "key": 1,
+    "why": "The strict comparison `14 < 14` is false. The variable `space` holds the Boolean value `False`."
+  },
+  {
+    "id": 6,
+    "topic": "Text & numbers",
+    "kind": "output",
+    "skill": "Quoted text and variable names",
+    "ask": "What two lines appear on the reception desk display?",
+    "code": "desk = \"B4\"\nprint(\"desk\")\nprint(desk)",
+    "options": ["desk\nB4", "B4\nB4", "desk\ndesk", "B4\ndesk"],
+    "key": 0,
+    "why": "The quotes in `print(\"desk\")` make the word itself the message. In `print(desk)`, Python looks up the variable and finds `\"B4\"`."
+  },
+  {
+    "id": 7,
+    "topic": "Branches & execution",
+    "kind": "term",
+    "skill": "Function call",
+    "ask": "The badge printer needs two badges per visitor. Which part of the second line is the complete function call?",
+    "code": "visitors = 9\nprint(visitors * 2)",
+    "options": ["print", "visitors", "visitors * 2", "print(visitors * 2)"],
+    "key": 3,
+    "why": "The function name is `print`. The expression inside the parentheses calculates the badge count. The entire call `print(visitors * 2)` displays 18."
+  },
+  {
+    "id": 8,
+    "topic": "Arithmetic & allocation",
+    "kind": "output",
+    "skill": "Whole slots and minutes left",
+    "ask": "The intake desk has a short gap before lunch. Which two lines does the scheduling tool print?",
+    "code": "gap = 13\nslot = 15\nprint(gap // slot)\nprint(gap % slot)",
+    "options": ["13\n0", "1\n2", "0\n13", "0\n0"],
+    "key": 2,
+    "why": "A 15-minute slot cannot fit in a 13-minute gap. Floor division gives 0 full slots, and modulo returns all 13 unused minutes."
+  },
+  {
+    "id": 9,
+    "topic": "Boolean logic & thresholds",
+    "kind": "term",
+    "skill": "Decision threshold",
+    "ask": "A model gives a message a score of 72. The rule sends messages for review at 80 or higher. What is the technical term for 80?",
+    "code": "",
+    "options": [
+      "Decision threshold",
+      "Boolean result",
+      "False positive",
+      "Model score"
+    ],
+    "key": 0,
+    "why": "The decision threshold is the cutoff used to choose an action. Here the score is 72, the cutoff is 80, and the comparison is false."
+  },
+  {
+    "id": 10,
+    "topic": "Variables & state",
+    "kind": "output",
+    "skill": "When print runs",
+    "ask": "The desk updates its call count three times. What appears in the log?",
+    "code": "calls = 6\ncalls = calls + 1\nprint(calls)\ncalls = calls - 4\nprint(calls)\ncalls = calls + 2",
+    "options": ["7\n5", "7\n3\n5", "7\n3", "6\n3"],
+    "key": 2,
+    "why": "The two print calls run when the count is 7 and then 3. The last assignment changes the count to 5 without printing it."
+  },
+  {
+    "id": 11,
+    "topic": "Branches & execution",
+    "kind": "output",
+    "skill": "The fallback branch",
+    "ask": "The file clerk has no items waiting. Which message appears?",
+    "code": "new = 0\nold = 0\nif new > 0:\n    print(\"Intake\")\nelif old > 0:\n    print(\"Follow up\")\nelse:\n    print(\"Clear\")",
+    "options": ["Intake\nFollow up", "Follow up", "Intake", "Clear"],
+    "key": 3,
+    "why": "Both comparisons are false. Python reaches the `else` block and prints `Clear` once."
+  },
+  {
+    "id": 12,
+    "topic": "Text & numbers",
+    "kind": "term",
+    "skill": "String concatenation",
+    "ask": "The desk builds a room label and calculates the next room number. Where does string concatenation occur?",
+    "code": "wing = \"3\"\nroom = \"08\"\nlabel = wing + room\nnext_room = int(room) + 1",
+    "options": [
+      "Neither line 3 nor line 4",
+      "Line 3 only",
+      "Both lines 3 and 4",
+      "Line 4 only"
+    ],
+    "key": 1,
+    "why": "Line 3 joins the two strings into `\"308\"`, keeping the zero in the room label. On line 4, `int(room)` returns the integer 8, so adding 1 produces the number 9."
+  },
+  {
+    "id": 13,
+    "topic": "Boolean logic & thresholds",
+    "kind": "output",
+    "skill": "Logical AND",
+    "ask": "The scheduling system checks a request for a double appointment. What prints?",
+    "code": "slots = 1\nopen_now = True\nprint(open_now and slots >= 2)",
+    "options": ["2", "False", "1", "True"],
+    "key": 1,
+    "why": "The office is open, but one slot fails the test `slots >= 2`. Both checks must be true for this `and` expression to be true."
+  },
+  {
+    "id": 14,
+    "topic": "Arithmetic & allocation",
+    "kind": "term",
+    "skill": "True division",
+    "ask": "You spent 37 minutes reviewing 4 charts. Which operation gives the average minutes per chart, including any fraction?",
+    "code": "",
+    "options": ["Modulo", "Floor division", "Multiplication", "True division"],
+    "key": 3,
+    "why": "True division uses `/` to give the average. Here `37 / 4` gives 9.25 minutes per chart."
+  },
+  {
+    "id": 15,
+    "topic": "Branches & execution",
+    "kind": "output",
+    "skill": "The first matching branch",
+    "ask": "The scheduling desk checks two queues. What prints when both have new work?",
+    "code": "west = 3\neast = 8\nif west > 0:\n    print(\"West\")\nelif east > 0:\n    print(\"East\")\nprint(\"Saved\")",
+    "options": ["West\nSaved", "West\nEast\nSaved", "West", "East\nSaved"],
+    "key": 0,
+    "why": "The first test succeeds, so Python skips the `elif` test even though the east queue is larger. The last print is outside the block and always runs here."
+  },
+  {
+    "id": 16,
+    "topic": "Variables & state",
+    "kind": "term",
+    "skill": "Program state",
+    "ask": "You pause the schedule update just after line 2. The names and values in memory at that instant are part of what?",
+    "code": "north = 8\nsouth = north + 4\nnorth = north - 1",
+    "options": [
+      "Conditional branching",
+      "Operator precedence",
+      "Program state",
+      "Program output"
+    ],
+    "key": 2,
+    "why": "Program state is the snapshot of what Python is working with at a particular moment. Here `north` is 8 and `south` is 12. Nothing has been printed."
+  },
+  {
+    "id": 17,
+    "topic": "Text & numbers",
+    "kind": "output",
+    "skill": "Converting a count for subtraction",
+    "ask": "The appointment desk logs cancellations. What are the two printed lines?",
+    "code": "booked = \"032\"\ncanceled = \"7\"\nlost = int(canceled)\nleft = int(booked) - lost\nprint(left)\nprint(booked)",
+    "options": ["25\n032", "25\n32", "25\n25", "032\n25"],
+    "key": 0,
+    "why": "The cancellations become the integer 7, and `int(booked)` gives 32. The difference of 25 goes to `left`. The original export field `booked` still contains all three characters."
+  },
+  {
+    "id": 18,
+    "topic": "Arithmetic & allocation",
+    "kind": "output",
+    "skill": "Grouping and division",
+    "ask": "Four people cover two offices. What exactly does Python 3 print for their average workload?",
+    "code": "east = 10\nwest = 26\nprint((east + west) / 4)",
+    "options": ["16.5", "9.0", "6.5", "9"],
+    "key": 1,
+    "why": "The inner parentheses group the two counts into 36. Dividing by 4 with `/` produces a float, so Python displays `9.0`."
+  },
+  {
+    "id": 19,
+    "topic": "Boolean logic & thresholds",
+    "kind": "term",
+    "skill": "Boolean values",
+    "ask": "Which expression produces a Boolean value that the scheduling desk can use as a yes-or-no flag?",
+    "code": "open_slots = 7",
+    "options": [
+      "\"True\"",
+      "open_slots % 3",
+      "open_slots - 3",
+      "open_slots >= 3"
+    ],
+    "key": 3,
+    "why": "The comparison produces `True`. Subtraction and modulo here give integers. Quotation marks make `\"True\"` a string."
+  },
+  {
+    "id": 20,
+    "topic": "Variables & state",
+    "kind": "output",
+    "skill": "Reassignment across two names",
+    "ask": "A home visit moves from the morning to the afternoon. What prints in order?",
+    "code": "am = 9\npm = 6\nam = am - 1\npm = pm + 1\nprint(am + pm)\nprint(am - pm)",
+    "options": ["14\n2", "15\n3", "15\n1", "16\n2"],
+    "key": 2,
+    "why": "After the transfer, `am` is 8 and `pm` is 7. The total stays at 15, while the difference shrinks to 1."
+  },
+  {
+    "id": 21,
+    "topic": "Branches & execution",
+    "kind": "term",
+    "skill": "Indentation",
+    "ask": "The desk wants both messages to print only when a fax arrives. What change puts the second print call inside the same block?",
+    "code": "faxes = 2\nif faxes > 0:\n    print(\"Received\")\nprint(\"File it\")",
+    "options": [
+      "Insert a blank line before the last line.",
+      "Replace > with >= in the condition.",
+      "Indent the last line to match the first print call.",
+      "Remove the indentation from the first print call."
+    ],
+    "key": 2,
+    "why": "Matching indentation makes both calls part of the `if` block. A blank line has no effect on which block a statement belongs to."
+  },
+  {
+    "id": 22,
+    "topic": "Boolean logic & thresholds",
+    "kind": "output",
+    "skill": "Logical OR",
+    "ask": "The office checks for work twice. Which two lines does the screen show?",
+    "code": "forms = 0\ncalls = 0\nprint(forms > 0 or calls > 0)\ncalls = calls + 3\nprint(forms > 0 or calls > 0)",
+    "options": ["False\nTrue", "True\nFalse", "True\nTrue", "False\nFalse"],
+    "key": 0,
+    "why": "Both queues are empty initially. With three calls, the second comparison becomes true. For `or`, one true comparison is enough."
+  },
+  {
+    "id": 23,
+    "topic": "Arithmetic & allocation",
+    "kind": "term",
+    "skill": "Modulo",
+    "ask": "A shift timer turns 137 minutes into 2 hours and 17 minutes. Which operation on 137 and 60 gives the minutes part, 17?",
+    "code": "",
+    "options": ["Subtraction", "Modulo", "True division", "Floor division"],
+    "key": 1,
+    "why": "Two full hours account for 120 minutes. Modulo gives the remainder, so `137 % 60` is 17."
+  },
+  {
+    "id": 24,
+    "topic": "Text & numbers",
+    "kind": "output",
+    "skill": "Order of conversion and addition",
+    "ask": "Two fields from a label scanner feed different calculations. What prints in order?",
+    "code": "a = \"6\"\nb = \"3\"\nprint(int(a + b))\nprint(int(a) + int(b))",
+    "options": ["63\n63", "9\n63", "9\n9", "63\n9"],
+    "key": 3,
+    "why": "In the first call, `a + b` joins the strings into `\"63\"` before `int()` reads it as 63. In the second, each field becomes an integer first, so Python adds 6 and 3 to get 9."
+  },
+  {
+    "id": 25,
+    "topic": "Branches & execution",
+    "kind": "output",
+    "skill": "A change inside a branch",
+    "ask": "The scanner classifies a stack of forms. Which two lines reach the log?",
+    "code": "forms = 9\nif forms >= 12:\n    print(\"Batch\")\nelif forms >= 6:\n    forms = forms - 2\n    print(\"Check\")\nelse:\n    print(\"Hold\")\nprint(forms)",
+    "options": ["Batch\n7", "Check\n7", "Check\n9", "Hold\n9"],
+    "key": 1,
+    "why": "Nine misses the first cutoff and meets the second. The `elif` block changes the count to 7 and prints `Check`. The last line prints the updated count."
+  },
+  {
+    "id": 26,
+    "topic": "Variables & state",
+    "kind": "output",
+    "skill": "Using a saved calculation",
+    "ask": "An office revises its booking count after it has calculated the number of openings. What gets printed?",
+    "code": "seats = 32\nbooked = 21\nopenings = seats - booked\nbooked = booked + 4\nprint(openings)\nprint(seats - booked)",
+    "options": ["7\n7", "11\n11", "7\n11", "11\n7"],
+    "key": 3,
+    "why": "`openings` stores the result 11 at the time of assignment. The second print recalculates with 25 bookings, leaving 7 seats."
+  },
+  {
+    "id": 27,
+    "topic": "Arithmetic & allocation",
+    "kind": "output",
+    "skill": "Remainder, average and whole share",
+    "ask": "A scanner rejects two pages before the team divides the work. Which three lines print in order?",
+    "code": "pages = 40\npages = pages - 2\nprint(pages % 8)\nprint(pages / 8)\nprint(pages // 8)",
+    "options": ["6\n4.75\n5", "4\n4.75\n6", "6\n4.75\n4", "0\n5.0\n5"],
+    "key": 2,
+    "why": "The updated count is 38. Eight reviewers can each take 4 whole pages with 6 left over. The code prints the remainder (6), then the average (4.75), then the whole share (4)."
+  },
+  {
+    "id": 28,
+    "topic": "Boolean logic & thresholds",
+    "kind": "output",
+    "skill": "Saving a comparison result",
+    "ask": "A callback score is adjusted by one point. What does the log print?",
+    "code": "score = 74\nlimit = 75\nflag = score >= limit\nscore = score + 1\nprint(flag)\nprint(score >= limit)",
+    "options": ["False\nTrue", "True\nFalse", "False\nFalse", "True\nTrue"],
+    "key": 0,
+    "why": "The saved flag comes from `74 >= 75`, which is false. The new score reaches 75. The fresh comparison includes equality, so it prints `True`."
+  },
+  {
+    "id": 29,
+    "topic": "Text & numbers",
+    "kind": "output",
+    "skill": "Reassignment across types",
+    "ask": "The records desk updates a file label and its running number. What prints?",
+    "code": "file_no = \"4\"\nfile_no = file_no + \"9\"\nlabel = file_no\nfile_no = int(file_no) + 1\nprint(label)\nprint(file_no)",
+    "options": ["49\n50", "50\n50", "49\n491", "13\n14"],
+    "key": 0,
+    "why": "The first plus sign joins `\"4\"` and `\"9\"` into `\"49\"`. The name `label` keeps that text. The second plus sign adds 1 to the integer 49 and assigns 50 to `file_no`."
+  },
+  {
+    "id": 30,
+    "topic": "Branches & execution",
+    "kind": "output",
+    "skill": "Tracing a full shift",
+    "ask": "The print room packs badges in sheets of six. After a late request and a cancellation, what does its display show?",
+    "code": "order = \"28\"\ntotal = int(order) + 9\ntotal = total - 4\nsheets = total // 6\nextra = total % 6\nif sheets >= 5 and extra > 0:\n    print(\"Partial\")\nelse:\n    print(\"Standard\")\nprint(sheets)\nprint(extra)",
+    "options": [
+      "Standard\n5\n3",
+      "Standard\n4\n4",
+      "Partial\n5\n3",
+      "Partial\n6\n1"
+    ],
+    "key": 2,
+    "why": "Convert the order to 28, add 9 to get 37, then subtract 4 to get 33. Five full sheets use 30 badges with 3 left. Both conditions are true, so the label is `Partial`, followed by 5 and 3."
+  }
+]

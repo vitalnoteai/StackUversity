@@ -546,3 +546,20 @@ footer a {
   text-decoration-color: #c6ff0099;
   text-underline-offset: 4px;
 }
+.final-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 8px 13px;
+  border: 1px solid #647934;
+  background: #19200f;
+  color: var(--lime);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.banner .final-link {
+  margin-top: 12px;
+}

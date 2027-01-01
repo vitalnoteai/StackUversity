@@ -58,3 +58,11 @@ The four stations cover radio labels and counts, distribution, routing decisions
 The game uses its own local save. The course's daily activity groups its responses by Central date. **Scores → Copy results for chat** includes both the available Day 1 summary and game responses. No progress data is transmitted automatically.
 
 Run `node public/learn-30/dispatch/check.mjs` to validate the question bank, scoring, adaptation, retries, completion and replay.
+
+## Day 1 final
+
+[Take the 30-question Python final](https://stackuversity.vitalnote-ai.com/learn-30/final/index.html). The first submission gives one point per correct answer. The 10 terminology and 20 output questions are interleaved. Each of the five topics has two terminology and four output questions. The results page shows these two breakdowns of the same 30 points. The optional **Unsure** flag never changes the score.
+
+Use **Review** to jump to any question before submitting. Results and explanations appear only after all questions are answered and submitted. The first submission is preserved for review in this browser profile, under `stackuversity.final.2027-01-01.v1`. Each item is counted once on its most recent selection date in daily activity. Use **Copy results for chat** on the final itself to share the score, missed skills, unsure flags and selections. The key is public in the source, so use this for self-assessment. Keep v1 IDs, options and scoring stable.
+
+Run `node public/learn-30/final/check.mjs` to check the question set and scoring. Test each output independently with Python 3 before publishing a new version.

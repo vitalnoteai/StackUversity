@@ -105,6 +105,21 @@
   const right = (i, a) => a?.choice === bank[i].answer;
   const missed = () => all().filter((i) => first(i) && !right(i, first(i)));
   const count = () => all().filter((i) => first(i)).length;
+  const finalKey = "stackuversity.final.2027-01-01.v1";
+  function finalLink() {
+    const exam = read(finalKey);
+    const n = Array.isArray(exam?.picks)
+      ? exam.picks.filter((v) => v != null).length
+      : 0;
+    const label = exam?.submitted
+      ? "Day 1 final · " + exam.correct + "/30 · Review →"
+      : n
+        ? "Resume final · " + n + "/30 →"
+        : "Day 1 final · 30 questions →";
+    const link = one("a", "final-link", label);
+    link.href = "./final/index.html";
+    return link;
+  }
   const keyFor = (d) =>
     "stackuversity.practice30." + d.date + ".v" + d.revision;
   async function openDay(n, section = "quiz") {
@@ -132,6 +147,8 @@
     };
     find("#eyebrow").textContent = "DAY " + num(n) + " / 30  ·  JAN " + n;
     find("#title").textContent = d.title;
+    find(".banner .final-link")?.remove();
+    if (n === 1) find(".banner").append(finalLink());
     document.title = d.title + " · StackUversity";
     find("#calendar").textContent = "Day " + n + " of 30";
     go(section, false);
@@ -458,6 +475,7 @@
           plays: 0,
           gamesCorrect: 0,
           gameFirst: 0,
+          finalPicks: 0,
           terms: new Set(),
         });
       return byDate.get(date);
@@ -499,6 +517,11 @@
         }
       }
     }
+    const exam = read(finalKey);
+    if (Array.isArray(exam?.dates)) {
+      for (const date of exam.dates) if (date) entry(date).finalPicks++;
+      if (exam.submitted) entry(exam.submitted).finalScore = exam.correct;
+    }
     return [...byDate.entries()].sort(([a], [b]) => b.localeCompare(a));
   }
   function recordView() {
@@ -537,6 +560,7 @@
     }
     screen.append(stats);
     if (day === 1) {
+      screen.append(finalLink());
       const gameLink = one("a", "positive", "Play Night Shift →");
       gameLink.href = "./dispatch/index.html";
       const tile = one("div", "summary");
@@ -689,7 +713,10 @@
           one(
             "summary",
             "",
-            date + " · " + (h.attempts + h.steps + h.plays) + " responses",
+            date +
+              " · " +
+              (h.attempts + h.steps + h.plays + h.finalPicks) +
+              " responses",
           ),
           one(
             "p",
@@ -706,6 +733,19 @@
           ),
           one("p", "", "Trace steps correct: " + h.trace + "/" + h.steps + "."),
         );
+        if (h.finalPicks || h.finalScore != null)
+          item.append(
+            one(
+              "p",
+              "",
+              "Day 1 final · " +
+                h.finalPicks +
+                " answers selected" +
+                (h.finalScore != null
+                  ? " · Submitted score " + h.finalScore + "/30."
+                  : "."),
+            ),
+          );
         if (h.plays)
           item.append(
             one(
@@ -894,5 +934,17 @@
     for (const b of document.querySelectorAll("nav button"))
       b.addEventListener("click", () => go(b.dataset.view));
   }
+  function syncFinal() {
+    if (day !== 1) return;
+    for (const link of document.querySelectorAll(".final-link"))
+      link.replaceWith(finalLink());
+    if (view === "record") go("record", false);
+  }
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) syncFinal();
+  });
+  window.addEventListener("storage", (e) => {
+    if (e.key === finalKey) syncFinal();
+  });
   start().catch(failure);
 })();
