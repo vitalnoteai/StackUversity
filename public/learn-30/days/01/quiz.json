@@ -1,0 +1,227 @@
+[
+  {
+    "id": "01-01",
+    "term": "variable",
+    "question": "In the first line, what is the technical term for visits?",
+    "code": "visits = 24\nprint(visits)",
+    "choices": ["Variable", "Integer", "Assignment operator", "Function"],
+    "answer": 0,
+    "feedback": [
+      "The variable visits refers to 24. Python looks up that name again on the second line.",
+      "24 is the integer. The question asks about the name visits.",
+      "The equals sign assigns the value to the name visits.",
+      "print is the function. It displays the value that visits refers to."
+    ],
+    "hint": "Cover up 24. Which part of the first line lets you refer to that number later?"
+  },
+  {
+    "id": "01-02",
+    "term": "string",
+    "question": "A scheduling export supplies the value below. What is its Python data type?",
+    "code": "confirmed = \"False\"",
+    "choices": ["Boolean (bool)", "Integer (int)", "Float (float)", "String (str)"],
+    "answer": 3,
+    "feedback": [
+      "False without quotes is a Boolean. Here Python keeps the five letters as text.",
+      "An integer is a whole number, such as 0. This value contains letters inside quotes.",
+      "A float is a number such as 0.0. This value contains letters inside quotes.",
+      "The quotes make \"False\" a string. A text field can spell a Boolean value without having that data type."
+    ],
+    "hint": "Look at the first and last characters on the right side of the equals sign."
+  },
+  {
+    "id": "01-03",
+    "term": "variable reassignment",
+    "question": "What is the technical term for updating the existing name census on the last line?",
+    "code": "census = 18\nadmissions = 4\ncensus = census + admissions",
+    "choices": ["Type conversion", "Variable reassignment", "Comparison", "String concatenation"],
+    "answer": 1,
+    "feedback": [
+      "Both counts are integers. The result 22 is also an integer.",
+      "Python uses the old census of 18 to calculate 22, then reassigns census to 22. Admissions stays at 4.",
+      "A comparison asks whether a relationship holds. This line calculates a new count and saves it.",
+      "The plus sign adds two integer counts here. Concatenation would join text."
+    ],
+    "hint": "Check whether the name to the left of the last equals sign appeared earlier."
+  },
+  {
+    "id": "01-04",
+    "term": "string concatenation",
+    "question": "This program prints 0712. What operation does the plus sign perform here?",
+    "code": "route = \"07\"\nstop = \"12\"\nprint(route + stop)",
+    "choices": ["Integer addition", "Type conversion", "String concatenation", "Variable reassignment"],
+    "answer": 2,
+    "feedback": [
+      "Adding the numbers 7 and 12 would give 19. The values here are quoted.",
+      "Both inputs are strings, and the result is still a string.",
+      "String concatenation joins the two pieces of text in order, keeping the leading zero in 07.",
+      "The final line displays a result. It leaves route and stop unchanged."
+    ],
+    "hint": "Think about why the zero at the beginning survives."
+  },
+  {
+    "id": "01-05",
+    "term": "type conversion",
+    "question": "What process does int perform before Python adds the two new referrals?",
+    "code": "referrals = \"14\"\ntotal = int(referrals) + 2",
+    "choices": ["Type conversion", "String concatenation", "Comparison", "Floor division"],
+    "answer": 0,
+    "feedback": [
+      "int produces the integer 14 from the text \"14\". The sum is 16. The original referrals variable still holds text.",
+      "Joining \"14\" and \"2\" as text would produce \"142\". Here the two values being added are integers.",
+      "A comparison would ask a question such as whether the count exceeds 10.",
+      "Floor division uses // to calculate a whole-number quotient for these counts. There is no division here."
+    ],
+    "hint": "Imagine importing a count from a text field before doing arithmetic with it."
+  },
+  {
+    "id": "01-06",
+    "term": "operator precedence",
+    "question": "Which Python rule explains why the two lines print different totals?",
+    "code": "print(8 + 3 * 2)\nprint((8 + 3) * 2)",
+    "choices": ["Indentation", "Program state", "Type conversion", "Operator precedence"],
+    "answer": 3,
+    "feedback": [
+      "Both lines start at the same position. The grouping inside the expressions changes.",
+      "No stored count changes between these lines. The same numbers are grouped differently.",
+      "All three numbers and both results are integers.",
+      "Multiplication has higher precedence than addition. The first line gives 8 + 6 = 14. The parentheses in the second give 11 × 2 = 22."
+    ],
+    "hint": "Work out which pair of numbers gets combined first on each line."
+  },
+  {
+    "id": "01-07",
+    "term": "floor division",
+    "question": "What is the technical name of the operation used to count complete groups of six visits?",
+    "code": "visits = 29\ngroups = visits // 6",
+    "choices": ["True division", "Modulo", "Floor division", "Multiplication"],
+    "answer": 2,
+    "feedback": [
+      "True division uses / and would give about 4.83 groups.",
+      "Modulo uses % and would return the 5 visits left over.",
+      "Floor division rounds the quotient down. Four complete groups use 24 visits. A fifth would require 30.",
+      "Multiplication uses *. It would calculate 29 times 6."
+    ],
+    "hint": "A partly filled group cannot count as another complete group."
+  },
+  {
+    "id": "01-08",
+    "term": "modulo",
+    "question": "After giving each nurse the same whole number of visits, which expression counts the visits left over?",
+    "code": "visits = 26\nnurses = 5",
+    "choices": ["visits / nurses", "visits % nurses", "visits // nurses", "visits - nurses"],
+    "answer": 1,
+    "feedback": [
+      "True division gives the average, 5.2 visits per nurse.",
+      "The modulo operator % returns the remainder. Five nurses get five visits each, leaving 1 visit.",
+      "Floor division gives 5 visits per nurse. The question asks how many visits remain.",
+      "Subtracting 5 leaves 21 after just one round. You can distribute more full rounds."
+    ],
+    "hint": "Picture dealing out visits one round at a time until you cannot give everyone another one."
+  },
+  {
+    "id": "01-09",
+    "term": "true division",
+    "question": "The visits divide evenly. What is the exact Python 3 data type of average?",
+    "code": "visits = 36\nnurses = 6\naverage = visits / nurses",
+    "choices": ["Integer (int)", "String (str)", "Boolean (bool)", "Float (float)"],
+    "answer": 3,
+    "feedback": [
+      "Six is a whole number mathematically. Python's / operator still gives 6.0 for these integers.",
+      "The calculation uses numbers. No part of it converts the result to text.",
+      "A Boolean would answer a true-or-false question. This calculation gives a quantity.",
+      "True division of two integers produces a float in Python 3. Here the result is 6.0, even with no remainder."
+    ],
+    "hint": "Look at the division symbol as well as the numbers."
+  },
+  {
+    "id": "01-10",
+    "term": "comparison operator",
+    "question": "Which category does <= belong to in the second line?",
+    "code": "open_visits = 4\nwithin_limit = open_visits <= 4",
+    "choices": ["Comparison operator", "Assignment operator", "Arithmetic operator", "Logical operator"],
+    "answer": 0,
+    "feedback": [
+      "The comparison operator <= means less than or equal to. Four meets the limit of four, so the result is True.",
+      "The single = after within_limit saves the result. The <= symbol tests the limit.",
+      "Arithmetic operators calculate quantities. This operator checks a relationship between two counts.",
+      "Logical operators such as and combine conditions. This symbol tests one relationship."
+    ],
+    "hint": "Focus on open_visits <= 4. What question does it ask before Python saves the result?"
+  },
+  {
+    "id": "01-11",
+    "term": "Boolean expression",
+    "question": "What is the technical term for the entire expression pending > 0 in this example?",
+    "code": "pending = 3\nprint(pending > 0)",
+    "choices": ["Assignment statement", "Arithmetic expression", "Boolean expression", "String concatenation"],
+    "answer": 2,
+    "feedback": [
+      "The first line assigns a number to pending. The part inside print does not assign a value.",
+      "The expression asks whether any items are pending. It does not calculate how many.",
+      "With an integer count, pending > 0 evaluates to True or False. Three is above zero, so this prints True.",
+      "There are no strings being joined inside print."
+    ],
+    "hint": "What are the two possible answers to the question “Are any items pending?”"
+  },
+  {
+    "id": "01-12",
+    "term": "logical operator",
+    "question": "Which category does the word and belong to in the last line?",
+    "code": "scheduled = True\nconfirmed = False\nprint(scheduled and confirmed)",
+    "choices": ["Comparison operator", "Arithmetic operator", "Assignment operator", "Logical operator"],
+    "answer": 3,
+    "feedback": [
+      "A comparison operator tests a relationship such as whether one count exceeds another.",
+      "The word and does not add or multiply the values.",
+      "The two equals signs above assign values. The last line only displays a result.",
+      "The logical operator and requires both flags to be true here. The visit is scheduled but unconfirmed, so this prints False."
+    ],
+    "hint": "Think about how a checklist handles two requirements that must both be met."
+  },
+  {
+    "id": "01-13",
+    "term": "conditional branching",
+    "question": "What programming concept selects a message based on the number of open slots?",
+    "code": "slots = 2\nif slots >= 5:\n    print(\"Many slots\")\nelif slots > 0:\n    print(\"Some slots\")\nelse:\n    print(\"Full\")",
+    "choices": ["Type conversion", "Conditional branching", "Operator precedence", "Variable reassignment"],
+    "answer": 1,
+    "feedback": [
+      "The slot count stays an integer throughout the program.",
+      "Python tests the branches in order. Two fails the first test and passes the second, so only Some slots prints.",
+      "Precedence groups operators within an expression. Here the question asks how Python selects a path through the program.",
+      "The code assigns slots once. It never updates that count."
+    ],
+    "hint": "Trace which message would appear if slots changed from 2 to 0."
+  },
+  {
+    "id": "01-14",
+    "term": "indentation",
+    "question": "What makes the final print call run even when there are no pending visits?",
+    "code": "pending = 0\nif pending > 0:\n    print(\"Review\")\nprint(\"Done\")",
+    "choices": ["Indentation", "Quotation marks", "Parentheses", "Type conversion"],
+    "answer": 0,
+    "feedback": [
+      "The final print lines up with if. That puts it outside the conditional block. With zero pending visits, only Done prints.",
+      "Quotation marks define the message text. Both print calls use them.",
+      "Parentheses surround the input to each print call. Both calls have them.",
+      "No value changes data type. The position of each line determines whether it belongs to the block."
+    ],
+    "hint": "Compare the left edges of the two print lines."
+  },
+  {
+    "id": "01-15",
+    "term": "code tracing",
+    "question": "You follow these lines by hand, writing down each variable's value after every step. What is that technique called?",
+    "code": "visits = \"18\"\nadded = 5\ntotal = int(visits) + added\nremaining = total % 4\nprint(remaining)",
+    "choices": ["Program state", "Variable reassignment", "Code tracing", "Type conversion"],
+    "answer": 2,
+    "feedback": [
+      "Program state is the snapshot of current values at one moment. You are following a sequence of those snapshots.",
+      "Every assignment here introduces a different name. None of the names gets a second assignment.",
+      "Code tracing follows each update. The text \"18\" becomes 18 for the sum, total becomes 23, and 23 % 4 leaves 3. The program prints 3.",
+      "Type conversion happens inside int(visits). It is one operation in the longer process you are following."
+    ],
+    "hint": "Think about the name for the work you do as a reader across all five lines."
+  }
+]

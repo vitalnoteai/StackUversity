@@ -1,0 +1,21 @@
+# Teaching record
+
+One entry per learning date. Dates refer to Central time. Evidence describes what the exercises revealed about the teaching sequence. The [calendar](course.json) lists the full 30-day window.
+
+## 2027-01-01 · From a model decision to a Python expression
+
+[Quiz](https://stackuversity.vitalnote-ai.com/learn-30/index.html?day=1) · [Lesson](days/01/lesson.md) · [Guided trace](https://stackuversity.vitalnote-ai.com/learn-30/index.html?day=1&view=trace)
+
+**Starting question.** How does an AI engineer turn a prediction into an action? A callback example separated a model score from the decision threshold. It introduced training, inference, false positives and false negatives. The motivating task for Python is to read the code that applies such a threshold. The model concepts were introduced and remain to be tested.
+
+**What the exercises revealed.** A line-by-line prediction can expose a different issue than a terminology quiz. Arithmetic done with the opening count could be internally consistent even when the program uses the updated total. Isolated examples with separate names and reassignment were traced correctly after a worked contrast. Correct predictions on a later precedence example and a comparison at equality justify another independent check. Quoted digits, conversion and the distinction between the average, whole share and remainder need fresh combined practice. The multiple-choice quiz and guided trace are available. No result has been assumed for either.
+
+| Observed difficulty | Change in the lesson | Follow-up evidence to seek |
+| --- | --- | --- |
+| A quoted count was treated as a number | Show two uses of + with the same digits, then convert explicitly | Predict both outputs and explain whether the original text changes |
+| The initial count was carried into the allocation | Trace one new name beside an updated name, line by line | Identify the value being divided before doing arithmetic |
+| A fractional average was used for a whole share | Make /, // and % answer three separate scheduling questions | Reconstruct the total from the share and remainder |
+| A fallback branch was selected before checking the second condition | Evaluate the conditions in order and mark the unindented line | Predict the boundary case and explain why the final line still runs |
+| One exercise mixed several unfamiliar operations | Separate vocabulary, guided tracing and an independent prediction | Record which step breaks first, then vary only that step |
+
+**Next check.** Use a fresh packet-routing example with four reviewers. Try one case that divides evenly and a second with one packet left over. Ask for the current count, quotient, remainder and the selected branch before exposing any answers. If that holds, reconnect the comparison to a callback score exactly at a threshold. Delay more complex syntax until the combined trace is understandable.

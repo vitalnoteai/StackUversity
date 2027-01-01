@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0b0b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Python practice · StackUversity</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="stylesheet" href="./course.css" />
+    <script defer src="./practice.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="StackUversity home"
+          ><img alt="" width="35" height="35" src="/favicon.svg" /><span
+            >Stack<b>U</b>versity</span
+          ></a
+        >
+        <button id="calendar" type="button" aria-label="Choose a study day">
+          30 days
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="banner">
+        <div id="eyebrow">PYTHON · 30 DAYS</div>
+        <h1 id="title">Read the code</h1>
+      </div>
+      <nav aria-label="Practice sections">
+        <button data-view="quiz" aria-pressed="true">Quiz</button>
+        <button data-view="lesson">Lesson</button>
+        <button data-view="trace">Trace</button>
+        <button data-view="record">Results</button>
+      </nav>
+      <section id="screen" aria-label="Practice">
+        <p role="status">Loading questions…</p>
+        <noscript
+          >Enable JavaScript to take the quiz.
+          <a
+            href="https://github.com/vitalnoteai/StackUversity/blob/main/public/learn-30/days/01/lesson.md"
+            >Read the lesson on GitHub</a
+          >.</noscript
+        >
+      </section>
+      <footer>
+        <span id="storage">Progress stays in this browser.</span>
+        <a
+          href="https://github.com/vitalnoteai/StackUversity/tree/main/public/learn-30"
+          >Curriculum ↗</a
+        >
+      </footer>
+    </main>
+    <dialog id="days" aria-labelledby="dayTitle">
+      <div class="row">
+        <h2 id="dayTitle">Study days</h2>
+        <button id="close" type="button">Close</button>
+      </div>
+      <p class="muted">January 1–30, 2027 · Central time</p>
+      <div id="dates"></div>
+      <p class="small">
+        Choose an available day. New lessons follow the work we do together.
+      </p>
+    </dialog>
+  </body>
+</html>

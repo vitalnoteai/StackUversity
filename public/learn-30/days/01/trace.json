@@ -1,0 +1,55 @@
+{
+  "title": "Trace the updated census",
+  "prompt": "Predict the value at each step of this fictional scheduling rule. Read the line highlighted by the question before moving on.",
+  "code": "patients = \"18\"\nadmissions = 9\ndischarges = 5\nnurses = 5\n\ntotal = int(patients) + admissions\ntotal = total - discharges\nassigned = total // nurses\nremaining = total % nurses\n\nif assigned >= 5:\n    print(\"Overloaded\")\nelse:\n    print(\"Available\")\nprint(assigned)\nprint(remaining)",
+  "steps": [
+    {
+      "line": 6,
+      "ask": "What is total immediately after adding admissions?",
+      "answer": "27",
+      "why": "int(patients) reads the text as the integer 18. Add 9 to get 27. The original patients field still contains text."
+    },
+    {
+      "line": 7,
+      "ask": "What value does total hold after reassignment?",
+      "answer": "22",
+      "why": "Use the current total, 27, and subtract 5. The next two calculations use 22."
+    },
+    {
+      "line": 8,
+      "ask": "What value does assigned hold after floor division?",
+      "answer": "4",
+      "why": "Floor division gives 22 // 5 = 4. Five equal groups account for 20."
+    },
+    {
+      "line": 9,
+      "ask": "How many are remaining?",
+      "answer": "2",
+      "why": "Modulo gives 22 % 5 = 2. Check the result by rebuilding the count. 5 × 4 + 2 = 22."
+    },
+    {
+      "line": 11,
+      "ask": "Does the comparison evaluate to True or False?",
+      "answer": "False",
+      "why": "The program compares assigned, which is 4, to 5. Four is below five."
+    },
+    {
+      "line": 11,
+      "ask": "What is the first printed word? Use exact capitalization, without quotes.",
+      "answer": "Available",
+      "why": "The comparison is False, so the else block runs. The output is case-sensitive."
+    },
+    {
+      "line": 15,
+      "ask": "What is the second printed line?",
+      "answer": "4",
+      "why": "This print call is outside the conditional. It displays assigned."
+    },
+    {
+      "line": 16,
+      "ask": "What is the third printed line?",
+      "answer": "2",
+      "why": "The last line displays remaining. All three lines together are Available, 4 and 2."
+    }
+  ]
+}
