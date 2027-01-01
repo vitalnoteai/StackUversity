@@ -48,3 +48,13 @@ python3 -m http.server 8080 --directory public
 Open [the local course](http://localhost:8080/learn-30/index.html?day=1). Check feedback for a right and a wrong selection, reload after a hint, reopen the lesson and return to a pending answer. Finish the trace, retry a missed question, and confirm the first pass stayed unchanged. The structural validator does not execute Python. Verify expected results independently with Python 3 using only reviewed, isolated examples.
 
 The existing main-branch build copies this folder unchanged. Use the explicit index.html URL because the site's static file settings use literal paths.
+
+## Night Shift
+
+[Play the four dispatch quizzes](https://stackuversity.vitalnote-ai.com/learn-30/dispatch/index.html) in the same browser as the first quiz to use its answer history. The game reads the original Day 1 v1 records without changing them. **Scores** compares first answers, latest answers, hint use and the first missed trace step. Fresh browsers use the Day 1 practice priorities until local answers are available.
+
+The four stations cover radio labels and counts, distribution, routing decisions and a final combined trace. Eighteen core calls each have an alternate scenario. A correct unassisted answer earns 100 XP, a hinted answer earns 70, and a corrected answer earns 40. Every third consecutive unassisted first try earns 25 extra XP. A correction is counted separately from solving a different example independently. Different routes can contain different numbers of calls, so compare unaided results and concepts when reviewing progress.
+
+The game uses its own local save. The course's daily activity groups its responses by Central date. **Scores → Copy results for chat** includes both the available Day 1 summary and game responses. No progress data is transmitted automatically.
+
+Run `node public/learn-30/dispatch/check.mjs` to validate the question bank, scoring, adaptation, retries, completion and replay.

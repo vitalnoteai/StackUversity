@@ -1,0 +1,152 @@
+[
+  {
+    "skill": 1,
+    "tag": "Find the frequency",
+    "ask": "The storm knocked out the main channel. Which variable holds the backup channel number?",
+    "code": "main = 2\nbackup = 7\nprint(backup)",
+    "options": ["7", "backup", "main", "print"],
+    "key": 1,
+    "hint": "Look for the name Python uses to retrieve the number in the last line.",
+    "why": [
+      "7 is the channel number itself. The question asks for its name in the program.",
+      "A variable is a name for a value. The second line assigns 7 to backup. The radio display looks up backup and shows 7.",
+      "The variable main refers to channel 2, the channel that went down.",
+      "print is the function that displays a value. Look inside its parentheses for the variable."
+    ]
+  },
+  {
+    "skill": 1,
+    "tag": "Relay the call",
+    "ask": "The north tower passes its crew count to a relay. What number does the relay broadcast?",
+    "code": "north = 6\nsouth = 4\nrelay = north\nprint(relay)",
+    "options": ["10", "4", "north", "6"],
+    "key": 3,
+    "hint": "Trace only the names the last two lines use.",
+    "why": [
+      "10 would combine both towers. There is no addition in this program.",
+      "4 belongs to south. The assignment to relay uses north.",
+      "Without quotes, north is a variable name. Python looks up its value.",
+      "The variable north refers to 6. The assignment gives relay that same value, so print(relay) broadcasts 6."
+    ]
+  },
+  {
+    "skill": 2,
+    "tag": "Tunnel marker",
+    "ask": "The tunnel crew sends a three-digit route label. What data type does marker hold?",
+    "code": "marker = \"004\"\nprint(marker)",
+    "options": ["Integer (int)", "Boolean (bool)", "String (str)", "Float (float)"],
+    "key": 2,
+    "hint": "What characters surround the three digits in the assignment?",
+    "why": [
+      "The integer 4 counts four items. This label keeps two zeros in front of the 4.",
+      "A Boolean holds True or False. The tunnel marker contains three characters.",
+      "The quotes make a string, or str. Python keeps all three characters and displays 004, just like the route sign.",
+      "A float such as 4.0 is a numerical value. Here the digits are enclosed in quotes."
+    ]
+  },
+  {
+    "skill": 2,
+    "tag": "Silent beacon",
+    "ask": "The radio logs a beacon message exactly as received. What appears on the display?",
+    "code": "message = \"false\"\nprint(message)",
+    "options": ["false", "False", "\"false\"", "0"],
+    "key": 0,
+    "hint": "Look at the capitalization inside the quotes. Which characters belong to the message?",
+    "why": [
+      "The string contains five lowercase letters. print displays those letters exactly as received, without the surrounding quotes.",
+      "False with a capital F is how Python displays the Boolean value. This message contains a lowercase f.",
+      "The two quotes mark the boundaries of the string in the code. They are outside its contents.",
+      "Python makes no numerical conversion here. The display receives the original text."
+    ]
+  },
+  {
+    "skill": 3,
+    "tag": "Crews back online",
+    "ask": "Three crews reconnect after the outage. What count goes on the live board?",
+    "code": "online = 8\nreturned = 3\nonline = online + returned\nprint(online)",
+    "options": ["3", "8", "11", "5"],
+    "key": 2,
+    "hint": "Read the right side of the third line before updating the left side.",
+    "why": [
+      "3 is the number that returned. The board also counts the crews already online.",
+      "8 is the opening count. The third line updates it before the broadcast.",
+      "Reassignment updates the variable. Python adds 8 and 3, then assigns 11 to online. The display shows the new count.",
+      "5 would mean three crews disconnected. The plus sign adds the returning crews."
+    ]
+  },
+  {
+    "skill": 3,
+    "tag": "Before and after",
+    "ask": "Two towers go dark. Which two lines appear in the shift log, in order?",
+    "code": "active = 9\nopening = active\nactive = active - 2\nprint(opening)\nprint(active)",
+    "options": ["7\n7", "9\n7", "9\n9", "7\n9"],
+    "key": 1,
+    "hint": "Which name appears on the left side of the subtraction assignment?",
+    "why": [
+      "Only active is reassigned. The earlier count stays available under opening.",
+      "Both names initially refer to 9. Reassignment changes active to 7. The log prints opening first, then active.",
+      "The third line saves the subtraction result back into active, so the live count changes.",
+      "Those are the two counts in reverse order. The first print call requests opening."
+    ]
+  },
+  {
+    "skill": 4,
+    "tag": "Rebuild the call sign",
+    "ask": "The storm split a call sign into two messages. What operation does + perform to rebuild it?",
+    "code": "zone = \"N-\"\nunit = \"08\"\nprint(zone + unit)",
+    "options": ["Integer addition", "Type conversion", "Variable reassignment", "String concatenation"],
+    "key": 3,
+    "hint": "Look at the data types on both sides of the plus sign.",
+    "why": [
+      "Integer addition needs numbers. Both pieces of the call sign are text.",
+      "The inputs and the combined call sign are all strings. Neither input changes type.",
+      "The last line displays a result without assigning a new value to either variable.",
+      "String concatenation joins text in order. Python places 08 immediately after N- to display N-08."
+    ]
+  },
+  {
+    "skill": 4,
+    "tag": "Unlock the repeater",
+    "ask": "The repeater needs the stop code before the sector code. Which exact access label does this print?",
+    "code": "sector = \"12\"\nstop = \"03\"\nprint(stop + sector)",
+    "options": ["0312", "1203", "15", "312"],
+    "key": 0,
+    "hint": "Start with the first name inside print. Does the leading zero belong to that text?",
+    "why": [
+      "String concatenation follows the order inside print. The string 03 comes first, then 12. The leading zero stays in the label 0312.",
+      "1203 follows the order of the assignments. The final line puts stop first.",
+      "15 would be the sum of 3 and 12. The two quoted values are strings.",
+      "312 loses a character. The zero is part of the stop label, and joining text preserves it."
+    ]
+  },
+  {
+    "skill": 5,
+    "tag": "Count the replies",
+    "ask": "The radio sent the first count as text. Two more crews reply. What total reaches dispatch?",
+    "code": "replies = \"13\"\ntotal = int(replies) + 2\nprint(total)",
+    "options": ["132", "15", "13", "2"],
+    "key": 1,
+    "hint": "Work out the value and data type produced by int(replies) first.",
+    "why": [
+      "132 would join two strings. Here the conversion happens before the plus sign is evaluated.",
+      "Type conversion with int turns the text 13 into the integer 13. Adding the two new replies gives 15.",
+      "13 is the opening count. The second line adds two before saving total.",
+      "2 counts only the latest replies. The first count is included after int reads it as a number."
+    ]
+  },
+  {
+    "skill": 5,
+    "tag": "Preserve the radio log",
+    "ask": "Dispatch needs the original transmission and the updated count. Which two lines will print?",
+    "code": "raw = \"007\"\ncount = int(raw) + 4\nprint(raw)\nprint(count)",
+    "options": ["7\n11", "007\n0074", "007\n11", "11\n11"],
+    "key": 2,
+    "hint": "Check which name receives the calculated value. Is raw ever reassigned?",
+    "why": [
+      "The conversion produces 7 for the calculation. It leaves the original text in raw unchanged.",
+      "The addition uses the integer returned by int. It does not append a character to the radio log.",
+      "Type conversion supplies the integer 7 for the sum. Only count receives 11. The log still prints 007 first, followed by 11.",
+      "The assignment writes 11 to count alone. The radio log is still stored separately in raw."
+    ]
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "skill":15, "tag":"The lost call sign",
+    "ask":"The last dispatch needs the route label followed by the number of packs. What comes over the radio?",
+    "code":"route = \"07\"\nextra = \"3\"\nprint(route + extra)\nprint(int(route) + int(extra))",
+    "options":["10\n10","073\n10","73\n10","073\n073"],"key":1,
+    "hint":"Trace the types on each side of each plus sign. Which line must keep a leading zero?",
+    "why":["The first line joins two strings. The zero is part of the radio label.","Code tracing starts with the operand types. Concatenating the strings keeps 073. Converting them to integers gives 7 + 3, so 10 prints next.","Both pieces start as text. The first line keeps the leading zero when it joins them.","Each int call in the second print returns an integer. The second plus sign adds numbers."]
+  },
+  {
+    "skill":15,"tag":"The second relay",
+    "ask":"The relay logs the original message after calculating the total. Which two lines appear?",
+    "code":"raw = \"09\"\ncount = int(raw) + 5\nprint(count)\nprint(raw + \"5\")",
+    "options":["14\n95","095\n095","14\n14","14\n095"],"key":3,
+    "hint":"Follow the name on the left of each assignment. Which one receives the conversion result plus five?",
+    "why":["The original raw field still contains both characters, including the zero.","The first calculation converts the text count before adding five.","Only count receives the number 14. The second line of output uses a different variable.","Trace raw and count separately. Type conversion gives 9 for the arithmetic, so count becomes 14. The original string remains 09, and concatenation appends 5 to give 095."]
+  },
+  {
+    "skill":17,"tag":"Pack the last convoy",
+    "ask":"The depot gets a delivery and sends two cases back. Read the final load per van, then the number left on the dock.",
+    "code":"stock = \"19\"\ntotal = int(stock) + 9\ntotal = total - 2\nprint(total // 4)\nprint(total % 4)",
+    "options":["4\n3","7\n0","6\n2","2\n6"],"key":2,
+    "hint":"Write the two values of total in order. Both print calls read the last one.",
+    "why":["That uses the opening stock. The delivery and the return both happen before packing.","That uses 28, the count before the two cases were sent back.","Reassignment changes total from 28 to 26. Floor division gives six per van. Modulo gives two left. Four groups of six plus two reconstruct 26.","Check the order of the print calls. The double slash asks for each van’s share first."]
+  },
+  {
+    "skill":17,"tag":"No space wasted",
+    "ask":"A second team reports its stock. How many cases go on each truck, and how many stay behind?",
+    "code":"cases = \"26\"\nready = int(cases) + 8\nready = ready - 4\nprint(ready // 5)\nprint(ready % 5)",
+    "options":["6\n0","5\n1","6\n4","6.0\n0"],"key":0,
+    "hint":"Track ready through both assignments. Check the division symbol before deciding how Python prints a whole number.",
+    "why":["The updated count goes from 34 to 30. Floor division of these integers gives 6. Modulo gives 0 because five groups of six use all 30 cases.","That divides the opening inventory of 26. The two print calls use ready.","That uses 34. The last reassignment removes four cases before packing.","The quantities are right. With two integers, // prints an integer. The single slash would give 6.0."]
+  },
+  {
+    "skill":18,"tag":"Open the east gate",
+    "ask":"A final transmission controls the gate. Which two lines does dispatch receive?",
+    "code":"kits = \"17\"\nready = int(kits) + 8\neach = ready // 5\nif each >= 5:\n    print(\"Open\")\nelse:\n    print(\"Hold\")\nprint(ready % 5)",
+    "options":["Hold\n2","Open\n5","Hold\n0","Open\n0"],"key":3,
+    "hint":"Find ready first. Check whether the cutoff includes equality. The last print runs on either path.",
+    "why":["That divides the original 17. The gate uses the updated count after eight kits arrive.","Five is the quantity per team. The last line asks for the remainder.","Your remainder is right. The comparison includes an equal share of exactly five.","The integer count becomes 25. Each team gets 5. The >= comparison includes 5, so Open prints. The unindented line prints the remainder, 0."]
+  },
+  {
+    "skill":18,"tag":"Clear the river road",
+    "ask":"The river depot needs a spare van only if crates remain. What exact two lines does the dispatch log show?",
+    "code":"boxes = \"13\"\ntotal = int(boxes) + 9\nleft = total % 5\nif left > 0:\n    print(\"Send van\")\nelse:\n    print(\"All clear\")\nprint(total // 5)",
+    "options":["Send van\n2","Send van\n4","All clear\n4","Send van\n2.6"],"key":1,
+    "hint":"Which value decides the message? Which operation produces the very last line?",
+    "why":["Two is the number left. The final print uses floor division to count complete loads.","The updated total is 22. Modulo leaves 2, making the condition True. Send van prints. The final line counts the four full loads.","The four full loads use 20 boxes. The two remaining boxes make left greater than zero.","That divides the original 13 by 5 with a single slash. The last line uses the updated total and a double slash."]
+  }
+]

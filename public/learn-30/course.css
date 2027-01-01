@@ -154,10 +154,27 @@ h2:focus {
 }
 nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 18px;
+}
+.play-link {
+  color: var(--lime);
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  letter-spacing: -0.02em;
+}
+@media (max-width: 390px) {
+  nav button[data-view],
+  .play-link {
+    font-size: 0.84rem;
+    padding-inline: 0;
+  }
 }
 nav button {
   font-size: 0.94rem;

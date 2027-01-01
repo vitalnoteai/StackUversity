@@ -455,6 +455,9 @@
           right: 0,
           trace: 0,
           steps: 0,
+          plays: 0,
+          gamesCorrect: 0,
+          gameFirst: 0,
           terms: new Set(),
         });
       return byDate.get(date);
@@ -479,6 +482,21 @@
         const item = entry(rec.date);
         item.steps++;
         if (rec.ok) item.trace++;
+      }
+    }
+    const dispatch = read("stackuversity.dispatch.v1");
+    if (Array.isArray(dispatch?.history)) {
+      for (const shift of [...dispatch.history, dispatch.active]) {
+        for (const call of shift?.records || []) {
+          call.tries.forEach((attempt, i) => {
+            const item = entry(attempt.day);
+            item.plays++;
+            if (i === 0) {
+              item.gameFirst++;
+              if (attempt.right) item.gamesCorrect++;
+            }
+          });
+        }
       }
     }
     return [...byDate.entries()].sort(([a], [b]) => b.localeCompare(a));
@@ -518,6 +536,20 @@
       stats.append(box);
     }
     screen.append(stats);
+    if (day === 1) {
+      const gameLink = one("a", "positive", "Play Night Shift →");
+      gameLink.href = "./dispatch/index.html";
+      const tile = one("div", "summary");
+      tile.append(
+        gameLink,
+        one(
+          "p",
+          "small",
+          "Bring a convoy home in four Python missions. The game uses your Day 1 answers to choose extra calls.",
+        ),
+      );
+      screen.append(tile);
+    }
     const pending = current() != null;
     if (pending)
       screen.append(
@@ -657,7 +689,7 @@
           one(
             "summary",
             "",
-            date + " · " + (h.attempts + h.steps) + " responses",
+            date + " · " + (h.attempts + h.steps + h.plays) + " responses",
           ),
           one(
             "p",
@@ -674,6 +706,20 @@
           ),
           one("p", "", "Trace steps correct: " + h.trace + "/" + h.steps + "."),
         );
+        if (h.plays)
+          item.append(
+            one(
+              "p",
+              "",
+              "Night Shift · " +
+                h.gamesCorrect +
+                " of " +
+                h.gameFirst +
+                " first tries correct, " +
+                (h.plays - h.gameFirst) +
+                " retries.",
+            ),
+          );
         if (h.terms.size)
           item.append(
             one(

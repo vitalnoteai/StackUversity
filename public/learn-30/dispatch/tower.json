@@ -1,0 +1,152 @@
+[
+  {
+    "skill": 10,
+    "tag": "Four at the gate",
+    "ask": "Four vans reach the gate. The tower tests two rules for opening the route. What prints in order?",
+    "code": "vans = 4\nprint(vans > 4)\nprint(vans >= 4)",
+    "options": ["True\nTrue", "False\nFalse", "False\nTrue", "True\nFalse"],
+    "key": 2,
+    "hint": "Read each comparison aloud. Which symbol lets a count exactly on the boundary qualify?",
+    "why": [
+      "The first rule requires more than four vans. Four vans cannot pass that test.",
+      "The second rule includes equality. Exactly four vans pass it.",
+      "The comparison operator > excludes equality, so 4 > 4 is False. The operator >= includes equality, so 4 >= 4 is True.",
+      "The two results are in reverse order. The strict comparison runs first."
+    ]
+  },
+  {
+    "skill": 10,
+    "tag": "Bridge limit",
+    "ask": "The crew unloads five crates before the bridge. What do the two load checks print?",
+    "code": "crates = 17\ncrates = crates - 5\nprint(crates <= 12)\nprint(crates < 12)",
+    "options": ["True\nFalse", "False\nFalse", "True\nTrue", "False\nTrue"],
+    "key": 0,
+    "hint": "Trace the reassignment first. Both comparisons use the same updated load.",
+    "why": [
+      "Reassignment leaves 12 crates. The comparison operator <= includes 12, so the first result is True. The strict < excludes 12, so the second is False.",
+      "Both checks would fail with the original 17 crates. The load changes before either check runs.",
+      "A load of 12 meets the limit of 12. The second check requires fewer than 12.",
+      "The inclusive check comes first. A load below 12 would also satisfy the first rule."
+    ]
+  },
+  {
+    "skill": 11,
+    "tag": "Signal lights",
+    "ask": "The tower needs the number of waiting trucks and a flag showing whether the queue is active. What prints?",
+    "code": "waiting = 7\nactive = waiting > 0\nprint(waiting)\nprint(active)",
+    "options": ["True\nTrue", "True\n7", "7\n7", "7\nTrue"],
+    "key": 3,
+    "hint": "One name holds a count. The other holds the answer to a yes-or-no question.",
+    "why": [
+      "The comparison assigns its result to active. It leaves waiting at 7.",
+      "The first print reads waiting. The second reads active.",
+      "The expression waiting > 0 answers whether any trucks are waiting. It does not copy the count.",
+      "The first line of output is the integer 7. The Boolean expression 7 > 0 evaluates to True, which is stored in active and printed second."
+    ]
+  },
+  {
+    "skill": 11,
+    "tag": "Last ferry",
+    "ask": "A ferry takes four vans per trip. After all full trips, what does dispatch print for the number left and the need for another trip?",
+    "code": "vans = 12\nleft = vans % 4\nextra_trip = left > 0\nprint(left)\nprint(extra_trip)",
+    "options": ["3\nTrue", "0\nFalse", "0\nTrue", "False\n0"],
+    "key": 1,
+    "hint": "Separate the number of full trips from the number of vans still on the dock.",
+    "why": [
+      "Three is the number of full trips. The % operator counts the vans left over.",
+      "Modulo gives 12 % 4 = 0. The Boolean expression 0 > 0 evaluates to False. The tower prints the remainder first and the flag second.",
+      "Zero vans remain. Zero is equal to zero, so the strict greater-than test fails.",
+      "The program prints the numerical remainder before the Boolean flag."
+    ]
+  },
+  {
+    "skill": 12,
+    "tag": "Two switches",
+    "ask": "The road is open and the crew is still on break. What do the two readiness checks print?",
+    "code": "road = True\ncrew = False\nprint(road and crew)\nprint(road or crew)",
+    "options": ["True\nFalse", "True\nTrue", "False\nTrue", "False\nFalse"],
+    "key": 2,
+    "hint": "Think of two checklists. One requires both boxes to be checked. The other accepts either one.",
+    "why": [
+      "The first check uses and, which requires both flags. The second uses or, which accepts either one.",
+      "The crew flag is False, so the first checklist is incomplete.",
+      "The logical operator and requires both flags to be True here. The crew fails that test. The logical operator or accepts the open road alone, giving False then True.",
+      "The open road is enough to satisfy the second check because it uses or."
+    ]
+  },
+  {
+    "skill": 12,
+    "tag": "Backup fleet",
+    "ask": "Dispatch first checks for either type of vehicle. A van then arrives, and dispatch checks for both types. What prints?",
+    "code": "boats = 2\nvans = 0\nprint(boats > 0 or vans > 0)\nvans = vans + 1\nprint(boats > 0 and vans > 0)",
+    "options": ["False\nTrue", "False\nFalse", "True\nFalse", "True\nTrue"],
+    "key": 3,
+    "hint": "Read the two logical operators separately. Update the van count between the checks.",
+    "why": [
+      "There are already two boats. The first check uses or, so those boats alone satisfy it.",
+      "The first test accepts either fleet. By the second test, a van has also arrived.",
+      "The first result is right. For the second, update vans from 0 to 1 before checking both counts.",
+      "The logical operator or accepts the two boats, so the first result is True. Reassignment raises vans to 1. Both counts now exceed zero, so and also gives True."
+    ]
+  },
+  {
+    "skill": 13,
+    "tag": "Cargo call",
+    "ask": "The tower assigns one vehicle to this shipment. Which message prints?",
+    "code": "crates = 5\nif crates >= 8:\n    print(\"Truck\")\nelif crates >= 5:\n    print(\"Van\")\nelse:\n    print(\"Bike\")",
+    "options": ["Truck", "Van", "Bike", "Van\nBike"],
+    "key": 1,
+    "hint": "Test the conditions from the top. Pay attention to a shipment exactly at a cutoff.",
+    "why": [
+      "Five crates are below the truck cutoff of eight.",
+      "Conditional branching tests the routes in order. Five fails the first test and meets the second exactly. Python prints Van and exits the chain.",
+      "The fallback runs only if both earlier tests fail. Five qualifies for the van.",
+      "Once the elif branch runs, Python skips the else branch in the same chain."
+    ]
+  },
+  {
+    "skill": 13,
+    "tag": "Convoy priority",
+    "ask": "A large shipment meets two dispatch rules. What actually appears on the tower screen?",
+    "code": "pallets = 10\nif pallets >= 8:\n    print(\"Convoy\")\nelif pallets >= 4:\n    print(\"Truck\")\nelse:\n    print(\"Van\")",
+    "options": ["Convoy", "Truck", "Convoy\nTruck", "Van"],
+    "key": 0,
+    "hint": "Is the second test a separate if statement or part of the same decision?",
+    "why": [
+      "In an if/elif/else chain, the first true condition wins. Ten meets the cutoff of eight. Python prints Convoy and skips both remaining branches.",
+      "Ten also meets the truck rule, but the earlier convoy rule already selected a branch.",
+      "Two separate if statements could print both messages. This elif belongs to the same chain as the first test.",
+      "Van is the fallback. The shipment already qualifies for the first branch."
+    ]
+  },
+  {
+    "skill": 14,
+    "tag": "Gate log",
+    "ask": "No trucks are waiting at Gate 7. Which lines still reach the dispatch log?",
+    "code": "waiting = 0\nprint(\"Gate 7\")\nif waiting > 0:\n    print(\"Hold\")\nprint(\"Logged\")",
+    "options": ["Gate 7\nHold\nLogged", "Gate 7", "Logged", "Gate 7\nLogged"],
+    "key": 3,
+    "hint": "Follow the left edges of the three print calls. Which one belongs to the if block?",
+    "why": [
+      "Hold is inside the conditional block. Zero waiting trucks makes that condition False.",
+      "The last print lines up with if. Python reaches it even when the condition fails.",
+      "Gate 7 prints before Python even checks the queue.",
+      "Indentation puts only Hold inside the if block. The condition fails, so Python prints Gate 7 and then Logged."
+    ]
+  },
+  {
+    "skill": 14,
+    "tag": "Restore the beacon",
+    "ask": "The main beacon is back online. Read the indentation carefully. What does the tower broadcast?",
+    "code": "online = True\nif online:\n    print(\"Main\")\nelse:\n    print(\"Backup\")\n    print(\"Repair\")\nprint(\"End\")",
+    "options": ["Main\nRepair\nEnd", "Main", "Main\nEnd", "Backup\nRepair\nEnd"],
+    "key": 2,
+    "hint": "Compare where the Repair and End lines start. Which one leaves the else block?",
+    "why": [
+      "Repair shares its indentation with Backup. Both belong to the skipped else block.",
+      "End starts at the left margin. It runs after the selected branch.",
+      "True selects Main. Indentation groups Backup and Repair inside else, so Python skips both. End is outside the decision and prints last.",
+      "The backup sequence would run if online were False. The main beacon is online here."
+    ]
+  }
+]

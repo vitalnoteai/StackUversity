@@ -1,0 +1,152 @@
+[
+  {
+    "skill": 6,
+    "tag": "Lantern drop",
+    "ask": "A truck brings crates of four lanterns. What total does the depot print after counting the loose ones too?",
+    "code": "loose = 5\ncrates = 3\nprint(loose + crates * 4)",
+    "options": ["32", "17", "12", "8"],
+    "key": 1,
+    "hint": "The four belongs to each crate. Which operation counts the lanterns inside the crates?",
+    "why": [
+      "Adding first treats every loose lantern as another crate of four.",
+      "Operator precedence puts multiplication first. Three crates hold 12 lanterns. Add the 5 loose ones to get 17.",
+      "That counts the three crates but leaves the loose lanterns on the dock.",
+      "That adds the number of crates to the number of loose lanterns. Each crate contains four."
+    ]
+  },
+  {
+    "skill": 6,
+    "tag": "Shuttle seats",
+    "ask": "Gear blocks three seats in each of two identical vans. What does the shuttle board print?",
+    "code": "seats = 12\nblocked = 3\nprint((seats - blocked) * 2)",
+    "options": ["24", "6", "9", "18"],
+    "key": 3,
+    "hint": "Use the innermost parentheses to find the number of usable seats in one van.",
+    "why": [
+      "That doubles all 12 seats, including the ones holding gear.",
+      "You get 6 from 12 - 3 * 2. This code groups the subtraction first.",
+      "Nine seats are usable in one van. The final multiplication counts both vans.",
+      "Parentheses change the usual operator precedence. Find 12 - 3 = 9 usable seats per van, then double 9 to get 18."
+    ]
+  },
+  {
+    "skill": 7,
+    "tag": "Lights out",
+    "ask": "Each searchlight needs four batteries. What does the packing desk print for complete sets?",
+    "code": "batteries = 31\nprint(batteries // 4)",
+    "options": ["7", "7.75", "8", "3"],
+    "key": 0,
+    "hint": "Try packing sets of four. A partial set cannot power a searchlight.",
+    "why": [
+      "Floor division (//) rounds the quotient down. Seven sets use 28 batteries. An eighth would need 32.",
+      "True division (/) gives 7.75. The desk counts whole sets with //.",
+      "Eight complete sets would require one more battery. Floor division rounds down.",
+      "Three batteries are left over. The code counts complete sets, which is a different quantity."
+    ]
+  },
+  {
+    "skill": 7,
+    "tag": "Cargo squeeze",
+    "ask": "One cargo slot on every trip holds a toolbox. What does the driver print for fully packed trips?",
+    "code": "boxes = 27\nslots = 6\nprint(boxes // (slots - 1))",
+    "options": ["4", "2", "5", "5.4"],
+    "key": 2,
+    "hint": "Count the slots available for boxes on each trip before grouping the boxes.",
+    "why": [
+      "Four is the result of 27 // 6. The toolbox reduces the box capacity on each trip.",
+      "Two boxes remain after filling the complete loads. That is the remainder.",
+      "The parentheses leave 6 - 1 = 5 slots for boxes. Floor division gives 27 // 5 = 5 full trips, with two boxes still waiting.",
+      "True division gives 5.4. The double slash counts only full trips."
+    ]
+  },
+  {
+    "skill": 8,
+    "tag": "Radio handoff",
+    "ask": "Six crews get equal shares of the radios. How many does the program print for the spare shelf?",
+    "code": "radios = 23\ncrews = 6\nprint(radios % crews)",
+    "options": ["3", "17", "4", "5"],
+    "key": 3,
+    "hint": "Keep handing out full rounds until there are too few radios for another round.",
+    "why": [
+      "Three is the number per crew. The spare shelf holds what remains after distribution.",
+      "Seventeen remain after the first round. The depot can still give every crew more radios.",
+      "Four per crew would need 24 radios. Look for the quantity left after all possible full rounds.",
+      "Modulo (%) returns the remainder. Six crews take three radios each, using 18. The remaining 23 - 18 = 5 go on the shelf."
+    ]
+  },
+  {
+    "skill": 8,
+    "tag": "Last kit aboard",
+    "ask": "A runner hands over one extra kit just before loading. What does the scanner print after packing crates of five?",
+    "code": "kits = 19\nkits = kits + 1\nprint(kits % 5)",
+    "options": ["4", "0", "1", "5"],
+    "key": 1,
+    "hint": "Read the updated count. A final crate can fill exactly.",
+    "why": [
+      "Four would remain from the original 19 kits. It is also the number of full crates after the delivery.",
+      "Reassignment updates kits to 20. Four crates of five use all 20. Modulo (%) returns 0 because nothing remains.",
+      "One is the number of kits the runner brought. The calculation uses the entire stock.",
+      "Five kits would fill another crate. A remainder for groups of five must be less than five."
+    ]
+  },
+  {
+    "skill": 9,
+    "tag": "Route forecast",
+    "ask": "The coordinator needs the average number of visits per route for planning. What exactly prints?",
+    "code": "visits = 14\nroutes = 4\nprint(visits / routes)",
+    "options": ["3", "2", "3.5", "4"],
+    "key": 2,
+    "hint": "A planning average can include a fraction even though each actual visit goes to one route.",
+    "why": [
+      "Three is the whole share from floor division (//). The program uses one slash.",
+      "Two would be the leftover visits from modulo (%). The coordinator is calculating an average.",
+      "True division (/) gives a float. Twelve visits account for three per route. The other two add 2 / 4 = 0.5 to the average, giving 3.5.",
+      "Four rounds the average up. There is no rounding instruction in the code."
+    ]
+  },
+  {
+    "skill": 9,
+    "tag": "Fuel ledger",
+    "ask": "The fuel tank divides evenly across the vans. Which exact line will Python 3 print on the receipt?",
+    "code": "gallons = 24\nvans = 6\nprint(gallons / vans)",
+    "options": ["4.0", "4", "0", "0.25"],
+    "key": 0,
+    "hint": "Check the operator as well as the arithmetic. How does Python display the result of true division?",
+    "why": [
+      "True division (/) of two integers produces a float. The share is four gallons, and Python displays that float as 4.0.",
+      "The quantity is right. With these integers, // would print 4, while / displays the decimal point.",
+      "Zero is the remainder when the vans divide the fuel evenly. This receipt shows the share per van.",
+      "That reverses the division. The program divides gallons by vans."
+    ]
+  },
+  {
+    "skill": 16,
+    "tag": "Late delivery",
+    "ask": "More water cases arrive. The dispatch board prints the opening stock, then the whole cases per truck. Which two lines appear?",
+    "code": "opening = 22\nstock = opening + 7\nprint(opening)\nprint(stock // 4)",
+    "options": ["22\n5", "29\n7", "22\n7", "22\n1"],
+    "key": 2,
+    "hint": "Keep a separate line in your shift report for opening and stock. Read the name used in each print call.",
+    "why": [
+      "The opening count is right. The second print divides stock, which includes the delivery.",
+      "The whole share is right. Assigning a value to stock leaves opening unchanged.",
+      "Trace the two variables separately. Opening stays at 22. The new stock is 29, and floor division gives 29 // 4 = 7 cases per truck.",
+      "One is the remainder from the new stock. The second print uses // to find each truck's share."
+    ]
+  },
+  {
+    "skill": 16,
+    "tag": "Final convoy",
+    "ask": "A shipment arrives, then four packs go to a shelter. Five trucks split the rest. What two lines does the truck manifest print?",
+    "code": "packs = \"24\"\ntotal = int(packs) + 7\ntotal = total - 4\nprint(total // 5)\nprint(total % 5)",
+    "options": ["4\n4", "5\n2", "6\n1", "2\n5"],
+    "key": 1,
+    "hint": "Trace total twice. Both print calls read its latest value, in the order shown.",
+    "why": [
+      "Those values come from the opening 24 packs. The manifest uses the updated total.",
+      "Type conversion gives 24. Adding seven gives 31, then reassignment leaves 27. Floor division gives 5 per truck and modulo gives 2 spare.",
+      "That divides the 31 packs before the shelter pickup. Subtract four before dividing.",
+      "The remainder is two and the share is five. The print calls request the share first."
+    ]
+  }
+]
