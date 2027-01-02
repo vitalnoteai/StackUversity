@@ -18,7 +18,13 @@ The Quiz tab starts with two pairs of fresh runs. Submit both runs in a pair tog
 4. **Results** keeps the first pass separate from corrected answers and indicates when a hint was used. Practice just the material that needs attention, or repeat the full quiz. Recognition and tracing are separate skills.
 5. **Day** opens the calendar. The course resumes an unfinished first pass or offers the latest available lesson.
 
-Quiz progress is local to the current browser profile. Anyone using that profile can see it. Clearing site data removes it. Results include a copy button to bring the attempts into the tutoring conversation. The course does not transmit answers, free-text drafts or identifiers to GitHub or a server. You can also work through the questions directly in the conversation.
+## Automatic study capture
+
+[Sign in to practice](https://stackuversity.vitalnote-ai.com/?practice=1) · [Private evidence](https://stackuversity.vitalnote-ai.com/learn-30/research/mine.html) · [Teaching handoff](https://stackuversity.vitalnote-ai.com/learn-30/research/teaching.html)
+
+During January 1–30, verified owner practice automatically sends submitted learning responses, hints, assistance, confidence when given, and study navigation to the existing private account database. The server grades submissions against the matching course revision. Personal results stay out of GitHub. No account settings, unrelated activity, draft answers, individual keystrokes or passwords enter the study. Other accounts and signed-out practice remain local only. Do not enter patient data.
+
+The status above the lesson shows sync progress. Open the course again online in the same browser to retry queued work. If necessary, sign back into the owner account. Local progress and cloud evidence are distinct. Clearing browser data erases unsent records and local progress. Anyone sharing the browser profile can see local progress. Select **Include earlier results** only if earlier, unassigned saved submissions in that browser belong to you. This one-time option labels them as imports. Legacy trace marks without a value cannot be independently verified. Copy buttons are optional backups.
 
 ## Daily research handoff
 
@@ -65,7 +71,7 @@ The existing main-branch build copies this folder unchanged. Use the explicit in
 
 The four stations cover radio labels and counts, distribution, routing decisions and a final combined trace. Eighteen core calls each have an alternate scenario. A correct unassisted answer earns 100 XP, a hinted answer earns 70, and a corrected answer earns 40. Every third consecutive unassisted first try earns 25 extra XP. A correction is counted separately from solving a different example independently. Different routes can contain different numbers of calls, so compare unaided results and concepts when reviewing progress.
 
-The game uses its own local save. The course's daily activity groups its responses by Central date. **Scores → Copy results for chat** includes both the available Day 1 summary and game responses. No progress data is transmitted automatically.
+The game uses its own local save. The course's daily activity groups its responses by Central date. **Scores → Copy results for chat** includes both the available Day 1 summary and game responses. Signed-in owner answers also enter the private study automatically.
 
 Run `node public/learn-30/dispatch/check.mjs` to validate the question bank, scoring, adaptation, retries, completion and replay.
 

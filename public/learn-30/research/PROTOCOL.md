@@ -64,7 +64,7 @@ node public/learn-30/research/handoff.mjs --write
 node public/learn-30/check.mjs
 ```
 
-The first command regenerates the research README. The second validates course data, research references, synthetic continuity cases and README freshness. The site derives its view directly from the ledger without collecting answers or using browser storage. The scheduled review makes repository updates, not the page itself.
+The first command regenerates the research README. The second validates course data, research references, synthetic continuity cases and README freshness. The public study log reads the ledger. Authenticated owner activity also syncs to the private research database. The scheduled review makes repository updates. See the automatic browser evidence section in MEASUREMENT.md.
 
 ## Public and private records
 
@@ -75,3 +75,8 @@ At the end, review all 30 topics, including those still untested. Retain negativ
 ## Measurement audit
 
 Follow [the prospective protocol](MEASUREMENT.md) alongside the ledger. Update audits.json on every closed date before regenerating the handoff. Keep actual numerical results in the private conversation.
+
+
+## Automatic teaching evidence
+
+Open the [live teaching handoff](https://stackuversity.vitalnote-ai.com/learn-30/research/teaching.html) for the complete review period and late evidence. Check the matching server logic against the source course key. Only reference a numbered check explicitly present for that date. Give each new teaching decision a journal entry or reconcile an existing one. Cite journal.md as the public course source. Reference private denominators by date and ID when they remain in the private report. Never invent counts or make someone manually export results. Describe a retrieval failure as unavailable evidence. No teaching suggestion by itself resolves an open test.

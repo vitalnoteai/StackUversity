@@ -1,5 +1,6 @@
 import { type Env, Failure, reject, expired } from "./identity";
 import { access, account, admin, info, session } from "./accounts";
+import { research, teaching } from "./research";
 import { github } from "./github";
 
 async function body(req: Request, max: number) {
@@ -39,6 +40,7 @@ async function routes(request: Request, env: Env) {
     path !== "/api/github/callback"
   )
     return reject(403, "Same-origin requests only.");
+  if (method === "GET" && path === "/api/teaching") return teaching(env);
   if (method === "GET" && path === "/api/session") return info(request, env);
   if (method === "GET" && path === "/api/github/callback")
     return github(request, env, "callback", {});
@@ -46,7 +48,11 @@ async function routes(request: Request, env: Env) {
     return reject(405, "Method not allowed.");
   if (
     method === "GET" &&
-    !["/api/admin/list", "/api/account/sessions"].includes(path)
+    ![
+      "/api/admin/list",
+      "/api/account/sessions",
+      "/api/research/report",
+    ].includes(path)
   )
     return reject(405, "Method not allowed.");
   let data: Record<string, unknown> = {},
@@ -72,7 +78,7 @@ async function routes(request: Request, env: Env) {
   if (
     extra !== undefined ||
     !op ||
-    !["auth", "github", "account", "admin"].includes(section)
+    !["auth", "github", "account", "admin", "research"].includes(section)
   )
     return reject(404, "Endpoint not found.");
   if (section === "auth" && method === "POST")
@@ -81,6 +87,11 @@ async function routes(request: Request, env: Env) {
     return github(req, env, op, data);
   const u = await session(req, env);
   if (!u || req.headers.get("X-Stack-Account") !== u.uid) return expired();
+  if (section === "research") {
+    if (u.id !== 1 || u.role !== "owner")
+      return reject(403, "Owner study only.");
+    return research(req, env, op, data);
+  }
   if (section === "account") return account(req, env, u, op, data);
   if (section === "admin") return admin(req, env, u, op, data);
   return reject(404, "Endpoint not found.");

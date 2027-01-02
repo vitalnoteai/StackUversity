@@ -36,7 +36,9 @@ export async function verify(base, id, tries = 1, local = false) {
         ["js", /javascript/],
         ["css", /text\/css/],
       ]) {
-        const path = html.match(new RegExp('"(\\/assets\\/[a-zA-Z0-9_-]+\\.' + type + ')"'))?.[1];
+        const path = html.match(
+          new RegExp('"(\\/assets\\/[a-zA-Z0-9_-]+\\.' + type + ')"'),
+        )?.[1];
         assert(path, "Missing entry asset " + type);
         const asset = await get(path);
         assert.match(asset.headers.get("content-type") || "", mime);
@@ -65,6 +67,32 @@ export async function verify(base, id, tries = 1, local = false) {
       if (session.activation || !session.configured)
         assert.equal(session.registration, false);
       await get("/api/admin/list", 401);
+      await get("/api/research/report?day=2027-01-01", 401);
+      await get("/api/research/sync", 401, {
+        method: "POST",
+        headers: { Origin: base, "Content-Type": "application/json" },
+        body: '{"events":[]}',
+      });
+      const guidance = await (await get("/api/teaching")).json();
+      assert(Array.isArray(guidance.lessons));
+      assert(
+        guidance.lessons.every(
+          (d) => Object.keys(d).sort().join() === "checks,day,guidance",
+        ),
+      );
+      for (const name of [
+        "index.html",
+        "dispatch/index.html",
+        "final/index.html",
+        "research/index.html",
+        "research/mine.html",
+      ]) {
+        const course = await (await get("/learn-30/" + name)).text();
+        assert(
+          course.includes("/learn-30/sync.js") || course.includes("../sync.js"),
+        );
+      }
+      await get("/learn-30/research/teaching.html");
       await get("/api/account/sessions", 401);
       await get("/api/account/profile", 403, {
         method: "POST",

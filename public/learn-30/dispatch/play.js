@@ -251,6 +251,7 @@ function startRun() {
   if (game?.phase === "done") saveData.history.push(game);
   game = newRun(profile, game, day());
   saveData.active = game;
+  window.studyView?.("start", saveData.history.length + 1);
   save();
   render(true);
 }
@@ -276,6 +277,7 @@ function task() {
       btn(
         "Hint",
         () => {
+          window.studyView?.("hint", q.skill);
           record(game, day()).hint = true;
           save();
           render();
@@ -330,7 +332,18 @@ function task() {
     "Send answer",
     () => {
       if (selected == null || !picks.isConnected) return;
+      const before = activeRecord()?.tries.length || 0;
       submit(game, bank, selected, day());
+      const last = activeRecord();
+      if (last && last.tries.length > before)
+        window.studyEvent?.({
+          kind: "dispatch",
+          run: saveData.history.length + 1,
+          item: id,
+          attempt: last.tries.length,
+          choice: selected,
+          hint: !!last.hint,
+        });
       selected = undefined;
       save();
       render();
@@ -456,7 +469,7 @@ function summary() {
     box.append(p("Worth another round: " + names(revisit) + ".", "risk"));
   const rows = game.records.filter((t) => t.tries.length);
   if (rows.length) {
-    const copy = btn("Copy results for chat", async () => {
+    const copy = btn("Copy results", async () => {
       const text = [
         "StackUversity · Day 01 · Night Shift · " + day(),
         ...(profile.checked
@@ -513,7 +526,7 @@ function summary() {
       ].join("\n");
       try {
         await navigator.clipboard.writeText(text);
-        copy.textContent = "Copied · paste into chat";
+        copy.textContent = "Results copied";
       } catch {
         let area = box.querySelector("textarea");
         if (!area) {
@@ -563,6 +576,7 @@ function summary() {
   return box;
 }
 function scoreboard() {
+  window.studyView?.("dispatch-report");
   const body = $("#logbody");
   body.replaceChildren();
   if (game) body.append(el("h3", "Current shift"), summary());
@@ -596,6 +610,10 @@ function scoreboard() {
   log.scrollTop = 0;
 }
 function render(reset = false) {
+  window.studyView?.(
+    "dispatch-" + (game?.phase || "welcome"),
+    game ? game.level + 1 : 0,
+  );
   if (reset) selected = undefined;
   stage.replaceChildren();
   status();

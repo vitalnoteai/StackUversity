@@ -1,0 +1,32 @@
+#study-sync {
+  display: flex;
+  max-width: 700px;
+  margin: 8px auto 0;
+  width: calc(100% - 32px);
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  font:
+    550 0.82rem/1.35 system-ui,
+    sans-serif;
+  color: #d0d2d9;
+  align-items: center;
+}
+#study-sync [hidden] {
+  display: none !important;
+}
+#study-sync span {
+  margin-right: auto;
+}
+#study-sync a,
+#study-sync button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font: inherit;
+  color: #c6ff00;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

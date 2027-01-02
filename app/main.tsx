@@ -328,6 +328,13 @@ function Campus() {
       document.removeEventListener("visibilitychange", onReturn);
     };
   }, []);
+  useEffect(() => {
+    if (
+      session?.user?.owner &&
+      new URLSearchParams(location.search).get("practice") === "1"
+    )
+      location.replace("/learn-30/index.html");
+  }, [session?.user?.uid]);
   if (failure || !session) return <Screen failure={failure} />;
   const u = session.user;
   return (
@@ -364,6 +371,17 @@ function Campus() {
                   {u.owner ? "Owner" : "Student"} · Account #{u.id}
                 </div>
                 <h1>Welcome, {u.name.split(" ")[0]}</h1>
+                {u.owner && (
+                  <div className="cta">
+                    <button
+                      className="primary"
+                      onClick={() => location.assign("/learn-30/index.html")}
+                    >
+                      Continue Python →
+                    </button>
+                    <a href="/learn-30/research/mine.html">My research</a>
+                  </div>
+                )}
                 <div className="cta">
                   <button className="primary" onClick={() => open("profile")}>
                     <UserRound size={18} /> Manage account

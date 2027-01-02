@@ -109,6 +109,16 @@ const mf = new Miniflare(
           GH_CLIENT_ID: "mock",
           GH_CLIENT_SECRET: "mock",
         },
+        serviceBindings: {
+          ASSETS: async (req) => {
+            const path = new URL(req.url).pathname;
+            assert.match(
+              path,
+              /^\/learn-30\/days\/(01|02)\/(trace|quiz)\.json$/,
+            );
+            return new Response(readFileSync("public" + path));
+          },
+        },
         outboundService: mock,
       },
     ],
@@ -252,6 +262,127 @@ try {
   const second = await verify(b, student);
   assert.equal(second.id, 2);
   assert.equal(second.owner, false);
+  {
+    const report = "research/report?day=2027-01-01";
+    const sync = "research/sync";
+    await call(anonymous, report, undefined, 401);
+    await call(anonymous, sync, { events: [] }, 401);
+    await call(b, report, undefined, 403);
+    await call(b, sync, { events: [] }, 403);
+    await call(a, sync, { events: [] }, 401, { "X-Stack-Account": "wrong" });
+    await call(a, sync, { events: [] }, 403, { origin: "https://other.test" });
+    await call(a, sync, { events: [] }, 400);
+    assert.deepEqual((await call(anonymous, "teaching")).lessons, []);
+    const event = (kind, fields) => ({
+      kind,
+      lesson: 1,
+      revision: 1,
+      attempt: 1,
+      item: 1,
+      id: crypto.randomUUID(),
+      imported: false,
+      date: "2027-01-01",
+      time: Date.parse("2027-01-01T15:00:00Z"),
+      ...fields,
+    });
+    const events = [
+      event("view", { page: "lesson", index: 0 }),
+      event("quiz", { choice: 2, hint: false, correct: true }),
+      event("quiz", { choice: 0, hint: true, attempt: 2 }),
+      event("final", { choice: 1, unsure: true }),
+      event("follow", { choice: 2 }),
+      event("dispatch", { choice: 3, run: 1, item: "1-0", hint: true }),
+      event("trace", { value: "27" }),
+      event("trace", { item: 2, imported: true, legacyMark: true }),
+    ];
+    await call(
+      a,
+      sync,
+      { events: [events[0], event("quiz", { choice: 9, hint: false })] },
+      400,
+    );
+    await call(
+      a,
+      sync,
+      { events: [event("view", { page: "admin", index: 0 })] },
+      400,
+    );
+    await call(
+      a,
+      sync,
+      {
+        events: [
+          event("view", { page: "trace", index: 0, date: "2027-01-31" }),
+        ],
+      },
+      400,
+    );
+    assert.equal((await call(a, report)).rows.length, 0);
+    assert.deepEqual(
+      (await call(a, sync, { events })).accepted,
+      events.map((e) => e.id),
+    );
+    await call(a, sync, { events });
+    const result = await call(a, report);
+    assert.equal(result.rows.length, 8);
+    assert.deepEqual(
+      result.rows.map((r) => r.correct),
+      [undefined, false, true, true, true, false, true, undefined],
+    );
+    assert.equal(result.analysis.totals["Retry or repeat"].n, 1);
+    assert.equal(
+      (await call(a, report + "&after=" + result.rows[5].seq)).rows.length,
+      2,
+    );
+    const pair = event("pair", {
+      lesson: 2,
+      item: "D01-Q01",
+      support: "solo",
+      preview: false,
+      confidence: "0",
+      fresh: "new",
+      values: [
+        ["20", "5", "0", "Clear"],
+        ["21", "5", "1", "Hold"],
+      ],
+    });
+    // A deterministic fixture. The local simulator can be running before the study opens.
+    await call(a, sync, { events: [pair] });
+    const pairs = await call(a, report);
+    assert.equal(pairs.analysis.brier, 1);
+    assert.deepEqual(pairs.analysis.checks, [16, 22]);
+    const nextDate = {
+      date: "2027-01-02",
+      time: Date.parse("2027-01-02T06:00:01Z"),
+    };
+    if (Date.now() > nextDate.time) {
+      await call(a, sync, {
+        events: [{ ...pair, id: crypto.randomUUID(), ...nextDate }],
+      });
+      const another = await call(a, "research/report?day=2027-01-02");
+      assert.equal(another.analysis.brier, null);
+      assert.equal(another.analysis.totals["Retry or repeat"].n, 1);
+    }
+    assert.equal(pairs.analysis.totals["First run · all fields"].correct, 1);
+    assert.equal(pairs.rows.at(-1).confidence, "0");
+    const tips = await call(anonymous, "teaching");
+    if (Date.now() > nextDate.time) {
+      assert.equal(tips.lessons[0].day, "2027-01-01");
+      assert.deepEqual(tips.lessons[0].checks, [16, 22]);
+    }
+    assert.doesNotMatch(
+      JSON.stringify(tips),
+      /confidence|unsure|choice|Clear|Hold|"uid"|owner@|match|device|correct|received|submitted|legacyMark/,
+    );
+    assert(
+      tips.lessons.every(
+        (x) => Object.keys(x).sort().join() === "checks,day,guidance",
+      ),
+    );
+    console.log(
+      "PASS private research capture, keys, graded submissions, retries, deduplication, ownership and public projection",
+    );
+  }
   await call(b, "admin/list", undefined, 403);
   await call(b, "admin/registration", { open: false, password: pw }, 403);
   await call(b, "account/profile", {
@@ -266,7 +397,9 @@ try {
   await login(c, student);
   assert.equal((await call(a, "admin/list?q=Sam")).users[0].id, second.id);
   assert.equal((await call(a, "admin/list?q=unmatched")).users.length, 0);
-  await call(c, "account/sessions", undefined, 401, { "X-Stack-Account": a.uid });
+  await call(c, "account/sessions", undefined, 401, {
+    "X-Stack-Account": a.uid,
+  });
   assert.equal((await call(b, "account/sessions")).sessions.length, 2);
   await db.prepare("UPDATE sessions SET checked=1").run();
   assert.equal((await call(c, "session")).user.uid, b.uid);

@@ -219,6 +219,7 @@ function studyPage(course, { days, topics }, audit) {
     }
   }
   function select(day, navigate = false) {
+    window.studyView?.("study", day.day);
     handoff(day);
     for (const [i, b] of [...calendar.children].entries()) {
       b.setAttribute("aria-pressed", String(days[i] === day));
@@ -300,6 +301,9 @@ function studyPage(course, { days, topics }, audit) {
     const row = el("details"),
       head = el("summary");
     row.id = "topic-" + pad(topic.id);
+    row.addEventListener("toggle", () => {
+      if (row.open) window.studyView?.("topic", topic.id);
+    });
     head.append(
       el(
         "span",

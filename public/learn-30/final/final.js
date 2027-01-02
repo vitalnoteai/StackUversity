@@ -110,6 +110,7 @@ function save() {
   }
 }
 function show(name) {
+  window.studyView?.("final-" + name, state.at + 1);
   view = name;
   review.hidden = view === "results";
   review.textContent = view === "grid" ? "Back to test" : "Review";
@@ -187,6 +188,12 @@ function followPanel(q, card, inReview) {
       )
         return;
       save();
+      window.studyEvent?.({
+        kind: "follow",
+        item: i + 1,
+        attempt: 1,
+        choice: draft,
+      });
       const updated = feedback(q, inReview);
       card.replaceWith(updated);
       updated.querySelector(".extra").open = true;
@@ -351,6 +358,13 @@ function question(at, justGraded = false) {
       )
         return;
       save();
+      window.studyEvent?.({
+        kind: "final",
+        item: at + 1,
+        attempt: 1,
+        choice: state.picks[at],
+        unsure: state.flags[at],
+      });
       question(at, true);
     },
     "primary submit",
@@ -409,6 +423,7 @@ function question(at, justGraded = false) {
     box.checked = state.flags[at];
     box.addEventListener("change", () => {
       if (refresh() || state.checked[at]) return;
+      window.studyView?.("flag", at + 1);
       state.flags[at] = box.checked;
       save();
     });
@@ -504,12 +519,12 @@ function grid() {
 }
 function copyButton() {
   const b = button(
-    "Copy results for chat",
+    "Copy results",
     async () => {
       const text = report(items, state);
       try {
         await navigator.clipboard.writeText(text);
-        b.textContent = "Copied · paste into chat";
+        b.textContent = "Results copied";
       } catch {
         let area = document.getElementById("copyarea");
         if (!area) {
@@ -621,7 +636,7 @@ function results() {
     el(
       "p",
       "small",
-      "Paste your results into chat to plan Day 2. Your answers stay in this browser until you share them.",
+      "Owner research sync is automatic. Copying your results is optional.",
     ),
     el("h3", "", "Day 1 skill levels"),
     ladder,

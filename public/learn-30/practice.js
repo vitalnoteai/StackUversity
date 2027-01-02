@@ -166,7 +166,28 @@
       button("Try again", () => location.reload(), "primary"),
     );
   }
+  function study(kind, item, attempt, data) {
+    window.studyEvent?.({
+      kind,
+      item,
+      attempt,
+      ...data,
+      lesson: day,
+      revision: calendar.days[day - 1].revision,
+    });
+  }
+  function visit(page, index = 0) {
+    window.studyView?.(page, index, day, calendar.days[day - 1].revision);
+  }
   function go(section, focus = true) {
+    visit(
+      section,
+      section === "trace"
+        ? state.traceAt + 1
+        : section === "quiz"
+          ? (current() ?? -1) + 1
+          : 0,
+    );
     view = section;
     if (trace.pairs && (view === "lesson" || view === "trace")) {
       state.pairs ??= {};
@@ -398,6 +419,7 @@
         }),
         preview: !!rec.preview,
       };
+      study("pair", pair.id, retry ? 2 : 1, item);
       if (retry) rec.retry = item;
       else rec.first = item;
       delete rec.draft;
@@ -510,6 +532,10 @@
           ok: selected === q.answer,
           term: q.term,
         });
+        study("quiz", i + 1, state.answers[i].length, {
+          choice: selected,
+          hint: r.hint,
+        });
         r.checked = true;
         save();
         quizViewRefresh();
@@ -553,6 +579,7 @@
           button(
             "Show hint",
             () => {
+              visit("hint", i + 1);
               r.hint = true;
               save();
               quizViewRefresh();
@@ -653,7 +680,9 @@
         () => {
           if (state.traceChecked || !field.value.trim()) return;
           state.draft = field.value;
+          study("trace", at + 1, 1, { value: field.value.trim() });
           state.trace.push({
+            value: field.value.trim(),
             ok: field.value.trim() === step.answer,
             date: stamp(),
           });
@@ -940,11 +969,11 @@
     );
     if (n || t.length || pairReport().length) {
       screen.append(
-        heading("Bring results to this chat"),
+        heading("Optional backup"),
         one(
           "p",
           "small",
-          "Copy your results and paste them into your StackUversity conversation to tailor the next lesson. This page only saves to this browser.",
+          "Owner research sync runs automatically. Check the status at the top. You can also keep a copy of your results.",
         ),
       );
       const copy = button(
@@ -953,7 +982,7 @@
           const content = report();
           try {
             await navigator.clipboard.writeText(content);
-            copy.textContent = "Copied · paste into chat";
+            copy.textContent = "Results copied";
           } catch {
             let area = find("#copyarea");
             if (!area) {
@@ -1149,6 +1178,12 @@
       if (v === "## Curriculum design note") break;
       if (v === "<details>") {
         host = one("details");
+        const checkpoint = host;
+        const checkpointId = root.querySelectorAll("details").length + 1;
+        checkpoint.addEventListener("toggle", () => {
+          if (checkpoint.open && checkpoint.isConnected)
+            visit("checkpoint", checkpointId);
+        });
         root.append(host);
         continue;
       }
