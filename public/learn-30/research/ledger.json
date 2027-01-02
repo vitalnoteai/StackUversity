@@ -7,7 +7,10 @@
     "events": [
       {
         "id": "D01-E01",
-        "categories": [3, 16],
+        "categories": [
+          3,
+          16
+        ],
         "kind": "observation",
         "finding": "Using an opening count can explain several later answers at once. The lesson now isolates reassignment before division.",
         "source": "journal.md",
@@ -15,7 +18,12 @@
       },
       {
         "id": "D01-E02",
-        "categories": [7, 10, 23, 27],
+        "categories": [
+          7,
+          10,
+          23,
+          27
+        ],
         "kind": "observation",
         "finding": "The requirement for immediate feedback prompted the switch from end-only grading to feedback after each submission. The quiz keeps first answers separate from optional practice.",
         "source": "journal.md",
@@ -23,7 +31,9 @@
       },
       {
         "id": "D01-E03",
-        "categories": [12],
+        "categories": [
+          12
+        ],
         "kind": "observation",
         "finding": "A quiz display issue prompted a browser-based practice route with a copyable response record. Delivery issues are tracked separately from Python errors.",
         "source": "journal.md",
@@ -31,7 +41,10 @@
       },
       {
         "id": "D01-E04",
-        "categories": [3, 16],
+        "categories": [
+          3,
+          16
+        ],
         "kind": "observation",
         "finding": "A correct remainder can coexist with an incorrect or unknown whole share. Preserve the two fields separately and check the input count before interpreting either operation.",
         "source": "journal.md",
@@ -39,7 +52,11 @@
       },
       {
         "id": "D01-E05",
-        "categories": [2, 20, 24],
+        "categories": [
+          2,
+          20,
+          24
+        ],
         "kind": "observation",
         "finding": "The combined trace required conversion, updating a count, division and branching before the full sequence was established. After a worked contrast, shorter traces showed how a new assignment differs from reassignment.",
         "source": "journal.md",
@@ -47,7 +64,9 @@
       },
       {
         "id": "D01-E06",
-        "categories": [4],
+        "categories": [
+          4
+        ],
         "kind": "observation",
         "finding": "Recomputing the early output keys supported the original grading of the isolated and targeted examples. Check each printed line before interpreting a partially correct prediction.",
         "source": "journal.md",
@@ -57,19 +76,60 @@
     "open": [
       {
         "id": "D01-Q01",
-        "categories": [3, 13, 16],
+        "categories": [
+          3,
+          13,
+          16
+        ],
         "question": "Can the current count be identified before the workload is divided?",
         "test": "Use two unseen packet-routing problems with four reviewers. In one, the original and revised counts have the same remainder. In the other, they differ. Ask for the count, whole share, remainder and branch before any hints.",
         "criterion": "Resolve when both fresh traces identify the current count, whole share, remainder and branch before feedback. If the count is wrong, supply only that count and test division separately. Record any coaching."
       },
       {
         "id": "D01-Q02",
-        "categories": [20, 25],
+        "categories": [
+          20,
+          25
+        ],
         "question": "Does conversion change the original text when a new name holds the result?",
         "test": "Show a new label with a leading zero. Ask for the text label and a separate numeric total, then change only the assignment target.",
         "criterion": "Resolve when both versions have the correct outputs and the changed name is identified without help. A partial match keeps the question open."
       }
     ],
+    "close": [],
+    "next": "D01-Q01"
+  },
+  {
+    "day": 2,
+    "date": "2027-01-02",
+    "state": "in-progress",
+    "summary": "The opening probes and keys remain fixed. The playable shift follows both predictions. Review the active count and assignment target separately when eligible responses are available.",
+    "events": [
+      {
+        "id": "D02-E01",
+        "categories": [
+          2,
+          4
+        ],
+        "kind": "observation",
+        "finding": "The prerequisite map and an independent check of the first packet explanation and key support keeping the two-run opening intact.",
+        "source": "journal.md",
+        "limit": "Material coverage and key verification cannot establish prior exposure, an independent answer or later retention."
+      },
+      {
+        "id": "D02-E02",
+        "categories": [
+          10,
+          12,
+          29
+        ],
+        "kind": "observation",
+        "finding": "The prediction form now admits a fractional guess as a submitted value. The guided split and final grading retain their original keys.",
+        "source": "journal.md",
+        "limit": "A change to the form supplies no evidence about how often learners made this error or whether the change improved learning."
+      }
+    ],
+    "open": [],
     "close": [],
     "next": "D01-Q01"
   }

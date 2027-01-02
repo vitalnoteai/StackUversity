@@ -23,6 +23,8 @@
   old.hidden = true;
   const userLink = node("a", "Sign in");
   userLink.href = "/?practice=1";
+  if (location.search && new URLSearchParams(location.search).get("day") === "2")
+    userLink.href += "&day=2";
   const retry = node("button", "Retry");
   retry.type = "button";
   retry.hidden = true;
@@ -91,6 +93,8 @@
     );
   }
   function key(e, source = device) {
+    if (e.kind === "view" && e.page === "feedback" && e.entry)
+      return "reply_" + e.entry;
     // Same logical item in a saved run always uses the same identity on retry or import.
     return [
       source,
@@ -126,6 +130,9 @@
         e.legacyMark === row.legacyMark
       );
     if (typeof row.correct !== "boolean") return false;
+    if (e.kind === "shift")
+      return e.hint === row.hint && e.choice === row.choice && e.value === row.value &&
+        typeof row.response === "string" && typeof row.prompt === "string";
     if (e.kind === "trace") return e.value === row.value;
     if (e.kind === "pair")
       return (
@@ -213,7 +220,7 @@
   }
   function push(e) {
     const id =
-      e.kind !== "view"
+      e.kind !== "view" || (e.page === "feedback" && e.entry)
         ? key(e)
         : e.page === "prediction"
           ? [device, "prediction", crypto.randomUUID()].join("_")
@@ -320,6 +327,15 @@
             ),
           );
           if (scan) continue;
+          if (base.lesson === 2 && base.revision === 1) {
+            for (const r of s.coach || [])
+              put(k, { ...base, kind: "view", page: "feedback",
+                entry: r.entry, index: r.index }, r.date);
+            for (const [i, tries] of (s.shift?.tries || []).entries())
+              for (const [j, t] of tries.entries())
+                put(k, { ...base, kind: "shift", item: i + 1,
+                  attempt: j + 1, choice: t.choice, value: t.value, hint: t.hint }, t.date);
+          }
           for (const [item, p] of Object.entries(s.pairs || {}))
             for (const [j, r] of [p.first, p.retry].entries())
               if (r)
@@ -401,7 +417,7 @@
       !confirm(
         "Include " +
           rows.length +
-          " earlier submissions from this browser in your private study? Only continue if all these submissions are yours.",
+          " earlier answers and lesson records from this browser in your private study? Only continue if all these records are yours.",
       )
     )
       return;
@@ -487,7 +503,7 @@
               : local
                 ? (verify ? summary + " · " : "") +
                   local +
-                  " earlier submissions on this device only" +
+                  " earlier records on this device only" +
                   (verify
                     ? ""
                     : " · " + summary.replace("Research synced · ", ""))
@@ -570,7 +586,7 @@
           }
           if (events.some((e) => e.kind !== "view")) totals = null;
           for (const e of events)
-            if (e.kind !== "view") set(family() + "ack." + e.id, "1");
+            if (e.kind !== "view" || e.entry) set(family() + "ack." + e.id, "1");
         }
         for (const k of batch) {
           memory.delete(k);

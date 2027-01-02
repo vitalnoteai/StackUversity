@@ -67,6 +67,21 @@
     selected,
     inMemory = false;
   let activeLoad = 0;
+  let game;
+  const ctx = () => ({screen, state, one, heading, code, button, save, go, study, coach, stamp});
+  function coach(index) {
+    if (day !== 2) return;
+    const entry = { index, entry: crypto.randomUUID(), date: stamp(), time: Date.now() };
+    (state.coach ??= []).push(entry);
+    save();
+    study("view", undefined, undefined, {page:"feedback", index, entry:entry.entry});
+  }
+  const pendingPair = () => trace.pairs?.some(p => !state.pairs?.[p.id]?.done);
+  function shiftView() {
+    if (!state.started && !state.shift && !Object.values(state.pairs || {}).some(p=>p.first || p.draft))
+      return game.start(ctx());
+    if (!pairView()) game.play(ctx());
+  }
   const memory = new Map();
   function storageError() {
     inMemory = true;
@@ -124,7 +139,7 @@
   }
   const keyFor = (d) =>
     "stackuversity.practice30." + d.date + ".v" + d.revision;
-  async function openDay(n, section = "quiz") {
+  async function openDay(n, section) {
     const token = ++activeLoad;
     const d = calendar.days[n - 1];
     if (!d || d.status !== "ready") return;
@@ -134,9 +149,10 @@
       request(dir + "quiz.json"),
       request(dir + "lesson.md", true),
       request(dir + "trace.json"),
+      n === 2 ? import("./days/02/shift.mjs") : null,
     ]);
     if (token !== activeLoad) return;
-    [bank, lesson, trace] = data;
+    [bank, lesson, trace, game] = data;
     day = n;
     key = keyFor(d);
     state = read(key) || {
@@ -153,7 +169,11 @@
     if (n === 1) find(".banner").append(finalLink());
     document.title = d.title + " · StackUversity";
     find("#calendar").textContent = "Day " + n + " of 30";
-    go(section, false);
+    document.body.classList.toggle("day-two", n === 2);
+    find("nav .play-link").hidden = n === 2;
+    find('nav [data-view="shift"]').hidden = n !== 2;
+    if (n !== 2 && section === "shift") section = "quiz";
+    go(section || (n === 2 ? state.lastView || "shift" : "quiz"), false);
   }
   function failure() {
     screen.replaceChildren(
@@ -180,8 +200,13 @@
     window.studyView?.(page, index, day, calendar.days[day - 1].revision);
   }
   function go(section, focus = true) {
+    if (day === 2 && section === "quiz" && pendingPair()) section = "shift";
+    if (day === 2 && ["shift","quiz","trace"].includes(section)) {
+      state.lastView = section;
+      save();
+    }
     visit(
-      section,
+      section === "shift" ? "start" : section,
       section === "trace"
         ? state.traceAt + 1
         : section === "quiz"
@@ -189,6 +214,7 @@
           : 0,
     );
     view = section;
+    find('nav [data-view="quiz"]').disabled = day === 2 && !!pendingPair();
     if (trace.pairs && (view === "lesson" || view === "trace")) {
       state.pairs ??= {};
       for (const p of trace.pairs) {
@@ -202,6 +228,7 @@
       b.setAttribute("aria-pressed", String(b.dataset.view === view));
     screen.replaceChildren();
     ({
+      shift: shiftView,
       quiz: quizView,
       lesson: lessonView,
       trace: traceView,
@@ -226,7 +253,11 @@
     for (const [i, c] of pair.cases.entries()) {
       const original = record.first.values[i];
       const coached = record.retry?.values[i];
-      tile.append(one("strong", "", "Run " + letters[i]), code(c.code));
+      if (day === 2) {
+        const example=one("details");
+        example.append(one("summary","","Run "+letters[i]+" · Review code"),code(c.code));
+        tile.append(example);
+      } else tile.append(one("strong", "", "Run " + letters[i]), code(c.code));
       for (const [j, expected] of c.answer.entries()) {
         const value = original[j],
           ok = value === expected;
@@ -275,28 +306,42 @@
           (index + 1) +
           " of " +
           pairs.length +
-          " · Before multiple choice",
+          (day === 2 ? " · No timer" : " · Before multiple choice"),
       ),
       heading(pair.title),
     );
     if (rec.first && !retry) {
+      coach(101 + index);
+      if(day === 2) {
+        const misses=pair.cases.flatMap((c,i)=>c.answer.flatMap((v,j)=>
+          rec.first.values[i][j]===v ? [] : ["Run "+letters[i]+" · "+pair.fields[j]+" · "+c.why[j]]));
+        const first=one("div","note"+(misses.length?" missed":""));
+        first.append(one("h3","",misses.length ? "First difference" : "Both runs matched"),
+          one("p","",misses[0] || (index===0 ? "You tracked the updated count, the split and the final decision." : "You followed the result into the correct field in both runs.")));
+        screen.append(first);
+      }
       screen.append(
         pairResults(pair, rec),
         button(
           index + 1 === pairs.length
-            ? "Start multiple choice →"
-            : "Next prediction →",
+            ? (day === 2 ? "Open the intake desk" : "Start multiple choice →")
+            : "Next prediction",
           () => {
             rec.done = true;
             save();
-            go("quiz");
+            go(day === 2 ? "shift" : "quiz");
           },
           "primary",
         ),
       );
+      if (day===2) {
+        const advance = screen.lastElementChild;
+        screen.insertBefore(advance,advance.previousElementSibling);
+      }
       return true;
     }
     const form = one("form", "trace");
+    if (retry && day === 2) coach(110 + Number(needsCount(0)) + 2*Number(needsCount(1)));
     form.append(
       one(
         "p",
@@ -309,10 +354,14 @@
     const values = (rec.draft ??= pair.cases.map((c) =>
       c.answer.map(() => null),
     ));
+    const steps = [];
     for (const [i, c] of pair.cases.entries()) {
       if (retry && !needsCount(i)) continue;
       const name = "Run " + letters[i];
-      form.append(
+      const group=one("div","prediction-step");
+      steps.push(group);
+      form.append(group);
+      group.append(
         one("h3", "", name),
         code(
           retry
@@ -343,10 +392,13 @@
         field.spellcheck = false;
         field.required = true;
         field.maxLength = 16;
-        field.pattern = "[A-Za-z0-9_?]+";
+        field.pattern = "[A-Za-z0-9_?]+|-?[0-9]+(?:[.][0-9]+)?";
         field.title =
           "Enter one value without spaces or quotes, or ? if unsure.";
         field.value = values[i][j] ?? "";
+        field.addEventListener("focus",()=>setTimeout(()=>{
+          if(document.activeElement===field) field.scrollIntoView({block:"center"});
+        },270));
         field.addEventListener(choice ? "change" : "input", () => {
           values[i][j] = field.value;
           save();
@@ -354,8 +406,9 @@
         wrap.append(field);
         grid.append(wrap);
       }
-      form.append(grid);
+      group.append(grid);
     }
+    const review = one("div","prediction-step");
     if (!retry) {
       const help = one("select");
       help.required = true;
@@ -375,7 +428,7 @@
       });
       const wrap = one("label", "", "How did you predict these outputs?");
       wrap.append(help);
-      form.append(wrap);
+      review.append(wrap);
       for (const [name, question, options] of [
         [
           "fresh",
@@ -405,7 +458,7 @@
           save();
         });
         label.append(select);
-        form.append(label);
+        review.append(label);
       }
     }
     const submit = one(
@@ -414,7 +467,36 @@
       retry ? "Check guided split" : "Check both runs",
     );
     submit.type = "submit";
-    form.append(submit);
+    form.append(review);
+    review.append(submit);
+    if (day === 2 && steps.length > 1) {
+      const page = Math.min(rec.page || 0,steps.length-1);
+      const nextRun = button("Keep Run A and open B",()=>{
+        for (const field of steps[0].querySelectorAll("input,select")) {
+          if (!field.reportValidity()) return;
+        }
+        rec.page=1;save();go("shift");
+      },"primary");
+      steps[0].append(nextRun);
+      const back = button("Edit Run A",()=>{rec.page=0;save();go("shift");},"ghost");
+      steps[1].append(back);
+      steps[0].hidden = page !== 0;
+      steps[1].hidden = review.hidden = page !== 1;
+      if(page === 1) {
+        const recap=one("p","small","Your Run A · "+values[0].join("  /  "));
+        steps[1].prepend(recap);
+      }
+      form.addEventListener("keydown",e=>{
+        if(e.key==="Enter" && e.target.tagName==="INPUT") {
+          e.preventDefault();
+          const fields=[...steps[page].querySelectorAll("input,select")];
+          const next=fields[fields.indexOf(e.target)+1];
+          if(next) next.focus();
+          else if(!page) nextRun.click();
+          else review.querySelector("select,button")?.focus();
+        }
+      });
+    }
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!screen.contains(form)) return;
@@ -432,6 +514,7 @@
       if (retry) rec.retry = item;
       else rec.first = item;
       delete rec.draft;
+      delete rec.page;
       save();
       go("quiz");
     });
@@ -548,6 +631,7 @@
         r.checked = true;
         save();
         quizViewRefresh();
+        coach(300 + 4*i + selected);
       },
       "primary",
     );
@@ -592,6 +676,7 @@
               r.hint = true;
               save();
               quizViewRefresh();
+              coach(201 + i);
             },
             "ghost",
           ),
@@ -698,6 +783,7 @@
           state.traceChecked = true;
           save();
           go("trace", false);
+          coach(401 + at);
         },
         "primary",
       );
@@ -754,6 +840,8 @@
       data.join(", ") || "Quiz pending.",
       ...pairReport(),
       "Trace steps (+ correct, - missed): " + (steps.join(", ") || "pending"),
+      ...(day === 2 ? ["Trace inputs · "+state.trace.map(t=>t.value??"unknown").join(" / "),
+        game.logText(state,bank,trace)] : []),
     ].join("\n");
   }
   function activity() {
@@ -762,6 +850,7 @@
       if (!byDate.has(date))
         byDate.set(date, {
           predictions: 0,
+          calls: 0,
           guided: 0,
           attempts: 0,
           first: 0,
@@ -782,6 +871,7 @@
       if (d.status !== "ready") continue;
       const history = read(keyFor(d));
       if (!history) continue;
+      for(const t of (history.shift?.tries || []).flat()) entry(t.date).calls++;
       for (const rec of Object.values(history.pairs || {})) {
         if (rec.first) entry(rec.first.date).predictions++;
         if (rec.retry) entry(rec.retry.date).guided++;
@@ -867,6 +957,7 @@
       stats.append(box);
     }
     screen.append(stats);
+    if(day === 2) game.summary(ctx());
     if (day === 1) {
       screen.append(finalLink());
       const gameLink = one("a", "positive", "Play Night Shift →");
@@ -902,7 +993,7 @@
           "p",
           "",
           trace.pairs
-            ? "Use Quiz to finish the paired predictions and multiple choice. Use Trace for guided practice."
+            ? (day === 2 ? "Start with both predictions in Shift. Quiz opens after you have reviewed the second pair. Trace offers guided practice." : "Use Quiz to finish the paired predictions and multiple choice. Use Trace for guided practice.")
             : "Start with the terminology quiz. Then predict what a short program prints.",
         ),
       );
@@ -976,7 +1067,7 @@
         "ghost",
       ),
     );
-    if (n || t.length || pairReport().length) {
+    if (n || t.length || pairReport().length || state.coach?.length) {
       screen.append(
         heading("Optional backup"),
         one(
@@ -1025,7 +1116,7 @@
             "",
             date +
               " · " +
-              (h.attempts +
+              (h.calls + h.attempts +
                 h.steps +
                 h.plays +
                 h.finalPicks +
@@ -1061,6 +1152,7 @@
                 ".",
             ),
           );
+        if (h.calls) item.append(one("p","","Intake desk · "+h.calls+" attempts."));
         if (h.finalPicks || h.followUps || h.finalScore != null)
           item.append(
             one(
@@ -1239,7 +1331,7 @@
     }
     screen.append(
       root,
-      button("Return to quiz", () => go("quiz"), "primary"),
+      button(day === 2 ? "Return to shift" : "Return to quiz", () => go(day === 2 ? "shift" : "quiz"), "primary"),
     );
   }
   function pickDay() {
@@ -1282,7 +1374,7 @@
     const name = params.get("view");
     await openDay(
       n,
-      ["quiz", "lesson", "trace", "record"].includes(name) ? name : "quiz",
+      ["quiz", "lesson", "trace", "record", "shift"].includes(name) ? name : undefined,
     );
     find("#calendar").addEventListener("click", pickDay);
     find("#close").addEventListener("click", () => find("#days").close());

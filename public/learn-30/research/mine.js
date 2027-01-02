@@ -185,6 +185,7 @@ async function refresh() {
     for (const r of rows.slice().reverse()) {
       const item = el("details");
       const name =
+        r.kind === "view" && r.response ? "Course feedback · " + r.index :
         r.kind === "view"
           ? "Opened · " + r.page
           : r.kind +
@@ -224,7 +225,7 @@ async function refresh() {
             : (r.value ?? "Unavailable");
         item.append(
           el("p", r.topic + " · Attempt " + r.attempt),
-          el("p", "Submitted · " + answer),
+          el("p", "Submitted · " + answer + (r.selected ? " · " + r.selected : "")),
         );
         const labels = [
           r.hint ? "Hint" : null,
@@ -249,6 +250,10 @@ async function refresh() {
                   .join(" / "),
             ),
           );
+      }
+      if (r.prompt && r.response) {
+        item.append(el("h3", "Prompt"), el("pre", r.prompt, "exchange"),
+          el("h3", "Course reply"), el("pre", r.response, "exchange"));
       }
       area.append(item);
     }

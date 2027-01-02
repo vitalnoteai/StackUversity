@@ -356,7 +356,8 @@ function Campus() {
       session?.user?.owner &&
       new URLSearchParams(location.search).get("practice") === "1"
     )
-      location.replace("/learn-30/index.html");
+      location.replace(new URLSearchParams(location.search).get("day") === "2"
+        ? "/learn-30/index.html?day=2" : "/learn-30/index.html");
   }, [session?.user?.uid]);
   if (failure || !session) return <Screen failure={failure} />;
   const u = session.user;

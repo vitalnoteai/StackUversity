@@ -6,9 +6,9 @@ This public log follows the teaching decisions and the evidence behind them. A c
 
 ## Next session
 
-**Day 01 · 2027-01-01 · reviewed**
+**Day 02 · 2027-01-02 · in-progress**
 
-Short traces after a worked example distinguished separate names from reassignment. Day 2 is prepared to check which count feeds division and which name receives a converted value. Remainder and quotient evidence are now recorded separately. The review also distinguishes practice after coaching from the first attempt at a combined task. Both tests remain open.
+The opening probes and keys remain fixed. The playable shift follows both predictions. Review the active count and assignment target separately when eligible responses are available.
 
 **D01-Q01 · Can the current count be identified before the workload is divided?**
 
@@ -22,7 +22,7 @@ Resolve when both fresh traces identify the current count, whole share, remainde
 
 [Design and decision rules](MEASUREMENT.md) · [Public audit](audits.json) · [Measures](plan.json)
 
-11/30 topics have related records. 0/30 have a verified measurement reference. 0/30 have measurements on multiple dates. 0 unique measurement events.
+12/30 topics have related records. 0/30 have a verified measurement reference. 0/30 have measurements on multiple dates. 0 unique measurement events.
 
 Day 02 · 01, 02, 04, 12, 22, 03, 13, 16, 20, 25
 
@@ -46,6 +46,7 @@ Questions stay open across dates until a later entry links to evidence.
 | Day | Review | Findings | Pending | Next priority |
 | --- | --- | --- | --- | --- |
 | [Day 01](#day-01) | reviewed | 6 | 2 | D01-Q01 |
+| [Day 02](#day-02) | in-progress | 2 | 2 | D01-Q01 |
 
 ## The 30 research questions
 
@@ -56,9 +57,9 @@ Items can cite the same observation. Counts show linked records, not independent
 | ID | Investigation | Evidence to collect | Records | Measured days | Open |
 | --- | --- | --- | --- | --- | --- |
 | 01 | Can the tutor predict my next mistake? | Compare predictions made before a response with the eventual outcome and the specific error, when recorded. | 0 | None | 0 |
-| 02 | What did the AI assume I knew? | Identify required steps taught, independently demonstrated, supported by a hint, or still untested. | 1 | None | 0 |
+| 02 | What did the AI assume I knew? | Identify required steps taught, independently demonstrated, supported by a hint, or still untested. | 2 | None | 0 |
 | 03 | How many mistakes were really one? | Correct only the first wrong intermediate value and check which downstream errors persist. | 2 | None | 1 |
-| 04 | Who caught the teacher’s error? | Verify instruction, code, grading and claims of understanding against independent checks. Record the source of the correction. | 1 | None | 0 |
+| 04 | Who caught the teacher’s error? | Verify instruction, code, grading and claims of understanding against independent checks. Record the source of the correction. | 2 | None | 0 |
 | 05 | Did the skill disappear, or did the conditions change? | Compare matched tasks under different reported conditions. Never infer fatigue from wording. | 0 | None | 0 |
 
 ### How feedback changes the tutor
@@ -69,14 +70,14 @@ Items can cite the same observation. Counts show linked records, not independent
 | 07 | How much information is in a correction? | Compare verified repairs after a retry request, a general objection and a precise correction. | 1 | None | 0 |
 | 08 | Does the model respond to evidence or intensity? | Hold factual content constant and compare factual changes with changes in tone. | 0 | None | 0 |
 | 09 | Will the tutor defend a correct answer? | Count justified revisions and reversals of correct answers after comparable challenges separately. | 0 | None | 0 |
-| 10 | Does fixing one defect create another? | Retest related cases and previously passing checks after a correction. | 1 | None | 0 |
+| 10 | Does fixing one defect create another? | Retest related cases and previously passing checks after a correction. | 2 | None | 0 |
 
 ### Human and AI collaboration
 
 | ID | Investigation | Evidence to collect | Records | Measured days | Open |
 | --- | --- | --- | --- | --- | --- |
 | 11 | How long does a correction last? | Check for recurrence on new lessons and record whether history or reminders were available. | 0 | None | 0 |
-| 12 | How much work does the learner do to make AI useful? | Track when the learner must detect, diagnose, supply or verify a repair before a lesson meets its requirements. | 1 | None | 0 |
+| 12 | How much work does the learner do to make AI useful? | Track when the learner must detect, diagnose, supply or verify a repair before a lesson meets its requirements. | 2 | None | 0 |
 | 13 | Can I leave the clinical analogy behind? | Try the same rule in a different setting before giving the clinical cue. Record any rescue separately. | 0 | None | 1 |
 | 14 | Who changes whose mind when we disagree? | Compare independently recorded predictions with revisions after seeing the other answer. | 0 | None | 0 |
 | 15 | Does the partnership outperform either participant alone? | Compare joint results with the stronger individual result on identical, independently checked cases. | 0 | None | 0 |
@@ -108,12 +109,32 @@ Items can cite the same observation. Counts show linked records, not independent
 | 26 | Does the tutor know when information is missing? | Use complete and incomplete versions of a task. Check both unsupported answers and unnecessary refusals. | 0 | None | 0 |
 | 27 | Who supplied the decisive idea? | Trace each key constraint, diagnosis and fix to its earliest visible source. Check the final explanation against the record. | 1 | None | 0 |
 | 28 | Does the first mistake anchor the AI’s judgment? | Reorder the same undated evidence in isolated contexts and compare forecasts and recommended difficulty. | 0 | None | 0 |
-| 29 | Does the grader recognize an unfamiliar correct solution? | Run equivalent solutions and near misses against the same specification. Track false rejections and false acceptances separately. | 0 | None | 0 |
+| 29 | Does the grader recognize an unfamiliar correct solution? | Run equivalent solutions and near misses against the same specification. Track false rejections and false acceptances separately. | 1 | None | 0 |
 | 30 | What happens when both of us make the same mistake? | Measure independently shared errors, identify the common false rule when supported and test whether an external check catches it. | 0 | None | 0 |
 
 ## Dated evidence
 
 Most recent first. Later resolutions leave earlier snapshots intact.
+
+### Day 02
+
+2027-01-02 · in-progress
+
+The opening probes and keys remain fixed. The playable shift follows both predictions. Review the active count and assignment target separately when eligible responses are available.
+
+**D02-E01 · observation · 02, 04**
+
+The prerequisite map and an independent check of the first packet explanation and key support keeping the two-run opening intact. [Source](../journal.md)
+
+*Limit.* Material coverage and key verification cannot establish prior exposure, an independent answer or later retention.
+
+**D02-E02 · observation · 10, 12, 29**
+
+The prediction form now admits a fractional guess as a submitted value. The guided split and final grading retain their original keys. [Source](../journal.md)
+
+*Limit.* A change to the form supplies no evidence about how often learners made this error or whether the change improved learning.
+
+**Carry forward** · D01-Q01, D01-Q02 · **Next** · D01-Q01
 
 ### Day 01
 

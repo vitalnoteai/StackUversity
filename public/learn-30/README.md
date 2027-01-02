@@ -8,7 +8,11 @@ January 1–30, 2027, Central time. This is a working curriculum. Each lesson gr
 
 [Start with two predictions](https://stackuversity.vitalnote-ai.com/learn-30/index.html?day=2) · [Read the worked example](days/02/lesson.md)
 
-The Quiz tab starts with two pairs of fresh runs. Submit both runs in a pair together. Enter a question mark if unsure. When a count is missed, the next step supplies only that count. First predictions and guided splits stay separate from multiple choice. Results → Copy results includes submitted values, dates, self-reported help and whether Lesson or Trace was opened before submission. The optional exposure and confidence selections apply to the whole pair and are recorded before feedback. Skipping gives no evidence about either. A preview flag records navigation only. The app cannot observe help outside this browser.
+The Shift tab starts with two pairs of predictions. Enter one run at a time. Submit both runs in a pair together. Enter a question mark if unsure. When a count is missed, the next step supplies only that count. First predictions and guided splits stay separate from multiple choice. Results → Copy results includes submitted values, dates, self-reported help and whether Lesson or Trace was opened before submission. The optional exposure and confidence selections apply to the whole pair and are recorded before feedback. Skipping gives no evidence about either. A preview flag records navigation only. The app cannot observe help outside this browser.
+
+After the predictions, seven short calls turn an intake queue into a small Python program. Each call has a worked example, a challenge, a hint and immediate feedback. Use the live board to change the arrivals until every packet has a place. The final assignment accepts either order of the two addends. Save the resulting Python file and try a new input. The interactive board models this bounded program. No learner code is executed on the server. The four-question quiz and seven-step guided trace remain separate.
+
+During Day 2 the private report includes course prompts and authored replies for the game, feedback, hints and worked examples. Board controls record the resulting input and output. These views never contribute points. The report can distinguish submitted work from course replies, but cannot prove an explanation was read. The owner can include earlier local records from this browser after confirming ownership. Imports retain the study date and do not become unaided attempts.
 
 ## How to use the course
 

@@ -166,3 +166,4 @@ await import("./research/handoff.mjs");
 await import("./research/metrics-check.mjs");
 await import("./research/recovery-check.mjs");
 await import("./research/receipt-check.mjs");
+await import("./days/02/check.mjs");

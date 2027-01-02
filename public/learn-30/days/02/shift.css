@@ -1,0 +1,79 @@
+nav [hidden], .prediction-step[hidden], .day-two #screen [hidden] { display:none!important }
+.prediction-step,.opening,.simulator,.desk,.stages {
+  display:grid; gap:14px; grid-template-columns:minmax(0,1fr)
+}
+.day-two { background: radial-gradient(ellipse 660px 420px at 50% 0%,#16252080,transparent),#0b0b0b; min-height:100dvh }
+.day-two .banner {
+  margin:14px 0 4px; background:linear-gradient(100deg,#121819,#121819ea 50%,#111c1b6b),url('/island.webp') right 45%/auto 175% no-repeat;
+  padding:16px 20px; border-radius:16px
+}
+.day-two .banner h1 {margin-top:5px;font-size:clamp(1.3rem,5vw,1.75rem)}
+.day-two nav button:disabled {opacity:.55}
+.day-two .brand b,.dispatch-label,.stages b {color:var(--lime)}
+.day-two .trace select {font-size:1rem}
+.day-two .trace input,.day-two .choices input {scroll-margin-block:75px}
+.day-two .actions {justify-content:stretch}
+.day-two .actions .primary {flex:1}
+.day-two .trace pre {line-height:1.4}
+.day-two .note {display:grid;gap:10px;grid-template-columns:minmax(0,1fr);margin:0}
+.day-two .note p,.day-two .note .primary {margin:0}
+.day-two .primary:disabled { background:#242a29;color:#c6d3cf;opacity:1;border-color:var(--line) }
+.day-two .hint {margin:0}
+.day-two .summary,.opening {
+  background:linear-gradient(150deg,#172020,#121515 60%);
+  border:1px solid #364341; border-radius:18px;padding:clamp(15px,4vw,24px)
+}
+.day-two .summary {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.day-two .summary p {margin:0}
+.day-two .summary .exchange {white-space:pre-wrap}
+.day-two .opening h2 {font-size:clamp(1.5rem,6vw,2rem);letter-spacing:-.05em;line-height:1.08;max-width:19ch}
+.dispatch-label {font:700 .8rem/1.45 var(--mono);letter-spacing:.08em}
+.stages {gap:0}
+.stages div {display:grid;gap:0 14px;align-items:center;grid-template-columns:auto 1fr;border-top:1px solid #34413e;padding:11px 0}
+.stages b {grid-row:span 2;display:grid;place-items:center;border:1px solid #5b6c38;background:#242e17;border-radius:12px;width:42px;height:42px;font:700 1rem var(--mono)}
+.stages span {font-size:.93rem;color:#c7cdca}
+.day-two .meter i {height:6px;border-radius:6px}
+.day-two .meter .hit {box-shadow:0 0 9px #c6ff0022}
+.runner {display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,24%);gap:9px}
+.runner pre,.day-two pre {margin:0}
+.output {color:#99d9ea;border:1px solid #315056;border-radius:12px;background:#102327;padding:13px;min-width:0}
+.output .dispatch-label {color:#96ddea;letter-spacing:.07em}
+.output pre {background:none;color:#c5f8ff;padding:6px 0 0;border:0;white-space:pre-wrap}
+.inputs {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px;border:1px solid #42524c;border-radius:17px;background:#192320;text-align:center;font-variant-numeric:tabular-nums}
+.inputs button {font:700 1.35rem var(--mono);background:#344734;border:1px solid #506945;color:#e0ff90;width:50px}
+.inputs button:disabled {opacity:.42}
+.desk {padding:12px 0 4px}
+.rack {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.seat {display:grid;grid-template-rows:1.5rem 50px auto;place-items:center;font-size:.9rem;color:#c7d3ce;background:#181e1c;border-radius:12px;border:1px solid #35473d;padding:8px 3px}
+.seat b {font:700 1.4rem var(--mono);color:#e2f8ab}
+.stack {display:flex;align-items:flex-end;gap:3px;height:36px}
+.stack i {height:27px;width:clamp(7px,1.8vw,13px);border-radius:2px;background:linear-gradient(#caff42 25%,#7ed4a9 25%)}
+.fragment {font: .96rem/1.4 var(--mono)}
+@media(prefers-reduced-motion:no-preference){
+  .day-two .note,.stack i {animation:arrive .18s ease-out}
+  @keyframes arrive {from{transform:translateY(4px);opacity:.35}to{transform:translateY(0);opacity:1}}
+}
+@media(max-width:540px){
+  .day-two .bar {min-height:48px;padding:4px 0}
+  .day-two .banner {padding:11px 14px;margin:8px 0 2px}
+  .day-two nav {margin-bottom:12px}
+  .day-two #study-sync {gap:2px 12px}
+  .day-two #study-sync span {padding:8px 10px}
+  .day-two #screen,.day-two .trace,.prediction-step {gap:11px}
+  .day-two .trace pre {font-size:.9rem}
+  .day-two .pair-fields {gap:7px}
+  .day-two .pair-fields input {padding:9px 12px}
+  .runner {grid-template-columns:minmax(0,1fr)}
+  .runner .output {display:flex;gap:16px;align-items:flex-start}
+  .runner .output pre {padding:0}
+  .runner .output .dispatch-label {padding-top:2px}
+  .day-two .actions button {padding-inline:10px}
+  .day-two .stages div {padding:8px 0}
+  .day-two nav button {padding:5px 0}
+}
+@media(max-width:365px){
+  .day-two #screen pre,.fragment{font-size:.82rem;padding-inline:8px}
+  .day-two .stack{gap:2px}
+  .day-two .seat{font-size:.8rem}
+  .day-two .inputs strong{font-size:.9rem}
+}

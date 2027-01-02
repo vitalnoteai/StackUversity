@@ -1,12 +1,14 @@
 # Day 2 · Which count goes on the board?
 
-**January 2, 2027 · Read and predict · 5–8 minutes**
+**January 2, 2027 · Optional field guide · 5 minutes**
 
-Start in **Quiz**. Predict both packet runs before checking either. Then try the label pair. This lesson explains the rules afterward.
+Start in **Shift**. Make both pairs of predictions, then play the guided round and the challenge. Come back here to work through any step that felt tricky.
 
 ## 1. A home health handoff
 
-A fictional office has 14 referral packets. Three more arrive before four reviewers divide the work. The intake log keeps its original count. The live queue changes.
+A fictional home health office opens with 14 referral packets. Three more arrive. Four reviewers each take the same number of whole packets. Can you clear the queue?
+
+Read from top to bottom. A **variable** is a name for a value. For each **assignment** (`=`), work out the right side first. The name on the left receives that value.
 
 ```python
 opening = 14
@@ -24,15 +26,21 @@ else:
     print("Clear")
 ```
 
-| Code | Technical term | What the office sees |
-| --- | --- | --- |
-| `queue = opening` | Assignment | Both names refer to 14 at this point. |
-| `queue = queue + 3` | Reassignment | Read 14, add 3, then put 17 under queue. The intake log still says 14. |
-| `queue // 4` | Floor division | Each reviewer gets 4 whole packets. |
-| `queue % 4` | Modulo | One packet remains after that round. |
-| `left > 0` | Boolean comparison | One is greater than zero, so the if branch runs. |
+`queue = opening` gives both names the value 14. Line 3 is **reassignment**. Python reads the current `queue`, adds 3, then assigns 17 back to `queue`. The opening log still shows 14.
 
-The printed lines are
+### Three questions about the same queue
+
+| Python | What it tells you |
+| --- | --- |
+| `17 / 4` | True division gives the average, 4.25 packets. |
+| `17 // 4` | Floor division rounds down to 4 whole packets each. |
+| `17 % 4` | Modulo gives the remainder, 1 packet still waiting. |
+
+Each `print()` call displays the value inside its parentheses on a new line. Quotes mark text in the code. They disappear in the output.
+
+`if left > 0:` asks whether more than zero packets remain. The comparison gives a **Boolean** value, `True` or `False`. A colon starts a block. The indented lines belong to that block. Python runs the `if` block when true and the `else` block otherwise.
+
+**Output** · One packet still needs a reviewer.
 
 ```text
 14
@@ -42,11 +50,11 @@ The printed lines are
 Hold
 ```
 
-**Check the handoff.** Four reviewers with four packets each plus one unassigned packet account for 17. The equation `4 * share + left == queue` checks the split. Check the queue against the arrivals separately. A perfect split of the wrong count can still balance.
+**Check the handoff.** First, 14 plus 3 arrivals gives 17. Then check `4 * share + left == queue`. Python multiplies first (`*`), adds the leftover packet and tests equality (`==`). The 16 assigned packets and one waiting account for all 17.
 
 ### Checkpoint · A cancellation
 
-Predict the three lines before opening the answer.
+Six of 31 visits are canceled. The minus sign subtracts them. Predict all three lines before opening the answer.
 
 ```python
 visits = 31
@@ -65,17 +73,17 @@ print(visits % 6)
 1
 ```
 
-Using 31 would also leave one. Only 25 matches the cancellations. Six groups of four plus one rebuild 25.
+Both 31 and 25 leave one when divided by six. The first printed line tells you which count Python used. Six groups of four plus one rebuild 25.
 
 </details>
 
 ## 2. A label and a count
 
-A text field can preserve leading zeros. **Type conversion** with `int()` gives you an integer for arithmetic. The **assignment target** is the name to the left of `=`. That name receives the result.
+An intake file records a packet count as `"012"`. This **string** (`str`) keeps the leading zero. The call `int(label)` converts those digits to the **integer** (`int`) 12 for arithmetic. The original text stays in `label` until you assign something else to it.
 
 ### Checkpoint · Which field changes?
 
-Predict both lines. Then change only the name to the left of the third equals sign from `count` to `label` and start again.
+Predict both printed lines. Then imagine changing just the **assignment target**, the name left of `=` on line 3, from `count` to `label`. Start again at line 1.
 
 ```python
 label = "012"
@@ -88,13 +96,15 @@ print(count)
 <details>
 <summary>Compare the two runs</summary>
 
-The first prints `012` then `14`. The second prints `14` then `0`. Both runs calculate 14. In the second, reassigning label replaces its reference to the text. No line updates count after initialization.
+The first run prints `012` then `14`. The calculation puts 14 in `count`.
+
+The second run prints `14` then `0`. The same calculation now puts 14 in `label`. The last assignment to `count` was on line 2.
 
 </details>
 
 ## 3. When is the threshold reached?
 
-A fictional callback queue flags a score at or above 80. A **threshold** is the cutoff used by the decision rule. The **comparison operator** `>=` includes the cutoff itself.
+A fictional callback queue flags a score at or above 80. That cutoff is the **threshold**. The comparison `>=` means greater than or equal to. Predict every printed line at exactly 80.
 
 ```python
 score = 80
@@ -108,9 +118,15 @@ print("Logged")
 <details>
 <summary>Check the branch and the last line</summary>
 
-It prints `Flag` then `Logged`. The final line has no indentation, so it runs after either branch. A strict `>` would send this same score to Wait.
+It prints `Flag` then `Logged`. The last line returns to the left margin. This **dedent** ends the indented block, so the last line runs after either branch. Change `>=` to `>` and the same score prints `Wait` then `Logged`.
 
 </details>
+
+### From a score to a task
+
+A **task router** decides where work goes next. Imagine one row in a task table. The ID `"012"` is a string so you can look it up exactly. The score `80` is an integer so you can compare it with a threshold.
+
+An AI assistant could suggest an action for that row. Here the score is supplied, and a fixed Python rule prints `Flag`. This example calls no live AI and sends no task. Even `Logged` is just text on the screen.
 
 ## Curriculum design note
 

@@ -1,5 +1,7 @@
 // The study is bound to the permanent owner. Only lesson data is accepted.
 import { type Env, reject } from "./identity";
+import { calls, reply, script, teaching as shiftTeaching } from "../public/learn-30/days/02/rules.mjs";
+import { dialogue } from "../public/learn-30/days/02/dialogue.mjs";
 import { probeSpec, probeTrials } from "../public/learn-30/research/probes.mjs";
 import { calculate } from "../public/learn-30/research/metrics.mjs";
 import plan from "../public/learn-30/research/plan.json";
@@ -96,7 +98,7 @@ async function parse(raw: unknown, load: ReturnType<typeof reader>) {
     day = str(raw.date, dayRE);
   const lesson = int(raw.lesson, 1, 30),
     revision = int(raw.revision, 1, 1000),
-    kind = str(raw.kind, /^(view|quiz|trace|pair|dispatch|final|follow)$/);
+    kind = str(raw.kind, /^(view|quiz|trace|pair|dispatch|final|follow|shift)$/);
   const spec = course.days[lesson - 1];
   check(spec?.status === "ready" && spec.revision === revision);
   const imported = flag(raw.imported);
@@ -110,9 +112,15 @@ async function parse(raw: unknown, load: ReturnType<typeof reader>) {
     return { id, day, record: JSON.stringify({ ...base, ...data }) };
   }
   if (kind === "view") {
-    check(!imported);
     const page = str(raw.page, views),
       index = int(raw.index, 0, 9999);
+    if (page === "feedback" && lesson === 2 && revision === 1) {
+      const turn = shiftTeaching(index) ?? dialogue(index,
+        await load(2, "quiz"), await load(2, "trace"));
+      check(turn);
+      return row({ page, index, ...turn });
+    }
+    check(!imported);
     if (page === "prediction") {
       const p = (await load<Trace>(lesson, "trace")).pairs?.[index];
       check(p);
@@ -121,6 +129,17 @@ async function parse(raw: unknown, load: ReturnType<typeof reader>) {
     return row({ page, index });
   }
   const attempt = int(raw.attempt, 1, 100000);
+  if (kind === "shift") {
+    check(lesson === 2 && revision === 1);
+    const item = int(raw.item, 1, calls.length), q = calls[item - 1];
+    const selection = q.choices
+      ? { choice: int(raw.choice, 0, 3), value: undefined }
+      : { value: str(raw.value, /^[^\r\n]{1,100}$/), choice: undefined };
+    const result = reply(item, selection.choice, selection.value);
+    check(result);
+    return row({ item, attempt, ...selection, ...result, hint: flag(raw.hint),
+      topic: q.skill, prompt: script(item), selected: q.choices?.[selection.choice ?? -1] });
+  }
   if (kind === "pair") {
     const p = (await load<Trace>(lesson, "trace")).pairs?.find(
       (p) => p.id === raw.item,
@@ -141,7 +160,7 @@ async function parse(raw: unknown, load: ReturnType<typeof reader>) {
           return null;
         }
         count++;
-        return str(v, /^[A-Za-z0-9_?]{1,16}$/);
+        return str(v, /^(?=.{1,16}$)(?:[A-Za-z0-9_?]+|-?[0-9]+(?:\.[0-9]+)?)$/);
       });
     });
     check(count > 0);
@@ -519,6 +538,8 @@ function analyze(
                   ? "Hinted choice"
                   : e.kind === "final"
                     ? "Final"
+                    : e.kind === "shift"
+                      ? e.item === 7 ? "Shift · writing" : "Shift · decisions"
                     : e.kind === "dispatch"
                       ? "Night Shift"
                       : "Quiz";
