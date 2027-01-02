@@ -80,3 +80,9 @@ Follow [the prospective protocol](MEASUREMENT.md) alongside the ledger. Update a
 ## Automatic teaching evidence
 
 Open the [live research handoff](https://stackuversity.vitalnote-ai.com/learn-30/research/teaching.html) for the complete review period and late evidence. Check the matching server logic against the source course key. Use only explicit server measurements for browser-derived references. Run the private daily processor in MEASUREMENT.md on each review and each changed earlier date. Keep external checks distinct from browser results. Inspect prior dependencies if a late import revises a method. Never use a login or a password reset for this review. Give each new teaching decision a journal entry or reconcile an existing one. Cite journal.md as the public course source. Reference private denominators by date and ID when they remain in the private report. Never invent counts or make someone manually export results. Describe a retrieval failure as unavailable evidence. No teaching suggestion by itself resolves an open test.
+
+## Daily source check
+
+In the existing private update, distinguish the dated database receipt, the teaching thread and a targeted search for relevant work in other accessible tutoring conversations. Mark a source as unavailable if retrieval fails. Recheck earlier gaps on later reviews. Use the original task, date and attempt to reconcile duplicates before updating the single dated row. A repeated summary or a copied website result cannot create another attempt. Keep identifiers and the source check private.
+
+A session receipt verifies that page activity reached the server. It does not establish comprehension. A saved answer confirms delivery, without demonstrating independent work. Separate software checks, observed teaching changes and eligible comparisons in the review.

@@ -26,6 +26,14 @@ During January 1–30, verified owner practice automatically sends submitted lea
 
 The owner home page and practice screens check the private server receipt. A connected browser with no graded submissions is shown separately from a successful sync. A January 1 count includes all verified submissions made on that date, including retries. The [research handoff](research/teaching.html) checks all 30 methods on each closed date without requiring a login. Open the account page or course again online in the same browser to retry queued work. If necessary, sign back into the owner account. Local progress and cloud evidence are distinct. Clearing browser data erases unsent records and local progress. Anyone sharing the browser profile can see local progress. Select **Include earlier results** only if earlier, unassigned saved submissions in that browser belong to you. This one-time option labels them as imports. Legacy trace marks without a value cannot be independently verified. Copy buttons are optional backups.
 
+### Check recording before practice
+
+On a learning screen, **Session verified** means the owner’s current page activity was written and read back from the private report. This requires no test answer. **Answer saved on server** confirms a matching submission. A submission can be incorrect and still save correctly. **Partial answer saved** means the record includes an unknown field. The totals cover submissions and graded work for the current date in Chicago, including guided attempts and retries. **My evidence** shows the details.
+
+If the status says **Local only**, the browser cannot send study data in its current session. If it says **unconfirmed**, keep the page open for retry. A successful network reply alone cannot verify the saved fields. The app compares the dated event type, lesson revision, timing and relevant submitted fields with the private report. A view never counts as an answer.
+
+The scheduled review checks available StackUversity tutoring conversations separately. Conversation retrieval can be incomplete. The website cannot see a private chat. Browser receipts apply to course activity only.
+
 ## Recover January 1
 
 Open [Recover Day 1](https://stackuversity.vitalnote-ai.com/learn-30/research/recover.html) in the browser or Home Screen app used for practice. The preview reads the original quiz, trace, Night Shift and final saves even when signed out. It includes dated submissions and follow-ups only. The earliest whole-exam format uses its submission date. A newer final uses each locked answer’s date.

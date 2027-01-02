@@ -14,6 +14,7 @@
     n.textContent = value;
     return n;
   };
+  if (box.dataset?.receipt === "live") box.textContent = "";
   const status = node("span", "Checking research sync…");
   const link = node("a", "My evidence");
   link.href = root + "research/mine.html";
@@ -76,6 +77,7 @@
   }
   function paint(label, action = false) {
     status.textContent = label;
+    if (verify) box.dataset.confirmed = "no";
     retry.hidden = !action;
     link.hidden =
       !!recovery || !owner || location.pathname.endsWith("/mine.html");
@@ -100,6 +102,115 @@
       e.attempt,
     ].join("_");
   }
+  // On learning screens, an accepted ID alone cannot prove that this payload
+  // reached D1. A duplicate ID may refer to a different record. Compare the
+  // private, dated readback before clearing local work or showing confirmation.
+  const verify = box.dataset?.receipt === "live";
+  const current = new Map();
+  let checked = null;
+  function matches(row, e) {
+    if (
+      row.kind !== e.kind ||
+      row.lesson !== e.lesson ||
+      row.revision !== e.revision ||
+      row.imported !== e.imported ||
+      row.time !== (e.imported ? null : e.time)
+    )
+      return false;
+    if (e.kind === "view") return row.index === e.index && row.page === e.page;
+    if (row.item !== e.item || row.attempt !== e.attempt) return false;
+    if (e.kind === "trace" && e.value == null)
+      return (
+        e.imported &&
+        typeof e.legacyMark === "boolean" &&
+        e.legacyMark === row.legacyMark
+      );
+    if (typeof row.correct !== "boolean") return false;
+    if (e.kind === "trace") return e.value === row.value;
+    if (e.kind === "pair")
+      return (
+        JSON.stringify(e.values) === JSON.stringify(row.values) &&
+        e.preview === row.preview &&
+        e.support === row.support &&
+        (e.confidence ?? null) === row.confidence &&
+        (e.fresh ?? null) === row.fresh &&
+        row.complete === !e.values.flat().includes("?")
+      );
+    if (row.choice !== e.choice) return false;
+    if (e.kind === "final") return row.unsure === e.unsure;
+    if (e.kind === "follow") return true;
+    return row.hint === e.hint && row.run === e.run;
+  }
+  async function confirmBatch(uid, events) {
+    for (const day of new Set(events.map((e) => e.date))) {
+      const batch = events.filter((e) => e.date === day);
+      let after = 0,
+        submitted = 0,
+        graded = 0;
+      const missing = new Set(batch);
+      do {
+        const res = await fetch(
+          "/api/research/report?day=" +
+            encodeURIComponent(day) +
+            "&after=" +
+            after,
+          {
+            cache: "no-store",
+            headers: { "X-Stack-Account": uid },
+            signal: AbortSignal.timeout(12000),
+          },
+        );
+        if (!res.ok) throw Error("read unavailable");
+        const data = await res.json();
+        if (uid !== owner || disposed) return;
+        if (
+          data.day !== day ||
+          !Array.isArray(data.rows) ||
+          typeof data.more !== "boolean"
+        )
+          throw Error("invalid report");
+        for (const r of data.rows) {
+          if (!Number.isSafeInteger(r.seq) || r.seq <= after)
+            throw Error("invalid record order");
+          after = r.seq;
+          if (r.kind !== "view") {
+            submitted++;
+            if (typeof r.correct === "boolean" && r.complete !== false)
+              graded++;
+          }
+          for (const e of missing)
+            if (matches(r, e)) {
+              missing.delete(e);
+              break;
+            }
+        }
+        if (!data.more) break;
+        if (!data.rows.length) throw Error("incomplete report");
+      } while (true);
+      if (missing.size) throw Error("missing record");
+      if (day === clock.format(Date.now())) {
+        const live = batch.filter((e) => current.has(e.id));
+        if (live.length || checked?.day === day) {
+          const last = live.filter((e) => e.kind !== "view").at(-1);
+          checked = {
+            day,
+            submitted,
+            graded,
+            answer: last
+              ? last.kind === "pair" && last.values.flat().includes("?")
+                ? "Partial answer saved"
+                : "Answer saved on server"
+              : checked?.day === day
+                ? checked.answer
+                : null,
+          };
+        }
+      }
+      for (const e of batch) {
+        if (current.get(e.id)?.time === e.time) current.delete(e.id);
+      }
+    }
+  }
   function push(e) {
     const id =
       e.kind !== "view"
@@ -108,7 +219,14 @@
           ? [device, "prediction", crypto.randomUUID()].join("_")
           : crypto.randomUUID();
     const k = family() + "q." + id;
-    if (get(k) || get(family() + "ack." + id)) return;
+    if (get(k) || get(family() + "ack." + id)) {
+      if (verify && !e.imported) {
+        blocked = true;
+        paint("Attempt already recorded · review My evidence", true);
+      }
+      return;
+    }
+    if (verify && !e.imported) current.set(id, { ...e, id });
     set(k, JSON.stringify({ ...e, id }));
   }
   function send(event) {
@@ -301,8 +419,21 @@
       for (;;) {
         if (uid !== owner) return;
         const q = queue();
+        if (!q.length && verify && current.size) {
+          // Another page may have drained an owner queue. Only an exact
+          // readback can confirm what happened in this tab.
+          try {
+            await confirmBatch(uid, [...current.values()]);
+          } catch {
+            if (uid !== owner || disposed) return;
+            paint("Server readback unconfirmed · retrying", true);
+            later();
+            return;
+          }
+          if (uid !== owner || disposed) return;
+          if (queue().length) continue;
+        }
         if (!q.length) {
-          attempt = 0;
           if (!totals) {
             paint("Checking server receipt…");
             try {
@@ -327,22 +458,39 @@
             }
             if (queue().length) continue;
           }
+          attempt = 0;
+          clearTimeout(timer);
           const local = recovery ? 0 : legacy().length;
           old.hidden = !!recovery || !local;
           old.textContent = "Include earlier results (" + local + ")";
-          const summary = totals.all
-            ? "Research synced · " +
-              totals.all +
-              " graded · Jan 1 · " +
-              totals.baseline
-            : "Connected · no graded submissions on server";
+          const nowDay = clock.format(Date.now());
+          const confirmed = checked?.day === nowDay && current.size === 0;
+          const summary =
+            verify && inStudy(nowDay)
+              ? confirmed
+                ? (checked.answer || "Session verified") +
+                  " · Today " +
+                  checked.submitted +
+                  " submitted · " +
+                  checked.graded +
+                  " graded"
+                : "Waiting for this session’s server receipt"
+              : totals.all
+                ? "Research synced · " +
+                  totals.all +
+                  " graded · Jan 1 · " +
+                  totals.baseline
+                : "Connected · no graded submissions on server";
           paint(
             blocked
               ? "Review needed · some records could not sync"
               : local
-                ? local +
-                  " earlier submissions on this device only · " +
-                  summary.replace("Research synced · ", "")
+                ? (verify ? summary + " · " : "") +
+                  local +
+                  " earlier submissions on this device only" +
+                  (verify
+                    ? ""
+                    : " · " + summary.replace("Research synced · ", ""))
                 : (volatile ? "Local storage unavailable · " : "") +
                   (inStudy(clock.format(new Date()))
                     ? ""
@@ -350,6 +498,11 @@
                   summary,
             blocked,
           );
+          if (verify) {
+            box.dataset.confirmed =
+              !blocked && confirmed && !volatile ? "yes" : "no";
+            link.href = root + "research/mine.html?day=" + nowDay;
+          }
           recovery?.check(uid);
           document.dispatchEvent(new Event("study-synced"));
           return;
@@ -357,6 +510,8 @@
         paint((volatile ? "Keep open · " : "") + "Syncing " + q.length + "…");
         const batch = q.slice(0, invalid ? 1 : 5);
         const events = batch.map((k) => JSON.parse(get(k)));
+        // A second tab may already have finished this queue during the read.
+        if (events.some((e) => e == null)) continue;
         const res = await fetch("/api/research/sync", {
           method: "POST",
           cache: "no-store",
@@ -372,6 +527,8 @@
         if (res.status === 401 || res.status === 403) {
           ready = true;
           owner = "";
+          checked = null;
+          current.clear();
           recovery?.clear();
           paint("Sign in again · pending work kept here");
           box.append(userLink);
@@ -383,6 +540,7 @@
             continue;
           }
           set(family() + "hold." + events[0].id, get(batch[0]));
+          current.delete(events[0].id);
           blocked = true;
         } else {
           if (!res.ok) throw Error();
@@ -393,6 +551,23 @@
           )
             throw Error();
           if (uid !== owner) return;
+          if (verify) {
+            paint("Checking saved records…");
+            try {
+              await confirmBatch(uid, events);
+            } catch {
+              if (uid !== owner || disposed) return;
+              paint(
+                volatile
+                  ? "Keep open · server readback unconfirmed · retrying"
+                  : "Server readback unconfirmed · queued here · retrying",
+                true,
+              );
+              later();
+              return;
+            }
+            if (uid !== owner || disposed) return;
+          }
           if (events.some((e) => e.kind !== "view")) totals = null;
           for (const e of events)
             if (e.kind !== "view") set(family() + "ack." + e.id, "1");
@@ -419,6 +594,7 @@
   }
   async function connect() {
     if (checking || disposed) return;
+    clearTimeout(timer);
     checking = true;
     const turn = ++authEpoch;
     try {
@@ -432,12 +608,16 @@
       ready = true;
       if (!user?.owner || user.id !== 1) {
         owner = "";
+        checked = null;
+        current.clear();
         pending = [];
         recovery?.clear();
         paint(
           user
             ? "Local practice · research off"
-            : "Local only · sign in for research",
+            : verify
+              ? "Local only · Use the signed-in owner browser to record research"
+              : "Local only · sign in for research",
         );
         if (!user) box.append(userLink);
         else userLink.remove();

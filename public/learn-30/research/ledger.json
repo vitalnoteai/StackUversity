@@ -3,7 +3,7 @@
     "day": 1,
     "date": "2027-01-01",
     "state": "reviewed",
-    "summary": "Short traces after a worked example distinguished separate names from reassignment. Day 2 is prepared to check which count feeds division and which name receives a converted value. Remainder and quotient evidence are now recorded separately. Both tests remain open.",
+    "summary": "Short traces after a worked example distinguished separate names from reassignment. Day 2 is prepared to check which count feeds division and which name receives a converted value. Remainder and quotient evidence are now recorded separately. The review also distinguishes practice after coaching from the first attempt at a combined task. Both tests remain open.",
     "events": [
       {
         "id": "D01-E01",
@@ -15,10 +15,10 @@
       },
       {
         "id": "D01-E02",
-        "categories": [7, 10, 23],
+        "categories": [7, 10, 23, 27],
         "kind": "observation",
-        "finding": "The final changed from end-only grading to feedback after each submission. The quiz keeps first answers separate from optional practice.",
-        "source": "final/check.mjs",
+        "finding": "The requirement for immediate feedback prompted the switch from end-only grading to feedback after each submission. The quiz keeps first answers separate from optional practice.",
+        "source": "journal.md",
         "limit": "This records a change in the teaching tool. There is no controlled comparison of feedback timing or evidence of its effect on retention."
       },
       {
@@ -36,6 +36,22 @@
         "finding": "A correct remainder can coexist with an incorrect or unknown whole share. Preserve the two fields separately and check the input count before interpreting either operation.",
         "source": "journal.md",
         "limit": "The examples differed and feedback intervened. They cannot establish an independent rule for division or a change in retention."
+      },
+      {
+        "id": "D01-E05",
+        "categories": [2, 20, 24],
+        "kind": "observation",
+        "finding": "The combined trace required conversion, updating a count, division and branching before the full sequence was established. After a worked contrast, shorter traces showed how a new assignment differs from reassignment.",
+        "source": "journal.md",
+        "limit": "Support and task complexity changed together. The shorter traces cannot establish the least help needed, an order effect or independent use of the combined sequence."
+      },
+      {
+        "id": "D01-E06",
+        "categories": [4],
+        "kind": "observation",
+        "finding": "Recomputing the early output keys supported the original grading of the isolated and targeted examples. Check each printed line before interpreting a partially correct prediction.",
+        "source": "journal.md",
+        "limit": "This retrospective check covers the recoverable output keys. It cannot certify every explanation, infer a submitted website assessment or validate independent coding."
       }
     ],
     "open": [
