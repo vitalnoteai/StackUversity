@@ -385,10 +385,20 @@ try {
       assert.equal(tips.lessons[0].day, "2027-01-01");
       assert.deepEqual(tips.lessons[0].checks, []);
       assert.equal(tips.reviews[0].receipt, "graded");
-      assert.equal(
-        tips.reviews[0].methods.filter((m) => m.status === "related").length,
-        6,
-      );
+      // The retrospective baseline grows as evidence arrives. Assert the
+      // exact public projection before and after a private write.
+      const baseline = JSON.parse(
+        readFileSync("public/learn-30/research/ledger.json", "utf8"),
+      )[0];
+      assert.equal(baseline.date, "2027-01-01");
+      const linked = new Set(baseline.events.flatMap((e) => e.categories));
+      const expectedMethods = Array.from({ length: 30 }, (_, index) => ({
+        id: index + 1,
+        due: false,
+        status: linked.has(index + 1) ? "related" : "baseline",
+      }));
+      assert.deepEqual(cold.reviews[0].methods, expectedMethods);
+      assert.deepEqual(tips.reviews[0].methods, expectedMethods);
       assert.deepEqual(Object.keys(tips.reviews[0]).sort(), [
         "day",
         "methods",
