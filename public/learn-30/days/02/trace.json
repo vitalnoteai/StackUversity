@@ -1,0 +1,133 @@
+{
+  "title": "Trace the referral desk",
+  "prompt": "Follow a fictional home health intake shift. Use exact output without quotes.",
+  "code": "label = \"027\"\nqueue = int(label)\nqueue = queue - 4\nshare = queue // 5\nleft = queue % 5\nprint(label)\nprint(queue)\nif left > 0:\n    print(\"Hold\")\nelse:\n    print(\"Clear\")",
+  "steps": [
+    {
+      "line": 2,
+      "ask": "What integer is assigned to queue?",
+      "answer": "27",
+      "why": "int reads the text digits as a number. The label is still text."
+    },
+    {
+      "line": 3,
+      "ask": "What is queue after four cancellations?",
+      "answer": "23",
+      "why": "Reassignment saves 27 minus 4 back to queue."
+    },
+    {
+      "line": 4,
+      "ask": "How many referrals does each reviewer take?",
+      "answer": "4",
+      "why": "Five groups of four fit into 23. Five groups of five would need 25."
+    },
+    {
+      "line": 5,
+      "ask": "How many referrals are left?",
+      "answer": "3",
+      "why": "Modulo gives the remainder. Five times four plus three checks against 23."
+    },
+    {
+      "line": 6,
+      "ask": "What is the first printed line?",
+      "answer": "027",
+      "why": "The label never received another assignment. Its leading zero is part of the text."
+    },
+    {
+      "line": 7,
+      "ask": "What is the second printed line?",
+      "answer": "23",
+      "why": "The live queue reflects the cancellations. Calculating the share did not reassign queue."
+    },
+    {
+      "line": 8,
+      "ask": "Which word prints last?",
+      "answer": "Hold",
+      "why": "Three is greater than zero, so the indented print under if runs."
+    }
+  ],
+  "pairs": [
+    {
+      "id": "D01-Q01",
+      "title": "Four reviewers, two runs",
+      "prompt": "Each run starts fresh. Predict all four printed lines in each. Enter the final word exactly as printed, without quotes. Use ? for an unknown. Check both together.",
+      "fields": [
+        "Packets",
+        "Each",
+        "Left",
+        "Word"
+      ],
+      "supplyCount": true,
+      "cases": [
+        {
+          "code": "packets = 12\npackets = packets + 8\nprint(packets)\nprint(packets // 4)\nprint(packets % 4)\nif packets % 4 > 0:\n    print(\"Hold\")\nelse:\n    print(\"Clear\")",
+          "answer": [
+            "20",
+            "5",
+            "0",
+            "Clear"
+          ],
+          "why": [
+            "The second assignment replaces 12 with 20.",
+            "Four reviewers take five each, accounting for 20 packets.",
+            "All 20 are assigned.",
+            "Zero is not greater than zero. The else branch prints Clear."
+          ]
+        },
+        {
+          "code": "packets = 12\npackets = packets + 9\nprint(packets)\nprint(packets // 4)\nprint(packets % 4)\nif packets % 4 > 0:\n    print(\"Hold\")\nelse:\n    print(\"Clear\")",
+          "answer": [
+            "21",
+            "5",
+            "1",
+            "Hold"
+          ],
+          "why": [
+            "The second assignment replaces 12 with 21.",
+            "Four reviewers take five each, accounting for 20 packets.",
+            "One of the 21 packets remains.",
+            "One is greater than zero. The if branch prints Hold."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D01-Q02",
+      "title": "Two fields on the intake screen",
+      "prompt": "Predict the two printed lines without quotes. Then name the variable updated on line 3 in each run. Enter ? if unsure.",
+      "fields": [
+        "Line 1",
+        "Line 2",
+        "Name"
+      ],
+      "cases": [
+        {
+          "code": "label = \"006\"\ntotal = 0\ntotal = int(label) + 3\nprint(label)\nprint(total)",
+          "answer": [
+            "006",
+            "9",
+            "total"
+          ],
+          "why": [
+            "The text field retains both leading zeros.",
+            "The converted 6 plus 3 goes into total.",
+            "Line 3 stores its result under total. The name on the left is the assignment target."
+          ]
+        },
+        {
+          "code": "label = \"006\"\ntotal = 0\nlabel = int(label) + 3\nprint(label)\nprint(total)",
+          "answer": [
+            "9",
+            "0",
+            "label"
+          ],
+          "why": [
+            "The calculated integer 9 replaces the text under label.",
+            "Only line 2 assigns total, so it stays zero.",
+            "Line 3 stores its result under label. The name on the left is the assignment target."
+          ]
+        }
+      ]
+    }
+  ]
+}

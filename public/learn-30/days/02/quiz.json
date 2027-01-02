@@ -1,0 +1,82 @@
+[
+  {
+    "id": "02-01",
+    "term": "reassignment",
+    "question": "A home health team updates the visit board. Which two lines print, in order?",
+    "code": "board = 26\nlog = board\nboard = board - 5\nprint(log)\nprint(board)",
+    "choices": [
+      "21 then 21",
+      "26 then 26",
+      "26 then 21",
+      "21 then 26"
+    ],
+    "answer": 2,
+    "feedback": [
+      "Only board is reassigned. The log keeps the opening value.",
+      "The third line changes board even though the original log stays the same.",
+      "The log still refers to 26. Reassignment changes board to 26 minus 5, or 21.",
+      "Read the print calls in order. The original log appears before the updated board."
+    ],
+    "hint": "Which name appears on the left of line 3?"
+  },
+  {
+    "id": "02-02",
+    "term": "floor division and modulo",
+    "question": "What does the dispatcher see after five new requests arrive?",
+    "code": "queue = 18\nqueue = queue + 5\nprint(queue // 6)\nprint(queue % 6)",
+    "choices": [
+      "3 then 5",
+      "3 then 0",
+      "5 then 3",
+      "4 then 1"
+    ],
+    "answer": 0,
+    "feedback": [
+      "Six people can each take three. That accounts for 18 of the 23 requests and leaves five.",
+      "This would split the opening 18 evenly. Line 2 changes the queue before both print calls.",
+      "Five is the remainder. The first line of output is the floor quotient.",
+      "Four each would require 24 requests. Floor division gives the number of complete rounds."
+    ],
+    "hint": "Multiply the proposed share by six and add the proposed remainder. Does the total fit the updated queue?"
+  },
+  {
+    "id": "02-03",
+    "term": "assignment target",
+    "question": "Which technical term describes total on the second line?",
+    "code": "text = \"04\"\ntotal = int(text) + 1\nprint(text)\nprint(total)",
+    "choices": [
+      "Function call",
+      "Comparison operator",
+      "String literal",
+      "Assignment target"
+    ],
+    "answer": 3,
+    "feedback": [
+      "int(text) is a function call. It supplies a number to the expression.",
+      "A comparison such as == asks whether two values are equal. A single = assigns a result.",
+      "The quoted \"04\" is a string literal. total is a name.",
+      "The assignment target receives the calculated integer 5. The printed text remains 04, followed by 5."
+    ],
+    "hint": "Identify the field that receives the calculated value."
+  },
+  {
+    "id": "02-04",
+    "term": "comparison at equality",
+    "question": "A callback rule uses a cutoff. What prints at this score?",
+    "code": "score = 75\nif score >= 75:\n    print(\"Flag\")\nelse:\n    print(\"Wait\")\nprint(\"Logged\")",
+    "choices": [
+      "Wait then Logged",
+      "Flag then Logged",
+      "Flag only",
+      "Flag then Wait then Logged"
+    ],
+    "answer": 1,
+    "feedback": [
+      "Wait would run at equality with a strict greater-than comparison. This operator includes equality.",
+      "75 >= 75 is True. Flag runs, then the unindented line prints Logged.",
+      "Logged is outside the decision. It still prints after the matching branch.",
+      "Only one branch runs. When the if condition is true, Python skips else."
+    ],
+    "hint": "Read the comparison symbol and check which print call starts at the left margin."
+  }
+]

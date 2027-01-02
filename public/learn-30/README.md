@@ -4,6 +4,12 @@
 
 January 1–30, 2027, Central time. This is a working curriculum. Each lesson grows out of questions a learner actually asked, mistakes the lesson exposed, explanations that helped and checks on fresh examples.
 
+## Day 2 · The packet handoff
+
+[Start with two predictions](https://stackuversity.vitalnote-ai.com/learn-30/index.html?day=2) · [Read the worked example](days/02/lesson.md)
+
+The Quiz tab starts with two pairs of fresh runs. Submit both runs in a pair together. Enter a question mark if unsure. When a count is missed, the next step supplies only that count. First predictions and guided splits stay separate from multiple choice. Results → Copy results includes submitted values, dates, self-reported help and whether Lesson or Trace was opened before submission. A preview flag records navigation only. The app cannot observe help outside this browser.
+
 ## How to use the course
 
 1. **Quiz** presents one question at a time. Choose an answer, then choose **Check answer**. Each choice has its own explanation. You can open a hint before committing.
@@ -37,7 +43,7 @@ The array index in [course.json](course.json) plus one gives the day number. Its
 | --- | --- |
 | lesson.md | One H1, H2 sections, H3 checkpoints, one paragraph per line, fenced python/text, simple tables, bold, inline code and optional details with summary. A final “Curriculum design note” H2 is for instructors. |
 | quiz.json | Array like Day 1. Each item has a stable NN-XX id, term, question, code (empty allowed), four choices, zero-based answer index, four aligned explanations and one non-spoiling hint. |
-| trace.json | One runnable, self-contained program. Include title, prompt, code and ordered steps. Each step has a one-based line, ask, exact single-line answer string and why. |
+| trace.json | One runnable, self-contained program. Include title, prompt, code and ordered steps. Each step has a one-based line, ask, exact single-line answer string and why. Optional pairs precede the quiz as in Day 2. Keep pair IDs, field order, case order and keys stable. |
 
 Keep published item order, answer indices and trace steps stable. Use a fresh day for changed exercises. If a breaking correction is essential, archive the original data and increment revision so existing local answers cannot be misgraded against the new key. Never clear prior storage. The example quiz is for practice, with a visible answer key in the source.
 

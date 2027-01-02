@@ -168,6 +168,14 @@
   }
   function go(section, focus = true) {
     view = section;
+    if (trace.pairs && (view === "lesson" || view === "trace")) {
+      state.pairs ??= {};
+      for (const p of trace.pairs) {
+        const rec = (state.pairs[p.id] ??= {});
+        if (!rec.done) rec.preview = true;
+      }
+      save();
+    }
     selected = undefined;
     for (const b of document.querySelectorAll("nav button"))
       b.setAttribute("aria-pressed", String(b.dataset.view === view));
@@ -190,7 +198,212 @@
     if (el.getBoundingClientRect().bottom > window.innerHeight - 70)
       el.scrollIntoView({ block: "center" });
   }
+  // A pair is one prediction task. Never expose either key while collecting it.
+  function pairResults(pair, record) {
+    const tile = one("div", "summary");
+    tile.append(one("h3", "", pair.title));
+    for (const [i, c] of pair.cases.entries()) {
+      const original = record.first.values[i];
+      const coached = record.retry?.values[i];
+      tile.append(one("strong", "", "Run " + letters[i]), code(c.code));
+      for (const [j, expected] of c.answer.entries()) {
+        const value = original[j],
+          ok = value === expected;
+        const later =
+          coached && coached[j] !== null
+            ? " With count supplied: " +
+              coached[j] +
+              (coached[j] === expected ? " ✓" : " ✗") +
+              "."
+            : "";
+        tile.append(
+          one(
+            "p",
+            ok ? "positive" : "warn",
+            pair.fields[j] +
+              " · " +
+              value +
+              (ok ? " ✓" : " → " + expected) +
+              "." +
+              later +
+              " " +
+              c.why[j],
+          ),
+        );
+      }
+    }
+    return tile;
+  }
+  function pairView() {
+    const pairs = trace.pairs;
+    const records = (state.pairs ??= {});
+    const index = pairs.findIndex((p) => !records[p.id]?.done);
+    if (index < 0) return false;
+    const pair = pairs[index],
+      rec = (records[pair.id] ??= {});
+    const needsCount = (i) =>
+      pair.supplyCount && rec.first.values[i][0] !== pair.cases[i].answer[0];
+    const retry =
+      rec.first && !rec.retry && pair.cases.some((_, i) => needsCount(i));
+    screen.append(
+      one(
+        "p",
+        "meta",
+        "Prediction " +
+          (index + 1) +
+          " of " +
+          pairs.length +
+          " · Before multiple choice",
+      ),
+      heading(pair.title),
+    );
+    if (rec.first && !retry) {
+      screen.append(
+        pairResults(pair, rec),
+        button(
+          index + 1 === pairs.length
+            ? "Start multiple choice →"
+            : "Next prediction →",
+          () => {
+            rec.done = true;
+            save();
+            go("quiz");
+          },
+          "primary",
+        ),
+      );
+      return true;
+    }
+    const form = one("form", "trace");
+    form.append(
+      one(
+        "p",
+        "muted",
+        retry
+          ? "Your first predictions are saved. Use the supplied count in each run below. Predict only the last three printed lines again. This guided check is separate."
+          : pair.prompt,
+      ),
+    );
+    const values = (rec.draft ??= pair.cases.map((c) =>
+      c.answer.map(() => null),
+    ));
+    for (const [i, c] of pair.cases.entries()) {
+      if (retry && !needsCount(i)) continue;
+      const name = "Run " + letters[i];
+      form.append(
+        one("h3", "", name),
+        code(
+          retry
+            ? "packets = " +
+                c.answer[0] +
+                "\n" +
+                c.code.split("\n").slice(2).join("\n")
+            : c.code,
+        ),
+      );
+      const grid = one("div", "pair-fields");
+      for (const [j, label] of pair.fields.entries()) {
+        if (retry && !j) continue;
+        const wrap = one("label", "", label),
+          field = one("input");
+        field.setAttribute("aria-label", name + " · " + label);
+        field.setAttribute("autocapitalize", "off");
+        field.setAttribute("autocorrect", "off");
+        field.autocomplete = "off";
+        field.spellcheck = false;
+        field.required = true;
+        field.maxLength = 16;
+        field.pattern = "[A-Za-z0-9_?]+";
+        field.title =
+          "Enter one value without spaces or quotes, or ? if unsure.";
+        field.value = values[i][j] ?? "";
+        field.addEventListener("input", () => {
+          values[i][j] = field.value;
+          save();
+        });
+        wrap.append(field);
+        grid.append(wrap);
+      }
+      form.append(grid);
+    }
+    if (!retry) {
+      const help = one("select");
+      help.required = true;
+      for (const [value, label] of [
+        ["", "Choose one"],
+        ["solo", "On my own"],
+        ["help", "With help or a preview"],
+      ]) {
+        const option = one("option", "", label);
+        option.value = value;
+        help.append(option);
+      }
+      help.value = rec.help || "";
+      help.addEventListener("change", () => {
+        rec.help = help.value;
+        save();
+      });
+      const wrap = one("label", "", "How did you predict these outputs?");
+      wrap.append(help);
+      form.append(wrap);
+    }
+    const submit = one(
+      "button",
+      "primary",
+      retry ? "Check guided split" : "Check both runs",
+    );
+    submit.type = "submit";
+    form.append(submit);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!screen.contains(form)) return;
+      const item = {
+        values,
+        date: stamp(),
+        support: retry ? "count supplied" : rec.help,
+        preview: !!rec.preview,
+      };
+      if (retry) rec.retry = item;
+      else rec.first = item;
+      delete rec.draft;
+      save();
+      go("quiz");
+    });
+    screen.append(form);
+    return true;
+  }
+  function pairReport() {
+    const lines = [];
+    for (const pair of trace.pairs || []) {
+      const rec = state.pairs?.[pair.id];
+      for (const part of ["first", "retry"]) {
+        const r = rec?.[part];
+        if (!r) continue;
+        lines.push(
+          pair.id +
+            " " +
+            part +
+            " @" +
+            r.date +
+            " " +
+            r.support +
+            (r.preview ? " (lesson or trace opened)" : "") +
+            " [" +
+            pair.fields.join(", ") +
+            "] " +
+            r.values
+              .map(
+                (row, i) =>
+                  letters[i] + " " + row.map((v) => v ?? "–").join(", "),
+              )
+              .join(" / "),
+        );
+      }
+    }
+    return lines;
+  }
   function quizView() {
+    if (trace.pairs && pairView()) return;
     const r = state.run,
       i = current(),
       q = bank[i];
@@ -460,6 +673,7 @@
         " questions total.",
       "Answers in order by item. ? means a hint. Dates are Central.",
       data.join(", ") || "Quiz pending.",
+      ...pairReport(),
       "Trace steps (+ correct, - missed): " + (steps.join(", ") || "pending"),
     ].join("\n");
   }
@@ -468,6 +682,8 @@
     function entry(date) {
       if (!byDate.has(date))
         byDate.set(date, {
+          predictions: 0,
+          guided: 0,
           attempts: 0,
           first: 0,
           hints: 0,
@@ -487,6 +703,10 @@
       if (d.status !== "ready") continue;
       const history = read(keyFor(d));
       if (!history) continue;
+      for (const rec of Object.values(history.pairs || {})) {
+        if (rec.first) entry(rec.first.date).predictions++;
+        if (rec.retry) entry(rec.retry.date).guided++;
+      }
       for (const records of history.answers) {
         records.forEach((rec, i) => {
           const item = entry(rec.date);
@@ -602,7 +822,9 @@
         one(
           "p",
           "",
-          "Start with the terminology quiz. Then predict what a short program prints.",
+          trace.pairs
+            ? "Use Quiz to finish the paired predictions and multiple choice. Use Trace for guided practice."
+            : "Start with the terminology quiz. Then predict what a short program prints.",
         ),
       );
     else if (needs.length)
@@ -675,7 +897,7 @@
         "ghost",
       ),
     );
-    if (n || t.length) {
+    if (n || t.length || pairReport().length) {
       screen.append(
         heading("Bring results to this chat"),
         one(
@@ -724,7 +946,13 @@
             "",
             date +
               " · " +
-              (h.attempts + h.steps + h.plays + h.finalPicks + h.followUps) +
+              (h.attempts +
+                h.steps +
+                h.plays +
+                h.finalPicks +
+                h.followUps +
+                h.predictions +
+                h.guided) +
               " responses",
           ),
           one(
@@ -742,6 +970,18 @@
           ),
           one("p", "", "Trace steps correct: " + h.trace + "/" + h.steps + "."),
         );
+        if (h.predictions || h.guided)
+          item.append(
+            one(
+              "p",
+              "",
+              "Prediction pairs: " +
+                h.predictions +
+                ". Guided splits: " +
+                h.guided +
+                ".",
+            ),
+          );
         if (h.finalPicks || h.followUps || h.finalScore != null)
           item.append(
             one(
@@ -781,6 +1021,25 @@
           );
         screen.append(item);
       }
+    }
+    for (const pair of trace.pairs || []) {
+      const rec = state.pairs?.[pair.id];
+      if (!rec?.first) continue;
+      if (
+        !rec.retry &&
+        pair.supplyCount &&
+        pair.cases.some((c, i) => rec.first.values[i][0] !== c.answer[0])
+      ) {
+        screen.append(
+          one(
+            "p",
+            "muted",
+            "First predictions saved. Finish the guided split in Quiz to see feedback.",
+          ),
+        );
+        continue;
+      }
+      screen.append(pairResults(pair, rec));
     }
     if (n) screen.append(heading("Review your answers"));
     for (const i of tried) {

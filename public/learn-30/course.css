@@ -563,3 +563,27 @@ footer a {
 .banner .final-link {
   margin-top: 12px;
 }
+
+.pair-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pair-fields label:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.trace select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--mid);
+  padding: 12px;
+  border-radius: 10px;
+  width: 100%;
+}
+.trace,
+.summary,
+.trace label {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}

@@ -11,7 +11,10 @@
     },
     {
       "date": "2027-01-02",
-      "status": "open"
+      "status": "ready",
+      "title": "The packet handoff",
+      "focus": "Predict the queue, equal share, remainder and routing decision before comparing two assignment targets.",
+      "revision": 1
     },
     {
       "date": "2027-01-03",

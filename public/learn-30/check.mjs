@@ -99,6 +99,44 @@ for (const [i, day] of course.days.entries()) {
   const path = dir + "/trace.json";
   const trace = json(path);
   fields(trace, ["title", "prompt", "code"], path);
+  if (trace.pairs !== undefined) {
+    const seen = new Set();
+    for (const [j, pair] of list(trace.pairs, path)) {
+      const at = path + " pair " + (j + 1);
+      fields(pair, ["id", "title", "prompt"], at);
+      assert(/^D[0-9]{2}-Q[0-9]{2}$/.test(pair.id) && !seen.has(pair.id), at);
+      seen.add(pair.id);
+      assert(
+        Array.isArray(pair.fields) &&
+          pair.fields.length &&
+          pair.fields.every(text),
+        at,
+      );
+      assert(Array.isArray(pair.cases) && pair.cases.length === 2, at);
+      for (const c of pair.cases) {
+        fields(c, ["code"], at);
+        for (const key of ["answer", "why"])
+          assert(
+            Array.isArray(c[key]) &&
+              c[key].length === pair.fields.length &&
+              c[key].every(text),
+            at,
+          );
+        assert(
+          c.answer.every((v) => /^[A-Za-z0-9_]{1,16}$/.test(v)),
+          at,
+        );
+        if (pair.supplyCount)
+          assert(
+            pair.fields.length === 4 &&
+              /^packets = [0-9]+\npackets = packets [+-] [0-9]+\nprint\(packets\)/.test(
+                c.code,
+              ),
+            at,
+          );
+      }
+    }
+  }
   const lines = trace.code.split("\n");
   for (const [index, step] of list(trace.steps, path)) {
     const at = `${path} step ${index + 1}`;

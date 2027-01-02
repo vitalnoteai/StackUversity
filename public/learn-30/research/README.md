@@ -6,9 +6,9 @@ This public log follows the teaching decisions and the evidence behind them. A c
 
 ## Next session
 
-**Day 01 · 2027-01-01 · in-progress**
+**Day 01 · 2027-01-01 · reviewed**
 
-Day 1 separated a change in the census from the arithmetic that follows it. The next lesson needs an independent check of which value the program uses.
+Short traces after a worked example distinguished separate names from reassignment. Day 2 is prepared to check which count feeds division and which name receives a converted value. Both tests remain open.
 
 **D01-Q01 · Can the current count be identified before the workload is divided?**
 
@@ -29,7 +29,7 @@ Questions stay open across dates until a later entry links to evidence.
 
 | Day | Review | Findings | Pending | Next priority |
 | --- | --- | --- | --- | --- |
-| [Day 01](#day-01) | in-progress | 2 | 2 | D01-Q01 |
+| [Day 01](#day-01) | reviewed | 3 | 2 | D01-Q01 |
 
 ## The 30 research questions
 
@@ -60,7 +60,7 @@ Items can cite the same observation. Counts show linked records, not independent
 | ID | Investigation | Evidence to collect | Records | Open |
 | --- | --- | --- | --- | --- |
 | 11 | How long does a correction last? | Check for recurrence on new lessons and record whether history or reminders were available. | 0 | 0 |
-| 12 | How much work does the learner do to make AI useful? | Track when the learner must detect, diagnose, supply or verify a repair before a lesson meets its requirements. | 0 | 0 |
+| 12 | How much work does the learner do to make AI useful? | Track when the learner must detect, diagnose, supply or verify a repair before a lesson meets its requirements. | 1 | 0 |
 | 13 | Can I leave the clinical analogy behind? | Try the same rule in a different setting before giving the clinical cue. Record any rescue separately. | 0 | 1 |
 | 14 | Who changes whose mind when we disagree? | Compare independently recorded predictions with revisions after seeing the other answer. | 0 | 0 |
 | 15 | Does the partnership outperform either participant alone? | Compare joint results with the stronger individual result on identical, independently checked cases. | 0 | 0 |
@@ -101,9 +101,9 @@ Most recent first. Later resolutions leave earlier snapshots intact.
 
 ### Day 01
 
-2027-01-01 · in-progress
+2027-01-01 · reviewed
 
-Day 1 separated a change in the census from the arithmetic that follows it. The next lesson needs an independent check of which value the program uses.
+Short traces after a worked example distinguished separate names from reassignment. Day 2 is prepared to check which count feeds division and which name receives a converted value. Both tests remain open.
 
 **D01-E01 · observation · 03, 16**
 
@@ -116,6 +116,12 @@ Using an opening count can explain several later answers at once. The lesson now
 The final changed from end-only grading to feedback after each submission. The quiz keeps first answers separate from optional practice. [Source](../final/check.mjs)
 
 *Limit.* This records a change in the teaching tool. There is no controlled comparison of feedback timing or evidence of its effect on retention.
+
+**D01-E03 · observation · 12**
+
+A quiz display issue prompted a browser-based practice route with a copyable response record. Delivery issues are tracked separately from Python errors. [Source](../journal.md)
+
+*Limit.* The alternate route can be checked in software. Neither a device-specific repair nor a completed attempt follows from its availability.
 
 **Opened D01-Q01** · Can the current count be identified before the workload is divided?
 
