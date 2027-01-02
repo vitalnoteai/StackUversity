@@ -1,6 +1,6 @@
 # StackUversity · 30 days of learning Python
 
-[Open the interactive course](https://stackuversity.vitalnote-ai.com/learn-30/index.html) · [Day 1 lesson](days/01/lesson.md) · [Teaching record](journal.md) · [Calendar](course.json)
+[Open the interactive course](https://stackuversity.vitalnote-ai.com/learn-30/index.html) · [Day 1 lesson](days/01/lesson.md) · [Teaching record](journal.md) · [Calendar](course.json) · [Study handoff](research/README.md)
 
 January 1–30, 2027, Central time. This is a working curriculum. Each lesson grows out of questions a learner actually asked, mistakes the lesson exposed, explanations that helped and checks on fresh examples.
 
@@ -13,6 +13,10 @@ January 1–30, 2027, Central time. This is a working curriculum. Each lesson gr
 5. **Day** opens the calendar. The course resumes an unfinished first pass or offers the latest available lesson.
 
 Quiz progress is local to the current browser profile. Anyone using that profile can see it. Clearing site data removes it. Results include a copy button to bring the attempts into the tutoring conversation. The course does not transmit answers, free-text drafts or identifiers to GitHub or a server. You can also work through the questions directly in the conversation.
+
+## Daily research handoff
+
+[Open the live study log](https://stackuversity.vitalnote-ai.com/learn-30/research/index.html) or read the [repo handoff](research/README.md). The existing daily review links observations to 30 research questions and carries pending tests into the next session. Follow the [update protocol](research/PROTOCOL.md) before preparing another lesson.
 
 ## How each day becomes a lesson
 

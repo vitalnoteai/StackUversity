@@ -1,6 +1,6 @@
 # Teaching record
 
-One entry per learning date. Dates refer to Central time. Evidence describes what the exercises revealed about the teaching sequence. The [calendar](course.json) lists the full 30-day window.
+One entry per learning date. Dates refer to Central time. Evidence describes what the exercises revealed about the teaching sequence. The [calendar](course.json) lists the full 30-day window. The [study handoff](research/README.md) connects open questions to the next session.
 
 ## 2027-01-01 · From a model decision to a Python expression
 

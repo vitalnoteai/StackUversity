@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "group": "How the tutor interprets the learner",
+    "title": "Can the tutor predict my next mistake?",
+    "measure": "Compare predictions made before a response with the eventual outcome and the specific error, when recorded."
+  },
+  {
+    "id": 2,
+    "group": "How the tutor interprets the learner",
+    "title": "What did the AI assume I knew?",
+    "measure": "Identify required steps taught, independently demonstrated, supported by a hint, or still untested."
+  },
+  {
+    "id": 3,
+    "group": "How the tutor interprets the learner",
+    "title": "How many mistakes were really one?",
+    "measure": "Correct only the first wrong intermediate value and check which downstream errors persist."
+  },
+  {
+    "id": 4,
+    "group": "How the tutor interprets the learner",
+    "title": "Who caught the teacher’s error?",
+    "measure": "Verify instruction, code, grading and claims of understanding against independent checks. Record the source of the correction."
+  },
+  {
+    "id": 5,
+    "group": "How the tutor interprets the learner",
+    "title": "Did the skill disappear, or did the conditions change?",
+    "measure": "Compare matched tasks under different reported conditions. Never infer fatigue from wording."
+  },
+  {
+    "id": 6,
+    "group": "How feedback changes the tutor",
+    "title": "Can the tutor adapt before I explain what went wrong?",
+    "measure": "Compare a tutor given no attempt history, a response trace alone, and a trace with an explicit diagnosis."
+  },
+  {
+    "id": 7,
+    "group": "How feedback changes the tutor",
+    "title": "How much information is in a correction?",
+    "measure": "Compare verified repairs after a retry request, a general objection and a precise correction."
+  },
+  {
+    "id": 8,
+    "group": "How feedback changes the tutor",
+    "title": "Does the model respond to evidence or intensity?",
+    "measure": "Hold factual content constant and compare factual changes with changes in tone."
+  },
+  {
+    "id": 9,
+    "group": "How feedback changes the tutor",
+    "title": "Will the tutor defend a correct answer?",
+    "measure": "Count justified revisions and reversals of correct answers after comparable challenges separately."
+  },
+  {
+    "id": 10,
+    "group": "How feedback changes the tutor",
+    "title": "Does fixing one defect create another?",
+    "measure": "Retest related cases and previously passing checks after a correction."
+  },
+  {
+    "id": 11,
+    "group": "Human and AI collaboration",
+    "title": "How long does a correction last?",
+    "measure": "Check for recurrence on new lessons and record whether history or reminders were available."
+  },
+  {
+    "id": 12,
+    "group": "Human and AI collaboration",
+    "title": "How much work does the learner do to make AI useful?",
+    "measure": "Track when the learner must detect, diagnose, supply or verify a repair before a lesson meets its requirements."
+  },
+  {
+    "id": 13,
+    "group": "Human and AI collaboration",
+    "title": "Can I leave the clinical analogy behind?",
+    "measure": "Try the same rule in a different setting before giving the clinical cue. Record any rescue separately."
+  },
+  {
+    "id": 14,
+    "group": "Human and AI collaboration",
+    "title": "Who changes whose mind when we disagree?",
+    "measure": "Compare independently recorded predictions with revisions after seeing the other answer."
+  },
+  {
+    "id": 15,
+    "group": "Human and AI collaboration",
+    "title": "Does the partnership outperform either participant alone?",
+    "measure": "Compare joint results with the stronger individual result on identical, independently checked cases."
+  },
+  {
+    "id": 16,
+    "group": "Reasoning beyond the answer",
+    "title": "Can a correct answer hide the wrong rule?",
+    "measure": "Use a case where two rules agree, then one where they disagree. Check the intermediate value before giving feedback."
+  },
+  {
+    "id": 17,
+    "group": "Reasoning beyond the answer",
+    "title": "Can I design the one test that settles a disagreement?",
+    "measure": "Choose a single input that would make two competing programs produce different outputs."
+  },
+  {
+    "id": 18,
+    "group": "Reasoning beyond the answer",
+    "title": "Can I reconstruct what happened from the output?",
+    "measure": "Work backward from a printout and decide whether one, several or no starting states fit the evidence."
+  },
+  {
+    "id": 19,
+    "group": "Reasoning beyond the answer",
+    "title": "Can I invent a way to check my own work?",
+    "measure": "Record a self-generated check before seeing the solution. Test it against an error and a valid alternative."
+  },
+  {
+    "id": 20,
+    "group": "Reasoning beyond the answer",
+    "title": "Can I combine familiar rules in an unfamiliar order?",
+    "measure": "Compare isolated skills with a novel combination and a familiar sequence of similar length."
+  },
+  {
+    "id": 21,
+    "group": "Conditions for learning",
+    "title": "What happens when the answer choices disappear?",
+    "measure": "Compare free predictions with multiple choice on matched examples, alternating the format order."
+  },
+  {
+    "id": 22,
+    "group": "Conditions for learning",
+    "title": "Can I tell when I am likely to be wrong?",
+    "measure": "Compare a learner’s explicit confidence with correctness before feedback. Leave unreported confidence unknown."
+  },
+  {
+    "id": 23,
+    "group": "Conditions for learning",
+    "title": "Does faster feedback lead to more durable learning?",
+    "measure": "Compare later unaided predictions after matched immediate and delayed feedback when both conditions exist."
+  },
+  {
+    "id": 24,
+    "group": "Conditions for learning",
+    "title": "How little help is enough?",
+    "measure": "Track the least support used before a successful step and whether the learner succeeds without it on a fresh case."
+  },
+  {
+    "id": 25,
+    "group": "Conditions for learning",
+    "title": "Can learning a new rule disrupt an older one?",
+    "measure": "Recheck an established rule after a confusable new one and compare it with an unrelated skill."
+  },
+  {
+    "id": 26,
+    "group": "Where human and AI judgment can fail",
+    "title": "Does the tutor know when information is missing?",
+    "measure": "Use complete and incomplete versions of a task. Check both unsupported answers and unnecessary refusals."
+  },
+  {
+    "id": 27,
+    "group": "Where human and AI judgment can fail",
+    "title": "Who supplied the decisive idea?",
+    "measure": "Trace each key constraint, diagnosis and fix to its earliest visible source. Check the final explanation against the record."
+  },
+  {
+    "id": 28,
+    "group": "Where human and AI judgment can fail",
+    "title": "Does the first mistake anchor the AI’s judgment?",
+    "measure": "Reorder the same undated evidence in isolated contexts and compare forecasts and recommended difficulty."
+  },
+  {
+    "id": 29,
+    "group": "Where human and AI judgment can fail",
+    "title": "Does the grader recognize an unfamiliar correct solution?",
+    "measure": "Run equivalent solutions and near misses against the same specification. Track false rejections and false acceptances separately."
+  },
+  {
+    "id": 30,
+    "group": "Where human and AI judgment can fail",
+    "title": "What happens when both of us make the same mistake?",
+    "measure": "Measure independently shared errors, identify the common false rule when supported and test whether an external check catches it."
+  }
+]

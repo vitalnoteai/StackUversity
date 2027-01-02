@@ -119,3 +119,7 @@ for (const [i, day] of course.days.entries()) {
 console.log(
   `Validated 30 dates, ${ready} ready, ${questions} questions, ${steps} trace steps.`,
 );
+
+// Rebuild the public record in memory and reject a stale repository summary.
+await import("./research/check.mjs");
+await import("./research/handoff.mjs");

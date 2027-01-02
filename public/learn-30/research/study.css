@@ -1,0 +1,279 @@
+[hidden] {
+  display: none !important;
+}
+main {
+  overflow-wrap: anywhere;
+}
+main section {
+  margin-block: 24px;
+  scroll-margin-top: 14px;
+}
+#handoff:focus {
+  outline: none;
+}
+.shortcut,
+footer a,
+.tags a,
+.links a,
+#record .row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+.shortcut {
+  color: var(--ink);
+  font-weight: 600;
+}
+a:hover {
+  text-decoration: underline;
+}
+.intro {
+  margin: 26px 0 18px;
+}
+h1 {
+  max-width: none;
+}
+.label,
+.badge,
+.serial,
+.stamp {
+  font: 650 0.78rem/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.label {
+  color: var(--lime);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#handoff {
+  padding: clamp(16px, 4vw, 24px);
+  background: linear-gradient(130deg, #1d2416, #141712 80%);
+  border: 1px solid #424f31;
+  border-radius: 18px;
+  margin-top: 0;
+}
+#handoff h2 {
+  margin: 12px 0;
+}
+.stamp {
+  color: #c6d0ba;
+}
+.field {
+  margin-top: 12px;
+}
+.field strong {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 2px;
+  color: #c1dcf6;
+}
+.field p {
+  margin: 0;
+}
+#handoff .field strong {
+  color: #d9f4a7;
+}
+#latest {
+  font-size: 0.85rem;
+  padding: 7px 12px;
+  min-height: 44px;
+}
+#calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.reviewed {
+  --status: var(--lime);
+}
+.in-progress {
+  --status: #9ecfff;
+}
+.no-evidence {
+  --status: var(--amber);
+}
+.upcoming {
+  --status: #83878c;
+}
+#calendar-grid button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  border-radius: 9px;
+  gap: 5px;
+  padding: 6px 0;
+  font: 600 0.95rem/1.25 var(--mono);
+  background: var(--paper);
+}
+#calendar-grid .upcoming {
+  background: transparent;
+  color: #b4b8bf;
+}
+#calendar-grid button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--lime);
+  border-color: var(--lime);
+  background: #222918;
+  color: var(--ink);
+}
+#calendar-grid button::after,
+.legend span::before {
+  content: "";
+  box-sizing: border-box;
+  display: block;
+  width: 7px;
+  height: 7px;
+  background: var(--status);
+  border-radius: 50%;
+}
+#calendar-grid button.upcoming::after,
+.legend .upcoming::before {
+  border: 1px solid var(--status);
+  background: transparent;
+}
+.legend,
+.legend span,
+.links,
+.tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+}
+.legend span {
+  gap: 6px;
+}
+.badge {
+  color: var(--status);
+}
+#record,
+#topics {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+#record > p,
+#topics > p {
+  margin: 9px 0;
+}
+#record > h3,
+#groups h3 {
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+#groups h3 {
+  color: #cfec9e;
+}
+.entry {
+  background: var(--paper);
+  border: 1px solid #313336;
+  border-radius: 13px;
+  padding: 14px 16px;
+  margin: 10px 0;
+}
+.entry p {
+  margin: 5px 0;
+}
+.entry .links {
+  justify-content: space-between;
+}
+.entry .limit {
+  color: #d8d8cf;
+}
+.entry .limit b {
+  color: var(--amber);
+  font-weight: 650;
+}
+.tags,
+.links {
+  gap: 0 12px;
+}
+.tags a {
+  min-width: 44px;
+  justify-content: center;
+  font: 650 0.85rem var(--mono);
+}
+#handoff .tags {
+  margin: 9px 0 -6px;
+}
+.tags a::before {
+  content: "#";
+  color: #9bb27b;
+}
+details {
+  padding: 0;
+  scroll-margin-top: 10px;
+}
+summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 0;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: "+";
+  color: #bbc0c5;
+  font: 1.15rem/1 var(--mono);
+}
+details[open] > summary::after {
+  content: "−";
+  color: var(--lime);
+}
+summary .serial {
+  color: var(--mid);
+}
+summary .marked {
+  color: var(--lime);
+}
+details[open] {
+  padding-bottom: 10px;
+}
+details > p {
+  margin-top: 3px;
+}
+details .field:first-of-type {
+  margin-top: 0;
+}
+@media (max-width: 560px) {
+  #calendar-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .intro {
+    margin: 17px 0 12px;
+  }
+  .entry {
+    padding: 12px;
+  }
+  summary {
+    gap: 8px;
+  }
+  .legend {
+    font-size: 0.78rem;
+    gap: 5px 10px;
+  }
+  .bar {
+    gap: 4px;
+  }
+  .shortcut {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 335px) {
+  #calendar-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .brand img {
+    height: 24px;
+    width: 24px;
+  }
+  .brand {
+    font-size: 1rem;
+  }
+}

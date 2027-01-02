@@ -1,0 +1,44 @@
+[
+  {
+    "day": 1,
+    "date": "2027-01-01",
+    "state": "in-progress",
+    "summary": "Day 1 separated a change in the census from the arithmetic that follows it. The next lesson needs an independent check of which value the program uses.",
+    "events": [
+      {
+        "id": "D01-E01",
+        "categories": [3, 16],
+        "kind": "observation",
+        "finding": "Using an opening count can explain several later answers at once. The lesson now isolates reassignment before division.",
+        "source": "journal.md",
+        "limit": "A consistent calculation with an earlier value cannot establish why that value was used. New examples must separate the explanations."
+      },
+      {
+        "id": "D01-E02",
+        "categories": [7, 10, 23],
+        "kind": "observation",
+        "finding": "The final changed from end-only grading to feedback after each submission. The quiz keeps first answers separate from optional practice.",
+        "source": "final/check.mjs",
+        "limit": "This records a change in the teaching tool. There is no controlled comparison of feedback timing or evidence of its effect on retention."
+      }
+    ],
+    "open": [
+      {
+        "id": "D01-Q01",
+        "categories": [3, 13, 16],
+        "question": "Can the current count be identified before the workload is divided?",
+        "test": "Use two unseen packet-routing problems with four reviewers. In one, the original and revised counts have the same remainder. In the other, they differ. Ask for the count, whole share, remainder and branch before any hints.",
+        "criterion": "Resolve when both fresh traces identify the current count, whole share, remainder and branch before feedback. If the count is wrong, supply only that count and test division separately. Record any coaching."
+      },
+      {
+        "id": "D01-Q02",
+        "categories": [20, 25],
+        "question": "Does conversion change the original text when a new name holds the result?",
+        "test": "Show a new label with a leading zero. Ask for the text label and a separate numeric total, then change only the assignment target.",
+        "criterion": "Resolve when both versions have the correct outputs and the changed name is identified without help. A partial match keeps the question open."
+      }
+    ],
+    "close": [],
+    "next": "D01-Q01"
+  }
+]
