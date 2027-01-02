@@ -54,6 +54,21 @@ function open() {
     window: { addEventListener: (k, fn) => (handlers[k] = fn) },
     async fetch(path, args) {
       if (path === "/api/session") return Response.json({ user });
+      if (path === "/api/research/receipt") {
+        assert.equal(user, owner);
+        assert.equal(args.headers["X-Stack-Account"], owner.uid);
+        return Response.json({
+          dates: sent.size
+            ? [
+                {
+                  day: "2027-01-01",
+                  total: [...sent.values()].filter((e) => e.kind !== "view")
+                    .length,
+                },
+              ]
+            : [],
+        });
+      }
       assert.equal(path, "/api/research/sync");
       assert.equal(args.headers["X-Stack-Account"], owner.uid);
       attempts++;
@@ -68,6 +83,9 @@ function open() {
   return { ...context.window, controls, handlers };
 }
 const past = "stackuversity.practice30.2027-01-01.v1";
+const empty = open();
+await tick();
+assert.match(empty.controls[0].textContent, /no graded submissions on server/);
 storage.setItem(
   past,
   JSON.stringify({
@@ -81,6 +99,8 @@ let a = open();
 await tick();
 assert.equal(sent.size, 0);
 assert.equal(a.controls[2].hidden, false);
+assert.match(a.controls[0].textContent, /on this device only/);
+assert(!a.controls[0].textContent.includes("Research synced"));
 a.controls[2].onclick();
 await tick();
 assert.equal(sent.size, 1);
@@ -95,7 +115,7 @@ offline = false;
 a = open();
 await tick();
 assert.equal(sent.size, 2);
-assert.equal(a.controls[0].textContent, "Research synced");
+assert.match(a.controls[0].textContent, /^Research synced · [23] graded/);
 a.studyEvent(q);
 await tick();
 assert.equal(sent.size, 2);
@@ -120,7 +140,7 @@ user = owner;
 a = open();
 await tick();
 assert.equal(sent.size, 4);
-assert.equal(a.controls[0].textContent, "Research synced");
+assert.match(a.controls[0].textContent, /^Research synced · [23] graded/);
 console.log(
   "PASS owner sync, local import, offline replay, duplicates, expired session, guest and student isolation.",
 );

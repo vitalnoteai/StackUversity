@@ -1,3 +1,4 @@
+import { probeSpec } from "./research/probes.mjs";
 // Validate the course as data. No lesson or quiz code is executed.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -102,6 +103,7 @@ for (const [i, day] of course.days.entries()) {
   if (trace.pairs !== undefined) {
     const seen = new Set();
     for (const [j, pair] of list(trace.pairs, path)) {
+      probeSpec(pair);
       const at = path + " pair " + (j + 1);
       fields(pair, ["id", "title", "prompt"], at);
       assert(/^D[0-9]{2}-Q[0-9]{2}$/.test(pair.id) && !seen.has(pair.id), at);
@@ -161,3 +163,4 @@ console.log(
 // Rebuild the public record in memory and reject a stale repository summary.
 await import("./research/check.mjs");
 await import("./research/handoff.mjs");
+await import("./research/metrics-check.mjs");

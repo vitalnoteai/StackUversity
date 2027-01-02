@@ -68,6 +68,7 @@ export async function verify(base, id, tries = 1, local = false) {
         assert.equal(session.registration, false);
       await get("/api/admin/list", 401);
       await get("/api/research/report?day=2027-01-01", 401);
+      await get("/api/research/receipt", 401);
       await get("/api/research/sync", 401, {
         method: "POST",
         headers: { Origin: base, "Content-Type": "application/json" },
@@ -75,6 +76,36 @@ export async function verify(base, id, tries = 1, local = false) {
       });
       const guidance = await (await get("/api/teaching")).json();
       assert(Array.isArray(guidance.lessons));
+      const central = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "America/Chicago",
+      }).format(new Date());
+      const ended = Array.from(
+        { length: 30 },
+        (_, i) => "2027-01-" + String(i + 1).padStart(2, "0"),
+      ).filter((day) => day < central);
+      assert.deepEqual(
+        guidance.reviews.map((r) => r.day),
+        ended,
+      );
+      for (const r of guidance.reviews) {
+        assert.deepEqual(Object.keys(r).sort(), ["day", "methods", "receipt"]);
+        assert(["graded", "unverified", "empty"].includes(r.receipt));
+        assert.equal(
+          r.receipt === "graded",
+          guidance.lessons.some((l) => l.day === r.day),
+        );
+        assert.equal(r.methods.length, 30);
+        r.methods.forEach((m, i) => {
+          assert.deepEqual(Object.keys(m).sort(), ["due", "id", "status"]);
+          assert.equal(m.id, i + 1);
+          assert.equal(typeof m.due, "boolean");
+          assert(
+            /^(baseline|related|measured|reviewed|control|pending|opportunity|optout|uncertain|prior|prerequisite|missing)$/.test(
+              m.status,
+            ),
+          );
+        });
+      }
       assert(
         guidance.lessons.every(
           (d) => Object.keys(d).sort().join() === "checks,day,guidance",

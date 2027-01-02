@@ -1,5 +1,12 @@
 // The study is bound to the permanent owner. Only lesson data is accepted.
 import { type Env, reject } from "./identity";
+import { probeSpec, probeTrials } from "../public/learn-30/research/probes.mjs";
+import { calculate } from "../public/learn-30/research/metrics.mjs";
+import plan from "../public/learn-30/research/plan.json";
+import { traceMatches } from "../public/learn-30/research/scoring.mjs";
+import categories from "../public/learn-30/research/categories.json";
+import ledger from "../public/learn-30/research/ledger.json";
+import audits from "../public/learn-30/research/audits.json";
 import course from "../public/learn-30/course.json";
 import final from "../public/learn-30/final/questions.json";
 import signal from "../public/learn-30/dispatch/signal.json";
@@ -39,13 +46,14 @@ type Pair = {
   id: string;
   fields: string[];
   supplyCount?: boolean;
+  probe?: Record<string, unknown>;
   cases: { answer: string[] }[];
 };
 type Trace = { steps: { answer: string }[]; pairs?: Pair[] };
 type Quiz = { id: string; answer: number; term: string }[];
 type Row = { id: string; day: string; received: number; record: string };
 const views =
-  /^(quiz|lesson|record|trace|checkpoint|hint|final-test|final-grid|final-results|dispatch-play|dispatch-welcome|dispatch-unlock|dispatch-done|dispatch-report|study|topic|feedback|followup|flag|start)$/;
+  /^(quiz|lesson|record|trace|prediction|checkpoint|hint|final-test|final-grid|final-results|dispatch-play|dispatch-welcome|dispatch-unlock|dispatch-done|dispatch-report|study|topic|feedback|followup|flag|start)$/;
 function reader(env: Env, origin: string) {
   const files = new Map<string, Promise<unknown>>();
   return async <T>(day: number, name: string): Promise<T> => {
@@ -103,7 +111,14 @@ async function parse(raw: unknown, load: ReturnType<typeof reader>) {
   }
   if (kind === "view") {
     check(!imported);
-    return row({ page: str(raw.page, views), index: int(raw.index, 0, 9999) });
+    const page = str(raw.page, views),
+      index = int(raw.index, 0, 9999);
+    if (page === "prediction") {
+      const p = (await load<Trace>(lesson, "trace")).pairs?.[index];
+      check(p);
+      return row({ page, index, item: p.id, fields: p.fields.length });
+    }
+    return row({ page, index });
   }
   const attempt = int(raw.attempt, 1, 100000);
   if (kind === "pair") {
@@ -130,6 +145,9 @@ async function parse(raw: unknown, load: ReturnType<typeof reader>) {
       });
     });
     check(count > 0);
+    const spec = probeSpec(p);
+    if (spec?.id === 21)
+      check([...spec.options, "?"].includes(values[spec.choiceCase][0]));
     const match = values.map((line, i) =>
       line.map((v, j) => (v === null ? null : v === p.cases[i].answer[j])),
     );
@@ -141,6 +159,11 @@ async function parse(raw: unknown, load: ReturnType<typeof reader>) {
     const preview = flag(raw.preview);
     return row({
       item: p.id,
+      ...(spec
+        ? { probe: { ...spec, expected: p.cases.map((c) => c.answer) } }
+        : {}),
+      order: (await load<Trace>(lesson, "trace")).pairs!.indexOf(p),
+      fields: p.fields.length,
       attempt,
       values,
       match,
@@ -151,6 +174,8 @@ async function parse(raw: unknown, load: ReturnType<typeof reader>) {
       complete: !values.flat().includes("?"),
       correct: !match.flat().includes(false),
       topic: "prediction",
+      // Server-side metadata attached to the locked specification, never the client.
+      design: p.supplyCount && p.fields.length === 4 ? "split" : "prediction",
     });
   }
   if (kind === "trace") {
@@ -169,7 +194,7 @@ async function parse(raw: unknown, load: ReturnType<typeof reader>) {
       item,
       attempt,
       value,
-      correct: value === step.answer,
+      correct: traceMatches(value, step.answer),
       topic: "guided trace",
     });
   }
@@ -230,6 +255,52 @@ export async function research(
     );
     const load = reader(env, new URL(req.url).origin);
     const rows = await Promise.all(body.events.map((e) => parse(e, load)));
+    // Freeze a transparent tutor model ONLY on a live, pre-answer impression.
+    // Never rebuild a prediction with hindsight after delayed or imported results.
+    for (const r of rows) {
+      const view = JSON.parse(r.record);
+      if (view.page !== "prediction") continue;
+      const prior = await env.DB.prepare(
+        "SELECT record FROM learning_events_v1 WHERE day<=? AND json_extract(record,'$.kind')='pair' ORDER BY day,json_extract(record,'$.time'),rowid",
+      )
+        .bind(r.day)
+        .all<{ record: string }>();
+      const seen = new Set<string>();
+      let n = 0,
+        y = 0,
+        same = 0,
+        wins = 0;
+      const errors = Array(view.fields).fill(0);
+      for (const { record } of prior.results) {
+        const e = JSON.parse(record),
+          k = [e.lesson, e.revision, e.item].join("/");
+        if (seen.has(k)) continue;
+        seen.add(k);
+        if (
+          e.imported ||
+          e.attempt !== 1 ||
+          !e.complete ||
+          e.fresh !== "new" ||
+          e.support !== "solo" ||
+          e.preview
+        )
+          continue;
+        n++;
+        y += Number(e.correct);
+        if (e.match[0].length !== view.fields) continue;
+        same++;
+        wins += Number(e.correct);
+        const j = e.match.flat().indexOf(false);
+        if (j >= 0) errors[j % view.fields]++;
+      }
+      // Laplace-smoothed success for tasks of this width vs all prediction pairs.
+      view.forecast = {
+        probability: (wins + 1) / (same + 2),
+        baseline: (y + 1) / (n + 2),
+        field: String(errors.indexOf(Math.max(...errors))),
+      };
+      r.record = JSON.stringify(view);
+    }
     const now = Date.now();
     await env.DB.batch(
       rows.map((r) =>
@@ -239,6 +310,12 @@ export async function research(
       ),
     );
     return Response.json({ accepted: rows.map((r) => r.id) });
+  }
+  if (op === "receipt" && req.method === "GET") {
+    const { results } = await env.DB.prepare(
+      "SELECT day,COUNT(*) AS total FROM learning_events_v1 WHERE json_type(record,'$.correct') IN ('true','false') AND COALESCE(json_extract(record,'$.complete'),1)=1 GROUP BY day ORDER BY day",
+    ).all<{ day: string; total: number }>();
+    return Response.json({ dates: results });
   }
   if (op === "report" && req.method === "GET") {
     const params = new URL(req.url).searchParams;
@@ -253,16 +330,14 @@ export async function research(
     )
       .bind(day, after)
       .all<Row & { seq: number }>();
-    const rows = results
-      .slice(0, 200)
-      .map((r) => ({
-        seq: r.seq,
-        received: r.received,
-        ...JSON.parse(r.record),
-      }));
+    const rows = results.slice(0, 200).map((r) => ({
+      seq: r.seq,
+      received: r.received,
+      ...JSON.parse(r.record),
+    }));
     return Response.json({
       day,
-      rows,
+      rows: rows.map(({ forecast: _, probe: __, ...r }) => r),
       more: results.length > 200,
       analysis: after === 0 ? await daily(env, day) : undefined,
     });
@@ -335,10 +410,62 @@ type Evidence = {
   complete?: boolean;
   confidence?: string | null;
   imported: boolean;
+  seq: number;
+  sessionKey?: string;
+  time?: number;
+  run?: number;
+  design?: string;
+  page?: string;
+  index?: number;
+  order?: number;
+  received?: number;
+  forecast?: { probability: number; baseline: number; field: string };
+  fields?: number;
 };
-function analyze(rows: Evidence[], earlier: string[]) {
-  const measures = new Set<number>();
+type History = {
+  skills: Map<string, number>;
+  lessons: Map<number, number>;
+  lastChoice?: number;
+  day: number;
+};
+function analyze(
+  rows: Evidence[],
+  earlier: string[],
+  date: string,
+  history: History,
+) {
+  const day = Number(date.slice(-2));
+  const trials: {
+    id: number;
+    case: string;
+    day: number;
+    source: string;
+    verified: boolean;
+    limit: string;
+    data: Input;
+  }[] = [];
+  function record(e: Evidence, id: number, data: Input, unit = "") {
+    trials.push({
+      id,
+      day,
+      case: "row-" + e.seq + unit,
+      source:
+        "course revision " +
+        e.revision +
+        " / lesson " +
+        e.lesson +
+        " / " +
+        e.kind +
+        " / " +
+        e.item,
+      verified: true,
+      limit: "Reported exposure and support cannot exclude outside help.",
+      data,
+    });
+  }
   const firstPairs = new Map<string, Evidence>();
+  const forecasts = new Map<string, Evidence>();
+  const exposed = new Set(earlier.filter((x) => x.startsWith("preview/")));
   let dependent = 0,
     recovered = 0,
     contrasts = 0,
@@ -351,14 +478,27 @@ function analyze(rows: Evidence[], earlier: string[]) {
   let brier = 0,
     confident = 0;
   for (const e of rows) {
-    if (e.kind === "view" || e.correct === undefined) continue;
+    const spec = [e.lesson, e.revision].join("/");
+    if (e.kind === "view") {
+      if (e.page === "lesson" || e.page === "trace")
+        exposed.add("preview/" + spec);
+      if (
+        e.page === "prediction" &&
+        e.forecast &&
+        !forecasts.has(spec + "/" + e.item)
+      )
+        forecasts.set(spec + "/" + e.item, e);
+      continue;
+    }
+    if (e.correct === undefined) continue;
     const id = [e.lesson, e.revision, e.kind, e.item].join("-");
-    const retry = e.attempt !== 1 || used.has(id);
+    const retry = e.attempt !== 1 || used.has(id) || (e.run ?? 1) > 1;
     used.add(id);
     const solo =
       e.kind === "pair" &&
       e.support === "solo" &&
       !e.preview &&
+      !exposed.has("preview/" + spec) &&
       e.fresh === "new" &&
       !e.imported &&
       !retry;
@@ -388,10 +528,57 @@ function analyze(rows: Evidence[], earlier: string[]) {
       if (correct) t.correct++;
     };
     if (e.complete !== false) add(group, e.correct);
+    if (!e.imported && e.complete !== false) {
+      const locked = forecasts.get(spec + "/" + e.item);
+      if (
+        solo &&
+        locked?.forecast &&
+        e.match &&
+        e.time &&
+        locked.received &&
+        locked.received < e.time &&
+        locked.seq < e.seq &&
+        locked.time &&
+        locked.time < e.time &&
+        e.sessionKey &&
+        e.sessionKey === locked.sessionKey
+      ) {
+        record(e, 1, {
+          independent: true,
+          forecastAt: locked.received,
+          responseAt: e.time,
+          forecast: locked.forecast.probability,
+          baseline: locked.forecast.baseline,
+          success: e.correct,
+          predictedError: locked.forecast.field,
+          actualError: String(
+            e.match.flat().indexOf(false) % e.match[0].length,
+          ),
+        });
+      }
+      if (solo) {
+        for (const trial of probeTrials(e, history))
+          record(e, trial.id, trial.data, trial.unit);
+        if (e.correct) history.skills.set(e.lesson + ":" + e.item, day);
+        history.lessons.set(e.lesson, day);
+      }
+      if (solo)
+        record(e, 24, { level: "solo", reached: true, success: e.correct });
+      if (!retry && (e.kind === "quiz" || e.kind === "dispatch") && e.hint)
+        record(e, 24, { level: "hint", reached: true, success: e.correct });
+      if (
+        solo &&
+        e.lesson === 2 &&
+        e.item === "D01-Q01" &&
+        !rows
+          .slice(0, rows.indexOf(e))
+          .some((x) => x.lesson === 2 && x.correct !== undefined)
+      )
+        record(e, 13, { fresh: true, beforeCue: true, solo: e.correct });
+    }
     if (
       e.kind === "pair" &&
-      e.item === "D01-Q01" &&
-      e.lesson === 2 &&
+      (e.design === "split" || (e.item === "D01-Q01" && e.lesson === 2)) &&
       e.match &&
       e.complete &&
       !e.imported
@@ -401,15 +588,37 @@ function analyze(rows: Evidence[], earlier: string[]) {
         const before = firstPairs.get(id);
         if (
           before?.match &&
+          !!before.sessionKey &&
+          before.sessionKey === e.sessionKey &&
+          (before.time ?? 0) < (e.time ?? 0) &&
           before.support === "solo" &&
           !before.preview &&
+          !exposed.has("preview/" + spec) &&
           !e.preview &&
           before.fresh === "new"
         ) {
+          firstPairs.delete(id);
+          record(e, 24, {
+            level: "count supplied",
+            reached: true,
+            success: e.correct,
+          });
           for (const [i, fields] of before.match.entries()) {
             if (fields[0] !== false) continue;
             for (const j of [1, 2, 3]) {
               if (fields[j] === false && typeof e.match[i]?.[j] === "boolean") {
+                record(
+                  e,
+                  3,
+                  {
+                    independent: true,
+                    upstreamWrong: true,
+                    initialWrong: true,
+                    onlyValueSupplied: true,
+                    repaired: e.match[i][j],
+                  },
+                  "-run" + i + "-field" + j,
+                );
                 dependent++;
                 if (e.match[i][j]) recovered++;
               }
@@ -417,7 +626,18 @@ function analyze(rows: Evidence[], earlier: string[]) {
           }
         }
       }
-      if (solo && e.match[0][2] === true) {
+      if (
+        solo &&
+        e.lesson === 2 &&
+        e.item === "D01-Q01" &&
+        e.match[0][2] === true
+      ) {
+        record(e, 16, {
+          fresh: true,
+          rulesDiverge: true,
+          apparent: true,
+          fullContrast: e.correct,
+        });
         contrasts++;
         if (e.match.every((row) => row.every(Boolean))) distinguished++;
       }
@@ -427,6 +647,12 @@ function analyze(rows: Evidence[], earlier: string[]) {
         "First run · all fields",
         e.match[0].every((x) => x === true),
       );
+      record(e, 22, {
+        fresh: true,
+        beforeFeedback: true,
+        success: e.correct,
+        confidence: e.confidence == null ? null : Number(e.confidence) / 100,
+      });
       if (e.confidence != null) {
         confident++;
         brier += (Number(e.confidence) / 100 - Number(e.correct)) ** 2;
@@ -434,6 +660,7 @@ function analyze(rows: Evidence[], earlier: string[]) {
     }
     if (
       !retry &&
+      e.complete !== false &&
       (!e.correct || e.hint || e.unsure || e.preview || e.support === "help")
     ) {
       const first = e.match?.[0];
@@ -446,12 +673,43 @@ function analyze(rows: Evidence[], earlier: string[]) {
   }
   if (rows.some((e) => e.correct !== undefined) && !priorities.size)
     priorities.add("recall");
-  if (dependent) measures.add(3);
-  if (contrasts) measures.add(16);
-  if (confident) measures.add(22);
+  const research = calculate(day, trials, plan);
+  const measurements: Record<string, string> =
+    audits.find((a) => a.day === day)?.checks ?? {};
+  const observations = ledger.find((d) => d.day === day)?.events ?? [];
+  const investigation = research.cells.map((cell) => {
+    const ref = measurements[cell.id];
+    const related = observations
+      .filter((e) => e.categories.includes(cell.id))
+      .map((e) => e.id);
+    const event = ref && related.includes(ref) ? ref : null;
+    return {
+      ...cell,
+      title: categories[cell.id - 1].title,
+      related,
+      event,
+      gap:
+        day === 1
+          ? "baseline"
+          : cell.cases || event
+            ? null
+            : (ref ??
+              (rows.some((r) => r.correct !== undefined) ||
+              cell.gap === "control"
+                ? cell.gap
+                : "missing")),
+    };
+  });
   return {
     totals,
-    checks: [...measures],
+    checks: research.measured,
+    investigation,
+    references: trials.map((t) => ({
+      method: t.id,
+      unit: t.case,
+      source: t.source,
+      limit: t.limit,
+    })),
     dependent,
     recovered,
     contrasts,
@@ -462,48 +720,105 @@ function analyze(rows: Evidence[], earlier: string[]) {
     guidance: [...priorities].slice(0, 3).map((k) => prompts[k]),
   };
 }
-async function daily(env: Env, day: string) {
-  const { results } = await env.DB.prepare(
-    "SELECT record FROM learning_events_v1 WHERE day=? AND json_extract(record,'$.kind')<>'view' ORDER BY COALESCE(json_extract(record,'$.time'),0),rowid",
-  )
-    .bind(day)
-    .all<{ record: string }>();
-  const previous = await env.DB.prepare(
-    "SELECT DISTINCT json_extract(record,'$.lesson')||'-'||json_extract(record,'$.revision')||'-'||json_extract(record,'$.kind')||'-'||json_extract(record,'$.item') AS item FROM learning_events_v1 WHERE day<? AND json_extract(record,'$.kind')<>'view'",
-  )
-    .bind(day)
-    .all<{ item: string }>();
-  return analyze(
-    results.map((r) => JSON.parse(r.record)),
-    previous.results.map((r) => r.item),
-  );
-}
-export async function teaching(env: Env) {
-  const today = central.format(new Date());
-  // Only closed days. Read a narrow projection and aggregate inside the Worker.
+// Rebuild from immutable submissions in occurrence order. A late import can
+// change first-attempt eligibility on every subsequent date.
+async function snapshots(env: Env, dates: string[]) {
+  if (!dates.length) return [];
+  const groups = new Map<string, Evidence[]>();
   const { results: tables } = await env.DB.prepare(
     "SELECT name FROM sqlite_master WHERE type='table' AND name='learning_events_v1'",
   ).all();
-  const lessons: { day: string; guidance: string[]; checks: number[] }[] = [];
   if (tables.length) {
-    const { results } = await env.DB.prepare(
-      "SELECT day,record FROM learning_events_v1 WHERE day<? AND json_extract(record,'$.kind')<>'view' ORDER BY day,COALESCE(json_extract(record,'$.time'),0),rowid",
-    )
-      .bind(today)
-      .all<{ day: string; record: string }>();
-    const grouped = new Map<string, Evidence[]>();
-    for (const row of results) {
-      if (!dayRE.test(row.day)) continue;
-      if (!grouped.has(row.day)) grouped.set(row.day, []);
-      grouped.get(row.day)!.push(JSON.parse(row.record));
-    }
-    const previous = new Set<string>();
-    for (const [day, events] of grouped) {
-      const { guidance, checks } = analyze(events, [...previous]);
-      if (guidance.length) lessons.push({ day, guidance, checks });
-      for (const e of events)
-        previous.add([e.lesson, e.revision, e.kind, e.item].join("-"));
+    const stmt = env.DB.prepare(
+      "SELECT rowid AS seq,id,day,record,received FROM learning_events_v1 WHERE day BETWEEN '2027-01-01' AND ? AND (json_extract(record,'$.kind')<>'view' OR json_extract(record,'$.page') IN ('prediction','lesson','trace')) ORDER BY day,COALESCE(json_extract(record,'$.time'),0),rowid",
+    ).bind(dates.at(-1)!);
+    const { results } = await stmt.all<Row & { seq: number }>();
+    for (const r of results) {
+      if (!dayRE.test(r.day)) continue;
+      if (!groups.has(r.day)) groups.set(r.day, []);
+      const event: Evidence = JSON.parse(r.record);
+      event.seq = r.seq;
+      event.received = r.received;
+      if (event.page === "prediction")
+        event.sessionKey =
+          r.id.split("_prediction_").length === 2
+            ? r.id.split("_prediction_")[0]
+            : undefined;
+      // Device identity is used transiently only to join a guided retry.
+      if (event.kind === "pair")
+        event.sessionKey =
+          r.id.split("_pair_").length === 2
+            ? r.id.split("_pair_")[0]
+            : undefined;
+      groups.get(r.day)!.push(event);
     }
   }
-  return Response.json({ lessons });
+  const prior = new Set<string>();
+  const history: History = { skills: new Map(), lessons: new Map(), day: 0 };
+  return dates.map((date) => {
+    const events = groups.get(date) ?? [];
+    history.day = Number(date.slice(-2));
+    const summary = analyze(events, [...prior], date, history);
+    for (const e of events) {
+      if (e.kind !== "view")
+        prior.add([e.lesson, e.revision, e.kind, e.item].join("-"));
+      else if (e.page === "lesson" || e.page === "trace")
+        prior.add("preview/" + e.lesson + "/" + e.revision);
+    }
+    const submissions = events.filter((e) => e.kind !== "view");
+    const graded = events.filter(
+      (e) => typeof e.correct === "boolean" && e.complete !== false,
+    );
+    const receipt = graded.length
+      ? "graded"
+      : submissions.length
+        ? "unverified"
+        : "empty";
+    return {
+      date,
+      summary,
+      receipt,
+      submitted: submissions.length,
+      graded: graded.length,
+    };
+  });
+}
+async function daily(env: Env, day: string) {
+  const dates = course.days.map((d) => d.date).filter((d) => d <= day);
+  const snapshot = (await snapshots(env, dates)).at(-1)!;
+  return {
+    ...snapshot.summary,
+    receipt: snapshot.receipt,
+    submitted: snapshot.submitted,
+    graded: snapshot.graded,
+  };
+}
+export async function teaching(env: Env) {
+  const today = central.format(Date.now());
+  const dates = course.days.map((d) => d.date).filter((d) => d < today);
+  const days = await snapshots(env, dates);
+  const lessons = days
+    .filter((d) => d.graded)
+    .map(({ date: day, summary: { guidance, checks } }) => ({
+      day,
+      guidance,
+      checks,
+    }));
+  // Fixed labels only. Never serialize a private event, metric, count, or user string.
+  const reviews = days.map(({ date, receipt, summary }) => ({
+    day: date,
+    receipt,
+    methods: summary.investigation.map((c) => ({
+      id: c.id,
+      due: c.due,
+      status: c.cases
+        ? "measured"
+        : c.event
+          ? "reviewed"
+          : c.related.length
+            ? "related"
+            : c.gap,
+    })),
+  }));
+  return Response.json({ lessons, reviews });
 }

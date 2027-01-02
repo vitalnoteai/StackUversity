@@ -262,6 +262,7 @@
     if (index < 0) return false;
     const pair = pairs[index],
       rec = (records[pair.id] ??= {});
+    if (!rec.first) visit("prediction", index);
     const needsCount = (i) =>
       pair.supplyCount && rec.first.values[i][0] !== pair.cases[i].answer[0];
     const retry =
@@ -326,7 +327,15 @@
       for (const [j, label] of pair.fields.entries()) {
         if (retry && !j) continue;
         const wrap = one("label", "", label),
-          field = one("input");
+          choice = pair.probe?.id === 21 && pair.probe.choiceCase === i,
+          field = one(choice ? "select" : "input");
+        if (choice) {
+          for (const v of ["", ...pair.probe.options, "?"]) {
+            const option = one("option", "", v || "Choose one");
+            option.value = v;
+            field.append(option);
+          }
+        }
         field.setAttribute("aria-label", name + " · " + label);
         field.setAttribute("autocapitalize", "off");
         field.setAttribute("autocorrect", "off");
@@ -338,7 +347,7 @@
         field.title =
           "Enter one value without spaces or quotes, or ? if unsure.";
         field.value = values[i][j] ?? "";
-        field.addEventListener("input", () => {
+        field.addEventListener(choice ? "change" : "input", () => {
           values[i][j] = field.value;
           save();
         });

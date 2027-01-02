@@ -52,6 +52,7 @@ async function routes(request: Request, env: Env) {
       "/api/admin/list",
       "/api/account/sessions",
       "/api/research/report",
+      "/api/research/receipt",
     ].includes(path)
   )
     return reject(405, "Method not allowed.");

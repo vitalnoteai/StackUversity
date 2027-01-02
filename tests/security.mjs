@@ -87,6 +87,8 @@ async function mock(req) {
   throw Error(op);
 }
 const { outputFiles } = await build({
+  // Test study timestamps independently of the CI host calendar.
+  banner: { js: 'Date.now=()=>Date.parse("2027-01-02T14:00:00Z");' },
   entryPoints: ["worker/index.ts"],
   bundle: true,
   format: "esm",
@@ -265,6 +267,14 @@ try {
   {
     const report = "research/report?day=2027-01-01";
     const sync = "research/sync";
+    await call(anonymous, "research/receipt", undefined, 401);
+    await call(b, "research/receipt", undefined, 403);
+    const cold = await call(anonymous, "teaching");
+    if (cold.reviews.length) {
+      assert.equal(cold.reviews[0].receipt, "empty");
+      assert.equal(cold.reviews[0].methods.length, 30);
+      assert(!cold.reviews[0].methods.some((m) => m.status === "measured"));
+    }
     await call(anonymous, report, undefined, 401);
     await call(anonymous, sync, { events: [] }, 401);
     await call(b, report, undefined, 403);
@@ -350,12 +360,17 @@ try {
     await call(a, sync, { events: [pair] });
     const pairs = await call(a, report);
     assert.equal(pairs.analysis.brier, 1);
-    assert.deepEqual(pairs.analysis.checks, [16, 22]);
+    assert.deepEqual(pairs.analysis.checks, []); // D01 is retrospective even after a late import
+    assert.equal(pairs.analysis.graded, 7);
+    assert.equal(pairs.analysis.investigation.length, 30);
+    assert.deepEqual((await call(a, "research/receipt")).dates, [
+      { day: "2027-01-01", total: 7 },
+    ]);
     const nextDate = {
       date: "2027-01-02",
       time: Date.parse("2027-01-02T06:00:01Z"),
     };
-    if (Date.now() > nextDate.time) {
+    {
       await call(a, sync, {
         events: [{ ...pair, id: crypto.randomUUID(), ...nextDate }],
       });
@@ -366,9 +381,21 @@ try {
     assert.equal(pairs.analysis.totals["First run · all fields"].correct, 1);
     assert.equal(pairs.rows.at(-1).confidence, "0");
     const tips = await call(anonymous, "teaching");
-    if (Date.now() > nextDate.time) {
+    {
       assert.equal(tips.lessons[0].day, "2027-01-01");
-      assert.deepEqual(tips.lessons[0].checks, [16, 22]);
+      assert.deepEqual(tips.lessons[0].checks, []);
+      assert.equal(tips.reviews[0].receipt, "graded");
+      assert.equal(
+        tips.reviews[0].methods.filter((m) => m.status === "related").length,
+        6,
+      );
+      assert.deepEqual(Object.keys(tips.reviews[0]).sort(), [
+        "day",
+        "methods",
+        "receipt",
+      ]);
+      for (const m of tips.reviews[0].methods)
+        assert.deepEqual(Object.keys(m).sort(), ["due", "id", "status"]);
     }
     assert.doesNotMatch(
       JSON.stringify(tips),
@@ -379,6 +406,55 @@ try {
         (x) => Object.keys(x).sort().join() === "checks,day,guidance",
       ),
     );
+    {
+      // Isolated simulation, rewind the fixture. No owner data in this test Worker.
+      await db.prepare("DELETE FROM learning_events_v1").run();
+      const view = event("view", {
+        ...nextDate,
+        page: "prediction",
+        index: 0,
+        lesson: 2,
+        id: "browser-a_prediction_1",
+      });
+      await call(a, sync, { events: [view] });
+      const trial = {
+        ...pair,
+        ...nextDate,
+        id: "browser-a_pair_02_run1",
+        time: Date.parse("2027-01-02T14:00:01Z"),
+        values: [
+          ["12", "3", "0", "Clear"],
+          ["21", "5", "1", "Hold"],
+        ],
+      };
+      {
+        const repair = {
+          ...trial,
+          id: "browser-a_pair_02_run2",
+          time: trial.time + 1,
+          attempt: 2,
+          values: [
+            [null, "5", "0", "Clear"],
+            [null, null, null, null],
+          ],
+        };
+        await call(a, sync, { events: [trial, repair] });
+        const out = await call(a, "research/report?day=2027-01-02");
+        assert.deepEqual(out.analysis.checks, [1, 3, 13, 16, 22, 24]);
+        assert.equal(out.analysis.recovered, 1);
+        assert.equal(out.analysis.dependent, 1);
+        assert(!("forecast" in out.rows[0]));
+        assert.equal(
+          out.analysis.investigation[21].metrics["Brier error"].mean,
+          0,
+        );
+        await call(a, sync, {
+          events: [{ ...pair, imported: true, id: "earlier-pair-import" }],
+        });
+        const amended = await call(a, "research/report?day=2027-01-02");
+        assert.deepEqual(amended.analysis.checks, []);
+      }
+    }
     console.log(
       "PASS private research capture, keys, graded submissions, retries, deduplication, ownership and public projection",
     );

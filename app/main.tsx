@@ -273,6 +273,29 @@ function Screen({ failure }: { failure?: string }) {
     </div>
   );
 }
+function StudyStatus() {
+  useEffect(() => {
+    const box = document.getElementById("study-sync");
+    const script = document.createElement("script"),
+      style = document.createElement("link");
+    style.rel = "stylesheet";
+    style.href = "/learn-30/sync.css";
+    script.src = "/learn-30/sync.js";
+    script.onerror = () => {
+      if (box) box.textContent = "Open My research to check sync.";
+    };
+    document.head.appendChild(style);
+    document.head.appendChild(script);
+    return () => {
+      box?.dispatchEvent(new Event("study-stop"));
+      script.remove();
+      style.remove();
+    };
+  }, []);
+  return (
+    <aside id="study-sync" aria-live="polite" aria-label="Research sync" />
+  );
+}
 function Campus() {
   const [session, update] = useState<Session>(),
     [failure, warn] = useState(""),
@@ -382,6 +405,7 @@ function Campus() {
                     <a href="/learn-30/research/mine.html">My research</a>
                   </div>
                 )}
+                {u.owner && <StudyStatus />}
                 <div className="cta">
                   <button className="primary" onClick={() => open("profile")}>
                     <UserRound size={18} /> Manage account

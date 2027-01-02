@@ -68,6 +68,61 @@ async function refresh() {
           "muted",
         ),
       );
+    if (summary.investigation) {
+      const box = el("details");
+      const measured = summary.investigation.filter(
+        (c) => c.cases || c.event,
+      ).length;
+      box.append(el("summary", "Research · " + measured + " of 30 measured"));
+      box.append(
+        el(
+          "p",
+          summary.graded +
+            " server-graded submissions. Related records and incomplete comparisons do not count as measurements.",
+          "small",
+        ),
+      );
+      for (const c of summary.investigation) {
+        const details = el("details");
+        const status = c.cases
+          ? "Measured here"
+          : c.event
+            ? "Reviewed · " + c.event
+            : c.gap;
+        details.append(
+          el(
+            "summary",
+            String(c.id).padStart(2, "0") + " · " + c.title + " · " + status,
+          ),
+          el("p", c.test),
+        );
+        if (c.related.length)
+          details.append(
+            el("p", "Related observations · " + c.related.join(", ")),
+          );
+        for (const [name, m] of Object.entries(c.metrics))
+          details.append(
+            el(
+              "p",
+              name +
+                " · " +
+                Number(m.sum.toFixed(4)) +
+                " / " +
+                m.n +
+                " · mean " +
+                Number(m.mean.toFixed(4)),
+            ),
+          );
+        if (c.excluded)
+          details.append(el("p", "Excluded or incomplete · " + c.excluded));
+        for (const ref of summary.references.filter((r) => r.method === c.id))
+          details.append(
+            el("p", ref.unit + " · " + ref.source + " · " + ref.limit, "small"),
+          );
+        box.append(details);
+      }
+      area.append(box);
+    }
     if (summary.guidance.length) {
       const next = el("div", "", "entry");
       next.append(el("span", "Teaching priorities", "label"));

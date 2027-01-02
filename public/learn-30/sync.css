@@ -30,3 +30,11 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.campus #study-sync {
+  margin: 14px 0;
+  width: 100%;
+  max-width: 32rem;
+}
+.campus #study-sync a {
+  display: none;
+}

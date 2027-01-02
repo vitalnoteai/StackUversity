@@ -2,7 +2,9 @@
 // run offline or as a guest. Only a verified owner can transmit a study record.
 (() => {
   const box = document.querySelector("#study-sync");
-  if (!box) return;
+  if (!box || box.dataset?.active) return;
+  if (box.dataset) box.dataset.active = "1";
+  let disposed = false;
   const root = "/learn-30/",
     profile = "stackuversity.study.v1.",
     clock = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Chicago" });
@@ -92,7 +94,12 @@
     ].join("_");
   }
   function push(e) {
-    const id = e.kind === "view" ? crypto.randomUUID() : key(e);
+    const id =
+      e.kind !== "view"
+        ? key(e)
+        : e.page === "prediction"
+          ? [device, "prediction", crypto.randomUUID()].join("_")
+          : crypto.randomUUID();
     const k = family() + "q." + id;
     if (get(k) || get(family() + "ack." + id)) return;
     set(k, JSON.stringify({ ...e, id }));
@@ -261,6 +268,7 @@
     old.hidden = true;
     void flush();
   };
+  let totals = null;
   async function flush() {
     if (busy || !owner) return;
     busy = true;
@@ -272,14 +280,51 @@
         const q = queue();
         if (!q.length) {
           attempt = 0;
+          if (!totals) {
+            paint("Checking server receipt…");
+            try {
+              const r = await fetch("/api/research/receipt", {
+                cache: "no-store",
+                headers: { "X-Stack-Account": uid },
+                signal: AbortSignal.timeout(10000),
+              });
+              if (!r.ok) throw Error();
+              const { dates } = await r.json();
+              if (uid !== owner || disposed) return;
+              totals = {
+                all: dates.reduce((n, d) => n + d.total, 0),
+                baseline: dates.find((d) => d.day === "2027-01-01")?.total || 0,
+              };
+            } catch {
+              if (uid !== owner || disposed) return;
+              if (queue().length) continue;
+              paint("Server receipt unavailable · retrying", true);
+              later();
+              return;
+            }
+            if (queue().length) continue;
+          }
+          const local = legacy().length;
+          old.hidden = !local;
+          old.textContent = "Include earlier results (" + local + ")";
+          const summary = totals.all
+            ? "Research synced · " +
+              totals.all +
+              " graded · Jan 1 · " +
+              totals.baseline
+            : "Connected · no graded submissions on server";
           paint(
             blocked
               ? "Review needed · some records could not sync"
-              : volatile
-                ? "Synced · local storage unavailable"
-                : inStudy(clock.format(new Date()))
-                  ? "Research synced"
-                  : "Study window closed",
+              : local
+                ? local +
+                  " earlier submissions on this device only · " +
+                  summary.replace("Research synced · ", "")
+                : (volatile ? "Local storage unavailable · " : "") +
+                  (inStudy(clock.format(new Date()))
+                    ? ""
+                    : "Study window closed · ") +
+                  summary,
             blocked,
           );
           document.dispatchEvent(new Event("study-synced"));
@@ -323,6 +368,7 @@
           )
             throw Error();
           if (uid !== owner) return;
+          if (events.some((e) => e.kind !== "view")) totals = null;
           for (const e of events)
             if (e.kind !== "view") set(family() + "ack." + e.id, "1");
         }
@@ -347,7 +393,7 @@
     }
   }
   async function connect() {
-    if (checking) return;
+    if (checking || disposed) return;
     checking = true;
     const turn = ++authEpoch;
     try {
@@ -371,6 +417,7 @@
         else userLink.remove();
         return;
       }
+      totals = null;
       owner = user.uid;
       userLink.remove();
       device = get(family() + "device") || crypto.randomUUID();
@@ -402,12 +449,39 @@
     }
     void connect();
   };
-  window.addEventListener("online", connect);
-  window.addEventListener("pageshow", (e) => {
-    if (e.persisted) connect();
-  });
-  document.addEventListener("visibilitychange", () =>
-    document.hidden ? flush() : connect(),
+  // The owner dashboard can unmount on logout without closing the page.
+  const life =
+    typeof AbortController === "function" ? new AbortController() : null;
+  const opts = life ? { signal: life.signal } : undefined;
+  box.addEventListener?.(
+    "study-stop",
+    () => {
+      disposed = true;
+      authEpoch++;
+      owner = "";
+      clearTimeout(timer);
+      life?.abort();
+      if (window.studyEvent === send) {
+        delete window.studyEvent;
+        delete window.studyView;
+      }
+      box.replaceChildren();
+      delete box.dataset.active;
+    },
+    { once: true },
+  );
+  window.addEventListener("online", connect, opts);
+  window.addEventListener(
+    "pageshow",
+    (e) => {
+      if (e.persisted) connect();
+    },
+    opts,
+  );
+  document.addEventListener(
+    "visibilitychange",
+    () => (document.hidden ? flush() : connect()),
+    opts,
   );
   paint("Checking research sync…");
   void connect();
