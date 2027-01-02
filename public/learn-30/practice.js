@@ -346,6 +346,37 @@
       const wrap = one("label", "", "How did you predict these outputs?");
       wrap.append(help);
       form.append(wrap);
+      for (const [name, question, options] of [
+        [
+          "fresh",
+          "Have you seen these exact runs before? (optional)",
+          [
+            ["new", "Both are new to me"],
+            ["seen", "I have seen at least one"],
+          ],
+        ],
+        [
+          "confidence",
+          "Chance that both runs are completely correct? (optional)",
+          [0, 25, 50, 75, 100].map((v) => [String(v), v + "%"]),
+        ],
+      ]) {
+        const label = one("label", "", question);
+        const select = one("select");
+        select.className = name;
+        for (const [value, text] of [["", "Skip"], ...options]) {
+          const option = one("option", "", text);
+          option.value = value;
+          select.append(option);
+        }
+        select.value = rec[name] || "";
+        select.addEventListener("change", () => {
+          rec[name] = select.value;
+          save();
+        });
+        label.append(select);
+        form.append(label);
+      }
     }
     const submit = one(
       "button",
@@ -361,6 +392,10 @@
         values,
         date: stamp(),
         support: retry ? "count supplied" : rec.help,
+        ...(!retry && {
+          fresh: rec.fresh || null,
+          confidence: rec.confidence || null,
+        }),
         preview: !!rec.preview,
       };
       if (retry) rec.retry = item;
@@ -387,6 +422,12 @@
             r.date +
             " " +
             r.support +
+            (part === "first"
+              ? " · exposure " +
+                (r.fresh || "unreported") +
+                " · both correct confidence " +
+                (r.confidence != null ? r.confidence + "%" : "unreported")
+              : "") +
             (r.preview ? " (lesson or trace opened)" : "") +
             " [" +
             pair.fields.join(", ") +

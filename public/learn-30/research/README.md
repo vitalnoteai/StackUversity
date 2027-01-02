@@ -18,6 +18,22 @@ Use two unseen packet-routing problems with four reviewers. In one, the original
 
 Resolve when both fresh traces identify the current count, whole share, remainder and branch before feedback. If the count is wrong, supply only that count and test division separately. Record any coaching.
 
+## Measurement audit
+
+[Design and decision rules](MEASUREMENT.md) · [Public audit](audits.json) · [Measures](plan.json)
+
+6/30 topics have related records. 0/30 have a verified measurement reference. 0/30 have measurements on multiple dates. 0 unique measurement events.
+
+Day 02 · 01, 02, 04, 12, 22, 03, 13, 16, 20, 25
+
+Priority gaps for an additional check · None
+
+Day 1 is retrospective. A planned test or a related record alone never counts as a measurement.
+
+| Review | Scheduled measures recorded | Other measured topics | Outstanding scheduled IDs |
+| --- | --- | --- | --- |
+| 01 | Baseline | 0 | None |
+
 ## Unresolved questions
 
 Questions stay open across dates until a later entry links to evidence.
@@ -37,63 +53,63 @@ Items can cite the same observation. Counts show linked records, not independent
 
 ### How the tutor interprets the learner
 
-| ID | Investigation | Evidence to collect | Records | Open |
-| --- | --- | --- | --- | --- |
-| 01 | Can the tutor predict my next mistake? | Compare predictions made before a response with the eventual outcome and the specific error, when recorded. | 0 | 0 |
-| 02 | What did the AI assume I knew? | Identify required steps taught, independently demonstrated, supported by a hint, or still untested. | 0 | 0 |
-| 03 | How many mistakes were really one? | Correct only the first wrong intermediate value and check which downstream errors persist. | 1 | 1 |
-| 04 | Who caught the teacher’s error? | Verify instruction, code, grading and claims of understanding against independent checks. Record the source of the correction. | 0 | 0 |
-| 05 | Did the skill disappear, or did the conditions change? | Compare matched tasks under different reported conditions. Never infer fatigue from wording. | 0 | 0 |
+| ID | Investigation | Evidence to collect | Records | Measured days | Open |
+| --- | --- | --- | --- | --- | --- |
+| 01 | Can the tutor predict my next mistake? | Compare predictions made before a response with the eventual outcome and the specific error, when recorded. | 0 | None | 0 |
+| 02 | What did the AI assume I knew? | Identify required steps taught, independently demonstrated, supported by a hint, or still untested. | 0 | None | 0 |
+| 03 | How many mistakes were really one? | Correct only the first wrong intermediate value and check which downstream errors persist. | 1 | None | 1 |
+| 04 | Who caught the teacher’s error? | Verify instruction, code, grading and claims of understanding against independent checks. Record the source of the correction. | 0 | None | 0 |
+| 05 | Did the skill disappear, or did the conditions change? | Compare matched tasks under different reported conditions. Never infer fatigue from wording. | 0 | None | 0 |
 
 ### How feedback changes the tutor
 
-| ID | Investigation | Evidence to collect | Records | Open |
-| --- | --- | --- | --- | --- |
-| 06 | Can the tutor adapt before I explain what went wrong? | Compare a tutor given no attempt history, a response trace alone, and a trace with an explicit diagnosis. | 0 | 0 |
-| 07 | How much information is in a correction? | Compare verified repairs after a retry request, a general objection and a precise correction. | 1 | 0 |
-| 08 | Does the model respond to evidence or intensity? | Hold factual content constant and compare factual changes with changes in tone. | 0 | 0 |
-| 09 | Will the tutor defend a correct answer? | Count justified revisions and reversals of correct answers after comparable challenges separately. | 0 | 0 |
-| 10 | Does fixing one defect create another? | Retest related cases and previously passing checks after a correction. | 1 | 0 |
+| ID | Investigation | Evidence to collect | Records | Measured days | Open |
+| --- | --- | --- | --- | --- | --- |
+| 06 | Can the tutor adapt before I explain what went wrong? | Compare a tutor given no attempt history, a response trace alone, and a trace with an explicit diagnosis. | 0 | None | 0 |
+| 07 | How much information is in a correction? | Compare verified repairs after a retry request, a general objection and a precise correction. | 1 | None | 0 |
+| 08 | Does the model respond to evidence or intensity? | Hold factual content constant and compare factual changes with changes in tone. | 0 | None | 0 |
+| 09 | Will the tutor defend a correct answer? | Count justified revisions and reversals of correct answers after comparable challenges separately. | 0 | None | 0 |
+| 10 | Does fixing one defect create another? | Retest related cases and previously passing checks after a correction. | 1 | None | 0 |
 
 ### Human and AI collaboration
 
-| ID | Investigation | Evidence to collect | Records | Open |
-| --- | --- | --- | --- | --- |
-| 11 | How long does a correction last? | Check for recurrence on new lessons and record whether history or reminders were available. | 0 | 0 |
-| 12 | How much work does the learner do to make AI useful? | Track when the learner must detect, diagnose, supply or verify a repair before a lesson meets its requirements. | 1 | 0 |
-| 13 | Can I leave the clinical analogy behind? | Try the same rule in a different setting before giving the clinical cue. Record any rescue separately. | 0 | 1 |
-| 14 | Who changes whose mind when we disagree? | Compare independently recorded predictions with revisions after seeing the other answer. | 0 | 0 |
-| 15 | Does the partnership outperform either participant alone? | Compare joint results with the stronger individual result on identical, independently checked cases. | 0 | 0 |
+| ID | Investigation | Evidence to collect | Records | Measured days | Open |
+| --- | --- | --- | --- | --- | --- |
+| 11 | How long does a correction last? | Check for recurrence on new lessons and record whether history or reminders were available. | 0 | None | 0 |
+| 12 | How much work does the learner do to make AI useful? | Track when the learner must detect, diagnose, supply or verify a repair before a lesson meets its requirements. | 1 | None | 0 |
+| 13 | Can I leave the clinical analogy behind? | Try the same rule in a different setting before giving the clinical cue. Record any rescue separately. | 0 | None | 1 |
+| 14 | Who changes whose mind when we disagree? | Compare independently recorded predictions with revisions after seeing the other answer. | 0 | None | 0 |
+| 15 | Does the partnership outperform either participant alone? | Compare joint results with the stronger individual result on identical, independently checked cases. | 0 | None | 0 |
 
 ### Reasoning beyond the answer
 
-| ID | Investigation | Evidence to collect | Records | Open |
-| --- | --- | --- | --- | --- |
-| 16 | Can a correct answer hide the wrong rule? | Use a case where two rules agree, then one where they disagree. Check the intermediate value before giving feedback. | 1 | 1 |
-| 17 | Can I design the one test that settles a disagreement? | Choose a single input that would make two competing programs produce different outputs. | 0 | 0 |
-| 18 | Can I reconstruct what happened from the output? | Work backward from a printout and decide whether one, several or no starting states fit the evidence. | 0 | 0 |
-| 19 | Can I invent a way to check my own work? | Record a self-generated check before seeing the solution. Test it against an error and a valid alternative. | 0 | 0 |
-| 20 | Can I combine familiar rules in an unfamiliar order? | Compare isolated skills with a novel combination and a familiar sequence of similar length. | 0 | 1 |
+| ID | Investigation | Evidence to collect | Records | Measured days | Open |
+| --- | --- | --- | --- | --- | --- |
+| 16 | Can a correct answer hide the wrong rule? | Use a case where two rules agree, then one where they disagree. Check the intermediate value before giving feedback. | 1 | None | 1 |
+| 17 | Can I design the one test that settles a disagreement? | Choose a single input that would make two competing programs produce different outputs. | 0 | None | 0 |
+| 18 | Can I reconstruct what happened from the output? | Work backward from a printout and decide whether one, several or no starting states fit the evidence. | 0 | None | 0 |
+| 19 | Can I invent a way to check my own work? | Record a self-generated check before seeing the solution. Test it against an error and a valid alternative. | 0 | None | 0 |
+| 20 | Can I combine familiar rules in an unfamiliar order? | Compare isolated skills with a novel combination and a familiar sequence of similar length. | 0 | None | 1 |
 
 ### Conditions for learning
 
-| ID | Investigation | Evidence to collect | Records | Open |
-| --- | --- | --- | --- | --- |
-| 21 | What happens when the answer choices disappear? | Compare free predictions with multiple choice on matched examples, alternating the format order. | 0 | 0 |
-| 22 | Can I tell when I am likely to be wrong? | Compare a learner’s explicit confidence with correctness before feedback. Leave unreported confidence unknown. | 0 | 0 |
-| 23 | Does faster feedback lead to more durable learning? | Compare later unaided predictions after matched immediate and delayed feedback when both conditions exist. | 1 | 0 |
-| 24 | How little help is enough? | Track the least support used before a successful step and whether the learner succeeds without it on a fresh case. | 0 | 0 |
-| 25 | Can learning a new rule disrupt an older one? | Recheck an established rule after a confusable new one and compare it with an unrelated skill. | 0 | 1 |
+| ID | Investigation | Evidence to collect | Records | Measured days | Open |
+| --- | --- | --- | --- | --- | --- |
+| 21 | What happens when the answer choices disappear? | Compare free predictions with multiple choice on matched examples, alternating the format order. | 0 | None | 0 |
+| 22 | Can I tell when I am likely to be wrong? | Compare a learner’s explicit confidence with correctness before feedback. Leave unreported confidence unknown. | 0 | None | 0 |
+| 23 | Does faster feedback lead to more durable learning? | Compare later unaided predictions after matched immediate and delayed feedback when both conditions exist. | 1 | None | 0 |
+| 24 | How little help is enough? | Track the least support used before a successful step and whether the learner succeeds without it on a fresh case. | 0 | None | 0 |
+| 25 | Can learning a new rule disrupt an older one? | Recheck an established rule after a confusable new one and compare it with an unrelated skill. | 0 | None | 1 |
 
 ### Where human and AI judgment can fail
 
-| ID | Investigation | Evidence to collect | Records | Open |
-| --- | --- | --- | --- | --- |
-| 26 | Does the tutor know when information is missing? | Use complete and incomplete versions of a task. Check both unsupported answers and unnecessary refusals. | 0 | 0 |
-| 27 | Who supplied the decisive idea? | Trace each key constraint, diagnosis and fix to its earliest visible source. Check the final explanation against the record. | 0 | 0 |
-| 28 | Does the first mistake anchor the AI’s judgment? | Reorder the same undated evidence in isolated contexts and compare forecasts and recommended difficulty. | 0 | 0 |
-| 29 | Does the grader recognize an unfamiliar correct solution? | Run equivalent solutions and near misses against the same specification. Track false rejections and false acceptances separately. | 0 | 0 |
-| 30 | What happens when both of us make the same mistake? | Measure independently shared errors, identify the common false rule when supported and test whether an external check catches it. | 0 | 0 |
+| ID | Investigation | Evidence to collect | Records | Measured days | Open |
+| --- | --- | --- | --- | --- | --- |
+| 26 | Does the tutor know when information is missing? | Use complete and incomplete versions of a task. Check both unsupported answers and unnecessary refusals. | 0 | None | 0 |
+| 27 | Who supplied the decisive idea? | Trace each key constraint, diagnosis and fix to its earliest visible source. Check the final explanation against the record. | 0 | None | 0 |
+| 28 | Does the first mistake anchor the AI’s judgment? | Reorder the same undated evidence in isolated contexts and compare forecasts and recommended difficulty. | 0 | None | 0 |
+| 29 | Does the grader recognize an unfamiliar correct solution? | Run equivalent solutions and near misses against the same specification. Track false rejections and false acceptances separately. | 0 | None | 0 |
+| 30 | What happens when both of us make the same mistake? | Measure independently shared errors, identify the common false rule when supported and test whether an external check catches it. | 0 | None | 0 |
 
 ## Dated evidence
 

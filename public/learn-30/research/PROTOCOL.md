@@ -71,3 +71,7 @@ The first command regenerates the research README. The second validates course d
 Only publish reusable, de-identified teaching decisions and high-level observations. Do not include raw answers, scores, personal remarks, patient data, private excerpts, identifiers, links to private evidence or assumptions about emotions. Keep such evidence in the private study conversation. If an event cannot be summarized safely, keep the details private and state the public evidence limit. Do not infer private activity from a missing record. Assign the same event ID to its private and public descriptions where both exist.
 
 At the end, review all 30 topics, including those still untested. Retain negative and inconclusive findings, alternative explanations, open questions and dates. A change in model output can reflect the visible context. It does not demonstrate a change to model weights.
+
+## Measurement audit
+
+Follow [the prospective protocol](MEASUREMENT.md) alongside the ledger. Update audits.json on every closed date before regenerating the handoff. Keep actual numerical results in the private conversation.

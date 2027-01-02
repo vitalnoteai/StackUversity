@@ -8,7 +8,7 @@ January 1–30, 2027, Central time. This is a working curriculum. Each lesson gr
 
 [Start with two predictions](https://stackuversity.vitalnote-ai.com/learn-30/index.html?day=2) · [Read the worked example](days/02/lesson.md)
 
-The Quiz tab starts with two pairs of fresh runs. Submit both runs in a pair together. Enter a question mark if unsure. When a count is missed, the next step supplies only that count. First predictions and guided splits stay separate from multiple choice. Results → Copy results includes submitted values, dates, self-reported help and whether Lesson or Trace was opened before submission. A preview flag records navigation only. The app cannot observe help outside this browser.
+The Quiz tab starts with two pairs of fresh runs. Submit both runs in a pair together. Enter a question mark if unsure. When a count is missed, the next step supplies only that count. First predictions and guided splits stay separate from multiple choice. Results → Copy results includes submitted values, dates, self-reported help and whether Lesson or Trace was opened before submission. The optional exposure and confidence selections apply to the whole pair and are recorded before feedback. Skipping gives no evidence about either. A preview flag records navigation only. The app cannot observe help outside this browser.
 
 ## How to use the course
 

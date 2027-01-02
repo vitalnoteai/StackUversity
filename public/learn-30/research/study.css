@@ -277,3 +277,33 @@ details .field:first-of-type {
     font-size: 1rem;
   }
 }
+#coverage .stats {
+  margin: 12px 0;
+}
+#coverage .stats strong {
+  font-size: clamp(1.05rem, 4vw, 1.4rem);
+}
+#coverage .stats div {
+  padding-inline: 4px;
+}
+#coverage .entry {
+  margin-top: 14px;
+}
+#record > details > summary {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.audit-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6em, 30%);
+  gap: 8px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  padding: 8px 0;
+}
+.audit-line a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}

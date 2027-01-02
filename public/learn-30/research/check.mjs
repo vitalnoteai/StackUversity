@@ -219,3 +219,4 @@ reject("closure without evidence", (rows) => {
 console.log(
   "Research checks passed for 30 dates, 30 topics, evidence links and handoffs.",
 );
+await import("./measurement-check.mjs");

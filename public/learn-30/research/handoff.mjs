@@ -9,6 +9,11 @@ const { days, topics } = buildStudy(
   read("categories.json"),
   read("ledger.json"),
 );
+import { coverage, scheduleText } from "./coverage.mjs";
+const counts = coverage(read("plan.json"), read("audits.json"), {
+  days,
+  topics,
+});
 const rows = days.filter((d) => d.state !== "upcoming");
 const latest = rows.at(-1);
 const pad = (n) => String(n).padStart(2, "0");
@@ -51,6 +56,46 @@ if (latest?.priority) {
   );
 } else md.push("No pending test has been selected.", "");
 md.push(
+  "## Measurement audit",
+  "",
+  "[Design and decision rules](MEASUREMENT.md) · [Public audit](audits.json) · [Measures](plan.json)",
+  "",
+  counts.observed +
+    "/30 topics have related records. " +
+    counts.measured +
+    "/30 have a verified measurement reference. " +
+    counts.repeated +
+    "/30 have measurements on multiple dates. " +
+    counts.events +
+    " unique measurement events.",
+  "",
+  counts.next ? scheduleText(counts.next) : "All dates reviewed.",
+  "",
+  "Priority gaps for an additional check · " +
+    (counts.extra.map(pad).join(", ") || "None"),
+  "",
+  "Day 1 is retrospective. A planned test or a related record alone never counts as a measurement.",
+  "",
+  "| Review | Scheduled measures recorded | Other measured topics | Outstanding scheduled IDs |",
+  "| --- | --- | --- | --- |",
+  ...counts.dates
+    .filter((d) => d.reviewed)
+    .map(
+      (d) =>
+        "| " +
+        pad(d.day) +
+        " | " +
+        (d.due.length ? d.met + "/" + d.due.length : "Baseline") +
+        " | " +
+        (d.measured - d.met) +
+        " | " +
+        (d.cells
+          .filter((c) => c.gap && c.due)
+          .map((c) => pad(c.id) + " " + c.gap)
+          .join(", ") || "None") +
+        " |",
+    ),
+  "",
   "## Unresolved questions",
   "",
   "Questions stay open across dates until a later entry links to evidence.",
@@ -96,8 +141,8 @@ for (const t of topics) {
     md.push(
       "### " + t.group,
       "",
-      "| ID | Investigation | Evidence to collect | Records | Open |",
-      "| --- | --- | --- | --- | --- |",
+      "| ID | Investigation | Evidence to collect | Records | Measured days | Open |",
+      "| --- | --- | --- | --- | --- | --- |",
     );
   md.push(
     "| " +
@@ -108,6 +153,8 @@ for (const t of topics) {
       cell(t.measure) +
       " | " +
       t.events.length +
+      " | " +
+      (counts.topics[t.id - 1].days.map(pad).join(", ") || "None") +
       " | " +
       t.open.length +
       " |",

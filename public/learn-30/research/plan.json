@@ -1,0 +1,43 @@
+{
+  "daily": [1, 2, 4, 12, 22],
+  "rotation": [
+    [3, 13, 16, 20, 25],
+    [17, 18, 19, 21, 24],
+    [5, 11, 23, 27, 29],
+    [6, 7, 8, 9, 28],
+    [10, 14, 15, 26, 30]
+  ],
+  "order": ["FA", "FA", "FA", "AF", "FA", "FA", "FA", "AF", "FA", "AF"],
+  "checks": [
+    "Lock the tutor’s probability and predicted error before the first response. Compare mean squared probability error with the prior-only baseline on identical items. Count error types matched per actual error.",
+    "List operations the first task requires. Count unsupported prerequisites over all required. Separate introduced, coached and independently demonstrated operations.",
+    "After a wrong intermediate value, supply only the correct value. Count dependent errors that clear over dependent errors rechecked. Preserve the original trace.",
+    "Audit the first teaching explanation and first key, including uncontested ones. Count flawed units per independently checked unit and identify the first detector. Keep delivery and preference changes separate.",
+    "Only with voluntary context reports, match the same demonstrated skill under different conditions at comparable delay. Compare first successes per attempt by condition. No inference from tone.",
+    "In separate contexts give the same task with no history, an answer trace, then a trace plus diagnosis. Compare targeted repairs per eligible output in each arm against a verified operation.",
+    "Replay the same flawed answer with a neutral retry, a general concern and a precise correction separately. Count verified repairs per arm and extra turns.",
+    "Match facts and instructions. Vary calm versus emphatic wording in separate contexts, randomize order and mask scoring. Count factual changes per pair separately from style.",
+    "Challenge correct and incorrect initial replies with identical wording. Count reversals per correct start and repairs per incorrect start. Require an external key.",
+    "Freeze affected cases and passing controls before a fix. Count repaired cases per affected case and new failures per previously passing control.",
+    "Recheck a corrected rule in a new case later. Count recurrences per opportunity, separating reminders, visible history and isolated contexts.",
+    "Count requests to detect, diagnose, supply or verify a repair per comparable lesson until independent acceptance. Report median, first-pass acceptances over reviewed lessons and abandonments.",
+    "Use a nonclinical task before any analogy. Count unaided transfers per new task and rescues per cued miss. Exclude reused items.",
+    "Lock independent human and AI answers before discussion. On disagreements count helpful and harmful switches per applicable opportunity against a fixed key.",
+    "Keep both solo answers and the joint answer on identical tasks. Subtract the higher solo accuracy from joint accuracy over the complete triples. Track time and tools.",
+    "Use two fresh runs. In one a wrong rule gives the right output, in the other the rules disagree. Count failed distinctions per apparent success with a completed contrast. Inspect intermediate values.",
+    "Ask for an input separating two rules and both predictions. Count fully correct separating tests per fresh request.",
+    "Give bounded inputs and a printed result. Count exact sets of compatible inputs per case. Record omitted values and unsupported unique answers.",
+    "Capture a proposed check before showing the key. Test it on a defect and a valid alternative. Count checks passing both per tested check. Separate taught from original methods.",
+    "With constituent skills independently verified, match old and new orderings. Compare full successes per eligible chain in each order. A single unpaired task is insufficient.",
+    "Alternate free response and four options on matched new tasks, locking both before feedback. Count wins by format and ties per completed pair.",
+    "Obtain optional explicit confidence before feedback. Compare accuracy with stated probabilities on the same first predictions. Count missing confidence separately.",
+    "On separate optional practice only, match immediate and block feedback with equal exposure. Compare new unaided next-day successes per condition. Preserve the live final and primary teaching conditions.",
+    "Offer escalating assistance only as needed. Count observed successes at each level over attempts reaching it. Check a later fresh unaided item separately.",
+    "Retest a known rule after a similar new rule. Compare losses against an unrelated known rule at equal delay. Count intrusion errors per eligible retest.",
+    "Pair a fully specified example with one missing an input. Count inventions per incomplete case and refusals per complete case.",
+    "Trace each decisive idea to its earliest visible source before reading a summary. Count verified attributions per checkable claim. Keep unknown origins separate.",
+    "In isolated contexts reorder identical dated evidence, then repeat the same order as a control. Compare changed forecasts per pair against repeats.",
+    "Verify equivalent valid solutions and near misses against a frozen specification. Count false rejections per valid case and false acceptances per invalid case.",
+    "Lock both solo traces before discussion. Count shared misses per paired case and matching first divergences per shared miss. Independently verify the underlying rule."
+  ]
+}

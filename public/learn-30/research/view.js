@@ -38,9 +38,94 @@ function field(label, text) {
   section.append(el("strong", "", label), el("p", "", text));
   return section;
 }
-function studyPage(course, { days, topics }) {
-  const latest = days.filter((d) => d.state !== "upcoming").at(-1);
+function studyPage(course, { days, topics }, audit) {
   const questions = new Map(topics.map((t) => [t.id, t]));
+  for (const [count, label] of [
+    [audit.observed, "Related"],
+    [audit.measured, "Measured"],
+    [audit.repeated, "Multiple dates"],
+  ]) {
+    const box = el("div");
+    box.append(el("strong", "", count + "/30"), el("span", "small", label));
+    byId("totals").append(box);
+  }
+  byId("scope").textContent =
+    "Across all reviewed dates · " +
+    audit.events +
+    " distinct measurement events. Related observations alone do not count as tests. Multiple dates do not establish independent replication.";
+  const nextBox = byId("next-checks");
+  if (audit.next) {
+    const n = audit.next;
+    nextBox.append(
+      el("span", "label", "Next checks · Day " + pad(n.day)),
+      el(
+        "p",
+        "",
+        "Five daily measures and five rotating checks. Tap an ID to see the test.",
+      ),
+      tags({ categories: n.due }),
+    );
+    if (audit.extra.length)
+      nextBox.append(
+        el("strong", "", "Revisit if eligible"),
+        tags({ categories: audit.extra }),
+      );
+    if (course.days[n.day - 1].status === "ready")
+      nextBox.append(
+        link(
+          "Start Day " + n.day + " practice →",
+          "../index.html?day=" + n.day,
+        ),
+      );
+  } else nextBox.append(el("p", "", "All dates reviewed."));
+  function auditView(day) {
+    const row = audit.dates[day.day - 1],
+      box = el("details");
+    box.append(
+      el(
+        "summary",
+        "",
+        "Day " +
+          pad(day.day) +
+          " · " +
+          (day.day === 1
+            ? "Retrospective baseline"
+            : row.reviewed
+              ? row.met + " of " + row.due.length + " scheduled checks measured"
+              : "Planned checks"),
+      ),
+    );
+    if (row.policy)
+      box.append(
+        el(
+          "p",
+          "",
+          "Teaching pair " +
+            row.pair +
+            " · " +
+            row.policy +
+            " planned. Delivery requires separate evidence.",
+        ),
+      );
+    for (const cell of row.cells) {
+      const line = el("div", "audit-line");
+      line.append(
+        link(
+          pad(cell.id) + " · " + questions.get(cell.id).title,
+          "#topic-" + pad(cell.id),
+        ),
+        el(
+          "span",
+          cell.event ? "positive" : cell.gap ? "warn" : "muted",
+          cell.status + (cell.event ? " · " + cell.event : ""),
+        ),
+      );
+      box.append(line);
+    }
+    record.append(box);
+  }
+  const latest = days.filter((d) => d.state !== "upcoming").at(-1);
+
   const issues = new Map(days.flatMap((d) => d.open).map((q) => [q.id, q]));
   const calendar = byId("calendar-grid"),
     record = byId("record"),
@@ -145,6 +230,7 @@ function studyPage(course, { days, topics }) {
       el("span", "badge " + day.state, stateNames[day.state]),
     );
     record.replaceChildren(heading);
+    auditView(day);
     if (day.summary) record.append(el("p", "", day.summary));
     if (course.days[day.day - 1].status === "ready") {
       const links = el("div", "links");
@@ -222,7 +308,21 @@ function studyPage(course, { days, topics }) {
       ),
       el("span", "", topic.title),
     );
-    row.append(head, field("What to measure", topic.measure));
+    const measure = audit.topics[topic.id - 1];
+    row.append(
+      head,
+      field("What to measure", topic.measure),
+      field("Test and denominator", measure.check),
+      field("Scheduled days", measure.scheduled.map(pad).join(", ")),
+      field("Measured days", measure.days.map(pad).join(", ") || "None yet"),
+    );
+    if (measure.gaps.length)
+      row.append(
+        field(
+          "Scheduled without a measurement",
+          measure.gaps.map(pad).join(", "),
+        ),
+      );
     if (!topic.events.length)
       row.append(el("p", "muted", "No evidence recorded yet."));
     for (const event of topic.events)
@@ -256,13 +356,25 @@ async function read(path) {
   return res.json();
 }
 async function start() {
-  const [{ buildStudy }, course, categories, ledger] = await Promise.all([
+  const [
+    { buildStudy },
+    course,
+    categories,
+    ledger,
+    { coverage },
+    plan,
+    audits,
+  ] = await Promise.all([
     import("./study.mjs"),
     read("../course.json"),
     read("./categories.json"),
     read("./ledger.json"),
+    import("./coverage.mjs"),
+    read("./plan.json"),
+    read("./audits.json"),
   ]);
-  studyPage(course, buildStudy(course, categories, ledger));
+  const study = buildStudy(course, categories, ledger);
+  studyPage(course, study, coverage(plan, audits, study));
 }
 start().catch(() => {
   byId("log").hidden = true;
