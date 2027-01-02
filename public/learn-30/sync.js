@@ -26,6 +26,12 @@
   retry.type = "button";
   retry.hidden = true;
   box.append(status, link, old, retry);
+  const recovery = window.dayOneRecovery;
+  if (!recovery) {
+    const recover = node("a", "Recover Day 1");
+    recover.href = root + "research/recover.html";
+    box.append(recover);
+  }
   let owner = "",
     busy = false,
     checking = false,
@@ -71,7 +77,8 @@
   function paint(label, action = false) {
     status.textContent = label;
     retry.hidden = !action;
-    link.hidden = !owner || location.pathname.endsWith("/mine.html");
+    link.hidden =
+      !!recovery || !owner || location.pathname.endsWith("/mine.html");
     if (!owner) old.hidden = true;
   }
   function later() {
@@ -81,10 +88,10 @@
       Math.min(60000, 1500 * 2 ** Math.min(6, attempt++)),
     );
   }
-  function key(e) {
+  function key(e, source = device) {
     // Same logical item in a saved run always uses the same identity on retry or import.
     return [
-      device,
+      source,
       e.kind,
       e.lesson,
       e.revision,
@@ -131,9 +138,13 @@
   window.studyEvent = send;
   window.studyView = (page, index = 0, lesson = 1, revision = 1) =>
     send({ kind: "view", page, index, lesson, revision });
-  function legacy() {
+  function legacy(scan) {
     const rows = [];
     function put(k, r, date) {
+      if (scan) {
+        scan.add(r, date);
+        return;
+      }
       if (!inStudy(date)) return;
       const e = { lesson: 1, revision: 1, ...r, date, imported: true };
       const id = key(e);
@@ -144,7 +155,7 @@
       )
         rows.push(e);
     }
-    for (const k of keys()) {
+    for (const k of scan ? scan.keys : keys()) {
       const m = /^stackuversity\.practice30\.2027-01-(\d\d)\.v(\d+)$/.exec(k);
       if (
         !m &&
@@ -153,10 +164,14 @@
       )
         continue;
       try {
-        const s = JSON.parse(get(k));
+        const raw = scan ? localStorage.getItem(k) : get(k);
+        if (raw == null) continue;
+        const s = JSON.parse(raw);
+        if (scan && m && !Array.isArray(s.answers) && !Array.isArray(s.trace))
+          scan.invalid();
         if (m) {
           const base = { lesson: Number(m[1]), revision: Number(m[2]) };
-          s.answers.forEach((list, i) =>
+          (s.answers ?? []).forEach((list, i) =>
             list.forEach((a, j) =>
               put(
                 k,
@@ -166,13 +181,13 @@
                   item: i + 1,
                   attempt: j + 1,
                   choice: a.choice,
-                  hint: !!a.hint,
+                  hint: scan ? a.hint : !!a.hint,
                 },
                 a.date,
               ),
             ),
           );
-          s.trace.forEach((a, i) =>
+          (s.trace ?? []).forEach((a, i) =>
             put(
               k,
               {
@@ -186,6 +201,7 @@
               a.date,
             ),
           );
+          if (scan) continue;
           for (const [item, p] of Object.entries(s.pairs || {}))
             for (const [j, r] of [p.first, p.retry].entries())
               if (r)
@@ -205,7 +221,7 @@
                   r.date,
                 );
         } else if (k.includes("dispatch.")) {
-          [...s.history, s.active].forEach((g, run) =>
+          [...(s.history ?? []), s.active].forEach((g, run) =>
             g?.records.forEach((t) =>
               t.tries.forEach((a, i) =>
                 put(
@@ -216,7 +232,7 @@
                     run: run + 1,
                     attempt: i + 1,
                     choice: a.choice,
-                    hint: !!a.hint,
+                    hint: scan ? a.hint : !!a.hint,
                   },
                   a.day,
                 ),
@@ -225,7 +241,14 @@
           );
         } else {
           s.picks.forEach((choice, i) => {
-            if (s.checked?.[i] || s.submitted)
+            const committed =
+              s.checked == null
+                ? !!s.submitted &&
+                  s.picks.length === 30 &&
+                  s.picks.every((v) => Number.isInteger(v) && v >= 0 && v <= 3)
+                : s.checked[i] === true;
+            if (scan && !committed && choice != null) scan.draft();
+            if (committed)
               put(
                 k,
                 {
@@ -233,12 +256,12 @@
                   item: i + 1,
                   attempt: 1,
                   choice,
-                  unsure: !!s.flags[i],
+                  unsure: scan ? s.flags?.[i] : !!s.flags?.[i],
                 },
-                s.checked ? s.dates[i] : s.submitted,
+                s.checked ? s.dates?.[i] : s.submitted,
               );
             const f = s.follow?.[i];
-            if (f)
+            if (committed && f)
               put(
                 k,
                 { kind: "follow", item: i + 1, attempt: 1, choice: f.choice },
@@ -247,7 +270,7 @@
           });
         }
       } catch {
-        /* Ignore unusable saves. Never overwrite them. */
+        scan?.invalid(); // Never overwrite unusable saves.
       }
     }
     return rows;
@@ -304,8 +327,8 @@
             }
             if (queue().length) continue;
           }
-          const local = legacy().length;
-          old.hidden = !local;
+          const local = recovery ? 0 : legacy().length;
+          old.hidden = !!recovery || !local;
           old.textContent = "Include earlier results (" + local + ")";
           const summary = totals.all
             ? "Research synced · " +
@@ -327,6 +350,7 @@
                   summary,
             blocked,
           );
+          recovery?.check(uid);
           document.dispatchEvent(new Event("study-synced"));
           return;
         }
@@ -348,6 +372,7 @@
         if (res.status === 401 || res.status === 403) {
           ready = true;
           owner = "";
+          recovery?.clear();
           paint("Sign in again · pending work kept here");
           box.append(userLink);
           return;
@@ -408,6 +433,7 @@
       if (!user?.owner || user.id !== 1) {
         owner = "";
         pending = [];
+        recovery?.clear();
         paint(
           user
             ? "Local practice · research off"
@@ -424,8 +450,8 @@
       set(family() + "device", device);
       blocked = keys().some((k) => k.startsWith(family() + "hold."));
       for (const e of pending.splice(0)) push(e);
-      const count = legacy().length;
-      old.hidden = !count;
+      const count = recovery ? 0 : legacy().length;
+      old.hidden = !!recovery || !count;
       old.textContent = "Include earlier results (" + count + ")";
       document.dispatchEvent(new CustomEvent("study-owner", { detail: owner }));
       void flush();
@@ -483,6 +509,19 @@
     () => (document.hidden ? flush() : connect()),
     opts,
   );
+  recovery?.start(legacy, (uid, rows, fromFile) => {
+    if (disposed || !owner || uid !== owner) return false;
+    for (const e of rows) {
+      // A transferred backup must not claim this browser’s own attempt IDs.
+      // The owner has a single historical slot per dated item/run/attempt.
+      const id = key(e, fromFile ? "transfer20270101" : device);
+      if (!get(family() + "hold." + id) && !get(family() + "q." + id))
+        set(family() + "q." + id, JSON.stringify({ ...e, id }));
+    }
+    totals = null;
+    void flush();
+    return true;
+  });
   paint("Checking research sync…");
   void connect();
 })();

@@ -8,7 +8,7 @@ This public log follows the teaching decisions and the evidence behind them. A c
 
 **Day 01 · 2027-01-01 · reviewed**
 
-Short traces after a worked example distinguished separate names from reassignment. Day 2 is prepared to check which count feeds division and which name receives a converted value. Both tests remain open.
+Short traces after a worked example distinguished separate names from reassignment. Day 2 is prepared to check which count feeds division and which name receives a converted value. Remainder and quotient evidence are now recorded separately. Both tests remain open.
 
 **D01-Q01 · Can the current count be identified before the workload is divided?**
 
@@ -45,7 +45,7 @@ Questions stay open across dates until a later entry links to evidence.
 
 | Day | Review | Findings | Pending | Next priority |
 | --- | --- | --- | --- | --- |
-| [Day 01](#day-01) | reviewed | 3 | 2 | D01-Q01 |
+| [Day 01](#day-01) | reviewed | 4 | 2 | D01-Q01 |
 
 ## The 30 research questions
 
@@ -57,7 +57,7 @@ Items can cite the same observation. Counts show linked records, not independent
 | --- | --- | --- | --- | --- | --- |
 | 01 | Can the tutor predict my next mistake? | Compare predictions made before a response with the eventual outcome and the specific error, when recorded. | 0 | None | 0 |
 | 02 | What did the AI assume I knew? | Identify required steps taught, independently demonstrated, supported by a hint, or still untested. | 0 | None | 0 |
-| 03 | How many mistakes were really one? | Correct only the first wrong intermediate value and check which downstream errors persist. | 1 | None | 1 |
+| 03 | How many mistakes were really one? | Correct only the first wrong intermediate value and check which downstream errors persist. | 2 | None | 1 |
 | 04 | Who caught the teacher’s error? | Verify instruction, code, grading and claims of understanding against independent checks. Record the source of the correction. | 0 | None | 0 |
 | 05 | Did the skill disappear, or did the conditions change? | Compare matched tasks under different reported conditions. Never infer fatigue from wording. | 0 | None | 0 |
 
@@ -85,7 +85,7 @@ Items can cite the same observation. Counts show linked records, not independent
 
 | ID | Investigation | Evidence to collect | Records | Measured days | Open |
 | --- | --- | --- | --- | --- | --- |
-| 16 | Can a correct answer hide the wrong rule? | Use a case where two rules agree, then one where they disagree. Check the intermediate value before giving feedback. | 1 | None | 1 |
+| 16 | Can a correct answer hide the wrong rule? | Use a case where two rules agree, then one where they disagree. Check the intermediate value before giving feedback. | 2 | None | 1 |
 | 17 | Can I design the one test that settles a disagreement? | Choose a single input that would make two competing programs produce different outputs. | 0 | None | 0 |
 | 18 | Can I reconstruct what happened from the output? | Work backward from a printout and decide whether one, several or no starting states fit the evidence. | 0 | None | 0 |
 | 19 | Can I invent a way to check my own work? | Record a self-generated check before seeing the solution. Test it against an error and a valid alternative. | 0 | None | 0 |
@@ -119,7 +119,7 @@ Most recent first. Later resolutions leave earlier snapshots intact.
 
 2027-01-01 · reviewed
 
-Short traces after a worked example distinguished separate names from reassignment. Day 2 is prepared to check which count feeds division and which name receives a converted value. Both tests remain open.
+Short traces after a worked example distinguished separate names from reassignment. Day 2 is prepared to check which count feeds division and which name receives a converted value. Remainder and quotient evidence are now recorded separately. Both tests remain open.
 
 **D01-E01 · observation · 03, 16**
 
@@ -138,6 +138,12 @@ The final changed from end-only grading to feedback after each submission. The q
 A quiz display issue prompted a browser-based practice route with a copyable response record. Delivery issues are tracked separately from Python errors. [Source](../journal.md)
 
 *Limit.* The alternate route can be checked in software. Neither a device-specific repair nor a completed attempt follows from its availability.
+
+**D01-E04 · observation · 03, 16**
+
+A correct remainder can coexist with an incorrect or unknown whole share. Preserve the two fields separately and check the input count before interpreting either operation. [Source](../journal.md)
+
+*Limit.* The examples differed and feedback intervened. They cannot establish an independent rule for division or a change in retention.
 
 **Opened D01-Q01** · Can the current count be identified before the workload is divided?
 

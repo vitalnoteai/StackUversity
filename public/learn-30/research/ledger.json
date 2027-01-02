@@ -3,7 +3,7 @@
     "day": 1,
     "date": "2027-01-01",
     "state": "reviewed",
-    "summary": "Short traces after a worked example distinguished separate names from reassignment. Day 2 is prepared to check which count feeds division and which name receives a converted value. Both tests remain open.",
+    "summary": "Short traces after a worked example distinguished separate names from reassignment. Day 2 is prepared to check which count feeds division and which name receives a converted value. Remainder and quotient evidence are now recorded separately. Both tests remain open.",
     "events": [
       {
         "id": "D01-E01",
@@ -28,6 +28,14 @@
         "finding": "A quiz display issue prompted a browser-based practice route with a copyable response record. Delivery issues are tracked separately from Python errors.",
         "source": "journal.md",
         "limit": "The alternate route can be checked in software. Neither a device-specific repair nor a completed attempt follows from its availability."
+      },
+      {
+        "id": "D01-E04",
+        "categories": [3, 16],
+        "kind": "observation",
+        "finding": "A correct remainder can coexist with an incorrect or unknown whole share. Preserve the two fields separately and check the input count before interpreting either operation.",
+        "source": "journal.md",
+        "limit": "The examples differed and feedback intervened. They cannot establish an independent rule for division or a change in retention."
       }
     ],
     "open": [

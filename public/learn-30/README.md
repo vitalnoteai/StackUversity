@@ -26,6 +26,12 @@ During January 1–30, verified owner practice automatically sends submitted lea
 
 The owner home page and practice screens check the private server receipt. A connected browser with no graded submissions is shown separately from a successful sync. A January 1 count includes all verified submissions made on that date, including retries. The [research handoff](research/teaching.html) checks all 30 methods on each closed date without requiring a login. Open the account page or course again online in the same browser to retry queued work. If necessary, sign back into the owner account. Local progress and cloud evidence are distinct. Clearing browser data erases unsent records and local progress. Anyone sharing the browser profile can see local progress. Select **Include earlier results** only if earlier, unassigned saved submissions in that browser belong to you. This one-time option labels them as imports. Legacy trace marks without a value cannot be independently verified. Copy buttons are optional backups.
 
+## Recover January 1
+
+Open [Recover Day 1](https://stackuversity.vitalnote-ai.com/learn-30/research/recover.html) in the browser or Home Screen app used for practice. The preview reads the original quiz, trace, Night Shift and final saves even when signed out. It includes dated submissions and follow-ups only. The earliest whole-exam format uses its submission date. A newer final uses each locked answer’s date.
+
+The owner session compares attempts with the private report. **Restore my Day 1 results** queues missing submissions, then checks the report again. Existing matches and conflicts are left alone. Wait for the receipt before closing. If two browsers keep different saves, use the optional private backup to move records to the owner session. Keep the file private. A backup contains answers. It does not belong in the repository. Practice progress is never replaced by a backup. No browser can recover a deleted local save without another surviving copy.
+
 ## Daily research handoff
 
 [Open the live study log](https://stackuversity.vitalnote-ai.com/learn-30/research/index.html) or read the [repo handoff](research/README.md). The existing daily review links observations to 30 research questions and carries pending tests into the next session. Follow the [update protocol](research/PROTOCOL.md) before preparing another lesson.
